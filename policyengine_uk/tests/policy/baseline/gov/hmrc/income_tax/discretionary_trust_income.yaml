@@ -1,0 +1,136 @@
+# A payment that UK resident trustees choose to make is treated as made after
+# tax at the trust rate, 45%, which the beneficiary is treated as having paid
+# (ITA 2007 ss. 9 and 494). So £5,500 paid is £10,000 of income with £4,500 of
+# tax credit. It is not savings income (s. 18). 2026-27: Personal Allowance
+# £12,570, less £1 for each £2 of adjusted net income over £100,000; 20% on the
+# next £37,700, 40% to £125,140 and 45% above; employee National Insurance 8%
+# from £12,570 to £50,270.
+
+- name: A discretionary trust payment is taxed with the credit and net income rises by the difference
+  # Tax 20% x (30,000 + 10,000 - 12,570) = 5,486, of which 20% x 10,000 = 2,000
+  # is on the trust income. National Insurance 8% x 17,430 = 1,394.40, on the
+  # pay alone. HBAI income 40,000 + 100 Household Energy Payment - 5,486 -
+  # 1,394.40. Without the payment the tax is 3,486, so net income rises by
+  # 5,500 + 4,500 - 2,000 = 8,000: the payment and a 2,500 repayment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    discretionary_trust_payments: 5_500
+  output:
+    discretionary_trust_tax_credit: 4_500
+    discretionary_trust_income: 10_000
+    total_income: 40_000
+    adjusted_net_income: 40_000
+    savings_income_tax: 0
+    discretionary_trust_income_tax: 2_000
+    income_tax: 5_486
+    national_insurance: 1_394.40
+    market_income: 40_000
+    household_market_income: 40_000
+    capital_income: 0
+    hbai_household_net_income: 33_219.60
+    # Less the 180 TV licence.
+    household_net_income: 33_039.60
+
+- name: Someone with no other income pays no tax and keeps the whole credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    discretionary_trust_payments: 5_500
+  output:
+    income_tax: 0
+    market_income: 10_000
+
+- name: Trust income uses up the starting rate for savings, which it cannot have itself
+  # 9,900 / 0.55 = 18,000. Above the allowance, 5,430 at 20% = 1,086. That is
+  # over the 5,000 starting rate limit, so of 5,000 interest only the 1,000
+  # savings allowance is free: 20% x 4,000 = 800. As savings income, the
+  # 18,000 would have had both.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    discretionary_trust_payments: 9_900
+    savings_interest_income: 5_000
+  output:
+    savings_starter_rate_income: 0
+    earned_income_tax: 1_086
+    savings_income_tax: 800
+    income_tax: 1_886
+
+- name: The grossed-up income withdraws the Personal Allowance
+  # Adjusted net income 110,000, so the allowance is 12,570 - 5,000 = 7,570.
+  # Tax 20% x 37,700 + 40% x (102,430 - 37,700) = 7,540 + 25,892.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 100_000
+    discretionary_trust_payments: 5_500
+  output:
+    adjusted_net_income: 110_000
+    personal_allowance: 7_570
+    income_tax: 33_432
+
+- name: The credit covers the tax of an additional rate taxpayer
+  # Income 140,000 and no allowance: 7,540 + 40% x 87,440 + 45% x 14,860 =
+  # 7,540 + 34,976 + 6,687. The top 10,000 bears 45%, the same as the credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 130_000
+    discretionary_trust_payments: 5_500
+  output:
+    income_tax: 49_203
+    discretionary_trust_income_tax: 4_500
+    discretionary_trust_tax_credit: 4_500
+
+- name: The grossed-up income counts for the High Income Child Benefit Charge
+  # 2,200 / 0.55 = 4,000, so adjusted net income is 62,000: 1% for each 200
+  # over 60,000 is 10% of 1,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 58_000
+        discretionary_trust_payments: 2_200
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        child_benefit: 1_000
+    households:
+      household:
+        members: [parent, child]
+  output:
+    adjusted_net_income: [62_000, 0]
+    CB_HITC: [100, 0]
+
+- name: The credit was the same in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    discretionary_trust_payments: 550
+  output:
+    discretionary_trust_tax_credit: 450
+    discretionary_trust_income: 1_000
+
+- name: A negative payment counts as nil for income tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    discretionary_trust_payments: -5_500
+  output:
+    discretionary_trust_tax_credit: 0
+    discretionary_trust_income: 0
+    income_tax: 3_486

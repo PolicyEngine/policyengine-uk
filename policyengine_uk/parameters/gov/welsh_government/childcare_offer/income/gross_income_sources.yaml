@@ -39,6 +39,8 @@ values:
   #   survey data puts subletting in property_income and leaves sublet_income
   #   at zero, so sublet_income counts only when entered; rent entered in both
   #   inputs counts twice;
+  # - payments from discretionary trusts count with the tax treated as paid,
+  #   because the income is before any deductions;
   # - other cash a parent receives counts: private transfers, and student and
   #   further-education support paid as income (Adult EMA, Access Fund,
   #   education grants). Parents' Learning Allowance and Adult Dependants'
@@ -95,5 +97,6 @@ values:
     - other_investment_income
     - dividend_income
     - miscellaneous_income_before_trading_allowance
+    - discretionary_trust_income
     - maintenance_income
     - spousal_maintenance_income

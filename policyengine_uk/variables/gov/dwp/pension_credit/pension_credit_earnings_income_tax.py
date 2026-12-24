@@ -250,7 +250,10 @@ class pension_credit_employment_income_tax(Variable):
         "on the other's tax (through the marriage allowance), so Pension "
         "Credit income does not change with either partner's earnings while "
         "the disregard covers them, provided the zero floor on net earnings "
-        "does not limit the pension-contribution deduction. " + DECISION
+        "does not limit the pension-contribution deduction. Pension Credit "
+        "disregards payments from discretionary trusts and leaves the tax on "
+        "them out of its deduction (legacy_means_test_deducted_income_tax), so "
+        "with such a payment this tax is at most that deduction. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -263,7 +266,18 @@ class pension_credit_employment_income_tax(Variable):
         person = benunit.members
         added = employment_tax_change(person, period, parameters)
         claimant_or_partner = person("is_claimant_or_partner", period)
-        return max_(0, benunit.sum(added * claimant_or_partner))
+        tax = max_(0, benunit.sum(added * claimant_or_partner))
+        trust_income = person("discretionary_trust_income", period)
+        has_trust_income = benunit.sum(trust_income * claimant_or_partner) > 0
+        if not has_trust_income.any():
+            return tax
+        # Pay can push trust income over the allowance. That tax is on the
+        # trust income, which carries its own credit, so it is not tax on pay.
+        deducted = benunit.sum(
+            person("legacy_means_test_deducted_income_tax", period)
+            * claimant_or_partner
+        )
+        return where(has_trust_income, min_(tax, max_(0, deducted)), tax)
 
 
 class pension_credit_self_employment_income_tax(Variable):

@@ -19,8 +19,9 @@ class gross_taxable_inputs(Variable):
         "The historical total_income input sum, retained explicitly for "
         "post_tax_income and UBI phase-outs. Includes gross wages, private "
         "pensions, the tax model's social security income, trading and "
-        "property income, taxable rent-a-room income, savings and other investment income, dividends "
-        "and non-negative miscellaneous income. Excludes statutory pay, "
+        "property income, taxable rent-a-room income, savings and other investment income, dividends, "
+        "non-negative miscellaneous income and income from discretionary "
+        "trusts. Excludes statutory pay, "
         "maintenance and tax-exempt benefits; it is not ITA 2007 s.23 total "
         "income or programme-specific gross income."
     )
@@ -38,4 +39,5 @@ class gross_taxable_inputs(Variable):
         "other_investment_income",
         "dividend_income",
         "miscellaneous_income_before_trading_allowance",
+        "discretionary_trust_income",
     ]

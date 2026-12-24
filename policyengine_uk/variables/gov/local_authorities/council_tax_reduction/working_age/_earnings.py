@@ -240,7 +240,10 @@ def working_age_unearned_income_tax(person, period, parameters):
     income, before the Step 6 tax reductions: earnings, pensions and taxable
     social security benefits. uc_income_tax_on_earnings (earnings being the
     lowest slice) bears those reductions first, so the formula takes them off
-    earned_income_tax too. Less the tax on earnings, the rest is tax on
+    earned_income_tax too. The tax on payments from discretionary trusts
+    (discretionary_trust_income_tax) comes off as well: Wales, whose scheme
+    alone reads this tax, disregards them as voluntary payments (WSI 2013/3029
+    Sch 9 para 19). Less the tax on earnings, the rest is tax on
     pensions, benefits and the miscellaneous income Universal Credit counts as
     unearned, shared pro rata with the taxable ones the schemes do not count
     (the Scottish Carer Supplement). The tax on the other miscellaneous
@@ -250,6 +253,7 @@ def working_age_unearned_income_tax(person, period, parameters):
     other_non_savings_tax = max_(
         0,
         person("earned_income_tax", period)
+        - person("discretionary_trust_income_tax", period)
         - earnings_tax_reductions(person, period, parameters)
         - person("uc_income_tax_on_earnings", period),
     )

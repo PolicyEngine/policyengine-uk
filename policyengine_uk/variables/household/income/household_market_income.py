@@ -14,6 +14,9 @@ HOUSEHOLD_MARKET_INCOME_VARIABLES = [
     "individual_savings_account_dividend_income",
     "dividend_income",
     "miscellaneous_income",
+    # Payments from discretionary trusts with the tax treated as paid on
+    # them, because income_tax is the whole liability before that credit.
+    "discretionary_trust_income",
     # Landlords' profit after mortgage interest, as in HBAI income.
     "property_income_after_finance_costs",
     "sublet_income",

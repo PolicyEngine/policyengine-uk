@@ -759,6 +759,8 @@ exclusions:
   - {variable: uses_trading_allowance, kind: assessment, head: income_tax, note: "The election between trading allowance relief and ordinary treatment, not a monetary amount."}
   - {variable: miscellaneous_income_before_trading_allowance, kind: assessment, head: income_tax, note: "The gross miscellaneous income base used by income tax and means tests, not an additional receipt."}
   - {variable: income_not_otherwise_charged, kind: assessment, head: income_tax, note: "The part of miscellaneous_income eligible for trading allowance relief, already within that income base."}
+  - {variable: discretionary_trust_tax_credit, kind: assessment, head: income_tax, note: "Tax a beneficiary is treated as having paid on discretionary trust payments. It enters the income tax base; income_tax is the whole liability before it."}
+  - {variable: discretionary_trust_income_tax, kind: assessment, head: income_tax, note: "The part of earned_income_tax on discretionary trust income, which some means tests leave out."}
   - {variable: basic_rate_earned_income_tax, kind: assessment, head: income_tax, note: "Earned income tax by band; earned_income_tax does not read it."}
   - {variable: higher_rate_earned_income_tax, kind: assessment, head: income_tax, note: "As above."}
   - {variable: add_rate_earned_income_tax, kind: assessment, head: income_tax, note: "As above."}

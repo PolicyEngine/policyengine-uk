@@ -84,6 +84,7 @@ REVIEWED = {
         "other_investment_income",
         "dividend_income",
         "miscellaneous_income_before_trading_allowance",
+        "discretionary_trust_income",
         "maintenance_income",
         "spousal_maintenance_income",
     },
@@ -169,5 +170,5 @@ def test_listed_sources_expand_to_disjoint_variables():
         for second in list(closures)[i + 1 :]
         if closures[first] & closures[second]
     }
-    assert len(closures) == 40
+    assert len(closures) == 41
     assert not overlaps, overlaps

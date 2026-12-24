@@ -13,13 +13,15 @@ from policyengine_uk.model_api import *
 # model's deduction of property finance costs. Property income disregards
 # profits sheltered by rent-a-room relief (reg 11(2)), so of rent from
 # boarders, lodgers and sub-tenants in the home only taxable_rent_a_room_income
-# counts.
+# counts. A discretionary trust payment is an annual payment, which counts at its
+# gross amount (reg 10(1)(a)).
 STEP_ONE_INCOME = [
     "state_pension",
     "widowed_parents_allowance",
     "private_pension_income",
     "savings_interest_income",
     "dividend_income",
+    "discretionary_trust_income",
     "property_income_after_finance_costs",
     "taxable_rent_a_room_income",
 ]

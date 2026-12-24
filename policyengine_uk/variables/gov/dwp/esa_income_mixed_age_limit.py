@@ -84,10 +84,13 @@ def other_income_deductions(person, period, parameters):
     """Schedule 8 paragraphs 1, 4 and 5, without repeating earnings deductions."""
     # Reg 99 already deducts notional tax from profit. Schedule 8 paras
     # 1, 22 and 76 exclude tax on income in kind and the Scottish supplement.
+    # Para 16 disregards voluntary payments, such as those that trustees make
+    # at their discretion, so the tax on them is left out too.
     excluded = (
         "self_employment_income",
         "scottish_carer_supplement",
         "benefits_in_kind",
+        "discretionary_trust_income",
     )
     inputs = {
         source: person.empty_array()

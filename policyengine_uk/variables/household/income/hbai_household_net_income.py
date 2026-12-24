@@ -14,6 +14,9 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "individual_savings_account_dividend_income",
     "dividend_income",
     "miscellaneous_income",
+    # Payments from discretionary trusts with the tax treated as paid on
+    # them, because income_tax is the whole liability before that credit.
+    "discretionary_trust_income",
     # Landlords' profit after mortgage interest: HBAI uses FRS rent from
     # property, reported after the mortgage payments and loan interest on
     # show card K6. property_income is before those finance costs.

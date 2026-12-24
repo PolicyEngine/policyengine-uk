@@ -30,7 +30,10 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "before April 2022 for applicants without Universal Credit. Scotland "
         "otherwise counts only the part taxable under Part 5 of the Income "
         "Tax (Trading and Other Income) Act 2005, which is after the "
-        "allowance. Spousal maintenance counts, less "
+        "allowance. On those same Scottish claims payments from discretionary "
+        "trusts count at the amount paid (discretionary_trust_payments; reg "
+        "57(1)(k)). The other claims disregard them as voluntary payments. "
+        "Spousal maintenance counts, less "
         "a single £15 weekly disregard where the applicant's family includes "
         "a child or young person, and so does Widowed Parent's Allowance, "
         "less £15 weekly for each recipient. From April 2022 Scotland counts "
@@ -78,11 +81,13 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/26/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/39/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/3/2022-03-31",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/18/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/20/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/40/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/48/2022-03-31",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/17",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/19",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/40",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49",
@@ -152,6 +157,17 @@ class council_tax_reduction_working_age_unearned_income(Variable):
                 ["miscellaneous_income_before_trading_allowance"],
                 members,
             ),
+        )
+        # Scotland counts "income from a trust" (SSI 2021/249 reg 57(1)(k)), as
+        # the Universal Credit figure did before April 2022 (UC Regs 2013 reg
+        # 66(1)(j)). Wales, and Scotland before April 2022 without Universal
+        # Credit, disregard a voluntary payment (WSI 2013/3029 Sch 9 para 19;
+        # SSI 2012/303 Sch 4 para 18), which is how DWP guidance treats income
+        # that trustees pay at their discretion.
+        income = income + where(
+            counts_taxable_part_only,
+            add_for_members(benunit, period, ["discretionary_trust_payments"], members),
+            0,
         )
         tax_credits = working_age_counted_tax_credits(benunit, period)
         bi = parameters(period).gov.contrib.ubi_center.basic_income

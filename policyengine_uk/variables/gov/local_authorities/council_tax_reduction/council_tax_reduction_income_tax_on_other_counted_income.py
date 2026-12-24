@@ -35,9 +35,14 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 # ITTOIA 2005 ss 783BD–783BF use gross property receipts. Where gross
 # rent is known, retained_receipts allocates it and shared expenses in
 # proportion to retained profit. Rent-a-room receipts remain separate.
+#
+# The schemes disregard payments that trustees make at their discretion (SI
+# 2012/2885 Sch 5 para 12, WSI 2013/3029 Sch 4 para 12, SSI 2012/319 Sch 3
+# para 11), so the tax on them is not tax on counted income.
 PENSIONER_UNCOUNTED_INCOME = [
     "scottish_carer_supplement",
     "benefits_in_kind",
+    "discretionary_trust_income",
     *(source for source in PART_2_OTHER_SOURCES if source != "miscellaneous_income"),
 ]
 
@@ -135,7 +140,8 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "deduct the difference between calculated taxes with and without "
         "the excluded sources from the assessment for those same earnings. "
         "The excluded sources include the "
-        "Scottish Carer Supplement, benefits in kind, "
+        "Scottish Carer Supplement, benefits in kind, payments from "
+        "discretionary trusts, "
         "savings interest, other investment income, dividends and the profits "
         "of a property business (property_income), with the finance-cost "
         "reduction that goes with them. On the pensioner general route, the "

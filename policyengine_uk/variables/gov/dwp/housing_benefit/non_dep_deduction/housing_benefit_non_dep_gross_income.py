@@ -33,7 +33,8 @@ class housing_benefit_non_dep_gross_income(Variable):
         "interest (tax_free_savings_income) and ISA dividends. It leaves out "
         "Attendance Allowance, DLA and PIP under the disability-payment "
         "disregards; the other disregarded disability, compensation and "
-        "trust payments have no model inputs. BSP and AFCS inputs do not "
+        "trust payments have no model inputs. Payments from a family's "
+        "discretionary trust count at the amount paid. BSP and AFCS inputs do not "
         "separate periodic income from capital payments, so the total leaves "
         "them out. Benefit-unit awards, such as Child Benefit, tax credits "
         "and Universal Credit, stay out of it. The deduction formula adds "
@@ -58,6 +59,7 @@ class housing_benefit_non_dep_gross_income(Variable):
                 "dividend_income",
                 "individual_savings_account_dividend_income",
                 "miscellaneous_income_before_trading_allowance",
+                "discretionary_trust_payments",
                 "maternity_allowance",
                 "iidb",
                 "sda",

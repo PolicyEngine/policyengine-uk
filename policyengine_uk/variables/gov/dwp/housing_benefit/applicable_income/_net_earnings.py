@@ -202,6 +202,7 @@ def person_net_earnings(
             "other_investment_income",
             "dividend_income",
             "miscellaneous_income_before_trading_allowance",
+            "discretionary_trust_income",
         ]
     )
     # Benefits in kind are taxed with the pay but are not earnings.

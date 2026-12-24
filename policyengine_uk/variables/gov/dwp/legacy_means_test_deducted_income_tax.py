@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
 
 
 class legacy_means_test_deducted_income_tax(Variable):
@@ -26,6 +27,9 @@ class legacy_means_test_deducted_income_tax(Variable):
         "earnings. With no earnings and calculated tax this equals "
         "legacy_means_test_income_tax. With supplied tax the deduction "
         "keeps that amount less the calculated tax on excluded income. "
+        "The tests disregard payments from discretionary trusts, which carry "
+        "their own tax credit, so the tax on them "
+        "(discretionary_trust_income_tax) comes out as well. "
         "It is not floored: where one partner's earnings move a Step 7 "
         "charge or the marriage allowance off the other partner, that "
         "partner's value can be negative, and the claimant's and partner's "
@@ -57,11 +61,21 @@ class legacy_means_test_deducted_income_tax(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/1",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/36",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/1",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/14",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/33",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/17",
+        "https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV/paragraph/11",
     )
 
     def formula(person, period, parameters):
-        return person("income_tax_before_winter_fuel_payment_charge", period) - person(
-            "legacy_means_test_uncounted_income_tax_without_earnings", period
-        )
+        deducted = person(
+            "income_tax_before_winter_fuel_payment_charge", period
+        ) - person("legacy_means_test_uncounted_income_tax_without_earnings", period)
+        if not person("discretionary_trust_income", period).any():
+            return deducted
+        # The trust income is the top slice of the person's non-savings income,
+        # so pay and pensions keep the tax they would bear without it.
+        trust_tax = legacy_means_test_tax_split(person, period)[
+            "trust_after_reductions"
+        ]
+        return deducted - min_(trust_tax, max_(0, deducted))

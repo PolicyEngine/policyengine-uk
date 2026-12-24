@@ -110,6 +110,9 @@ values:
     # miscellaneous_income is in DWP's net earned income, so the model leaves
     # it off this list.
     - uc_unearned_miscellaneous_income
+    # Payments from discretionary trusts, which DWP counts under reg 66(1)(j)
+    # and Oxford City Council does not ignore in Appendix 3.
+    - discretionary_trust_payments
     # DWP replaces these awards with Universal Credit, so a claimant receives
     # none of them. The model lists them so that it counts any such receipt
     # as other unearned income.

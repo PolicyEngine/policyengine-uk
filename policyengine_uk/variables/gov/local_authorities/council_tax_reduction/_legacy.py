@@ -386,6 +386,7 @@ def normal_gross_income_non_dep_deduction(
         "tax_free_savings_income",
         "dividend_income",
         "individual_savings_account_dividend_income",
+        "discretionary_trust_payments",
         "state_pension",
         # Normal gross income includes maintenance, although it is exempt
         # from income tax (Default Scheme Sch para 30(2), (9)).

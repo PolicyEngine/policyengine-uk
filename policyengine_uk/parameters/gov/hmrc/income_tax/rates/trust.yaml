@@ -1,0 +1,26 @@
+description: The trust rate of income tax. A payment that trustees make at their discretion is treated as made after tax at this rate, and the beneficiary is treated as having paid that tax.
+values:
+  # The rate is unchanged since 2013. The separate property and savings trust
+  # rates (Income Tax Act 2007 s. 9(1A) and (1B)) are for the trustees' own
+  # tax. Section 494 sets the beneficiary's credit at the trust rate.
+  2010-04-06:
+    value: 0.5
+    metadata:
+      reference:
+        - title: Income Tax Act 2007 s. 9(1), as at 6 April 2012
+          href: https://www.legislation.gov.uk/ukpga/2007/3/section/9/2012-04-06
+  2013-04-06:
+    value: 0.45
+    metadata:
+      reference:
+        - title: Income Tax Act 2007 s. 9(1), as at 6 April 2013
+          href: https://www.legislation.gov.uk/ukpga/2007/3/section/9/2013-04-06
+metadata:
+  unit: /1
+  period: year
+  label: Trust rate
+  reference:
+    - title: Income Tax Act 2007 s. 9(1)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/9
+    - title: Income Tax Act 2007 s. 494
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/494

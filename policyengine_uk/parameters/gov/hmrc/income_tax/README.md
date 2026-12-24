@@ -67,3 +67,25 @@ dividends. The 2017, 2021 and 2026 threshold regressions also use dividend-only
 income with a naturally zero Personal Allowance. The selected 2018, 2019 and
 2025 mixed-income cases have independently checked allowance allocations;
 they do not certify the allocation formula for other situations.
+
+## Payments from discretionary trusts
+
+A payment that UK resident trustees choose to make to a beneficiary is treated
+as made after tax at the trust rate, 45%
+([ITA 2007 ss. 493 and 494](https://www.legislation.gov.uk/ukpga/2007/3/section/494)).
+The beneficiary is taxed on the payment plus that tax, and is treated as having
+paid the tax.
+
+- `discretionary_trust_payments` is the input: the amount paid.
+- `discretionary_trust_tax_credit` is the tax treated as paid, 45/55 of the
+  payment. A payment of £5,500 carries £4,500.
+- `discretionary_trust_income` is the two together, £10,000. It is non-savings
+  income, because it is none of the income that
+  [s. 18](https://www.legislation.gov.uk/ukpga/2007/3/section/18) calls savings
+  income. It counts in total income and adjusted net income.
+- `income_tax` is the whole liability, with nothing taken off for the credit, as
+  nothing is taken off for PAYE. Household income counts
+  `discretionary_trust_income` and takes off `income_tax`. So someone who owes
+  less tax than the credit gets the difference, as HMRC repays it.
+- `discretionary_trust_income_tax` is the part of `earned_income_tax` on this
+  income.

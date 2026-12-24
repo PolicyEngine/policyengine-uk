@@ -20,11 +20,17 @@ def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
     finance-cost reduction comes off the tax on property income left on the
     capital side, and no further: any excess joins the general reductions,
     which the formula shares in proportion to the Step 4 tax left on each side.
+
+    ``trust_after_reductions`` is the tax on payments from discretionary trusts
+    (``discretionary_trust_income_tax``), after its share of the general
+    reductions. It is part of ``counted``, and the tests that disregard the
+    payments take it out.
     """
     rent_a_room_tax = person("rent_a_room_income_tax", period)
     property_tax = person("property_income_tax", period)
     earned_tax = person("earned_income_tax", period)
     counted = earned_tax + rent_a_room_tax
+    trust_tax = min_(person("discretionary_trust_income_tax", period), earned_tax)
     capital_property_tax = max_(0, property_tax - rent_a_room_tax)
     capital = (
         add(person, period, ["savings_income_tax", "dividend_income_tax"])
@@ -68,4 +74,5 @@ def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
         - general_reductions * share(capital_after_relief),
         rent_a_room_after_reductions=rent_a_room_tax
         - general_reductions * share(rent_a_room_tax),
+        trust_after_reductions=trust_tax - general_reductions * share(trust_tax),
     )
