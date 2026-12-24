@@ -17,7 +17,7 @@ class is_severely_disabled_for_benefits(Variable):
         "payments do not count. Highest-rate CDP care and enhanced ADP daily "
         "living also qualify. Awards suspended during a hospital stay are outside "
         "the paid-award model. "
-        "Attendance allowance is read from its award category (aa_category), "
+        "Attendance allowance in payment is read from its award category (aa_category), "
         "which the Enhanced FRS holds after its data pipeline infers it from "
         "reported amounts; it is not a directly observed award status. "
         "Only where no category is given, as "
