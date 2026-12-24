@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     ctr_applicant_is_uc_claimant,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_oxford_working_age,
     is_scotland_scheme,
     uses_pre_appendix_3_oxford_ctr,
 )
@@ -25,14 +26,16 @@ class council_tax_reduction_applicable_income(Variable):
         "deduct the pensioner earnings disregards from a pension-age family's "
         "net earnings, and add its tariff income from capital "
         "(council_tax_reduction_tariff_income). Councils in Great "
-        "Britain also exclude Child Benefit from a pensioner's general-rule "
-        "income and count statutory sick and maternity pay as earnings. We "
-        "omit the other "
+        "Britain disregard Child Benefit, for pensioners and for working-age "
+        "applicants without Universal Credit, and count statutory sick and "
+        "maternity pay as earnings. We omit the other "
         "adjustments these provisions allow (childcare charges, the £20 "
         "earnings disregards and the rest). Spousal maintenance counts less one "
         "£15 weekly disregard where the applicant's family includes a child "
         "or young person (the statutory family-premium condition in England's "
-        "default and Welsh schemes). "
+        "default and Welsh schemes). Oxford also applies the disregard to "
+        "working-age applicants without Universal Credit who have no child "
+        "or young person. "
         "Widowed Parent's Allowance counts less £15 weekly per recipient. "
         "We count no child maintenance. Scotland's working-age maintenance "
         "rule, like Universal Credit, requires a court order or agreement; "
@@ -127,10 +130,12 @@ class council_tax_reduction_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/20",
         "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/21",
         "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/49",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/66",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/7",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/66",
         "https://www.legislation.gov.uk/wsi/2013/3035/schedule/5/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3035/schedule/7/paragraph/49",
         "https://www.legislation.gov.uk/ssi/2012/319/schedule/3/paragraph/6",
@@ -166,6 +171,8 @@ class council_tax_reduction_applicable_income(Variable):
         "https://www.legislation.gov.uk/ukpga/1992/14/schedule/1A/paragraph/2",
         "https://www.legislation.gov.uk/ukpga/1992/14/section/13A",
         "https://www.newham.gov.uk/downloads/file/209/discretionary-council-tax-reductions-for-individual-council-tax-payers",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4#appendix5",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4#appendix5",
     ]
 
     def formula(benunit, period, parameters):
@@ -188,7 +195,6 @@ class council_tax_reduction_applicable_income(Variable):
         # own right. Income Support already needs the claimant's or partner's own
         # award (income_support_eligible).
         benunit_means_tested_benefits = [
-            "child_benefit",
             "income_support",
             "claimant_or_partner_jsa_income",
             "claimant_or_partner_esa_income",
@@ -309,15 +315,25 @@ class council_tax_reduction_applicable_income(Variable):
             applicant_family,
         )
         benefits += counts_universal_credit * benunit("universal_credit", period)
-        # England Sch 1 para 16(1)(j)(vi), Wales Sch 1 para 10(1)(j)(vi)
-        # and Scotland reg 27(1)(j)(vii) exclude this exact BenUnit award.
-        # Remove it before the general-rules floor. SSP/SMP remain counted
-        # in personal_benefits as earnings; working-age/NI income is unchanged.
-        # A head who applies alone has no benefit-unit Child Benefit to remove.
-        benefits -= where(
-            pensioner & in_great_britain & applicant_family,
-            add_for_members(benunit, period, ["child_benefit"], members),
+        # This income leaves out Child Benefit in Great Britain. Only Oxford
+        # counts it, for applicants with Universal Credit under Appendix 3
+        # (oxford_council_tax_reduction_universal_credit_other_income).
+        # For pensioners,
+        # England Sch 1 para 16(1)(j)(vi), Wales Sch 1 para 10(1)(j)(vi) and
+        # Scotland reg 27(1)(j)(vii) leave it out. At working age, England's
+        # default scheme disregards it (SI 2012/2886 Sch 8 para 66), as do
+        # Merton and Kingston (Sch 8 para 66), Newham (Sch 8 para 65), Oxford
+        # (Appendix 5) and Westminster, which bases its scheme on the default
+        # scheme. So does Wales (WSI 2013/3029 Sch 9 para 66), as Scotland did
+        # until March 2022 (SSI 2012/303 Sch 4 para 64). Scotland's closed
+        # list has not named it since (SSI 2021/249 reg 57(1)). Northern
+        # Ireland has no council tax; its families' income here still counts
+        # it. The award is the benefit unit's, so a head who applies alone
+        # has none.
+        benefits += where(
+            in_great_britain,
             0,
+            applicant_family * benunit("child_benefit", period),
         )
         income = add_for_members(benunit, period, income_components, members)
         # Scotland and Wales assess working-age income separately.
@@ -355,8 +371,20 @@ class council_tax_reduction_applicable_income(Variable):
         has_child = applicant_family & benunit(
             "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
         )
+        universal_credit_award = benunit(
+            "council_tax_reduction_universal_credit_award", period
+        )
+        # Oxford 2025-26 and 2026-27 Appendix 5, "Income partially ignored",
+        # disregards non-child maintenance for working-age applicants without
+        # Universal Credit, with no child condition.
+        oxford_working_age_non_uc = (
+            is_oxford_working_age(
+                benunit.household("local_authority", period), country, pensioner
+            )
+            & ~universal_credit_award
+        )
         maintenance_disregard = where(
-            has_child,
+            has_child | oxford_working_age_non_uc,
             min_(maintenance, disregards.maintenance * WEEKS_IN_YEAR),
             0,
         )
@@ -399,9 +427,7 @@ class council_tax_reduction_applicable_income(Variable):
         #   partner, as Universal Credit itself does (UC Regs 2013 reg
         #   3(2)(a)). The model cannot represent reg 3(2)'s other statuses or
         #   a claim awaiting determination (reg 3(1)(b)(ii), from April 2023).
-        universal_credit_route = ~pensioner & benunit(
-            "council_tax_reduction_universal_credit_award", period
-        )
+        universal_credit_route = ~pensioner & universal_credit_award
         scottish_working_age_scheme = is_scotland_scheme(country) & ~pensioner
         p_scotland = parameters(
             period
