@@ -119,11 +119,22 @@ def measure_capital_gains_mtrs(person, period) -> tuple[np.ndarray, np.ndarray]:
 
 
 def badr_gains_before_response(person, period) -> np.ndarray:
-    """Gains qualifying for Business Asset Disposal Relief before any response,
-    up to the person's total gains. The lifetime limit is not applied: gains
-    above it still qualify, and are charged at the main rates."""
+    """Gains qualifying for Business Asset Disposal Relief or Investors' Relief
+    before any response, up to the person's total gains. The lifetime limits
+    are not applied: gains above them still qualify, and are charged at the
+    main rates."""
     gains = person("capital_gains_before_response", period)
-    return np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
+    badr = np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
+    return badr + investors_relief_gains_before_response(person, period)
+
+
+def investors_relief_gains_before_response(person, period) -> np.ndarray:
+    """The part of those gains under Investors' Relief: what Business Asset
+    Disposal Relief gains leave of the person's total gains."""
+    gains = person("capital_gains_before_response", period)
+    badr = np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
+    left = np.maximum(0, gains - badr)
+    return np.clip(person("capital_gains_investors_relief", period), 0, left)
 
 
 class CapitalGainsResponseWarning(UserWarning):

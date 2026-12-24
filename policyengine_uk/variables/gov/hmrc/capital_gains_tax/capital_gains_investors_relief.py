@@ -11,8 +11,9 @@ class capital_gains_investors_relief(Variable):
         "capital_gains_badr. capital_gains_tax charges them at the relief "
         "rate, which is the same for both reliefs, up to the limit, applied to "
         "the year's gains as if none of it had been used before, and charges "
-        "the excess at the main rates. They respond to a reform as gains "
-        "without relief do."
+        "the excess at the main rates. They respond to a reform as "
+        "capital_gains_badr does. No disposal could qualify before 6 April "
+        "2019 (s. 169VB(2) and (6)), so the limit is nil until then."
     )
     entity = Person
     definition_period = YEAR

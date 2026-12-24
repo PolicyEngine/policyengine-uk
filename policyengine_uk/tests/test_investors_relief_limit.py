@@ -59,9 +59,12 @@ def test_three_million_of_investors_relief_gains_in_2023_24(region):
 @pytest.mark.parametrize(
     "year, person, expected",
     [
-        # The £10 million limit holds in 2015-16 and, as the model takes the
-        # limit at the start of the year, in 2024-25.
-        (2015, gainer(60_000, 2_000_000), (2_000_000 - 11_100) * 0.1),
+        # Nothing can qualify before 6 April 2019 (s. 169VB): the main rates.
+        (2015, gainer(60_000, 2_000_000), (2_000_000 - 11_100) * 0.28),
+        (2018, gainer(60_000, 2_000_000), (2_000_000 - 11_700) * 0.2),
+        (2019, gainer(60_000, 2_000_000), (2_000_000 - 12_000) * 0.1),
+        # The model takes the limit at the start of the year, so £10 million
+        # holds throughout 2024-25.
         (2024, gainer(60_000, 2_000_000), (2_000_000 - 3_000) * 0.1),
         # £1 million at 14%, then £500,000 - £3,000 at 24%.
         (2025, gainer(60_000, 1_500_000), 140_000 + 119_280),
@@ -118,3 +121,21 @@ def test_a_reform_keeps_the_gains_apart_as_they_respond():
     assert simulation.calculate("capital_gains_tax", 2025)[0] == pytest.approx(
         (gains - 3_000) * 0.2, rel=1e-4
     )
+
+
+def test_both_reliefs_take_the_relief_elasticity():
+    # With a relief elasticity of nil, a reform to the relief rate moves
+    # neither kind of relief gain: £100,000 x 30% each.
+    reform = {
+        "gov.hmrc.cgt.badr.rate": {"2025": 0.3},
+        "gov.simulation.capital_gains_responses.separate_badr_elasticity": {
+            "2025": True
+        },
+        "gov.simulation.capital_gains_responses.badr_elasticity": {"2025": 0},
+    }
+    people = [
+        gainer(60_000, investors=103_000),
+        gainer(60_000, disposal=103_000),
+        gainer(60_000, investors=51_500, disposal=51_500),
+    ]
+    np.testing.assert_allclose(tax(2025, people, reform=reform), 30_000, atol=0.1)

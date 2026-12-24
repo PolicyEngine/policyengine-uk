@@ -1,7 +1,10 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_gains import badr_gains_before_response
+from policyengine_uk.utils.capital_gains import (
+    badr_gains_before_response,
+    investors_relief_gains_before_response,
+)
 from policyengine_uk.utils.income_tax import effective_income_tax_allowances
 
 
@@ -107,7 +110,16 @@ class capital_gains_tax(Variable):
             capital_gains / where(has_after_response, after_response, 1),
             1,
         )
-        other_gains = before_response - badr_gains_before_response(person, period)
+        relief_gains = badr_gains_before_response(person, period)
+        other_gains = before_response - relief_gains
+        # Gains under the two reliefs share one response, in proportion.
+        has_relief_gains = relief_gains > 0
+        investors_response = badr_response * where(
+            has_relief_gains,
+            investors_relief_gains_before_response(person, period)
+            / where(has_relief_gains, relief_gains, 1),
+            0,
+        )
         has_other_gains = other_gains > 0
         other_scale = where(
             has_other_gains,
@@ -121,7 +133,10 @@ class capital_gains_tax(Variable):
 
         badr = min_(
             min_(
-                component(person("capital_gains_badr", period) + badr_response),
+                component(
+                    person("capital_gains_badr", period)
+                    + (badr_response - investors_response)
+                ),
                 cgt.badr.lifetime_limit,
             ),
             gains,
@@ -131,7 +146,8 @@ class capital_gains_tax(Variable):
         investors = min_(
             min_(
                 component(
-                    person("capital_gains_investors_relief", period) * other_scale
+                    person("capital_gains_investors_relief", period)
+                    + investors_response
                 ),
                 cgt.investors_relief.lifetime_limit,
             ),

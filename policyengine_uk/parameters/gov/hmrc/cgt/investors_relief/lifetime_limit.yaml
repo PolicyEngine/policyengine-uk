@@ -1,6 +1,11 @@
-description: Lifetime limit on gains qualifying for Investors' Relief, separate from the limit for Business Asset Disposal Relief. The model applies it to the year's qualifying gains as if none of the limit had been used in earlier years, and charges gains above it at the main rates. Each tax year takes the limit at its start, so 2024-25 has £10 million throughout.
+description: Lifetime limit on gains qualifying for Investors' Relief, separate from the limit for Business Asset Disposal Relief. The model applies it to the year's qualifying gains as if none of the limit had been used in earlier years, and charges gains above it at the main rates. No disposal could qualify before 6 April 2019, since the shares must have been issued from 17 March 2016 and held for three years from 6 April 2016 or later, so the limit is nil until then. Each tax year takes the limit at its start, so 2024-25 has £10 million throughout.
 values:
   2015-01-01:
+    value: 0
+    reference:
+      - title: Taxation of Chargeable Gains Act 1992 s. 169VB(2) and (6)
+        href: https://www.legislation.gov.uk/ukpga/1992/12/section/169VB
+  2019-04-06:
     value: 10_000_000
     reference:
       - title: Taxation of Chargeable Gains Act 1992 s. 169VK
