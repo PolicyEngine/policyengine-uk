@@ -1284,3 +1284,69 @@
         savings: 0
   output:
     council_tax_reduction_local_working_age_child_amounts: [0, 0]
+
+- name: A shared Newham bill limits what three families get together
+  # Three families share the rent and the 1,800 bill. The pensioner's claim leaves
+  # out the student (SI 2012/2885 Sch 1 para 7(5)), so it pays 1,800 / 2 = 900. Newham's
+  # working-age claims count all three (paras 29(3), 29(5) and 75): at most 80% x
+  # 1,800 / 3 = 480 each. The student has a child, so her applicable amount is
+  # 52 x (92.05 + 84.66) = 9,188.92, above her 7,000, and her claim comes to 480. The
+  # claims of 480 and 480 are above the 900 that is left, and the model gives each
+  # half of it. The scheme doesn't say how to do that: it is the model's own rule.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &shared_newham_home
+    people:
+      pensioner: {age: 75, is_household_head: true}
+      student: {age: 40, in_HE: true, private_pension_income: 7_000}
+      child: {age: 6}
+      single: {age: 25}
+    benunits:
+      pensioner_family: &shared_newham_pensioner
+        members: [pensioner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      student_family: &shared_newham_student
+        members: [student, child]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      single_family: &shared_newham_single
+        members: [single]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner, student, child, single]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: RENT_PRIVATELY
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [0, 4_402.32, 0]
+    council_tax_reduction_joint_liability_share: [0.5, 0.333333, 0.333333]
+    newham_council_tax_reduction: [0, 480, 480]
+    universal_credit: [0, 0, 4_801.68]
+    council_tax_benefit: [900, 450, 450]
+    council_tax_reduction: 1_800
+
+- name: Without the child's amount the same Newham bill isn't used up
+  # The student's applicable amount is then 4,786.60, and 25% x (7,000 - 4,786.60) =
+  # 553.35 is above her maximum of 480, so she gets nothing. The single person, who has
+  # no children, gets the whole 480: 30 more than above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_newham_home
+    benunits:
+      pensioner_family: *shared_newham_pensioner
+      student_family:
+        <<: *shared_newham_student
+        council_tax_reduction_local_working_age_child_amounts: 0
+      single_family: *shared_newham_single
+  output:
+    newham_council_tax_reduction: [0, 0, 480]
+    council_tax_benefit: [900, 0, 480]
+    council_tax_reduction: 1_380
