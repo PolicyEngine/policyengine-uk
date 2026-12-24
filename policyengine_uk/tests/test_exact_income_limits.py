@@ -112,22 +112,48 @@ def test_gift_aid_brings_income_down_to_exactly_100_000():
 def test_a_pension_brings_high_pay_down_to_exactly_100_000():
     # £140,371.73 - £40,371.73 and £110,000.55 split over three incomes less
     # £10,000.55 are both £100,000.
-    families = [
-        (
-            [
-                {
-                    "employment_income": 140_371.73,
-                    "employee_pension_contributions": 40_371.73,
-                },
-                CHILD,
-            ],
-            {},
-        )
-    ] + [
-        ([{**incomes, "employee_pension_contributions": 10_000.55}, CHILD], {})
-        for incomes in three_incomes(11_000_055)
-        if incomes["employment_income"] >= 30_000
-    ]
+    families = (
+        [
+            (
+                [
+                    {
+                        "employment_income": 140_371.73,
+                        "employee_pension_contributions": 40_371.73,
+                    },
+                    CHILD,
+                ],
+                {},
+            )
+        ]
+        + [
+            (
+                [
+                    {"employment_income": 140_371.73, "employment_expenses": 40_371.73},
+                    CHILD,
+                ],
+                {},
+            ),
+            # £50,000 and three of £16,666.6667, stored as £16,666.666016, are not
+            # over £100,000.
+            (
+                [
+                    {
+                        "employment_income": 50_000,
+                        "private_pension_income": 16_666.6667,
+                        "savings_interest_income": 16_666.6667,
+                        "property_income": 16_666.6667,
+                    },
+                    CHILD,
+                ],
+                {},
+            ),
+        ]
+        + [
+            ([{**incomes, "employee_pension_contributions": 10_000.55}, CHILD], {})
+            for incomes in three_incomes(11_000_055)
+            if incomes["employment_income"] >= 30_000
+        ]
+    )
     simulation = simulate(2026, families)
     result = of_first_members(
         simulation, "tax_free_childcare_meets_income_requirements", 2026, families

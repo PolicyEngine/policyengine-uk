@@ -12,6 +12,10 @@ from policyengine_core.model_api import WEEKS_IN_YEAR
 # to this many 32-bit steps.
 STEPS = 4
 
+# Adding two stored numbers in 32 bits moves the result by up to this many: half
+# a step for each number, and half for rounding the sum.
+STEPS_OF_A_SUM = 1.5
+
 
 def whole_pence(amount):
     """Compare a calculated amount and its limit to the nearest penny."""
@@ -49,8 +53,8 @@ def exact_amount_if_unique(stored):
     does, in 64 bits.
 
     An amount a formula worked out in 32 bits, such as pay plus statutory pay,
-    can be a few 32-bit steps off its penny, so the nearest penny within
-    ``STEPS`` steps counts. An amount further from a penny is a genuine
+    can be a 32-bit step off its penny, so the nearest penny within
+    ``STEPS_OF_A_SUM`` steps counts. An amount further from a penny is a genuine
     fraction, and stays as stored.
 
     From £131,072 the steps are wider than a penny, so a stored amount can
@@ -63,7 +67,7 @@ def exact_amount_if_unique(stored):
     pennies = np.round(wide * 100) / 100
     # An infinite amount has no step, and stays as it is.
     with np.errstate(invalid="ignore"):
-        snap = (step < 0.01) & (np.abs(wide - pennies) <= STEPS * step)
+        snap = (step < 0.01) & (np.abs(wide - pennies) <= STEPS_OF_A_SUM * step)
     return np.where(snap, pennies, wide)
 
 

@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount_if_unique
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class taxable_employment_income(Variable):
@@ -24,8 +24,7 @@ class taxable_employment_income(Variable):
         # Add to the penny. A 32-bit sum above £65,536 can be nearer another one.
         return max_(
             0,
-            exact_amount_if_unique(taxable_earnings)
-            + exact_amount_if_unique(benefits)
-            + exact_amount_if_unique(benefits_in_kind)
-            - exact_amount_if_unique(deductions),
+            exact_difference(
+                taxable_earnings, -benefits, -benefits_in_kind, deductions
+            ),
         )
