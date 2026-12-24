@@ -32,6 +32,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     applicant_family,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    NOT_COUNTED_TAXABLE_UNEARNED,
     STATUTORY_PAY,
     london_disregard_schemes,
     london_payroll_report,
@@ -89,7 +90,8 @@ def _london_payroll_tax(benunit, period, parameters, london, members):
         return person.empty_array(), use_report
 
     def counted_income_changes():
-        # The schemes leave out rent from the head's own non-dependants.
+        # The schemes leave out rent from the head's own non-dependants, and
+        # the model does not count the Scottish Carer Supplement in them.
         rent = tax_on_disregarded_non_dependant_rent(
             benunit,
             period,
@@ -97,7 +99,12 @@ def _london_payroll_tax(benunit, period, parameters, london, members):
             tax=person("taxable_rent_a_room_income", period),
         )
         head = person("is_resolved_household_head", period)
-        return {"taxable_property_income": -benunit.project(rent) * head}
+        return {
+            "taxable_property_income": -benunit.project(rent) * head,
+            "taxable_social_security_income": -add(
+                person, period, NOT_COUNTED_TAXABLE_UNEARNED
+            ),
+        }
 
     other_tax = _tax_on_other_counted_income(
         person, period, parameters, use_report, counted_income_changes
