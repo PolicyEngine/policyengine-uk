@@ -112,6 +112,27 @@ def test_a_couple_shares_child_benefit_and_a_loss_counts():
     np.testing.assert_array_equal(result, expected)
 
 
+def test_statutory_pay_that_adds_up_to_the_limit():
+    # Statutory pay is a sum of its own: £73.74 + £15,722.53 is stored as
+    # £15,796.2705.
+    names = ("employment_income", "statutory_sick_pay", "statutory_maternity_pay")
+    known = (84_203.73, 73.74, 15_722.53)
+    families = [([dict(zip(names, known)), {"age": 3}], NO_CHILD_BENEFIT, WALES)]
+    expected = [True]
+    for pence, within in ((-1, True), (0, True), (1, False)):
+        for step in range(100):
+            sick_pay = step * 7_919 % 500_000
+            maternity_pay = step * 104_729 % 1_600_000
+            pay = 10_000_000 + pence - sick_pay - maternity_pay
+            amounts = (pay / 100, sick_pay / 100, maternity_pay / 100)
+            incomes = dict(zip(names, amounts))
+            families.append(([incomes, {"age": 3}], NO_CHILD_BENEFIT, WALES))
+            expected.append(within)
+    simulation = simulate(2026, families)
+    result = of_first_members(simulation, CONDITION, 2026, families)
+    np.testing.assert_array_equal(result, expected)
+
+
 def test_a_reformed_limit_holds_at_the_exact_amount():
     reform = Reform.from_dict(
         {

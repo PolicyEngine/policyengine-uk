@@ -53,7 +53,9 @@ class wales_childcare_offer_parent_condition(Variable):
         # sum, where the calculated award identifies it.
         if "bsp" in p.income.gross_income_sources:
             gross_income = gross_income - bsp_initial_payment_in_award(person, period)
-        within_income_limit = np.round(gross_income, 4) <= p.income.limit
+        # Some sources, such as statutory pay, are themselves 32-bit sums and can
+        # be a step off the penny. Allow for that, but not for half a penny.
+        within_income_limit = gross_income <= p.income.limit + 0.004
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.
