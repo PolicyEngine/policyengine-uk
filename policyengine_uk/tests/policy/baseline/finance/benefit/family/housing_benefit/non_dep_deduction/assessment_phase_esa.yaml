@@ -18,6 +18,7 @@
         weekly_hours: 0
         current_education: NOT_IN_EDUCATION
         is_in_esa_assessment_phase: true
+        esa_includes_support_component: false
     benunits:
       claimant_unit:
         members: [claimant]
@@ -46,12 +47,13 @@
         rent: 5_000
   output:
     is_on_income_related_esa: [false, true]
+    esa_includes_support_component: [false, false]
     housing_benefit_non_dep_deduction_exempt: [false, true]
     housing_benefit_non_dep_deductions: [0, 0]
     housing_benefit: [5_000, 0]
 
 - name: The same son brings the lowest deduction once the assessment phase ends
-  # 5,000 - 793 = 4,207.
+  # DWP put him in the support group. 5,000 - 793 = 4,207.
   period: 2018
   absolute_error_margin: 0.01
   input:
@@ -65,6 +67,7 @@
         weekly_hours: 0
         current_education: NOT_IN_EDUCATION
         is_in_esa_assessment_phase: false
+        esa_includes_support_component: true
   output:
     is_on_income_related_esa: [false, true]
     housing_benefit_non_dep_deduction_exempt: [false, false]

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     has_earned_income,
     lives_elsewhere,
@@ -50,8 +51,16 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
         ) | person("is_on_income_based_jsa", period)
         # Reg 74(8)(a), pension-age reg 55(8): only an award with no support
         # component, for someone outside the work-related activity group.
-        on_assessment_phase_esa = person("is_on_income_related_esa", period) & person(
-            "is_in_esa_assessment_phase", period
+        # The phase usually lasts 13 weeks. The engine carries an input into
+        # later years that have none, so count only a value supplied for this
+        # year.
+        in_assessment_phase = person("is_in_esa_assessment_phase", period)
+        on_assessment_phase_esa = (
+            person("is_on_income_related_esa", period)
+            & in_assessment_phase
+            & is_supplied_input(
+                person, "is_in_esa_assessment_phase", period, in_assessment_phase
+            )
         )
         # Read entitlement before the cap and debt deductions for the claimants
         # the award assesses. DWP can reduce the payment to nil while
