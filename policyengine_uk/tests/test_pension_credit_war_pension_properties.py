@@ -40,15 +40,21 @@ families (the sources #1952 added):
 4. Metamorphic. Pension Credit income and Guarantee Credit depend on the
    claimant's and partner's payments only as a collection: reassigning the
    amounts between the two sources and between the claimant and partner
-   changes neither, because each payment has its own £10 a week.
+   changes neither, because each payment has its own £10 a week. The one
+   exception is a carer: a war widow's pension comes off its recipient's own
+   Carer's Allowance or Carer Support Payment (SI 1979/597 reg 6(1) and Sch 1
+   para 4; SSI 2023/302 reg 16), so income then moves by the change in that
+   benefit after tax.
 5. Housing Benefit and Council Tax Reduction disregard war pensions in full on
    every route. Comparing each family with and without its payments, where
    neither run pays Guarantee Credit, both runs take the same route
    (savings-credit-only or general) and neither income floor binds, Housing
    Benefit applicable income and Council Tax Reduction applicable income
-   change by exactly the change in Pension Credit paid: on the
-   savings-credit-only route they add the savings credit payable (HB (SPC)
-   Regs 2006 reg 27), which the payments reduce, and nothing else.
+   change by exactly the change in Pension Credit paid and in a carer benefit
+   after tax: on the savings-credit-only route they add the savings credit
+   payable (HB (SPC) Regs 2006 reg 27), which the payments reduce, a war
+   widow's pension reduces its recipient's carer benefit, and nothing else
+   changes.
 """
 
 import numpy as np
@@ -192,6 +198,17 @@ def reassigned_payments(fam):
     return [(moved[2 * j], moved[2 * j + 1]) for j in range(len(fam["adults"]))]
 
 
+def carer_benefit_after_tax(get):
+    """The carer benefits paid less the family's income tax. The two runs a
+    test compares have the same other taxed income, and war pensions aren't
+    taxed, so the difference is the change in the carer benefit after tax."""
+    return (
+        get("carers_allowance")
+        + get("carer_support_payment")
+        - get("income_tax_before_winter_fuel_payment_charge")
+    )
+
+
 def pension_grid(families, payments=drawn_payments):
     """Each family once per private pension on the PENSIONS grid."""
     rows = [(fam, pension, payments(fam)) for fam in families for pension in PENSIONS]
@@ -275,10 +292,16 @@ def test_guarantee_credit_does_not_rise_with_an_afcs_payment(families):
 def test_reassigning_payments_between_sources_and_partners(families):
     get = pension_grid(families)
     get_moved = pension_grid(families, payments=reassigned_payments)
-    for variable in ["pension_credit_income", "guarantee_credit"]:
-        original, after = get(variable), get_moved(variable)
-        for i, fam in enumerate(families):
-            assert np.allclose(original[i], after[i], atol=0.01), (fam, variable)
+    carer_change = carer_benefit_after_tax(get_moved) - carer_benefit_after_tax(get)
+    income, moved_income = (g("pension_credit_income") for g in (get, get_moved))
+    credit, moved_credit = (g("guarantee_credit") for g in (get, get_moved))
+    for i, fam in enumerate(families):
+        if fam["carer"] is None:
+            assert np.allclose(carer_change[i], 0, atol=0.01), fam
+        change = moved_income[i] - income[i]
+        assert np.allclose(change, carer_change[i], atol=0.01), fam
+        same = np.isclose(carer_change[i], 0, atol=0.005)
+        assert np.allclose(credit[i][same], moved_credit[i][same], atol=0.01), fam
 
 
 def no_payments(fam):
@@ -309,12 +332,21 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
             == b["in_receipt_of_savings_credit_only"].astype(bool)
         )
     )
-    paid_change = a["pension_credit"] - b["pension_credit"]
+    carer_change = carer_benefit_after_tax(with_payments) - carer_benefit_after_tax(
+        without
+    )
+    paid_change = a["pension_credit"] - b["pension_credit"] + carer_change
     for income in [
         "housing_benefit_applicable_income",
         "council_tax_reduction_applicable_income",
     ]:
         compared = same_route & (a[income] > 0) & (b[income] > 0)
+        if income == "council_tax_reduction_applicable_income":
+            # Scotland's pension-age scheme counts Carer Support Payment before
+            # the overlap (#2820), so it doesn't follow the payment.
+            for i, fam in enumerate(families):
+                if fam["country"] == "SCOTLAND" and fam["carer"] is not None:
+                    compared[i] = False
         assert np.allclose(
             (a[income] - b[income])[compared], paid_change[compared], atol=0.01
         ), (families, income)
