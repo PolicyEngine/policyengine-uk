@@ -158,3 +158,90 @@
         members: [second, partner]
   output:
     meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: [true, false]
+
+- name: A couple's income after two kinds of pension contribution is exactly at the limit
+  # Pay less contributions of 2,000.08 + 33,000.04 each: 8,095.00 + 8,095.00 is 16,190.00.
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 40
+        is_benunit_head: true
+        employment_income: 43_095.12
+        employee_pension_contributions_reported: 2_000.08
+        personal_pension_contributions: 33_000.04
+      partner:
+        age: 40
+        employment_income: 43_095.12
+        employee_pension_contributions_reported: 2_000.08
+        personal_pension_contributions: 33_000.04
+      child:
+        age: 2
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        is_married: true
+        child_tax_credit: 1
+    households:
+      home:
+        members: [claimant, partner, child]
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true
+
+- name: A couple's income after two kinds of pension contribution is a penny over the limit
+  # Pay less contributions of 2,000.01 + 33,000.01 each: 8,095.00 + 8,095.01 is 16,190.01.
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 40
+        is_benunit_head: true
+        employment_income: 43_095.02
+        employee_pension_contributions_reported: 2_000.01
+        personal_pension_contributions: 33_000.01
+      partner:
+        age: 40
+        employment_income: 43_095.03
+        employee_pension_contributions_reported: 2_000.01
+        personal_pension_contributions: 33_000.01
+      child:
+        age: 2
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        is_married: true
+        child_tax_credit: 1
+    households:
+      home:
+        members: [claimant, partner, child]
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: false
+
+- name: A couple's income after two kinds of pension contribution is a penny under the limit
+  # Pay less contributions of 2,000.08 + 33,000.04 each: 8,095.00 + 8,094.99 is 16,189.99.
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 40
+        is_benunit_head: true
+        employment_income: 43_095.12
+        employee_pension_contributions_reported: 2_000.08
+        personal_pension_contributions: 33_000.04
+      partner:
+        age: 40
+        employment_income: 43_095.11
+        employee_pension_contributions_reported: 2_000.08
+        personal_pension_contributions: 33_000.04
+      child:
+        age: 2
+    benunits:
+      family:
+        members: [claimant, partner, child]
+        is_married: true
+        child_tax_credit: 1
+    households:
+      home:
+        members: [claimant, partner, child]
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true
