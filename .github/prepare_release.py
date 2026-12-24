@@ -1,7 +1,8 @@
 """Make the release's version commit on the latest main, and push it.
 
 The release workflow (.github/workflows/versioning.yaml) runs this once per
-release, one run at a time:
+release. Automatic runs go one at a time; a run someone asked for can overlap
+one:
 
     python3 .github/prepare_release.py --towncrier "uvx --from towncrier==X towncrier" \\
         --github-output "$GITHUB_OUTPUT"
@@ -11,9 +12,11 @@ version commit, or ``changelog.d`` has no fragments, there is nothing to
 release. Otherwise it bumps the version
 (.github/bump_version.py, which also moves uv.lock's entry for this package),
 builds the changelog (towncrier), commits that as "Update package version",
-checks the commit changes nothing else, and pushes it to main. If main moved in the meantime the push is rejected; the next
-attempt starts again from the new tip, so the version and changelog always
-describe the commit they sit on. It never force-pushes.
+checks the commit changes nothing else, and pushes it to main. If main moved in
+the meantime the push is rejected; the next attempt starts again from the new
+tip, so the version and changelog always describe the commit they sit on. If
+another run has just pushed the very same commit, this push succeeds too, and
+both runs report the one commit on main. It never force-pushes.
 
 With ``--hold-for-queue HOURS`` it also pushes no version commit while GitHub
 is testing merge queue groups, unless the last version commit is at least HOURS
