@@ -6,10 +6,13 @@ class childcare_grant_award_balance(Variable):
     entity = Person
     label = "Childcare Grant annual award balance before charges"
     documentation = (
-        "The 52-week award ceiling less the reduction for reported assessed "
-        "dependants' income. Above the statutory upper income limit this is "
-        "zero. Without an assessment this is the unreduced annual ceiling, "
-        "and the household-income proxy is tested separately."
+        "The 52-week award ceiling less the reduction for dependants' income. "
+        "Above the statutory upper income limit this is zero. The dependants' "
+        "income is the reported assessment, or childcare_grant_household_income "
+        "where none is reported, or the model's estimate where neither is. The "
+        "household contribution, which the law takes off when household income "
+        "including the student's own is above £39,796, is not modelled, so a "
+        "student with a high income of their own can be given too much."
     )
     definition_period = YEAR
     unit = GBP
@@ -35,7 +38,15 @@ class childcare_grant_award_balance(Variable):
         upper_limit = where(
             one_child, p.income_limit.one_child, p.income_limit.two_or_more_children
         )
-        income = person("childcare_grant_assessed_dependants_income", period)
+        assessed_income = person("childcare_grant_assessed_dependants_income", period)
+        entered_income = person("childcare_grant_household_income", period)
+        # Core gives everyone else the default, -1, when one person's figure
+        # is entered.
+        income = select(
+            [assessed_income >= 0, entered_income >= 0],
+            [assessed_income, entered_income],
+            default=person("childcare_grant_estimated_dependants_income", period),
+        )
 
         # Core stores currency inputs as float32. Recover whole pence before
         # comparing to the ceiling or subtracting two large amounts near it.
@@ -43,7 +54,4 @@ class childcare_grant_award_balance(Variable):
         excess_pence = max_(income_pence - round_(lower_limit * 100), 0)
         reduction_pence = excess_pence * p.assessed_income.reduction_rate
         balance_pence = max_(round_(annual_maximum * 100) - reduction_pence, 0)
-        assessed_balance = where(
-            income_pence <= round_(upper_limit * 100), balance_pence / 100, 0
-        )
-        return where(income >= 0, assessed_balance, annual_maximum)
+        return where(income_pence <= round_(upper_limit * 100), balance_pence / 100, 0)

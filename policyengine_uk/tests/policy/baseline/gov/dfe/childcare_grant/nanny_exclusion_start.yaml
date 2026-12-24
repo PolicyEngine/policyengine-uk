@@ -1,0 +1,95 @@
+# S.I. 2026/130 reg 2(2)(a) and (4): the exclusion of nannies applies to
+# academic years beginning on or after 1 August 2026. An academic year begins
+# on 1 January, 1 April, 1 July or 1 September.
+# https://www.legislation.gov.uk/uksi/2026/130/regulation/2
+# One child with £6,000 of charges: 85% is £5,100.
+- name: Case 1, an academic year beginning on 1 January 2026 can still use a nanny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student: &student
+        age: 22
+        is_parent: true
+        current_education: TERTIARY
+        childcare_grant_full_time_student: true
+        childcare_grant_provider_is_nanny: true
+        childcare_grant_academic_year_start: JANUARY
+      child: &child
+        age: 5
+        childcare_expenses: 6_000
+    benunits: &benunits
+      benunit:
+        members: [student, child]
+    households: &households
+      household:
+        members: [student, child]
+        country: ENGLAND
+  output:
+    childcare_grant: [5_100, 0]
+
+- name: Case 2, an academic year beginning on 1 April 2026 can still use a nanny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        <<: *student
+        childcare_grant_academic_year_start: APRIL
+      child: *child
+    benunits: *benunits
+    households: *households
+  output:
+    childcare_grant: [5_100, 0]
+
+- name: Case 3, an academic year beginning on 1 July 2026 can still use a nanny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        <<: *student
+        childcare_grant_academic_year_start: JULY
+      child: *child
+    benunits: *benunits
+    households: *households
+  output:
+    childcare_grant: [5_100, 0]
+
+- name: Case 4, an academic year beginning on 1 September 2026 cannot use a nanny.
+  period: 2026
+  input:
+    people:
+      student:
+        <<: *student
+        childcare_grant_academic_year_start: SEPTEMBER
+      child: *child
+    benunits: *benunits
+    households: *households
+  output:
+    childcare_grant: [0, 0]
+
+- name: Case 5, an academic year beginning on 1 January 2027 cannot use a nanny.
+  period: 2027
+  input:
+    people:
+      student: *student
+      child: *child
+    benunits: *benunits
+    households: *households
+  output:
+    childcare_grant: [0, 0]
+
+- name: Case 6, an academic year beginning on 1 September 2025 can use a nanny.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        <<: *student
+        childcare_grant_academic_year_start: SEPTEMBER
+      child: *child
+    benunits: *benunits
+    households: *households
+  output:
+    childcare_grant: [5_100, 0]
