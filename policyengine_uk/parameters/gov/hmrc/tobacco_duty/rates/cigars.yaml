@@ -1,5 +1,38 @@
 description: Tobacco duty cigars amount per kilogram.
 values:
+  '2015-03-18':
+    value: 236.37
+    metadata:
+      effective_time: '18:00:00'
+  '2016-03-16':
+    value: 245.01
+    metadata:
+      effective_time: '18:00:00'
+  '2017-03-08':
+    value: 259.44
+    metadata:
+      effective_time: '18:00:00'
+  '2017-11-22':
+    value: 270.96
+    metadata:
+      effective_time: '18:00:00'
+  '2018-10-29':
+    value: 284.76
+    metadata:
+      effective_time: '18:00:00'
+  '2020-03-11':
+    value: 296.04
+    metadata:
+      effective_time: '18:00:00'
+  '2020-11-16': 305.32
+  '2021-10-27':
+    value: 327.92
+    metadata:
+      effective_time: '18:00:00'
+  '2023-03-15':
+    value: 367.61
+    metadata:
+      effective_time: '18:00:00'
   '2023-11-22':
     value: 395.03
     metadata:
