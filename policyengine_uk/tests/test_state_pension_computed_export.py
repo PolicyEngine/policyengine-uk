@@ -181,6 +181,43 @@ def test_a_dictionary_of_one_component_keeps_the_native_8320_pension(first):
     assert_same_pensions(original, reloaded)
 
 
+class AdditionalFromTheYearBefore(Reform):
+    def apply(self):
+        class additional_state_pension(Variable):
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+
+            def formula_2025(person, period, parameters):
+                return person(ADDON, period.last_year)
+
+        self.update_variable(additional_state_pension)
+
+
+@pytest.mark.parametrize("export", [computed_frame, dictionary_frame])
+@pytest.mark.parametrize("first", [BASIC, NEW])
+def test_completing_one_year_exports_no_part_of_the_year_before(export, first):
+    original = native_simulation(reform=AdditionalFromTheYearBefore)
+    values(original, first, DATA_YEAR + 1)
+    # Completing 2025 calculates 2024's additional pension, and nothing else of
+    # 2024's. On its own in the export, the reload would pay 8320 + 3913 in 2024.
+    exported = export(original)
+    for name in COMPONENTS:
+        assert f"{name}__{DATA_YEAR + 1}" in exported
+        assert f"{name}__{DATA_YEAR}" not in exported
+    reloaded = Microsimulation(dataset=exported, reform=AdditionalFromTheYearBefore)
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [TOTAL], atol=0.01, rtol=0
+    )
+    assert_same_pensions(original, reloaded, (DATA_YEAR, DATA_YEAR + 1))
+
+    # The second export finds that stored part, and completes its year too.
+    again = Microsimulation(
+        dataset=export(original), reform=AdditionalFromTheYearBefore
+    )
+    assert_same_pensions(original, again, (DATA_YEAR, DATA_YEAR + 1))
+
+
 def test_a_dictionary_adds_no_component_when_none_was_calculated():
     original = native_simulation()
     exported = original.to_input_dict(include_computed_variables=True)
@@ -538,3 +575,21 @@ def test_a_monthly_redefinition_is_not_newly_calculated_for_a_year():
     assert exported[f"{BASIC}__2024-06"].tolist() == [100]
     assert f"{BASIC}__{DATA_YEAR}" not in exported
     assert exported[f"{ADDON}__{DATA_YEAR}"].tolist() == [0]
+
+
+@pytest.mark.parametrize("export", [computed_frame, dictionary_frame])
+@pytest.mark.parametrize("first", COMPONENTS)
+@pytest.mark.parametrize("also", [None, BASIC, ADDON])
+@pytest.mark.parametrize("year", [2025, 2026, 2027])
+def test_probe_chain(export, first, also, year):
+    original = native_simulation(reform=AdditionalFromTheYearBefore)
+    if also:
+        values(original, also, DATA_YEAR)
+    values(original, first, year)
+    source = original.clone()
+    truth = native_simulation(reform=AdditionalFromTheYearBefore)
+    for _ in range(3):
+        reloaded = Microsimulation(
+            dataset=export(source), reform=AdditionalFromTheYearBefore
+        )
+        assert_same_pensions(truth, reloaded, range(DATA_YEAR, 2029))
