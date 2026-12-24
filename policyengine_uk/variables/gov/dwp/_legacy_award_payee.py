@@ -160,24 +160,54 @@ def holds_couple_esa_award(benunit, period):
     support group or the work-related activity group.
 
     A support component (esa_includes_support_component) can outlast the award
-    it came with, so a partner whose own award has ended doesn't count. The
-    holder is the claimant or partner with an open report. With no open report
-    (an award entered directly), it is the head, or else the elder, of those
-    without a closed one. This names a person whether or not the award is
+    it came with, so the other member's component doesn't count. The holder is
+    the claimant or partner who reports the award. Where both report one:
+
+    - a member whose own award has ended (esa_income_report_closed) gives way
+      to one whose award hasn't;
+    - then a member who cannot be the claimant gives way to one who can: they
+      have reached pensionable age or are in remunerative work, or their
+      partner works too many hours (the tests in esa_income_eligible);
+    - if that leaves both, the reports don't say whose award it is, and both
+      count.
+
+    Where neither reports one (an award entered directly), the holder is the
+    head, or else the elder, as in has_own_esa_award, unless only that
+    member's award has ended. Where the awards of both have ended, as a
+    Universal Credit claim ends them, the closure can't say whose award it is
+    and is left out: only a held award (entered directly, or kept by
+    disable_simulated_benefits) is then positive, and the reports behind it
+    name the holder. This names a person whether or not the award is
     positive: the caller tests the award.
     """
     person = benunit.members
+
+    def prefer(members, condition):
+        preferred = members & condition
+        return where(benunit.project(benunit.any(preferred)), preferred, members)
+
     couple = person("is_claimant_or_partner", period)
-    reports = couple & (person("esa_income_reported", period) > 0)
-    closed = reports & person("esa_income_report_closed", period)
-    open_report = reports & ~closed
-    order = (
-        closed * 10_000
-        - person("is_benunit_head", period) * 1_000
-        - person("age", period)
+    couple = prefer(couple, ~person("esa_income_report_closed", period))
+    reporters = couple & (person("esa_income_reported", period) > 0)
+    works_as_partner = (
+        person("is_claimant_or_partner", period)
+        & ~person("is_carer_for_benefits", period)
+        & (
+            person("esa_income_remunerative_work_hours", period)
+            >= benunit.simulation.tax_benefit_system.parameters(
+                period
+            ).gov.dwp.ESA.income.remunerative_work.partner_hours
+        )
     )
+    partner_works = benunit.project(benunit.sum(works_as_partner)) > works_as_partner
+    can_claim = ~(
+        person("is_SP_age", period)
+        | person("esa_income_claimant_remunerative_work", period)
+        | partner_works
+    )
+    head_first = person("is_benunit_head", period) * 1_000 + person("age", period)
     return where(
-        benunit.project(benunit.any(open_report)),
-        open_report,
-        couple & (person.get_rank(benunit, order, condition=couple) == 0),
+        benunit.project(benunit.any(reporters)),
+        prefer(reporters, can_claim),
+        couple & (person.get_rank(benunit, -head_first, condition=couple) == 0),
     )

@@ -8,8 +8,12 @@ scheme until winter 2021-22. PolicyEngine UK models it as
 `cold_weather_payment`, for each benefit unit and year
 ([#435](https://github.com/PolicyEngine/policyengine-uk/issues/435)):
 
-> amount (£25) × cold periods in the winter where the household lives × whether
-> the family qualifies
+> amount (£25) × cold periods in the winter where the household lives × the
+> number of payments due
+
+One payment is due to the claimant or couple if they qualify. Another is due to
+anyone else in the benefit unit, such as a grown-up child, who qualifies through
+their own award of income-related Employment and Support Allowance.
 
 The £25 (`gov.dwp.cold_weather_payment.amount`) comes from regulation 3 of
 [SI 1988/1724][cwp-1988], and in Northern Ireland from
@@ -33,6 +37,7 @@ awards and circumstances, as a stand-in for the days of the cold period.
 | Universal Credit, other | No claimant is employed or gainfully self-employed, and a claimant has limited capability for work or the family has a child under 5 |
 | Income Support, income-based Jobseeker's Allowance | A child under 5; a disability, severe disability, enhanced disability or pensioner premium; or a child tax credit disability element |
 | Income-related Employment and Support Allowance | The same, except the disability premium, or the person whose award it is belongs to the support group or the work-related activity group |
+| Income-related Employment and Support Allowance of someone outside the couple | Their own award is in payment (`is_on_income_related_esa`) and they belong to the support group (`esa_includes_support_component`) |
 | Support for Mortgage Interest | The input `winter_heating_payment_mortgage_interest_eligible` |
 
 Regulation 1A(6) says that "the person" must be out of work.
@@ -43,6 +48,12 @@ Universal Credit: both members of a couple who claim together, and only the
 claimant where the partner can't be part of the claim
 (`uc_is_ineligible_partner`). It measures a child's age
 on 15 January, the middle of the winter.
+
+Where both members of a couple report income-related Employment and Support
+Allowance, the model takes the award to belong to the one who can be its
+claimant: under pensionable age, not in work beyond the permitted limits, and
+with a partner who works less than 24 hours a week. If both can, it counts the
+group of either.
 
 The model leaves out:
 
@@ -55,8 +66,13 @@ The model leaves out:
   the input. Someone who also receives Pension Credit qualifies through that.
 - **The work-related activity group without an input.** The model assumes that
   a person with an award of their own is in the support group, which qualifies.
-  Set `winter_heating_payment_esa_work_related_activity_group` for the other
-  group.
+  Set `winter_heating_payment_esa_work_related_activity_group` where the
+  claimant or partner is in the other group. No input covers someone outside
+  the couple who is in that group.
+- **Other awards of someone outside the couple.** Their income-based Jobseeker's
+  Allowance qualifies only with a premium or a young child, and the model
+  doesn't work those out for them. The same goes for their Employment and
+  Support Allowance if they are outside the support group.
 - **Income-related Employment and Support Allowance that ended in 2026.** Awards
   ended in Great Britain on 1 July 2026 and in Northern Ireland on 1 October
   2026, before winter 2026-27. An award saved for a claimant with an appointee
@@ -117,7 +133,7 @@ is old, so these counts are rougher than the others.
 
 **Other winters.** Every other winter from 2015-16 takes the plain average of
 the region's counts in the table: eleven winters in England and Wales, and five
-in Northern Ireland. The table starts in 2015-16, the first winter the model
+in Northern Ireland. The average makes no allowance for a changing climate. The table starts in 2015-16, the first winter the model
 covers; DWP's figures for 2010-11 to 2014-15 aren't used. The winter of 2026-27
 isn't over, so it takes the average too. Replace
 the average with the actual count each April, when DWP publishes the season's
