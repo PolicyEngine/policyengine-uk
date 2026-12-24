@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
+    _working_age_hospital_scope,
+)
+
+FIRST_PREMIUM_RATE_YEAR = 2015
 
 
 class housing_benefit_special_earnings_disregard_eligible(Variable):
@@ -26,9 +31,9 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     continuous incapacity for 196 days if terminally ill or 364 days otherwise
     (5(1)(c)), assessed LCW/LCWRA or the specified assessment-phase exceptions
     (5(1)(d)), and protected earlier HB awards with eight-week continuity
-    (5(2)-(3)). Pension age disability payment, Scottish adult disability
-    living allowance and adult disability payment also lack dedicated
-    variables here; their upstream mapping to AA/DLA/PIP is not verified.
+    (5(2)-(3)). Pension age disability payment and Scottish adult disability
+    living allowance also lack dedicated variables; their upstream mapping to
+    AA/DLA is not verified.
     These residual routes require pre-assessed eligibility. Existing benefit
     qualification approximations are inherited.
     """
@@ -59,6 +64,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
     )
 
     def formula(benunit, period, parameters):
+        # Working-age para. 3(2) asks whether the applicable amount includes
+        # the disability premium or the severe disability premium.
         working = (benunit("disability_premium", period) > 0) | (
             benunit(
                 "housing_benefit_severe_disability_premium_before_hospital_rules",
@@ -66,6 +73,21 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
             )
             > 0
         )
+        # Housing Benefit's own severe disability premium also covers a couple
+        # who qualify through a hospital stay (Sch. 3 para. 14(5)). Count it
+        # only where benefits_premiums puts it in a working-age applicable
+        # amount. The premium's rates start in 2015-16.
+        if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
+            working = working | (
+                _working_age_hospital_scope(benunit, period, parameters)
+                & (benunit("housing_benefit_severe_disability_premium", period) > 0)
+            )
+        # Carers can reduce that premium to nil and leave the shared one. The
+        # shared premium still counts here, as it did before: such a couple
+        # receive a qualifying benefit, which usually gives the disability
+        # premium (para. 13(1)(a)). The model doesn't work that premium out
+        # from PIP alone, and para. 13(9) rules it out where the claimant has
+        # limited capability for work.
         person = benunit.members
         qualifying_receipt = (
             add(

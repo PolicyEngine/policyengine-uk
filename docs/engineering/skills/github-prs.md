@@ -81,6 +81,11 @@ commit on the latest `main` with `.github/bump_version.py` and `towncrier build`
 builds the wheel and sdist once from that commit, and runs the full test suite
 on the installed wheel. It publishes those same files to PyPI only if every
 check passed, then tags the version commit.
+While the merge queue is testing groups, an automatic release waits, because a
+version commit makes GitHub start those tests again. It goes out on the first
+run that finds the queue empty, or the first run at least six hours after the
+last version commit. A run starts on each push and every two hours. To release
+without waiting for the queue, run the workflow from the Actions page.
 Do not manually edit `CHANGELOG.md` or bump `pyproject.toml` in an ordinary PR
 unless the user or maintainer explicitly asks. The type controls the inferred
 version bump: `breaking` is major, `added` and `removed` are minor, and other
@@ -132,9 +137,16 @@ This exempts the PR from changing a test only when no file under
 `policyengine_uk/` outside `policyengine_uk/tests/` is added, modified,
 type-changed or deleted, and neither `pyproject.toml` nor `uv.lock` changes.
 Dependency changes can change model results, so they also require a test.
-The workflow runs the trusted base-branch checker and reads test files from
-the PR head's git objects, rejecting symlinked test paths. It validates the
-named reproducer without running PR code or testing against the old code.
+The `pull_request` workflow comes from the PR merge configuration, so a PR
+can edit its own workflow and bypass the configured check. Review changes
+to `.github/workflows/pr_fix_evidence.yaml` and `.github/check_fix_pr.py`
+before relying on a passing result.
+
+As configured, the workflow uses a read-only token and checks out
+`github.event.pull_request.base.sha` to run the checker from that immutable
+base commit. The checker reads test files from the PR head's git objects,
+rejecting symlinked test paths. It validates the named reproducer without
+checking out, importing or running PR code, or testing against the old code.
 
 ## Required Axiom Line
 
