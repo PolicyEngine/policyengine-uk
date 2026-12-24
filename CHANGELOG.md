@@ -1,3 +1,44 @@
+## [3.18.0] - 2026-12-24
+
+### Added
+
+- Add a VAT rate for domestic gas (gov.hmrc.vat.domestic_gas_rate, by nation), so a change to VAT on gas no longer moves the rate on every other reduced-rate good.
+- Add per-fuel growth parameters for household electricity and gas prices (gov.economic_assumptions.energy_prices.fuel_growth), empty by default, so a reform can move one fuel's price apart from the other after the ONS outturn.
+- Added fixed 2025 National Travel Survey regional surface-rail reference means, with availability and reference-year outputs.
+- Add a monthly eligibility flag for England's free school lunches in reception, year 1 and year 2, from September 2014.
+- Added annualised Minimum Income Standard before- and after-housing-cost research budgets for four explicitly selected April 2026 household examples.
+- Add Education Maintenance Allowance for the 2026-27 academic year in Wales, Northern Ireland and Highland schools, worked out from supplied assessment facts; the existing reported inputs don't change.
+- Added an opt-in Category D pension financial assessment for people aged 80 or over in Great Britain and Northern Ireland from 2026–27.
+- Pay Scotland's £100 Household Energy Payment in 2026-27 to households in Council Tax bands A to D and to Council Tax Reduction recipients in any band.
+
+### Changed
+
+- Uprate Scottish council tax bills by the published Band D increases in 2025–26 and 2026–27.
+- Estimate the potential wages of non-workers in the participation response functions from workers of the same region, sex and five-year age group, and use wider groups where a group has too few workers.
+- Pinned the Newham mixed-scheme and pensioner-student Council Tax Reduction examples in the claimant property test.
+
+### Fixed
+
+- Keep an exported input frame's data year when it is reloaded with inputs for earlier years, so the State Pension still reads the reported amount, and warn when a frame's data year is ambiguous or has no inputs.
+- Give the Child Tax Credit family element values for 2003-04 to 2014-15 (£545 a year, or £1,090 while a child is under one until 5 April 2011, averaged over the year from the first qualifying birth), with 2015-16 onwards unchanged; the other Child Tax Credit elements and the income thresholds still have no values before 2015-16, so the model cannot yet calculate a whole award for those years.
+- Fixed Marriage Allowance and income tax calculations for allowance aggregates containing scalar parameters, including parameter-backed component lists.
+- Restore the PIP, fuel duty, Welsh Land Transaction Tax, Child Benefit, TV licence and Scottish Land and Buildings Transaction Tax documentation pages with refreshed outputs and repair the evidence check trigger.
+- Added employment Payroll Giving donations and their Income Tax, Universal Credit and related income-test treatment.
+- Updated Scottish water charge projections to WICS's 2027-33 Final Determination central forecast, including its West Central Bioresources assumption and excluding the uncertain-cost allowance.
+- Keep rest-of-UK taxpayers at an income tax band limit in the lower band, including limits extended by Gift Aid.
+- Use the after housing costs price index to rebase real household income after housing costs, falling back to CPI on both dates when either year precedes modeled coverage or lacks an AHC index value.
+- End Working Tax Credit on an ordinary Universal Credit claim, retaining the pension-age exception, and apply the same claim screen to the qualifying-young-person test.
+- Capital Gains Tax now uses the 18% and 28% main rates of 2015-16, with 10% and 20% from 2016-17, and annual exempt amounts of £11,100 for 2015-16 and 2016-17 and £11,300 for 2017-18.
+- Clarified maintenance income limits, historical Widowed Parent's Allowance treatment and Bereavement Support Payment claim windows in the documentation.
+- Reduced repeated Pension Credit counterfactual calculations after simulation resets and input updates, preserving retained input values.
+- Keep annual State Pension components together in computed DataFrame exports so reloading a supplied split preserves the pension total.
+- Leave Child Benefit out of working-age Council Tax Reduction income in Great Britain where the applicant has no Universal Credit, which raises awards in Merton, Kingston upon Thames, Newham and Westminster.
+- Merton's working-age Council Tax Reduction now counts tariff income of £1 a week for each £250, or part of £250, of capital above £6,000 for applicants without Universal Credit.
+- Newham's working-age Council Tax Reduction now uses the council's rules for 2015-16 to 2024-25: up to 80% of the bill to March 2019 and 90% to March 2025, a £16,000 capital limit, a 20% taper and tariff income from capital above £6,000.
+- Leave the calculated first-month Bereavement Support Payment out of income for Oxford's Council Tax Reduction and the Childcare Offer for Wales income limit.
+- Automatic releases now usually wait while the merge queue is testing pull requests, until about six to eight hours after the last version commit, so they restart those tests less often.
+
+
 ## [3.17.0] - 2026-12-23
 
 ### Added
