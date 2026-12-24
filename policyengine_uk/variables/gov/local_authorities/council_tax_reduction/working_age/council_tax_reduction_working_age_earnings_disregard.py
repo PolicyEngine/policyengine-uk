@@ -369,8 +369,16 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             & (benunit("WTC_worker_element", period) > 0)
         )
         # Paragraph 18(2)(b)(iv)(bb) identifies the worker only for a couple.
+        # Someone absent from work because they are ill isn't in remunerative
+        # work (regulation or paragraph 10(7) of the schemes), so a single
+        # hospital patient's own hours don't count here.
+        single_in_work = ~couple & benunit.any(
+            claimant_or_partner
+            & remunerative
+            & ~_disability_payment_suspended_in_hospital(person, period)
+        )
         disability_work = has_disability_premium & (
-            disabled_worker | (london & ~couple & in_work)
+            disabled_worker | (london & single_in_work)
         )
         work_condition = (
             wtc_worker

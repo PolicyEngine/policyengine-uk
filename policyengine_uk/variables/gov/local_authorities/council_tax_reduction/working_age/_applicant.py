@@ -15,7 +15,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_kingston_upon_thames_working_age,
     is_merton_working_age,
     is_newham_working_age,
+    is_scotland_scheme,
     is_westminster_working_age,
+    uses_pre_2022_scottish_ctr,
 )
 
 
@@ -75,7 +77,7 @@ def hospital_premium_rules_apply(benunit, period):
 
     Scotland, Wales, Merton, Kingston upon Thames, Newham and Westminster.
     Westminster bases its scheme on the Default Scheme (SI 2012/2886), whose
-    Sch 3 paras 10 and 11 the other three councils' schemes repeat.
+    Sch 3 paras 10 and 11 the other three councils' schemes follow.
     """
     area = benunit.household("local_authority", period)
     country = benunit.household("country", period)
@@ -89,13 +91,64 @@ def hospital_premium_rules_apply(benunit, period):
     )
 
 
-def disability_benefit_stopped_in_hospital(benunit, period):
+def _applicant_with_universal_credit_keeps_premium(
+    benunit, period, parameters, patient, under_age
+):
+    """Whether a Scottish family with Universal Credit still gets the disability
+    premium for a hospital patient.
+
+    SSI 2021/249 Sch 1 para 12(8) looks at the applicant's limited capability for
+    work, and at the partner's only where the partner has the award or shares a
+    joint one. A patient with an award is treated as having limited capability
+    (UC Regs 2013 Sch 8 para 2). So the premium is due only where the applicant
+    alone has the award, their partner is the patient, and the applicant doesn't
+    have limited capability for work. That happens where the patient can't be a
+    joint claimant (uc_is_ineligible_partner). If no applicant is named, the
+    couple choose who applies.
+
+    A joint award shut the patient's partner out only from 3 November 2022 (SSI
+    2022/271). The model applies that to the whole of 2022-23.
+    """
+    person = benunit.members
+    applicant_or_partner = working_age_applicant_or_partner(person, period)
+    has_award = applicant_or_partner & person("is_uc_single_or_joint_claimant", period)
+    liable = applicant_or_partner & person(
+        "council_tax_reduction_liable_person", period
+    )
+    named = liable & person("is_council_tax_reduction_applicant", period)
+    can_apply = liable & (named | ~benunit.project(benunit.sum(named) == 1))
+    limited_capability = (
+        patient
+        | person("uc_limited_capability_for_work", period)
+        | person("uc_limited_capability_for_WRA", period)
+        | person("has_own_esa_award", period)
+    )
+    partner_is_patient = patient & ~has_award
+    # Since 20 June 2022 only one of the couple need be under pension age (para
+    # 11(b)), and the one with the award is. The model reads 30 April.
+    if period.start.year < 2023:
+        partner_is_patient = partner_is_patient & under_age
+    return (
+        is_scotland_scheme(benunit.household("country", period))
+        & ~uses_pre_2022_scottish_ctr(benunit, period, parameters)
+        & benunit.any(has_award & can_apply & ~limited_capability)
+        & benunit.any(partner_is_patient)
+    )
+
+
+def disability_benefit_stopped_in_hospital(benunit, period, parameters):
     """Whether the disability premium is due because a hospital stay stopped
     the applicant's or partner's disability benefit.
 
     SSI 2021/249 Sch 1 para 12(1)(a)(iii) to (iiic); before April 2022, SSI
     2012/303 Sch 1 para 10(1)(a)(iii); WSI 2013/3029 Sch 7 para 10(1)(a)(iii)
     and (iv); Sch 3 para 10(1)(a)(iii) and (iv) of the London schemes.
+
+    Head (iv) of the Welsh and London schemes, on Personal Independence Payment,
+    mentions only the applicant's hospital stay. The model reads it as the stay of
+    whichever partner's payment stopped. A couple may choose who applies (SI
+    2012/2885 Sch 8 para 4(1); WSI 2013/3029 Sch 13 para 1(1)), and a patient who
+    applies qualifies on either reading.
     """
     person = benunit.members
     patient = working_age_applicant_or_partner(person, period) & (
@@ -109,26 +162,29 @@ def disability_benefit_stopped_in_hospital(benunit, period):
         return benunit.any(patient)
     # The patient must be under pension age (WSI 2013/3029 Sch 7 para 9; SSI
     # 2021/249 Sch 1 para 11; Sch 3 para 9 of the London schemes). Since 20
-    # June 2022 Scotland asks this of only one member of a couple. The model
-    # keeps the stricter test because it cannot change an award: a couple with
-    # one member over pension age is in the working-age scheme only with
-    # Universal Credit, which rules the premium out below, or with a benefit
-    # that already gives the full reduction.
+    # June 2022 Scotland asks this of only one member of a couple. Without
+    # Universal Credit the model keeps the stricter test because it cannot
+    # change an award: a couple with one member over pension age is then in the
+    # working-age scheme only with a benefit that already gives the full
+    # reduction.
     under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
     # Limited capability for work rules the premium out (SSI 2021/249 Sch 1
     # para 12(8); WSI 2013/3029 Sch 7 para 10(8); Sch 3 para 10(8) of the
-    # London schemes). A hospital patient on Universal Credit is treated as
-    # having it (UC Regs 2013 Sch 8 para 2). Welsh and London applicants on
-    # Universal Credit have no premiums at all.
-    excluded = benunit(
-        "council_tax_reduction_working_age_has_universal_credit", period
-    ) | benunit(
-        "council_tax_reduction_applicant_has_limited_capability_for_work", period
+    # London schemes). Welsh and London applicants on Universal Credit have no
+    # premiums at all.
+    patient_counts = where(
+        benunit("council_tax_reduction_working_age_has_universal_credit", period),
+        _applicant_with_universal_credit_keeps_premium(
+            benunit, period, parameters, patient, under_age
+        ),
+        benunit.any(patient & under_age),
     )
     return (
-        benunit.any(patient & under_age)
+        patient_counts
         & hospital_premium_rules_apply(benunit, period)
-        & ~excluded
+        & ~benunit(
+            "council_tax_reduction_applicant_has_limited_capability_for_work", period
+        )
     )
 
 
@@ -190,7 +246,7 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     )
     return (
         where(head_applies_alone, head_disabled, disability)
-        | disability_benefit_stopped_in_hospital(benunit, period),
+        | disability_benefit_stopped_in_hospital(benunit, period, parameters),
         where(
             head_applies_alone,
             head_has(
