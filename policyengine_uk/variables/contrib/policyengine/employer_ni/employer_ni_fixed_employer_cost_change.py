@@ -36,7 +36,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
 
         # Compare the baseline and reformed charges first: where a reform
         # leaves employer NI alone, pay stays where the baseline has it, and
-        # the only other baseline value worked out is Class 1A.
+        # the only other baseline values worked out are Class 1A and who is
+        # liable for Class 1.
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
@@ -51,18 +52,22 @@ class employer_ni_fixed_employer_cost_change(Variable):
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         # Each person responds to a change in their own charge, whoever else is
-        # in the simulation: their Class 1A, which can change with the value of
-        # a benefit, or their Class 1 schedule, if their employer pays Class 1
-        # on them at all. A change in the salary sacrifice cap alone gives no
-        # response here. The model assumes that employers spread that cost over
-        # everyone's pay (salary_sacrifice_broad_base_haircut), so a response
-        # by the people who sacrifice would count it twice.
-        liable = person("ni_class_1_secondary_liable", period)
+        # in the simulation. That is their Class 1A, which can change with the
+        # value of a benefit, or their Class 1: whether their employer pays it
+        # on them at all, and the schedule if so. A change in the salary
+        # sacrifice cap alone gives no response here. The model assumes that
+        # employers spread that cost over everyone's pay
+        # (salary_sacrifice_broad_base_haircut), so a response by the people
+        # who sacrifice would count it twice.
+        liable_b = person.current_law("ni_class_1_secondary_liable", period)
+        liable_r = person("ni_class_1_secondary_liable", period)
         schedule_changes = (r_b != r_r) | (p_b != p_r) | (t_b != t_r)
         baseline_class_1a = person.current_law("ni_class_1a", period)
         reform_class_1a = person("ni_class_1a", period)
-        charge_changes = (liable & schedule_changes) | (
-            baseline_class_1a != reform_class_1a
+        charge_changes = (
+            (liable_b != liable_r)
+            | (liable_r & schedule_changes)
+            | (baseline_class_1a != reform_class_1a)
         )
         if not charge_changes.any():
             return baseline_change
@@ -112,7 +117,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
             * max_(
                 ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b - t_b, 0
             )
-            * liable
+            * liable_b
         )
         c_b = ni_class_1_income + baseline_employer_ni + baseline_class_1a
 
@@ -124,8 +129,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # where k_r is the point at which the reformed charge starts: the
         # threshold plus exempt pension contributions, less the NIC-only
         # excess. The cost is continuous and strictly increasing in x, so
-        # x = K where K is at or below k_r or the person's age rules out
-        # secondary Class 1 (no reformed charge), and
+        # x = K where K is at or below k_r or the reform charges no secondary
+        # Class 1 on this person, such as an earner under 16, and
         # otherwise the linear solution above it. NIC earnings include
         # statutory pay and the excess, so this also holds where pay alone is
         # below a threshold but NIC earnings are above it, and where a reform
@@ -133,7 +138,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
         class_1_cost_target = c_b - reform_class_1a
         k_r = pen_con_subtracted_r + t_r - ni_only_earnings_r
         new_ni_class_1_income = where(
-            ~liable | (class_1_cost_target <= k_r),
+            ~liable_r | (class_1_cost_target <= k_r),
             class_1_cost_target,
             (class_1_cost_target + r_r * k_r) / (1 + r_r),
         )

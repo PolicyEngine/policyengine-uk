@@ -89,9 +89,9 @@
 - name: Before April 2026 Oxford leaves Child Benefit out of a Universal Credit parent's income (2024)
   # Children aged 3 and 5, no housing costs. UC: (393.45 + 2 x 287.92) x 12
   # = 11,631.48 less 55% x (15,839.60 - 673 x 12) = 4,269.98: 7,361.50.
-  # Paragraphs 14 to 27 count the Child Benefit of 2,212.60, which Oxford
-  # takes off again: 17,139.60 + 7,361.50 = 24,501.10 a year, 471.18 a week:
-  # band 1, 100%. Appendix 3 would give 488.73, band 2.
+  # Paragraphs 14 to 27 leave out the Child Benefit of 2,212.60:
+  # 17,139.60 + 7,361.50 = 24,501.10 a year, 471.18 a week: band 1, 100%.
+  # Appendix 3 would give 488.73, band 2.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -121,7 +121,7 @@
   output:
     universal_credit: 7_361.50
     child_benefit: 2_212.60
-    council_tax_reduction_applicable_income: 26_713.70
+    council_tax_reduction_applicable_income: 24_501.10
     oxford_council_tax_reduction: 1_800
 
 - name: Before April 2026 Oxford leaves Child Benefit out of a Universal Credit parent's income (2025)
@@ -158,7 +158,7 @@
   output:
     universal_credit: 7_631.74
     child_benefit: 2_251.60
-    council_tax_reduction_applicable_income: 27_022.94
+    council_tax_reduction_applicable_income: 24_771.34
     oxford_council_tax_reduction: 1_800
 
 - name: Before April 2026 Oxford leaves child maintenance out of a Universal Credit parent's income (2024)

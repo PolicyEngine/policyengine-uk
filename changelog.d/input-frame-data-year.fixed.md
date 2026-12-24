@@ -1,1 +1,0 @@
-Keep an exported input frame's data year when it is reloaded with inputs for earlier years, so the State Pension still reads the reported amount, and warn when a frame's data year is ambiguous or has no inputs.

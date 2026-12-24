@@ -54,6 +54,7 @@ CURRENT_LAW_READS = {
     "salary_sacrifice_broad_base_haircut",
     "salary_sacrifice_pension_ni_excess",
     "ni_class_1a",
+    "ni_class_1_secondary_liable",
     "employer_cost",
     "employer_ni_fixed_employer_cost_change",
 }
@@ -231,9 +232,9 @@ def test_each_moved_reader_reports_declared_calls(reform):
 
     assert reads_the_alias & set(readers) == set()
     assert set(readers) - reports_a_declared_call == set()
-    # The formula compares the two employer NI schedules and the two Class 1A
-    # charges first, so it reads pay, and current law's salary sacrifice terms,
-    # only where a reform changes a charge.
+    # The formula compares the two employer NI schedules, who is liable and the
+    # two Class 1A charges first, so it reads pay, and current law's salary
+    # sacrifice terms, only where a reform changes a charge.
     assert (employer_ni_comparisons_reading_pay > 0) == (
         reform == EMPLOYER_NI_RATE_RISE
     )
