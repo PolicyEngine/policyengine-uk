@@ -1,9 +1,9 @@
 description: Income-based Employment and Support Allowance personal allowance for
-  persons aged over 25.
+  persons aged 25 or over.
 metadata:
   economy: false
   period: week
-  label: Income-based ESA personal allowance (over 25)
+  label: Income-based ESA personal allowance (25 or over)
   reference:
     - title: The Employment and Support Allowance Regulations 2008, Schedule 4 paragraph 1(1)(b), rate from April 2015
       href: https://www.legislation.gov.uk/uksi/2008/794/schedule/4/paragraph/1/2015-04-06
@@ -11,6 +11,12 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/2008/794/schedule/4/paragraph/1/2020-04-13
     - title: Benefit and pension rates 2021 to 2022 (DWP, gov.uk)
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2021-to-2022/benefit-and-pension-rates-2021-to-2022
+    - title: Benefit and pension rates 2022 to 2023 (DWP, gov.uk)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2022-to-2023/proposed-benefit-and-pension-rates-2022-to-2023
+    - title: Benefit and pension rates 2023 to 2024 (DWP, gov.uk)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2023-to-2024/benefit-and-pension-rates-2023-to-2024
+    - title: Benefit and pension rates 2024 to 2025 (DWP, gov.uk)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2024-to-2025/benefit-and-pension-rates-2024-to-2025
     - title: Benefit and pension rates 2025 to 2026 (DWP, gov.uk)
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026
     - title: The Social Security Benefits Up-rating Order 2025 (SI 2025/295)
