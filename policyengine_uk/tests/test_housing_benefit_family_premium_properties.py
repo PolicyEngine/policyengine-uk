@@ -147,9 +147,11 @@ def test_family_premium_adds_to_applicable_amount(
         if age == 17
         else p.allowances.lone_parent.older
     )
-    # Each unit has one child. 2017-18 to 2025-26 are the years with a two-child
-    # limit at working age, in which the model adds no child amount.
-    limited = 2017 <= year <= 2025
+    # Each unit has one child. At working age the model adds no child amount in
+    # the years with a two-child limit on 30 April: 2017-18 to 2025-26, and in
+    # Northern Ireland, where the limit began on 11 May 2017, from 2018-19.
+    first_limited = 2018 if country == "NORTHERN_IRELAND" else 2017
+    limited = first_limited <= year <= 2025
     child_amount = 0 if limited else 52 * p.allowances.child_or_young_person
     child = 52 * p.premiums.disabled_child if receipt != "none" else 0
     esa = (

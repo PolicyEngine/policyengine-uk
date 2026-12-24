@@ -6,16 +6,18 @@ two-child limit (`housing_benefit_child_amounts`):
 
 | Regulations | Years with an amount for every child | Years left out |
 | --- | --- | --- |
-| Pension age | 2015-16, 2016-17 and from 2025-26 | 2017-18 to 2024-25 |
-| Working age | 2015-16, 2016-17 and from 2026-27 | 2017-18 to 2025-26 |
+| Pension age, Great Britain | 2015-16, 2016-17 and from 2025-26 | 2017-18 to 2024-25 |
+| Pension age, Northern Ireland | 2015-16 to 2017-18 and from 2025-26 | 2018-19 to 2024-25 |
+| Working age, Great Britain | 2015-16, 2016-17 and from 2026-27 | 2017-18 to 2025-26 |
+| Working age, Northern Ireland | 2015-16 to 2017-18 and from 2026-27 | 2018-19 to 2025-26 |
 
 The amount is the same under every set of regulations: £66.90 a week in
 2015-16, £84.66 in 2025-26 and £87.88 in 2026-27
-(`gov.dwp.housing_benefit.allowances.child_or_young_person`). The years are the
-same in Great Britain and Northern Ireland. The model takes the rule in force
-on 30 April for the whole year, so it leaves out 2024-25 for pension-age claims
-although the limit ended on 8 June 2024. It also leaves out 2017-18 in Northern
-Ireland, where the limit began on 11 May 2017.
+(`gov.dwp.housing_benefit.allowances.child_or_young_person`). The model takes
+the rule in force on 30 April for the whole year. So it leaves out 2024-25 for
+pension-age claims, although the limit ended on 8 June 2024, and it counts
+every child for the whole of 2017-18 in Northern Ireland, where the limit began
+on 11 May 2017.
 
 In the years left out, the applicable amount has no amount for any child, not
 even the first two, so the model gives a family with children less Housing
@@ -116,8 +118,9 @@ records the decision to leave this component out. A design for the limited
 years needs agreement on the required facts, their data sources, behaviour
 when facts are absent, and changes within a year. A pre-assessed
 included-child count is one possible interface; it is not a supported model
-input. The two switches in
-`gov.dwp.housing_benefit.allowances.all_children_included` say in which years
+input. The four switches in
+`gov.dwp.housing_benefit.allowances.all_children_included`, one for each age
+group's regulations in Great Britain and in Northern Ireland, say in which years
 every child counts, so a reform can include every child in a limited year.
 
 The model adds child disability premiums and the protected family premium
