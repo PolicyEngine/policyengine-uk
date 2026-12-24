@@ -43,6 +43,8 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # payment-specific survey imputation and weekly allocation are not verified.
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2022/households-below-average-income-series-quality-and-methodology-information-report-fye-2022#income-definition
     "tax_credit_covid_support_payment",
+    # HBAI includes education grants separately from state support.
+    "education_maintenance_allowance",
     "attendance_allowance",
     "afcs",
     "bsp",

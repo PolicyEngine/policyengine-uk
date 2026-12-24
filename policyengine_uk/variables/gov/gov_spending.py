@@ -71,6 +71,7 @@ GOV_SPENDING_VARIABLES = [
     "scottish_benefit_cap_mitigation",
     "scottish_young_parent_top_up",
     "tax_credit_covid_support_payment",
+    "education_maintenance_allowance",
 ]
 
 
