@@ -19,6 +19,13 @@ limit at £5,000 through 2030-31 and disapplies s21 for those years. From
 to the previous rounded year's limit. Future September CPI is a model
 forecast, not a known statutory future amount.
 
+s57 also raises Blind Person's Allowance (s38(1)) and the maximum and minimum
+Married Couple's Allowance (ss43, 45(3) and 46(3)) by the steps of the
+personal allowance, and the income limit above which Married Couple's
+Allowance falls (ss45(4) and 46(4)) by the percentage, rounded up to a
+multiple of £100 (s57(4)). None of these is frozen, so
+``add_married_and_blind_allowance_indexation`` projects them from 2027-28.
+
 Finance Act 2021 s5, as amended by Finance Act 2023 s5 and Finance Act 2026
 s10, sets the basic rate limit at £37,700 and the personal allowance at
 £12,570 for 2022-23 to 2030-31 and disapplies ss21 and 57 for those years.
@@ -145,6 +152,10 @@ INDEXED_THRESHOLDS = (
     "gov.hmrc.national_insurance.class_1.thresholds.apprentice_upper_secondary_threshold",
     "gov.hmrc.national_insurance.class_4.contribution_scale[1].threshold",
     "gov.hmrc.national_insurance.class_4.contribution_scale[2].threshold",
+    "gov.hmrc.income_tax.allowances.blind_persons_allowance.amount",
+    "gov.hmrc.income_tax.allowances.married_couples_allowance.maximum",
+    "gov.hmrc.income_tax.allowances.married_couples_allowance.minimum",
+    "gov.hmrc.income_tax.allowances.married_couples_allowance.income_limit",
 )
 
 
@@ -410,5 +421,34 @@ def add_threshold_indexation(parameters: ParameterNode) -> ParameterNode:
         class_1.employer_scale.brackets[1].threshold, secondary_threshold
     )
     for parameter in indexed:
+        (parameter.metadata or {}).pop(FILES_LAST_TAX_YEAR, None)
+    return parameters
+
+
+def add_married_and_blind_allowance_indexation(
+    parameters: ParameterNode,
+) -> ParameterNode:
+    """Index Blind Person's Allowance and Married Couple's Allowance after their
+    last stated values, each year from the rounded amount of the year before
+    (ITA 2007 s57(3) and (4)).
+
+    Runs after ``create_economic_assumption_indices``, like
+    ``add_threshold_indexation``.
+    """
+    increases = september_cpi_increases(parameters)
+    allowances = parameters.gov.hmrc.income_tax.allowances
+    married_couples_allowance = allowances.married_couples_allowance
+    for parameter, step in (
+        (allowances.blind_persons_allowance.amount, index_personal_allowance),
+        (married_couples_allowance.maximum, index_personal_allowance),
+        (married_couples_allowance.minimum, index_personal_allowance),
+        # s57(4) rounds the raised limit to £100, as s21(3) does the basic rate
+        # limit.
+        (married_couples_allowance.income_limit, index_basic_rate_limit),
+    ):
+        years = range(last_stated_tax_year(parameter), max(increases) + 1)
+        write_unstated_tax_years(
+            parameter, tax_year_path(parameter, years, increases, step)
+        )
         (parameter.metadata or {}).pop(FILES_LAST_TAX_YEAR, None)
     return parameters

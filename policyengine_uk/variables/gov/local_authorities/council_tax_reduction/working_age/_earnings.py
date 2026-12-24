@@ -71,7 +71,13 @@ def _self_employed_net_profit(person, period, parameters, london):
     profit = max_(0, person("self_employment_income", period))
     wales = is_wales_scheme(person.household("country", period))
     allowances = income_tax.allowances.personal_allowance.amount + where(
-        wales, person("blind_persons_allowance", period), 0
+        wales,
+        add(
+            person,
+            period,
+            ["blind_persons_allowance", "blind_persons_allowance_from_claim"],
+        ),
+        0,
     )
     # The basic rate is the first band of the rest-of-UK scale (ITA 2007
     # s. 6(2)) and the second of the Scottish scale, after the starter rate,
