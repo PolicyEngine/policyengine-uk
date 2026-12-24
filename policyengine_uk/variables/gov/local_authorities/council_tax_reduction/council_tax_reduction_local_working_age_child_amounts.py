@@ -28,13 +28,17 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "on or after 6 April 2017, unless a Child Tax Credit exception "
         "applied. Neither limit removes a premium. Merton and Westminster set "
         "no limit. "
-        "The model takes the order of children from ctc_child_limit_position. "
+        "The limits count only children in the applicant's family for Council "
+        "Tax Reduction, oldest first, so a child placed for adoption takes no "
+        "place. Newham's exceptions are Child Tax Credit's own, which count "
+        "the children in that credit's family. "
         "It does not model the protection each council gave existing "
         "applicants when it ended the family premium, or Newham's for "
         "children born before 1 April 2018 to existing applicants. "
         "An applicant with Universal Credit has the Universal Credit maximum "
         "amount instead of the applicable amount this variable feeds "
-        "(legacy_council_tax_reduction). Where the household head applies "
+        "(legacy_council_tax_reduction), so the amount here has no effect on "
+        "that applicant's reduction. Where the household head applies "
         "alone (council_tax_reduction_head_applies_alone), the model assumes "
         "the head has no children in their family. Pensioners and every other "
         "council's applicants get nil here."
@@ -67,8 +71,12 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         country = benunit.household("country", period)
         pensioner = benunit("council_tax_reduction_pensioner", period)
 
+        child = person("is_child_or_young_person_for_council_tax_reduction", period)
         born = birth_day(person, period)
-        position = person("ctc_child_limit_position", period)
+        # Of children born on the same day, one with a Child Tax Credit exception
+        # of its own comes last, as in ctc_child_limit_position.
+        order = born + 0.5 * person("is_CTC_child_limit_own_exception", period)
+        position = person.get_rank(benunit, order, condition=child) + 1
 
         def within_limit(p):
             return (position <= p.child_limit) | (born < p.child_limit_born_from)
@@ -89,7 +97,6 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         kingston_enhanced = (
             add(person, period, kingston.child_enhanced_disability_premium_benefits) > 0
         )
-        child = person("is_child_or_young_person_for_council_tax_reduction", period)
         has_child = benunit(
             "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
         )

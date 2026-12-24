@@ -498,6 +498,94 @@
   output:
     council_tax_reduction_local_working_age_child_amounts: [8_804.64, 13_206.96]
 
+- name: A child placed for adoption takes no place in the two-child limits
+  # The scheme leaves the placed 12-year-old out of the family, so the children
+  # aged 7 and 4 are its first and second: 2 x 4,402.32 = 8,804.64. With 52 x
+  # 92.05 = 4,786.60 for the parent, the applicable amount is above the income of
+  # 12,000 less the disregards, so Kingston upon Thames pays the whole 2,000 and
+  # Newham its 80% maximum, 1,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      k1: {age: 12, is_placed_for_adoption: true}
+      k2: {age: 7}
+      k3: {age: 4}
+      n: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      n1: {age: 12, is_placed_for_adoption: true}
+      n2: {age: 7}
+      n3: {age: 4}
+    benunits:
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [8_804.64, 8_804.64]
+    council_tax_reduction: [2_000, 1_600]
+
+- name: Newham counts twins born second and third, and Kingston upon Thames one of them
+  # Newham takes Child Tax Credit's multiple birth exception: 3 x 4,402.32 =
+  # 13,206.96. Kingston: 2 x 4,402.32 = 8,804.64.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k: {age: 40}
+      k1: {age: 10}
+      k2: {age: 4, child_limit_multiple_birth_exception: true}
+      k3: {age: 4, child_limit_multiple_birth_exception: true}
+      n: {age: 40}
+      n1: {age: 10}
+      n2: {age: 4, child_limit_multiple_birth_exception: true}
+      n3: {age: 4, child_limit_multiple_birth_exception: true}
+    benunits:
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [8_804.64, 13_206.96]
+
 - name: A child on the highest rate of DLA care brings both disability premiums
   # 52 x (87.88 + 84.46 + 33.99) = 10,729.16.
   period: 2026

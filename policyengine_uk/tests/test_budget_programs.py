@@ -167,6 +167,8 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "scottish_young_parent_top_up",
     # Issue #235 adds this separate payment after the main-branch list.
     "tax_credit_covid_support_payment",
+    # Added for issue 220 after the main-branch budget list.
+    "education_maintenance_allowance",
 ]
 
 # The rules those formulas applied: abolishing council tax removed these
