@@ -315,6 +315,15 @@ class council_tax_reduction_applicable_income(Variable):
             applicant_family,
         )
         benefits += counts_universal_credit * benunit("universal_credit", period)
+        # Oxford before Appendix 3: the model does not hold the council's
+        # student income rules (Annex 8), so it adds back what student income
+        # took off the award.
+        benefits += where(
+            uses_pre_appendix_3_oxford_ctr(benunit, period, parameters),
+            counts_universal_credit
+            * benunit("uc_award_lost_to_student_income", period),
+            0,
+        )
         # This income leaves out Child Benefit in Great Britain. Only Oxford
         # counts it, for applicants with Universal Credit under Appendix 3
         # (oxford_council_tax_reduction_universal_credit_other_income).

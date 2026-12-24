@@ -14,7 +14,8 @@ class uc_student_income(Variable):
         "student_loan_counted_for_benefits and "
         "student_grant_counted_for_benefits and the number of periods from "
         "uc_student_income_assessment_periods. It counts a whole course year "
-        "in the model year. Whether a student can get Universal Credit is a "
+        "in the model year. uc_student_income_reduction gives what it takes "
+        "off the award, period by period. Whether a student can get Universal Credit is a "
         "separate test (meets_uc_education_condition)."
     )
     definition_period = YEAR
