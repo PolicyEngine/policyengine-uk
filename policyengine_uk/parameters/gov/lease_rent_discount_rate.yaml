@@ -1,4 +1,4 @@
-description: The three lease taxes (Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax) discount each later year's rent at this rate a year to work out the net present value of the rent payable over the term of a lease.
+description: The three lease taxes (Stamp Duty Land Tax, Land and Buildings Transaction Tax and Land Transaction Tax) discount each year's rent, including the first year's, at this rate a year to work out the net present value of the rent payable over the term of a lease.
 values:
   0000-01-01:
     value: 0

@@ -57,13 +57,24 @@ from LBTT, and Wales charges no LTT on their rent.
 
 To charge a lease, enter its term in years for the year of the grant, in
 `new_residential_lease_term` or `new_non_residential_lease_term`, with the
-annual rent in `rent` or `non_residential_rent`. The model takes that rent as
-the rent for every year of the term. If later years have a different rent,
-enter the value itself in `new_residential_lease_rent_net_present_value` or
-`new_non_residential_lease_rent_net_present_value`. The bands are those the
-model reads for that year, as for a purchase. A household with neither a term
-nor a value entered pays nothing on its rent, and that includes every survey
-household.
+rent in `rent` or `non_residential_rent`. The model takes that rent as a whole
+year's rent, and as the rent for every year of the term.
+
+If this year's rent covers less than a year, or later years have a different
+rent, enter the value itself instead, in
+`new_residential_lease_rent_net_present_value_reported` or
+`new_non_residential_lease_rent_net_present_value_reported`. To work it out, add
+up the rent for each year of the term, divided by 1.035 once for the first year,
+twice for the second, and so on. For example, a shop let for six months in
+England for £200,000 in all has a value of £200,000 / 1.035 = £193,236.72, and
+SDLT is 1% of the part above £150,000, which is £432.37. Entering the £200,000
+as `non_residential_rent` with a term of 0.5 would count half of it, because the
+model would read it as the rent for a whole year. One household's reported value
+doesn't affect any other household.
+
+The bands are those the model reads for that year, as for a purchase. A
+household with neither a term nor a value entered pays nothing on its rent. No
+survey household has either, because the survey data have no lease terms.
 
 The model doesn't work out LBTT's three-yearly returns, the extra tax when a
 tenancy runs on past its term, or the rules for linked leases. In Scotland and
