@@ -56,13 +56,16 @@ class part_2_capital_income_disregarded_for_housing_benefit(Variable):
     quantity_type = FLOW
     default_value = 0
     label = "Separate Part 2 payment disregard for pension-age Housing Benefit"
-    reference = "https://www.legislation.gov.uk/uksi/2006/214/schedule/5"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2006/214/schedule/5",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/6",
+    )
     documentation = (
-        "Annual payment disregard under Schedule 5 on the GB general route "
+        "Annual payment disregard on the general route (GB Schedule 5 or NI Schedule 6) "
         "above £10,000 of Part 2 capital, capped at matched receipts. Set "
         "part_2_capital_income_disregarded_for_housing_benefit_supplied "
         "to true to use this amount, including zero. Otherwise the Pension "
-        "Credit amount applies."
+        "Credit amount applies in Great Britain and zero in Northern Ireland."
     )
 
 
@@ -97,7 +100,8 @@ class part_2_capital_income_disregarded_for_housing_benefit_supplied(Variable):
     label = "Separate Part 2 disregard supplied for Housing Benefit"
     documentation = (
         "Use this person's part_2_capital_income_disregarded_for_housing_benefit, "
-        "including zero. If false, use part_2_capital_income_disregarded."
+        "including zero. If false, use part_2_capital_income_disregarded "
+        "in Great Britain and zero in Northern Ireland."
     )
 
 

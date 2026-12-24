@@ -1130,3 +1130,47 @@ def test_childs_tag_does_not_reprice_applicants_supplied_ctr_tax():
     np.testing.assert_array_equal(
         simulation.calculate("council_tax_reduction_tax_deduction", year), [350, 350]
     )
+
+
+@pytest.mark.parametrize(
+    "year, expected", [(2009, [0, 0, 0, 1500]), (2010, [0, 1500, 0, 1500])]
+)
+def test_hb_part_2_annual_transition(year, expected):
+    # Isolate the receipt calculation from unrelated modern tax parameters.
+    # Preserve the old model before the change, without asserting earlier law.
+    from policyengine_core.periods import period
+    from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
+        hb_part_2_income,
+    )
+
+    cases = [
+        (
+            location,
+            [
+                pensioner(
+                    miscellaneous_income=1500,
+                    part_2_capital_income=1500,
+                    part_2_capital_value=value,
+                )
+            ],
+            0,
+            False,
+        )
+        for location in (NI_LOCATION, LOCATIONS[0])
+        for value in (10000, 10001)
+    ]
+    simulation = Simulation(situation=situation(year, cases))
+    adults = np.ones(4, dtype=bool)
+    # The UK simulation decodes enums to strings outside formula calls.
+    simulation.tracer.record_calculation_start(HB_INCOME, period(year))
+    try:
+        counted, _, _ = hb_part_2_income(
+            simulation.populations["benunit"], period(year), adults, adults
+        )
+        assert counted["miscellaneous_income"].tolist() == expected
+        working_age, _, _ = hb_part_2_income(
+            simulation.populations["benunit"], period(year), adults, ~adults
+        )
+        assert not working_age["miscellaneous_income"].any()
+    finally:
+        simulation.tracer.record_calculation_end()
