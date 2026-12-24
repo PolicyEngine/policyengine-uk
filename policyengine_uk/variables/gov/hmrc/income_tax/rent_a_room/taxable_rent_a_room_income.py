@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import exact_total
 from policyengine_uk.utils.single_precision import exact_difference
 
 
@@ -21,6 +22,6 @@ class taxable_rent_a_room_income(Variable):
     def formula(person, period, parameters):
         # To the penny, so that it adds up to exactly a limit where it should.
         return exact_difference(
-            person("rent_a_room_receipts", period),
+            exact_total(person, period, "rent_a_room_receipts"),
             person("rent_a_room_relief", period),
         )

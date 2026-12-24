@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class taxable_miscellaneous_income(Variable):
@@ -31,6 +32,7 @@ class taxable_miscellaneous_income(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        return person("miscellaneous_income_before_trading_allowance", period) - person(
-            "miscellaneous_income_trading_allowance_deduction", period
+        return exact_difference(
+            person("miscellaneous_income_before_trading_allowance", period),
+            person("miscellaneous_income_trading_allowance_deduction", period),
         )

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class taxable_dividend_income(Variable):
@@ -15,5 +16,7 @@ class taxable_dividend_income(Variable):
     def formula(person, period, parameters):
         return max_(
             0,
-            person("dividend_income", period) - person("deficiency_relief", period),
+            exact_difference(
+                person("dividend_income", period), person("deficiency_relief", period)
+            ),
         )

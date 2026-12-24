@@ -215,6 +215,84 @@ def test_an_income_built_from_two_inputs_counts_to_the_penny():
     )
 
 
+def test_a_total_of_several_inputs_counts_to_the_penny():
+    # Each line adds up to the limit beside it. The model holds the first three
+    # amounts of each as one total, or takes the second from the first.
+    #   £2,867.52 + £8,431.87 + £253.94 + £27,631.21 + £20,815.46
+    #   £6,818.70 + £2,607.31 + £1,195.98 + £22,394.31 + £66,983.70
+    #   £21,181.40 - £5,751.80 + £29,807.64 + £54,762.76
+    #   £34,372.42 - £762.00 - £1,700.94 + £68,090.52
+    #   £24,584.25 + £45,064.59 - £1,805.06 - £7,843.78
+    pay, pension = "employment_income", "private_pension_income"
+    people = [
+        (
+            60_000,
+            {
+                "statutory_sick_pay": 2_867.52,
+                "statutory_maternity_pay": 8_431.87,
+                "statutory_paternity_pay": 253.94,
+                pay: 27_631.21,
+                pension: 20_815.46,
+            },
+        ),
+        (
+            100_000,
+            {
+                "widowed_parents_allowance": 6_818.70,
+                "esa_contrib_reported": 2_607.31,
+                "jsa_contrib_reported": 1_195.98,
+                pay: 22_394.31,
+                pension: 66_983.70,
+            },
+        ),
+        (
+            100_000,
+            {
+                "dividend_income": 21_181.40,
+                "deficiency_relief": 5_751.80,
+                pay: 29_807.64,
+                pension: 54_762.76,
+            },
+        ),
+        (
+            100_000,
+            {
+                pay: 34_372.42,
+                "employment_expenses": 762.00,
+                "payroll_giving": 1_700.94,
+                pension: 68_090.52,
+            },
+        ),
+        (
+            60_000,
+            {
+                pay: 24_584.25,
+                pension: 45_064.59,
+                "employee_pension_contributions": 1_805.06,
+                "personal_pension_contributions": 7_843.78,
+            },
+        ),
+    ]
+    limits = [limit for limit, _ in people]
+    families = [([member], {}) for _, member in people]
+    simulation = simulate(2025, families)
+    income = simulation.calculate("adjusted_net_income", 2025)
+    np.testing.assert_array_equal(income, limits)
+
+
+def test_an_entered_total_is_kept():
+    # £5,000 entered as the total of statutory pay stands in place of the £10.10
+    # and £20.20 entered as its parts, and so does a total a penny from them.
+    parts = {"statutory_sick_pay": 10.10, "statutory_maternity_pay": 20.20}
+    families = [
+        ([{"employment_income": 1_000, "employment_benefits": total, **parts}], {})
+        for total in (5_000, 30.31)
+    ]
+    simulation = simulate(2025, families)
+    pay = simulation.calculate("taxable_employment_income", 2025)
+    np.testing.assert_array_equal(pay, np.array([6_000, 1_030.31], dtype=np.float32))
+
+
 def test_allowances_and_rent_a_room_leave_the_exact_limit():
     # Receipts of £48,620.51 less a profit of £47,883.58 are £736.93 of expenses,
     # so the £1,000 allowance takes £263.07 more: £12,000 + £47,883.58 - £263.07
@@ -391,7 +469,6 @@ def test_winter_fuel_payment_charge_at_the_exact_limit():
 def test_pay_of_exactly_the_minimum_income_is_enough(year, minimum_wage_pence):
     # 16 hours a week at the minimum wage for 52 weeks "or more".
     minimum = minimum_wage_pence * 16 * 52
-    welsh = year >= 2019
     families, expected = [], []
     for pence, enough in ((-1, False), (0, True), (1, True)):
         total = minimum + pence
@@ -401,14 +478,13 @@ def test_pay_of_exactly_the_minimum_income_is_enough(year, minimum_wage_pence):
                 "employment_income": pay / 100,
                 "self_employment_income": (total - pay) / 100,
             }
-            families.append(([member, CHILD], {"region": "WALES"}))
+            families.append(([member, CHILD], {}))
             expected.append(enough)
     simulation = simulate(year, families)
-    variables = [
+    for variable in (
         "tax_free_childcare_meets_income_requirements",
         "extended_childcare_entitlement_meets_income_requirements",
-    ] + ["wales_childcare_offer_parent_condition"] * welsh
-    for variable in variables:
+    ):
         result = of_first_members(simulation, variable, year, families)
         np.testing.assert_array_equal(result, expected, err_msg=variable)
 

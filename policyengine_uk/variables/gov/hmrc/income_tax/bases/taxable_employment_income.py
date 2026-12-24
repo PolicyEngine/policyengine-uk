@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import exact_total
 from policyengine_uk.utils.single_precision import exact_difference
 
 
@@ -15,8 +16,8 @@ class taxable_employment_income(Variable):
 
     def formula(person, period, parameters):
         taxable_earnings = person("employment_income", period)
-        deductions = add(person, period, ["employment_deductions"])
-        benefits = person("employment_benefits", period)
+        deductions = exact_total(person, period, "employment_deductions")
+        benefits = exact_total(person, period, "employment_benefits")
         # Benefits code earnings (ITEPA 2003 s. 63), held apart from pay and
         # statutory pay because Class 1 NICs and the means tests' earnings
         # leave them out.

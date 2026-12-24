@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import exact_total
 
 
 class taxable_social_security_income(Variable):
@@ -12,4 +13,5 @@ class taxable_social_security_income(Variable):
     )
     unit = GBP
 
-    adds = ["social_security_income"]
+    def formula(person, period, parameters):
+        return exact_total(person, period, "social_security_income")
