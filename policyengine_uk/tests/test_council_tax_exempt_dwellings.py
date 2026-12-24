@@ -27,7 +27,7 @@ KINDS = {
 }
 
 
-def simulate(homes, year):
+def simulate(homes, year, reform=None):
     """Homes as (region, kinds). The first two people share a benefit unit."""
     people, benunits, households = {}, {}, {}
     for h, (region, kinds) in enumerate(homes):
@@ -43,7 +43,8 @@ def simulate(homes, year):
             "council_tax_band_d_amount": {year: 1_800},
         }
     return Simulation(
-        situation={"people": people, "benunits": benunits, "households": households}
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
     )
 
 
@@ -122,3 +123,24 @@ def test_neighbours_and_order_do_not_matter():
     together = list(simulate(homes, 2026).calculate(EXEMPT, 2026))
     assert together == [True, True, False]
     assert together == [simulate([h], 2026).calculate(EXEMPT, 2026)[0] for h in homes]
+
+
+def test_age_reforms_move_only_their_own_test():
+    """Classes S and paragraph 18 state their own age, apart from "resident"."""
+    root = "gov.local_authorities.council_tax."
+    homes = [
+        (region, kinds)
+        for region in ("SOUTH_EAST", "SCOTLAND")
+        for kinds in (["child"], ["just 18"], ["student", "child"])
+    ]
+    for reform, england, scotland in [
+        ({root + "discounts.resident_minimum_age": {"2026": 16}}, [1, 0, 0], [1, 0, 1]),
+        ({root + "discounts.resident_minimum_age": {"2026": 21}}, [1, 0, 0], [1, 0, 1]),
+        (
+            {root + "exemptions.young_occupant_age_limit": {"2026": 19}},
+            [1, 1, 1],
+            [1] * 3,
+        ),
+    ]:
+        results = simulate(homes, 2026, reform).calculate(EXEMPT, 2026)
+        assert list(results) == england + scotland, reform

@@ -36,10 +36,10 @@ class is_council_tax_exempt_dwelling(Variable):
 
     def formula(household, period, parameters):
         people = household.members
-        minimum_age = parameters(
-            period
-        ).gov.local_authorities.council_tax.discounts.resident_minimum_age
-        under_18 = people("age", period) < minimum_age
+        council_tax = parameters(period).gov.local_authorities.council_tax
+        age = people("age", period)
+        under_18 = age < council_tax.exemptions.young_occupant_age_limit
+        resident = age >= council_tax.discounts.resident_minimum_age
         category = people("council_tax_liability_disregard_category", period)
         impaired = category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED
         relevant = people("is_relevant_person_for_council_tax_exemption", period)
@@ -47,7 +47,9 @@ class is_council_tax_exempt_dwelling(Variable):
         occupied = household.nb_persons() > 0
         all_under_18 = ~household.any(~under_18)
         # Class N looks at residents, who are 18 or over (LGFA 1992 s.6(5)).
-        residents_all_relevant = ~all_under_18 & ~household.any(~under_18 & ~relevant)
+        residents_all_relevant = household.any(resident) & ~household.any(
+            resident & ~relevant
+        )
         # Class U looks at every occupant.
         all_impaired_or_relevant = household.any(impaired) & ~household.any(
             ~impaired & ~relevant

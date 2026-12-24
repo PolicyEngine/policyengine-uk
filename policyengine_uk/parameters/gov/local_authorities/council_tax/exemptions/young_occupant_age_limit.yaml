@@ -1,0 +1,15 @@
+description: Age below which an occupant counts as a young person when deciding if a home is exempt from council tax in Great Britain. A home occupied only by people under this age is exempt. In Scotland they can also live with students or severely mentally impaired people.
+metadata:
+  economy: false
+  unit: year
+  period: year
+  label: Council tax exemption young occupant age limit
+  reference:
+    - title: "The Council Tax (Exempt Dwellings) Order 1992 (S.I. 1992/558), article 3, Class S (England, and Wales until 31 March 2026)"
+      href: https://www.legislation.gov.uk/uksi/1992/558/article/3
+    - title: "The Council Tax (Discounts, Disregards and Exemptions) (Wales) Regulations 2026 (S.I. 2026/8 (W.)), regulation 29, Class S"
+      href: https://www.legislation.gov.uk/wsi/2026/8/regulation/29/made
+    - title: "The Council Tax (Exempt Dwellings) (Scotland) Order 1997 (S.I. 1997/728), Schedule 1, paragraphs 10 and 18"
+      href: https://www.legislation.gov.uk/uksi/1997/728/schedule/1
+values:
+  1997-04-01: 18
