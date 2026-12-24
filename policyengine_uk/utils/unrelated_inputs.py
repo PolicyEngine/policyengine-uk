@@ -240,12 +240,9 @@ def _value_without_input(simulation, variable, holder, period):
         # Which other periods hold inputs decides this, so an input set for
         # any of them can change it.
         simulation._record_derived(variable.name)
-        source = _carried_from(simulation, variable, period)
-        if source is None:
+        value = _carried(simulation, variable, holder, period)
+        if value is None:
             return None
-        value = simulation.calculate(variable.name, source)
-        if variable.uprating is not None:
-            value = value * simulation._index_growth(variable.uprating, source, period)
     value = simulation._cast_formula_result(value, variable)
     if variable.defined_for is not None:
         applies = simulation.calculate(
@@ -253,6 +250,32 @@ def _value_without_input(simulation, variable, holder, period):
         )
         value = _choose(applies > 0, value, holder.default_array())
     return value
+
+
+def _carried(simulation, variable, holder, period):
+    """Each household's own latest earlier input, grown or carried into
+    ``period``, with the default where it has none. None if no one has one.
+
+    Reads the inputs themselves: going back through ``calculate`` a year at a
+    time would end in core's spiral check after ten."""
+    source = _carried_from(simulation, variable, period)
+    if source is None:
+        return None
+    value = holder.default_array()
+    waiting = np.ones(holder.population.count, dtype=bool)
+    while source is not None and waiting.any():
+        missing = unrelated_rows(holder, source, simulation.branch_name)
+        given = waiting if missing is None else waiting & ~missing
+        if given.any():
+            amount = holder.get_array(source, simulation.branch_name)
+            if variable.uprating is not None:
+                amount = amount * simulation._index_growth(
+                    variable.uprating, source, period
+                )
+            value = _choose(given, amount, value)
+            waiting = waiting & ~given
+        source = _carried_from(simulation, variable, source)
+    return None if waiting.all() else value
 
 
 def _choose(condition, first, second):

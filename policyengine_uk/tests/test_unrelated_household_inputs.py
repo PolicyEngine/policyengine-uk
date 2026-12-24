@@ -216,6 +216,28 @@ def test_a_reported_pension_survives_beside_someone_with_none(year):
             )
 
 
+def test_a_neighbour_given_every_year_leaves_a_single_early_input():
+    # More years than core allows a variable to look back through itself.
+    years = range(2010, 2027)
+    simulation = simulate(
+        2026,
+        neighbour(care_hours={2010: 35}, dla_sc_category={2011: "HIGHER"}),
+        {
+            **family(2026),
+            "people": {
+                "parent": {
+                    "age": 40,
+                    "care_hours": {year: 10 for year in years},
+                    "dla_sc_category": {year: "LOWER" for year in years},
+                },
+            },
+        },
+    )
+    assert simulation.calculate("care_hours", 2026).tolist() == [35, 10]
+    assert simulation.calculate("care_hours", 2030).tolist() == [35, 10]
+    assert simulation.calculate("dla_sc_category", 2026).tolist() == ["HIGHER", "LOWER"]
+
+
 def test_two_neighbours_given_different_inputs():
     home = family(2026)
     second = neighbour(personal_allowance=0)
