@@ -1,9 +1,14 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import (
+    CPS_RESTORED_STATUTORY_DEBIT,
+    cps_debit_for_comparison,
+)
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     NO_WAGES,
+    PRE_CHARGE_TAX,
     assessed_tax,
     calculated_income_tax,
     earnings_sources,
@@ -46,6 +51,18 @@ PENSIONER_UNCOUNTED_INCOME = [
 # contributions.
 STEP_7_CHARGES = ["income_tax_charges"]
 
+# The reliefs that depend on a person's or a spouse's income, and the total
+# income that tapers the Pension Tax Allowance. The Pension Tax Allowance
+# itself is worked out again, because the tax left limits it (ITA 2007
+# s. 29(2)). The last one is the Marriage Allowance reduction that the choice
+# of how to share out the reliefs weighs, so that choice stays the same too.
+INCOME_TESTED_RELIEFS = (
+    "personal_allowance",
+    "marriage_allowance",
+    "total_income",
+    "marriage_allowance_reduction_at_stake",
+)
+
 
 def pensioner_assessments(benunit, period, parameters, members):
     """Choose the same residual tax base for the claim and each disregard."""
@@ -64,8 +81,30 @@ def pensioner_assessments(benunit, period, parameters, members):
     return ((NO_EARNINGS, ~wages_only), (NO_WAGES, wages_only))
 
 
-def pensioner_income_tax_inputs(person, period, parameters, counted, assessment):
-    """Keep the same receipts when pricing the pension disregard separately."""
+def tax_and_reliefs(person, period):
+    """Tax on all the income in a comparison, and the reliefs that income allows.
+
+    Returns the tax, the tax without the Step 7 charges, and the reliefs to
+    hold when some of the income is left out. The schemes disregard the tax
+    payable on counted income. The person still has the income that a scheme
+    leaves out, so leaving it out cannot give them a relief that they do not
+    have.
+    """
+    tax = person(PRE_CHARGE_TAX, period)
+    without_charges = max_(0, tax - add(person, period, STEP_7_CHARGES))
+    reliefs = {name: person(name, period) for name in INCOME_TESTED_RELIEFS}
+    # Under the CPS reforms, a fixed Personal Allowance would hide the
+    # statutory debit behind a supplied total of allowances. Hold it as well.
+    debit = cps_debit_for_comparison(person, period)
+    if debit is not None:
+        reliefs[CPS_RESTORED_STATUTORY_DEBIT] = debit
+    return tax, without_charges, reliefs
+
+
+def pensioner_income_tax_inputs(
+    person, period, parameters, counted, assessment, reliefs
+):
+    """Keep the same receipts and reliefs when pricing the pension disregard."""
     excluded = (
         earnings_sources(parameters, period, assessment)
         + PENSIONER_UNCOUNTED_INCOME
@@ -80,6 +119,7 @@ def pensioner_income_tax_inputs(person, period, parameters, counted, assessment)
             person("legacy_benefits_miscellaneous_income", period)
             + counted["miscellaneous_income"]
         )
+    inputs.update(reliefs)
     return inputs
 
 
@@ -110,7 +150,14 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         "The model allocates known gross rent and shared expenses in "
         "proportion to retained property profit. "
         "The benefit unit's tax deduction removes "
-        "tax on a disregarded private-pension share separately. The formula "
+        "tax on a disregarded private-pension share separately. Leaving out "
+        "income cannot create any of three reliefs: the formula "
+        "keeps the Personal Allowance, the Marriage Allowance and the total "
+        "income that tapers the Pension Tax Allowance as they are without "
+        "those earnings. The savings allowance still follows the income "
+        "that is left. Nor can the tax on the rest exceed the tax without "
+        "those earnings, so a finance-cost reduction that goes with the "
+        "property income does not raise it. The formula "
         "leaves out the Step 7 charges of ITA 2007 s. 23 that "
         "income_tax_charges holds, the High Income Child Benefit Charge and "
         "the pension annual allowance charge: through the first, HMRC "
@@ -154,8 +201,7 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
             [person(variable, period) != 0 for variable in sources]
         )
         # Removing another member's earnings can also move a Step 7
-        # charge onto the applicant. Include both partners in each
-        # comparison because Marriage Allowance can move tax between them.
+        # charge onto the applicant. Compare the whole benefit unit.
         earns = has_wages(person, period, parameters) | (
             person("self_employment_income", period) != 0
         )
@@ -184,11 +230,12 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
                 adjust = rows & reprice & selected
                 if not adjust.any():
                     continue
+                tax, without_charges, reliefs = price(
+                    person, period, earnings, tax_and_reliefs
+                )
                 inputs = pensioner_income_tax_inputs(
-                    person, period, parameters, receipts, assessment
+                    person, period, parameters, receipts, assessment, reliefs
                 )
-                excluded = price(person, period, earnings) - price(
-                    person, period, inputs
-                )
-                result = where(adjust, base - excluded, result)
+                remaining = min_(price(person, period, inputs), without_charges)
+                result = where(adjust, base - (tax - remaining), result)
         return result
