@@ -27,7 +27,9 @@ class attendance_allowance(Variable):
             person("is_SP_age", period),
             person("age", period) >= aa.minimum_age,
         )
-        excluded = add(person, period, aa.excluding_benefits) > 0
+        excluded = False
+        for benefit in aa.excluding_benefits:
+            excluded = excluded | (person(benefit, period) > 0)
         category = person("aa_category", period)
         categories = category.possible_values
         weekly_rate = select(
@@ -38,4 +40,4 @@ class attendance_allowance(Variable):
             [aa.higher, aa.lower],
             default=0,
         )
-        return weekly_rate * WEEKS_IN_YEAR * (old_enough & ~excluded)
+        return weekly_rate * WEEKS_IN_YEAR * (old_enough & np.logical_not(excluded))
