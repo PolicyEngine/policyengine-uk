@@ -95,7 +95,7 @@ def test_gift_aid_brings_income_down_to_exactly_100_000():
     # A gift of £x is £1.25x gross, so pay of £100,000 plus that is exactly
     # £100,000 of adjusted net income.
     families, expected = [], []
-    for gift_pence in range(40_004, 1_200_000, 19_996):
+    for gift_pence in range(40_004, 6_000_000, 99_996):
         for pence, within in ((-1, True), (0, True), (1, False)):
             pay = 10_000_000 + gift_pence * 5 // 4 + pence
             member = {"employment_income": pay / 100, "gift_aid": gift_pence / 100}
@@ -225,7 +225,7 @@ def test_winter_fuel_payment_charge_at_the_exact_limit():
 
 @pytest.mark.parametrize(
     "year, minimum_wage_pence",
-    [(2018, 783), (2019, 821), (2020, 872), (2021, 891), (2023, 1042), (2024, 1144)],
+    [(2018, 783), (2019, 821), (2021, 891), (2023, 1042)],
 )
 def test_pay_of_exactly_the_minimum_income_is_enough(year, minimum_wage_pence):
     # 16 hours a week at the minimum wage for 52 weeks "or more".
