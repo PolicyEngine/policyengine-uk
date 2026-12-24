@@ -1,0 +1,40 @@
+# Worked cases for the Welsh letting fixed penalties rows of the fee table.
+
+- name: letting_penalties_wales.rent_smart_fixed_penalty, two units in 2027 at 150 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__letting_penalties_wales__rent_smart_fixed_penalty: [2]
+  output:
+    firm_fee__letting_penalties_wales__rent_smart_fixed_penalty: [300]
+
+- name: letting_penalties_wales.rent_smart_fixed_penalty_unlimited_fine, two units in 2027 at 250 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__letting_penalties_wales__rent_smart_fixed_penalty_unlimited_fine: [2]
+  output:
+    firm_fee__letting_penalties_wales__rent_smart_fixed_penalty_unlimited_fine: [500]
+
+- name: letting_penalties_wales.prohibited_payment_fixed_penalty, two units in 2027 at 1,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__letting_penalties_wales__prohibited_payment_fixed_penalty: [2]
+  output:
+    firm_fee__letting_penalties_wales__prohibited_payment_fixed_penalty: [2000]
+
+- name: letting_penalties_wales, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__letting_penalties_wales__rent_smart_fixed_penalty: [1]
+    firm_fee_units__letting_penalties_wales__rent_smart_fixed_penalty_unlimited_fine: [1]
+    firm_fee_units__letting_penalties_wales__prohibited_payment_fixed_penalty: [1]
+  output:
+    firm_fee__letting_penalties_wales__rent_smart_fixed_penalty: [0]
+    firm_fee__letting_penalties_wales__rent_smart_fixed_penalty_unlimited_fine: [0]
+    firm_fee__letting_penalties_wales__prohibited_payment_fixed_penalty: [0]

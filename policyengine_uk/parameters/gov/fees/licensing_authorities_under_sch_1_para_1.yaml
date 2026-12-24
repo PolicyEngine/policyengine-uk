@@ -898,3 +898,36 @@ replacement:
       reference:
         - title: "The Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378), Schedule 7"
           href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/7
+all_year_fireworks_supply_licence:
+  description: "All-year fireworks supply licence: £500 a year (Fireworks Regulations 2004 (SI 2004/1836) reg 9(7)); regulation 9 came into force on 1 January 2005 (reg 1(2)). The regulations extend to England, Wales and Scotland. Carried forward, not a forecast."
+  metadata:
+    label: "All-year fireworks supply licence"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority under SI 2004/1836"
+      nations: GB
+      units:
+        input:
+          label: "All-year fireworks supply licences held"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2005-01-01: true
+    metadata:
+      unit: bool
+      label: "All-year fireworks supply licence in force"
+  amount:
+    description: "All-year fireworks supply licence."
+    values:
+      2005-01-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Fireworks Regulations 2004 (SI 2004/1836) reg 9(7), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2004/1836/regulation/9
+    metadata:
+      unit: currency-GBP
+      label: "All-year fireworks supply licence"

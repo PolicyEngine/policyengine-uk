@@ -849,3 +849,465 @@ gambling_premises_licences:
       reference:
         - title: "The Gambling (Premises Licence Fees) (England and Wales) Regulations 2007 (SI 2007/479), Schedule"
           href: https://www.legislation.gov.uk/uksi/2007/479/schedule/made
+lpgm_permit_application:
+  description: "Licensed premises gaming machine permit application, other than by an existing operator: £150 (SI 2007/1833 reg 3(a)(ii)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Licensed premises gaming machine permit application, other than by an existing operator"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed premises gaming machine permit applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Licensed premises gaming machine permit application, other than by an existing operator in force"
+  amount:
+    description: "Licensed premises gaming machine permit application, other than by an existing operator."
+    values:
+      2007-08-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Licensed Premises Gaming Machine Permits) (England and Wales) Regulations 2007 (SI 2007/1833), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1833/contents
+    metadata:
+      unit: currency-GBP
+      label: "Licensed premises gaming machine permit application, other than by an existing operator"
+lpgm_permit_application_existing_operator:
+  description: "Licensed premises gaming machine permit application by an existing operator: £100 (SI 2007/1833 reg 3(a)(i)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Licensed premises gaming machine permit application by an existing operator"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed premises gaming machine permit applications by an existing operator"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Licensed premises gaming machine permit application by an existing operator in force"
+  amount:
+    description: "Licensed premises gaming machine permit application by an existing operator."
+    values:
+      2007-08-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Licensed Premises Gaming Machine Permits) (England and Wales) Regulations 2007 (SI 2007/1833), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1833/contents
+    metadata:
+      unit: currency-GBP
+      label: "Licensed premises gaming machine permit application by an existing operator"
+lpgm_permit_annual:
+  description: "Licensed premises gaming machine permit, first annual fee and annual fee: £50 a year (SI 2007/1833 regs 5 and 6). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Licensed premises gaming machine permit, first annual fee and annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed premises gaming machine permits held"
+          unit: permit
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Licensed premises gaming machine permit, first annual fee and annual fee in force"
+  amount:
+    description: "Licensed premises gaming machine permit, first annual fee and annual fee."
+    values:
+      2007-08-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Licensed Premises Gaming Machine Permits) (England and Wales) Regulations 2007 (SI 2007/1833), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1833/contents
+    metadata:
+      unit: currency-GBP
+      label: "Licensed premises gaming machine permit, first annual fee and annual fee"
+lpgm_permit_variation:
+  description: "Licensed premises gaming machine permit variation: £100 (SI 2007/1833 reg 3(b)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Licensed premises gaming machine permit variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed premises gaming machine permit variations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Licensed premises gaming machine permit variation in force"
+  amount:
+    description: "Licensed premises gaming machine permit variation."
+    values:
+      2007-08-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Licensed Premises Gaming Machine Permits) (England and Wales) Regulations 2007 (SI 2007/1833), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1833/contents
+    metadata:
+      unit: currency-GBP
+      label: "Licensed premises gaming machine permit variation"
+lpgm_permit_transfer:
+  description: "Licensed premises gaming machine permit transfer: £25 (SI 2007/1833 reg 3(c)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Licensed premises gaming machine permit transfer"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Licensed premises gaming machine permit transfers"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Licensed premises gaming machine permit transfer in force"
+  amount:
+    description: "Licensed premises gaming machine permit transfer."
+    values:
+      2007-08-01:
+        value: 25
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Licensed Premises Gaming Machine Permits) (England and Wales) Regulations 2007 (SI 2007/1833), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1833/contents
+    metadata:
+      unit: currency-GBP
+      label: "Licensed premises gaming machine permit transfer"
+club_permit_application:
+  description: "Club gaming permit or club machine permit application: £200 (SI 2007/1834 reg 8(1)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Club gaming permit or club machine permit application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Club gaming or club machine permit applications at the full fee"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Club gaming permit or club machine permit application in force"
+  amount:
+    description: "Club gaming permit or club machine permit application."
+    values:
+      2007-08-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) Regulations 2007 (SI 2007/1834), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1834/contents
+    metadata:
+      unit: currency-GBP
+      label: "Club gaming permit or club machine permit application"
+club_permit_application_reduced:
+  description: "Club gaming permit or club machine permit application by a club premises certificate holder or an existing operator: £100 (SI 2007/1834 reg 8(1)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Club gaming permit or club machine permit application by a club premises certificate holder or an existing operator"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Club gaming or club machine permit applications at the reduced fee"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Club gaming permit or club machine permit application by a club premises certificate holder or an existing operator in force"
+  amount:
+    description: "Club gaming permit or club machine permit application by a club premises certificate holder or an existing operator."
+    values:
+      2007-08-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) Regulations 2007 (SI 2007/1834), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1834/contents
+    metadata:
+      unit: currency-GBP
+      label: "Club gaming permit or club machine permit application by a club premises certificate holder or an existing operator"
+club_permit_renewal:
+  description: "Club gaming permit or club machine permit renewal: £200 (SI 2007/1834 reg 8(2)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Club gaming permit or club machine permit renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Club gaming or club machine permit renewals at the full fee"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Club gaming permit or club machine permit renewal in force"
+  amount:
+    description: "Club gaming permit or club machine permit renewal."
+    values:
+      2007-08-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) Regulations 2007 (SI 2007/1834), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1834/contents
+    metadata:
+      unit: currency-GBP
+      label: "Club gaming permit or club machine permit renewal"
+club_permit_renewal_reduced:
+  description: "Club gaming permit or club machine permit renewal by a club premises certificate holder: £100 (SI 2007/1834 reg 8(2)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Club gaming permit or club machine permit renewal by a club premises certificate holder"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Club gaming or club machine permit renewals at the reduced fee"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Club gaming permit or club machine permit renewal by a club premises certificate holder in force"
+  amount:
+    description: "Club gaming permit or club machine permit renewal by a club premises certificate holder."
+    values:
+      2007-08-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) Regulations 2007 (SI 2007/1834), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1834/contents
+    metadata:
+      unit: currency-GBP
+      label: "Club gaming permit or club machine permit renewal by a club premises certificate holder"
+club_permit_annual:
+  description: "Club gaming permit or club machine permit, first annual fee and annual fee: £50 a year (SI 2007/1834 regs 12 and 13). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Club gaming permit or club machine permit, first annual fee and annual fee"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Club gaming or club machine permits held"
+          unit: permit
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Club gaming permit or club machine permit, first annual fee and annual fee in force"
+  amount:
+    description: "Club gaming permit or club machine permit, first annual fee and annual fee."
+    values:
+      2007-08-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) Regulations 2007 (SI 2007/1834), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1834/contents
+    metadata:
+      unit: currency-GBP
+      label: "Club gaming permit or club machine permit, first annual fee and annual fee"
+club_permit_variation:
+  description: "Club gaming permit or club machine permit variation: £100 (SI 2007/1834 reg 15). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Club gaming permit or club machine permit variation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Club gaming or club machine permit variations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-08-01: true
+    metadata:
+      unit: bool
+      label: "Club gaming permit or club machine permit variation in force"
+  amount:
+    description: "Club gaming permit or club machine permit variation."
+    values:
+      2007-08-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Club Gaming and Club Machine Permits) Regulations 2007 (SI 2007/1834), in force 1 August 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/1834/contents
+    metadata:
+      unit: currency-GBP
+      label: "Club gaming permit or club machine permit variation"
+fec_permit_application:
+  description: "Family entertainment centre gaming machine permit application: £300 (SI 2007/454 reg 3(a)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Family entertainment centre gaming machine permit application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Family entertainment centre gaming machine permit applications"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-05-21: true
+    metadata:
+      unit: bool
+      label: "Family entertainment centre gaming machine permit application in force"
+  amount:
+    description: "Family entertainment centre gaming machine permit application."
+    values:
+      2007-05-21:
+        value: 300
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Family Entertainment Centre Gaming Machine) (Permits) Regulations 2007 (SI 2007/454), in force 21 May 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/454/contents
+    metadata:
+      unit: currency-GBP
+      label: "Family entertainment centre gaming machine permit application"
+fec_permit_application_existing_operator:
+  description: "Family entertainment centre gaming machine permit application by an existing operator: £100 (SI 2007/454 reg 3(b)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Family entertainment centre gaming machine permit application by an existing operator"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Family entertainment centre gaming machine permit applications by an existing operator"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-05-21: true
+    metadata:
+      unit: bool
+      label: "Family entertainment centre gaming machine permit application by an existing operator in force"
+  amount:
+    description: "Family entertainment centre gaming machine permit application by an existing operator."
+    values:
+      2007-05-21:
+        value: 100
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Family Entertainment Centre Gaming Machine) (Permits) Regulations 2007 (SI 2007/454), in force 21 May 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/454/contents
+    metadata:
+      unit: currency-GBP
+      label: "Family entertainment centre gaming machine permit application by an existing operator"
+fec_permit_renewal:
+  description: "Family entertainment centre gaming machine permit renewal: £300 (SI 2007/454 reg 3(c)). Unamended; only the original text is published, so carried forward, not a forecast."
+  metadata:
+    label: "Family entertainment centre gaming machine permit renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Licensing authority (council)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Family entertainment centre gaming machine permit renewals"
+          unit: renewal
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-05-21: true
+    metadata:
+      unit: bool
+      label: "Family entertainment centre gaming machine permit renewal in force"
+  amount:
+    description: "Family entertainment centre gaming machine permit renewal."
+    values:
+      2007-05-21:
+        value: 300
+        metadata:
+          reference:
+            - title: "Gambling Act 2005 (Family Entertainment Centre Gaming Machine) (Permits) Regulations 2007 (SI 2007/454), in force 21 May 2007"
+              href: https://www.legislation.gov.uk/uksi/2007/454/contents
+    metadata:
+      unit: currency-GBP
+      label: "Family entertainment centre gaming machine permit renewal"

@@ -1,0 +1,16 @@
+description: The annual foundation trainee pharmacist training grant NHS England pays for each full-time foundation training place filled in a community pharmacy in England.
+# NHSBSA, from 1 September 2026: one full-time equivalent employed for at least 52 weeks,
+# paid at annual rates in 12 instalments. The earlier rate is not coded, so years before
+# 2026-09-01 read 0. No later rate is published, so it carries forward, not a forecast.
+values:
+  0000-01-01: 0
+  2026-09-01:
+    value: 28_196
+    metadata:
+      reference:
+        - title: "NHSBSA, Foundation trainee pharmacist grant (KA-03206): from 1 September 2026 the total funding increased to £28,196"
+          href: https://faq.nhsbsa.nhs.uk/knowledgebase/article/KA-03206/en-us
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Foundation trainee pharmacist grant per place

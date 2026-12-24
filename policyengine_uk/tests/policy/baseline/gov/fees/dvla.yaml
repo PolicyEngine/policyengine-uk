@@ -84,3 +84,65 @@
     firm_fee_units__dvla__first_registration: [3]
   output:
     firm_fee__dvla__first_registration: [0]
+
+- name: dvla.number_plate_supplier_registration, two units in 2027 at 40 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__number_plate_supplier_registration: [2]
+  output:
+    firm_fee__dvla__number_plate_supplier_registration: [80]
+
+- name: dvla, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__number_plate_supplier_registration: [1]
+  output:
+    firm_fee__dvla__number_plate_supplier_registration: [0]
+
+- name: dvla.late_licensing_penalty_full, two units in 2027 at 80 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__late_licensing_penalty_full: [2]
+  output:
+    firm_fee__dvla__late_licensing_penalty_full: [160]
+
+- name: dvla.late_licensing_penalty_reduced, two units in 2027 at 40 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__late_licensing_penalty_reduced: [2]
+  output:
+    firm_fee__dvla__late_licensing_penalty_reduced: [80]
+
+- name: dvla.continuous_insurance_fixed_penalty_full, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__continuous_insurance_fixed_penalty_full: [2]
+  output:
+    firm_fee__dvla__continuous_insurance_fixed_penalty_full: [200]
+
+- name: dvla.continuous_insurance_fixed_penalty_reduced, two units in 2027 at 50 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__continuous_insurance_fixed_penalty_reduced: [2]
+  output:
+    firm_fee__dvla__continuous_insurance_fixed_penalty_reduced: [100]
+
+- name: dvla, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__dvla__late_licensing_penalty_full: [1]
+    firm_fee_units__dvla__late_licensing_penalty_reduced: [1]
+    firm_fee_units__dvla__continuous_insurance_fixed_penalty_full: [1]
+    firm_fee_units__dvla__continuous_insurance_fixed_penalty_reduced: [1]
+  output:
+    firm_fee__dvla__late_licensing_penalty_full: [0]
+    firm_fee__dvla__late_licensing_penalty_reduced: [0]
+    firm_fee__dvla__continuous_insurance_fixed_penalty_full: [0]
+    firm_fee__dvla__continuous_insurance_fixed_penalty_reduced: [0]

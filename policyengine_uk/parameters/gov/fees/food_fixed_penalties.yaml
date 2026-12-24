@@ -1,0 +1,303 @@
+description: "Fixed penalties under food information and food hygiene rating law."
+metadata:
+  label: "Food law fixed penalties"
+# England: less healthy food promotion (SI 2021/1368) and calorie labelling (SI 2021/909).
+# Wales and Northern Ireland: food hygiene rating display offences. Enter each notice once,
+# at the stage it was paid.
+england_promotion_full:
+  description: "Fixed monetary penalty for less healthy food promotion or placement, England: £2,500 (SI 2021/1368 Sch 2 para 1(3)). Carried forward, not a forecast."
+  metadata:
+    label: "Fixed monetary penalty for less healthy food promotion or placement, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fixed monetary penalty notices for less healthy food promotion or placement, England"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-10-01: true
+    metadata:
+      unit: bool
+      label: "Fixed monetary penalty for less healthy food promotion or placement, England in force"
+  amount:
+    description: "Fixed monetary penalty for less healthy food promotion or placement, England."
+    values:
+      2022-10-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Food (Promotion and Placement) (England) Regulations 2021 (SI 2021/1368) Schedule 2, in force 1 October 2022"
+              href: https://www.legislation.gov.uk/uksi/2021/1368/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Fixed monetary penalty for less healthy food promotion or placement, England"
+england_promotion_discounted:
+  description: "Fixed monetary penalty for less healthy food promotion or placement, England, paid at the 50% discount: £1,250 (SI 2021/1368 Sch 2 paras 3 and 7). Carried forward, not a forecast."
+  metadata:
+    label: "Fixed monetary penalty for less healthy food promotion or placement, England, paid at the 50% discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fixed monetary penalty notices for less healthy food promotion or placement, England, paid at the 50% discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-10-01: true
+    metadata:
+      unit: bool
+      label: "Fixed monetary penalty for less healthy food promotion or placement, England, paid at the 50% discount in force"
+  amount:
+    description: "Fixed monetary penalty for less healthy food promotion or placement, England, paid at the 50% discount."
+    values:
+      2022-10-01:
+        value: 1250
+        metadata:
+          reference:
+            - title: "Food (Promotion and Placement) (England) Regulations 2021 (SI 2021/1368) Schedule 2, in force 1 October 2022"
+              href: https://www.legislation.gov.uk/uksi/2021/1368/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Fixed monetary penalty for less healthy food promotion or placement, England, paid at the 50% discount"
+england_promotion_late:
+  description: "Fixed monetary penalty for less healthy food promotion or placement, England, increased by 50% when not paid within 56 days: £3,750 (SI 2021/1368 Sch 2 para 10(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Fixed monetary penalty for less healthy food promotion or placement, England, increased by 50% when not paid within 56 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fixed monetary penalty notices for less healthy food promotion or placement, England, increased by 50% when not paid within 56 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-10-01: true
+    metadata:
+      unit: bool
+      label: "Fixed monetary penalty for less healthy food promotion or placement, England, increased by 50% when not paid within 56 days in force"
+  amount:
+    description: "Fixed monetary penalty for less healthy food promotion or placement, England, increased by 50% when not paid within 56 days."
+    values:
+      2022-10-01:
+        value: 3750
+        metadata:
+          reference:
+            - title: "Food (Promotion and Placement) (England) Regulations 2021 (SI 2021/1368) Schedule 2, in force 1 October 2022"
+              href: https://www.legislation.gov.uk/uksi/2021/1368/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Fixed monetary penalty for less healthy food promotion or placement, England, increased by 50% when not paid within 56 days"
+england_calorie_full:
+  description: "Fixed monetary penalty for calorie labelling, England: £2,500 (SI 2021/909 Sch para 2(3)). Carried forward, not a forecast."
+  metadata:
+    label: "Fixed monetary penalty for calorie labelling, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fixed monetary penalty notices for calorie labelling, England"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-06: true
+    metadata:
+      unit: bool
+      label: "Fixed monetary penalty for calorie labelling, England in force"
+  amount:
+    description: "Fixed monetary penalty for calorie labelling, England."
+    values:
+      2022-04-06:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Calorie Labelling (Out of Home Sector) (England) Regulations 2021 (SI 2021/909) Schedule, in force 6 April 2022"
+              href: https://www.legislation.gov.uk/uksi/2021/909/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Fixed monetary penalty for calorie labelling, England"
+england_calorie_discounted:
+  description: "Fixed monetary penalty for calorie labelling, England, paid at the 50% discount: £1,250 (SI 2021/909 Sch paras 4 and 8). Carried forward, not a forecast."
+  metadata:
+    label: "Fixed monetary penalty for calorie labelling, England, paid at the 50% discount"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fixed monetary penalty notices for calorie labelling, England, paid at the 50% discount"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-06: true
+    metadata:
+      unit: bool
+      label: "Fixed monetary penalty for calorie labelling, England, paid at the 50% discount in force"
+  amount:
+    description: "Fixed monetary penalty for calorie labelling, England, paid at the 50% discount."
+    values:
+      2022-04-06:
+        value: 1250
+        metadata:
+          reference:
+            - title: "Calorie Labelling (Out of Home Sector) (England) Regulations 2021 (SI 2021/909) Schedule, in force 6 April 2022"
+              href: https://www.legislation.gov.uk/uksi/2021/909/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Fixed monetary penalty for calorie labelling, England, paid at the 50% discount"
+england_calorie_late:
+  description: "Fixed monetary penalty for calorie labelling, England, increased by 50% when not paid within 28 days: £3,750 (SI 2021/909 Sch para 11(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Fixed monetary penalty for calorie labelling, England, increased by 50% when not paid within 28 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fixed monetary penalty notices for calorie labelling, England, increased by 50% when not paid within 28 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-06: true
+    metadata:
+      unit: bool
+      label: "Fixed monetary penalty for calorie labelling, England, increased by 50% when not paid within 28 days in force"
+  amount:
+    description: "Fixed monetary penalty for calorie labelling, England, increased by 50% when not paid within 28 days."
+    values:
+      2022-04-06:
+        value: 3750
+        metadata:
+          reference:
+            - title: "Calorie Labelling (Out of Home Sector) (England) Regulations 2021 (SI 2021/909) Schedule, in force 6 April 2022"
+              href: https://www.legislation.gov.uk/uksi/2021/909/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Fixed monetary penalty for calorie labelling, England, increased by 50% when not paid within 28 days"
+wales_hygiene_rating_full:
+  description: "Fixed penalty for a food hygiene rating offence, Wales: £200 (Food Hygiene Rating (Wales) Act 2013 Sch para 1). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Fixed penalty for a food hygiene rating offence, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: WALES
+      units:
+        input:
+          label: "Fixed penalty notices for a food hygiene rating offence, Wales"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Fixed penalty for a food hygiene rating offence, Wales in force"
+  amount:
+    description: "Fixed penalty for a food hygiene rating offence, Wales."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Food Hygiene Rating (Wales) Act 2013 Schedule paragraphs 1 and 2, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2013/2/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Fixed penalty for a food hygiene rating offence, Wales"
+wales_hygiene_rating_discounted:
+  description: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days: £150 (Food Hygiene Rating (Wales) Act 2013 Sch para 2). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: WALES
+      units:
+        input:
+          label: "Fixed penalty notices for a food hygiene rating offence, Wales, paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days in force"
+  amount:
+    description: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days."
+    values:
+      2026-12-24:
+        value: 150
+        metadata:
+          reference:
+            - title: "Food Hygiene Rating (Wales) Act 2013 Schedule paragraphs 1 and 2, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2013/2/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Fixed penalty for a food hygiene rating offence, Wales, paid within 14 days"
+northern_ireland_hygiene_rating:
+  description: "Fixed penalty for a food hygiene rating offence under section 10(1) or (2) of the Food Hygiene Rating Act (Northern Ireland) 2016: £200 (SR 2016/425 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Fixed penalty for a food hygiene rating offence under section 10(1) or (2) of the Food Hygiene Rating Act (Northern Ireland) 2016"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District council"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Fixed penalty notices for a food hygiene rating offence under section 10(1) or (2) of the Food Hygiene Rating Act (Northern Ireland) 2016"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-12-08: true
+    metadata:
+      unit: bool
+      label: "Fixed penalty for a food hygiene rating offence under section 10(1) or (2) of the Food Hygiene Rating Act (Northern Ireland) 2016 in force"
+  amount:
+    description: "Fixed penalty for a food hygiene rating offence under section 10(1) or (2) of the Food Hygiene Rating Act (Northern Ireland) 2016."
+    values:
+      2016-12-08:
+        value: 200
+        metadata:
+          reference:
+            - title: "Food Hygiene Rating (Fixed Penalty) Order (Northern Ireland) 2016 (SR 2016/425) article 3, made 8 December 2016, in operation forthwith"
+              href: https://www.legislation.gov.uk/nisr/2016/425/contents
+    metadata:
+      unit: currency-GBP
+      label: "Fixed penalty for a food hygiene rating offence under section 10(1) or (2) of the Food Hygiene Rating Act (Northern Ireland) 2016"

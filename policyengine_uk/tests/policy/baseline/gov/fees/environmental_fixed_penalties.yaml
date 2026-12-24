@@ -1,0 +1,143 @@
+# Worked cases for the Environmental fixed penalties rows of the fee table.
+
+- name: environmental_fixed_penalties.england_civil_sanction_full, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_civil_sanction_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_civil_sanction_full: [600]
+
+- name: environmental_fixed_penalties.england_civil_sanction_early, two units in 2027 at 150 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_civil_sanction_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_civil_sanction_early: [300]
+
+- name: environmental_fixed_penalties.england_civil_sanction_late, two units in 2027 at 450 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_civil_sanction_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_civil_sanction_late: [900]
+
+- name: environmental_fixed_penalties.scotland_fixed_penalty_low, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_low: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_low: [600]
+
+- name: environmental_fixed_penalties.scotland_fixed_penalty_low_late, two units in 2027 at 420 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_low_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_low_late: [840]
+
+- name: environmental_fixed_penalties.scotland_fixed_penalty_medium, two units in 2027 at 600 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_medium: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_medium: [1200]
+
+- name: environmental_fixed_penalties.scotland_fixed_penalty_medium_late, two units in 2027 at 840 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_medium_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_medium_late: [1680]
+
+- name: environmental_fixed_penalties.scotland_fixed_penalty_high, two units in 2027 at 1,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_high: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_high: [2000]
+
+- name: environmental_fixed_penalties.scotland_fixed_penalty_high_late, two units in 2027 at 1,400 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_high_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_high_late: [2800]
+
+- name: environmental_fixed_penalties.england_single_use_vapes_full, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_single_use_vapes_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_single_use_vapes_full: [400]
+
+- name: environmental_fixed_penalties.england_single_use_vapes_early, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_single_use_vapes_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_single_use_vapes_early: [200]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_civil_sanction_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_civil_sanction_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_civil_sanction_late: [1]
+    firm_fee_units__environmental_fixed_penalties__england_single_use_vapes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_single_use_vapes_early: [1]
+  output:
+    firm_penalties_and_awards: [1200]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_low: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_low_late: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_medium: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_medium_late: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_high: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_high_late: [1]
+  output:
+    firm_penalties_and_awards: [4560]
+
+- name: environmental_fixed_penalties, the industry-check rows read 0 before their first verified amount (2015).
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_low: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_low_late: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_medium: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_medium_late: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_high: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_fixed_penalty_high_late: [1]
+    firm_fee_units__environmental_fixed_penalties__england_single_use_vapes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_single_use_vapes_early: [1]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_low: [0]
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_low_late: [0]
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_medium: [0]
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_medium_late: [0]
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_high: [0]
+    firm_fee__environmental_fixed_penalties__scotland_fixed_penalty_high_late: [0]
+    firm_fee__environmental_fixed_penalties__england_single_use_vapes_full: [0]
+    firm_fee__environmental_fixed_penalties__england_single_use_vapes_early: [0]

@@ -1,0 +1,81 @@
+# Worked cases for the Energy performance certificate penalties rows of the fee table.
+
+- name: energy_certificate_penalties.england_wales_dwelling, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__energy_certificate_penalties__england_wales_dwelling: [2]
+  output:
+    firm_fee__energy_certificate_penalties__england_wales_dwelling: [400]
+
+- name: energy_certificate_penalties.england_wales_non_dwelling_flat, two units in 2027 at 750 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__energy_certificate_penalties__england_wales_non_dwelling_flat: [2]
+  output:
+    firm_fee__energy_certificate_penalties__england_wales_non_dwelling_flat: [1500]
+
+- name: energy_certificate_penalties.scotland_dwelling, two units in 2027 at 500 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__energy_certificate_penalties__scotland_dwelling: [2]
+  output:
+    firm_fee__energy_certificate_penalties__scotland_dwelling: [1000]
+
+- name: energy_certificate_penalties.scotland_other, two units in 2027 at 1,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__energy_certificate_penalties__scotland_other: [2]
+  output:
+    firm_fee__energy_certificate_penalties__scotland_other: [2000]
+
+- name: energy_certificate_penalties.northern_ireland_dwelling, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__energy_certificate_penalties__northern_ireland_dwelling: [2]
+  output:
+    firm_fee__energy_certificate_penalties__northern_ireland_dwelling: [400]
+
+- name: energy_certificate_penalties.northern_ireland_non_dwelling_flat, two units in 2027 at 750 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__energy_certificate_penalties__northern_ireland_non_dwelling_flat: [2]
+  output:
+    firm_fee__energy_certificate_penalties__northern_ireland_non_dwelling_flat: [1500]
+
+- name: energy_certificate_penalties, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__energy_certificate_penalties__scotland_dwelling: [1]
+    firm_fee_units__energy_certificate_penalties__scotland_other: [1]
+  output:
+    firm_penalties_and_awards: [1500]
+
+- name: energy_certificate_penalties, the industry-check rows read 0 before their first verified amount (2015).
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__energy_certificate_penalties__england_wales_dwelling: [1]
+    firm_fee_units__energy_certificate_penalties__england_wales_non_dwelling_flat: [1]
+    firm_fee_units__energy_certificate_penalties__scotland_dwelling: [1]
+    firm_fee_units__energy_certificate_penalties__scotland_other: [1]
+    firm_fee_units__energy_certificate_penalties__northern_ireland_dwelling: [1]
+    firm_fee_units__energy_certificate_penalties__northern_ireland_non_dwelling_flat: [1]
+  output:
+    firm_fee__energy_certificate_penalties__england_wales_dwelling: [0]
+    firm_fee__energy_certificate_penalties__england_wales_non_dwelling_flat: [0]
+    firm_fee__energy_certificate_penalties__scotland_dwelling: [0]
+    firm_fee__energy_certificate_penalties__scotland_other: [0]
+    firm_fee__energy_certificate_penalties__northern_ireland_dwelling: [0]
+    firm_fee__energy_certificate_penalties__northern_ireland_non_dwelling_flat: [0]

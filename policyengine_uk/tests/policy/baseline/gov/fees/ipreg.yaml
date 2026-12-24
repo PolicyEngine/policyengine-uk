@@ -1,0 +1,47 @@
+# Worked cases for the Intellectual Property Regulation Board rows of the fee table.
+
+- name: ipreg.registered_body_single_attorney, two units in 2027 at 173 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ipreg__registered_body_single_attorney: [2]
+  output:
+    firm_fee__ipreg__registered_body_single_attorney: [346]
+
+- name: ipreg.registered_body_other, two units in 2027 at 443 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ipreg__registered_body_other: [2]
+  output:
+    firm_fee__ipreg__registered_body_other: [886]
+
+- name: ipreg.registered_body_per_attorney, two units in 2027 at 89 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ipreg__registered_body_per_attorney: [2]
+  output:
+    firm_fee__ipreg__registered_body_per_attorney: [178]
+
+- name: ipreg.registered_body_per_other_professional, two units in 2027 at 355 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ipreg__registered_body_per_other_professional: [2]
+  output:
+    firm_fee__ipreg__registered_body_per_other_professional: [710]
+
+- name: ipreg, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ipreg__registered_body_single_attorney: [1]
+    firm_fee_units__ipreg__registered_body_other: [1]
+    firm_fee_units__ipreg__registered_body_per_attorney: [1]
+    firm_fee_units__ipreg__registered_body_per_other_professional: [1]
+  output:
+    firm_fee__ipreg__registered_body_single_attorney: [0]
+    firm_fee__ipreg__registered_body_other: [0]
+    firm_fee__ipreg__registered_body_per_attorney: [0]
+    firm_fee__ipreg__registered_body_per_other_professional: [0]

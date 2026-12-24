@@ -43,3 +43,42 @@
     firm_fee_units__niea__hazardous_waste_consignment_batteries: [3]
   output:
     firm_fee__niea__hazardous_waste_consignment_batteries: [0]
+
+- name: niea.waste_carrier_upper_tier_new, two units in 2027 at 191 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__waste_carrier_upper_tier_new: [2]
+  output:
+    firm_fee__niea__waste_carrier_upper_tier_new: [382]
+
+- name: niea.waste_carrier_upper_tier_renewal, two units in 2027 at 96 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__waste_carrier_upper_tier_renewal: [2]
+  output:
+    firm_fee__niea__waste_carrier_upper_tier_renewal: [192]
+
+- name: niea, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__niea__waste_carrier_upper_tier_new: [1]
+    firm_fee_units__niea__waste_carrier_upper_tier_renewal: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [287]
+
+- name: niea, the industry-check rows read 0 before their first verified amount (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__niea__waste_carrier_upper_tier_new: [1]
+    firm_fee_units__niea__waste_carrier_upper_tier_renewal: [1]
+  output:
+    firm_fee__niea__waste_carrier_upper_tier_new: [0]
+    firm_fee__niea__waste_carrier_upper_tier_renewal: [0]

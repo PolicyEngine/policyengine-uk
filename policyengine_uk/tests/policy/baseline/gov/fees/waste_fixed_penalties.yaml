@@ -1,0 +1,17 @@
+# Worked cases for the Waste duty of care fixed penalties rows of the fee table.
+
+- name: waste_fixed_penalties.england_wales_duty_of_care, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__waste_fixed_penalties__england_wales_duty_of_care: [2]
+  output:
+    firm_fee__waste_fixed_penalties__england_wales_duty_of_care: [600]
+
+- name: waste_fixed_penalties, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__waste_fixed_penalties__england_wales_duty_of_care: [1]
+  output:
+    firm_fee__waste_fixed_penalties__england_wales_duty_of_care: [0]

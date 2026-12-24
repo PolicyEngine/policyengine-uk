@@ -634,3 +634,27 @@
     firm_fee_units__home_office__aspa_personal_licence_holder: [3]
   output:
     firm_fee__home_office__aspa_personal_licence_holder: [0]
+
+- name: home_office.carriers_liability_charge, two units in 2027 at 2,000 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__carriers_liability_charge: [2]
+  output:
+    firm_fee__home_office__carriers_liability_charge: [4000]
+
+- name: home_office, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__carriers_liability_charge: [1]
+  output:
+    firm_penalties_and_awards: [2000]
+
+- name: home_office, the industry-check rows read 0 before their first verified amount (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__home_office__carriers_liability_charge: [1]
+  output:
+    firm_fee__home_office__carriers_liability_charge: [0]
