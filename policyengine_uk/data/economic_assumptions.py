@@ -229,8 +229,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # and a Lifetime ISA withdrawal happen once, so their inputs pay or charge only
 # in the year they are given for. A start-up period, an adopter's first year, a
 # foster child under 1 and leave from work last about a year at most. Child
-# Benefit after leaving education lasts some weeks. An input here that has no formula reads as its
-# default in any other year (Simulation._run_formula).
+# Benefit after leaving education lasts some weeks. An input here that has no
+# formula reads as its default in any other year (Simulation._run_formula).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "best_start_expected_babies",
