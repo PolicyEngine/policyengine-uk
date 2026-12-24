@@ -525,11 +525,29 @@ These changes, and the reform levers below, work through
 written onto the parameters before the rates are built. A rate can also be
 set directly, as `gov.economic_assumptions.yoy_growth.triple_lock` or the
 statutory override `triple_lock/outturn.yaml`; either uprates the pension
-from that April. For April 2030 or later, a rate set through `outturn` also
-counts towards the comparison with earnings, so it can change later rises; a
-rate set on the generated series changes only the year it names.
+from that April. A rate set on the generated series changes no other year's
+percentage. A rate set through `outturn` can, while the earnings path guarantee
+below applies: it then counts towards the comparison with earnings.
 
 ### Reform levers
+
+A lever in `triple_lock/` acts on the April rise of each year for which it is
+set. A statutory input set for one year acts on the next April's rise. What each
+does depends on whether the triple lock is on for that rise:
+
+| Lever | Triple lock on (`active` true) | Triple lock off (`active` false) |
+|---|---|---|
+| `minimum_rate` | the lowest rise | no effect |
+| `include_earnings` | adds the year's earnings growth to the comparison | no effect |
+| `include_inflation` | adds September CPI to the comparison | no effect |
+| `earnings_path_guarantee` | adds the rise needed to reach the earnings path to the comparison | no effect |
+| `outturn` | paid in place of the highest of these | paid in place of earnings growth |
+| `awe_total_pay_may_july` | read by `include_earnings` and `earnings_path_guarantee` | is the rise, or 0 if earnings fall |
+| `cpi_september` | read by `include_inflation` | no effect on the full rates |
+
+The first five are in `triple_lock/` and the last two are the statutory inputs
+above. While the guarantee applies, a higher or lower rise from any of them also
+changes the pension's lead over earnings, and so can change later rises.
 
 - `triple_lock/minimum_rate.yaml` sets the floor. A double lock, the higher
   of earnings and CPI, is the floor set to 0 (or below 0 to allow cash
@@ -543,12 +561,20 @@ rate set on the generated series changes only the year it names.
   Administration Act 1992, section 150A: earnings growth, and nothing when
   earnings fall. The floor and the include flags no longer apply, and
   neither do the one-year changes to section 150A for April 2021 and April
-  2022. The earnings path then adds nothing, because the pension already
-  rises by at least earnings growth each year.
-- `triple_lock/earnings_path_guarantee.yaml` (on from April 2030) keeps
-  the pension on or above an earnings path started from its level in the
+  2022. The earnings path guarantee is part of the triple lock, so it doesn't
+  apply either, even after a year in which `outturn` held the pension below
+  earnings.
+- `triple_lock/earnings_path_guarantee.yaml` (on from April 2030) raises
+  the pension at least to an earnings path started from its level in the
   year before the guarantee first applies. Turning it on earlier starts the
-  path earlier. To keep the full triple lock from April 2030:
+  path earlier. A year with a rate in `outturn` gets that rate and no
+  top-up; the path goes on, so the next year can make up the difference.
+  After a year with the guarantee or the triple lock off, the path starts
+  again from the pension's level in the last such year. A lead over earnings
+  from before then is kept, and a shortfall is not made up: with the triple
+  lock off for April 2031 only, the baseline forecasts give 2.6% in April 2032
+  and 2.9% in April 2033, not 2.5% and 2.8%. To keep the full triple lock from
+  April 2030:
 
 ```python
 Scenario(
@@ -573,11 +599,11 @@ all the levers it needs, because the baseline changes two of them in 2030.
 | Double lock (earnings or CPI) | true | true | 0 | false |
 | CPI link | false | true | 0 | false |
 | Freeze | false | false | 0 | false |
-| Earnings link | set `active` to false; the others then have no effect | | | |
+| Earnings link | set `active` to false; these four then have no effect | | | |
 
 A reform written before the adjusted triple lock entered the baseline may leave
 out `earnings_path_guarantee`. The guarantee then still applies: a freeze, for
-example, would rise with earnings.
+example, would still rise to the earnings path.
 
 A reform changes the rates, not the way the model reads a pension reported for a
 household. The model splits a reported State Pension into the flat-rate part and
@@ -588,9 +614,9 @@ that £13.00 as additional pension, and pays it on top of the higher rate under
 the reform above. A pension reported for a year before 2032-33 isn't affected,
 because the full rates are the same under both.
 
-Each guaranteed year, the rise is the highest of the triple lock elements
-still included and the rise needed to reach the earnings path, rounded up to
-0.1 percentage points.
+In each year that the guarantee applies and `outturn` sets no rate, the rise is
+the highest of the triple lock elements still included and the rise needed to
+reach the earnings path, rounded up to 0.1 percentage points.
 
 ## Known aggregate gap (#1632)
 
