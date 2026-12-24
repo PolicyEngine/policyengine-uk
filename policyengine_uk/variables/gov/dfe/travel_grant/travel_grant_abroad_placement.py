@@ -7,7 +7,9 @@ class travel_grant_abroad_placement(Variable):
     label = "Has an eligible study or work placement abroad for Travel Grant"
     documentation = (
         "Whether the student is on an eligible overseas study or work placement for Travel Grant purposes. "
-        "This must be set explicitly in simulations."
+        "This must be set explicitly in simulations. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False

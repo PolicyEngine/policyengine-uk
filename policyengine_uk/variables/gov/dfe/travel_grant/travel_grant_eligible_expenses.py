@@ -7,7 +7,9 @@ class travel_grant_eligible_expenses(Variable):
     label = "Eligible expenses for Travel Grant"
     documentation = (
         "Eligible travel, visa, insurance, and related Travel Grant expenses. "
-        "This must be set explicitly in simulations."
+        "This must be set explicitly in simulations. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     unit = GBP
