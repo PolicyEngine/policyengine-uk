@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carer_support_payment import (
+    carer_support_payment_conditions,
+)
 from policyengine_uk.utils.couple_carer_award import unlimited_carer_benefit_entitlement
 
 
@@ -33,7 +36,8 @@ class partners_care_for_same_severely_disabled_person(Variable):
         "would claim. A reported award still counts where only the education "
         "bar on Carer Support Payment "
         "(is_barred_from_carer_support_payment_by_education) ends the "
-        "entitlement, because the bar says nothing about who is cared for. "
+        "entitlement, because the bar says nothing about who is cared for. An "
+        "award that earnings, age or another condition also ends does not. "
         "With more than two members supplied as claimant or partner, "
         "two awards make the default false for all of them. The model's "
         "Carer's Allowance and Carer Support Payment candidate amounts follow "
@@ -82,16 +86,12 @@ class partners_care_for_same_severely_disabled_person(Variable):
         )
         award = reported_award | ~explained_by_hours
         # SSI 2023/302 reg 13 ends entitlement for some people under 20 in
-        # education or training. It doesn't change who they care for, so their
-        # reported award still shows a second person.
-        barred_award = (
-            csp_replaces_ca
-            & reported_award
-            & would_claim
-            & benunit.members(
-                "is_barred_from_carer_support_payment_by_education", period
-            )
+        # education or training. It doesn't change who they care for, so a
+        # reported award that would stand without it still shows a second person.
+        _, only_education_bars = carer_support_payment_conditions(
+            benunit.members, period, parameters
         )
+        barred_award = only_education_bars & reported_award
         return (
             benunit.sum(claimant_or_partner & ((entitled & award) | barred_award)) < 2
         )
