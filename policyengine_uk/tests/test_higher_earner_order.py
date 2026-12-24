@@ -1,8 +1,9 @@
 """The higher earner of two partners does not depend on listing order.
 
-Partners with equal incomes are told apart by age. The age used to be scaled
-down and added to a 32-bit income, which lost it, so the order they were entered
-decided who paid the High Income Child Benefit Charge (#3339).
+Between equal incomes the High Income Child Benefit Charge falls on the partner
+entitled to Child Benefit (ITEPA 2003 s. 681B), and the model takes the elder
+where nobody reports it. The age used to be scaled down and added to a 32-bit
+income, which lost it, so the order they were entered decided (#3339).
 """
 
 import numpy as np
@@ -76,7 +77,40 @@ def higher(result):
     return [name for name, chosen in result[HIGHER].items() if chosen]
 
 
-def test_the_elder_of_two_equal_earners_pays_the_whole_charge():
+@pytest.mark.parametrize(
+    "year, region, income, award, charge",
+    [
+        (2015, "SCOTLAND", 55_000, 1_076, 538),
+        (2021, "WALES", 55_000, 1_099, 549),
+        (2026, "NORTHERN_IRELAND", 70_000, 1_406, 703),
+    ],
+)
+def test_the_partner_who_gets_child_benefit_is_charged_at_equal_incomes(
+    year, region, income, award, charge
+):
+    # Neither income exceeds the other, so s. 681B(3) makes the younger, who
+    # is entitled, liable, and s. 681B(4) does not reach the elder.
+    people = couple(income, income, second={"child_benefit_reported": award})
+    for result in in_every_order(people, [HIGHER, CHARGE], year, region):
+        assert higher(result) == ["second"]
+        assert result[CHARGE] == {"first": 0, "second": charge, "child": 0}
+
+
+def test_a_higher_income_is_charged_whoever_gets_child_benefit():
+    people = couple(70_001, 70_000, second={"child_benefit_reported": 1_406})
+    for result in in_every_order(people, [HIGHER, CHARGE]):
+        assert higher(result) == ["first"]
+        assert result[CHARGE]["second"] == 0
+
+
+def test_incomes_equal_to_the_penny_are_equal():
+    # As 32-bit sums these are 60,200.371 and 60,200.367.
+    people = couple(18_060.111, 60_200.37, first={"dividend_income": 42_140.259})
+    for result in in_every_order(people, [HIGHER]):
+        assert higher(result) == ["first"]
+
+
+def test_the_elder_of_two_equal_earners_pays_where_nobody_reports_an_award():
     # Child Benefit of 27.05 a week is 1,406 a year in whole pounds. At
     # 70,000 the charge is (70,000 - 60,000) / 200 = 50% of it.
     for result in in_every_order(couple(70_000, 70_000), [HIGHER, CHARGE]):
