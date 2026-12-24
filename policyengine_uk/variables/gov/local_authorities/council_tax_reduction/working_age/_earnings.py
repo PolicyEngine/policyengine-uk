@@ -9,7 +9,9 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
     _legacy_payroll_report,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    NO_WAGES,
     PRE_CHARGE_TAX,
+    trust_payment_tax_change,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_kingston_upon_thames_working_age,
@@ -231,8 +233,12 @@ def working_age_earnings(person, period, parameters):
     # report, the legacy means test attributes to pay the tax that would
     # fall away without it. Leave tax on other income in place.
     if london.any():
-        extra_tax = person(PRE_CHARGE_TAX, period) - person(
-            "pension_credit_income_tax_without_employment_income", period
+        # The tax that pay adds to payments from discretionary trusts, which
+        # Schedule 8 disregards, is not tax on the pay.
+        extra_tax = (
+            person(PRE_CHARGE_TAX, period)
+            - person("pension_credit_income_tax_without_employment_income", period)
+            - trust_payment_tax_change(person, period, parameters, NO_WAGES)
         )
         reported, london_report = london_payroll_report(person, period, parameters)
         pay_tax = where(
