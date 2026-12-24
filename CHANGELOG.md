@@ -1,3 +1,221 @@
+## [3.17.0] - 2026-12-23
+
+### Added
+
+- Added a sourced comparison of LSE's 2020 carbon-tax methods with PolicyEngine's formulation, with numerical validation still open.
+- Added a historical HMRC Child Benefit benchmark with financial-year costs and source assumptions.
+
+### Fixed
+
+- Applied the Carer's Allowance full-time education exclusion using an explicit programme-specific status input.
+
+
+## [3.16.2] - 2026-12-23
+
+### Changed
+
+- Clarify that the Universal Credit take-up rate parameter is informational and does not affect award calculations.
+
+### Fixed
+
+- Exempt Universal Credit claimants receiving War Widow's, War Widower's or surviving civil partner pensions from the benefit cap.
+- Applied the Tax-Free Childcare income conditions to the applicant and any partner, including households without parent flags. Use explicitly qualified regulation 12 temporary absence for both work and minimum-income exceptions while retaining the adjusted net income limit. Legacy leave or statutory-pay facts and regulation 14 childcare-connection status alone do not satisfy those eligibility conditions.
+- Correct 2015–16 ordinary wage tax parameters and the Personal Savings Allowance start date, while retaining existing dividend parameters pending the coupled historical tax-credit rules.
+- Included LCW-only parents in extended childcare eligibility using the existing Universal Credit capability flags, including their documented disability-benefit proxy.
+
+
+## [3.16.1] - 2026-12-23
+
+### Changed
+
+- Add Housing Benefit bedroom regression cases for carers aged 70, adoption placements and raw Disability Living Allowance inputs around Northern Ireland commencement.
+
+### Fixed
+
+- Exempted Housing Benefit claims from the benefit cap when the claimant or partner receives War Widow's or Widower's Pension.
+- Count Widowed Parent's Allowance after its income disregard in the Housing Benefit cap while retaining its gross amount for Universal Credit.
+- Apply the couple-only hospital receipt, carer and resident rules to covered working-age Housing Benefit in Great Britain and Northern Ireland, retaining the single-rate cap, existing GB pension-age route and separate shared benefit rules. Hospital facts remain caller supplied; dataset mapping and pensioner Council Tax Reduction are separate.
+- Preserved the legacy Housing Benefit foster-gap default with a migration warning, while allowing explicit Housing Benefit assessments to apply its 52-week condition independently of Universal Credit's 12-month condition.
+
+
+## [3.16.0] - 2026-12-23
+
+### Added
+
+- Add per-benefit-unit Council Tax Reduction source diagnostics and explicit baseline/reform source-switch comparisons.
+
+### Fixed
+
+- Corrected pensioner Council Tax Reduction savings assessments in England, Wales and Scotland when the applicant family's recorded financial capital is zero.
+- Corrected Scottish working-age Council Tax Reduction child tests for specified looked-after placements under the 2022 and 2024 rules.
+- Deducted remaining Welsh working-age Council Tax Reduction childcare charges from counted tax-credit income for historical claims through 2024–25. Supplied tax-credit inputs can still affect later-year calculations after tax credits ended on 5 April 2025.
+- Fixed Oxford Council Tax Reduction to apply its £15 weekly spousal maintenance disregard to working-age applicants without Universal Credit who have no child or young person.
+
+
+## [3.15.1] - 2026-12-23
+
+### Changed
+
+- Clarified that the over_16 label includes people aged exactly 16.
+- Updated historical sources and interpretation notes for Scottish working-age Council Tax Reduction childcare deductions and added a 2022 two-child cap guard.
+
+
+## [3.15.0] - 2026-12-23
+
+### Added
+
+- Added a single, optional warning when dataset-built microsimulations omit formula-less take-up inputs that default to true, without changing calculation results or household simulation behavior.
+
+### Changed
+
+- Extended shard-assignment property tests to cover up to 16 shards, including the ten used by CI.
+- Removed the obsolete policyengine.py release dispatch and its GitHub App token step.
+
+### Fixed
+
+- Rejected trailing newlines in certified dataset pin repository ids, revisions and SHA-256 hashes.
+
+
+## [3.14.0] - 2026-12-23
+
+### Added
+
+- Added optional 2026 War Disablement Pension basic rates from certified facts, with separate weekly and yearly units and explicit support statuses.
+
+### Fixed
+
+- Preserved recorded birthday months beyond projected dataset years, preventing household sampling from redrawing retained people's birthdays and changing their State Pension.
+- Preserved stored employment, pension-contribution and bus-fare amounts when moving values across periods and branches.
+
+
+## [3.13.0] - 2026-12-23
+
+### Added
+
+- Added an optional financial calculation for externally assessed ordinary New Style JSA claims with whole payable weeks, preserving reported amounts by default and carrying selected awards into tax and benefit calculations.
+- Add an optional unrounded weekly Child Maintenance Service basic-rate component for assessed GB 2012-scheme facts in 2026 snapshots, with a separate availability flag and unchanged reported maintenance and budget totals.
+- Added the £500 tax-credit Covid-19 support payment with explicit historical eligibility and payment-year inputs, cash and fiscal totals, and documented HBAI-style income inclusion.
+- Added an opt-in Bereavement Support Payment financial calculation with source-based standard and higher rates, actual receipt timing and lifetime instalment checks, preserving all reported cash.
+
+### Fixed
+
+- `gov_spending` now counts what the benefit uprating reforms (`gov.contrib.benefit_uprating.all` and `gov.contrib.benefit_uprating.non_sp`) pay households, as `household_benefits` does, so `gov_balance` falls by their cost.
+
+
+## [3.12.3] - 2026-12-22
+
+### Fixed
+
+- Remove the charge on cash interest in non-cash ISAs from current law from 2027-28, because SI 2026/1218 revokes the regulations that would have introduced it. A reform can still apply the charge.
+- Abolishing council tax no longer stops the £100 Household Energy Payment for Welsh households in bands E to I that receive Council Tax Reduction.
+
+
+## [3.12.2] - 2026-12-22
+
+### Changed
+
+- Formulas, response helpers and dynamics read current law through policyengine-core's declared calls instead of the deprecated `simulation.baseline`, with no value changed. Seven variables, such as `universal_credit_pre_benefit_cap` and `pension_credit`, declare `current_law_read`, so a reform run given a finished current-law run's values with `supply_current_law_values` uses them.
+
+
+## [3.12.1] - 2026-12-22
+
+### Changed
+
+- Development installs no longer include Sphinx, furo, their extensions or docutils, which the documentation build doesn't use.
+
+
+## [3.12.0] - 2026-12-22
+
+### Added
+
+- Added annualised main residence SDLT using the purchase probability and first-time buyer share.
+
+
+## [3.11.1] - 2026-12-21
+
+### Changed
+
+- `drop_computed_arrays` on a branch that shares its parent's tax-benefit system marks it as changed from current law only where its parent is marked. A run without a reform no longer works out Universal Credit on its current-law simulation from the temporary branches its formulas make, and its own values do not change. In such a run, a Universal Credit award that exists only at the inputs set on such a branch now carries debt deductions after the branch's values are dropped.
+
+
+## [3.11.0] - 2026-12-21
+
+### Added
+
+- Added optional household main-home land values with explicit supplied flags, regional fallback and house-price projection, without adding to wealth or means-tested capital.
+
+
+## [3.10.0] - 2026-12-21
+
+### Added
+
+- Added `CITATION.cff` citing the PolicyEngine JOSS paper (DOI `10.21105/joss.11115`) and updated the README citation section.
+
+
+## [3.9.0] - 2026-12-21
+
+### Removed
+
+- Removed the variables `baseline_ctc_entitlement`, `baseline_wtc_entitlement`, `housing_benefit_baseline_entitlement` and `is_uc_entitled_baseline`. No formula read them. Each returned the current-law value of `ctc_entitlement`, `wtc_entitlement`, `housing_benefit_entitlement` or `is_uc_entitled`; calculate those variables on a current-law simulation instead. With no current-law simulation to compare with, the last three returned 1 or true, not the family's own value.
+
+
+## [3.8.9] - 2026-12-21
+
+### Changed
+
+- Reduced the number of households used to compare income tax when deciding Marriage Allowance elections.
+
+
+## [3.8.8] - 2026-12-19
+
+### Fixed
+
+- Added swap space, a parallel-only memory watchdog that stops one side before the runner runs out of memory, and a 345-minute time limit to the Aggregate impact workflow so overlapping measurement peaks no longer cancel the job without a result.
+
+
+## [3.8.7] - 2026-12-18
+
+### Fixed
+
+- Corrected the earnings disregard and the tax and National Insurance deducted from self-employed profit for working-age Council Tax Reduction applicants without Universal Credit in Newham from 2023–24 and in Merton and Kingston upon Thames from 2025–26.
+- Fixed the income-related ESA limit for mixed-age couples by counting the claimant's and partner's student income and excluding children's income. The model treats grants and loans as ordinary maintenance support, spreads grants over their payment period and assumes the reported loan is the maximum available (zero if unreported). It spreads loans over 43 benefit weeks from 1 September in a continuing course year and assumes no postgraduate loan, assessed contribution, covenant income or other income used to assess support.
+
+
+## [3.8.6] - 2026-12-18
+
+### Fixed
+
+- Legacy means tests now use actual tax for households without earnings and either supplied assessment for households with wages but no trade. Housing Benefit and pensioner Council Tax Reduction calculate the tax on excluded income using the same earnings assumptions throughout each comparison.
+
+
+## [3.8.5] - 2026-12-18
+
+### Changed
+
+- Supply `state_pension_split_type` with the State Pension share and weekly add-on for the dataset’s first year. The model now checks each person’s type and report separately, warns about mismatches on positive reports and keeps matching splits for everyone else.
+
+
+## [3.8.4] - 2026-12-18
+
+### Fixed
+
+- Universal Credit and Housing Benefit now cover the rent owed by people on the claim and exclude joint tenants from non-dependant deductions. Universal Credit divides a shared bill equally among tenants. When individual tenants report payments that cover the bill, Housing Benefit uses those amounts to split rent and shared non-dependant deductions, including the shares of tenants who do not claim. Families keep their rent and lodging bills separate, including unpaid lodging. Universal Credit also recognises a non-dependant's own reported Pension Credit. Council Tax Reduction can change when a Universal Credit award changes, when the model identifies who owes rent to the householder or when a scheme disregards a resident relative's payment.
+
+
+## [3.8.3] - 2026-12-18
+
+### Fixed
+
+- Limit a mixed-age couple's reported income-related ESA to their income shortfall unless either member has a student loan or education grant or the paid claimant has a directly entered work exemption. The cap starts when either member reaches their own State Pension age (so a man who reached Pension Credit age earlier is outside it until then), excludes housing costs and special cases, and has no input for transitional additions preserved by SI 2010/1907 Schedule 2 paragraph 4A.
+
+
+## [3.8.2] - 2026-12-18
+
+### Changed
+
+- Require policyengine-core 3.49.22 or later and lock it; 3.49.22 is the one core version the stored-draw tests qualify. A missing value in a true-or-false input now raises an error where policyengine-core 3.49.12 read it as true (PolicyEngine/policyengine-core#801).
+
+
 ## [3.8.1] - 2026-12-17
 
 ### Fixed

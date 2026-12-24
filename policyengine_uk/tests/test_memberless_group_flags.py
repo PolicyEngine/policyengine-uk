@@ -3,8 +3,9 @@ reaches the people's own family or household.
 
 policyengine-core puts each person in a group of their own when the situation
 lists no members, and the group's inputs should follow them there.
-policyengine-core 3.49.19 and 3.49.20 drop the true-or-false ones and raise
+policyengine-core 3.49.19 to 3.49.21 drop the true-or-false ones and raise
 nothing, so a family entered as not claiming Universal Credit was awarded it.
+3.49.22 keeps them (PolicyEngine/policyengine-core#829).
 """
 
 import pytest

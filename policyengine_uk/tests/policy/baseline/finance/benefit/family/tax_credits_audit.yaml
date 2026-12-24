@@ -79,7 +79,7 @@
     CTC_severely_disabled_child_element: 1680
     child_tax_credit: 9305
 
-- name: Baseline CTC entitlement reads CTC
+- name: CTC entitlement for one child is the child element
   period: 2024
   absolute_error_margin: 0.005
   input:
@@ -89,7 +89,6 @@
     benunits:
       family: {members: [parent, child], would_claim_uc: false}
   output:
-    baseline_ctc_entitlement: 3455
     ctc_entitlement: 3455
 
 - name: WTC childcare partner exception preserves a one-worker award

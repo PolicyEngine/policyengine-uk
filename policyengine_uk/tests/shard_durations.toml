@@ -130,6 +130,7 @@
 "policyengine_uk/tests/test_uc_legacy_closure_properties.py::test_a_closure_claim_pays_the_universal_credit_of_any_claim" = 171
 "policyengine_uk/tests/test_benefit_cap_specified_benefits_properties.py::test_exempt_families_have_no_cap_and_others_the_statutory_cap" = 169
 "policyengine_uk/tests/test_benefit_cap_and_ctr_pension_age_properties.py::test_a_pension_age_partner_never_exempts_a_uc_award" = 168
+"policyengine_uk/tests/test_london_ctr_earnings_disregard.py::test_earnings_disregard_never_reduces_support" = 166
 "policyengine_uk/tests/test_pension_annual_allowance_properties.py::test_contributions_above_the_allowance_are_not_taxed_twice" = 166
 "policyengine_uk/tests/test_winter_fuel_payment_charge_ceiling_properties.py::test_the_charge_never_exceeds_its_ceiling" = 164
 "policyengine_uk/tests/test_dated_reform_routes.py::test_preserve_calendar_dates_changes_keep_their_dates" = 163
@@ -1000,3 +1001,6 @@
 "policyengine_uk/tests/test_uc_standard_allowance_uplift.py::test_amounts_after_a_bounded_reform_follow_the_uplift_in_force" = 20
 "policyengine_uk/tests/test_uc_tax_free_childcare_choice.py::test_no_deduction_comes_out_of_an_award_only_the_reform_creates" = 20
 "policyengine_uk/tests/test_uc_tax_free_childcare_choice.py::test_taper_cut_leaves_tax_free_childcare_families_no_worse_off[none-60000.0]" = 20
+# Local estimates until the next CI measurement.
+"policyengine_uk/tests/test_esa_income_means_test.py::test_an_extra_pound_cannot_raise_combined_awards" = 14
+"policyengine_uk/tests/test_esa_income_means_test.py::test_working_age_awards_keep_the_report_less_tariff" = 12

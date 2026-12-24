@@ -4,7 +4,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
-    applicant_family,
+    working_age_counted_tax_credits,
     working_age_child,
 )
 
@@ -44,7 +44,8 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "separately, mainly from the Secretary of State's income figure plus "
         "all or part of the award. The model does not apply SSI 2012/303 "
         "Sch 4 para 3, which disregards tax paid on income counted under "
-        "reg 39."
+        "reg 39. Wales still counts Working Tax Credit in full; its "
+        "Schedule 9 paragraph 58 disregard is not yet implemented (#2932)."
     )
     definition_period = YEAR
     unit = GBP
@@ -68,6 +69,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/40",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/58",
         "https://www.legislation.gov.uk/wsi/2012/3144/schedule/9/made",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/39A",
     )
@@ -102,10 +104,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             ],
             members,
         )
-        # Tax credits are the benefit unit's claimant's and partner's.
-        tax_credits = applicant_family(benunit, period) * add(
-            benunit, period, ["working_tax_credit", "child_tax_credit"]
-        )
+        tax_credits = working_age_counted_tax_credits(benunit, period)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         basic_income = (
             add_for_members(benunit, period, ["basic_income"], members)
