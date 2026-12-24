@@ -1,9 +1,12 @@
 """An entered disability award opens the rules that turn on it (#3407).
 
 UC Regs 2013 reg 24(2)(a) gives the lower disabled child addition for a child
-or young person entitled to DLA, PIP or a Scottish equivalent. GOV.UK's
-disability premiums page lists the benefits that give the legacy disability
-premium. SI 2015/448 reg 5(5) defines a disabled child for Tax-Free Childcare.
+or young person entitled to DLA, PIP or a Scottish equivalent. SI 2006/213 Sch
+3 paras 12 and 13 list the benefits that give Housing Benefit's disability
+premium, and Sch 4 para 17(2)(b)(iv) and (v) give a disabled worker the
+additional earnings disregard on the same conditions (SI 2006/214 Sch 4 paras
+5(1) and 9(2)(b)(iv) at pension age). SI 2006/213 reg 28(13) defines a disabled
+child for its childcare costs, and SI 2015/448 reg 5(5) for Tax-Free Childcare.
 None of these asks for anything beyond the award, so the tests never set the
 generic is_disabled_for_benefits input except to check that it still works.
 """
@@ -304,3 +307,104 @@ def test_a_negative_input_does_not_cancel_another_award():
         "disability_premium", 2026
     )
     assert list(result) == pytest.approx([44.85 * 52], abs=0.02)
+
+
+def test_housing_benefit_of_a_worker_on_pip():
+    # 2024-25, no other income. Pay of £13,000 less tax of £86.00 and National
+    # Insurance of £34.40 is £12,879.60. PIP's mobility part gives the premium:
+    # an applicable amount of (£90.50 + £42.50) x 52 = £6,916. It also gives
+    # disregards of £20 and £17.10 a week, £1,929.20 in all.
+    # £7,000 rent - 65% x (£12,879.60 - £1,929.20 - £6,916) = £4,377.64.
+    worker = {
+        "age": 40,
+        "employment_income": 13_000,
+        "weekly_hours": 20,
+        "housing_benefit_reported": 1,
+    }
+    people = {
+        "plain": worker,
+        "pip": {**worker, "pip_m_category": "STANDARD"},
+        "15 hours": {**worker, "pip_m_category": "STANDARD", "weekly_hours": 15},
+    }
+    simulation = Simulation(
+        situation={
+            "people": {
+                name: {key: {2024: value} for key, value in person.items()}
+                for name, person in people.items()
+            },
+            "benunits": {
+                name: {"members": [name], "would_claim_uc": {2024: False}}
+                for name in people
+            },
+            "households": {
+                name: {
+                    "members": [name],
+                    "region": {2024: "NORTH_EAST"},
+                    "rent": {2024: 7_000},
+                    "tenure_type": {2024: "RENT_FROM_COUNCIL"},
+                }
+                for name in people
+            },
+        }
+    )
+    award = simulation.calculate("housing_benefit", 2024)
+    # Without PIP: £4,706 applicable amount and a £5 disregard. At 15 hours the
+    # worker has the premium and its £20, but not the £17.10.
+    assert list(award) == pytest.approx([1_856.16, 4_377.64, 3_799.66], abs=0.02)
+
+
+MEETS_WORK_CONDITION = "meets_housing_benefit_additional_earnings_disregard_conditions"
+
+
+@pytest.mark.parametrize("year", [2015, 2022, 2026])
+def test_each_listed_benefit_gives_a_worker_the_additional_disregard(year):
+    families, expected = [], []
+    for region in REGIONS:
+        for award in PREMIUM_AWARDS.values():
+            for hours in (16, 15.9):
+                families.append(([{**PARENT, "weekly_hours": hours, **award}], region))
+                expected.append(hours == 16)
+            # The person with the award must be the one who works.
+            families.append(
+                ([{**PARENT, "weekly_hours": 16}, {**PARENT, **award}], region)
+            )
+            expected.append(False)
+    result = simulate(families, year).calculate(MEETS_WORK_CONDITION, year)
+    assert list(result) == expected
+
+
+@pytest.mark.parametrize("pension_age_rules", [False, True])
+def test_the_premiums_age_limit_is_only_in_the_working_age_regulations(
+    pension_age_rules,
+):
+    worker = {"age": 70, "weekly_hours": 16, "attendance_allowance": 3_000}
+    simulation = simulate([([worker], region) for region in REGIONS], 2026)
+    simulation.set_input(
+        "housing_benefit_pension_age_regulations_apply",
+        2026,
+        [pension_age_rules] * len(REGIONS),
+    )
+    result = simulation.calculate(MEETS_WORK_CONDITION, 2026)
+    assert list(result) == [pension_age_rules] * len(REGIONS)
+
+
+@pytest.mark.parametrize("year", [2015, 2020, 2026])
+def test_an_award_raises_housing_benefits_childcare_age_limit(year):
+    # Reg 28(6): to the September after the 15th birthday, or after the 16th.
+    pupil = {"current_education": "UPPER_SECONDARY"}
+    awards = [
+        {},
+        {"dla_m_category": "LOWER"},
+        {"pip_dl_category": "STANDARD"},
+        {"armed_forces_independence_payment": 100},
+    ]
+    families = [
+        ([PARENT, child(age=age, **pupil, **award)], region)
+        for region in REGIONS
+        for age in (15, 16, 17)
+        for award in awards
+    ]
+    result = simulate(families, year).calculate(
+        "num_relevant_children_for_housing_benefit_childcare", year
+    )
+    assert list(result) == ([1] * 4 + [0, 1, 1, 1] + [0] * 4) * len(REGIONS)

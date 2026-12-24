@@ -23,6 +23,6 @@ values:
     - attendance_allowance
     - sda
     # A person whose Severe Disablement Allowance other benefits reduce to nil
-    # is treated as entitled to it (S.I. 1979/597 reg. 16).
+    # is treated as receiving it (S.I. 2006/213 Sch. 3 para. 7(1)(a)).
     - sda_reported
     - incapacity_benefit

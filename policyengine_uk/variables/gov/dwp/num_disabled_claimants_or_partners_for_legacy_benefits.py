@@ -1,6 +1,16 @@
 from policyengine_uk.model_api import *
 
 
+def has_award_for_legacy_disability_premium(person, period, parameters):
+    """A person who is blind or receives a benefit that qualifies for the
+    disability premium, at any age."""
+    premia = parameters(period).gov.dwp.disability_premia
+    qualifying_award = person("is_blind", period)
+    for benefit in premia.disability_qualifying_benefits:
+        qualifying_award = qualifying_award | (person(benefit, period) > 0)
+    return qualifying_award
+
+
 def meets_legacy_disability_premium_condition(person, period, parameters):
     """Identify the member whose disability qualifies the family for the premium.
 
@@ -11,16 +21,15 @@ def meets_legacy_disability_premium_condition(person, period, parameters):
     Scotland's Council Tax Reduction, which shares this test, dropped its age
     limit for the enhanced premium in June 2022 (S.S.I. 2022/161), so a limit
     here needs a separate test for each scheme."""
-    premia = parameters(period).gov.dwp.disability_premia
-    qualifying_award = person("is_blind", period)
-    for benefit in premia.disability_qualifying_benefits:
-        qualifying_award = qualifying_award | (person(benefit, period) > 0)
     under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
     return (
         person("is_disabled_for_benefits", period)
         | (person("adult_disability_payment", period) > 0)
         | (person("child_disability_payment", period) > 0)
-        | (qualifying_award & under_age)
+        | (
+            has_award_for_legacy_disability_premium(person, period, parameters)
+            & under_age
+        )
     )
 
 
