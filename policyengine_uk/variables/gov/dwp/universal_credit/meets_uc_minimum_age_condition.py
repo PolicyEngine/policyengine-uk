@@ -19,9 +19,11 @@ class meets_uc_minimum_age_condition(Variable):
     work-related activity, or is_disabled_for_benefits), not an observation of
     LCW or a pending assessment supported by medical evidence under regulation
     8(1)(a)-(b).
-    is_carer_for_benefits means receipt of Carer's Allowance or Scottish Carer
-    Support Payment, underlying entitlement to either benefit, or at least
-    the Carer's Allowance qualifying hours of care (currently 35 weekly).
+    uc_has_regular_and_substantial_caring_responsibilities means receipt of
+    Carer's Allowance or Scottish Carer Support Payment, underlying
+    entitlement to either benefit, or at least the Carer's Allowance
+    qualifying hours of care (currently 35 weekly) by someone who is not in
+    full-time education for Carer's Allowance.
     Its hours limb reads the cared-for person's qualifying disability benefit
     only from the input cares_for_severely_disabled_person, which defaults to
     true, and it does not exclude paid care.
@@ -45,7 +47,7 @@ class meets_uc_minimum_age_condition(Variable):
         responsible_for_child = claimant & person.benunit.any(child & ~claimant)
         reduced_age_exception = (
             person("uc_limited_capability_for_work", period)
-            | person("is_carer_for_benefits", period)
+            | person("uc_has_regular_and_substantial_caring_responsibilities", period)
             | responsible_for_child
         )
         return (age >= p.min_age) | ((age >= p.reduced_min_age) & reduced_age_exception)
