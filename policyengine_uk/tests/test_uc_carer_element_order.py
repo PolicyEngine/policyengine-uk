@@ -94,12 +94,33 @@ def test_partner_out_of_work_holds_it_so_the_family_gets_childcare(child_age, am
         ({}, {"self_employment_income": -500}),
         ({"is_benunit_head": False}, {"is_benunit_head": True}),
     ],
-    ids=["hours", "in work", "earnings", "loss", "head"],
+    ids=["hours", "any earnings", "earnings", "loss", "head"],
 )
 def test_whoever_works_less_holds_it_and_then_the_head(first, second):
     people = family(first, second)
     for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
         assert holders(result) == ["second"]
+
+
+def test_a_marginal_rise_in_pay_does_not_move_the_element():
+    # The apprentice's lower minimum wage lets them meet the childcare work
+    # condition on 10,000, so the family has the childcare while the other
+    # holds the element. £1,000 more for the other must not take it away.
+    people = family(
+        {
+            "employment_income_before_lsr": 10_000,
+            "qualifies_for_apprentice_minimum_wage": True,
+        },
+        {"employment_income_before_lsr": 9_500},
+    )
+    results = in_every_order(
+        people, [HOLDER, HOURS, "marginal_tax_rate"], family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+        # Only the Universal Credit taper.
+        assert result["marginal_tax_rate"]["second"] == pytest.approx(0.55, abs=0.01)
 
 
 def test_the_elder_still_comes_first():

@@ -32,9 +32,7 @@ class uc_carer_element_included_for_claimant(Variable):
         "is included, which they elect or the Secretary of State decides, "
         "and the model takes the elder. Between two of the same age, here and "
         "for the LCWRA element, it takes the one who works fewer hours, then "
-        "the one who is not in work, then the one who earns less, then the "
-        "head of the family. So the order in which the couple are listed does "
-        "not decide it."
+        "the one who earns less, then the head of the family."
     )
     definition_period = YEAR
     reference = [
@@ -58,12 +56,17 @@ class uc_carer_element_included_for_claimant(Variable):
 
     def formula(person, period, parameters):
         benunit = person.benunit
-        # The elder comes first, then whoever works less.
+        # The elder comes first, then whoever works less. Earnings are those
+        # before any behavioural response or marginal rise in pay, neither of
+        # which may move the element.
         elder_then_less_work = (
             -person("age", period),
             person("hours_worked", period),
-            person("in_work", period),
-            add(person, period, ["employment_income", "self_employment_income"]),
+            add(
+                person,
+                period,
+                ["employment_income_before_lsr", "self_employment_income"],
+            ),
         )
         # Reg. 29(1): "where a claimant has regular and substantial caring
         # responsibilities for a severely disabled person" (reg. 30).
