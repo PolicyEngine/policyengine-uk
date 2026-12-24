@@ -13,4 +13,10 @@ class carer_support_payment_overlapping_benefits(Variable):
     definition_period = YEAR
     unit = GBP
     reference = "https://www.legislation.gov.uk/ssi/2023/302/regulation/16"
-    adds = "gov.social_security_scotland.carer_support_payment.overlapping_benefits"
+
+    def formula(person, period, parameters):
+        benefits = parameters(
+            period
+        ).gov.social_security_scotland.carer_support_payment.overlapping_benefits
+        # A negative input for one benefit doesn't offset another.
+        return sum(max_(person(benefit, period), 0) for benefit in benefits)

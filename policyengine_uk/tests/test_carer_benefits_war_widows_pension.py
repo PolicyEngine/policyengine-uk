@@ -72,6 +72,12 @@ def test_carer_in_the_issue_keeps_entitlement():
     assert simulation.calculate("is_entitled_to_carer_benefit", 2026).all()
 
 
+def test_a_negative_input_does_not_offset_another_benefit():
+    person = {**CARER, "war_widows_pension": -1_000, "incapacity_benefit": 3_000}
+    _, total = paid([person] * 4, 2026, REGIONS)
+    assert total == pytest.approx([1_495.40] * 4, abs=0.02)
+
+
 def test_a_war_disablement_pension_does_not_reduce_it():
     people = [{**CARER, "afcs": 3_000}] * 4
     _, total = paid(people, 2026, REGIONS)

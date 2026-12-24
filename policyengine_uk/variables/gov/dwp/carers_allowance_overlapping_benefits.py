@@ -15,4 +15,8 @@ class carers_allowance_overlapping_benefits(Variable):
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/4",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/12",
     )
-    adds = "gov.dwp.carers_allowance.overlapping_benefits"
+
+    def formula(person, period, parameters):
+        benefits = parameters(period).gov.dwp.carers_allowance.overlapping_benefits
+        # A negative input for one benefit doesn't offset another.
+        return sum(max_(person(benefit, period), 0) for benefit in benefits)
