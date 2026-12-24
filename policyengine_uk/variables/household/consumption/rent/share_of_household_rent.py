@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 
 
 class share_of_household_rent(Variable):
@@ -21,7 +24,7 @@ class share_of_household_rent(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        liable = person("is_liable_for_household_rent", period)
+        liable = liable_for_rent_or_site(person, period)
         liable_people = benunit.max(person.household.sum(liable))
         head_family = benunit("benunit_contains_household_head", period)
         return where(

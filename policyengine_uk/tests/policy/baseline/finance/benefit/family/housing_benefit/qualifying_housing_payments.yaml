@@ -640,7 +640,7 @@
     housing_benefit: [4_139.20, 0]
 
 # The household owes 5,200, so two reports of 5,200 are the same bill.
-# Each family gets the part it reports, 5,200 / 10,400 (SI 2006/214 reg 12B(4)).
+# Each of the two people liable has half (SI 2006/214 reg 12B(4)).
 - name: Case 28, two families that each report the home's one site bill share it.
   period: 2026
   absolute_error_margin: 0.01
@@ -656,8 +656,10 @@
   output:
     housing_benefit: [2_600, 2_600]
 
-# 5,200 x 5,200 / 7,800 and 5,200 x 2,600 / 7,800 (SI 2006/214 reg 12B(4)).
-- name: Case 29, unequal reports of one site bill divide it in proportion.
+# The reports add up to 7,800, so they can't be what each person pays towards
+# a bill of 5,200. The number of people liable divides it (SI 2006/214 reg
+# 12B(4)), as it does for Universal Credit (UC Regs 2013 Sch 4 para 24(4)).
+- name: Case 29, unequal reports of one site bill divide it by the people liable.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -670,7 +672,7 @@
     households:
       home: {members: [first, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
   output:
-    housing_benefit: [3_466.67, 1_733.33]
+    housing_benefit: [2_600, 2_600]
 
 - name: Case 30, two site bills that add up to the household amount each keep their own support.
   period: 2026
@@ -686,3 +688,53 @@
       home: {members: [first, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 7800}
   output:
     housing_benefit: [5_200, 2_600]
+
+# As in case 27, whoever is the household head: 5,200 - 20.40 x 52 = 4,139.20.
+- name: Case 31, an owner who isn't the household head bears an adult non-dependant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      friend: {age: 30, is_household_head: true, is_liable_for_household_rent: false}
+      owner: {age: 72, state_pension: 0, is_household_head: false, is_liable_for_household_rent: false}
+    benunits:
+      friend_family: {members: [friend], is_married: false, would_claim_uc: false, would_claim_housing_benefit: false}
+      owner_family: {members: [owner], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+    households:
+      home: {members: [friend, owner], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    housing_benefit: [0, 4_139.20]
+
+- name: Case 32, the home's payment falls to the owner who isn't the head when only the site fact is supplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      friend: {age: 30, is_household_head: true}
+      owner: {age: 72, state_pension: 0, is_household_head: false}
+    benunits:
+      friend_family: {members: [friend], is_married: false, would_claim_uc: false, would_claim_housing_benefit: false}
+      owner_family: {members: [owner], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true}
+    households:
+      home: {members: [friend, owner], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    benunit_rent: [0, 5_200]
+    housing_benefit: [0, 4_139.20]
+
+# 5,200 - 2 x 1,060.80 = 3,078.40.
+- name: Case 33, an owner who isn't the head bears two adult non-dependants.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      friend: {age: 30, is_household_head: true, is_liable_for_household_rent: false}
+      other: {age: 30, is_household_head: false, is_liable_for_household_rent: false}
+      owner: {age: 72, state_pension: 0, is_household_head: false, is_liable_for_household_rent: false}
+    benunits:
+      friend_family: {members: [friend], is_married: false, would_claim_uc: false, would_claim_housing_benefit: false}
+      other_family: {members: [other], is_married: false, would_claim_uc: false, would_claim_housing_benefit: false}
+      owner_family: {members: [owner], is_married: false, would_claim_uc: false, would_claim_housing_benefit: true, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+    households:
+      home: {members: [friend, other, owner], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    housing_benefit: [0, 0, 3_078.40]
