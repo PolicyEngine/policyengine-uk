@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 import numpy as np
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
@@ -81,7 +82,14 @@ class oxford_council_tax_reduction(Variable):
             relevant_income_based_benefit & ~has_uc_award, 0, weekly_income
         )
 
-        support_rate = ctr.income_band.maximum_support_rate.calc(weekly_income)
+        # The bands are set in whole pence (£500.00, then £500.01), so round the
+        # weekly income to the penny. The scheme does not say where a fraction
+        # of a penny between two bands falls. Without the rounding, 32-bit
+        # storage leaves an income of £500.01 a week just under that figure,
+        # in the band below.
+        support_rate = ctr.income_band.maximum_support_rate.calc(
+            whole_pence(weekly_income) / 100
+        )
         liability = household(
             "council_tax_reduction_maximum_eligible_liability", period
         ) * benunit("council_tax_reduction_joint_liability_share", period)
