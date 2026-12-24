@@ -132,8 +132,8 @@ allowance, because the reduction rises by the same amount
 In the model its deductions can rise, and its payment then falls by as much:
 
 - a deduction held as a share of the allowance rises in proportion;
-- where the family's debts exceed the 15% cap, more is taken, up to the new
-  limit or what the debts call for, whichever is less.
+- where the debts that the 15% cap limits come to more than the cap, more of them
+  is repaid, up to the new limit or what they call for, whichever is less.
 
 What the family repays does not change where its only deduction is a cash amount
 within the 15% cap, or where the deductions already take all of the award but the
