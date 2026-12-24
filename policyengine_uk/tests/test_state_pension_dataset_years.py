@@ -152,7 +152,7 @@ def test_household_subset_exports_redraw_the_birthday_on_reload():
         check_reload(UKSingleYearDataset.from_simulation(branch, 2024))
 
 
-def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
+def test_rebuilt_dataset_export_keeps_the_birthday_it_loaded():
     data = observed()
     data.person = data.person.drop(columns=BIRTHDAY)
     with pytest.warns(StatePensionSplitIgnoredWarning):
@@ -160,9 +160,13 @@ def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
         assert_retyped(sim)
     sim.build_from_multi_year_dataset(UKMultiYearDataset(datasets=[observed()]))
     np.testing.assert_array_equal(parts(sim, 2024)[:, 0], ALL_ADDITIONAL)
+    # The first build held no birthday. The rebuild supplied one, so the export
+    # carries it and the split still matches its type.
     exported = UKSingleYearDataset.from_simulation(sim, 2024)
-    assert BIRTHDAY not in exported.person
-    check_reload(exported)
+    assert exported.person[BIRTHDAY].tolist() == [9]
+    np.testing.assert_array_equal(
+        parts(from_year(exported), 2024)[:, 0], ALL_ADDITIONAL
+    )
 
 
 def test_reset_uprating_drops_a_later_split_with_its_demographics():

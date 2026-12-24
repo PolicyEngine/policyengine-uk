@@ -189,8 +189,8 @@ year, or an earlier one carried forward where the variable has no formula. It
 leaves out an input set only for a later year, a formula variable set only for
 another year, and an input that was deleted again. A dataset holds one value a
 year, so the export also leaves out inputs set by month after the build, and
-warns when it does. `to_input_dataframe` and `to_input_dict` export every input
-for the period it was set for.
+warns when it does. `to_input_dataframe` exports inputs for the periods they
+were set for, months included.
 
 Every top-level `Simulation.set_input` on a built simulation queues
 dependent-cache cleanup before its next outermost read. This includes simulations with no modifier: a

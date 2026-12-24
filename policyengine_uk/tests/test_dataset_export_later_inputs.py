@@ -201,14 +201,24 @@ def test_a_later_monthly_input_is_left_out_with_a_warning():
         export(sim, 2026)
 
 
-def test_the_frame_and_dictionary_exports_hold_later_inputs():
-    # Both walk the recorded inputs rather than the names of the build.
-    sim = simulation()
-    sim.set_input(INPUT, YEAR, [1_000, 0])
-    sim.set_input(FORMULA, 2027, [500, 0])
-    frame = sim.to_input_dataframe()
-    assert frame[f"{INPUT}__{YEAR}"].tolist() == [1_000, 0]
-    assert frame[f"{FORMULA}__2027"].tolist() == [500, 0]
-    recorded = sim.to_input_dict()
-    assert recorded[INPUT] == {str(YEAR): [1_000, 0]}
-    assert recorded[FORMULA] == {"2027": [500, 0]}
+def test_the_frame_and_dictionary_exports_treat_later_inputs_as_those_of_a_build():
+    # Neither reads the names of the build. The dictionary, which is Core's,
+    # leaves out a formula variable's input however it arrived.
+    inputs = {INPUT: [1_000, 0], FORMULA: [500, 0]}
+    later = simulation()
+    data = year_dataset([{"age": 40, "male": True, "months": 3, "weekly": 0}] * 2, YEAR)
+    data.person = data.person.assign(**{INPUT: inputs[INPUT]})
+    data.benunit = data.benunit.assign(**{FORMULA: inputs[FORMULA]})
+    built = Microsimulation(dataset=data)
+    for name, value in inputs.items():
+        later.set_input(name, YEAR, value)
+        assert name in built.input_variables
+    for sim in (later, built):
+        frame = sim.to_input_dataframe()
+        for name, value in inputs.items():
+            assert frame[f"{name}__{YEAR}"].tolist() == value
+    recorded = [sim.to_input_dict() for sim in (later, built)]
+    assert recorded[0][INPUT][str(YEAR)] == inputs[INPUT]
+    for name in inputs:
+        of_later, of_built = (each.get(name, {}).get(str(YEAR)) for each in recorded)
+        assert of_later == of_built
