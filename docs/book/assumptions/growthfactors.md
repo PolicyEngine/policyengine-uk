@@ -112,7 +112,7 @@ We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa
 
 By default we grow capital gains at the per capita GDP rates above. A simulation can supply a versioned projection of aggregate gains instead, and we convert it to factors for each record using population growth. See the [capital gains projection guide](https://github.com/PolicyEngine/policyengine-uk/blob/main/docs/capital-gains-projection.md).
 
-We apply this to: `capital_gains`, `capital_gains_badr`, `capital_gains_before_response`, `capital_gains_carried_interest`, `capital_gains_residential_property`
+We apply this to: `capital_gains`, `capital_gains_badr`, `capital_gains_before_response`, `capital_gains_carried_interest`, `capital_gains_investors_relief`, `capital_gains_residential_property`
 
 ## Savings income
 

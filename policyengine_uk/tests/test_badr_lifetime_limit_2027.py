@@ -88,3 +88,21 @@ def test_a_reform_can_keep_the_old_limit():
     }
     result = tax(2027, [(60_000, 900_000, 900_000)], reform=reform)
     np.testing.assert_allclose(result, [161_460], atol=0.1)
+
+
+def test_investors_relief_keeps_its_own_limit():
+    # £897,000 x 18%: the cut is to Business Asset Disposal Relief alone.
+    situation = {
+        "people": {
+            "person": {
+                "age": {2027: 45},
+                "employment_income": {2027: 60_000},
+                "capital_gains_before_response": {2027: 900_000},
+                "capital_gains_investors_relief": {2027: 900_000},
+            }
+        },
+        "benunits": {"benunit": {"members": ["person"]}},
+        "households": {"household": {"members": ["person"]}},
+    }
+    result = Simulation(situation=situation).calculate("capital_gains_tax", 2027)
+    np.testing.assert_allclose(result, [161_460], atol=0.1)
