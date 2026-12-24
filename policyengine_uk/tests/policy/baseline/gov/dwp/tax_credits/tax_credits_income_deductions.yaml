@@ -503,3 +503,83 @@
   output:
     tax_credits_current_year_income: 20000
     tax_credits_applicable_income: 20000
+- name: Statutory sick pay counts in full beside a pension contribution
+  # Reg 4(1)(g): 10,000 + 1,000 sick pay - 1,000 pension = 10,000. The award
+  # is 2,435 - 41% x (10,000 - 7,955) = 1,596.55.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        weekly_hours: 16
+        employment_income: 10000
+        statutory_sick_pay: 1000
+        working_tax_credit_reported: 1
+        personal_pension_contributions: 1000
+    benunits:
+      family:
+        members: &id021
+        - claimant
+        would_claim_uc: false
+    households:
+      home:
+        members: *id021
+  output:
+    working_tax_credit: 1596.55
+    tax_credits_current_year_income: 10000
+    tax_credits_applicable_income: 10000
+- name: Only the claimants' statutory sick pay counts
+  # The partner's 300 counts and the 18-year-old's 500 does not.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_benunit_head: true
+        employment_income: 20000
+      partner:
+        age: 40
+        statutory_sick_pay: 300
+      child:
+        age: 18
+        statutory_sick_pay: 500
+    benunits:
+      family:
+        members: &id022
+        - claimant
+        - partner
+        - child
+        is_married: true
+        would_claim_uc: false
+    households:
+      home:
+        members: *id022
+  output:
+    is_claimant_or_partner: [true, true, false]
+    tax_credits_current_year_income: 20300
+- name: Statutory sick pay reduces an older workers WTC award
+  # Reg 4(1)(g): 2,435 - 41% x (10,000 + 1,000 - 7,955) = 1,186.55.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 60
+        weekly_hours: 16
+        employment_income: 10000
+        statutory_sick_pay: 1000
+        working_tax_credit_reported: 1
+    benunits:
+      family:
+        members: &id023
+        - claimant
+        would_claim_uc: false
+    households:
+      home:
+        members: *id023
+  output:
+    working_tax_credit: 1186.55
+    tax_credits_current_year_income: 11000
+    tax_credits_applicable_income: 11000
