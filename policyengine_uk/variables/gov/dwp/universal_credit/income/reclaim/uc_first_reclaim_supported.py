@@ -26,7 +26,8 @@ class uc_first_reclaim_supported(Variable):
         "declares the same single claimant in Great Britain and the other "
         "facts. The model doesn't compare that declaration with the "
         "household's annual region, relationship or claimant facts. "
-        "Read one month at a time. False means no decision for that month, "
+        "Read one month at a time: a simulation refuses any other period. "
+        "False means no decision for that month, "
         "even if an amount output reads zero."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2022-07-01"
