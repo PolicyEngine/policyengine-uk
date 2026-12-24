@@ -200,3 +200,251 @@
     discretionary_trust_payments: 550
   output:
     tax_credits_current_year_income: 20_700
+
+# Below, the payment is the top slice of the person's income other than savings
+# and dividends, whatever else they have. Pay or profit can use up the allowance
+# or the basic rate band (£50,270) that the payment would have had. The tax that
+# adds is on the payment, so it is not tax on the pay or the profit.
+
+- name: Pension Credit takes only the tax on the wage off the wage
+  # 22,000 paid is 40,000 of income. Tax on 54,000: 7,540 + 40% x 3,730 = 9,032.
+  # The pension bears 20% x 430 = 86 and the pay 200, so the net wage is 800,
+  # which the 1,040 disregard for someone on Attendance Allowance covers. The
+  # pay also moves 1,000 of the payment from 20% to 40%.
+  # 13,000 + 1,000 - 286 - 800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 75
+    private_pension_income: 13_000
+    employment_income: 1_000
+    attendance_allowance: 3_000
+    discretionary_trust_payments: 22_000
+  output:
+    income_tax_before_winter_fuel_payment_charge: 9_032
+    legacy_means_test_deducted_income_tax: 286
+    pension_credit_employment_income_tax: 200
+    pension_credit_earnings_disregard: 800
+    pension_credit_income: 12_914
+
+- name: Pension Credit replaces only the tax on the profit
+  # The pension bears 20% x 2,430 = 486 and the profit 400. The notional tax and
+  # contributions on 2,000 of profit are nil. 15,000 + 2,000 - 486 - 5 x 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 75
+    private_pension_income: 15_000
+    self_employment_income: 2_000
+    discretionary_trust_payments: 22_000
+  output:
+    legacy_means_test_deducted_income_tax: 886
+    pension_credit_self_employment_income_tax: 400
+    pension_credit_income: 16_254
+
+- name: Pension Credit takes only the pension's tax off a disregarded pension share
+  # 1,000 of the pension is a disregarded payment. Tax on the other 19,000 is
+  # 20% x 6,430 = 1,286. 19,000 - 1,286.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 75
+    private_pension_income: 20_000
+    part_2_capital_income: 1_000
+    part_2_capital_income_in_private_pension: 1_000
+    part_2_capital_income_disregarded: 1_000
+    part_2_capital_value: 9_000
+    discretionary_trust_payments: 22_000
+  output:
+    pension_credit_income: 17_714
+
+- name: Housing Benefit and Income Support disregard all of a small wage or profit
+  # Tax 20% x (13,250 - 12,570) = 136, all of it on the payment. The 5 a week
+  # disregard (260 a year) covers the whole 250.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    private_pension_income: [3_000, 3_000]
+    employment_income: [250, 0]
+    self_employment_income: [0, 250]
+    discretionary_trust_payments: [5_500, 5_500]
+    would_claim_uc: [false, false]
+  output:
+    income_tax: [136, 136]
+    legacy_means_test_deducted_income_tax: [0, 0]
+    housing_benefit_net_earnings: [250, 250]
+    housing_benefit_applicable_income: [3_000, 3_000]
+    income_support_net_earnings: [250, 250]
+    income_support_applicable_income: [3_000, 3_000]
+
+- name: Council schemes for pensioners take off no tax on the payment
+  # England: 3,250 is below the allowance. Wales: 20% x (14,000 - 12,570) = 286.
+  # Scotland: the pension's tax, 19% x 2,430 = 461.70; the notional tax on 2,000
+  # of profit is nil. Income is then less 250, 260 and 260 of earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [75, 75, 75]
+    private_pension_income: [3_000, 13_000, 15_000]
+    employment_income: [250, 1_000, 0]
+    self_employment_income: [0, 0, 2_000]
+    discretionary_trust_payments: [5_500, 22_000, 22_000]
+    would_claim_pc: [false, false, false]
+    would_claim_uc: [false, false, false]
+    country: [ENGLAND, WALES, SCOTLAND]
+    region: [SOUTH_EAST, WALES, SCOTLAND]
+  output:
+    council_tax_reduction_tax_deduction: [0, 286, 461.70]
+    council_tax_reduction_applicable_income: [3_000, 13_454, 16_278.30]
+
+- name: Newham takes only the tax on the pay or the profit off them
+  # Paras 52, 61 and 62. First: 20% x (13,250 - 12,570) = 136, of which 50 is on
+  # the pay, so the disregard covers 200. Second: 486 on the pension; the
+  # notional tax on the profit is nil and the disregard is 5 x 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [60, 60]
+    private_pension_income: [13_000, 15_000]
+    employment_income: [250, 0]
+    self_employment_income: [0, 2_000]
+    discretionary_trust_payments: [22_000, 22_000]
+    would_claim_uc: [false, false]
+    region: [LONDON, LONDON]
+    local_authority: [NEWHAM, NEWHAM]
+  output:
+    council_tax_reduction_tax_deduction: [136, 486]
+    council_tax_reduction_working_age_earnings_disregard: [200, 260]
+    council_tax_reduction_applicable_income: [12_914, 16_254]
+
+- name: Oxford replaces only the tax on the pay with the payroll report
+  # Appendix 3 off, so the older rules apply beside an award. 100 withheld on the
+  # pay and 20% x (13,570 - 12,570) = 200 on the pension.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect: false
+    people:
+      parent:
+        age: 55
+        employment_income: 4_000
+        employment_income_tax_paid: 100
+        private_pension_income: 13_570
+        discretionary_trust_payments: 22_000
+      younger:
+        age: 3
+      older:
+        age: 5
+    benunits:
+      family:
+        members: [parent, younger, older]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 31_400
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, younger, older]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_tax_deduction: 300
+
+- name: Rent from a lodger keeps the allowance it would have without the payment
+  # Taxable rent 9,500 - 7,500 = 2,000. With pensions of 10,000 and 12,000 the
+  # other income is 12,000 and 14,000, so it bears nil and 20% x 1,430 = 286.
+  # The payment adds 10,000, and income tax charges the rent above it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        is_household_head: true
+        private_pension_income: 10_000
+        discretionary_trust_payments: 5_500
+      first_lodger:
+        age: 30
+        is_household_head: false
+        rent_paid_as_lodger: 9_500
+      second:
+        age: 70
+        is_household_head: true
+        private_pension_income: 12_000
+        discretionary_trust_payments: 5_500
+      second_lodger:
+        age: 30
+        is_household_head: false
+        rent_paid_as_lodger: 9_500
+    benunits:
+      a: {members: [first]}
+      b: {members: [first_lodger]}
+      c: {members: [second]}
+      d: {members: [second_lodger]}
+    households:
+      home: {members: [first, first_lodger]}
+      other_home: {members: [second, second_lodger]}
+  output:
+    rent_a_room_income_tax: [400, 0, 400, 0]
+    rent_a_room_income_tax_after_reductions: [0, 0, 286, 0]
+    legacy_means_test_deducted_income_tax: [0, 0, 286, 0]
+
+- name: A negative payment counts as nil in the means tests
+  # Universal Credit 424.90 x 12 = 5,098.80. In the couple, one partner's
+  # negative entry does not reduce the 5,500 the other received.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single:
+        age: 40
+        discretionary_trust_payments: -5_500
+      scot:
+        age: 40
+        discretionary_trust_payments: -5_500
+      partner:
+        age: 40
+        discretionary_trust_payments: -5_500
+      other_partner:
+        age: 40
+        discretionary_trust_payments: 5_500
+    benunits:
+      a:
+        members: [single]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+      b:
+        members: [scot]
+        would_claim_uc: false
+      c:
+        members: [partner, other_partner]
+        would_claim_uc: true
+        uc_housing_costs_element: 0
+    households:
+      h:
+        members: [single]
+        country: ENGLAND
+        local_authority: OXFORD
+        savings: 0
+      i:
+        members: [scot]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+      j:
+        members: [partner, other_partner]
+        country: ENGLAND
+        savings: 0
+  output:
+    discretionary_trust_payments_received: [0, 0, 0, 5_500]
+    uc_unearned_income: [0, 0, 5_500]
+    universal_credit: [5_098.80, 0, 2_508.96]
+    oxford_council_tax_reduction_universal_credit_other_income: [0, 0, 0]
+    council_tax_reduction_working_age_unearned_income: [0, 0, 0]
+    housing_benefit_non_dep_gross_income: [0, 0, 0, 5_500]
+    council_tax_reduction_non_dep_gross_income: [0, 0, 0, 5_500]
