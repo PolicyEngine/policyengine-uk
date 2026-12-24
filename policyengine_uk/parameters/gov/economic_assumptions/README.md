@@ -144,7 +144,10 @@ Three horizons are stitched together for each OBR and ONS series (not
    detailed forecast tables. For 2009 to 2021, `consumer_price_index` and
    `rpi` come from ONS's monthly indices (D7BT and CHAW) instead: growth in
    the average of the twelve months from January to December, to four
-   decimals.
+   decimals. The CPI and RPI indices are counted from a fixed level in 2021,
+   and the two that read the year before's growth, `lagged_cpi` and
+   `private_pension_index`, from one in 2022 (`INDEX_BASES`). Correcting the
+   growth of earlier years therefore moves only earlier levels.
 2. **EFO forecast** (2026-2031): latest OBR Economic and Fiscal Outlook
    supplementary tables. The version currently checked in is **October
    2026**; refresh after each new EFO.
