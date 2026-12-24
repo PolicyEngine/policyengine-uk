@@ -370,6 +370,8 @@ LIMITS = [
         benunit=NO_UC,
         child=True,
         scale=10,
+        # Thirty hours by one of them qualifies without the other's.
+        single=False,
         first_share=54,
     ),
     # Nothing where the income "exceeds" £18,957.98 or £15,835.98 (SI 2011/1986
