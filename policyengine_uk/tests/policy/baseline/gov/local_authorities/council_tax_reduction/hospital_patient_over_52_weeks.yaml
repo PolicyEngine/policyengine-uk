@@ -68,6 +68,8 @@
     council_tax_reduction: 1_711.40
 
 - name: Scotland's working-age scheme makes no deduction for the patient
+  # The parent has no Universal Credit. An award with no earned income would
+  # exempt the parent too, and this case is about the son.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -75,7 +77,19 @@
       parent: &working_age_parent
         age: 62
       son: *patient
-    benunits: *two_units
+    benunits: &working_age_units
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
     households: *scotland
   output:
     council_tax_reduction_non_dep_deduction_exempt: [false, true]
@@ -124,7 +138,7 @@
     people:
       parent: *working_age_parent
       son: *patient
-    benunits: *two_units
+    benunits: *working_age_units
     households: *wales
   output:
     council_tax_reduction_non_dep_deduction_exempt: [false, true]
