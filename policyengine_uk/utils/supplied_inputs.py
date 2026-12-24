@@ -530,6 +530,52 @@ def _supplied_value(population, variable_name: str, period: Period):
     return None
 
 
+def reads_supplied_input(simulation, variable_name: str, period: Period) -> bool:
+    """Whether the value ``simulation`` has for ``variable_name`` in ``period``
+    comes from an input supplied to it, on this branch or one it was made from:
+    the input stored for ``period``, or the latest earlier one where the engine
+    carries an input forward.
+
+    A variable that has a formula, or adds others up, in ``period`` is worked
+    out there, so an input for another period does not count. Nor does a value
+    the model stored itself (``set_model_value``), or an input supplied only
+    for later periods. This answers for any variable defined by year."""
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    population = simulation.get_variable_population(variable_name)
+    holder = population.get_holder(variable_name)
+    branch_names = set(_visible_branch_names(simulation))
+    stored = {
+        stored_period
+        for name, branch_name, stored_period in getattr(
+            simulation, "_user_input_keys", None
+        )
+        or ()
+        if name == variable_name
+        and branch_name in branch_names
+        and _supplied_value_storage(holder, stored_period, branch_name) is not None
+    }
+    # Core stores a year under its text, so "month:2026-01:12" is read as 2026.
+    source = next((same for same in stored if str(same) == str(period)), None)
+    if source is None:
+        worked_out = (
+            variable.get_formula(period) is not None
+            or variable.adds
+            or variable.subtracts
+        )
+        # A stored household total grows from its latest input, as its parts do.
+        if worked_out and not simulation._stands_for_stored_parts(variable, period):
+            return False
+        source = max(
+            (earlier for earlier in stored if earlier.start <= period.start),
+            key=lambda earlier: _latest_input_key(earlier, variable.definition_period),
+            default=None,
+        )
+    return (
+        source is not None
+        and _supplied_value(population, variable_name, source) is not None
+    )
+
+
 def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:
     """Every value ``simulation`` was given as an input and still stores, on
     its own branch, with its variable and the period it is stored for.

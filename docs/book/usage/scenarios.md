@@ -182,6 +182,16 @@ calculations retain them too. To undo an override, call
 variable's formula or default runs again. A reset alone no longer undoes an
 input supplied after construction.
 
+`UKSingleYearDataset.from_simulation(simulation, year)` exports these inputs
+too, after the ones the simulation was built with. It adds a column for an input
+only if the simulation's value for that year comes from it: an input set for the
+year, or an earlier one carried forward where the variable has no formula. It
+leaves out an input set only for a later year, a formula variable set only for
+another year, and an input that was deleted again. A dataset holds one value a
+year, so the export also leaves out inputs set by month after the build, and
+warns when it does. `to_input_dataframe` and `to_input_dict` export every input
+for the period it was set for.
+
 Every top-level `Simulation.set_input` on a built simulation queues
 dependent-cache cleanup before its next outermost read. This includes simulations with no modifier: a
 caller can read Child Benefit, add an amount and then obtain fresh income and

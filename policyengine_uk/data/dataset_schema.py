@@ -18,7 +18,8 @@ from policyengine_uk.utils.state_pension import (
     split_amount_rows,
     supplied_split_input,
 )
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.measurement_branches import retained_input_variables
+from policyengine_uk.utils.supplied_inputs import reads_supplied_input, supplied_input
 
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
@@ -81,6 +82,45 @@ def _export_split(split, paired):
         name: np.where(paired, value, "NOT_SUPPLIED" if name == SPLIT_TYPE else 0)
         for name, value in split.items()
     }
+
+
+def _later_inputs_for_export(simulation, year) -> list:
+    """The inputs supplied since the simulation was built that its values for
+    ``year`` come from, in the tax-benefit system's order.
+
+    ``simulation.input_variables`` names the inputs of the build only. The
+    State Pension split is left to ``_split_for_export``. A table holds one
+    value for the year, so an input defined by month cannot go in it: warn that
+    it is left out.
+    """
+    period = period_(year)
+    later = retained_input_variables(simulation).difference(
+        simulation.input_variables, SPLIT_INPUTS
+    )
+    set_this_year = {
+        name
+        for name, _, stored in getattr(simulation, "_user_input_keys", None) or ()
+        if stored.start.year == period.start.year
+    }
+    names, monthly = [], []
+    for name, variable in simulation.tax_benefit_system.variables.items():
+        if name not in later:
+            continue
+        if variable.definition_period != period.unit:
+            if name in set_this_year:
+                monthly.append(name)
+        elif reads_supplied_input(simulation, name, period):
+            names.append(name)
+    if monthly:
+        warnings.warn(
+            "A single-year dataset holds one value for the year, so this one "
+            "leaves out inputs that were set by month after the simulation was "
+            f"built: {', '.join(monthly)}. Simulation.to_input_dataframe "
+            "exports them.",
+            UserWarning,
+            stacklevel=3,
+        )
+    return names
 
 
 class UKSingleYearDataset:
@@ -319,18 +359,32 @@ class UKSingleYearDataset:
         *,
         _for_rebuild: bool = False,
     ):
-        # The input list dates from construction. Read the actual stores,
-        # excluding deleted, calculated and carried-forward values.
+        """Export the simulation's inputs for ``fiscal_year`` as a dataset.
+
+        The columns are the inputs the simulation was built with, then those
+        supplied since (with ``set_input``, or by adopting another simulation's
+        populations) that its values for the year come from. An input deleted
+        again, one for another year that does not reach this one, and a value
+        the model stored itself (``set_model_value``) add no column.
+        """
+        # The input list dates from construction. Read the split's actual
+        # stores, excluding deleted, calculated and carried-forward values.
         simulation, columns, paired = _split_for_export(
             simulation, fiscal_year, for_rebuild=_for_rebuild
         )
+
+        # A rebuild runs during construction, which has just listed every input
+        # it wants in the snapshot.
+        names = list(simulation.input_variables)
+        if not _for_rebuild:
+            names += _later_inputs_for_export(simulation, fiscal_year)
 
         entity_dfs = {}
 
         for entity in ["person", "benunit", "household"]:
             input_variables = [
                 variable
-                for variable in simulation.input_variables
+                for variable in names
                 if variable not in SPLIT_INPUTS
                 and simulation.tax_benefit_system.variables[variable].entity.key
                 == entity
