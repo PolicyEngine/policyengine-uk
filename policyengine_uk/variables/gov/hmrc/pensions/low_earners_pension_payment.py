@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import (
     employee_pension_relief,
+    statutory_marriage_allowance_value,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -22,13 +23,13 @@ CHOICES = (
 )
 
 
-def reductions_without_marriage(person, period):
-    """The Step 6 tax reductions other than those for married couples."""
+def tax_reductions(person, period, excluded=()):
+    """The Step 6 tax reductions other than those in ``excluded``."""
     parameters = person.simulation.tax_benefit_system.parameters
     names = [
         name
         for name in parameters(period).gov.hmrc.income_tax.step_6_tax_reductions
-        if name not in MARRIAGE_REDUCTIONS
+        if name not in excluded
     ]
     if not names:
         return np.zeros(person.count)
@@ -40,7 +41,14 @@ def tax_without_marriage_reductions(person, period):
     return max_(
         0,
         person("income_tax_pre_charges", period)
-        - reductions_without_marriage(person, period),
+        - tax_reductions(person, period, MARRIAGE_REDUCTIONS),
+    )
+
+
+def tax_after_reductions(person, period):
+    """Income tax after Step 6, with every reduction."""
+    return max_(
+        0, person("income_tax_pre_charges", period) - tax_reductions(person, period)
     )
 
 
@@ -72,10 +80,12 @@ class low_earners_pension_payment(Variable):
         "pension contributions got less relief under a net pay arrangement "
         "than relief at source would have given (FA 2004 s. 193A). It is the "
         "basic rate on the relieved contributions, less the income tax they "
-        "saved. The tax saved is measured before the married couple's and "
-        "Marriage Allowance reductions (s. 193A(2)(b)). Relief at source "
-        "would also raise the rate limits of someone paying the higher rate "
-        "(Step 3), but net pay always saves that person at least as much, so "
+        "saved. The tax saved is the higher of the actual figure and the "
+        "figure without the married couple's and Marriage Allowance "
+        "reductions (s. 193A(2)). Relief at source "
+        "would also raise the rate limits of someone paying the higher or "
+        "additional rate (Step 3; s. 192(4) does not name the dividend upper "
+        "rate), but net pay saves that person at least as much, so "
         "they get no payment. The payment is not taxable and does not count "
         "for benefits. HMRC pays it after the tax year; the model counts it "
         "in the year of the contributions, and assumes that everyone claims "
@@ -116,27 +126,53 @@ class low_earners_pension_payment(Variable):
         # calculation of tax.
         may_be_paid = (relief_at_source > 0) & (
             (person("earned_taxable_income", period) <= lower_rate_limit)
-            | (reductions_without_marriage(person, period) > 0)
+            | (tax_reductions(person, period, MARRIAGE_REDUCTIONS) > 0)
         )
         if not may_be_paid.any():
             return nil
         held = {name: person(name, period) for name in CHOICES}
+        # The model gives relief at source as a deduction from income, but in
+        # law it is not one (s. 192), so it must not use up the income that
+        # the net pay contributions would relieve. Both sides of the
+        # comparison leave it out.
         other_relief = person("pension_contributions_relief", period) - contributions
+        other_relief_present = (may_be_paid & (other_relief > 0)).any()
+        marriage_reduction = person(
+            "capped_mcad", period
+        ) + statutory_marriage_allowance_value(
+            person, "marriage_allowance_tax_reduction", period
+        )
         with household_subset(
             person.simulation, "low_earners_pension_payment", may_be_paid
         ) as homes:
-            inputs = {name: homes.take(value) for name, value in held.items()}
-            # Take away the net pay contributions and their relief alone:
-            # contributions relieved at source keep the relief they had.
-            inputs["employee_pension_contributions"] = homes.take(nil)
-            inputs["pension_contributions_relief"] = homes.take(other_relief)
-            tax_without_relief = homes.expand(
-                person_variable_with_inputs(
-                    homes.simulation, period, inputs, tax_without_marriage_reductions
+            held = {name: homes.take(value) for name, value in held.items()}
+
+            def tax(relief, output, choices):
+                inputs = {**choices, "pension_contributions_relief": homes.take(relief)}
+                if not relief.any():
+                    inputs["employee_pension_contributions"] = homes.take(nil)
+                return homes.expand(
+                    person_variable_with_inputs(
+                        homes.simulation, period, inputs, output
+                    )
                 )
-            )
-        tax_saved = max_(
-            0, tax_without_relief - tax_without_marriage_reductions(person, period)
-        )
+
+            def tax_saved(output, choices):
+                """The tax saved by the net pay contributions alone."""
+                after = (
+                    tax(contributions, output, choices)
+                    if other_relief_present
+                    else where(may_be_paid, output(person, period), 0)
+                )
+                return tax(nil, output, choices) - after
+
+            saved = tax_saved(tax_without_marriage_reductions, held)
+            # s. 193A(2)(a): or the tax actually saved, if that is more. The
+            # contributions can bring a reduction for married couples, by
+            # taking someone out of the higher rate, so couples choose again.
+            reduced = (marriage_reduction > 0) & (relief_at_source > saved)
+            if (may_be_paid & reduced).any():
+                saved = max_(saved, tax_saved(tax_after_reductions, {}))
         # Whole pence, so float32 rounding in the two taxes is not paid out.
-        return np.round(where(may_be_paid, max_(0, relief_at_source - tax_saved), 0), 2)
+        payment = max_(0, relief_at_source - max_(0, saved))
+        return np.round(where(may_be_paid, payment, 0), 2)

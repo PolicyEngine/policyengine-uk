@@ -136,6 +136,29 @@ def test_marriage_allowance_does_not_raise_the_payment():
     np.testing.assert_allclose(simulation.calculate(PAYMENT, 2025), [120, 0], atol=0.02)
 
 
+def test_relief_at_source_does_not_use_up_net_pay_relief():
+    # Relief at source is no deduction from income in law. Wages less the
+    # £600 stay over £12,570, so net pay saved the full 20%; with wages of
+    # £13,000 it saved 20% of £430.
+    people = [
+        worker(16_000, personal_pension_contributions=3_600),
+        worker(13_500, personal_pension_contributions=800),
+        worker(13_000, personal_pension_contributions=800),
+        worker(12_000, personal_pension_contributions=800),
+    ]
+    payment = simulate(2025, people).calculate(PAYMENT, 2025)
+    np.testing.assert_allclose(payment, [0, 0, 34, 120], atol=0.02)
+
+
+def test_a_marriage_allowance_the_contributions_bring_counts_as_tax_saved():
+    # s. 193A(2)(a). The £2,000 takes the second spouse out of the dividend
+    # upper rate, so they gain a £252 reduction on top of the tax saved on
+    # dividends. That is more than £2,000 x 20%.
+    people = [worker(5_000, 0), worker(12_570, 2_000, dividend_income=37_800)]
+    simulation = simulate(2025, people, benunits=[["person_0", "person_1"]])
+    np.testing.assert_allclose(simulation.calculate(PAYMENT, 2025), [0, 0], atol=0.02)
+
+
 @pytest.mark.parametrize(
     "year, region",
     [(2024, "LONDON"), (2025, "SCOTLAND"), (2026, "WALES"), (2029, "SCOTLAND")],
@@ -155,7 +178,6 @@ def test_net_pay_and_payment_match_relief_at_source(year, region):
                 dividend_income=int(rng.choice([0, 0, 300, 9_000, 60_000])),
                 savings_interest_income=int(rng.choice([0, 0, 700, 7_000])),
                 property_income=int(rng.choice([0, 0, 0, 9_000])),
-                personal_pension_contributions=int(rng.choice([0, 0, 400])),
             )
         )
     layout = dict(households=[[f"person_{i}"] for i in range(len(people))])
@@ -163,18 +185,13 @@ def test_net_pay_and_payment_match_relief_at_source(year, region):
     stopped = [{**person, CONTRIBUTIONS: 0} for person in people]
     counterfactual = simulate(year, stopped, region, **layout)
     paid_in = np.array([person[CONTRIBUTIONS] for person in people])
-    earnings = np.array([person["employment_income"] for person in people])
     saved = np.array(
         counterfactual.calculate("income_tax_pre_charges", year), dtype=float
     ) - simulation.calculate("income_tax_pre_charges", year)
     expected = np.maximum(0, 0.2 * paid_in - saved)
-    # Leave out people whose contributions to both kinds of scheme pass their
-    # earnings: stopping one would raise the relief on the other.
-    both = np.array([person["personal_pension_contributions"] for person in people])
-    simple = paid_in + both <= earnings
     payment = simulation.calculate(PAYMENT, year)
-    assert (payment[simple] > 0).sum() > 10
-    np.testing.assert_allclose(payment[simple], expected[simple], atol=0.06)
+    assert (payment > 0).sum() > 10
+    np.testing.assert_allclose(payment, expected, atol=0.06)
 
 
 def test_other_households_do_not_change_a_payment():
