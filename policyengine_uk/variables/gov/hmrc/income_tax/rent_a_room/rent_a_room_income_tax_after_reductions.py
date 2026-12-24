@@ -14,7 +14,10 @@ class rent_a_room_income_tax_after_reductions(Variable):
         "from capital first, and the formula shares the rest in proportion "
         "to the Step 4 tax left on each kind of income. For a person whose "
         "only counted income is taxable rent-a-room income, the two give the "
-        "same figure. rent_a_room_income_tax_without_earnings reads it to "
+        "same figure. It leaves out any tax that payments from discretionary "
+        "trusts cause by using up the rent's allowance or band, because the "
+        "means tests that read it disregard the payments. "
+        "rent_a_room_income_tax_without_earnings reads it to "
         "find the tax on rent that a council tax reduction scheme does not "
         "count."
     )

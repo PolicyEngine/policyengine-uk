@@ -23,5 +23,5 @@ class discretionary_trust_tax_credit(Variable):
 
     def formula(person, period, parameters):
         rate = parameters(period).gov.hmrc.income_tax.rates.trust
-        payments = max_(0, person("discretionary_trust_payments", period))
+        payments = person("discretionary_trust_payments_received", period)
         return payments * rate / (1 - rate)
