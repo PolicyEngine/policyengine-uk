@@ -1,4 +1,4 @@
-description: "The carrier bag levy, marine licence fees and plant health import fees DAERA charges firms in Northern Ireland."
+description: "The carrier bag levy and its penalties, marine licence fees and plant health import fees DAERA charges firms in Northern Ireland."
 metadata:
   label: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
 # Carrier bag levy from 1 April 2022; marine construction licence fees for 2026-27
@@ -683,3 +683,300 @@ fish_dealer_licence:
     metadata:
       unit: currency-GBP
       label: "Fish dealer's licence, Northern Ireland"
+carrier_bag_levy_not_charging_penalty_full:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not charging the levy: £200. The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not charging the levy, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not charging the levy."
+    values:
+      2013-04-08:
+        value: 200
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy"
+carrier_bag_levy_not_charging_penalty_early:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not charging the levy, paid within 28 days of the notice of intent or of the final notice: £100 (paras 4 and 9). The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not charging the levy, paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid early in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid early."
+    values:
+      2013-04-08:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid early"
+carrier_bag_levy_not_charging_penalty_late:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not charging the levy, not paid within 56 days of the final notice: £300 (increased by 50%, para 10). The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not charging the levy, paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid late in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid late."
+    values:
+      2013-04-08:
+        value: 300
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not charging the levy, paid late"
+carrier_bag_levy_proceeds_not_paid_penalty_full:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not paying the levy proceeds to the Department: £200. The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not paying the levy proceeds to the Department, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department."
+    values:
+      2013-04-08:
+        value: 200
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department"
+carrier_bag_levy_proceeds_not_paid_penalty_early:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid within 28 days of the notice of intent or of the final notice: £100 (paras 4 and 9). The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not paying the levy proceeds to the Department, paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid early in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid early."
+    values:
+      2013-04-08:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid early"
+carrier_bag_levy_proceeds_not_paid_penalty_late:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not paying the levy proceeds to the Department, not paid within 56 days of the final notice: £300 (increased by 50%, para 10). The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not paying the levy proceeds to the Department, paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid late in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid late."
+    values:
+      2013-04-08:
+        value: 300
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not paying the levy proceeds to the Department, paid late"
+carrier_bag_levy_records_penalty_full:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not keeping, retaining or supplying records: £100. The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not keeping, retaining or supplying records, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records."
+    values:
+      2013-04-08:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records"
+carrier_bag_levy_records_penalty_early:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not keeping, retaining or supplying records, paid within 28 days of the notice of intent or of the final notice: £50 (paras 4 and 9). The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not keeping, retaining or supplying records, paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid early in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid early."
+    values:
+      2013-04-08:
+        value: 50
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid early"
+carrier_bag_levy_records_penalty_late:
+  description: "Carrier bag levy fixed monetary penalty, Northern Ireland, for not keeping, retaining or supplying records, not paid within 56 days of the final notice: £150 (increased by 50%, para 10). The seller, a business, is liable (an employer for its employees' sales). Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Carrier bag levy penalties in Northern Ireland for not keeping, retaining or supplying records, paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-04-08: true
+    metadata:
+      unit: bool
+      label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid late in force"
+  amount:
+    description: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid late."
+    values:
+      2013-04-08:
+        value: 150
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge Regulations (Northern Ireland) 2013 (SR 2013/4) Sch 2 Part 2 and paras 2, 4, 9 and 10, in force 8 April 2013, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2013/4/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag levy penalty, Northern Ireland, for not keeping, retaining or supplying records, paid late"

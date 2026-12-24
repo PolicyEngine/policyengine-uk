@@ -1618,3 +1618,29 @@
     firm_fee_units__driver_and_vehicle_standards_agency__cbt_certificate_book: [1]
   output:
     firm_fee__driver_and_vehicle_standards_agency__cbt_certificate_book: [0]
+
+- name: driver_and_vehicle_standards_agency.drink_drive_course_approval, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__drink_drive_course_approval: [2]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__drink_drive_course_approval: [2000]
+
+- name: driver_and_vehicle_standards_agency.drink_drive_course_continuing_approval, two units at 7 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__drink_drive_course_continuing_approval: [2]
+  output:
+    firm_fee__driver_and_vehicle_standards_agency__drink_drive_course_continuing_approval: [14]
+
+- name: driver_and_vehicle_standards_agency, one of each industry-check row in force by 30 April 2026 goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__driver_and_vehicle_standards_agency__drink_drive_course_approval: [1]
+    firm_fee_units__driver_and_vehicle_standards_agency__drink_drive_course_continuing_approval: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [1007]

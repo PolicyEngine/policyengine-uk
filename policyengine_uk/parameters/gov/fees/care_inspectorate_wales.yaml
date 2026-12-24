@@ -1,0 +1,337 @@
+description: "Penalty notices Care Inspectorate Wales gives regulated social care service providers."
+metadata:
+  label: "Care Inspectorate Wales"
+# Penalty notices for prescribed offences (Regulation and Inspection of Social Care (Wales)
+# Act 2016 s.52; WSI 2019/887 reg 4 and Sch 1), read 24 December 2026. Not coded: notices to
+# the responsible individual (a person), the false statement offence (any person), and the
+# offences in Schedules 2 to 4 (not read). The sums follow level 4 on the standard scale.
+penalty_notice_statement_of_purpose:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting statement of purpose requirements (2017 Regulations reg 7(3) and (5)): £6,250 (two and a half times level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, statement of purpose requirements"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, statement of purpose requirements"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, statement of purpose requirements in force"
+  amount:
+    description: "CIW penalty notice, statement of purpose requirements."
+    values:
+      2019-07-01:
+        value: 6250
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, statement of purpose requirements"
+penalty_notice_financial_sustainability:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting financial sustainability requirements (reg 11(3)): £2,500 (level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, financial sustainability requirements"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, financial sustainability requirements"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, financial sustainability requirements in force"
+  amount:
+    description: "CIW penalty notice, financial sustainability requirements."
+    values:
+      2019-07-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, financial sustainability requirements"
+penalty_notice_policies_and_procedures:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting policies and procedures requirements (reg 12(1) and (2)): £2,500 (level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, policies and procedures requirements"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, policies and procedures requirements"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, policies and procedures requirements in force"
+  amount:
+    description: "CIW penalty notice, policies and procedures requirements."
+    values:
+      2019-07-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, policies and procedures requirements"
+penalty_notice_information_about_service:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting requirements to provide information about the service (reg 19(1) to (3)): £5,000 (two times level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, requirements to provide information about the service"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, requirements to provide information about the service"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, requirements to provide information about the service in force"
+  amount:
+    description: "CIW penalty notice, requirements to provide information about the service."
+    values:
+      2019-07-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, requirements to provide information about the service"
+penalty_notice_service_agreement:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting service agreement requirements (reg 20(1)): £2,500 (level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, service agreement requirements"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, service agreement requirements"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, service agreement requirements in force"
+  amount:
+    description: "CIW penalty notice, service agreement requirements."
+    values:
+      2019-07-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, service agreement requirements"
+penalty_notice_fitness_of_staff:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting fitness of staff requirements (reg 35(1)): £6,250 (two and a half times level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, fitness of staff requirements"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, fitness of staff requirements"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, fitness of staff requirements in force"
+  amount:
+    description: "CIW penalty notice, fitness of staff requirements."
+    values:
+      2019-07-01:
+        value: 6250
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, fitness of staff requirements"
+penalty_notice_information_for_staff:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting requirements to provide information for staff (reg 38(1)): £5,000 (two times level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, requirements to provide information for staff"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, requirements to provide information for staff"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, requirements to provide information for staff in force"
+  amount:
+    description: "CIW penalty notice, requirements to provide information for staff."
+    values:
+      2019-07-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, requirements to provide information for staff"
+penalty_notice_records:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting records requirements (reg 59(1) to (3)): £5,000 (two times level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, records requirements"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, records requirements"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, records requirements in force"
+  amount:
+    description: "CIW penalty notice, records requirements."
+    values:
+      2019-07-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, records requirements"
+penalty_notice_notifications:
+  description: "Care Inspectorate Wales penalty notice to a service provider for not meeting notification requirements (reg 60(1), (2) and (4)): £5,000 (two times level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, notification requirements"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, notification requirements"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, notification requirements in force"
+  amount:
+    description: "CIW penalty notice, notification requirements."
+    values:
+      2019-07-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122)"
+              href: https://www.legislation.gov.uk/wsi/2019/887/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, notification requirements"
+penalty_notice_annual_return_or_information:
+  description: "Care Inspectorate Wales penalty notice for not submitting an annual return or not providing information (Regulation and Inspection of Social Care (Wales) Act 2016 ss.48 and 49): £2,500 (level 4, WSI 2019/887 reg 4). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CIW penalty notice, annual return or information"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Ministers (Care Inspectorate Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "CIW penalty notices to the provider, annual return or information"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-07-01: true
+    metadata:
+      unit: bool
+      label: "CIW penalty notice, annual return or information in force"
+  amount:
+    description: "CIW penalty notice, annual return or information."
+    values:
+      2019-07-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 4, in force 1 July 2019"
+              href: https://www.legislation.gov.uk/wsi/2019/887/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "CIW penalty notice, annual return or information"

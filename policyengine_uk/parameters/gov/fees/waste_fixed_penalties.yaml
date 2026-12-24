@@ -1,4 +1,4 @@
-description: "Fixed penalties under the waste duty of care and for not producing waste carrier authority."
+description: "Fixed penalties under the waste duty of care, for not producing waste carrier authority and for breaching a commercial waste receptacle notice."
 metadata:
   label: "Waste duty of care and carrier fixed penalties"
 # Environmental Protection Act 1990 s.34A and Control of Pollution (Amendment) Act 1989
@@ -136,3 +136,36 @@ northern_ireland_carrier_authority:
     metadata:
       unit: currency-GBP
       label: "Waste carrier authority fixed penalty, Northern Ireland"
+northern_ireland_commercial_receptacle:
+  description: "Fixed penalty for not complying with a notice about receptacles for commercial or industrial waste, Northern Ireland: £100 (Waste and Contaminated Land (Northern Ireland) Order 1997 arts 22(6), 22A and 22B(2)), from 7 April 2008 (SR 2008/75). The notice is served on the occupier of the premises, the business. A council may accept a lesser amount paid early (art 22B(3)); that is not modelled. Carried forward, not a forecast."
+  metadata:
+    label: "Commercial waste receptacle fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Commercial waste receptacle fixed penalty notices, Northern Ireland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-04-07: true
+    metadata:
+      unit: bool
+      label: "Commercial waste receptacle fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Commercial waste receptacle fixed penalty, Northern Ireland."
+    values:
+      2008-04-07:
+        value: 100
+        metadata:
+          reference:
+            - title: "Waste and Contaminated Land (Northern Ireland) Order 1997 (SI 1997/2778 (NI 19)) art 22B, inserted by SI 2007/611 (NI 3) art 10, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisi/1997/2778/article/22B
+    metadata:
+      unit: currency-GBP
+      label: "Commercial waste receptacle fixed penalty, Northern Ireland"

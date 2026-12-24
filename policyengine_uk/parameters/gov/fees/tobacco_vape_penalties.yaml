@@ -1,4 +1,4 @@
-description: "Fixed penalties for tobacco, vape and nicotine retail offences."
+description: "Fixed penalties for tobacco, vape and nicotine retail offences and for not displaying no-smoking signs."
 metadata:
   label: "Trading standards (tobacco and vape fixed penalties)"
 # England and Wales: Tobacco and Vapes Act 2026 s.37, from 29 October 2026 (£200, or £100
@@ -391,3 +391,201 @@ ni_failure_to_notify:
     metadata:
       unit: currency-GBP
       label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes"
+smoke_free_sign_england_full:
+  description: "Fixed penalty for not displaying no-smoking signs in smoke-free premises or vehicles, England: £200 (SI 2007/764 reg 2(4)(a)). The duty falls on whoever occupies or manages the premises, which can be the business. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free sign fixed penalty, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (enforcement authority)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Smoke-free sign fixed penalty notices in England paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-07-01: true
+    metadata:
+      unit: bool
+      label: "Smoke-free sign fixed penalty, England in force"
+  amount:
+    description: "Smoke-free sign fixed penalty, England."
+    values:
+      2007-07-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Smoke-free (Penalties and Discounted Amounts) Regulations 2007 (SI 2007/764) reg 2(4), in force 1 July 2007; Health Act 2006 s.9 and Sch 1"
+              href: https://www.legislation.gov.uk/uksi/2007/764/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free sign fixed penalty, England"
+smoke_free_sign_england_discounted:
+  description: "Fixed penalty for not displaying no-smoking signs, England, paid within 15 days: £150 (SI 2007/764 reg 2(4)(b)). Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free sign fixed penalty, England, paid within 15 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (enforcement authority)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Smoke-free sign fixed penalty notices in England, paid within 15 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-07-01: true
+    metadata:
+      unit: bool
+      label: "Smoke-free sign fixed penalty, England, paid within 15 days in force"
+  amount:
+    description: "Smoke-free sign fixed penalty, England, paid within 15 days."
+    values:
+      2007-07-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Smoke-free (Penalties and Discounted Amounts) Regulations 2007 (SI 2007/764) reg 2(4), in force 1 July 2007; Health Act 2006 s.9 and Sch 1"
+              href: https://www.legislation.gov.uk/uksi/2007/764/regulation/2
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free sign fixed penalty, England, paid within 15 days"
+smoke_free_sign_wales_full:
+  description: "Fixed penalty for not displaying no-smoking signs, Wales: £200 (WSI 2020/1211 reg 20(a)). Before 1 March 2021 the Health Act 2006 sums applied in Wales under Welsh regulations that were not read, so earlier years read 0. Only the original text is published. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free sign fixed penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (enforcement authority)"
+      nations: WALES
+      units:
+        input:
+          label: "Smoke-free sign fixed penalty notices in Wales paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-03-01: true
+    metadata:
+      unit: bool
+      label: "Smoke-free sign fixed penalty, Wales in force"
+  amount:
+    description: "Smoke-free sign fixed penalty, Wales."
+    values:
+      2021-03-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a), in force 1 March 2021; Public Health (Wales) Act 2017 s.27 and Sch 1"
+              href: https://www.legislation.gov.uk/wsi/2020/1211/regulation/20
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free sign fixed penalty, Wales"
+smoke_free_sign_wales_discounted:
+  description: "Fixed penalty for not displaying no-smoking signs, Wales, paid within 15 days: £150 (WSI 2020/1211 reg 21(a)). Only the original text is published. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free sign fixed penalty, Wales, paid within 15 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (enforcement authority)"
+      nations: WALES
+      units:
+        input:
+          label: "Smoke-free sign fixed penalty notices in Wales, paid within 15 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-03-01: true
+    metadata:
+      unit: bool
+      label: "Smoke-free sign fixed penalty, Wales, paid within 15 days in force"
+  amount:
+    description: "Smoke-free sign fixed penalty, Wales, paid within 15 days."
+    values:
+      2021-03-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a), in force 1 March 2021; Public Health (Wales) Act 2017 s.27 and Sch 1"
+              href: https://www.legislation.gov.uk/wsi/2020/1211/regulation/20
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free sign fixed penalty, Wales, paid within 15 days"
+smoke_free_sign_northern_ireland_full:
+  description: "Fixed penalty for not displaying no-smoking signs, Northern Ireland: £200 (SR 2007/138 reg 13(1)(a)). Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free sign fixed penalty, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Smoke-free sign fixed penalty notices in Northern Ireland paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-04-30: true
+    metadata:
+      unit: bool
+      label: "Smoke-free sign fixed penalty, Northern Ireland in force"
+  amount:
+    description: "Smoke-free sign fixed penalty, Northern Ireland."
+    values:
+      2007-04-30:
+        value: 200
+        metadata:
+          reference:
+            - title: "Smoke-free (Exemptions, Vehicles, Penalties and Discounted Amounts) Regulations (Northern Ireland) 2007 (SR 2007/138) reg 13(1), in force 30 April 2007; Smoking (Northern Ireland) Order 2006 art 10 and Sch 1"
+              href: https://www.legislation.gov.uk/nisr/2007/138/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free sign fixed penalty, Northern Ireland"
+smoke_free_sign_northern_ireland_discounted:
+  description: "Fixed penalty for not displaying no-smoking signs, Northern Ireland, paid within 15 days: £150 (SR 2007/138 reg 13(1)(b)). Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free sign fixed penalty, Northern Ireland, paid within 15 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Smoke-free sign fixed penalty notices in Northern Ireland, paid within 15 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2007-04-30: true
+    metadata:
+      unit: bool
+      label: "Smoke-free sign fixed penalty, Northern Ireland, paid within 15 days in force"
+  amount:
+    description: "Smoke-free sign fixed penalty, Northern Ireland, paid within 15 days."
+    values:
+      2007-04-30:
+        value: 150
+        metadata:
+          reference:
+            - title: "Smoke-free (Exemptions, Vehicles, Penalties and Discounted Amounts) Regulations (Northern Ireland) 2007 (SR 2007/138) reg 13(1), in force 30 April 2007; Smoking (Northern Ireland) Order 2006 art 10 and Sch 1"
+              href: https://www.legislation.gov.uk/nisr/2007/138/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free sign fixed penalty, Northern Ireland, paid within 15 days"

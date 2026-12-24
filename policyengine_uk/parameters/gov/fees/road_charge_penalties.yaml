@@ -1,4 +1,4 @@
-description: "Penalty charge notices for unpaid road user charges."
+description: "Penalty charge notices for unpaid road user charges and London lorry permit and control schemes."
 metadata:
   label: "Road user charge penalties"
 # London ULEZ, LEZ and Congestion Charge (TfL), the Dart Charge (National Highways) and
@@ -934,3 +934,306 @@ scotland_lez_fifth_heavy_discounted:
     metadata:
       unit: currency-GBP
       label: "Scottish LEZ penalty charge, fifth or later contravention within 90 days, minibus, bus, coach or heavy goods vehicle, paid within 14 days"
+london_hgv_safety_permit_full:
+  description: "London HGV Safety Permit (Direct Vision Standard) penalty charge notice, for each day an HGV over 12 tonnes is driven in Greater London without a valid permit: £550. Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London HGV Safety Permit (Direct Vision Standard) penalty charge notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London HGV Safety Permit penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London HGV Safety Permit (Direct Vision Standard) penalty charge notice in force"
+  amount:
+    description: "London HGV Safety Permit (Direct Vision Standard) penalty charge notice."
+    values:
+      2026-12-24:
+        value: 550
+        metadata:
+          reference:
+            - title: "TfL, Penalty Charge Notices for DVS and HGV safety permit, read 24 December 2026"
+              href: https://tfl.gov.uk/info-for/deliveries-in-london/delivering-safely/direct-vision-in-heavy-goods-vehicles/penalty-charges-for-dvs-and-hgv-safety-permit
+    metadata:
+      unit: currency-GBP
+      label: "London HGV Safety Permit (Direct Vision Standard) penalty charge notice"
+london_hgv_safety_permit_discounted:
+  description: "London HGV Safety Permit penalty charge notice paid within 14 days: £275. Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London HGV Safety Permit penalty charge notice paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London HGV Safety Permit penalty charge notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London HGV Safety Permit penalty charge notice paid within 14 days in force"
+  amount:
+    description: "London HGV Safety Permit penalty charge notice paid within 14 days."
+    values:
+      2026-12-24:
+        value: 275
+        metadata:
+          reference:
+            - title: "TfL, Penalty Charge Notices for DVS and HGV safety permit, read 24 December 2026"
+              href: https://tfl.gov.uk/info-for/deliveries-in-london/delivering-safely/direct-vision-in-heavy-goods-vehicles/penalty-charges-for-dvs-and-hgv-safety-permit
+    metadata:
+      unit: currency-GBP
+      label: "London HGV Safety Permit penalty charge notice paid within 14 days"
+london_hgv_safety_permit_increased:
+  description: "London HGV Safety Permit penalty charge notice not paid or challenged within 28 days: £825. Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London HGV Safety Permit penalty charge notice not paid or challenged within 28 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "London HGV Safety Permit penalty charge notices increased after 28 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London HGV Safety Permit penalty charge notice not paid or challenged within 28 days in force"
+  amount:
+    description: "London HGV Safety Permit penalty charge notice not paid or challenged within 28 days."
+    values:
+      2026-12-24:
+        value: 825
+        metadata:
+          reference:
+            - title: "TfL, Penalty Charge Notices for DVS and HGV safety permit, read 24 December 2026"
+              href: https://tfl.gov.uk/info-for/deliveries-in-london/delivering-safely/direct-vision-in-heavy-goods-vehicles/penalty-charges-for-dvs-and-hgv-safety-permit
+    metadata:
+      unit: currency-GBP
+      label: "London HGV Safety Permit penalty charge notice not paid or challenged within 28 days"
+london_lorry_control_operator_full:
+  description: "London Lorry Control Scheme operator penalty charge notice, issued to the hirer or owner of the vehicle: £550. The £130 driver penalty charge notice goes to the person in charge of the vehicle and is not coded. Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Lorry Control Scheme operator penalty charge notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "London Councils (Transport and Environment Committee)"
+      nations: UK
+      units:
+        input:
+          label: "London Lorry Control Scheme operator penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Lorry Control Scheme operator penalty charge notice in force"
+  amount:
+    description: "London Lorry Control Scheme operator penalty charge notice."
+    values:
+      2026-12-24:
+        value: 550
+        metadata:
+          reference:
+            - title: "London Councils, LLCS frequently asked questions, read 24 December 2026"
+              href: https://www.londoncouncils.gov.uk/services/london-lorry-control-llcs/llcs-frequently-asked-questions
+            - title: "London Tribunals, London Lorry Control Scheme PCN enforcement process, read 24 December 2026"
+              href: https://www.londontribunals.gov.uk/eat/understanding-enforcement-process/london-lorry-control-scheme-pcn-enforcement-process
+    metadata:
+      unit: currency-GBP
+      label: "London Lorry Control Scheme operator penalty charge notice"
+london_lorry_control_operator_discounted:
+  description: "London Lorry Control Scheme operator penalty charge notice paid within 14 days: £275 (half). Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Lorry Control Scheme operator penalty charge notice paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "London Councils (Transport and Environment Committee)"
+      nations: UK
+      units:
+        input:
+          label: "London Lorry Control Scheme operator penalty charge notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Lorry Control Scheme operator penalty charge notice paid within 14 days in force"
+  amount:
+    description: "London Lorry Control Scheme operator penalty charge notice paid within 14 days."
+    values:
+      2026-12-24:
+        value: 275
+        metadata:
+          reference:
+            - title: "London Councils, LLCS frequently asked questions, read 24 December 2026"
+              href: https://www.londoncouncils.gov.uk/services/london-lorry-control-llcs/llcs-frequently-asked-questions
+            - title: "London Tribunals, London Lorry Control Scheme PCN enforcement process, read 24 December 2026"
+              href: https://www.londontribunals.gov.uk/eat/understanding-enforcement-process/london-lorry-control-scheme-pcn-enforcement-process
+    metadata:
+      unit: currency-GBP
+      label: "London Lorry Control Scheme operator penalty charge notice paid within 14 days"
+london_lorry_control_operator_increased:
+  description: "London Lorry Control Scheme operator penalty charge notice after a charge certificate: £825 (increased by 50%). Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "London Lorry Control Scheme operator penalty charge notice after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "London Councils (Transport and Environment Committee)"
+      nations: UK
+      units:
+        input:
+          label: "London Lorry Control Scheme operator penalty charge notices increased after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "London Lorry Control Scheme operator penalty charge notice after a charge certificate in force"
+  amount:
+    description: "London Lorry Control Scheme operator penalty charge notice after a charge certificate."
+    values:
+      2026-12-24:
+        value: 825
+        metadata:
+          reference:
+            - title: "London Councils, LLCS frequently asked questions, read 24 December 2026"
+              href: https://www.londoncouncils.gov.uk/services/london-lorry-control-llcs/llcs-frequently-asked-questions
+            - title: "London Tribunals, London Lorry Control Scheme PCN enforcement process, read 24 December 2026"
+              href: https://www.londontribunals.gov.uk/eat/understanding-enforcement-process/london-lorry-control-scheme-pcn-enforcement-process
+    metadata:
+      unit: currency-GBP
+      label: "London Lorry Control Scheme operator penalty charge notice after a charge certificate"
+london_river_crossing_tunnels_full:
+  description: "Blackwall and Silvertown tunnels penalty charge notice: £180. Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Blackwall and Silvertown tunnels penalty charge notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "Blackwall and Silvertown tunnels penalty charge notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Blackwall and Silvertown tunnels penalty charge notice in force"
+  amount:
+    description: "Blackwall and Silvertown tunnels penalty charge notice."
+    values:
+      2026-12-24:
+        value: 180
+        metadata:
+          reference:
+            - title: "TfL, Penalty charges for Blackwall and Silvertown tunnels, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/penalty-charges-for-blackwall-and-silvertown-tunnels
+    metadata:
+      unit: currency-GBP
+      label: "Blackwall and Silvertown tunnels penalty charge notice"
+london_river_crossing_tunnels_discounted:
+  description: "Blackwall and Silvertown tunnels penalty charge notice paid within 14 days: £90. Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Blackwall and Silvertown tunnels penalty charge notice paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "Blackwall and Silvertown tunnels penalty charge notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Blackwall and Silvertown tunnels penalty charge notice paid within 14 days in force"
+  amount:
+    description: "Blackwall and Silvertown tunnels penalty charge notice paid within 14 days."
+    values:
+      2026-12-24:
+        value: 90
+        metadata:
+          reference:
+            - title: "TfL, Penalty charges for Blackwall and Silvertown tunnels, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/penalty-charges-for-blackwall-and-silvertown-tunnels
+    metadata:
+      unit: currency-GBP
+      label: "Blackwall and Silvertown tunnels penalty charge notice paid within 14 days"
+london_river_crossing_tunnels_increased:
+  description: "Blackwall and Silvertown tunnels penalty charge notice after a charge certificate: £270. Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Blackwall and Silvertown tunnels penalty charge notice after a charge certificate"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Transport for London"
+      nations: UK
+      units:
+        input:
+          label: "Blackwall and Silvertown tunnels penalty charge notices increased after a charge certificate"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Blackwall and Silvertown tunnels penalty charge notice after a charge certificate in force"
+  amount:
+    description: "Blackwall and Silvertown tunnels penalty charge notice after a charge certificate."
+    values:
+      2026-12-24:
+        value: 270
+        metadata:
+          reference:
+            - title: "TfL, Penalty charges for Blackwall and Silvertown tunnels, read 24 December 2026"
+              href: https://tfl.gov.uk/modes/driving/silvertown-blackwall-tunnels-charge/penalty-charges-for-blackwall-and-silvertown-tunnels
+    metadata:
+      unit: currency-GBP
+      label: "Blackwall and Silvertown tunnels penalty charge notice after a charge certificate"

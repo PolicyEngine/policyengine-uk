@@ -59,3 +59,21 @@
     firm_fee_units__waste_fixed_penalties__northern_ireland_carrier_authority: [1]
   output:
     firm_penalties_and_awards: [600]
+
+- name: waste_fixed_penalties.northern_ireland_commercial_receptacle, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__waste_fixed_penalties__northern_ireland_commercial_receptacle: [2]
+  output:
+    firm_fee__waste_fixed_penalties__northern_ireland_commercial_receptacle: [200]
+
+- name: waste_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__waste_fixed_penalties__northern_ireland_commercial_receptacle: [1]
+  output:
+    firm_penalties_and_awards: [100]

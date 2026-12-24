@@ -288,3 +288,101 @@
     firm_fee_units__daera__fish_dealer_licence: [1]
   output:
     firm_fee__daera__fish_dealer_licence: [0]
+
+- name: daera.carrier_bag_levy_not_charging_penalty_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_not_charging_penalty_full: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_not_charging_penalty_full: [400]
+
+- name: daera.carrier_bag_levy_not_charging_penalty_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_not_charging_penalty_early: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_not_charging_penalty_early: [200]
+
+- name: daera.carrier_bag_levy_not_charging_penalty_late, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_not_charging_penalty_late: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_not_charging_penalty_late: [600]
+
+- name: daera.carrier_bag_levy_proceeds_not_paid_penalty_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_proceeds_not_paid_penalty_full: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_proceeds_not_paid_penalty_full: [400]
+
+- name: daera.carrier_bag_levy_proceeds_not_paid_penalty_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_proceeds_not_paid_penalty_early: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_proceeds_not_paid_penalty_early: [200]
+
+- name: daera.carrier_bag_levy_proceeds_not_paid_penalty_late, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_proceeds_not_paid_penalty_late: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_proceeds_not_paid_penalty_late: [600]
+
+- name: daera.carrier_bag_levy_records_penalty_full, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_records_penalty_full: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_records_penalty_full: [200]
+
+- name: daera.carrier_bag_levy_records_penalty_early, two units at 50 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_records_penalty_early: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_records_penalty_early: [100]
+
+- name: daera.carrier_bag_levy_records_penalty_late, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_records_penalty_late: [2]
+  output:
+    firm_fee__daera__carrier_bag_levy_records_penalty_late: [300]
+
+- name: daera, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__carrier_bag_levy_not_charging_penalty_full: [1]
+    firm_fee_units__daera__carrier_bag_levy_not_charging_penalty_early: [1]
+    firm_fee_units__daera__carrier_bag_levy_not_charging_penalty_late: [1]
+    firm_fee_units__daera__carrier_bag_levy_proceeds_not_paid_penalty_full: [1]
+    firm_fee_units__daera__carrier_bag_levy_proceeds_not_paid_penalty_early: [1]
+    firm_fee_units__daera__carrier_bag_levy_proceeds_not_paid_penalty_late: [1]
+    firm_fee_units__daera__carrier_bag_levy_records_penalty_full: [1]
+    firm_fee_units__daera__carrier_bag_levy_records_penalty_early: [1]
+    firm_fee_units__daera__carrier_bag_levy_records_penalty_late: [1]
+  output:
+    firm_penalties_and_awards: [1500]

@@ -1,0 +1,135 @@
+# Worked cases for the Care Inspectorate Wales rows of the fee table.
+
+- name: care_inspectorate_wales.penalty_notice_statement_of_purpose, two units at 6,250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_statement_of_purpose: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_statement_of_purpose: [12500]
+
+- name: care_inspectorate_wales.penalty_notice_financial_sustainability, two units at 2,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_financial_sustainability: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_financial_sustainability: [5000]
+
+- name: care_inspectorate_wales.penalty_notice_policies_and_procedures, two units at 2,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_policies_and_procedures: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_policies_and_procedures: [5000]
+
+- name: care_inspectorate_wales.penalty_notice_information_about_service, two units at 5,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_information_about_service: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_information_about_service: [10000]
+
+- name: care_inspectorate_wales.penalty_notice_service_agreement, two units at 2,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_service_agreement: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_service_agreement: [5000]
+
+- name: care_inspectorate_wales.penalty_notice_fitness_of_staff, two units at 6,250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_fitness_of_staff: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_fitness_of_staff: [12500]
+
+- name: care_inspectorate_wales.penalty_notice_information_for_staff, two units at 5,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_information_for_staff: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_information_for_staff: [10000]
+
+- name: care_inspectorate_wales.penalty_notice_records, two units at 5,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_records: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_records: [10000]
+
+- name: care_inspectorate_wales.penalty_notice_notifications, two units at 5,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_notifications: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_notifications: [10000]
+
+- name: care_inspectorate_wales.penalty_notice_annual_return_or_information, two units at 2,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_annual_return_or_information: [2]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_annual_return_or_information: [5000]
+
+- name: care_inspectorate_wales, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_statement_of_purpose: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_financial_sustainability: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_policies_and_procedures: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_information_about_service: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_service_agreement: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_fitness_of_staff: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_information_for_staff: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_records: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_notifications: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_annual_return_or_information: [1]
+  output:
+    firm_penalties_and_awards: [42500]
+
+- name: care_inspectorate_wales, the industry-check rows read 0 before their first verified amount (2019).
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__care_inspectorate_wales__penalty_notice_statement_of_purpose: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_financial_sustainability: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_policies_and_procedures: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_information_about_service: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_service_agreement: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_fitness_of_staff: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_information_for_staff: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_records: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_notifications: [1]
+    firm_fee_units__care_inspectorate_wales__penalty_notice_annual_return_or_information: [1]
+  output:
+    firm_fee__care_inspectorate_wales__penalty_notice_statement_of_purpose: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_financial_sustainability: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_policies_and_procedures: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_information_about_service: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_service_agreement: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_fitness_of_staff: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_information_for_staff: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_records: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_notifications: [0]
+    firm_fee__care_inspectorate_wales__penalty_notice_annual_return_or_information: [0]

@@ -1,0 +1,933 @@
+description: "Penalties the Welsh Revenue Authority charges firms on devolved taxes and the visitor accommodation register."
+metadata:
+  label: "Welsh Revenue Authority penalties"
+# Land transaction tax and landfill disposals tax penalties (Tax Collection and Management
+# (Wales) Act 2016 Part 5, Landfill Disposals Tax (Wales) Act 2017 s.64), the information notice
+# penalty (TCMA s.146) and visitor accommodation register penalties (asc 5, from 1 April 2027),
+# read 24 December 2026. Not coded: the penalties at 6 and 12 months for a return still not
+# made (the greater of £300 and 5% of the tax), which need each case's tax, and the maxima the
+# Acts set (daily penalties up to £60, s.120(2) up to 95%, LDTA ss.61, 62, 66 and 68).
+ltt_late_return_initial:
+  description: "Land transaction tax return not made by the filing date, Wales: £100 (TCMA 2016 s.118(1)), from 1 April 2018. The buyer who must make the return is liable, which can be a business. Land transaction tax started on 1 April 2018 (SI 2018/33 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax late return penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Late land transaction tax returns"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax late return penalty, Wales in force"
+  amount:
+    description: "Land transaction tax late return penalty, Wales."
+    values:
+      2018-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.118, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/118
+    metadata:
+      unit: currency-GBP
+      label: "Land transaction tax late return penalty, Wales"
+ltt_late_payment:
+  description: "Land transaction tax not paid by the penalty date (30 days after the return filing date), Wales: 5% of the unpaid tax (TCMA 2016 s.122(2)(a)), from 1 April 2018. Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax late payment penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Land transaction tax unpaid at the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax late payment penalty rate, Wales in force"
+  rate:
+    description: "Land transaction tax late payment penalty rate, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122
+    metadata:
+      unit: /1
+      label: "Land transaction tax late payment penalty rate, Wales"
+ltt_late_payment_6_months:
+  description: "Land transaction tax still unpaid 6 months after the start date in s.122A, Wales: a further 5% of the amount still unpaid (TCMA 2016 s.122A(2) to (3)), from 1 April 2018. Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax late payment further penalty rate at 6 months, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Land transaction tax still unpaid at 6 months, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax late payment further penalty rate at 6 months, Wales in force"
+  rate:
+    description: "Land transaction tax late payment further penalty rate at 6 months, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122A
+    metadata:
+      unit: /1
+      label: "Land transaction tax late payment further penalty rate at 6 months, Wales"
+ltt_late_payment_12_months:
+  description: "Land transaction tax still unpaid 12 months after the start date in s.122A, Wales: a second further 5% of the amount still unpaid (TCMA 2016 s.122A(4) to (5)), from 1 April 2018. Carried forward, not a forecast."
+  metadata:
+    label: "Land transaction tax late payment further penalty rate at 12 months, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Land transaction tax still unpaid at 12 months, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Land transaction tax late payment further penalty rate at 12 months, Wales in force"
+  rate:
+    description: "Land transaction tax late payment further penalty rate at 12 months, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122A
+    metadata:
+      unit: /1
+      label: "Land transaction tax late payment further penalty rate at 12 months, Wales"
+ldt_unregistered_taxable_operations:
+  description: "Carrying out landfill disposals tax taxable operations while not registered, Wales: £300 (LDTA 2017 s.64(1)), from 1 April 2018. The further daily penalty of up to £60 (s.64(2)) is a maximum and is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax unregistered operations penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax penalties for operating while unregistered"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax unregistered operations penalty, Wales in force"
+  amount:
+    description: "Landfill disposals tax unregistered operations penalty, Wales."
+    values:
+      2018-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Landfill Disposals Tax (Wales) Act 2017 (anaw 3) s.64(1), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2017/3/section/64
+    metadata:
+      unit: currency-GBP
+      label: "Landfill disposals tax unregistered operations penalty, Wales"
+ldt_late_return_initial:
+  description: "Landfill disposals tax return not made by the filing date, Wales: £100 (TCMA 2016 s.118(1)), which opens a 12-month penalty period. Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax late return penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "First late landfill disposals tax returns"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax late return penalty, Wales in force"
+  amount:
+    description: "Landfill disposals tax late return penalty, Wales."
+    values:
+      2018-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.118, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/118
+    metadata:
+      unit: currency-GBP
+      label: "Landfill disposals tax late return penalty, Wales"
+ldt_late_return_repeat_1st:
+  description: "Landfill disposals tax return late again within the penalty period, Wales, first further failure: £200 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax repeat late return penalty, Wales, first further failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax returns late within the penalty period, first further failure"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax repeat late return penalty, Wales, first further failure in force"
+  amount:
+    description: "Landfill disposals tax repeat late return penalty, Wales, first further failure."
+    values:
+      2018-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.118A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/118A
+    metadata:
+      unit: currency-GBP
+      label: "Landfill disposals tax repeat late return penalty, Wales, first further failure"
+ldt_late_return_repeat_2nd:
+  description: "Landfill disposals tax return late again within the penalty period, Wales, second further failure: £300 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax repeat late return penalty, Wales, second further failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax returns late within the penalty period, second further failure"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax repeat late return penalty, Wales, second further failure in force"
+  amount:
+    description: "Landfill disposals tax repeat late return penalty, Wales, second further failure."
+    values:
+      2018-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.118A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/118A
+    metadata:
+      unit: currency-GBP
+      label: "Landfill disposals tax repeat late return penalty, Wales, second further failure"
+ldt_late_return_repeat_3rd_plus:
+  description: "Landfill disposals tax return late again within the penalty period, Wales, third or later further failure: £400 (TCMA 2016 s.118A(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax repeat late return penalty, Wales, third or later further failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax returns late within the penalty period, third or later further failure"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax repeat late return penalty, Wales, third or later further failure in force"
+  amount:
+    description: "Landfill disposals tax repeat late return penalty, Wales, third or later further failure."
+    values:
+      2018-04-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.118A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/118A
+    metadata:
+      unit: currency-GBP
+      label: "Landfill disposals tax repeat late return penalty, Wales, third or later further failure"
+ldt_late_payment:
+  description: "Landfill disposals tax not paid by the penalty date, Wales: 1% of the unpaid tax (TCMA 2016 s.122(2)(b)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax late payment penalty rate, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax unpaid at the penalty date, first failure, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax late payment penalty rate, Wales in force"
+  rate:
+    description: "Landfill disposals tax late payment penalty rate, Wales."
+    values:
+      2018-04-01:
+        value: 0.01
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax late payment penalty rate, Wales"
+ldt_late_payment_repeat_1st:
+  description: "Landfill disposals tax paid late again within the 12-month penalty period, Wales, first further failure: 2% of the late amount (TCMA 2016 s.122ZA(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax repeat late payment penalty rate, Wales, first further failure"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax paid late within the penalty period, first further failure, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax repeat late payment penalty rate, Wales, first further failure in force"
+  rate:
+    description: "Landfill disposals tax repeat late payment penalty rate, Wales, first further failure."
+    values:
+      2018-04-01:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122ZA, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122ZA
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax repeat late payment penalty rate, Wales, first further failure"
+ldt_late_payment_repeat_2nd:
+  description: "Landfill disposals tax paid late again within the 12-month penalty period, Wales, second further failure: 3% of the late amount (TCMA 2016 s.122ZA(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax repeat late payment penalty rate, Wales, second further failure"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax paid late within the penalty period, second further failure, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax repeat late payment penalty rate, Wales, second further failure in force"
+  rate:
+    description: "Landfill disposals tax repeat late payment penalty rate, Wales, second further failure."
+    values:
+      2018-04-01:
+        value: 0.03
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122ZA, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122ZA
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax repeat late payment penalty rate, Wales, second further failure"
+ldt_late_payment_repeat_3rd_plus:
+  description: "Landfill disposals tax paid late again within the 12-month penalty period, Wales, third or later further failure: 4% of the late amount (TCMA 2016 s.122ZA(4) to (6)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax repeat late payment penalty rate, Wales, third or later further failure"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax paid late within the penalty period, third or later further failure, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax repeat late payment penalty rate, Wales, third or later further failure in force"
+  rate:
+    description: "Landfill disposals tax repeat late payment penalty rate, Wales, third or later further failure."
+    values:
+      2018-04-01:
+        value: 0.04
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122ZA, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122ZA
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax repeat late payment penalty rate, Wales, third or later further failure"
+ldt_late_payment_6_months:
+  description: "Landfill disposals tax still unpaid 6 months after the start date in s.122A, Wales: a further 5% of the amount still unpaid (TCMA 2016 s.122A(2) to (3)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax late payment further penalty rate at 6 months, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax still unpaid at 6 months, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax late payment further penalty rate at 6 months, Wales in force"
+  rate:
+    description: "Landfill disposals tax late payment further penalty rate at 6 months, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122A
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax late payment further penalty rate at 6 months, Wales"
+ldt_late_payment_12_months:
+  description: "Landfill disposals tax still unpaid 12 months after the start date in s.122A, Wales: a second further 5% of the amount still unpaid (TCMA 2016 s.122A(4) to (5)). Landfill disposals tax started on 1 April 2018 (SI 2018/35 art 3). Carried forward, not a forecast."
+  metadata:
+    label: "Landfill disposals tax late payment further penalty rate at 12 months, Wales"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Landfill disposals tax still unpaid at 12 months, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-01: true
+    metadata:
+      unit: bool
+      label: "Landfill disposals tax late payment further penalty rate at 12 months, Wales in force"
+  rate:
+    description: "Landfill disposals tax late payment further penalty rate at 12 months, Wales."
+    values:
+      2018-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.122A, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/122A
+    metadata:
+      unit: /1
+      label: "Landfill disposals tax late payment further penalty rate at 12 months, Wales"
+information_notice_penalty:
+  description: "Failing to comply with a Welsh Revenue Authority information notice, or deliberately obstructing an approved inspection: £300 (TCMA 2016 s.146(2)), from 25 January 2018 (SI 2018/33 art 2(d)). The later daily penalty of up to £60 (s.147) and the tribunal's increased daily penalty (s.150) are maxima and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Welsh Revenue Authority information notice penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Welsh Revenue Authority information notice penalties"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-01-25: true
+    metadata:
+      unit: bool
+      label: "Welsh Revenue Authority information notice penalty in force"
+  amount:
+    description: "Welsh Revenue Authority information notice penalty."
+    values:
+      2018-01-25:
+        value: 300
+        metadata:
+          reference:
+            - title: "Tax Collection and Management (Wales) Act 2016 (anaw 6) s.146, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/anaw/2016/6/section/146
+    metadata:
+      unit: currency-GBP
+      label: "Welsh Revenue Authority information notice penalty"
+visitor_accommodation_unregistered_initial:
+  description: "Visitor accommodation register penalty, Wales, providing visitor accommodation at premises not on the register: £100 for each premises (asc 5 s.7), in force from 1 April 2027 (SI 2025/1305 art 3). The provider, which can be a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register penalty, Wales, providing visitor accommodation at premises not on the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor accommodation register penalties, providing visitor accommodation at premises not on the register, premises"
+          unit: premises
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register penalty, Wales, providing visitor accommodation at premises not on the register in force"
+  amount:
+    description: "Visitor accommodation register penalty, Wales, providing visitor accommodation at premises not on the register."
+    values:
+      2027-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.7; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/7
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register penalty, Wales, providing visitor accommodation at premises not on the register"
+visitor_accommodation_unregistered_daily:
+  description: "Visitor accommodation register daily penalty, Wales, providing visitor accommodation at premises not on the register: £10 a day for each premises for up to 30 days after the 30 days following the penalty notice (asc 5 s.7), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register daily penalty, Wales, providing visitor accommodation at premises not on the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of visitor accommodation register daily penalty, providing visitor accommodation at premises not on the register, per premises"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register daily penalty, Wales, providing visitor accommodation at premises not on the register in force"
+  amount:
+    description: "Visitor accommodation register daily penalty, Wales, providing visitor accommodation at premises not on the register."
+    values:
+      2027-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.7; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/7
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register daily penalty, Wales, providing visitor accommodation at premises not on the register"
+visitor_accommodation_unregistered_final:
+  description: "Visitor accommodation register penalty, Wales, providing visitor accommodation at premises not on the register, failure continuing after the daily period: £1,000 for each premises (asc 5 s.7), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register final penalty, Wales, providing visitor accommodation at premises not on the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Final visitor accommodation register penalties, providing visitor accommodation at premises not on the register, premises"
+          unit: premises
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register final penalty, Wales, providing visitor accommodation at premises not on the register in force"
+  amount:
+    description: "Visitor accommodation register final penalty, Wales, providing visitor accommodation at premises not on the register."
+    values:
+      2027-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.7; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/7
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register final penalty, Wales, providing visitor accommodation at premises not on the register"
+visitor_accommodation_change_not_notified_initial:
+  description: "Visitor accommodation register penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register: £100 (asc 5 s.10), in force from 1 April 2027 (SI 2025/1305 art 3). The provider, which can be a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor accommodation register penalties, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register in force"
+  amount:
+    description: "Visitor accommodation register penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register."
+    values:
+      2027-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.10; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/10
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+visitor_accommodation_change_not_notified_daily:
+  description: "Visitor accommodation register daily penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register: £10 a day for up to 30 days after the 30 days following the penalty notice (asc 5 s.10), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register daily penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of visitor accommodation register daily penalty, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register daily penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register in force"
+  amount:
+    description: "Visitor accommodation register daily penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register."
+    values:
+      2027-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.10; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/10
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register daily penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+visitor_accommodation_change_not_notified_final:
+  description: "Visitor accommodation register penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register, failure continuing after the daily period: £1,000 (asc 5 s.10), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register final penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Final visitor accommodation register penalties, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register final penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register in force"
+  amount:
+    description: "Visitor accommodation register final penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register."
+    values:
+      2027-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.10; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/10
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register final penalty, Wales, not notifying the Welsh Revenue Authority of a change or inaccuracy in the register"
+visitor_accommodation_information_not_given_initial:
+  description: "Visitor accommodation register penalty, Wales, not complying with a requirement to give information: £100 (asc 5 s.13), in force from 1 April 2027 (SI 2025/1305 art 3). The provider, which can be a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register penalty, Wales, not complying with a requirement to give information"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor accommodation register penalties, not complying with a requirement to give information"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register penalty, Wales, not complying with a requirement to give information in force"
+  amount:
+    description: "Visitor accommodation register penalty, Wales, not complying with a requirement to give information."
+    values:
+      2027-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.13; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/13
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register penalty, Wales, not complying with a requirement to give information"
+visitor_accommodation_information_not_given_daily:
+  description: "Visitor accommodation register daily penalty, Wales, not complying with a requirement to give information: £10 a day for up to 30 days after the 30 days following the penalty notice (asc 5 s.13), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register daily penalty, Wales, not complying with a requirement to give information"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of visitor accommodation register daily penalty, not complying with a requirement to give information"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register daily penalty, Wales, not complying with a requirement to give information in force"
+  amount:
+    description: "Visitor accommodation register daily penalty, Wales, not complying with a requirement to give information."
+    values:
+      2027-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.13; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/13
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register daily penalty, Wales, not complying with a requirement to give information"
+visitor_accommodation_information_not_given_final:
+  description: "Visitor accommodation register penalty, Wales, not complying with a requirement to give information, failure continuing after the daily period: £1,000 (asc 5 s.13), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register final penalty, Wales, not complying with a requirement to give information"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Final visitor accommodation register penalties, not complying with a requirement to give information"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register final penalty, Wales, not complying with a requirement to give information in force"
+  amount:
+    description: "Visitor accommodation register final penalty, Wales, not complying with a requirement to give information."
+    values:
+      2027-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.13; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/13
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register final penalty, Wales, not complying with a requirement to give information"
+visitor_accommodation_removal_not_applied_initial:
+  description: "Visitor accommodation register penalty, Wales, not applying for removal from the register: £100 (asc 5 s.15), in force from 1 April 2027 (SI 2025/1305 art 3). The provider, which can be a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register penalty, Wales, not applying for removal from the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Visitor accommodation register penalties, not applying for removal from the register"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register penalty, Wales, not applying for removal from the register in force"
+  amount:
+    description: "Visitor accommodation register penalty, Wales, not applying for removal from the register."
+    values:
+      2027-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.15; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/15
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register penalty, Wales, not applying for removal from the register"
+visitor_accommodation_removal_not_applied_daily:
+  description: "Visitor accommodation register daily penalty, Wales, not applying for removal from the register: £10 a day for up to 30 days after the 30 days following the penalty notice (asc 5 s.15), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register daily penalty, Wales, not applying for removal from the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Days of visitor accommodation register daily penalty, not applying for removal from the register"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register daily penalty, Wales, not applying for removal from the register in force"
+  amount:
+    description: "Visitor accommodation register daily penalty, Wales, not applying for removal from the register."
+    values:
+      2027-04-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.15; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/15
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register daily penalty, Wales, not applying for removal from the register"
+visitor_accommodation_removal_not_applied_final:
+  description: "Visitor accommodation register penalty, Wales, not applying for removal from the register, failure continuing after the daily period: £1,000 (asc 5 s.15), from 1 April 2027. Carried forward, not a forecast."
+  metadata:
+    label: "Visitor accommodation register final penalty, Wales, not applying for removal from the register"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Welsh Revenue Authority"
+      nations: WALES
+      units:
+        input:
+          label: "Final visitor accommodation register penalties, not applying for removal from the register"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-04-01: true
+    metadata:
+      unit: bool
+      label: "Visitor accommodation register final penalty, Wales, not applying for removal from the register in force"
+  amount:
+    description: "Visitor accommodation register final penalty, Wales, not applying for removal from the register."
+    values:
+      2027-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Visitor Accommodation (Register and Levy) Etc. (Wales) Act 2025 (asc 5) s.15; penalties commenced 1 April 2027 by SI 2025/1305 art 3"
+              href: https://www.legislation.gov.uk/asc/2025/5/section/15
+    metadata:
+      unit: currency-GBP
+      label: "Visitor accommodation register final penalty, Wales, not applying for removal from the register"

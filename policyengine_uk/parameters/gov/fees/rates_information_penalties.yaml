@@ -1,0 +1,338 @@
+description: "Penalties for not giving rating information that firms pay councils."
+metadata:
+  label: "Non-domestic rates information penalties"
+# England and Wales: LGFA 1988 Sch 9 para 5A; Wales: change of circumstances penalty (WSI
+# 2026/15); Scotland: Non-Domestic Rates (Scotland) Act 2020 ss.30 and 33; read 24 December
+# 2026. Not coded: Scottish assessor penalties for property on the roll (the greater of a sum
+# and a share of rateable value) and the Non-Domestic Rating Act 2023 penalties (not in force,
+# maxima).
+wales_change_of_circumstances:
+  description: "Non-domestic rates, Wales: penalty for not telling the billing authority within 60 days of a change in who is the ratepayer or in whether the property is occupied: £500 (WSI 2026/15 reg 4(3)), from 1 April 2026. The council may impose it and may reduce or remit it on review (reg 6(4)). The ratepayer, a business, is liable. Only the original text is published. Carried forward, not a forecast."
+  metadata:
+    label: "Non-domestic rates change of circumstances penalty, Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Billing authority (Wales), paid into the Welsh Consolidated Fund"
+      nations: WALES
+      units:
+        input:
+          label: "Non-domestic rates change of circumstances penalties, Wales"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "Non-domestic rates change of circumstances penalty, Wales in force"
+  amount:
+    description: "Non-domestic rates change of circumstances penalty, Wales."
+    values:
+      2026-04-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Non-Domestic Rating (Provision of Information About Changes of Circumstances) (Wales) Regulations 2026 (WSI 2026/15) reg 4(3), in force 1 April 2026"
+              href: https://www.legislation.gov.uk/wsi/2026/15/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Non-domestic rates change of circumstances penalty, Wales"
+england_wales_information_notice:
+  description: "Non-domestic rates, England and Wales: penalty for not complying within 56 days with a valuation officer's (or, in Wales, a billing authority's) information notice under LGFA 1988 Sch 9 para 5: £100 (para 5A(1)), from 18 September 2003. The owner or occupier given the notice, a business, is liable. The officer may mitigate or remit it (para 5B). The Non-Domestic Rating Act 2023 duty-to-notify penalties are not in force and are maxima. Carried forward, not a forecast."
+  metadata:
+    label: "Rating information notice penalty, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Valuation officer (Consolidated Fund) or billing authority in Wales (Welsh Consolidated Fund)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Rating information notice penalties, England and Wales"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2003-09-18: true
+    metadata:
+      unit: bool
+      label: "Rating information notice penalty, England and Wales in force"
+  amount:
+    description: "Rating information notice penalty, England and Wales."
+    values:
+      2003-09-18:
+        value: 100
+        metadata:
+          reference:
+            - title: "Local Government Finance Act 1988 Sch 9 para 5A, inserted by the Local Government Act 2003 s.72 from 18 September 2003, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Rating information notice penalty, England and Wales"
+england_wales_information_notice_further:
+  description: "Non-domestic rates, England and Wales: further penalty when the information notice is still not complied with 21 days after the penalty notice: £100 (para 5A(3)(a)). Carried forward, not a forecast."
+  metadata:
+    label: "Rating information notice further penalty, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Valuation officer (Consolidated Fund) or billing authority in Wales (Welsh Consolidated Fund)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Rating information notice further penalties, England and Wales"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2003-09-18: true
+    metadata:
+      unit: bool
+      label: "Rating information notice further penalty, England and Wales in force"
+  amount:
+    description: "Rating information notice further penalty, England and Wales."
+    values:
+      2003-09-18:
+        value: 100
+        metadata:
+          reference:
+            - title: "Local Government Finance Act 1988 Sch 9 para 5A, inserted by the Local Government Act 2003 s.72 from 18 September 2003, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Rating information notice further penalty, England and Wales"
+england_wales_information_notice_daily:
+  description: "Non-domestic rates, England and Wales: daily penalty for each day the failure continues after that: £20 a day (para 5A(3)(b)). The total of all three penalties may not exceed the greater of the rateable value and £500 (para 5A(4)); the firm enters the days within that cap. Carried forward, not a forecast."
+  metadata:
+    label: "Rating information notice daily penalty, England and Wales"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Valuation officer (Consolidated Fund) or billing authority in Wales (Welsh Consolidated Fund)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "Days of rating information notice daily penalty, England and Wales"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2003-09-18: true
+    metadata:
+      unit: bool
+      label: "Rating information notice daily penalty, England and Wales in force"
+  amount:
+    description: "Rating information notice daily penalty, England and Wales."
+    values:
+      2003-09-18:
+        value: 20
+        metadata:
+          reference:
+            - title: "Local Government Finance Act 1988 Sch 9 para 5A, inserted by the Local Government Act 2003 s.72 from 18 September 2003, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1988/41/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "Rating information notice daily penalty, England and Wales"
+scotland_assessor_notice_not_on_roll:
+  description: "Non-domestic rates, Scotland: penalty for not complying with an assessor's information notice about property not entered in the valuation roll: £1,000 (asp 4 s.30(3)(b)). The person given the notice, a business, is liable; the assessor may mitigate or remit (s.30(7)). For property on the roll the penalty is the greater of a sum and a share of rateable value, which is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Assessor information notice penalty, property not on the roll, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Assessor (Scottish Consolidated Fund)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Assessor information notice penalties, property not on the roll, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-03-12: true
+    metadata:
+      unit: bool
+      label: "Assessor information notice penalty, property not on the roll, Scotland in force"
+  amount:
+    description: "Assessor information notice penalty, property not on the roll, Scotland."
+    values:
+      2020-03-12:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Non-Domestic Rates (Scotland) Act 2020 (asp 4) s.30(3) to (5), in force 12 March 2020, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/asp/2020/4/section/30
+    metadata:
+      unit: currency-GBP
+      label: "Assessor information notice penalty, property not on the roll, Scotland"
+scotland_assessor_notice_not_on_roll_42_days:
+  description: "Non-domestic rates, Scotland: further penalty after 42 days, property not entered in the roll: £10,000 (asp 4 s.30(4)(b)). The person given the notice, a business, is liable; the assessor may mitigate or remit (s.30(7)). For property on the roll the penalty is the greater of a sum and a share of rateable value, which is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Assessor information notice further penalty after 42 days, property not on the roll, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Assessor (Scottish Consolidated Fund)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Assessor information notice further penalties after 42 days, property not on the roll, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-03-12: true
+    metadata:
+      unit: bool
+      label: "Assessor information notice further penalty after 42 days, property not on the roll, Scotland in force"
+  amount:
+    description: "Assessor information notice further penalty after 42 days, property not on the roll, Scotland."
+    values:
+      2020-03-12:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Non-Domestic Rates (Scotland) Act 2020 (asp 4) s.30(3) to (5), in force 12 March 2020, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/asp/2020/4/section/30
+    metadata:
+      unit: currency-GBP
+      label: "Assessor information notice further penalty after 42 days, property not on the roll, Scotland"
+scotland_assessor_notice_not_on_roll_56_days:
+  description: "Non-domestic rates, Scotland: further penalty after 56 days, property not entered in the roll: £50,000 (asp 4 s.30(5)(b)). The person given the notice, a business, is liable; the assessor may mitigate or remit (s.30(7)). For property on the roll the penalty is the greater of a sum and a share of rateable value, which is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Assessor information notice further penalty after 56 days, property not on the roll, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Assessor (Scottish Consolidated Fund)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Assessor information notice further penalties after 56 days, property not on the roll, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-03-12: true
+    metadata:
+      unit: bool
+      label: "Assessor information notice further penalty after 56 days, property not on the roll, Scotland in force"
+  amount:
+    description: "Assessor information notice further penalty after 56 days, property not on the roll, Scotland."
+    values:
+      2020-03-12:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Non-Domestic Rates (Scotland) Act 2020 (asp 4) s.30(3) to (5), in force 12 March 2020, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/asp/2020/4/section/30
+    metadata:
+      unit: currency-GBP
+      label: "Assessor information notice further penalty after 56 days, property not on the roll, Scotland"
+scotland_council_notice_s27_1:
+  description: "Non-domestic rates, Scotland: penalty for not complying with a local authority information notice under s.27(1): £95 (asp 4 s.33(2)(b)(i)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Council rating information notice penalty under s.27(1), Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Local authority rating information notice penalties under s.27(1), Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Council rating information notice penalty under s.27(1), Scotland in force"
+  amount:
+    description: "Council rating information notice penalty under s.27(1), Scotland."
+    values:
+      2021-04-01:
+        value: 95
+        metadata:
+          reference:
+            - title: "Non-Domestic Rates (Scotland) Act 2020 (asp 4) s.33(2) to (3), in force 1 April 2021 (SSI 2020/327), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/asp/2020/4/section/33
+    metadata:
+      unit: currency-GBP
+      label: "Council rating information notice penalty under s.27(1), Scotland"
+scotland_council_notice_s27_3:
+  description: "Non-domestic rates, Scotland: penalty for not complying with a local authority information notice under s.27(3): £370 (asp 4 s.33(2)(b)(ii)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Council rating information notice penalty under s.27(3), Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Local authority rating information notice penalties under s.27(3), Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Council rating information notice penalty under s.27(3), Scotland in force"
+  amount:
+    description: "Council rating information notice penalty under s.27(3), Scotland."
+    values:
+      2021-04-01:
+        value: 370
+        metadata:
+          reference:
+            - title: "Non-Domestic Rates (Scotland) Act 2020 (asp 4) s.33(2) to (3), in force 1 April 2021 (SSI 2020/327), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/asp/2020/4/section/33
+    metadata:
+      unit: currency-GBP
+      label: "Council rating information notice penalty under s.27(3), Scotland"
+scotland_change_of_circumstances:
+  description: "Non-domestic rates, Scotland: penalty for not telling the local authority of a relevant change within 42 days (s.28): £370 (asp 4 s.33(3)(b)). The ratepayer or person given the notice, a business, is liable; the authority may mitigate or remit (s.33(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Rates change of circumstances penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Scotland)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Rates change of circumstances penalties, Scotland"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2021-04-01: true
+    metadata:
+      unit: bool
+      label: "Rates change of circumstances penalty, Scotland in force"
+  amount:
+    description: "Rates change of circumstances penalty, Scotland."
+    values:
+      2021-04-01:
+        value: 370
+        metadata:
+          reference:
+            - title: "Non-Domestic Rates (Scotland) Act 2020 (asp 4) s.33(2) to (3), in force 1 April 2021 (SSI 2020/327), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/asp/2020/4/section/33
+    metadata:
+      unit: currency-GBP
+      label: "Rates change of circumstances penalty, Scotland"
