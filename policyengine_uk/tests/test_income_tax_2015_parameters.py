@@ -19,16 +19,25 @@ Raw parameters retain the actual April boundary. Processed model year Y
 uses the fiscal-year value sampled at 30 April Y, including for January.
 """
 
+from fractions import Fraction
+from math import ceil, floor
 from pathlib import Path
 
 import numpy as np
 import pytest
 import yaml
 from policyengine_core.parameters import Parameter
+from policyengine_core.periods import period
 
 import policyengine_uk
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
-from policyengine_uk.utils.income_tax_allocation import _context, step_5_tax
+from policyengine_uk.utils.income_tax_allocation import (
+    _context,
+    _only_entry,
+    adjusted_net_income_for_thresholds,
+    step_5_tax,
+)
+from policyengine_uk.utils.scenario import Scenario
 
 PARAMETER_DIR = Path(policyengine_uk.__file__).parent / "parameters/gov/hmrc/income_tax"
 
@@ -216,6 +225,36 @@ AT_THE_2015_LIMIT = [
         False,
         480.044,
     ),
+    # Four entries, none of them small: 14,850.27 x 10/9 = 16,500.30, and
+    # 65,536.09 + 16,500.30 - 39,651.39 of pension relief = 42,385. Tax is
+    # 15,284.70 x 20% - 212. Then a penny less pay and a penny more.
+    (
+        dict(
+            employment_income=65_536.09,
+            employee_pension_contributions=39_651.39,
+            dividend_income=14_850.27,
+        ),
+        True,
+        2_844.94,
+    ),
+    (
+        dict(
+            employment_income=65_536.08,
+            employee_pension_contributions=39_651.39,
+            dividend_income=14_850.27,
+        ),
+        True,
+        2_844.938,
+    ),
+    (
+        dict(
+            employment_income=65_536.10,
+            employee_pension_contributions=39_651.39,
+            dividend_income=14_850.27,
+        ),
+        False,
+        3_056.944,
+    ),
 ]
 
 
@@ -227,6 +266,9 @@ def test_income_at_the_2015_basic_rate_limit_keeps_the_marriage_allowance():
     assert meets.tolist() == [row[1] for row in AT_THE_2015_LIMIT]
     tax = sim.calculate("income_tax", 2015).astype(float)[0::2]
     np.testing.assert_allclose(tax, [row[2] for row in AT_THE_2015_LIMIT], atol=0.006)
+    # The tax band reads the same income.
+    band = np.asarray(sim.calculate("tax_band", 2015), dtype=str)[0::2]
+    assert list(band) == ["BASIC" if row[1] else "HIGHER" for row in AT_THE_2015_LIMIT]
 
 
 # Pay, dividends and the Personal Allowance: 10,600 less a pound for each whole
@@ -243,6 +285,11 @@ ON_THE_2015_TAPER = [
     # and 54,001.61 x 10/9 = 60,001.7888...: a ninth of a penny under it.
     (40_000.19, 54_001.63, 10_599),
     (40_000.21, 54_001.61, 10_600),
+    # Income 100,001.9944... and 100,001.9933..., which float32 holds as 100,002.
+    # A penny more pay takes the first over the step.
+    (32_223.95, 61_000.24, 10_600),
+    (32_222.66, 61_001.40, 10_600),
+    (32_223.96, 61_000.24, 10_599),
 ]
 
 
@@ -290,6 +337,234 @@ def test_child_benefit_charge_reads_the_income_entered_in_2015():
     )
     charge = sim.calculate("CB_HITC", year)[0::2]
     assert charge.tolist() == [row[2] for row in rows]
+
+
+def families_2015(rows, scenario=None):
+    """Couples in 2015-16 with a child and 1,100 of Child Benefit. Each row is
+    the two spouses' amounts and the country."""
+    year = 2015
+    people, benunits, households = {}, {}, {}
+    for i, (*spouses, country) in enumerate(rows):
+        members = [f"a{i}", f"b{i}", f"c{i}"]
+        for name, amounts in zip(members, [*spouses, dict(age=5)]):
+            people[name] = {key: {year: value} for key, value in amounts.items()}
+        benunits[f"u{i}"] = {
+            "members": members,
+            "is_married": {year: True},
+            "child_benefit": {year: 1_100},
+        }
+        households[f"h{i}"] = {"members": members, "country": {year: country}}
+    situation = {"people": people, "benunits": benunits, "households": households}
+    return Simulation(situation=situation, scenario=scenario)
+
+
+def test_child_benefit_charge_falls_on_the_higher_2015_income():
+    """ITEPA 2003 s. 681B: the partner with the higher adjusted net income pays.
+    Here float32 holds 40,100.01 + 8,999.99 x 10/9 = 50,099.9988... and 50,100 as
+    the same number. The second is one whole 100 over 50,000."""
+    lower = dict(age=45, employment_income=40_100.01, dividend_income=8_999.99)
+    higher = dict(age=40, employment_income=50_100)
+    sim = families_2015([(lower, higher, "ENGLAND"), (higher, lower, "ENGLAND")])
+    assert sim.calculate("CB_HITC", 2015).tolist() == [0, 11, 0, 11, 0, 0]
+
+
+def test_child_benefit_opt_out_reads_the_income_entered_in_2015():
+    """A family that opted out takes payment again once the charge would be less
+    than the whole benefit, below 60,000. Income is 50,000.01 + 9,999.9888... =
+    59,999.9988..., then 60,000."""
+    year = 2015
+    rows = [(50_000.01, 8_999.99, 1_100), (50_000.00, 9_000.00, 0)]
+    people, benunits, households = {}, {}, {}
+    for i, (pay, dividends, _) in enumerate(rows):
+        members = [f"r{i}", f"c{i}"]
+        people[f"r{i}"] = {
+            "age": {year: 40},
+            "employment_income": {year: pay},
+            "dividend_income": {year: dividends},
+        }
+        people[f"c{i}"] = {"age": {year: 5}}
+        benunits[f"b{i}"] = {
+            "members": members,
+            "would_claim_child_benefit": {year: True},
+            "child_benefit_opts_out": {year: True},
+            "child_benefit_entitlement": {year: 1_100},
+        }
+        households[f"h{i}"] = {"members": members, "country": {year: "ENGLAND"}}
+    sim = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    assert sim.calculate("child_benefit", year).tolist() == [row[2] for row in rows]
+
+
+def test_household_child_benefit_charge_adds_the_incomes_entered_in_2015():
+    """The reform that charges on the couple's income together reads the same
+    incomes: 41,099.9988... + 9,000 is below the first step, and 41,099.9888... +
+    9,000.0111... = 50,100 is on it."""
+    rows = [
+        (
+            dict(age=45, employment_income=31_100.01, dividend_income=8_999.99),
+            dict(age=40, employment_income=9_000),
+            "ENGLAND",
+        ),
+        (
+            dict(age=45, employment_income=31_100, dividend_income=8_999.99),
+            dict(age=40, employment_income=9_000, dividend_income=0.01),
+            "ENGLAND",
+        ),
+    ]
+    scenario = Scenario(
+        applied_before_data_load=True,
+        parameter_changes={
+            "gov.contrib.conservatives.cb_hitc_household": {"2015": True}
+        },
+    )
+    charge = families_2015(rows, scenario).calculate("CB_HITC", 2015)
+    assert charge.tolist() == [0, 0, 0, 11, 0, 0]
+
+
+def test_an_entry_is_recovered_only_where_one_whole_pence_amount_fits():
+    rng = np.random.default_rng(1)
+    # Every whole-pence amount under 131,072, and whole pounds up to 262,144.
+    pence = np.concatenate(
+        [
+            rng.integers(-13_107_200, 13_107_200, 100_000),
+            100 * rng.integers(131_072, 262_144, 10_000),
+        ]
+    )
+    held = (pence / 100).astype(np.float32).astype(np.float64)
+    np.testing.assert_array_equal(_only_entry(held), pence / 100)
+    # Two amounts that store as one, amounts not in whole pence, and no amount.
+    others = np.array([190_529.98, 190_529.99, 0.125, 10_000 / 3, 1e6, np.inf, np.nan])
+    assert np.isnan(_only_entry(others.astype(np.float32).astype(np.float64))).all()
+
+
+def draw_spouse(rng, target):
+    """Amounts in pence whose income falls within two pence of ``target``."""
+    while True:
+        share = rng.dirichlet([1, 1, 1])
+        dividends = int(share[0] * target * 90) if rng.random() < 0.9 else 0
+        savings = int(share[1] * target * 100) if rng.random() < 0.4 else 0
+        gift = int(rng.integers(0, 800_000)) if rng.random() < 0.3 else 0
+        loss = int(rng.integers(0, 1_000_000)) if rng.random() < 0.2 else 0
+        relief = int(rng.integers(0, 4_500_000)) if rng.random() < 0.5 else 0
+        other = Fraction(10 * dividends, 9) + savings - loss - Fraction(5 * gift, 4)
+        nudge = int(rng.integers(-1, 3))
+        if rng.random() < 0.3:
+            # Pay in whole pounds, often above 131,072, and the pension
+            # contributions bring income to the target.
+            pay = 100 * int(rng.integers(20_000, 200_000))
+            relief = floor(pay + other - 100 * target) + nudge
+        else:
+            pay = floor(100 * target - other + relief) + nudge
+        entries = [pay, dividends, savings, gift, loss, relief]
+        if not 0 <= relief <= pay - loss or min(entries) < 0:
+            continue
+        held = np.array(entries, dtype=np.float64) / 100
+        if np.isfinite(_only_entry(held.astype(np.float32).astype(float))).all():
+            return entries
+
+
+def test_2015_limits_match_exact_fractions_whoever_is_listed_first():
+    """Couples whose incomes fall on each limit, or a penny or less either side,
+    against the law worked out in exact fractions. Half the couples have two
+    incomes about the same, so that the higher one turns on a fraction of a
+    penny."""
+    rng = np.random.default_rng(2865)
+    names = [
+        "employment_income",
+        "dividend_income",
+        "savings_interest_income",
+        "gift_aid",
+        "trading_loss",
+        "employee_pension_contributions",
+    ]
+    draws = {
+        "nothing taxed": lambda: 10_600,
+        "basic rate limit": lambda: 42_385,
+        "charge": lambda: 50_000 + 100 * int(rng.integers(1, 101)),
+        "taper": lambda: 100_000 + 2 * int(rng.integers(1, 10_601)),
+        "higher rate limit": lambda: 150_000,
+    }
+    rows, expected = [], []
+    for i in range(400):
+        targets = [draws[kind]() for kind in rng.choice(list(draws), 2)]
+        if rng.random() < 0.5:
+            targets[1] = targets[0]
+        country = ["ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND"][i % 4]
+        spouses, answers, incomes = [], [], []
+        for age, target in zip((45, 40), targets):
+            entries = draw_spouse(rng, target)
+            pay, dividends, savings, gift, loss, relief = entries
+            taxed = pay + Fraction(10 * dividends, 9) + savings - loss - relief
+            gross_gift = Fraction(5 * gift, 4)
+            income = (taxed - gross_gift) / 100
+            taper = max(0, income - 100_000) / 2
+            allowance = max(0, ceil(10_600 - taper))
+            above = taxed / 100 - allowance
+            within = above - gross_gift / 100
+            band = "NONE" if above <= 0 else "BASIC"
+            if above > 0 and within > 31_785:
+                band = "HIGHER" if within <= 150_000 else "ADDITIONAL"
+            spouses.append(
+                dict(
+                    age=age,
+                    makes_marriage_allowance_election=False,
+                    **{name: entry / 100 for name, entry in zip(names, entries)},
+                )
+            )
+            answers.append([allowance, within <= 31_785, band])
+            incomes.append(income)
+        # On equal incomes the model charges the older.
+        payer = 0 if incomes[0] >= incomes[1] else 1
+        points = min(100, floor(max(0, incomes[payer] - 50_000) / 100))
+        for spouse, answer in enumerate(answers):
+            answer += [spouse == payer, 11 * points if spouse == payer else 0]
+        for order in ((0, 1), (1, 0)):
+            rows.append((*(spouses[spouse] for spouse in order), country))
+            expected += [answers[spouse] for spouse in order]
+    sim = families_2015(rows)
+    adults = np.arange(3 * len(rows)) % 3 < 2
+    for column, variable in enumerate(
+        [
+            "personal_allowance",
+            "meets_marriage_allowance_income_conditions",
+            "tax_band",
+            "is_higher_earner",
+            "CB_HITC",
+        ]
+    ):
+        actual = sim.calculate(variable, 2015)
+        if variable == "tax_band":
+            actual = np.asarray(actual, dtype=str)
+        wrong = [
+            (rows[i // 2], i % 2, value, answer[column])
+            for i, (value, answer) in enumerate(zip(actual[adults], expected))
+            if value != answer[column]
+        ]
+        assert not wrong, (variable, len(wrong), wrong[:3])
+
+
+@pytest.mark.parametrize("year", [2016, 2020, 2026])
+def test_later_years_use_the_income_the_model_holds(year):
+    """There is no credit from 2016-17, so nothing is worked out again."""
+    sim = Simulation(
+        situation={
+            "people": {
+                "p": {
+                    "employment_income": {year: 32_223.95},
+                    "dividend_income": {year: 67_778.04},
+                }
+            }
+        }
+    )
+    income = adjusted_net_income_for_thresholds(
+        sim.populations["person"],
+        period(year),
+        sim.tax_benefit_system.parameters(f"{year}-01-01").gov.hmrc.income_tax,
+    )
+    held = sim.calculate("adjusted_net_income", year)
+    assert income.dtype == np.float32
+    np.testing.assert_array_equal(income, held)
 
 
 @pytest.mark.parametrize(
