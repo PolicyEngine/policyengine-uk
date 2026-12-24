@@ -43,6 +43,8 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # payment-specific survey imputation and weekly allocation are not verified.
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2022/households-below-average-income-series-quality-and-methodology-information-report-fye-2022#income-definition
     "tax_credit_covid_support_payment",
+    # HBAI includes education grants separately from state support.
+    "education_maintenance_allowance",
     "attendance_allowance",
     "afcs",
     "bsp",
@@ -65,6 +67,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "cost_of_living_support_payment",
     "winter_fuel_allowance",
     "pawhp",
+    # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
     "tax_free_childcare",
     "healthy_start_vouchers_in_income",
     "best_start_grant",
@@ -91,7 +94,11 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # report FYE 2023). The Household Energy Payment is the same kind of
     # one-off support to the same council tax bands, so it counts too.
     "household_energy_payment",
-    # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
+    # HBAI includes all benefits in state support. MOD identifies AFIP as a
+    # benefit paid by DWP, so its reported cash belongs in this aggregate:
+    # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
+    # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
+    "armed_forces_independence_payment",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [
