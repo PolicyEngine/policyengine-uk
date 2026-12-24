@@ -169,8 +169,6 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "tax_credit_covid_support_payment",
     # Added for issue 220 after the main-branch budget list.
     "education_maintenance_allowance",
-    # Added for issue 435 after the main-branch budget list.
-    "cold_weather_payment",
 ]
 
 # The rules those formulas applied: abolishing council tax removed these
@@ -295,8 +293,14 @@ def test_household_tax_variables_equal_main():
 
 
 def test_household_benefit_variables_equal_main():
-    assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
-    assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES
+    assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
+        "armed_forces_independence_payment",
+        "cold_weather_payment",
+    ]
+    assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
+        "armed_forces_independence_payment",
+        "cold_weather_payment",
+    ]
 
 
 def test_council_tax_and_uprating_rules_equal_main():

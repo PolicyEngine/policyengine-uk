@@ -296,3 +296,95 @@
   output:
     # 2 x £25.
     cold_weather_payment: 50
+
+- name: Case 20, a pensioner in Newcastle gets one payment with her Pension Credit.
+  # Guarantee Credit: 52 x 227.10 = 11,809.20, less 10,000 = 1,809.20. Her
+  # income is below the savings credit threshold, 52 x 198.27 = 10,310.04. The
+  # North East's count for winter 2025-26 is 1.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    region: NORTH_EAST
+    age: 75
+    state_pension_reported: 10_000
+  output:
+    pension_credit: 1_809.20
+    cold_weather_payment: 25
+
+- name: Case 21, entered periods pay in Scotland in the last winter of the scheme there.
+  period: 2021
+  input:
+    region: SCOTLAND
+    age: 75
+    pension_credit: 1_000
+    cold_weather_payment_periods: 2
+  output:
+    # 2 x £25.
+    cold_weather_payment: 50
+
+- name: Case 22, entered periods pay nothing in Scotland once the scheme has ended there (reg. 1A(8)).
+  period: 2022
+  input:
+    region: SCOTLAND
+    age: 75
+    pension_credit: 1_000
+    cold_weather_payment_periods: 2
+  output:
+    cold_weather_payment: 0
+    winter_heating_payment: 50
+
+- name: Case 23, a region's count set for Scotland pays nothing once the scheme has ended there (reg. 1A(8)).
+  period: 2026
+  input:
+    gov.dwp.cold_weather_payment.periods.SCOTLAND: 2
+    region: SCOTLAND
+    age: 75
+    pension_credit: 1_000
+  output:
+    cold_weather_payment: 0
+
+- name: Case 24, income-related ESA counts the group of the person whose award it is (reg. 1A(3)(e)(ii)).
+  # In each couple one member has the £4,000 award and the other's award has
+  # ended. The first couple's support component is in the ended award, and the
+  # second's is in the current one.
+  period: 2022
+  input:
+    people:
+      claimant1: {age: 45, is_claimant_or_partner: true, esa_income_reported: 4_000, esa_income_report_closed: false, esa_includes_support_component: false}
+      partner1: {age: 42, is_claimant_or_partner: true, esa_income_reported: 1_200, esa_income_report_closed: true, esa_includes_support_component: true}
+      claimant2: {age: 45, is_claimant_or_partner: true, esa_income_reported: 1_200, esa_income_report_closed: true, esa_includes_support_component: false}
+      partner2: {age: 42, is_claimant_or_partner: true, esa_income_reported: 4_000, esa_income_report_closed: false, esa_includes_support_component: true}
+    benunits:
+      benunit1: {members: [claimant1, partner1], claimant_or_partner_esa_income: 4_000, universal_credit: 0}
+      benunit2: {members: [claimant2, partner2], claimant_or_partner_esa_income: 4_000, universal_credit: 0}
+    households:
+      household1: {members: [claimant1, partner1], region: LONDON}
+      household2: {members: [claimant2, partner2], region: LONDON}
+  output:
+    cold_weather_payment: [0, 25]
+
+- name: Case 25, a negative number of periods counts as none.
+  period: 2025
+  input:
+    region: NORTH_EAST
+    age: 75
+    pension_credit: 1_000
+    cold_weather_payment_periods: -1
+  output:
+    cold_weather_payment: 0
+
+- name: Case 26, the work of a partner outside the UC claim does not count (reg. 1A(6)).
+  # The rule asks whether the person awarded Universal Credit works. A partner
+  # who can't be part of the claim is not awarded it.
+  period: 2025
+  input:
+    people:
+      claimant: {age: 30, is_claimant_or_partner: true}
+      partner: {age: 30, is_claimant_or_partner: true, employment_income: 3_000, uc_is_ineligible_partner: true}
+      child: {age: 2, is_claimant_or_partner: false}
+    benunits:
+      benunit: {members: [claimant, partner, child], universal_credit: 1_000, income_support: 0}
+    households:
+      household: {members: [claimant, partner, child], region: NORTH_EAST}
+  output:
+    cold_weather_payment: 25

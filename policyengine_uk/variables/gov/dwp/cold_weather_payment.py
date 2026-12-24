@@ -9,14 +9,15 @@ class cold_weather_payment(Variable):
         "the amount for one cold period times the periods where they live "
         "(cold_weather_payment_periods). England and Wales, Northern Ireland "
         "under its own matching regulations, and Scotland until winter "
-        "2021-22. Pension Credit qualifies alone. Universal Credit qualifies "
+        "2021-22 (gov.dwp.cold_weather_payment.scotland_in_scheme), whatever "
+        "number of periods is entered. Pension Credit qualifies alone. Universal Credit qualifies "
         "with a disabled child amount, or where no claimant is in work and "
         "one has limited capability for work or the family has a child under "
         "5. Income Support, income-based Jobseeker's Allowance and "
         "income-related Employment and Support Allowance qualify with a "
         "child under 5, a disability or pensioner premium or a child tax "
         "credit disability element, and Employment and Support Allowance "
-        "also with either group. The model uses annual awards, work and "
+        "also where the person whose award it is belongs to either group. The model uses annual awards, work and "
         "premiums for the conditions on the day, and the child's age on 15 "
         "January, the middle of the winter. It reads mortgage interest "
         "support and the work-related activity group from inputs, and "
@@ -29,6 +30,7 @@ class cold_weather_payment(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/1988/1724/regulation/1A",
         "https://www.legislation.gov.uk/uksi/1988/1724/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2022/1018/article/2",
         "https://www.legislation.gov.uk/nisr/2010/344/regulation/2",
         "https://www.gov.uk/cold-weather-payment/eligibility",
         "https://www.nidirect.gov.uk/articles/cold-weather-payment",
@@ -95,8 +97,25 @@ class cold_weather_payment(Variable):
         esa_is_current = benunit.any(
             claimant & (person("esa_income_payable_share", period) == 1)
         )
+        # Only the group of the person awarded the allowance counts, and a
+        # partner's support component can outlast their own award. The holder
+        # is the claimant or partner with an open report. With no open report,
+        # it is the head, or else the elder, of those without a closed one.
+        reports = claimant & (person("esa_income_reported", period) > 0)
+        closed = reports & person("esa_income_report_closed", period)
+        open_report = reports & ~closed
+        order = (
+            closed * 10_000
+            - person("is_benunit_head", period) * 1_000
+            - person("age", period)
+        )
+        holder = where(
+            benunit.project(benunit.any(open_report)),
+            open_report,
+            claimant & (person.get_rank(benunit, order, condition=claimant) == 0),
+        )
         esa_group = benunit.any(
-            claimant & person("esa_includes_support_component", period)
+            holder & person("esa_includes_support_component", period)
         ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)
         esa_qualifies = (
             (benunit("claimant_or_partner_esa_income", period) > 0)
@@ -115,5 +134,9 @@ class cold_weather_payment(Variable):
             | esa_qualifies
             | mortgage_interest
         )
-        periods = benunit.household("cold_weather_payment_periods", period)
-        return eligible * periods * p.amount
+        # Regulation 1A(8) ends the scheme for homes in Scotland, so a number of
+        # periods entered there pays nothing after it.
+        country = benunit.household("country", period)
+        in_scheme = (country != country.possible_values.SCOTLAND) | p.scotland_in_scheme
+        periods = max_(0, benunit.household("cold_weather_payment_periods", period))
+        return eligible * in_scheme * periods * p.amount

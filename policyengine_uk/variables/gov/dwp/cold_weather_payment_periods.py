@@ -10,7 +10,9 @@ class cold_weather_payment_periods(Variable):
         "law counts the periods at the weather station for the claimant's "
         "postcode. The model has the region only, so it takes the region's "
         "average (gov.dwp.cold_weather_payment.periods), which need not be a "
-        "whole number. Enter a number here to give a household its own winter."
+        "whole number. Enter a number here to give a household its own winter. "
+        "A negative number counts as none, and a home in Scotland gets no "
+        "payment from winter 2022-23, whatever the number."
     )
     value_type = float
     entity = Household

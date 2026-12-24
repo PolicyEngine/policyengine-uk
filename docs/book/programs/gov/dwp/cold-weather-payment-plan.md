@@ -32,19 +32,24 @@ awards and circumstances, as a stand-in for the days of the cold period.
 | Universal Credit, disabled child amount | Any award that includes the lower or higher amount, in work or not |
 | Universal Credit, other | No claimant is employed or gainfully self-employed, and a claimant has limited capability for work or the family has a child under 5 |
 | Income Support, income-based Jobseeker's Allowance | A child under 5; a disability, severe disability, enhanced disability or pensioner premium; or a child tax credit disability element |
-| Income-related Employment and Support Allowance | The same, except the disability premium, or membership of the support group or the work-related activity group |
+| Income-related Employment and Support Allowance | The same, except the disability premium, or the person whose award it is belongs to the support group or the work-related activity group |
 | Support for Mortgage Interest | The input `winter_heating_payment_mortgage_interest_eligible` |
 
 Regulation 1A(6) says that "the person" must be out of work.
 [GOV.UK](https://www.gov.uk/cold-weather-payment/eligibility) and
 [nidirect](https://www.nidirect.gov.uk/articles/cold-weather-payment) apply that
-to both members of a couple, and so does the model. It measures a child's age
+to both members of a couple. The model tests each person who is awarded
+Universal Credit: both members of a couple who claim together, and only the
+claimant where the partner can't be part of the claim
+(`uc_is_ineligible_partner`). It measures a child's age
 on 15 January, the middle of the winter.
 
 The model leaves out:
 
 - **Care homes and independent hospitals.** Regulation 1A(4) excludes most
-  residents. The model covers private households.
+  residents, and people in Abbeyfield homes and in the few places still
+  provided under the Polish Resettlement Act 1947. The model covers private
+  households.
 - **Support for Mortgage Interest without an input.** The model doesn't work
   out who has the loan, so the route applies only where a user or dataset sets
   the input. Someone who also receives Pension Credit qualifies through that.
@@ -82,7 +87,9 @@ qualifying family in the model receives £14.75.
 | 2025-26 | 1.00 | 0.59 | 0.22 | 0.18 | 0.17 | 0.84 | 0.00 | 0.20 | 0.11 | 0.27 | not found |
 | Average, used from 2026-27 | 0.82 | 0.52 | 0.50 | 0.34 | 0.41 | 0.53 | 0.27 | 0.38 | 0.25 | 0.36 | 0.19 |
 
-Scotland's counts were 0.33, 0.08, 2.08, 1.00, 0.02, 2.12 and 0.03 in the seven
+A home in Scotland gets no payment from winter 2022-23, even with a number of
+periods entered: `gov.dwp.cold_weather_payment.scotland_in_scheme` is false from
+then. Scotland's counts were 0.33, 0.08, 2.08, 1.00, 0.02, 2.12 and 0.03 in the seven
 winters from 2015-16 to 2021-22, and are zero after that.
 
 **England.** Table 3 of DWP's

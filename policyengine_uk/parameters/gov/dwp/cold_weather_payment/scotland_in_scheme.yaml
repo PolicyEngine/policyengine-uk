@@ -1,0 +1,14 @@
+description: The Department for Work and Pensions pays Cold Weather Payments for homes in Scotland if this is true.
+values:
+  0001-01-01: true
+  # The scheme ended there on 1 November 2022, before the winter that starts in
+  # the 2022-23 model year.
+  2022-04-01: false
+metadata:
+  unit: bool
+  label: Cold Weather Payment scheme covers Scotland
+  reference:
+    - title: The Social Fund Cold Weather Payments (General) Amendment Regulations 2022, article 2
+      href: https://www.legislation.gov.uk/uksi/2022/1018/article/2
+    - title: The Social Fund Cold Weather Payments (General) Regulations 1988, regulation 1A(8)
+      href: https://www.legislation.gov.uk/uksi/1988/1724/regulation/1A
