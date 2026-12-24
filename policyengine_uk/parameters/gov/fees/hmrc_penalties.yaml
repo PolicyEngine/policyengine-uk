@@ -2101,7 +2101,7 @@ information_notice_failure:
       unit: currency-GBP
       label: "Information notice failure penalty"
 vat_records_not_preserved:
-  description: "The VAT penalty for failing to preserve records as required by VATA 1994 Sch 11 para 6(3): £500 (VATA 1994 s.69(2)). Only a reasonable excuse (s.69(8)) removes it, and the Treasury may change the sum for inflation (s.69(7)). The daily breach-of-regulations penalty (s.69(1) and (3), £5 to £15 a day with a £50 minimum) is not coded. Dated from the day the revised text was read; earlier years read 0."
+  description: "The VAT penalty for failing to preserve records as required by VATA 1994 Sch 11 para 6(3): £500 (VATA 1994 s.69(2)). Only a reasonable excuse (s.69(8)) removes it, and the Treasury may change the sum for inflation (s.69(7)). The daily breach-of-regulations penalty (s.69(1) and (3), £5 to £15 a day with a £50 minimum) is not coded. In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since."
   metadata:
     label: "VAT records not preserved penalty"
     fee:
@@ -2116,25 +2116,25 @@ vat_records_not_preserved:
   in_force:
     description: Whether the model has a verified amount for this charge.
     values:
-      2000-01-01: false
-      2026-12-24: true
+      1900-01-01: false
+      1994-09-01: true
     metadata:
       unit: bool
       label: "VAT records not preserved penalty in force"
   amount:
     description: "VAT records not preserved penalty."
     values:
-      2026-12-24:
+      1994-09-01:
         value: 500
         metadata:
           reference:
-            - title: "Value Added Tax Act 1994 s.69(2), revised text read 24 December 2026"
+            - title: "Value Added Tax Act 1994 s.69(2); s.101(1), in force 1 September 1994"
               href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
     metadata:
       unit: currency-GBP
       label: "VAT records not preserved penalty"
 dst_return_late_within_3_months:
-  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date: £100 (FA 2020 Sch 8 para 52(2)(a)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date: £100 (FA 2020 Sch 8 para 52(2)(a)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. The first DST accounting period begins with 1 April 2020 (FA 2020 s.61(2)(a))."
   metadata:
     label: "Digital Services Tax return late penalty, within 3 months"
     fee:
@@ -2150,24 +2150,24 @@ dst_return_late_within_3_months:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2020-04-01: true
     metadata:
       unit: bool
       label: "Digital Services Tax return late penalty, within 3 months in force"
   amount:
     description: "Digital Services Tax return late penalty, within 3 months."
     values:
-      2026-12-24:
+      2020-04-01:
         value: 100
         metadata:
           reference:
-            - title: "Finance Act 2020 Schedule 8 paragraph 52(2)(a), revised text read 24 December 2026"
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(2)(a); FA 2020 s.61(2)(a), first accounting periods from 1 April 2020"
               href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
     metadata:
       unit: currency-GBP
       label: "Digital Services Tax return late penalty, within 3 months"
 dst_return_late_later:
-  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered later: £200 (FA 2020 Sch 8 para 52(2)(b)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered later: £200 (FA 2020 Sch 8 para 52(2)(b)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. The first DST accounting period begins with 1 April 2020 (FA 2020 s.61(2)(a))."
   metadata:
     label: "Digital Services Tax return late penalty, later"
     fee:
@@ -2183,24 +2183,24 @@ dst_return_late_later:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2020-04-01: true
     metadata:
       unit: bool
       label: "Digital Services Tax return late penalty, later in force"
   amount:
     description: "Digital Services Tax return late penalty, later."
     values:
-      2026-12-24:
+      2020-04-01:
         value: 200
         metadata:
           reference:
-            - title: "Finance Act 2020 Schedule 8 paragraph 52(2)(b), revised text read 24 December 2026"
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(2)(b); FA 2020 s.61(2)(a), first accounting periods from 1 April 2020"
               href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
     metadata:
       unit: currency-GBP
       label: "Digital Services Tax return late penalty, later"
 dst_return_late_third_within_3_months:
-  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date, for a third successive failure: £500 (FA 2020 Sch 8 para 52(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date, for a third successive failure: £500 (FA 2020 Sch 8 para 52(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. The first DST accounting period begins with 1 April 2020 (FA 2020 s.61(2)(a))."
   metadata:
     label: "Digital Services Tax return late penalty, third successive failure, within 3 months"
     fee:
@@ -2216,24 +2216,24 @@ dst_return_late_third_within_3_months:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2020-04-01: true
     metadata:
       unit: bool
       label: "Digital Services Tax return late penalty, third successive failure, within 3 months in force"
   amount:
     description: "Digital Services Tax return late penalty, third successive failure, within 3 months."
     values:
-      2026-12-24:
+      2020-04-01:
         value: 500
         metadata:
           reference:
-            - title: "Finance Act 2020 Schedule 8 paragraph 52(3), revised text read 24 December 2026"
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(3); FA 2020 s.61(2)(a), first accounting periods from 1 April 2020"
               href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
     metadata:
       unit: currency-GBP
       label: "Digital Services Tax return late penalty, third successive failure, within 3 months"
 dst_return_late_third_later:
-  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered later, for a third successive failure: £1,000 (FA 2020 Sch 8 para 52(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered later, for a third successive failure: £1,000 (FA 2020 Sch 8 para 52(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. The first DST accounting period begins with 1 April 2020 (FA 2020 s.61(2)(a))."
   metadata:
     label: "Digital Services Tax return late penalty, third successive failure, later"
     fee:
@@ -2249,24 +2249,24 @@ dst_return_late_third_later:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2020-04-01: true
     metadata:
       unit: bool
       label: "Digital Services Tax return late penalty, third successive failure, later in force"
   amount:
     description: "Digital Services Tax return late penalty, third successive failure, later."
     values:
-      2026-12-24:
+      2020-04-01:
         value: 1000
         metadata:
           reference:
-            - title: "Finance Act 2020 Schedule 8 paragraph 52(3), revised text read 24 December 2026"
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(3); FA 2020 s.61(2)(a), first accounting periods from 1 April 2020"
               href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
     metadata:
       unit: currency-GBP
       label: "Digital Services Tax return late penalty, third successive failure, later"
 interest_restriction_return_late_within_3_months:
-  description: "The penalty on a company that fails to submit a corporate interest restriction return by the filing date, delivered within 3 months after the filing date: £500 (TIOPA 2010 Sch 7A para 29(2)(a)). Only a reasonable excuse (para 29A) removes it; para 33 does not reduce it. Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty on a company that fails to submit a corporate interest restriction return by the filing date, delivered within 3 months after the filing date: £500 (TIOPA 2010 Sch 7A para 29(2)(a)). Only a reasonable excuse (para 29A) removes it; para 33 does not reduce it. Applies to periods of account beginning on or after 1 April 2017 (F(No.2)A 2017 Sch 5 para 25(1))."
   metadata:
     label: "Interest restriction return late penalty, within 3 months"
     fee:
@@ -2282,24 +2282,24 @@ interest_restriction_return_late_within_3_months:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2017-04-01: true
     metadata:
       unit: bool
       label: "Interest restriction return late penalty, within 3 months in force"
   amount:
     description: "Interest restriction return late penalty, within 3 months."
     values:
-      2026-12-24:
+      2017-04-01:
         value: 500
         metadata:
           reference:
-            - title: "Taxation (International and Other Provisions) Act 2010 Schedule 7A paragraph 29(2)(a), revised text read 24 December 2026"
+            - title: "Taxation (International and Other Provisions) Act 2010 Schedule 7A paragraph 29(2)(a); F(No.2)A 2017 Sch 5 para 25(1), periods of account from 1 April 2017"
               href: https://www.legislation.gov.uk/ukpga/2010/8/schedule/7A/paragraph/29
     metadata:
       unit: currency-GBP
       label: "Interest restriction return late penalty, within 3 months"
 interest_restriction_return_late_later:
-  description: "The penalty on a company that fails to submit a corporate interest restriction return by the filing date, delivered later: £1,000 (TIOPA 2010 Sch 7A para 29(2)(b)). Only a reasonable excuse (para 29A) removes it; para 33 does not reduce it. Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty on a company that fails to submit a corporate interest restriction return by the filing date, delivered later: £1,000 (TIOPA 2010 Sch 7A para 29(2)(b)). Only a reasonable excuse (para 29A) removes it; para 33 does not reduce it. Applies to periods of account beginning on or after 1 April 2017 (F(No.2)A 2017 Sch 5 para 25(1))."
   metadata:
     label: "Interest restriction return late penalty, later"
     fee:
@@ -2315,19 +2315,481 @@ interest_restriction_return_late_later:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2017-04-01: true
     metadata:
       unit: bool
       label: "Interest restriction return late penalty, later in force"
   amount:
     description: "Interest restriction return late penalty, later."
     values:
-      2026-12-24:
+      2017-04-01:
         value: 1000
         metadata:
           reference:
-            - title: "Taxation (International and Other Provisions) Act 2010 Schedule 7A paragraph 29(2)(b), revised text read 24 December 2026"
+            - title: "Taxation (International and Other Provisions) Act 2010 Schedule 7A paragraph 29(2)(b); F(No.2)A 2017 Sch 5 para 25(1), periods of account from 1 April 2017"
               href: https://www.legislation.gov.uk/ukpga/2010/8/schedule/7A/paragraph/29
     metadata:
       unit: currency-GBP
       label: "Interest restriction return late penalty, later"
+sdil_late_return_initial:
+  description: "The penalty for a late soft drinks industry levy return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13A, from 12 February 2019). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E, at least £300 or 5% of the tax) are not coded."
+  metadata:
+    label: "Soft drinks industry levy late return penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late soft drinks industry levy returns (first failure, starting a penalty period)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy late return penalty in force"
+  amount:
+    description: "Soft drinks industry levy late return penalty."
+    values:
+      2019-02-12:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 13A and 13B, Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy late return penalty"
+sdil_late_return_first_in_penalty_period:
+  description: "The penalty for a first further late soft drinks industry levy return within a penalty period: £200 (FA 2009 Sch 55 para 13C(4), Table item 13A, from 12 February 2019). Only returns for periods of less than 6 months count (para 13C(7)). HMRC may reduce it only for special circumstances (para 16)."
+  metadata:
+    label: "Soft drinks industry levy late return penalty, first failure in a penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late soft drinks industry levy returns, first failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy late return penalty, first failure in a penalty period in force"
+  amount:
+    description: "Soft drinks industry levy late return penalty, first failure in a penalty period."
+    values:
+      2019-02-12:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13C(4), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy late return penalty, first failure in a penalty period"
+sdil_late_return_second_in_penalty_period:
+  description: "The penalty for a second further late soft drinks industry levy return within a penalty period: £300 (FA 2009 Sch 55 para 13C(5), Table item 13A, from 12 February 2019). Only returns for periods of less than 6 months count (para 13C(7)). HMRC may reduce it only for special circumstances (para 16)."
+  metadata:
+    label: "Soft drinks industry levy late return penalty, second failure in a penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late soft drinks industry levy returns, second failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy late return penalty, second failure in a penalty period in force"
+  amount:
+    description: "Soft drinks industry levy late return penalty, second failure in a penalty period."
+    values:
+      2019-02-12:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13C(5), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy late return penalty, second failure in a penalty period"
+sdil_late_return_third_or_later_in_penalty_period:
+  description: "The penalty for a third or later further late soft drinks industry levy return within a penalty period: £400 (FA 2009 Sch 55 para 13C(6), Table item 13A, from 12 February 2019). Only returns for periods of less than 6 months count (para 13C(7)). HMRC may reduce it only for special circumstances (para 16)."
+  metadata:
+    label: "Soft drinks industry levy late return penalty, third or later failure in a penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late soft drinks industry levy returns, third or later failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy late return penalty, third or later failure in a penalty period in force"
+  amount:
+    description: "Soft drinks industry levy late return penalty, third or later failure in a penalty period."
+    values:
+      2019-02-12:
+        value: 400
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13C(6), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy late return penalty, third or later failure in a penalty period"
+ppt_late_return_initial:
+  description: "The penalty for a late plastic packaging tax return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13B, from 1 April 2022). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E, at least £300 or 5% of the tax) are not coded."
+  metadata:
+    label: "Plastic packaging tax late return penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late plastic packaging tax returns (first failure, starting a penalty period)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax late return penalty in force"
+  amount:
+    description: "Plastic packaging tax late return penalty."
+    values:
+      2022-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 13A and 13B, Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax late return penalty"
+ppt_late_return_first_in_penalty_period:
+  description: "The penalty for a first further late plastic packaging tax return within a penalty period: £200 (FA 2009 Sch 55 para 13C(4), Table item 13B, from 1 April 2022). Only returns for periods of less than 6 months count (para 13C(7)). HMRC may reduce it only for special circumstances (para 16)."
+  metadata:
+    label: "Plastic packaging tax late return penalty, first failure in a penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late plastic packaging tax returns, first failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax late return penalty, first failure in a penalty period in force"
+  amount:
+    description: "Plastic packaging tax late return penalty, first failure in a penalty period."
+    values:
+      2022-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13C(4), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax late return penalty, first failure in a penalty period"
+ppt_late_return_second_in_penalty_period:
+  description: "The penalty for a second further late plastic packaging tax return within a penalty period: £300 (FA 2009 Sch 55 para 13C(5), Table item 13B, from 1 April 2022). Only returns for periods of less than 6 months count (para 13C(7)). HMRC may reduce it only for special circumstances (para 16)."
+  metadata:
+    label: "Plastic packaging tax late return penalty, second failure in a penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late plastic packaging tax returns, second failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax late return penalty, second failure in a penalty period in force"
+  amount:
+    description: "Plastic packaging tax late return penalty, second failure in a penalty period."
+    values:
+      2022-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13C(5), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax late return penalty, second failure in a penalty period"
+ppt_late_return_third_or_later_in_penalty_period:
+  description: "The penalty for a third or later further late plastic packaging tax return within a penalty period: £400 (FA 2009 Sch 55 para 13C(6), Table item 13B, from 1 April 2022). Only returns for periods of less than 6 months count (para 13C(7)). HMRC may reduce it only for special circumstances (para 16)."
+  metadata:
+    label: "Plastic packaging tax late return penalty, third or later failure in a penalty period"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late plastic packaging tax returns, third or later failure in a penalty period"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax late return penalty, third or later failure in a penalty period in force"
+  amount:
+    description: "Plastic packaging tax late return penalty, third or later failure in a penalty period."
+    values:
+      2022-04-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13C(6), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax late return penalty, third or later failure in a penalty period"
+ppt_late_payment:
+  description: "The late payment penalty on plastic packaging tax unpaid on the penalty date: 5% of the unpaid tax (FA 2009 Sch 56 paras 3(1)(aza) and 3(2), Table items 11AA and 11AB), for accounting periods starting on or after 1 April 2023. HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Plastic packaging tax late payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax unpaid on the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax late payment penalty in force"
+  rate:
+    description: "Plastic packaging tax late payment penalty."
+    values:
+      2023-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(1)(aza) and 3(2), inserted by F(No.2)A 2023 s.338 for accounting periods from 1 April 2023"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Plastic packaging tax late payment penalty"
+ppt_late_payment_5_months:
+  description: "The late payment penalty on plastic packaging tax still unpaid 5 months after the penalty date: 5% of the tax still unpaid then (FA 2009 Sch 56 paras 3(1)(aza) and 3(3), Table items 11AA and 11AB), for accounting periods starting on or after 1 April 2023. HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Plastic packaging tax late payment penalty, 5 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax still unpaid 5 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax late payment penalty, 5 months in force"
+  rate:
+    description: "Plastic packaging tax late payment penalty, 5 months."
+    values:
+      2023-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(1)(aza) and 3(3), inserted by F(No.2)A 2023 s.338 for accounting periods from 1 April 2023"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Plastic packaging tax late payment penalty, 5 months"
+ppt_late_payment_11_months:
+  description: "The late payment penalty on plastic packaging tax still unpaid 11 months after the penalty date: 5% of the tax still unpaid then (FA 2009 Sch 56 paras 3(1)(aza) and 3(4), Table items 11AA and 11AB), for accounting periods starting on or after 1 April 2023. HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Plastic packaging tax late payment penalty, 11 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax still unpaid 11 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2023-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax late payment penalty, 11 months in force"
+  rate:
+    description: "Plastic packaging tax late payment penalty, 11 months."
+    values:
+      2023-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(1)(aza) and 3(4), inserted by F(No.2)A 2023 s.338 for accounting periods from 1 April 2023"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Plastic packaging tax late payment penalty, 11 months"
+dst_return_tax_geared:
+  description: "10% of the Digital Services Tax unpaid when the penalty arises, for a return filed 18 months to 2 years after the end of the accounting period (FA 2020 Sch 8 para 53(2)(a)). It arises only if the return is not filed within 18 months (para 53(1)), is on top of the para 52 penalty, and 'unpaid tax' is the group's total for the period (para 53(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The first DST accounting period begins with 1 April 2020 (s.61(2)(a))."
+  metadata:
+    label: "Digital Services Tax return late, tax-geared penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unpaid Digital Services Tax on returns filed 18 months to 2 years after the end of the accounting period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2020-04-01: true
+    metadata:
+      unit: bool
+      label: "Digital Services Tax return late, tax-geared penalty in force"
+  rate:
+    description: "Digital Services Tax return late, tax-geared penalty."
+    values:
+      2020-04-01:
+        value: 0.1
+        metadata:
+          reference:
+            - title: "Finance Act 2020 Schedule 8 paragraph 53(2)(a); s.61(2)(a), first accounting periods from 1 April 2020"
+              href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/53
+    metadata:
+      unit: /1
+      label: "Digital Services Tax return late, tax-geared penalty"
+dst_return_tax_geared_over_2_years:
+  description: "20% of the Digital Services Tax unpaid when the penalty arises, for a return filed more than 2 years after the end of the accounting period (FA 2020 Sch 8 para 53(2)(b)). It arises only if the return is not filed within 18 months (para 53(1)), is on top of the para 52 penalty, and 'unpaid tax' is the group's total for the period (para 53(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The first DST accounting period begins with 1 April 2020 (s.61(2)(a))."
+  metadata:
+    label: "Digital Services Tax return late, tax-geared penalty, over 2 years"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Unpaid Digital Services Tax on returns filed more than 2 years after the end of the accounting period, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2020-04-01: true
+    metadata:
+      unit: bool
+      label: "Digital Services Tax return late, tax-geared penalty, over 2 years in force"
+  rate:
+    description: "Digital Services Tax return late, tax-geared penalty, over 2 years."
+    values:
+      2020-04-01:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Finance Act 2020 Schedule 8 paragraph 53(2)(b); s.61(2)(a), first accounting periods from 1 April 2020"
+              href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/53
+    metadata:
+      unit: /1
+      label: "Digital Services Tax return late, tax-geared penalty, over 2 years"
+ccl_regulations_failure:
+  description: "The Climate Change Levy penalty on a taxpayer who fails to make a return or pay levy as regulations require: £250 (FA 2000 Sch 6 para 41(3)). Only a reasonable excuse (para 41(4)) removes it. No power to reduce was found: the mitigation paragraphs (98 to 100) were omitted from 1 April 2009, and the rest of Schedule 6 was not read. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Climate Change Levy regulations failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Climate Change Levy return or payment failures penalised"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Climate Change Levy regulations failure penalty in force"
+  amount:
+    description: "Climate Change Levy regulations failure penalty."
+    values:
+      2026-12-24:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 2000 Schedule 6 paragraph 41(3), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2000/17/schedule/6/paragraph/41
+    metadata:
+      unit: currency-GBP
+      label: "Climate Change Levy regulations failure penalty"
