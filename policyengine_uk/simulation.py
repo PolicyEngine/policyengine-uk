@@ -359,7 +359,17 @@ def _pre_encode_enum_columns(
                 if not isinstance(arr, np.ndarray):
                     arr = np.asarray(arr, dtype=object)
                 if arr.dtype.kind in ("i", "u"):
-                    # Already integer - record possible_values if not yet seen
+                    # Already integer - record possible_values if not yet seen.
+                    # A negative position would decode as a member counted from
+                    # the end of the list.
+                    last = len(var_def.possible_values) - 1
+                    off_list = np.unique(arr[(arr < 0) | (arr > last)])
+                    if len(off_list):
+                        raise ValueError(
+                            f"The {table_name} table for {year} stores "
+                            f"{off_list.tolist()} for {col_name}, whose "
+                            f"positions run from 0 to {last}."
+                        )
                     enum_columns[col_name] = var_def.possible_values
                     continue
                 encoded = var_def.possible_values.encode(arr)
