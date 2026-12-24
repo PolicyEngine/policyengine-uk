@@ -119,6 +119,16 @@ def test_opt_out_suppresses_only_the_diagnostic():
     )
 
 
+def test_opt_out_covers_the_baseline_of_a_reform():
+    _, caught = capture_build(
+        dataset=data(),
+        reform={"gov.hmrc.income_tax.rates.uk[0].rate": {str(YEAR_VALUE): 0.25}},
+        warn_on_missing_takeup_inputs=False,
+    )
+
+    assert caught == []
+
+
 def test_explicit_inputs_for_all_claim_flags_are_quiet():
     # Supply every prefixed variable, including irrelevant false/formula defaults.
     # This does not duplicate the production diagnostic's qualification predicate.
