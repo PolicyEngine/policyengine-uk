@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.rank_members import rank_members
 
 
 class childcare_grant(Variable):
@@ -22,8 +23,8 @@ class childcare_grant(Variable):
         "for the other parent. It defaults to true for each person. If both "
         "claim, the model pays the eldest eligible parent using that "
         "parent's assessment. When their balance reaches zero, the other "
-        "parent can become the payee. For equally old eligible parents, "
-        "person order can change both the payee and the amount. "
+        "parent can become the payee. Between two of the same age, the model "
+        "pays the one with the larger award, then the head of the family. "
         "Use the assessed result only for a single claimant. "
         "Student partners can agree on "
         "one claimant. If they cannot agree, the Student Loans Company "
@@ -50,8 +51,8 @@ class childcare_grant(Variable):
         family_award = min_(covered_expenses, award_balance)
         eligible_parent = person("childcare_grant_eligible", period)
         receives_family_award = (
-            person.get_rank(
-                person.benunit, -person("age", period), condition=eligible_parent
+            rank_members(
+                person, period, eligible_parent, -person("age", period), -family_award
             )
             == 0
         )

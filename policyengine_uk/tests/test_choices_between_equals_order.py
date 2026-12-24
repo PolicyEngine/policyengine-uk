@@ -1,7 +1,7 @@
-"""Three choices between equals do not depend on listing order (#3339).
+"""Choices between equals do not depend on listing order (#3339).
 
 Which disabled partner a carer looks after, who gets a couple's winter fuel
-payment, and whose marginal capital gains tax rate is calculated went to whoever
+payment, Childcare Grant or Care to Learn, and whose marginal capital gains tax rate is calculated went to whoever
 was entered first, even where age or being the head of the family tells the
 people apart.
 """
@@ -171,6 +171,85 @@ def test_larger_gains_still_come_first():
         assert result[GAINS_RANK] == {"first": 1, "second": 2, "third": 3}
 
 
+def test_equal_gains_at_the_same_age_put_the_head_of_a_family_second():
+    people = {
+        "first": {"age": 40, "is_benunit_head": False},
+        "second": {"age": 40, "is_benunit_head": True},
+        "owner": {"age": 40, "is_household_head": True},
+    }
+    for name in ("first", "second"):
+        people[name]["is_household_head"] = False
+    families = {"couple": ["first", "second"], "owners": ["owner"]}
+    for result in in_every_order(people, [GAINS_RANK], families=families):
+        assert result[GAINS_RANK] == {"first": 3, "second": 2, "owner": 1}
+
+
+def student_parents(age, education, child_age, first=None, second=None):
+    parent = {
+        "age": age,
+        "is_claimant_or_partner": True,
+        "is_parent": True,
+        "current_education": education,
+        "childcare_grant_full_time_student": True,
+    }
+    return {
+        "first": {**parent, "is_benunit_head": False, **(first or {})},
+        "second": {**parent, "is_benunit_head": True, **(second or {})},
+        "child": {
+            "age": child_age,
+            "childcare_expenses": 5_000,
+            "is_benunit_head": False,
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    "grant, age, education, child_age, amount",
+    [
+        # 85% of £5,000, and all of it, both under the weekly maximum.
+        ("childcare_grant", 30, "TERTIARY", 4, 4_250),
+        ("care_to_learn", 18, "UPPER_SECONDARY", 1, 5_000),
+    ],
+)
+def test_a_childcare_award_goes_to_the_elder_and_then_the_head(
+    grant, age, education, child_age, amount
+):
+    people = student_parents(age, education, child_age)
+    for result in in_every_order(people, [grant]):
+        assert result[grant] == {"first": 0, "second": amount, "child": 0}
+    people["first"]["age"] += 1
+    for result in in_every_order(people, [grant]):
+        assert result[grant] == {"first": amount, "second": 0, "child": 0}
+
+
+def test_the_larger_childcare_grant_is_paid_between_parents_of_the_same_age():
+    # The head's assessed income leaves no award above the limit.
+    income = "childcare_grant_assessed_dependants_income"
+    people = student_parents(
+        30, "TERTIARY", 4, first={income: 0}, second={income: 19_000}
+    )
+    for result in in_every_order(people, ["childcare_grant"]):
+        assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
+
+
+def test_the_head_makes_the_election_between_spouses_alike():
+    # Giving up 1,260 of allowance costs either spouse the dividend rate on it
+    # and saves the other the basic rate, so either election lowers their tax.
+    spouse = {
+        "age": 73,
+        "is_claimant_or_partner": True,
+        "private_pension_income": 8_000,
+        "dividend_income": 12_000,
+    }
+    people = {
+        "first": {**spouse, "is_benunit_head": False},
+        "second": {**spouse, "is_benunit_head": True},
+    }
+    election = "makes_marriage_allowance_election"
+    for result in in_every_order(people, [election]):
+        assert chosen(result, election) == ["second"]
+
+
 def test_equal_gains_at_the_same_age_put_the_household_head_first():
     people = {
         "first": {"age": 40, "is_household_head": False},
@@ -181,7 +260,10 @@ def test_equal_gains_at_the_same_age_put_the_household_head_first():
 
 
 def test_a_reform_does_not_bring_back_the_order():
-    reform = {"gov.dwp.carers_allowance.rate": {"2026": 0}}
+    # The carer's award now comes from the reformed rate.
+    reform = {"gov.dwp.carers_allowance.rate": {"2026": 50}}
     people = disabled_couple(60, 55)
+    del people["carer"]["receives_carer_benefit"]
+    people["carer"]["care_hours"] = 35
     for result in in_every_order(people, [CARED_FOR], families=FAMILIES, reform=reform):
         assert chosen(result, CARED_FOR) == ["first"]

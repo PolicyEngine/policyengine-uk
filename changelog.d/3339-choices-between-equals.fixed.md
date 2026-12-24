@@ -1,1 +1,1 @@
-Which partner a carer looks after, which of two partners gets a winter fuel payment, and the ranking of equal capital gains no longer depend on who is entered first where age or being the head tells them apart.
+Who gets a couple's winter fuel payment, Childcare Grant or Care to Learn, which of two disabled partners a carer looks after, and the ranking of equal capital gains now go by age and then by being the head, not by who is entered first.
