@@ -33,7 +33,7 @@
     receives_severe_disability_premium_qualifying_benefit: [true, false]
     is_cared_for_by_carer_benefit_recipient: [false, false]
     has_non_dependant_for_severe_disability_premium: false
-    # Hospital deeming is HB-specific; the shared baseline remains zero.
+    # The hospital rules are applied after the shared baseline, which stays zero.
     pension_age_severe_disability_premium: 0
     benefits_premiums: 4_474.60
 
@@ -820,7 +820,7 @@
   output:
     benefits_premiums: 8_949.20
 
-- name: Case 29, a supplied hospital carer fact affects HB but not shared PC or CTR premiums.
+- name: Case 29, a supplied hospital carer fact affects HB and pensioner CTR but not PC.
   period: 2_026
   absolute_error_margin: 0.01
   input:
@@ -849,7 +849,8 @@
     benefits_premiums: 4_474.60
     pension_age_benefits_premiums: 8_949.20
     severe_disability_minimum_guarantee_addition: 8_949.20
-    council_tax_reduction_premiums: 8_949.20
+    # SI 2012/2885 Sch 2 para 6(7)(d) counts the carer as paid: 86.05 * 52.
+    council_tax_reduction_premiums: 4_474.60
 
 - name: Case 30, the PIP hospital head keeps Pension Credits existing double rate separately.
   period: 2_026
@@ -878,7 +879,8 @@
   output:
     benefits_premiums: 4_474.60
     severe_disability_minimum_guarantee_addition: 8_949.20
-    council_tax_reduction_premiums: 0
+    # SI 2012/2885 Sch 2 para 6(7)(b) and Part 4, the single rate: 86.05 * 52.
+    council_tax_reduction_premiums: 4_474.60
 
 - name: Case 31, a naturally paid carer for one partner leaves the severe and carer premiums.
   period: 2_026

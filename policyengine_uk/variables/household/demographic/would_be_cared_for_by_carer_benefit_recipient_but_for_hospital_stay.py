@@ -14,9 +14,11 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "receipt or award, patient attribution and hospital condition for the "
         "modelled year. This adjudicated fact is not inferred from zero actual "
         "receipt, care hours or a disability-benefit hospital flag. It is used "
-        "only for covered Housing Benefit couple heads: Great Britain pension-age "
+        "only for couples, by Housing Benefit (Great Britain pension-age "
         "Schedule 3 paragraph 6(7)(b), GB working-age Schedule 3 paragraph "
-        "14(5)(b) and NI working-age Schedule 4 paragraph 14(5)(b). The caller "
+        "14(5)(b) and NI working-age Schedule 4 paragraph 14(5)(b)) and by "
+        "pensioner Council Tax Reduction in England, Wales and Scotland "
+        "(council_tax_reduction_pensioner_severe_disability_premium). The caller "
         "must establish a carer head active for that jurisdiction and year, "
         "including any conditional UC commencement; no later head is "
         "automatically backdated. It does "
@@ -30,4 +32,7 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3/paragraph/6",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/2/paragraph/6",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/6",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/7",
     )

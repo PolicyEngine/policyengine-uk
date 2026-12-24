@@ -206,8 +206,8 @@ def test_a_native_partner_esa_award_keeps_the_working_age_route():
         ) == pytest.approx(4_474.60, abs=0.01), variable
 
 
-def test_deemed_carer_default_and_shared_pc_ctr_assessments_stay_separate():
-    """The new assessed fact changes only HB's couple hospital rule."""
+def test_deemed_carer_changes_hb_and_pensioner_ctr_but_not_the_shared_premium_or_pc():
+    """The fact moves only HB's and pensioner CTR's couple hospital rules."""
     ordinary = _couple_situation()
     ordinary["people"]["person2"]["aa_category"] = {YEAR: "LOWER"}
     with_fact = copy.deepcopy(ordinary)
@@ -226,24 +226,28 @@ def test_deemed_carer_default_and_shared_pc_ctr_assessments_stay_separate():
     )
     for simulation in (baseline, hospital):
         # The existing shared premium and SPC actual-receipt head still pay two
-        # rates; the new HB-only counterfactual is not an actual carer award.
+        # rates; the counterfactual is not an actual carer award.
         for variable in (
             "pension_age_severe_disability_premium",
             "pension_age_benefits_premiums",
             "severe_disability_minimum_guarantee_addition",
-            "council_tax_reduction_premiums",
         ):
             assert _values(simulation, variable)[0] == pytest.approx(8_949.20, abs=0.01)
-    assert (
-        _values(baseline, "housing_benefit_applicable_amount")[0]
-        - _values(hospital, "housing_benefit_applicable_amount")[0]
-    ) == pytest.approx(4_474.60, abs=0.01)
-    np.testing.assert_allclose(
-        _values(baseline, "council_tax_reduction_applicable_amount"),
-        _values(hospital, "council_tax_reduction_applicable_amount"),
-        rtol=0,
-        atol=0.01,
+    # SI 2012/2885 Sch 2 para 6(7)(d) and Part 4: a carer counted as paid for one
+    # of the couple leaves the single rate, 86.05 * 52, not 172.10 * 52.
+    assert _values(baseline, "council_tax_reduction_premiums")[0] == pytest.approx(
+        8_949.20, abs=0.01
     )
+    assert _values(hospital, "council_tax_reduction_premiums")[0] == pytest.approx(
+        4_474.60, abs=0.01
+    )
+    for variable in (
+        "housing_benefit_applicable_amount",
+        "council_tax_reduction_applicable_amount",
+    ):
+        assert (
+            _values(baseline, variable)[0] - _values(hospital, variable)[0]
+        ) == pytest.approx(4_474.60, abs=0.01), variable
 
 
 def test_a_childs_hospital_and_carer_facts_cannot_change_the_parents_premium():

@@ -18,6 +18,8 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         " Housing Benefit also reads this fact for the covered GB/NI working-age "
         "couple heads in paragraph 14(5) and the existing GB pension-age head. "
         "Its single-rate cap can apply to either disability hospital group. "
+        "Pensioner Council Tax Reduction applies the same couple rule and cap "
+        "(council_tax_reduction_pensioner_severe_disability_premium). "
         "A true fact requires the active covered benefit head, jurisdiction "
         "and lawful hospital condition at the annual snapshot; it does not "
         "infer later heads or cessation from admission or zero cash."
@@ -29,4 +31,7 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/6",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/2/paragraph/6",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/2/paragraph/6",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/7",
     )
