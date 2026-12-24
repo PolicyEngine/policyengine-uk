@@ -32,9 +32,11 @@ class income_support_applicable_income(Variable):
         "Insurance and the pension deduction. Their other counted income then "
         "bears the rest of the tax due on both, but no less than its tax "
         "without the pay and no more than the tax it adds on top of the pay. "
-        "The regulations do not prescribe this split. The model leaves out "
-        "tax on uncounted income, and charges such as the High Income Child "
-        "Benefit Charge."
+        "The regulations do not prescribe this split. Housing Benefit's "
+        "documentation (housing_benefit_applicable_income) says how each of "
+        "those taxes is worked out. For a person with a report the model "
+        "leaves out tax on uncounted income, and charges such as the High "
+        "Income Child Benefit Charge."
     )
     definition_period = YEAR
     unit = GBP
