@@ -86,6 +86,11 @@ def pensioner_assessments(benunit, period, parameters, members):
     return ((NO_EARNINGS, ~wages_only), (NO_WAGES, wages_only))
 
 
+def step_7_charges(person, period):
+    """The Step 7 charges that are not tax on income the schemes count."""
+    return add(person, period, STEP_7_CHARGES)
+
+
 def tax_and_reliefs(person, period):
     """Tax on all the income in a comparison, and the reliefs that income allows.
 
@@ -96,7 +101,7 @@ def tax_and_reliefs(person, period):
     have.
     """
     tax = person(PRE_CHARGE_TAX, period)
-    without_charges = max_(0, tax - add(person, period, STEP_7_CHARGES))
+    without_charges = max_(0, tax - step_7_charges(person, period))
     reliefs = {name: person(name, period) for name in INCOME_TESTED_RELIEFS}
     installed = person.simulation.tax_benefit_system.variables
     for name in CPS_INCOME_TESTED_RELIEFS:
