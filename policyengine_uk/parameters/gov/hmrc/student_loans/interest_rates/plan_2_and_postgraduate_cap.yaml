@@ -1,4 +1,4 @@
-description: Highest interest rate on Postgraduate loans, and on Plan 2 loans charged more than RPI.
+description: Highest interest rate on Postgraduate loans, and on Plan 2 loans of borrowers with income above the lower interest threshold.
 values:
   0001-01-01: .inf
   2026-09-01: 0.06
