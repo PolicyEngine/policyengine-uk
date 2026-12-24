@@ -57,9 +57,10 @@ Invariants:
    State Pension age, on the model's timetable by date of birth, before the
    April 2016 Savings Credit cutoff.
 4. Boundary: on the private-pension step where Guarantee Credit ends,
-   household net income, excluding the TV licence fee, does not fall. The free
-   TV licence for over-75s on Pension Credit is a genuine statutory cliff, so
-   it is excluded, as in test_pension_credit_carer_income_properties.py.
+   household net income, excluding the TV licence fee and Cold Weather
+   Payment, does not fall. The free TV licence for over-75s on Pension Credit
+   and Cold Weather Payment are genuine statutory cliffs, so they are
+   excluded, as in test_pension_credit_carer_income_properties.py.
    Intended exception: Scottish pension-age Council Tax Reduction counts
    Carer Support Payment before the CSP Regs reg 16(2) overlapping-benefit
    reduction (SSI 2012/319 reg 27(3) and (5); see
@@ -364,13 +365,15 @@ def test_net_income_does_not_fall_where_guarantee_credit_ends(families):
             "guarantee_credit",
             "household_net_income",
             "tv_licence",
+            "cold_weather_payment",
             "housing_benefit",
             "council_tax_benefit",
             "carer_support_payment_pre_overlap",
             "carer_support_payment",
         ],
     )
-    step = np.diff(g["household_net_income"] + g["tv_licence"], axis=1)
+    net = g["household_net_income"] + g["tv_licence"] - g["cold_weather_payment"]
+    step = np.diff(net, axis=1)
     gc = g["guarantee_credit"]
     ends = (gc[:, :-1] > 0) & (gc[:, 1:] <= 0)
     # The intended exception in invariant 4: Carer Support Payment cut by an

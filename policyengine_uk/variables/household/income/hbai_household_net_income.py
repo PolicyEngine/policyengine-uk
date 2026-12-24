@@ -67,6 +67,9 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "cost_of_living_support_payment",
     "winter_fuel_allowance",
     "pawhp",
+    # A social fund benefit, so it counts under DWP's general definition of
+    # income. The HBAI report doesn't name it among the payments DWP imputes.
+    "cold_weather_payment",
     "tax_free_childcare",
     "healthy_start_vouchers_in_income",
     "best_start_grant",

@@ -476,6 +476,19 @@ programs:
     verified_start_year: 2022
     notes: Great Britain to winter 2023-24, then England and Wales; Northern Ireland's mirror scheme uses the same parameters. The Scottish Government replaced it with Pension Age Winter Heating Payment from winter 2024-25. From winter 2025-26 HMRC recovers payments from higher-income recipients through the winter fuel payment charge (income tax)
 
+  - id: cold_weather_payment
+    name: Cold Weather Payment
+    full_name: Cold Weather Payment
+    category: Benefits
+    agency: DWP and Department for Communities
+    status: partial
+    coverage: England, Wales and Northern Ireland
+    variable: cold_weather_payment
+    budget: benefit
+    parameter_prefix: gov.dwp.cold_weather_payment
+    verified_start_year: 2019
+    notes: Pays £25 times the region's average number of cold periods in the winter, from published triggers to 2025-26 (Northern Ireland to 2023-24) and their plain average after that. Uses annual awards, work and premiums as proxies for the days of each cold period and does not model care homes. Scotland was covered until winter 2021-22, when Winter Heating Payment replaced it.
+
   - id: bsp
     name: Bereavement Support Payment
     full_name: Bereavement Support Payment
@@ -1425,3 +1438,4 @@ budget_order:
     - scottish_young_parent_top_up
     - tax_credit_covid_support_payment
     - education_maintenance_allowance
+    - cold_weather_payment

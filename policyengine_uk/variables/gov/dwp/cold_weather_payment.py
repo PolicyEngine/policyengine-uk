@@ -1,0 +1,119 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.dates import birth_instant, yyyymmdd_to_grid_months
+
+
+class cold_weather_payment(Variable):
+    label = "Cold Weather Payment"
+    documentation = (
+        "Cold Weather Payments to the claimant or couple over the winter: "
+        "the amount for one cold period times the periods where they live "
+        "(cold_weather_payment_periods). England and Wales, Northern Ireland "
+        "under its own matching regulations, and Scotland until winter "
+        "2021-22. Pension Credit qualifies alone. Universal Credit qualifies "
+        "with a disabled child amount, or where no claimant is in work and "
+        "one has limited capability for work or the family has a child under "
+        "5. Income Support, income-based Jobseeker's Allowance and "
+        "income-related Employment and Support Allowance qualify with a "
+        "child under 5, a disability or pensioner premium or a child tax "
+        "credit disability element, and Employment and Support Allowance "
+        "also with either group. The model uses annual awards, work and "
+        "premiums for the conditions on the day, and the child's age on 15 "
+        "January, the middle of the winter. It reads mortgage interest "
+        "support and the work-related activity group from inputs, and "
+        "doesn't model the exclusion of care home residents."
+    )
+    value_type = float
+    entity = BenUnit
+    definition_period = YEAR
+    unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/uksi/1988/1724/regulation/1A",
+        "https://www.legislation.gov.uk/uksi/1988/1724/regulation/3",
+        "https://www.legislation.gov.uk/nisr/2010/344/regulation/2",
+        "https://www.gov.uk/cold-weather-payment/eligibility",
+        "https://www.nidirect.gov.uk/articles/cold-weather-payment",
+    )
+
+    def formula(benunit, period, parameters):
+        p = parameters(period).gov.dwp.cold_weather_payment
+        person = benunit.members
+        birth = birth_instant(person, period)
+        mid_winter = yyyymmdd_to_grid_months((period.start.year + 1) * 10_000 + 115)
+        young_child = benunit.any(
+            (birth > mid_winter - p.young_child_age_limit * MONTHS_IN_YEAR)
+            & (birth <= mid_winter)
+        )
+
+        # Universal Credit: regulation 1A(3)(a) and (f), (6) and (7).
+        uc_claimant = person("is_uc_single_or_joint_claimant", period)
+        employment_status = person("employment_status", period)
+        employment = employment_status.possible_values
+        in_work = (
+            (employment_status == employment.FT_EMPLOYED)
+            | (employment_status == employment.PT_EMPLOYED)
+            | (person("employment_income", period) > 0)
+            | person("uc_is_in_gainful_self_employment", period)
+        )
+        no_claimant_in_work = ~benunit.any(uc_claimant & in_work)
+        limited_capability = benunit.any(
+            uc_claimant & person("uc_limited_capability_for_work", period)
+        )
+        disabled_child_amount = benunit.any(
+            (person("uc_individual_disabled_child_element", period) > 0)
+            | (person("uc_individual_severely_disabled_child_element", period) > 0)
+        )
+        uc_qualifies = (benunit("universal_credit", period) > 0) & (
+            disabled_child_amount
+            | (no_claimant_in_work & (young_child | limited_capability))
+        )
+
+        # The legacy benefits: regulation 1A(3)(a) to (e).
+        claimant = person("is_claimant_or_partner", period)
+        premium = (
+            add(
+                benunit,
+                period,
+                ["severe_disability_premium", "enhanced_disability_premium"],
+            )
+            > 0
+        ) | benunit.any(claimant & person("is_SP_age", period))
+        disabled_child_tax_credit = (benunit("child_tax_credit", period) > 0) & (
+            add(
+                benunit,
+                period,
+                ["CTC_disabled_child_element", "CTC_severely_disabled_child_element"],
+            )
+            > 0
+        )
+        family_or_premium = young_child | premium | disabled_child_tax_credit
+        is_or_jsa_qualifies = (
+            (benunit("income_support", period) > 0)
+            | (benunit("claimant_or_partner_jsa_income", period) > 0)
+        ) & (family_or_premium | (benunit("disability_premium", period) > 0))
+        # An award payable only up to the abolition of income-related
+        # Employment and Support Allowance in 2026 ends before the winter.
+        esa_is_current = benunit.any(
+            claimant & (person("esa_income_payable_share", period) == 1)
+        )
+        esa_group = benunit.any(
+            claimant & person("esa_includes_support_component", period)
+        ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)
+        esa_qualifies = (
+            (benunit("claimant_or_partner_esa_income", period) > 0)
+            & esa_is_current
+            & (family_or_premium | esa_group)
+        )
+
+        # Owner-occupier loan payments: regulation 1A(2)(f) and (g), (3)(g).
+        mortgage_interest = benunit(
+            "winter_heating_payment_mortgage_interest_eligible", period
+        )
+        eligible = (
+            (benunit("pension_credit", period) > 0)
+            | uc_qualifies
+            | is_or_jsa_qualifies
+            | esa_qualifies
+            | mortgage_interest
+        )
+        periods = benunit.household("cold_weather_payment_periods", period)
+        return eligible * periods * p.amount

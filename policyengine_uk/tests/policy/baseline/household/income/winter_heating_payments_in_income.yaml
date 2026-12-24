@@ -2,7 +2,8 @@
 # Heating Payment (pawhp) replaced the Winter Fuel Payment
 # (winter_fuel_allowance) from the 2024 qualifying week, so it counts in
 # household_benefits, household_net_income, hbai_household_net_income and
-# hbai_benefits exactly as the Winter Fuel Payment does.
+# hbai_benefits exactly as the Winter Fuel Payment does. So does the Cold
+# Weather Payment, which Pension Credit qualifies for outside Scotland.
 #
 # Each household's other income is pinned: a State Pension entered directly,
 # Pension Credit entered on the benefit unit, and no council tax or TV
@@ -129,6 +130,38 @@
     # HBAI classifies WHP as miscellaneous income.
     hbai_benefits: 11_200
     hbai_household_net_income: 11_258.75
+
+- name: 2025 a pensioner on Pension Credit in the North East has the Cold Weather Payment counted too
+  # SI 2025/969 reg. 3(1) pays £200 of Winter Fuel Payment. The North East had
+  # one cold period in winter 2025-26, which pays £25 (SI 1988/1724 regs 1A
+  # and 3). The case pins the Warm Home Discount, which HBAI counts, at zero.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      pensioner:
+        age: 70
+        state_pension_reported: 10_000
+    benunits:
+      unit:
+        members: [pensioner]
+        pension_credit: 1_000
+    households:
+      household:
+        members: [pensioner]
+        region: NORTH_EAST
+        council_tax: 0
+        tv_licence: 0
+        warm_home_discount: 0
+  output:
+    winter_fuel_allowance: 200
+    cold_weather_payment: 25
+    # £10,000 State Pension + £1,000 Pension Credit + £200 + £25.
+    household_benefits: 11_225
+    household_net_income: 11_225
+    hbai_benefits: 11_225
+    hbai_household_net_income: 11_225
+    gov_spending: 11_225
 
 - name: 2023 a Scottish pensioner keeps the Winter Fuel Payment and the pensioner Cost-of-Living Payment
   # SI 2000/729 covered Great Britain up to the 2023 qualifying week, so the

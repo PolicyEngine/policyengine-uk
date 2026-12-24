@@ -1387,6 +1387,13 @@ spending_heads:
     report_group: cost_of_living_support
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: cold_weather_payment
+    label: Cold Weather Payment
+    variable: cold_weather_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: scottish_benefit_cap_mitigation
     label: Scottish benefit cap mitigation
     variable: scottish_benefit_cap_mitigation

@@ -169,6 +169,8 @@ MAIN_HOUSEHOLD_BENEFIT_VARIABLES = [
     "tax_credit_covid_support_payment",
     # Added for issue 220 after the main-branch budget list.
     "education_maintenance_allowance",
+    # Added for issue 435 after the main-branch budget list.
+    "cold_weather_payment",
 ]
 
 # The rules those formulas applied: abolishing council tax removed these
