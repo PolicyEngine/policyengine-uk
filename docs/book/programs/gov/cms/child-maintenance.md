@@ -95,9 +95,10 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
   [SI 2012/2885 Sch. 1 para. 8(9)](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)).
 - UC earned income does not net off maintenance paid.
 - `uc_deductions` does cover child maintenance collected from a paying
-  parent's UC award, but only in aggregate: it sits in the above-cap excess
-  of `uc_deduction_rate` with last resort deductions, estimated from DWP
-  deduction data rather than from `maintenance_expenses`.
+  parent's UC award, but only in aggregate: it is part of the DWP deduction
+  data the model draws from, not taken from `maintenance_expenses`. That data
+  comes from the months under the 25% cap, when child maintenance counted
+  towards the cap.
 
 For **child** maintenance that is the right answer for UC:
 

@@ -1,4 +1,4 @@
-description: The deductions cap in force during the calibration window (March to May 2025, under the 25% cap). Latent demand above this boundary is the above-cap excess (last resort and child maintenance categories), which sits on top of the operational cap; demand at exactly this level is the old-cap pileup, treated as cappable. Changes only if the model is recalibrated to a window under a different cap.
+description: The deductions cap in force during the calibration window (March to May 2025, under the 25% cap). Latent demand above this boundary is the above-cap excess, which sits on top of the operational cap. In that window only last resort deductions for rent, service charge and fuel arrears could exceed the cap, and SI 2013/380 Schedule 6 sets them as shares of the standard allowance; child maintenance could exceed it only for assessment periods starting on or after 30 April 2025, first paid in June 2025. Latent demand at exactly this level is the old-cap pileup, treated as cappable. Changes only if the model is recalibrated to a window under a different cap.
 values:
   2015-04-01: 0.25
 metadata:
@@ -8,3 +8,7 @@ metadata:
   reference:
     - title: DWP, Universal Credit deductions statistics March 2025 to February 2026, supplementary data tables, Table 2
       href: https://assets.publishing.service.gov.uk/media/69fb3ea22a6137e93226b7ce/universal-credit-deductions-march-2025-to-february-2026.ods
+    - title: DWP, Universal Credit deductions statistics March 2025 to February 2026 (last resort deductions; child maintenance added with the Fair Repayment Rate)
+      href: https://www.gov.uk/government/statistics/universal-credit-quarterly-statistics-29-april-2013-to-12-february-2026/universal-credit-deductions-statistics-march-2025-to-february-2026
+    - title: SI 2013/380, Schedule 6, paragraphs 7(5) and 8(4)(a) (rent and fuel arrears deductions as shares of the standard allowance)
+      href: https://www.legislation.gov.uk/uksi/2013/380/schedule/6

@@ -39,10 +39,42 @@ This change isolates allowance reforms within each annual cross-section. The
 legacy inputs do not identify the cash-origin year, repayment duration or cohort
 schedule. They cannot establish unchanged instalments across projected years or
 family-status changes. Supply cash for the relevant years to describe a known
-advance schedule. Government/third-party percentage proxies and the aggregate
-above-cap excess are unchanged; their legal classification, maintenance priority
-and annual projection remain separate work under #2410. No maintenance or last
-resort cash interface or new category incidence is introduced.
+advance schedule.
+
+## Which deductions follow the standard allowance
+
+| Deduction | Rule | When a reform raises the allowance |
+|---|---|---|
+| Advances | Cash instalments ([SI 2013/383 regulation 10](https://www.legislation.gov.uk/uksi/2013/383/regulation/10)) | Unchanged |
+| Rent and service charge arrears | 10% to 20% of the allowance ([SI 2013/380 Schedule 6](https://www.legislation.gov.uk/uksi/2013/380/schedule/6) paragraph 7(5)) | Rises in proportion |
+| Owner-occupiers' housing costs, fuel, water, eligible loans, integration loans | 5% of the allowance for each debt (Schedule 6 paragraphs 6(3), 8(4)(a), 9(6)(a), 11(4) and 12(4)) | Rises in proportion |
+| Current fuel and metered water use, taken beside a debt | DWP's estimate of the average monthly cost (Schedule 6 paragraphs 8(4)(b) and 9(6)(b)) | Unchanged |
+| Benefit overpayments | At most 15%, 25% or 40% of the allowance ([SI 2013/384 regulation 11(2)](https://www.legislation.gov.uk/uksi/2013/384/regulation/11)) | The limit rises in proportion |
+| Child maintenance | The flat rate and any fee, or £8.40 a week for arrears ([Schedule 7](https://www.legislation.gov.uk/uksi/2013/380/schedule/7) paragraphs 2(1) and 3(1)); £36.40 a month in [2024-25 and 2025-26](https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026) | Unchanged |
+
+The above-cap excess in `uc_deduction_rate` scales with the allowance. It is
+drawn from payments made in March to May 2025, under the 25% cap. Only last
+resort deductions for rent, service charge and fuel arrears could then exceed
+the cap, and each is a share of the allowance. DWP's statistics count money taken
+towards a debt, so the model does not cover payments for current fuel or water
+use. DWP made child maintenance a last
+resort deduction with the 15% cap, for assessment periods starting on or after
+30 April 2025, which were first paid in June 2025
+([DWP deductions statistics](https://www.gov.uk/government/statistics/universal-credit-quarterly-statistics-29-april-2013-to-12-february-2026/universal-credit-deductions-statistics-march-2025-to-february-2026)).
+
+The model has two gaps here. Child maintenance is part of the third party share
+and rises with the allowance, although the law fixes it. It also stays inside the
+15% cap, although it may now exceed it. DWP's tables do not separate child
+maintenance from other deductions, so the model can't tell which families pay
+it. DWP counted about 50,000 of these deductions a month under the 25% cap and
+expected about 60,000 under the 15% cap
+([Explanatory Memorandum to SI 2025/387](https://www.legislation.gov.uk/uksi/2025/387/pdfs/uksiem_20250387_en_001.pdf#page=4),
+paragraphs 5.14 and 5.15).
+
+A benefit-capped family gains nothing from a higher allowance, because the cap
+reduction rises by the same amount. If any of its deductions is a share of the
+allowance, or its debts exceed the 15% cap, its deductions rise and its payment
+falls. It repays its debts faster.
 
 ## Awards a reform creates
 

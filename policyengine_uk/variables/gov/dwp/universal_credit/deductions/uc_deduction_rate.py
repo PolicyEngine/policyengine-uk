@@ -18,7 +18,9 @@ class uc_deduction_rate(Variable):
         "advance amount, or an explicitly supplied rate here, describes a "
         "known deduction and applies whatever the flag says. An explicitly "
         "supplied rate retains its existing precedence in the final award. "
-        "The legacy above-cap excess is unchanged."
+        "The above-cap excess stays a share of the allowance, because it stands "
+        "for last resort deductions for rent, service charge and fuel arrears, "
+        "which SI 2013/380 Schedule 6 sets as shares of it."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -54,7 +56,11 @@ class uc_deduction_rate(Variable):
             out=np.zeros_like(allowance),
             where=allowance > 0,
         )
-        # Preserve the original unclassified above-cap proxy. Its legal
-        # categories and time path need separate data/policy work (#2410).
+        # The excess comes from months under the 25% cap, when only last resort
+        # deductions could exceed it. They are shares of the standard allowance:
+        # 10% to 20% for rent and service charges, 5% for each fuel debt
+        # (SI 2013/380 Sch 6 paras 7(5) and 8(4)(a)), so the excess stays a
+        # rate. Child maintenance is a fixed sum (Sch 7), but it could exceed
+        # the cap only from 30 April 2025, after those months.
         above_cap_excess = max_(latent - calibration_cap, 0)
         return min_(advance_rate + other_rate, law.cap) + above_cap_excess
