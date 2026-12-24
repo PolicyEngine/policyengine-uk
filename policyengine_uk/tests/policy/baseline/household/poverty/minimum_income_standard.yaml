@@ -1,0 +1,121 @@
+# Source: JRF, A Minimum Income Standard for the United Kingdom in 2026,
+# Table 3, April 2026 weekly budgets.
+# https://www.jrf.org.uk/income-savings-and-debt/a-minimum-income-standard-for-the-united-kingdom-in-2026
+# Workbook Table 3: columns B:E, AHC row 27 and BHC row 28.
+# Use the published two-decimal weekly figures multiplied by 52.
+# These are explicitly selected research reference cases. They do not classify
+# the actual household or establish eligibility for any benefit.
+
+- name: Case 1, select the single working-age adult research budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    minimum_income_standard_research_case: SINGLE_WORKING_AGE
+  output:
+    minimum_income_standard_ahc: 16_133 # Table 3 B27, 310.25 * 52.
+    minimum_income_standard_bhc: 23_907.52 # Table 3 B28, 459.76 * 52.
+
+- name: Case 2, select the pensioner couple research budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    minimum_income_standard_research_case: PENSIONER_COUPLE
+  output:
+    minimum_income_standard_ahc: 21_093.80 # Table 3 C27, 405.65 * 52.
+    minimum_income_standard_bhc: 30_242.68 # Table 3 C28, 581.59 * 52.
+
+- name: Case 3, select the lone parent with two children research budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    minimum_income_standard_research_case: LONE_PARENT_TWO_CHILDREN
+  output:
+    # The reference children are aged 2-4 and primary school age.
+    minimum_income_standard_ahc: 33_016.88 # Table 3 D27, 634.94 * 52.
+    minimum_income_standard_bhc: 43_608.24 # Table 3 D28, 838.62 * 52.
+
+- name: Case 4, select the couple with two children research budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    minimum_income_standard_research_case: COUPLE_TWO_CHILDREN
+  output:
+    # The reference children are aged 2-4 and primary school age.
+    minimum_income_standard_ahc: 41_827.76 # Table 3 E27, 804.38 * 52.
+    minimum_income_standard_bhc: 52_419.12 # Table 3 E28, 1008.06 * 52.
+
+- name: Case 5, demographic information does not select a research budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+  output:
+    minimum_income_standard_ahc: 0
+    minimum_income_standard_bhc: 0
+
+- name: Case 6, an unselected household stays zero beside a selected household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 35
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+      household2:
+        members: [person2]
+        minimum_income_standard_research_case: PENSIONER_COUPLE
+  output:
+    minimum_income_standard_ahc: [0, 21_093.80]
+    minimum_income_standard_bhc: [0, 30_242.68]
+
+- name: Case 7, only explicit research case choices set the selection flag.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 35
+      person3:
+        age: 35
+      person4:
+        age: 35
+      person5:
+        age: 35
+    benunits:
+      benunit1:
+        members: [person1]
+      benunit2:
+        members: [person2]
+      benunit3:
+        members: [person3]
+      benunit4:
+        members: [person4]
+      benunit5:
+        members: [person5]
+    households:
+      household1:
+        members: [person1]
+      household2:
+        members: [person2]
+        minimum_income_standard_research_case: SINGLE_WORKING_AGE
+      household3:
+        members: [person3]
+        minimum_income_standard_research_case: PENSIONER_COUPLE
+      household4:
+        members: [person4]
+        minimum_income_standard_research_case: LONE_PARENT_TWO_CHILDREN
+      household5:
+        members: [person5]
+        minimum_income_standard_research_case: COUPLE_TWO_CHILDREN
+  output:
+    minimum_income_standard_research_case_is_selected: [false, true, true, true, true]

@@ -14,6 +14,7 @@ class universal_credit_pre_benefit_cap(Variable):
     unit = GBP
     category = BENEFIT
     defined_for = "claims_universal_credit"
+    current_law_read = True
 
     def formula(benunit, period, parameters):
         award = benunit("uc_maximum_amount", period) - benunit(

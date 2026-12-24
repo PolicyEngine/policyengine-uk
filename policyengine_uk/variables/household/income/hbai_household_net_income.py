@@ -18,6 +18,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # property, reported after the mortgage payments and loan interest on
     # show card K6. property_income is before those finance costs.
     "property_income_after_finance_costs",
+    "sublet_income",
     "private_pension_income",
     "private_transfer_income",
     "maintenance_income",
@@ -38,6 +39,12 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "universal_credit",
     "working_tax_credit",
     "child_tax_credit",
+    # State-cash inclusion follows DWP's general HBAI income definition;
+    # payment-specific survey imputation and weekly allocation are not verified.
+    # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2022/households-below-average-income-series-quality-and-methodology-information-report-fye-2022#income-definition
+    "tax_credit_covid_support_payment",
+    # HBAI includes education grants separately from state support.
+    "education_maintenance_allowance",
     "attendance_allowance",
     "afcs",
     "bsp",
@@ -48,6 +55,8 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "iidb",
     "incapacity_benefit",
     "pip",
+    "adult_disability_payment",
+    "child_disability_payment",
     "sda",
     "state_pension",
     "maternity_allowance",
@@ -58,14 +67,19 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "cost_of_living_support_payment",
     "winter_fuel_allowance",
     "pawhp",
+    # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
     "tax_free_childcare",
-    "healthy_start_vouchers",
+    "healthy_start_vouchers_in_income",
+    "best_start_grant",
+    "best_start_foods",
     "scottish_child_payment",
     "carer_support_payment",
     "scottish_carer_supplement",
     # HBAI classifies the Warm Home Discount as miscellaneous income:
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
     "warm_home_discount",
+    # HBAI also counts the Scottish Winter Heating Payment as miscellaneous income.
+    "winter_heating_payment",
     # HBAI classifies the £400 Energy Bills Support Scheme (£600 in Northern
     # Ireland) and the £150 Council Tax Rebate as miscellaneous income, not
     # state support. DWP imputes receipt, since the FRS did not ask about
@@ -80,11 +94,16 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # report FYE 2023). The Household Energy Payment is the same kind of
     # one-off support to the same council tax bands, so it counts too.
     "household_energy_payment",
-    # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
+    # HBAI includes all benefits in state support. MOD identifies AFIP as a
+    # benefit paid by DWP, so its reported cash belongs in this aggregate:
+    # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
+    # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
+    "armed_forces_independence_payment",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [
     "council_tax",
+    "scottish_high_value_council_tax",
     "domestic_rates",
     "income_tax",
     "isa_cash_interest_flat_rate_charge",

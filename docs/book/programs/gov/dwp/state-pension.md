@@ -1,6 +1,6 @@
 # State Pension
 
-The State Pension is modelled in PolicyEngine UK as three composable
+The State Pension is modelled in PolicyEngine UK as five composable
 person-level variables, summed into the `state_pension` aggregate that
 flows into household benefits. This page describes the current model
 and the residual aggregate gap against OBR outturn tracked under
@@ -8,7 +8,7 @@ and the residual aggregate gap against OBR outturn tracked under
 
 ## Components
 
-Three variables under `gov/dwp/`:
+Five variables under `gov/dwp/`:
 
 - **`basic_state_pension`** — the pre-2016 flat-rate State Pension paid
   to people who reached State Pension age before 6 April 2016
@@ -25,13 +25,175 @@ Three variables under `gov/dwp/`:
     accrual that exceeds the new flat rate, folded into NSP under
     current law but tracked separately in PolicyEngine so the reform
     surface stays clean.
-  - Both are the reported weekly amount above the type's full rate in the
-    data year, `max(reported - flat_max_for_type, 0)`, uprated by September
-    CPI as described below and multiplied by `WEEKS_IN_YEAR`.
+  - By default, both are the reported weekly amount above the type's full
+    rate in the data year, `max(reported - flat_max_for_type, 0)`, uprated by
+    September CPI as described below and multiplied by `WEEKS_IN_YEAR`. A
+    supplied split of the person's own type can put part of the report below
+    that rate on the add-on.
+- **`state_pension_age_addition`** — the age addition: 25p a week
+  (`gov.dwp.state_pension.age_addition.amount`) for a person over the age of
+  80 (`age_addition.age`) who is entitled to a retirement pension under the
+  Social Security Contributions and Benefits Act 1992
+  ([s.79](https://www.legislation.gov.uk/ukpga/1992/4/section/79) and
+  [Sch 4 Part III para 8](https://www.legislation.gov.uk/ukpga/1992/4/schedule/4)),
+  read as a `BASIC` type with a State Pension reported in the data year. It
+  is never uprated: each Up-rating Order excludes it (for example
+  [SI 2026/148 art 3(2)(a)](https://www.legislation.gov.uk/uksi/2026/148/article/3/made)).
+  A new State Pension gets none, because s.79(1) covers only a retirement
+  pension "under this Act", words the Pensions Act 2014 inserted
+  ([Sch 12 para 85](https://www.legislation.gov.uk/ukpga/2014/19/schedule/12/paragraph/85)).
+  A person is over an age once they have attained it (SSCBA 1992 s.173).
+  The model reads age on 6 October, the middle of the fiscal year, as it
+  does for State Pension age, so a person who turns 80 by then gets the
+  year's £13 in full and one who turns 80 later in the year gets none until
+  the next.
 
-All three split the amount a person reported in the data year (the
-dataset's first year) by the person's `state_pension_type` in the year
-simulated, for anyone over State Pension age:
+- **`category_d_state_pension`** — the separate D balance from the opt-in
+  financial assessment below; zero as an unidentified component in reported mode.
+
+## Assessed Category D awards (from 2026–27)
+
+An optional household route calculates the financial Category D balance for
+complete assessed facts. It supports ordinary cases in Great Britain and
+Northern Ireland with no other retirement pension or a Category A or B pension,
+with stable facts for all 52 modelled weeks of the fiscal year, from 2026–27
+onward. It does not infer entitlement from survey receipts.
+
+Set `state_pension_use_assessed_category_d` to true only when the pension
+components are known, including known zeros. Supply annual amounts for
+`category_d_state_pension_assessed_basic` (unincremented A/B basic pension) and
+`category_d_state_pension_assessed_additional` (additional pension and graduated
+retirement benefit). Both exclude D and the age addition. Supply them for each
+year: an amount carried into a later year is not uprated, while the D rate is,
+which would overstate the D balance. A reform to the full basic rate does not
+change them either.
+
+Three limits come from how the model stores inputs, not from this route:
+
+- Don't supply `basic_state_pension`, `additional_state_pension` or
+  `state_pension_age_addition` directly in a simulation that also has an
+  assessed person. An input given for some people is stored as zero for the
+  others, so the assessed person's own amount becomes zero and the total is too
+  low.
+- Write a year the same way for everyone. If two people give the same input for
+  one year in two spellings, such as `2026` and `month:2026-01:12`, the second
+  replaces the first person's value.
+- Give the four assessment inputs when you build the simulation if you will
+  export it as a dataset. The export leaves out inputs that the simulation was
+  not built with
+  ([#3242](https://github.com/PolicyEngine/policyengine-uk/issues/3242)).
+
+The separate `category_d_state_pension_assessed_conditions_met` input records an
+external assessment of prescribed residence, an effective claim or claim waiver,
+payment commencement, survival and stable full-year facts. Residence means at
+least 10 years in Great Britain within the prescribed continuous 20-year window
+and the ordinary-residence condition
+([SI 1979/642 reg 10](https://www.legislation.gov.uk/uksi/1979/642/regulation/10)).
+The claim requirement is waived for someone ordinarily resident there on their
+80th birthday who is currently receiving another retirement pension; that receipt
+need not have begun by their birthday
+([SI 1987/1968 reg 3(1)(b)](https://www.legislation.gov.uk/uksi/1987/1968/regulation/3)).
+An intention to claim does not establish payment.
+
+Northern Ireland has its own Act with the same test
+([SSCB(NI)A 1992 s78](https://www.legislation.gov.uk/ukpga/1992/7/section/78))
+and the same rates
+([SR (NI) 2026/59, Schedule 1](https://www.legislation.gov.uk/nisr/2026/59/schedule/1/made)).
+Its residence condition is in
+[SR (NI) 1979/243 reg 10](https://www.legislation.gov.uk/nisr/1979/243/contents/made).
+The model does not test residence, so the assessment must apply the rule for
+the place of claim.
+
+The model independently checks age 80 and State Pension age before 6 April 2016
+([SSCBA 1992 s78](https://www.legislation.gov.uk/ukpga/1992/4/section/78)).
+It reads annual age on 6 October, so the full-year external assessment must
+additionally confirm that the person was already 80 before the first payable
+week. A birthday, commencement, death or component change during the year is
+outside this route.
+
+The weekly D amount is £110.75 from 6 April 2026
+([SI 2026/148, Schedule 1](https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made)).
+For later years, the model projects the weekly rate from the previous year's
+rate by the triple lock, rounded to the nearest 5p using the same projection as
+the basic State Pension. For 2027–28, £110.75 × 1.039 = £115.06925 rounds to
+£115.05, or £5,982.60 for 52 weeks. This matches DWP's
+[proposed 2027–28 rate](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#state-pension).
+The model treats this as a projection until the Up-rating Order is enacted.
+[SSAA 1992 s150A(1)(b), (2), (4) and (8)](https://www.legislation.gov.uk/ukpga/1992/5/section/150A)
+subjects the Category D amount to the earnings review and rounding discretion.
+
+The annual D balance is the positive difference between that year's weekly D
+rate × 52 and the known annual A/B basic pension. Additional pension and
+graduated retirement benefit do not reduce that balance within the supported overlap scope
+([SI 1979/597 reg 4](https://www.legislation.gov.uk/uksi/1979/597/regulation/4)).
+The assessed components replace the reported allocation for that person.
+A reported total may already contain D and supplies no extra money in this mode.
+The model neither checks nor uses that person's report or supplied State Pension
+split; other people in the same simulation keep theirs.
+New State Pension is zero in this source contract.
+
+D stays separate as `category_d_state_pension`; `state_pension` includes it once
+alongside A/B basic, additional/GRB and a single age addition. A D-only recipient
+gets the £13 annual age addition even without a reported pension. The existing
+canonical pension then enters taxable income, Pension Credit income and the
+household budget. A directly supplied final `state_pension` retains the engine's
+input precedence over the calculated components.
+
+Selecting this mode before model year 2026 raises an error, which may occur
+during simulation construction when an initial calculation reads the pension.
+The assessment capability starts at model year 2026. Category D existed earlier;
+this route does not assess historical entitlement. Later years use projected
+rates after the last enacted rate. The route excludes Category C
+elections, GMP-linked or deferral increments, international residence provisions,
+other overlapping personal-benefit cases and partial-year calculations. These
+remain part of [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
+With the mode off, D is not separately identified and the reported route remains
+available for all its existing years.
+
+## Reported receipts
+
+The default reported route uses the State Pension in payment. For Family Resources
+Survey respondents, `state_pension_reported` is the benefits table's weekly
+State Pension amount (benefit code 5) times 52, and policyengine-uk-data maps
+no separate code for the age addition (`datasets/frs.py`), so the model
+assumes the reported amount of a basic State Pension recipient over 80
+includes it. `state_pension_reported_excluding_age_addition` takes the data
+year's addition off, at the legislated 25p from 80, and the other three
+components split what is left. The addition is part of `state_pension`, so
+it is taxed and means-tested as the pension is. It is an increase of the
+pension (s.79(1)), so the model taxes it with the pension it increases:
+[ITEPA 2003 s.577](https://www.legislation.gov.uk/ukpga/2003/1/section/577)
+charges the retirement pensions under SSCBA 1992 ss.44, 48A to 48BB, 51 and
+78 as pension income, without naming s.79, and s.677 does not exempt the age
+addition (the pre-2003 charge in ICTA 1988 s.617(1) reached every benefit
+under Parts II to IV of the 1992 Act not excepted, and the age addition was
+not excepted). Pension Credit counts it as retirement pension income
+([State Pension Credit Act 2002 s.16(1)(e)](https://www.legislation.gov.uk/ukpga/2002/16/section/16)),
+as do Universal Credit (Universal Credit Regulations 2013 regs 66(1)(a) and 67) and
+pension-age Housing Benefit (Housing Benefit (State Pension Credit)
+Regulations 2006 reg 29(1)(c)). It never reduces Carer's Allowance: an age
+addition is adjusted only by reference to another age addition
+([Overlapping Benefits Regulations 1979 reg 4(3)](https://www.legislation.gov.uk/uksi/1979/597/regulation/4)
+and Sch 1 row 4), so `overlapping_state_pension` leaves it out. It does
+reduce Scotland's Carer Support Payment: that payment overlaps with a
+Retirement Pension, defined as "a pension payable under Part II and Part III
+of the 1992 Act, excluding any additional pension or graduated retirement
+benefit"
+([SSI 2023/302 reg 16(3)(a) and (6)](https://www.legislation.gov.uk/ssi/2023/302/regulation/16)),
+and the age addition is in Part III. So
+`carer_support_payment_overlapping_state_pension` keeps it in.
+
+Two edges. A basic State Pension recipient over 80 whose reported amount is
+below the addition (under 25p a week) has a reported amount of nil once the
+addition is taken off, and is paid the £13 a year, which is more than they
+reported. And the contributed `gov.contrib.cec.state_pension_increase`
+reform scales `state_pension` as a whole, age addition included, although no
+Up-rating Order raises the age addition.
+
+By default, basic, new and additional State Pension split the amount a person
+reported in the data year (the dataset's first year), less any age addition,
+by the person's `state_pension_type` in the year simulated, for anyone over
+State Pension age:
 
 - The part up to that type's full rate in the data year is basic or new
   State Pension. It is uprated by the type's full rate: the year's over the
@@ -63,9 +225,19 @@ less (s.151A(3)). The model pays exactly September CPI, the floor and what
 every Order has given. A reform that raises the part above the full rate by
 more has no parameter to set; it needs a reform to this variable.
 
-One simplification remains: additional pension inside a reported total
-below the full basic rate is not separated, so it is uprated with the full
-rate (as `overlapping_state_pension` also notes).
+A dataset can separate additional pension even below the full rate. Supply
+`state_pension_flat_share`, `state_pension_addon_weekly_base` and
+`state_pension_split_type` (BASIC, NEW or NONE) for its first year only.
+The share times that year's legislated weekly rate plus the weekly add-on
+must match the weekly report less any age addition, allowing for rounding.
+The person must have reached State Pension age in that year and have the
+fitted BASIC or NEW type both then and in the simulated year. Otherwise
+the model uses the default split for that person. It warns about mismatched
+types and amounts on positive reports. Use NOT_SUPPLIED with two zeros for
+someone without a split. Invalid amounts and incomplete monetary pairs raise
+an error. A stored, redefined or abolished component takes precedence and
+disables the split for that period. After raw holder edits or deletions,
+call `simulation.reset_calculations()` before calculating again.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
 new State Pension. A reform that sets a full rate to zero leaves additional
@@ -195,8 +367,9 @@ eligibility from `is_SP_age` or the individual threshold from `state_pension_age
 ## Uprating
 
 State Pension flat-rate parameters live in
-`gov/dwp/state_pension/basic_state_pension/amount.yaml` and
-`gov/dwp/state_pension/new_state_pension/amount.yaml`. Published rates run
+`gov/dwp/state_pension/basic_state_pension/amount.yaml`,
+`gov/dwp/state_pension/new_state_pension/amount.yaml` and
+`gov/dwp/state_pension/category_d/amount.yaml`. Enacted rates run
 to 2026-27. Each later April, `create_rate_projection.py` raises the
 previous year's rate by that year's growth in
 `gov.economic_assumptions.indices.triple_lock`, built from the yearly rates
@@ -460,8 +633,13 @@ part of the widening.
 | Protected Payment only computed for BASIC-type recipients | Fixed | #1634 (ASP now extends to NEW) |
 | `additional_state_pension` split the reported amount by the data year's State Pension type, paying part of it twice for records moving from basic to new cohorts | Fixed | #1921 |
 | `additional_state_pension` uprated additional pensions and protected payments by the full rate (the triple lock), not September CPI | Fixed | #1941 |
+| The 25p age addition at 80 was not modelled: in the reported amount it was uprated as additional pension, and no one who turned 80 later got it | Fixed | #2139 |
 
 ### What's still open
+
+- Category D entitlement beyond the bounded household financial assessment,
+  including population entitlement, historical rates and the excluded cases
+  listed above: [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
 
 - The data year's shortfall in the enhanced FRS:
   [policyengine-uk-data#493](https://github.com/PolicyEngine/policyengine-uk-data/issues/493).

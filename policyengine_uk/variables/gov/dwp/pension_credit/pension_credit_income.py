@@ -1,4 +1,9 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_capital import (
+    allocate_part_2_disregard,
+    part_2_capital_income_components,
+)
+from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
 
 
 class pension_credit_income(Variable):
@@ -14,8 +19,15 @@ class pension_credit_income(Variable):
     )
     documentation = (
         "Income and deductions of the claimant and partner, together with "
-        "benefit-unit income sources. Dependants' income and deductions "
-        "are excluded."
+        "benefit-unit income sources. The formula leaves out dependants' "
+        "income and deductions. It includes reported Part 2 capital income "
+        "regardless of the capital's value and counts any share in private "
+        "pension income once. The formula adds other matched Part 2 "
+        "receipts at their gross amount, then subtracts the capped separate "
+        "payment disregard. Regulation 17(10)(a) disregards tax on income "
+        "taken into account. Within each source the model gives counted "
+        "receipts the allowances first. The regulation does not prescribe "
+        "this order. Tax on separately disregarded receipts is excluded."
     )
 
     def formula(benunit, period, parameters):
@@ -36,6 +48,22 @@ class pension_credit_income(Variable):
             else:
                 total += add(benunit, period, [source])
 
+        # Under Schedule IV paragraph 18, DWP excepts Part II capital
+        # from the actual-income disregard at any capital value.
+        matched, private_pension_part_2_income, disregarded = (
+            part_2_capital_income_components(person, period)
+        )
+        # Removing a source before matching could reassign its trust
+        # income to unrelated interest when a reform counts that source.
+        other_part_2_income = sum(
+            amount for source, amount in matched.items() if source not in sources
+        )
+        total += benunit.sum(
+            (other_part_2_income - disregarded) * is_claimant_or_partner
+        )
+        if "private_pension_income" not in sources:
+            total += benunit.sum(private_pension_part_2_income * is_claimant_or_partner)
+
         # Benefit-unit sources (pension_credit_earnings, which already counts
         # only the claimant and partner, working tax credit and tariff income)
         # are counted once.
@@ -47,16 +75,38 @@ class pension_credit_income(Variable):
         pension_contributions = benunit.sum(
             person("pension_contributions", period) * is_claimant_or_partner
         )
-        # Self-employed earnings are net of the notional tax and contributions
-        # of the Computation of Earnings Regulations 1996 reg. 14, in place of
-        # those actually payable on the profit (reg. 17(11)).
-        tax = benunit.sum(
+        # Reg 17(10)(a) disregards tax on income that DWP takes into account.
+        # Reg 17(11) replaces tax and contributions on self-employed earnings
+        # with notional amounts under the Computation of Earnings Regulations
+        # 1996 reg 14.
+        # The deduction can be negative for one person, where another
+        # member's earnings move a Step 7 charge off them. The test takes the
+        # counted members' sum less the tax actually payable on self-employed
+        # profit, which the notional tax replaces, and floors that at nil, so
+        # it never adds tax to income.
+        counted, pension_disregard = allocate_part_2_disregard(matched, disregarded)
+        miscellaneous_disregard = matched.get("miscellaneous_income", 0) - counted.get(
+            "miscellaneous_income", 0
+        )
+        income_tax = max_(
+            0,
+            part_2_legacy_income_tax(
+                benunit,
+                period,
+                parameters,
+                is_claimant_or_partner,
+                counted,
+                pension_disregard,
+                miscellaneous_disregard,
+            )
+            - benunit("pension_credit_self_employment_income_tax", period),
+        )
+        tax = income_tax + benunit.sum(
             (
                 add(
                     person,
                     period,
                     [
-                        "income_tax_before_winter_fuel_payment_charge",
                         "national_insurance",
                         "pension_credit_self_employment_deductions",
                     ],
@@ -64,7 +114,7 @@ class pension_credit_income(Variable):
                 - add(person, period, ["ni_class_2", "ni_class_4"])
             )
             * is_claimant_or_partner
-        ) - benunit("pension_credit_self_employment_income_tax", period)
+        )
         pen_con_deduction_rate = pc.income.pension_contributions_deduction
         deductions = tax + pension_contributions * pen_con_deduction_rate
         # Schedule VI earnings disregards (reg. 17(9)).
