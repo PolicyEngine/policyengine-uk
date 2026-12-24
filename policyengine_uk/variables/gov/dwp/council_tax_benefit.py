@@ -19,8 +19,9 @@ class council_tax_benefit(Variable):
     documentation = (
         "A family that claims gets the simulated reduction where the model "
         "simulates its own scheme, and its reported reduction otherwise. "
-        "Beside a paying simulated claim, a jointly liable family's report "
-        "is capped at its share of the bill. If the share may count a "
+        "Beside a simulated claim, even one that comes to nothing, a jointly "
+        "liable family's report is capped at its share of the bill. If the "
+        "share may count a "
         "student who should be excluded, the report stands only if the "
         "combined awards fit within the bill. A family that cannot claim "
         "keeps a reported reduction only where no claim in its household "
@@ -56,7 +57,8 @@ class council_tax_benefit(Variable):
         )
         paid_in_household = household_total((supported & claimant) * simulated)
         reports = household_total((~supported & claimant) * reported)
-        # SI 2012/2885 Sch 1 para 7(3)-(5). Enrolment alone does not show
+        # SI 2012/2885 Sch 1 para 7(3)-(5). The share depends on who is liable,
+        # not on what the other claims come to. Enrolment alone does not show
         # whether a course is full time. Keep a report above an uncertain
         # share only when all the awards together fit within the bill.
         counted_may_be_student = (
@@ -68,7 +70,7 @@ class council_tax_benefit(Variable):
             benunit.max(person.household.sum(counted_may_be_student)) > 0
         )
         reported_claim = where(
-            (paid_in_household > 0)
+            household_simulates
             & (share < 1)
             & (~share_may_count_student | (paid_in_household + reports > liability)),
             min_(reported, liability * share),

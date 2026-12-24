@@ -330,6 +330,105 @@
     council_tax_benefit: [900, 900]
     council_tax_reduction: 1_800
 
+- name: Reports are limited to their shares beside a simulated claim that comes to nothing
+  # Each person is liable for an equal share of the bill (SI 2012/2885 Sch 1 para
+  # 7(3)), whatever the pensioner's own claim comes to. Three people and a
+  # 2,250.06 bill: 750.02 each. (17,062.10 - 13,312) x 20% = 750.02, so the
+  # pensioner's income uses up the reduction exactly. Two people and a 2,250.04
+  # bill: 1,125.02 each, and (18,937.10 - 13,312) x 20% = 1,125.02. The third
+  # home is the second with a pensioner who doesn't claim.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_head:
+        age: 75
+        is_household_head: true
+      a_sharer_1:
+        age: 40
+        council_tax_benefit_reported: 1_400
+      a_sharer_2:
+        age: 40
+        council_tax_benefit_reported: 1_400
+      b_head:
+        age: 75
+        is_household_head: true
+      b_sharer:
+        age: 40
+        council_tax_benefit_reported: 1_400
+      c_head:
+        age: 75
+        is_household_head: true
+      c_sharer:
+        age: 40
+        council_tax_benefit_reported: 1_400
+    benunits:
+      a_head_family:
+        members: [a_head]
+        would_claim_uc: false
+        would_claim_pc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_amount: 13_312
+        council_tax_reduction_applicable_income: 17_062.10
+      a_sharer_1_family:
+        members: [a_sharer_1]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+      a_sharer_2_family:
+        members: [a_sharer_2]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+      b_head_family:
+        members: [b_head]
+        would_claim_uc: false
+        would_claim_pc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_amount: 13_312
+        council_tax_reduction_applicable_income: 18_937.10
+      b_sharer_family:
+        members: [b_sharer]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+      c_head_family:
+        members: [c_head]
+        would_claim_uc: false
+        would_claim_pc: false
+        would_claim_council_tax_reduction: false
+        council_tax_reduction_applicable_amount: 13_312
+        council_tax_reduction_applicable_income: 0
+      c_sharer_family:
+        members: [c_sharer]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+    households:
+      a_home:
+        members: [a_head, a_sharer_1, a_sharer_2]
+        rent: 18_000
+        tenure_type: RENT_PRIVATELY
+        council_tax: 2_250.06
+        savings: 0
+        country: ENGLAND
+        local_authority: MAIDSTONE
+      b_home:
+        members: [b_head, b_sharer]
+        rent: 18_000
+        tenure_type: RENT_PRIVATELY
+        council_tax: 2_250.04
+        savings: 0
+        country: ENGLAND
+        local_authority: MAIDSTONE
+      c_home:
+        members: [c_head, c_sharer]
+        rent: 18_000
+        tenure_type: RENT_PRIVATELY
+        council_tax: 2_250.04
+        savings: 0
+        country: ENGLAND
+        local_authority: MAIDSTONE
+  output:
+    council_tax_benefit: [0, 750.02, 750.02, 0, 1_125.02, 0, 1_125.02]
+    council_tax_reduction: [1_500.04, 1_125.02, 1_125.02]
+
 - name: Newham, the head's disability exempts only the head's claim from non-dependant deductions
   period: 2026
   absolute_error_margin: 0.01
