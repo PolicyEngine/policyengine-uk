@@ -459,6 +459,30 @@ Scenario(
 )
 ```
 
+The settings for other reforms that start in April 2030 are below. Each names
+all the levers it needs, because the baseline changes two of them in 2030.
+
+| Reform from April 2030 | `include_earnings` | `include_inflation` | `minimum_rate` | `earnings_path_guarantee` |
+|---|---|---|---|---|
+| Full triple lock | true | true | 0.025 | false |
+| Double lock (earnings or CPI) | true | true | 0 | false |
+| CPI link | false | true | 0 | false |
+| Freeze | false | false | 0 | false |
+| Earnings link | set `active` to false; the others then have no effect | | | |
+
+A reform written before the adjusted triple lock entered the baseline may leave
+out `earnings_path_guarantee`. The guarantee then still applies: a freeze, for
+example, would rise with earnings.
+
+A reform changes the rates, not the way the model reads a pension reported for a
+household. The model splits a reported State Pension into the flat-rate part and
+an additional part at the baseline's full rate in the year of the report. Someone
+who reports £14,892.80 for 2032-33, the full new State Pension under the full
+triple lock, has £13.00 more than the baseline's £14,879.80. The model treats
+that £13.00 as additional pension, and pays it on top of the higher rate under
+the reform above. A pension reported for a year before 2032-33 isn't affected,
+because the full rates are the same under both.
+
 Each guaranteed year, the rise is the highest of the triple lock elements
 still included and the rise needed to reach the earnings path, rounded up to
 0.1 percentage points.

@@ -67,6 +67,10 @@ def new_state_pension_weekly(parameters, year):
     return parameters.gov.dwp.state_pension.new_state_pension.amount(f"{year}-06-01")
 
 
+def basic_state_pension_weekly(parameters, year):
+    return parameters.gov.dwp.state_pension.basic_state_pension.amount(f"{year}-06-01")
+
+
 def minimum_guarantee_weekly(parameters, relation_type, year):
     guarantee = parameters.gov.dwp.pension_credit.guarantee_credit.minimum_guarantee
     return getattr(guarantee, relation_type)(f"{year}-06-01")
@@ -236,6 +240,9 @@ def test_adjusted_triple_lock_on_the_october_2026_forecast():
     £279.15 x 1.025 = £286.1288, £286.15 x 1.028 = £294.1622 and £294.15 x
     1.031 = £303.2687, against £279.15 x 1.026 = £286.4079, £286.40 x 1.029 =
     £294.7056 and £294.70 x 1.031 = £303.8357, each to the nearest 5p.
+
+    The basic State Pension is £213.90 under both in 2031-32. Then £219.2475,
+    £225.389 and £232.3874, against £219.4614, £225.8141 and £232.7998.
     """
     adjusted = system.parameters
     full = parameters_under(FULL_TRIPLE_LOCK)
@@ -247,11 +254,17 @@ def test_adjusted_triple_lock_on_the_october_2026_forecast():
     assert [uprating(full, year) for year in years] == pytest.approx(
         [0.025, 0.025, 0.026, 0.029, 0.031]
     )
-    assert [new_state_pension_weekly(adjusted, year) for year in range(2031, 2035)] == (
-        pytest.approx([279.15, 286.15, 294.15, 303.25], abs=1e-9)
+    assert [new_state_pension_weekly(adjusted, year) for year in years] == (
+        pytest.approx([272.35, 279.15, 286.15, 294.15, 303.25], abs=1e-9)
     )
-    assert [new_state_pension_weekly(full, year) for year in range(2031, 2035)] == (
-        pytest.approx([279.15, 286.40, 294.70, 303.85], abs=1e-9)
+    assert [new_state_pension_weekly(full, year) for year in years] == (
+        pytest.approx([272.35, 279.15, 286.40, 294.70, 303.85], abs=1e-9)
+    )
+    assert [basic_state_pension_weekly(adjusted, year) for year in years] == (
+        pytest.approx([208.70, 213.90, 219.25, 225.40, 232.40], abs=1e-9)
+    )
+    assert [basic_state_pension_weekly(full, year) for year in years] == (
+        pytest.approx([208.70, 213.90, 219.45, 225.80, 232.80], abs=1e-9)
     )
     # Pension Credit's guarantee keeps its own link to each year's earnings.
     for year in years:
@@ -259,6 +272,120 @@ def test_adjusted_triple_lock_on_the_october_2026_forecast():
             assert minimum_guarantee_weekly(
                 adjusted, relation_type, year
             ) == minimum_guarantee_weekly(full, relation_type, year)
+
+
+def pensioner_in_2032(changes=None, **amounts):
+    """A single homeowner of 70 in 2032-33, with these annual amounts."""
+    return Simulation(
+        situation={
+            "people": {
+                "person": {
+                    "age": {2032: 70},
+                    **{name: {2032: amount} for name, amount in amounts.items()},
+                }
+            },
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {
+                "household": {
+                    "members": ["person"],
+                    "region": {2032: "NORTH_EAST"},
+                    "tenure_type": {2032: "OWNED_OUTRIGHT"},
+                }
+            },
+        },
+        scenario=changes
+        and Scenario(parameter_changes=changes, applied_before_data_load=True),
+    )
+
+
+def amount_in_2032(simulation, name):
+    return float(simulation.calculate(name, 2032).sum())
+
+
+@pytest.mark.parametrize(
+    "private_pension, tax_change, pension_credit_change, net_change",
+    [(5_000, 2.60, 0, 10.40), (0, 2.60, -10.40, 0)],
+    ids=["private pension", "no other income"],
+)
+def test_what_the_adjustment_takes_from_a_pensioner_in_2032(
+    private_pension, tax_change, pension_credit_change, net_change
+):
+    """The full new State Pension is 52 x £286.15 = £14,879.80 for 2032-33, and
+    52 x £286.40 = £14,892.80 under the full triple lock, £13.00 more. Income
+    Tax takes 20% of that, £2.60, which leaves £10.40. With £5,000 of private
+    pension there is no Pension Credit, so all of it is lost. With no other
+    income, Guarantee Credit tops up income after tax to the same £280.59 a week
+    under both, so nothing is."""
+    amounts = {
+        "state_pension_reported": 286.15 * WEEKS_IN_YEAR,
+        "private_pension_income": private_pension,
+    }
+    adjusted = pensioner_in_2032(**amounts)
+    full = pensioner_in_2032(FULL_TRIPLE_LOCK, **amounts)
+
+    def lost(name):
+        return amount_in_2032(full, name) - amount_in_2032(adjusted, name)
+
+    assert amount_in_2032(adjusted, "state_pension") == pytest.approx(
+        14_879.80, abs=0.01
+    )
+    assert lost("state_pension") == pytest.approx(13.00, abs=0.01)
+    assert lost("income_tax") == pytest.approx(tax_change, abs=0.01)
+    assert lost("pension_credit") == pytest.approx(pension_credit_change, abs=0.01)
+    assert lost("household_net_income") == pytest.approx(net_change, abs=0.01)
+
+
+def test_a_pension_reported_for_2032_is_split_at_the_baseline_full_rate():
+    """£14,892.80 is the full new State Pension under the full triple lock, but
+    £13.00 more than the baseline's £14,879.80. The model reads the £13.00 as
+    additional pension, under the baseline and under the reform."""
+    for changes, new in ((None, 14_879.80), (FULL_TRIPLE_LOCK, 14_892.80)):
+        simulation = pensioner_in_2032(changes, state_pension_reported=14_892.80)
+        assert amount_in_2032(simulation, "new_state_pension") == pytest.approx(
+            new, abs=0.01
+        )
+        assert amount_in_2032(simulation, "additional_state_pension") == (
+            pytest.approx(13.00, abs=0.01)
+        )
+
+
+@pytest.mark.parametrize("route", ["scenario", "reform dictionary"])
+@pytest.mark.parametrize(
+    "earnings, inflation, minimum, rises, weekly",
+    [
+        # £265.70 x 1.11 = £294.927, x 1.025 = £302.3238 and x 1.10 = £332.53.
+        (True, True, 0.025, [0.11, 0.025, 0.10], [294.95, 302.30, 332.55]),
+        (True, True, 0, [0.11, 0, 0.10], [294.95, 294.95, 324.45]),
+        (False, True, 0, [0.11, 0, 0.01], [294.95, 294.95, 297.90]),
+        (False, False, 0, [0, 0, 0], [265.70, 265.70, 265.70]),
+    ],
+    ids=["full triple lock", "double lock", "CPI link", "freeze"],
+)
+def test_reforms_that_replace_the_adjusted_triple_lock(
+    route, earnings, inflation, minimum, rises, weekly
+):
+    """Each reform in the table in state-pension.md gives its own rule from
+    April 2030, whatever the forecasts: here earnings inputs of 8%, -4% and 10%
+    and CPI of 11%, -2% and 1% for April 2030 to April 2032."""
+    period = "year:2030-01-01:100"
+    changes = {
+        f"{INPUTS}.awe_total_pay_may_july": {"2029": 0.08, "2030": -0.04, "2031": 0.1},
+        f"{INPUTS}.cpi_september": {"2029": 0.11, "2030": -0.02, "2031": 0.01},
+        f"{TRIPLE_LOCK}.include_earnings": {period: earnings},
+        f"{TRIPLE_LOCK}.include_inflation": {period: inflation},
+        f"{TRIPLE_LOCK}.minimum_rate": {period: minimum},
+        f"{TRIPLE_LOCK}.earnings_path_guarantee": {period: False},
+    }
+    if route == "scenario":
+        parameters = parameters_under(changes)
+    else:
+        simulation = Simulation(situation=PENSIONER, reform=changes)
+        parameters = simulation.tax_benefit_system.parameters
+    years = range(2030, 2033)
+    assert [uprating(parameters, year) for year in years] == pytest.approx(rises)
+    assert [new_state_pension_weekly(parameters, year) for year in years] == (
+        pytest.approx(weekly, abs=1e-9)
+    )
 
 
 def test_horizon_runs_to_the_end_of_the_economic_assumptions():

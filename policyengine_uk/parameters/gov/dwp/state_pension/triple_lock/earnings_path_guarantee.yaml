@@ -23,9 +23,11 @@ metadata:
     year's percentage and rounded to the nearest 5p
     (gov.dwp.state_pension.weekly_rate_rounding), as Social Security
     Administration Act 1992 s.150A(4) allows even below the minimum, so the
-    rate can sit a few pence below the earnings path. Changes take effect through
-    Scenario(parameter_changes=...), which rebuilds the uprating rates; a
-    reform dictionary changes this parameter but not the rates.
+    rate can sit a few pence below the earnings path.
+    A freeze, a CPI link or a double lock from 2030 needs this guarantee
+    false as well; otherwise it still raises the pension to the earnings path.
+    A change rebuilds the uprating rates, whether it comes through
+    Scenario(parameter_changes=...) or a reform dictionary.
   reference:
     - title: Budget 2026, paragraph 5.23 and Box 5A
       href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html
