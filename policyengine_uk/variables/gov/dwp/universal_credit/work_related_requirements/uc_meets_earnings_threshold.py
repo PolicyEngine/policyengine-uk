@@ -1,6 +1,11 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.uc_earnings_threshold import year_at_earnings_threshold
+from policyengine_uk.utils.uc_earnings_threshold import (
+    minimum_wage_in_october,
+    threshold_hourly_rate,
+    threshold_hours,
+    year_at_hours_threshold,
+)
 from policyengine_uk.utils.uc_work_related_requirements import claimants
 
 
@@ -21,9 +26,10 @@ class uc_meets_earnings_threshold(Variable):
         "the minimum income floor treats them as having earned income. DWP "
         "calls the individual and couple amounts the conditionality earnings "
         "thresholds. False for a claimant who has no requirements for another "
-        "reason, such as caring: the regulations set them no threshold. For "
-        "2015-16 the comparison is of weekly earnings, which a monthly one "
-        "replaced in November 2015."
+        "reason, such as caring: the regulations set them no threshold. Each "
+        "year uses the minimum wage and the rules in force on 6 October, "
+        "halfway through it. For 2015-16 that is a comparison of weekly "
+        "earnings, which a monthly one replaced in November 2015."
     )
     definition_period = YEAR
     reference = [
@@ -42,17 +48,18 @@ class uc_meets_earnings_threshold(Variable):
     ]
 
     def formula(person, period, parameters):
-        p = parameters(period)
-        work = p.gov.dwp.universal_credit.work_requirements
-
+        work = parameters(period).gov.dwp.universal_credit.work_requirements
+        wage, apprentice_rate = minimum_wage_in_october(period, parameters)
         year = period.start.year
         member = person("is_uc_assessed_claimant", period)
         # Whole pence, so that two partners' earnings add up exactly.
         earnings = whole_pence(person("uc_gross_earned_income", period))
         # Reg. 90(2), and reg. 90(3)(b)(ii) for a partner who cannot be a
         # joint claimant.
-        threshold = year_at_earnings_threshold(
-            person("uc_minimum_income_floor_gross", period) / WEEKS_IN_YEAR, year
+        threshold = year_at_hours_threshold(
+            threshold_hourly_rate(person, period, wage),
+            threshold_hours(person, period, parameters),
+            year,
         )
         individual = earnings >= threshold
         # Reg. 90(3): "the couple's combined monthly earnings" against the sum
@@ -65,10 +72,7 @@ class uc_meets_earnings_threshold(Variable):
             work.apprentice_threshold_hours, person("uc_expected_hours", period)
         )
         apprentice = person("is_apprentice", period) & (
-            earnings
-            >= year_at_earnings_threshold(
-                p.gov.hmrc.minimum_wage.apprentice * apprentice_hours, year
-            )
+            earnings >= year_at_hours_threshold(apprentice_rate, apprentice_hours, year)
         )
         # Reg. 90(5): "treated as having earned income in accordance with
         # regulation 62". The floor changes earned income only for a claimant

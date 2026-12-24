@@ -1,0 +1,242 @@
+"""The Universal Credit earnings thresholds against a rule written out by hand.
+
+Regulation 90 of the Universal Credit Regulations 2013 sets a claimant's
+threshold as the pay for a number of weekly hours at a minimum wage rate, and
+regulation 99(6) sets the administrative earnings threshold. The model reads
+both on 6 October. The tables here are transcribed from the amending
+regulations, not read from the parameter files, and the thresholds are worked
+out in exact fractions.
+"""
+
+import math
+import random
+from fractions import Fraction
+
+import numpy as np
+import pytest
+from policyengine_core.periods import period
+
+from policyengine_uk import Simulation
+from policyengine_uk.system import system
+
+# The hourly rates in force on 6 October of each year: apprentice, under 18,
+# 18 to 20, 21 to 22, 23 to 24, and 25 or over.
+RATES = {
+    2015: ("3.30", "3.87", "5.30", "6.70", "6.70", "6.70"),  # S.I. 2015/1724
+    2016: ("3.40", "4.00", "5.55", "6.95", "6.95", "7.20"),  # S.I. 2016/68, 953
+    2017: ("3.50", "4.05", "5.60", "7.05", "7.05", "7.50"),  # S.I. 2017/465
+    2018: ("3.70", "4.20", "5.90", "7.38", "7.38", "7.83"),  # S.I. 2018/455
+    2019: ("3.90", "4.35", "6.15", "7.70", "7.70", "8.21"),  # S.I. 2019/603
+    2020: ("4.15", "4.55", "6.45", "8.20", "8.20", "8.72"),  # S.I. 2020/338
+    2021: ("4.30", "4.62", "6.56", "8.36", "8.91", "8.91"),  # S.I. 2021/329
+    2022: ("4.81", "4.81", "6.83", "9.18", "9.50", "9.50"),  # S.I. 2022/382
+    2023: ("5.28", "5.28", "7.49", "10.18", "10.42", "10.42"),  # S.I. 2023/354
+    2024: ("6.40", "6.40", "8.60", "11.44", "11.44", "11.44"),  # S.I. 2024/432
+    2025: ("7.55", "7.55", "10.00", "12.21", "12.21", "12.21"),  # S.I. 2025/401
+    2026: ("8.00", "8.00", "10.85", "12.71", "12.71", "12.71"),  # S.I. 2026/357
+}
+AGES = (17, 20, 22, 24, 30)
+# 16.4 hours at 7.50 (2017) and 16.2 and 27.3 at 10.00 (2025) make a whole
+# number of pounds a month. 16.3 at 10.42 (2023) and 27.38 at 12.71 (2026) are
+# less than a tenth of a penny short of one.
+HOURS = ("16", "16.2", "16.3", "16.4", "25", "27.3", "27.38", "30", "33.33", "35")
+
+# The year's pay that reaches the administrative threshold, for one claimant
+# and for a couple.
+ADMINISTRATIVE = {
+    2015: ("4061.20", "6492.20"),  # 73.10 + 5 and 114.85 + 10 a week
+    2016: ("4056", "6492"),
+    2017: ("4056", "6492"),
+    2018: ("4056", "6492"),
+    2019: ("4056", "6492"),
+    2020: ("4116", "6588"),  # 74.35 + 5 and 116.80 + 10
+    2021: ("4140", "6624"),  # 74.70 + 5 and 117.40 + 10
+    2022: ("5928", "9384"),  # 12 and 19 hours
+    2023: ("8124", "12996"),  # 15 and 24 hours
+    2024: ("10704", "17244"),  # 18 and 29 hours
+    2025: ("11424", "18408"),
+    2026: ("11892", "19164"),
+}
+
+
+def year_in_pence(rate, hours, year):
+    """The year's pay, in pence, that just reaches the threshold."""
+    weekly = Fraction(rate) * Fraction(hours)
+    if year == 2015:
+        # Weekly, to the nearest penny.
+        return math.floor(weekly * 100 + Fraction(1, 2)) * 52
+    # Monthly, with any fraction of a pound disregarded.
+    return math.floor(weekly * 52 / 12) * 12 * 100
+
+
+def simulate(families, year, reform=None):
+    """One benefit unit and household for each list of people."""
+    people, benunits, households = {}, {}, {}
+    for number, family in enumerate(families):
+        names = []
+        for place, person in enumerate(family):
+            name = f"p{number}_{place}"
+            people[name] = {
+                key: {year: value}
+                for key, value in {
+                    "is_uc_claimant": True,
+                    "uc_is_ineligible_partner": False,
+                    **person,
+                }.items()
+            }
+            names.append(name)
+        benunits[f"b{number}"] = {"members": names, "is_uc_entitled": {year: True}}
+        households[f"h{number}"] = {"members": names}
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
+    )
+
+
+@pytest.mark.parametrize("year", RATES)
+def test_the_rates_are_those_in_force_on_6_october(year):
+    from policyengine_uk.utils.uc_earnings_threshold import minimum_wage_in_october
+
+    by_age, apprentice = minimum_wage_in_october(period(year), system.parameters)
+    expected = [float(rate) for rate in RATES[year]]
+    assert apprentice == pytest.approx(expected[0])
+    assert by_age.calc(np.array(AGES)) == pytest.approx(expected[1:])
+
+
+@pytest.mark.parametrize("year", RATES)
+def test_single_claimants_a_penny_either_side(year):
+    """Every age band, whole and fractional hours, and an apprentice."""
+    families, expected = [], []
+    apprentice_rate, *rates = RATES[year]
+    for hours in HOURS:
+        cases = [
+            ({"age": age}, year_in_pence(rate, hours, year))
+            for age, rate in zip(AGES, rates)
+        ]
+        apprentice_hours = min(Fraction(hours), 30)
+        cases.append(
+            (
+                {"age": 20, "is_apprentice": True},
+                min(
+                    year_in_pence(apprentice_rate, apprentice_hours, year),
+                    year_in_pence(rates[1], hours, year),
+                ),
+            )
+        )
+        for person, threshold in cases:
+            for pence in (-1, 0, 1):
+                pay = (threshold + pence) / 100
+                families.append(
+                    [
+                        {
+                            **person,
+                            "uc_expected_hours": float(hours),
+                            "employment_income": pay,
+                        }
+                    ]
+                )
+                expected.append(pence >= 0)
+    met = simulate(families, year).calculate("uc_meets_earnings_threshold", year)
+    wrong = [f for f, m, e in zip(families, met, expected) if bool(m) != e]
+    assert not wrong, (len(wrong), wrong[:5])
+
+
+@pytest.mark.parametrize("year", RATES)
+def test_couples_a_penny_either_side(year):
+    """Drawn couples: both thresholds are added, and a partner who cannot
+    claim adds 35 hours at the national living wage."""
+    draw = random.Random(year)
+    rates = RATES[year][1:]
+    families, expected = [], []
+    for number in range(150):
+        family, thresholds = [], []
+        for place in range(2):
+            band = draw.randrange(len(AGES))
+            hours, person = draw.choice(HOURS), {"age": AGES[band]}
+            rate = rates[band]
+            if draw.random() < 0.2:
+                # Work preparation: 16 hours whatever the expected hours.
+                person["uc_limited_capability_for_work"] = True
+                person["uc_expected_hours"] = float(hours)
+                hours = "16"
+            elif place == 1 and draw.random() < 0.3:
+                person["uc_is_ineligible_partner"] = True
+                hours, rate = "35", rates[-1]
+            else:
+                person["uc_expected_hours"] = float(hours)
+            family.append(person)
+            thresholds.append(year_in_pence(rate, hours, year))
+        total = sum(thresholds) + (number % 3) - 1
+        first = draw.randrange(total + 1)
+        pays = [first, total - first]
+        for person, pay in zip(family, pays):
+            person["employment_income"] = pay / 100
+        families.append(family)
+        for person, pay, threshold in zip(family, pays, thresholds):
+            expected.append(
+                not person.get("uc_is_ineligible_partner", False)
+                and (pay >= threshold or total >= sum(thresholds))
+            )
+    met = simulate(families, year).calculate("uc_meets_earnings_threshold", year)
+    wrong = [n // 2 for n, (m, e) in enumerate(zip(met, expected)) if bool(m) != e]
+    assert not wrong, (len(wrong), [families[n] for n in wrong[:3]])
+
+
+@pytest.mark.parametrize("year", ADMINISTRATIVE)
+def test_administrative_threshold_a_penny_either_side(year):
+    single, couple = (int(Fraction(pay) * 100) for pay in ADMINISTRATIVE[year])
+    # From November 2015 until 26 September 2022 the amount for one claimant
+    # was for single claimants only.
+    own_counts = year == 2015 or year >= 2022
+    families, expected = [], []
+    for pence in (-1, 0, 1):
+        families.append([{"age": 30, "employment_income": (single + pence) / 100}])
+        expected.append(pence >= 0)
+        # The second partner earns more than the amount for one claimant.
+        pays = (1001, couple + pence - 1001)
+        families.append([{"age": 30, "employment_income": pay / 100} for pay in pays])
+        for pay in pays:
+            expected.append(pence >= 0 or (own_counts and pay >= single))
+    simulation = simulate(families, year)
+    met = simulation.calculate("uc_meets_administrative_earnings_threshold", year)
+    assert [bool(m) for m in met] == expected
+
+
+@pytest.mark.parametrize(
+    "year,key,rate,threshold",
+    [
+        # A change from the October rise on, which the yearly rate leaves out.
+        (2016, "2016-10-01.2017-03-31", 9.0, 9.0),
+        # A change part-way through a later year.
+        (2026, "2026-07-01.2100-12-31", 15.0, 15.0),
+        # A change after 6 October is too late for the year.
+        (2026, "2026-11-01.2100-12-31", 15.0, 12.71),
+        # A whole year, and 1 January alone, which also sets the yearly rate.
+        (2016, "2016", 9.0, 9.0),
+        (2026, "2026", 15.0, 15.0),
+        (2026, "2026-01-01", 15.0, 15.0),
+    ],
+)
+@pytest.mark.filterwarnings("ignore")
+def test_a_reformed_wage_moves_the_threshold(year, key, rate, threshold):
+    path = "gov.hmrc.minimum_wage.non_apprentice[4].amount"
+    at = year_in_pence(str(threshold), "35", year)
+    families = [
+        [{"age": 30, "employment_income": (at + pence) / 100}] for pence in (-1, 0)
+    ]
+    met = simulate(families, year, {path: {key: rate}}).calculate(
+        "uc_meets_earnings_threshold", year
+    )
+    assert [bool(m) for m in met] == [False, True]
+
+
+def test_hours_that_storage_moves_are_read_as_entered():
+    """16.4 hours at 7.50 are 533 a month exactly, though 16.4 is stored as a
+    little less. 16.3 at 10.42 are 735.9993, so 735."""
+    from policyengine_uk.utils.uc_earnings_threshold import year_at_hours_threshold
+
+    hours = np.array([16.4, 16.3, 0], dtype=np.float32)
+    rates = np.array([7.50, 10.42, 7.50])
+    pence = year_at_hours_threshold(rates, hours, 2023)
+    assert pence.tolist() == [533 * 1200, 735 * 1200, 0]
+    assert year_at_hours_threshold(np.zeros(0), np.zeros(0), 2023).shape == (0,)
