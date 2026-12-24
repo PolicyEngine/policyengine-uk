@@ -396,22 +396,18 @@ def _detached_from(
 
 
 def _separate_copy(dataset):
-    """A copy of a UK dataset that shares nothing either holder can change:
-    its year objects, tables and metadata are its own.
+    """A copy of a UK dataset with year objects, tables, columns and metadata
+    of its own.
 
-    From pandas 3, a shallow copy of a table shares each column's memory only
-    until either table writes to it, so copying a large dataset costs little.
-    Earlier versions also share the writes, so they need a full copy.
+    Each column is copied in full. A shallow copy would share its memory, and
+    a write through ``Series.array`` reaches shared memory in pandas 3 too.
     """
     if isinstance(dataset, UKMultiYearDataset):
         years = dataset.datasets.values()
     else:
         years = [dataset] if isinstance(dataset, UKSingleYearDataset) else []
-    full = int(pd.__version__.split(".")[0]) < 3
     # deepcopy takes what this holds for an object in place of copying it.
-    tables = {
-        id(table): table.copy(deep=full) for year in years for table in year.tables
-    }
+    tables = {id(table): table.copy() for year in years for table in year.tables}
     return copy.deepcopy(dataset, tables)
 
 
@@ -444,6 +440,10 @@ class Simulation(CoreSimulation):
     # rebalancing worked out the health elements it stores. The next outermost
     # calculation works them out again (uc_reform.refresh_rebalanced_awards).
     _rebalanced_awards_stale: bool = False
+    # The (branch, period) of each Universal Credit new-claimant status that
+    # the rebalancing drew for data that supplies none. A status stored there
+    # by other code takes its slot off (_record_input).
+    _drawn_new_claimant_statuses: frozenset = frozenset()
 
     def __init__(
         self,
@@ -929,9 +929,11 @@ class Simulation(CoreSimulation):
 
         The stored Universal Credit health elements are worked out again
         under each simulation's own policy, including which years it has the
-        rebalancing switched on in. Who is a new claimant is an input, so a
-        status the other simulation holds stays. For survey data in a year with
-        the rebalancing off there, see
+        rebalancing switched on in. A new-claimant status that somebody
+        supplied stays. One that the model drew follows the dataset's stored
+        draw and this simulation's own share of new claimants, or stays where
+        there is no stored draw. For survey data in a year with the rebalancing
+        off in the other simulation, see
         ``uc_reform.new_claimants_in_populations``.
 
         Raises:
@@ -940,8 +942,23 @@ class Simulation(CoreSimulation):
                 its populations leave out, or a branch with inputs of its own
                 that this simulation would not read, or if nothing says which
                 benefit units are new claimants in a year this simulation or
-                its baseline needs it for. This simulation is left as it was.
+                its baseline needs it for.
+
+        If it raises any error, this simulation is left as it was.
         """
+        before = self.__dict__.copy()
+        try:
+            self._install_populations(populations)
+        except BaseException:
+            # The steps below give this simulation new records and leave the
+            # old ones unchanged, so putting the old ones back undoes them.
+            self.__dict__.clear()
+            self.__dict__.update(before)
+            raise
+
+    def _install_populations(self, populations) -> None:
+        """The steps of ``build_from_populations``. They replace what this
+        simulation holds and never edit it in place."""
         donor = populations[self.tax_benefit_system.person_entity.key].simulation
         if donor is self:
             donor = None
@@ -965,6 +982,8 @@ class Simulation(CoreSimulation):
                 # Each takes these populations too: refuse before any changes.
                 new_claimants_in_populations(baseline, donor)
         previous = getattr(self, "populations", {})
+        maker = populations[self.tax_benefit_system.person_entity.key].simulation
+        drawn = getattr(maker, "_drawn_new_claimant_statuses", frozenset())
         previous_holders = {
             name: holder
             for population in previous.values()
@@ -987,6 +1006,7 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        self._drawn_new_claimant_statuses = drawn
         unchanged = {
             name
             for population in populations.values()
@@ -1016,21 +1036,13 @@ class Simulation(CoreSimulation):
         if adopted or any(
             previous.get(key) is not pop for key, pop in populations.items()
         ):
-            self._cgt_operation_inputs.clear()
+            self._cgt_operation_inputs = set()
             self._cgt_warned_unused = False
             # They hold the replaced populations.
             self.branches = {}
         if isinstance(donor, Simulation):
-            fit_awards_to_taken_populations(self, new_claimants)
+            fit_awards_to_taken_populations(self, donor, new_claimants)
             self._adopt_data_records(donor)
-            if (
-                donor._rebalanced_awards_stale
-                or getattr(donor, "changed_from_baseline", False)
-                or getattr(self, "changed_from_baseline", False)
-            ):
-                # The health elements the donor stored may follow other rules
-                # than this simulation's, or inputs it has since changed.
-                self._mark_rebalanced_awards_stale()
         self._capture_cgt_supplied_inputs()
         if donor is not None:
             self._rebuild_baseline(given)
@@ -1057,6 +1069,13 @@ class Simulation(CoreSimulation):
         # definitions, which its reform may have changed.
         baseline._bind_to_tax_benefit_system()
         self.baseline = baseline
+        # A simulation and its baselines share one dataset, as when built, so
+        # keep one copy of it.
+        while baseline is not None:
+            baseline.dataset = self.dataset
+            # What an export leaves out depends on the baseline's own rules.
+            baseline._update_split_exports()
+            baseline = baseline.baseline
 
     def _check_branch_inputs(self, donor: CoreSimulation, adopted) -> None:
         """Refuse inputs copied from ``donor`` that this simulation would not
@@ -1064,15 +1083,22 @@ class Simulation(CoreSimulation):
 
         Core stores an input under the name of the branch it was set on, and a
         simulation reads its own branch's inputs before those of the branches
-        it was made from. So the branches that hold the copied inputs must be
-        ones both simulations read, in the same order.
+        it was made from. So for each variable and period with an input, both
+        simulations must read the same branch's.
         """
-        holding = {branch for _, keys, *_ in adopted for _, branch, _ in keys}
-        read, donors = (
-            [name for name in _visible_branch_names(simulation) if name in holding]
-            for simulation in (self, donor)
-        )
-        if read != donors:
+        holding = {}
+        for _, keys, *_ in adopted:
+            for name, branch, period in keys:
+                holding.setdefault((name, period), set()).add(branch)
+
+        def branches_read(simulation):
+            order = _visible_branch_names(simulation)
+            return [
+                next((branch for branch in order if branch in branches), None)
+                for branches in holding.values()
+            ]
+
+        if branches_read(self) != branches_read(donor):
             raise ValueError(
                 f"Cannot take the populations of branch {donor.branch_name!r} on "
                 f"branch {self.branch_name!r}, which would not read the inputs "
@@ -1102,7 +1128,18 @@ class Simulation(CoreSimulation):
             **self._cgt_input_provenance,
         }
         if getattr(self, "input_variables", None) is not None:
-            self.input_variables = self.get_known_variables()
+            # The populations look variables up in the donor's tax-benefit
+            # system, which need not have all of this one's. So list the inputs
+            # from what they hold, in the order get_known_variables gives.
+            held = {
+                name
+                for population in self.populations.values()
+                for name, holder in population._holders.items()
+                if holder.get_known_periods()
+            }
+            self.input_variables = [
+                name for name in self.tax_benefit_system.variables if name in held
+            ]
         # Whether the dataset leaves out a State Pension split depends on this
         # simulation's rules, not the donor's.
         self._update_split_exports()
@@ -1377,6 +1414,14 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        # Whatever stored this input, a holder's own set_input included, it
+        # replaced any value of the model's there, even an equal one. Code
+        # that stores a model value records it afterwards.
+        model_values = getattr(self, "_model_values", None)
+        if model_values:
+            model_values.pop((variable, branch, period), None)
+        if variable == "uc_receives_new_claimant_health_element":
+            self._drawn_new_claimant_statuses -= {(branch, period)}
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
