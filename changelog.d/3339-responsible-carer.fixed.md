@@ -1,0 +1,1 @@
+Universal Credit no longer depends on which partner of the same age and hours is entered first: the responsible carer is the one without a business, then the one with the smaller business, then the head of the family.

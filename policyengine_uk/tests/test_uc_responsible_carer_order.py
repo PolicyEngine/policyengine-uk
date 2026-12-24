@@ -1,0 +1,160 @@
+"""Who a couple nominate as responsible carer does not depend on listing order.
+
+The nomination sets the hours in the minimum income floor (UC Regs 2013 regs.
+62, 86 and 88), so for partners with the same hours and age the order they were
+entered used to decide the Universal Credit award (#3339).
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+COUPLE = {"is_claimant_or_partner": True, "is_parent": True}
+CHILD = {"is_claimant_or_partner": False}
+
+
+def in_every_order(people, variables, year=2026, region="NORTH_WEST", **options):
+    """Each variable's results with ``people`` as entered, reversed, and with
+    the children first: one household each, in one simulation. A person's
+    variable gives a dictionary by name, and a family's the first family's
+    number."""
+    families = options.pop("families", {"family": list(people)})
+    family = options.pop("family", {})
+    names = list(people)
+    orders = [names, names[::-1], names[2:] + names[1::-1]]
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for i, order in enumerate(orders):
+        for name in order:
+            situation["people"][f"{name} {i}"] = {
+                key: {year: value} for key, value in people[name].items()
+            }
+        for unit, members in families.items():
+            situation["benunits"][f"{unit} {i}"] = {
+                "members": [f"{name} {i}" for name in order if name in members],
+                **{key: {year: value} for key, value in family.items()},
+            }
+        situation["households"][f"home {i}"] = {
+            "members": [f"{name} {i}" for name in order],
+            "region": {year: region},
+        }
+    simulation = Simulation(situation=situation, **options)
+    results = [{} for _ in orders]
+    for variable in variables:
+        entity = simulation.tax_benefit_system.variables[variable].entity.key
+        values = np.asarray(simulation.calculate(variable, year)).reshape(3, -1)
+        for order, row, result in zip(orders, values.tolist(), results):
+            result[variable] = (
+                dict(zip(order, row)) if entity == "person" else float(row[0])
+            )
+    return results
+
+
+# 2026-27, aged 21 or over: £12.71 an hour. For 35 hours a week, 23,132.20
+# less tax of 2,112.44 and National Insurance of 633.73; for the 30 hours of a
+# responsible carer, 19,827.60 less 1,451.52 and 435.46.
+FULL_FLOOR = 20_386.03
+CARER_FLOOR = 17_940.62
+# Universal Credit is the couple's 666.97 and the child's 303.94 a month, 11,650.92 a
+# year, less 55% of income over the work allowance of 8,520.
+AWARD = "universal_credit"
+NOMINEE = "uc_is_responsible_carer"
+EARNED = "uc_individual_earned_income"
+
+
+def family(first, second, child_age=4, **both):
+    return {
+        "first": {"age": 35, **COUPLE, **both, **first},
+        "second": {"age": 35, **COUPLE, **both, **second},
+        "child": {"age": child_age, **CHILD},
+    }
+
+
+def nominee(result):
+    return [name for name, chosen in result[NOMINEE].items() if chosen]
+
+
+def test_partner_without_a_business_is_nominated_whatever_the_order():
+    # A baby: the nominee has no work-related requirements. The other partner
+    # has a profit of 6,000, so the full floor applies.
+    people = family({"self_employment_income": 6_000}, {}, child_age=0)
+    for result in in_every_order(people, [NOMINEE, EARNED, AWARD]):
+        assert nominee(result) == ["second"]
+        assert result[EARNED]["first"] == pytest.approx(FULL_FLOOR, abs=0.01)
+        # 11,650.92 - 55% x (20,386.03 - 8,520)
+        assert result[AWARD] == pytest.approx(5_124.60, abs=0.02)
+
+
+def test_employee_is_nominated_before_a_trader_with_the_same_hours():
+    people = family(
+        {"self_employment_income": 6_000},
+        {"employment_income_before_lsr": 9_000},
+        hours_worked=1_820,
+    )
+    for result in in_every_order(people, [NOMINEE, EARNED, AWARD]):
+        assert nominee(result) == ["second"]
+        assert result[EARNED]["first"] == pytest.approx(FULL_FLOOR, abs=0.01)
+        # 11,650.92 - 55% x (20,386.03 + 9,000 - 8,520)
+        assert result[AWARD] == pytest.approx(174.60, abs=0.02)
+
+
+@pytest.mark.parametrize("smaller, larger", [(-2_000, 6_000), (6_000, -9_000), (1, 2)])
+def test_the_smaller_business_is_nominated_when_both_trade(smaller, larger):
+    people = family(
+        {"self_employment_income": larger}, {"self_employment_income": smaller}
+    )
+    for result in in_every_order(people, [NOMINEE, EARNED]):
+        assert nominee(result) == ["second"]
+        assert result[EARNED]["first"] == pytest.approx(FULL_FLOOR, abs=0.01)
+        assert result[EARNED]["second"] == pytest.approx(CARER_FLOOR, abs=0.01)
+
+
+def test_partners_alike_in_everything_fall_back_on_the_family_head():
+    people = family({"is_benunit_head": False}, {"is_benunit_head": True})
+    people["child"]["is_benunit_head"] = False
+    for result in in_every_order(people, [NOMINEE]):
+        assert nominee(result) == ["second"]
+
+
+def test_hours_and_then_age_still_come_first():
+    trader = {"self_employment_income": 6_000}
+    fewer_hours = family({**trader, "hours_worked": 1_819}, {"hours_worked": 1_820})
+    elder = family({**trader, "age": 36}, {})
+    for people in (fewer_hours, elder):
+        for result in in_every_order(people, [NOMINEE]):
+            assert nominee(result) == ["first"]
+
+
+@pytest.mark.parametrize(
+    "year, region",
+    [
+        (2015, "WALES"),
+        (2018, "SCOTLAND"),
+        (2021, "NORTHERN_IRELAND"),
+        (2024, "LONDON"),
+        (2029, "SOUTH_EAST"),
+    ],
+)
+def test_award_is_the_same_in_every_order_across_years_and_nations(year, region):
+    people = family({"self_employment_income": 6_000}, {}, child_age=0)
+    results = in_every_order(people, [NOMINEE, AWARD], year, region)
+    assert all(nominee(result) == ["second"] for result in results)
+    assert results[0][AWARD] > 0
+    assert [r[AWARD] for r in results] == pytest.approx([results[0][AWARD]] * 3)
+
+
+def test_a_second_family_does_not_change_the_nomination():
+    people = family({"self_employment_income": 6_000}, {}, child_age=0)
+    people["lodger"] = {"age": 35, "is_claimant_or_partner": True}
+    families = {"family": ["first", "second", "child"], "lodgers": ["lodger"]}
+    for result in in_every_order(people, [NOMINEE, AWARD], families=families):
+        assert nominee(result) == ["second"]
+        assert result[AWARD] == pytest.approx(5_124.60, abs=0.02)
+
+
+def test_a_reformed_taper_applies_to_the_same_floor_in_every_order():
+    reform = {"gov.dwp.universal_credit.means_test.reduction_rate": {"2026": 0.6}}
+    people = family({"self_employment_income": 6_000}, {}, child_age=0)
+    for result in in_every_order(people, [AWARD], reform=reform):
+        # 11,650.92 - 60% x (20,386.03 - 8,520)
+        assert result[AWARD] == pytest.approx(4_531.30, abs=0.02)

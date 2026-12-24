@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.uc_work_related_requirements import claimants
 
 
@@ -15,7 +16,11 @@ class uc_is_responsible_carer(Variable):
         "couple's choice: datasets and households should supply it where "
         "they know it. Without one, the model takes the claimant who works "
         "fewer hours as the main carer, and the elder where their hours are "
-        "the same. `hours_worked` is an input that defaults to 0, so for a "
+        "the same. Where their ages are the same too, it takes the one who is "
+        "not in gainful self-employment, then the one with the smaller profit "
+        "or loss from self-employment, then the head of the family, so the "
+        "order in which the couple are listed does not decide the minimum "
+        "income floor. `hours_worked` is an input that defaults to 0, so for a "
         "couple entered without hours the default falls to the elder: "
         "calculator and API users should set `uc_is_responsible_carer` (or "
         "each member's hours) for a couple with a child."
@@ -39,9 +44,18 @@ class uc_is_responsible_carer(Variable):
         has_child = person.benunit("uc_youngest_child_age", period) < np.inf
         # Reg. 86(2): "Only one of joint claimants may be nominated". The
         # default nomination is the claimant with fewer hours of paid work,
-        # then the elder. A single claimant is the only candidate.
-        hours = person("hours_worked", period)
-        fewest_hours = person.benunit.min(where(claimant, hours, np.inf))
-        candidate = claimant & (hours == fewest_hours)
-        eldest = person.get_rank(person.benunit, -person("age", period), candidate) == 0
-        return has_child & candidate & eldest
+        # then the elder. A single claimant is the only candidate. For two of
+        # the same age, self-employment comes next because the nomination
+        # sets the minimum income floor (reg. 62). Employment earnings are
+        # left out: a marginal rate raises them, and the rise must not move
+        # the nomination.
+        rank = rank_members(
+            person,
+            period,
+            claimant,
+            person("hours_worked", period),
+            -person("age", period),
+            person("uc_is_in_gainful_self_employment", period),
+            np.abs(person("self_employment_income", period)),
+        )
+        return has_child & (rank == 0)
