@@ -47,15 +47,16 @@ and the credit then came off the tax. There was no dividend allowance.
 - `taxable_dividend_income` adds the credit
   (`gov.hmrc.income_tax.rates.dividend_tax_credit`) to `dividend_income`, the
   dividend paid. So it also counts in adjusted net income and in the bands.
-- `dividend_income_tax` is the tax after the credit. The credit is 10% of the
-  grossed-up dividend, and falls in proportion when allowances are set against
-  the dividend (s. 397(3)). So 0%, 22.5% or 27.5% of the part taxed is left to
-  pay. Someone with £60,000 of pay and £10,000 of dividends pays
-  £11,111.11 × 22.5% = £2,500.
-- The credit is never paid out.
-- So for 2015–16 `income_tax_pre_charges`, the Step 5 tax, is also after the
-  credit. The law takes the credit off after the tax reductions of Step 6. The
-  tax left to pay is the same either way.
+- `dividend_income_tax` is the tax before the credit, and part of the Step 5
+  tax. The tax reductions of Step 6 come off that tax first, then the credit
+  (`income_tax_before_winter_fuel_payment_charge`). The credit is never paid
+  out and does not reduce the Step 7 charges.
+- The credit is 10% of the grossed-up dividend, and falls in proportion when
+  allowances are set against the dividend (s. 397(3)). So 0%, 22.5% or 27.5% of
+  the part taxed is left to pay. Someone with £60,000 of pay and £10,000 of
+  dividends pays £11,111.11 × 22.5% = £2,500 on the dividends.
+- The search for the share of allowances that gives the least tax uses the
+  rates after the credit.
 
 [Finance Act 2016 s. 5 and Sch. 1](https://www.legislation.gov.uk/ukpga/2016/24/section/5/enacted)
 ended the credit from 2016–17, brought in the £5,000 dividend nil-rate amount
@@ -66,18 +67,10 @@ distributions did not, such as those of some foreign companies.
 
 ## What the dividend regressions cover
 
-The inherited 2016 Personal Allowance
-is a separate issue tracked in [#2359](https://github.com/PolicyEngine/policyengine-uk/issues/2359):
-the inherited amount was £10,600 while the statutory amount is £11,000. The 2016 regression
-uses £160,000 of dividends, which naturally withdraws the full allowance under
-either amount. It exercises the dividend bands without selecting an allowance
-through an intermediate input. Dividend rates, allowance allocation, Gift Aid
-extensions and the optional extra dividend bracket retain their existing
-interfaces.
-
-The existing fixed-order allowance allocation does not always implement the
-most-beneficial allocation required by ITA 2007 s. 25(2) for mixed wages and
-dividends. The 2017, 2021 and 2026 threshold regressions also use dividend-only
-income with a naturally zero Personal Allowance. The selected 2018, 2019 and
-2025 mixed-income cases have independently checked allowance allocations;
-they do not certify the allocation formula for other situations.
+The 2016, 2017, 2021 and 2026 threshold regressions use dividends alone, large
+enough to withdraw the whole Personal Allowance, so they test the bands and
+nothing else. The 2018, 2019 and 2025 regressions mix pay and dividends, and
+their shares of the allowance were worked out by hand. The model sets allowances
+against pay, savings and dividends in the share that gives the least tax
+(ITA 2007 s. 25(2)); `policyengine_uk/utils/income_tax_allocation.py` explains
+the search and its tests check it.

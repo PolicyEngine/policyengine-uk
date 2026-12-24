@@ -62,6 +62,7 @@
 # 32.5% or 37.5%, with no dividend allowance, and the credit then comes off the
 # tax (ITA 2007 ss. 8 and 13; ITTOIA 2005 ss. 397 and 398). The credit is 10% of
 # the grossed-up dividend, so 0%, 22.5% or 27.5% of that is left to pay.
+# dividend_income_tax is the tax before the credit, and income_tax is after it.
 - name: Case 5, the tax credit covers the tax on 2015 basic-rate dividends.
   period: 2015
   absolute_error_margin: 0.01
@@ -73,9 +74,10 @@
   output:
     # 9,000 x 10/9.
     taxable_dividend_income: 10_000
-    # 10,000 x 10% = 1,000, less the 1,000 credit.
-    dividend_income_tax: 0
+    # 10,000 x 10% = 1,000. The 1,000 credit then covers it.
+    dividend_income_tax: 1_000
     earned_income_tax: 1_880
+    income_tax_pre_charges: 2_880
     income_tax: 1_880
 
 - name: Case 6, a 2015 higher-rate taxpayer pays 25% of the dividend received.
@@ -87,8 +89,8 @@
     employment_income: 60_000
     dividend_income: 10_000
   output:
-    # 11,111.11 x 32.5% = 3,611.11, less the 1,111.11 credit.
-    dividend_income_tax: 2_500
+    # 11,111.11 x 32.5% = 3,611.11. The 1,111.11 credit leaves 2,500.
+    dividend_income_tax: 3_611.11
     # 31,785 * 20% + (49,400 - 31,785) * 40% = 13,403.
     earned_income_tax: 13_403
     income_tax: 15_903
@@ -104,7 +106,7 @@
   output:
     # Taxable wages of 9,400 leave 22,385 of the band: 20,146.50 x 10/9.
     taxable_dividend_income: 22_385
-    dividend_income_tax: 0
+    dividend_income_tax: 2_238.50
     income_tax: 1_880
 
 - name: Case 8, 100 of grossed-up 2015 dividends above the basic-rate band.
@@ -116,9 +118,10 @@
     employment_income: 20_000
     dividend_income: 20_236.50
   output:
-    # 20,236.50 x 10/9 = 22,485, of which 100 bears 32.5% less 10%.
+    # 20,236.50 x 10/9 = 22,485: 22,385 x 10% + 100 x 32.5% = 2,271, less the
+    # 2,248.50 credit is 22.50.
     taxable_dividend_income: 22_485
-    dividend_income_tax: 22.50
+    dividend_income_tax: 2_271
     income_tax: 1_902.50
 
 - name: Case 9, the 2015 dividend additional rate less the tax credit.
@@ -132,8 +135,8 @@
   output:
     # Income of 160,000 leaves no personal allowance.
     personal_allowance: 0
-    # 10,000 x 37.5% = 3,750, less the 1,000 credit.
-    dividend_income_tax: 2_750
+    # 10,000 x 37.5% = 3,750. The 1,000 credit leaves 2,750.
+    dividend_income_tax: 3_750
     # 31,785 x 20% + 118,215 x 40%.
     earned_income_tax: 53_643
     income_tax: 56_393
@@ -148,8 +151,8 @@
   output:
     # 50,000 - 10,600 = 39,400 is taxed: 31,785 x 10% + 7,615 x 32.5% =
     # 5,653.375. The credit of 5,000 falls to 39,400 / 50,000 of itself, 3,940
-    # (s. 397(3)).
-    dividend_income_tax: 1_713.375
+    # (s. 397(3)), which leaves 1,713.375.
+    dividend_income_tax: 5_653.375
     income_tax: 1_713.375
 
 - name: Case 11, the 2015 tax credit is not paid to someone with no tax to pay.
@@ -178,8 +181,8 @@
     personal_allowance: 8_100
     # 31,785 x 20% + (86,900 - 31,785) x 40%.
     earned_income_tax: 28_403
-    # 10,000 x (32.5% - 10%).
-    dividend_income_tax: 2_250
+    # 10,000 x 32.5%. The 1,000 credit leaves 2,250.
+    dividend_income_tax: 3_250
     income_tax: 30_653
 
 - name: Case 13, from 2016-17 dividends carry no tax credit and have an allowance.
@@ -194,3 +197,74 @@
     taxable_dividend_income: 6_000
     # (6,000 - 5,000) x 7.5%.
     dividend_income_tax: 75
+
+- name: Case 14, 2015 tax reductions come off the tax before the dividend tax credit.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: LONDON
+    employment_income: 11_000
+    dividend_income: 9_000
+    other_tax_credits: 300
+  output:
+    # 400 x 20% + 10,000 x 10%, the tax at Step 5.
+    income_tax_pre_charges: 1_080
+    # The whole 300 comes off at Step 6. The 1,000 credit then covers the 780
+    # left, and the other 220 is not paid out.
+    income_tax_reductions: 300
+    income_tax: 0
+
+- name: Case 15, a 2015 Marriage Allowance reduction is limited by the tax before the dividend tax credit.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 40
+        employment_income: 11_000
+        dividend_income: 9_000
+        other_tax_credits: 50
+      partner:
+        age: 40
+        makes_marriage_allowance_election: true
+    benunits:
+      benunit:
+        members: [recipient, partner]
+        is_married: true
+    households:
+      household:
+        members: [recipient, partner]
+        region: LONDON
+  output:
+    # 1,080 less 50 leaves room for 20% of 1,060.
+    marriage_allowance_tax_reduction: [212, 0]
+    income_tax_reductions: [262, 0]
+    income_tax: [0, 0]
+
+- name: Case 16, the 2015 dividend tax credit does not reduce the High Income Child Benefit Charge.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        dividend_income: 54_000
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, child]
+        child_benefit: 1_100
+    households:
+      household:
+        members: [parent, child]
+        region: LONDON
+  output:
+    # 54,000 x 10/9 = 60,000, so the charge is the whole 1,100.
+    adjusted_net_income: [60_000, 0]
+    CB_HITC: [1_100, 0]
+    # 60,000 - 10,600 = 49,400: 31,785 x 10% + 17,615 x 32.5% = 8,903.375, less
+    # 49,400 x 10% of credit = 3,963.375, plus the charge.
+    income_tax_pre_charges: [8_903.375, 0]
+    income_tax: [5_063.375, 0]
