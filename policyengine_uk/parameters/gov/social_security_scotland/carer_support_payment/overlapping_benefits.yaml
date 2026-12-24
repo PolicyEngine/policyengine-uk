@@ -22,6 +22,11 @@ values:
   2023-11-19:
     - carer_support_payment_overlapping_state_pension
     - incapacity_benefit
+    # The full award, so that a benefit that reduces it doesn't raise the carer
+    # benefit (reg. 12: "is, or but for these regulations would be, payable").
+    # The award alone exceeds the carer benefit, so sda, kept for amounts
+    # entered directly, changes nothing where both are positive.
+    - sda_pre_overlap
     - sda
     - maternity_allowance
     - jsa_contrib

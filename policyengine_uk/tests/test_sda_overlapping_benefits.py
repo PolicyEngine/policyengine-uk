@@ -191,3 +191,19 @@ def test_a_negative_input_does_not_offset_another_benefit():
     }
     result = simulate([person], 2026).calculate("sda", 2026)
     assert list(result) == pytest.approx([119.35 * 52 - 5_000], abs=0.02)
+
+
+@pytest.mark.parametrize("year", [2015, 2021, 2026])
+@pytest.mark.parametrize("pension", [2_000, 9_000])
+def test_reducing_the_allowance_does_not_bring_back_a_carer_benefit(year, pension):
+    # Reg 12 takes the unreduced allowance off Carer's Allowance.
+    carer = {
+        "age": 60,
+        "care_hours": 40,
+        "carers_allowance_reported": 1,
+        "sda_reported": 1,
+        "war_widows_pension": pension,
+    }
+    simulation = simulate([carer] * 4, year)
+    for variable in ("carers_allowance", "carer_support_payment"):
+        assert not simulation.calculate(variable, year).any()
