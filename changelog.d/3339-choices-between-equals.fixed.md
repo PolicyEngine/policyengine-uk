@@ -1,1 +1,1 @@
-Who gets a couple's winter fuel payment, Childcare Grant or Care to Learn, which of two disabled partners a carer looks after, and the ranking of equal capital gains now go by age and then by being the head, not by who is entered first.
+Choices between two people of the same age now go to the head of the family, not to whoever is entered first: who gets a couple's winter fuel payment, Childcare Grant (after the larger award) or Care to Learn, who makes a Marriage Allowance election, which disabled partner a carer looks after, and the ranking of equal capital gains.
