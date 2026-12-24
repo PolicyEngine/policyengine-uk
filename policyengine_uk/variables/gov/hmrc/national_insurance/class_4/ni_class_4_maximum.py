@@ -32,13 +32,16 @@ class ni_class_4_maximum(Variable):
         class_2_contributions = person("ni_class_2", period) * includes_class_2
         # Step Four takes off contributions paid. The component leaves out the
         # age test that ni_class_1_employee applies on each month's payday, so
-        # count only the months it is payable. With no such month the maximum
-        # is not applied (ni_class_4), and this variable keeps the component.
+        # count only the months it is payable. With no such month and no
+        # Class 2 the maximum is not applied (ni_class_4), and this variable
+        # keeps the component.
         months = period.get_subperiods(MONTH)
         liable = [person("ni_class_1_primary_liable", month) for month in months]
-        never_liable = ~np.logical_or.reduce(liable)
+        neither_payable = ~np.logical_or.reduce(liable) & (
+            person("ni_class_2", period) == 0
+        )
         primary_class_1_contributions = sum(
-            person("ni_class_1_employee_primary", month) * (payable | never_liable)
+            person("ni_class_1_employee_primary", month) * (payable | neither_payable)
             for payable, month in zip(liable, months)
         )
         step_4_raw = step_3 - class_2_contributions - primary_class_1_contributions
