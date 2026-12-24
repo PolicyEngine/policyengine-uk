@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount_if_unique
 
 
 class taxable_employment_income(Variable):
@@ -20,4 +21,11 @@ class taxable_employment_income(Variable):
         # statutory pay because Class 1 NICs and the means tests' earnings
         # leave them out.
         benefits_in_kind = person("benefits_in_kind", period)
-        return max_(0, taxable_earnings + benefits + benefits_in_kind - deductions)
+        # Add to the penny. A 32-bit sum above £65,536 can be nearer another one.
+        return max_(
+            0,
+            exact_amount_if_unique(taxable_earnings)
+            + exact_amount_if_unique(benefits)
+            + exact_amount_if_unique(benefits_in_kind)
+            - exact_amount_if_unique(deductions),
+        )

@@ -135,6 +135,58 @@ def test_a_pension_brings_high_pay_down_to_exactly_100_000():
     assert result.all()
 
 
+def test_an_income_built_from_two_inputs_counts_to_the_penny():
+    # £73,917.50 + £12,325.48 + £13,757.02 = £100,000.
+    # £54,992.09 - £4,990.08 + £10,197.99 = £60,200.
+    # £49,514.75 - £5,989.76 + £6,745.01 = £50,270.
+    # £50,000.10 + £3,000.30, all paid into a pension, leaves nothing.
+    families = [
+        ([member, CHILD], {})
+        for member in (
+            {
+                "employment_income": 73_917.50,
+                "statutory_maternity_pay": 12_325.48,
+                "private_pension_income": 13_757.02,
+            },
+            {
+                "employment_income": 54_992.09,
+                "employment_expenses": 4_990.08,
+                "private_pension_income": 10_197.99,
+            },
+            {
+                "employment_income": 49_514.75,
+                "employment_expenses": 5_989.76,
+                "private_pension_income": 6_745.01,
+            },
+            {
+                "employment_income": 50_000.10,
+                "self_employment_income": 3_000.30,
+                "personal_pension_contributions": 53_000.40,
+            },
+        )
+    ]
+    # Many more: pay and maternity pay, or pay less expenses, with a pension
+    # that makes up £100,000.
+    for step in range(1, 61):
+        pay = 5_000_000 + 41_237 * step
+        other = 300_007 + 12_343 * step
+        for name, sign in (
+            ("statutory_maternity_pay", 1),
+            ("employment_expenses", -1),
+        ):
+            member = {
+                "employment_income": pay / 100,
+                name: other / 100,
+                "private_pension_income": (10_000_000 - pay - sign * other) / 100,
+            }
+            families.append(([member, CHILD], {}))
+    simulation = simulate(2026, families)
+    income = of_first_members(simulation, "adjusted_net_income", 2026, families)
+    np.testing.assert_array_equal(
+        income, [100_000, 60_200, 50_270, 0] + [100_000] * 120
+    )
+
+
 def test_a_reformed_limit_holds_at_the_exact_amount():
     reform = Reform.from_dict(
         {
@@ -154,6 +206,22 @@ def test_a_reformed_limit_holds_at_the_exact_amount():
         simulation, "tax_free_childcare_meets_income_requirements", 2026, families
     )
     np.testing.assert_array_equal(result, expected)
+
+    # A reform to no declaration weeks leaves no minimum income.
+    reform = Reform.from_dict(
+        {
+            "gov.hmrc.tax_free_childcare.income.declaration_period_weeks": {
+                "2026-01-01.2027-12-31": 0
+            }
+        },
+        country_id="uk",
+    )
+    families = [([{"employment_income": 1}, CHILD], {})]
+    simulation = simulate(2026, families, reform)
+    result = of_first_members(
+        simulation, "tax_free_childcare_meets_income_requirements", 2026, families
+    )
+    assert result.all()
 
 
 def test_a_loss_and_another_family_leave_the_exact_limit_alone():
@@ -322,20 +390,3 @@ def test_the_benefit_cap_spares_a_couple_earning_exactly_the_threshold():
     reduction = simulation.calculate("benefit_cap_reduction", 2026)
     assert reduction[0] > 0
     assert reduction[1] == 0
-
-
-def test_a_reform_to_no_declaration_weeks_leaves_no_minimum_income():
-    reform = Reform.from_dict(
-        {
-            "gov.hmrc.tax_free_childcare.income.declaration_period_weeks": {
-                "2026-01-01.2027-12-31": 0
-            }
-        },
-        country_id="uk",
-    )
-    families = [([{"employment_income": 1}, CHILD], {})]
-    simulation = simulate(2026, families, reform)
-    result = of_first_members(
-        simulation, "tax_free_childcare_meets_income_requirements", 2026, families
-    )
-    assert result.all()

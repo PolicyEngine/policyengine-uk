@@ -48,15 +48,23 @@ def exact_amount_if_unique(stored):
     """The whole-penny amount that a stored amount stands for, where only one
     does, in 64 bits.
 
-    From £131,072 the 32-bit steps are wider than a penny, so a stored amount
-    can stand for two whole-penny amounts. It then stays as stored, which is
+    An amount a formula worked out in 32 bits, such as pay plus statutory pay,
+    can be a few 32-bit steps off its penny, so the nearest penny within
+    ``STEPS`` steps counts. An amount further from a penny is a genuine
+    fraction, and stays as stored.
+
+    From £131,072 the steps are wider than a penny, so a stored amount can
+    stand for two whole-penny amounts. It then stays as stored, which is
     within half a step of either. Use this for amounts that are added before a
     limit is tested, and exact_difference for amounts that are subtracted.
     """
-    stored = np.asarray(stored, dtype=np.float32)
-    return np.where(
-        _one_penny_fits(stored), exact_amount(stored), stored.astype(np.float64)
-    )
+    wide = np.asarray(stored, dtype=np.float32).astype(np.float64)
+    step = _step(stored)
+    pennies = np.round(wide * 100) / 100
+    # An infinite amount has no step, and stays as it is.
+    with np.errstate(invalid="ignore"):
+        snap = (step < 0.01) & (np.abs(wide - pennies) <= STEPS * step)
+    return np.where(snap, pennies, wide)
 
 
 def exact_difference(amount, *deductions):
@@ -80,9 +88,15 @@ def exact_difference(amount, *deductions):
 
 def _one_penny_fits(stored):
     """Whether 32-bit steps next to ``stored`` are narrower than a penny."""
-    # The step at zero is subnormal, which numpy reports as an underflow.
-    with np.errstate(invalid="ignore", under="ignore"):
-        return np.spacing(np.abs(np.asarray(stored, dtype=np.float32))) < 0.01
+    return _step(stored) < 0.01
+
+
+def _step(stored):
+    """The gap between ``stored`` and the next 32-bit number."""
+    # The step at zero is subnormal, which numpy reports as an underflow, and
+    # the largest 32-bit number has no next one.
+    with np.errstate(invalid="ignore", under="ignore", over="ignore"):
+        return np.spacing(np.abs(np.asarray(stored, dtype=np.float32)))
 
 
 def exact_weekly_pence(stored):
