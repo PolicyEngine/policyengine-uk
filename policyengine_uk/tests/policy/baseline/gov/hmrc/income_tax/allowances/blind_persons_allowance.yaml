@@ -10,7 +10,7 @@
     is_blind: true
     claims_blind_persons_allowance: true
   output:
-    blind_persons_allowance: 3_250
+    blind_persons_allowance_from_claim: 3_250
     income_tax: 2_836
 
 - name: Case 2, a blind person who is not entered as claiming gets nothing.
@@ -22,7 +22,7 @@
     employment_income: 30_000
     is_blind: true
   output:
-    blind_persons_allowance: 0
+    blind_persons_allowance_from_claim: 0
     income_tax: 3_486
 
 - name: Case 3, a claim by a person who is not blind gives nothing.
@@ -33,7 +33,7 @@
     employment_income: 30_000
     claims_blind_persons_allowance: true
   output:
-    blind_persons_allowance: 0
+    blind_persons_allowance_from_claim: 0
 
 - name: Case 4, the 2015-16 allowance.
   period: 2015
@@ -41,7 +41,7 @@
     is_blind: true
     claims_blind_persons_allowance: true
   output:
-    blind_persons_allowance: 2_290
+    blind_persons_allowance_from_claim: 2_290
 
 - name: Case 5, the 2023-24 allowance.
   period: 2023
@@ -49,7 +49,7 @@
     is_blind: true
     claims_blind_persons_allowance: true
   output:
-    blind_persons_allowance: 2_870
+    blind_persons_allowance_from_claim: 2_870
 
 - name: Case 6, an amount entered for an earlier year still carries forward.
   period: 2026
@@ -80,4 +80,48 @@
       other_home:
         members: [other]
   output:
-    blind_persons_allowance: [3_250, 2_000]
+    blind_persons_allowance: [0, 2_000]
+    blind_persons_allowance_from_claim: [3_250, 0]
+
+- name: Case 8, an amount entered for the same year leaves another person's claim alone.
+  # (30,000 - 12,570 - 3,250) x 20% = 2,836 and (30,000 - 12,570 - 2,000) x 20%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 30_000
+        is_blind: true
+        claims_blind_persons_allowance: true
+      other:
+        age: 40
+        employment_income: 30_000
+        blind_persons_allowance: 2_000
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      other_unit:
+        members: [other]
+    households:
+      claimant_home:
+        members: [claimant]
+      other_home:
+        members: [other]
+  output:
+    blind_persons_allowance_from_claim: [3_250, 0]
+    income_tax: [2_836, 3_086]
+
+- name: Case 9, an entered amount is used in place of the person's own claim.
+  # (30,000 - 12,570 - 4,000) x 20%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    is_blind: true
+    claims_blind_persons_allowance: true
+    blind_persons_allowance: 4_000
+  output:
+    blind_persons_allowance_from_claim: 0
+    income_tax: 2_686
