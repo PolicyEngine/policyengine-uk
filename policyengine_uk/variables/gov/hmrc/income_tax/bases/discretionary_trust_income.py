@@ -30,5 +30,8 @@ class discretionary_trust_income(Variable):
     ]
 
     def formula(person, period, parameters):
-        payments = max_(0, person("discretionary_trust_payments", period))
-        return payments + person("discretionary_trust_tax_credit", period)
+        return add(
+            person,
+            period,
+            ["discretionary_trust_payments_received", "discretionary_trust_tax_credit"],
+        )
