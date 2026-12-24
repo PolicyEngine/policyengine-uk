@@ -46,7 +46,7 @@ advance schedule.
 | Deduction | Rule | When a reform raises the allowance |
 |---|---|---|
 | Advances | Cash instalments ([SI 2013/383 regulation 10](https://www.legislation.gov.uk/uksi/2013/383/regulation/10)) | Unchanged |
-| Rent and service charge arrears | 10% to 20% of the allowance ([SI 2013/380 Schedule 6](https://www.legislation.gov.uk/uksi/2013/380/schedule/6) paragraph 7(5)) | Rises in proportion |
+| Rent and service charge arrears | 10% to 20% of the allowance ([SI 2013/380 Schedule 6](https://www.legislation.gov.uk/uksi/2013/380/schedule/6) paragraph 7(5)) | Both limits rise in proportion. DWP may keep the same cash amount if it is still between them. The model keeps the same share |
 | Owner-occupiers' housing costs, fuel, water, eligible loans, integration loans | 5% of the allowance for each debt (Schedule 6 paragraphs 6(3), 8(4)(a), 9(6)(a), 11(4) and 12(4)) | Rises in proportion |
 | Current fuel and metered water use, taken beside a debt | DWP's estimate of the average monthly cost (Schedule 6 paragraphs 8(4)(b) and 9(6)(b)) | Unchanged |
 | Benefit overpayments | At most 15%, 25% or 40% of the allowance ([SI 2013/384 regulation 11(2)](https://www.legislation.gov.uk/uksi/2013/384/regulation/11)) | The limit rises in proportion |
@@ -55,7 +55,10 @@ advance schedule.
 The above-cap excess in `uc_deduction_rate` scales with the allowance. It is
 drawn from payments made in March to May 2025, under the 25% cap. Only last
 resort deductions for rent, service charge and fuel arrears could then exceed
-the cap, and each is a share of the allowance. DWP's statistics count money taken
+the cap. The law fixes each fuel deduction at 5% of the allowance and keeps
+those for rent and service charges between 10% and 20% of it. That the excess
+keeps its share when the allowance changes is therefore an assumption for rent
+and service charges. DWP's statistics count money taken
 towards a debt, so the model does not cover payments for current fuel or water
 use. DWP made child maintenance a last
 resort deduction with the 15% cap, for assessment periods starting on or after
@@ -72,9 +75,16 @@ expected about 60,000 under the 15% cap
 paragraphs 5.14 and 5.15).
 
 A benefit-capped family gains nothing from a higher allowance, because the cap
-reduction rises by the same amount. If any of its deductions is a share of the
-allowance, or its debts exceed the 15% cap, its deductions rise and its payment
-falls. It repays its debts faster.
+reduction rises by the same amount. Its deductions can rise, and its payment then
+falls by as much:
+
+- a deduction the model holds as a share of the allowance rises in proportion;
+- where the family's debts exceed the 15% cap, more is taken, up to the new
+  limit or what the debts call for, whichever is less.
+
+Nothing changes where the family's only deduction is a cash amount within the 15%
+cap, or where the deductions already take all of the award but the penny a
+month that must stay payable.
 
 ## Awards a reform creates
 
@@ -163,7 +173,7 @@ The `protected_floor` lever limits combined deductions and benefit cap reduction
 
 JRF specifies the combined limit, not a priority between the two: their [September 2026 briefing](https://www.jrf.org.uk/social-security/a-protected-minimum-floor-in-universal-credit-to-cut-deep-child-poverty) proposes that "the sum of the 'capped amount' and any debt deductions is limited to the difference between a household's standard allowance and the level of the protected minimum floor". Debt first is the modeling choice, for three reasons. Under the Fair Repayment Rate the 15% deductions cap equals the allowance an 85% floor leaves, so cappable deductions never breach the floor on their own, and the policy JRF builds on (extending the Fair Repayment Rate "to all deductions, including the benefit cap") leaves deductions where that rate puts them. JRF's own example (standard allowance £98 a week, a £15 deduction, an £80 cap reduction, total limited to £15) is consistent with it. And it does not depend on how heavily the household is capped: if the deduction were limited by the gross cap reduction, a household capped down to a few pence would have its deduction squeezed to almost nothing even though the floor then removes most of that cap. The award is the same under either priority; only the split differs.
 
-Where deductions alone do exceed the allowance, the floor binds on the whole of `uc_deductions`, including the above-cap excess that current law exempts from the deductions cap (last resort and child maintenance deductions). JRF's briefing does not say whether their floor exempts those categories — its worked example involves only cappable deductions and the benefit cap — so this is a modeling choice.
+Where deductions alone do exceed the allowance, the floor binds on the whole of `uc_deductions`, including the above-cap excess, which stands for last resort deductions for rent, service charge and fuel arrears and sits outside the deductions cap. Child maintenance may also exceed the 15% cap now, but the model has no separate amount for it. JRF's briefing does not say whether their floor exempts deductions that may exceed the cap — its worked example involves only cappable deductions and the benefit cap — so this is a modeling choice.
 
 Both components report what the award actually loses, so `uc_deductions` and `uc_benefit_cap_reduction_after_floor` sum to the entitlement forgone, and the applied cap reduction never exceeds the award (a £1,000 cap reduction on a £500 award applies £500). `uc_benefit_cap_reduction`, the regulation 81 amount, itself stays gross. `benefit_cap_reduction` adds the applied amount, `uc_benefit_cap_reduction_after_floor`, to the Housing Benefit reduction, so under a floor reform it reports the cap reduction the floor leaves.
 

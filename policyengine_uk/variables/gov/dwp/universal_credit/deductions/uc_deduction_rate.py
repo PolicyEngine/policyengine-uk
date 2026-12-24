@@ -19,8 +19,11 @@ class uc_deduction_rate(Variable):
         "known deduction and applies whatever the flag says. An explicitly "
         "supplied rate retains its existing precedence in the final award. "
         "The above-cap excess stays a share of the allowance, because it stands "
-        "for last resort deductions for rent, service charge and fuel arrears, "
-        "which SI 2013/380 Schedule 6 sets as shares of it."
+        "for last resort deductions for rent, service charge and fuel arrears. "
+        "SI 2013/380 Schedule 6 fixes each fuel deduction at 5% of the allowance "
+        "and keeps rent and service charge deductions between 10% and 20% of it. "
+        "The model assumes that a family's share stays the same when the "
+        "allowance changes."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -57,10 +60,11 @@ class uc_deduction_rate(Variable):
             where=allowance > 0,
         )
         # The excess comes from months under the 25% cap, when only last resort
-        # deductions could exceed it. They are shares of the standard allowance:
-        # 10% to 20% for rent and service charges, 5% for each fuel debt
-        # (SI 2013/380 Sch 6 paras 7(5) and 8(4)(a)), so the excess stays a
-        # rate. Child maintenance is a fixed sum (Sch 7), but it could exceed
-        # the cap only from 30 April 2025, after those months.
+        # deductions could exceed it. The law limits them to shares of the
+        # standard allowance: 5% for each fuel debt, and from 10% to 20% for
+        # rent and service charges (SI 2013/380 Sch 6 paras 8(4)(a) and 7(5)).
+        # So the excess stays a rate; within 10% to 20%, keeping the same rate
+        # is an assumption. Child maintenance is a fixed sum (Sch 7), but it could
+        # exceed the cap only from 30 April 2025, after those months.
         above_cap_excess = max_(latent - calibration_cap, 0)
         return min_(advance_rate + other_rate, law.cap) + above_cap_excess
