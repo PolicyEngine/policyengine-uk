@@ -70,10 +70,13 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     Wales, Merton, Kingston upon Thames, Newham and Westminster count it
     through the Universal Credit income figure, and Oxford, from April
     2025, as other unearned income under its Appendix 3. For working-age
-    applicants without Universal Credit in those five schemes, and for
-    Oxford's working-age applicants with Universal Credit before April 2025,
-    the model disregards up to £15 a week of spousal maintenance where the
-    family includes a child or young person. For working-age applicants in
+    applicants without Universal Credit in Wales, Merton, Kingston upon
+    Thames, Newham and Westminster, and for Oxford's working-age applicants
+    with Universal Credit before April 2025, the model disregards up to £15 a
+    week of spousal maintenance where the family includes a child or young
+    person. For Oxford's working-age applicants without Universal Credit it
+    disregards up to £15 a week whether or not there is a child, as the
+    council's Appendix 5 does. For working-age applicants in
     other English councils, the model uses the reported reduction in place
     of a local income assessment. It caps the report at the claimant's share
     of the bill only when that share is below the full bill, another claim
