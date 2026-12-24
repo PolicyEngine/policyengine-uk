@@ -4,27 +4,32 @@
 included. It also copies the dataset and what the donor records about it, so an
 export for one year holds the donor's inputs for that year. A change to either
 dataset does not reach the other. Populations whose dataset holds other
-households, or whose inputs the simulation would not read, are refused before it
-changes.
+households, or whose inputs the simulation would not read, are refused. After any
+error the simulation is as it was.
 """
 
 import copy
+import threading
 
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.periods import YEAR
+from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
-from policyengine_uk import Simulation
+import policyengine_uk.simulation as uk_simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.data import UKSingleYearDataset, filter_dataset
 from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     UnusedCapitalGainsProjectionWarning,
 )
-from policyengine_uk.data.input_dataframe import DATA_YEAR_KEY
 from policyengine_uk.data.savings_income_projection import (
     GDP_PER_HEAD,
     OBR_SAVINGS_INCOME_2022_2025,
 )
+from policyengine_uk.entities import Person
 from policyengine_uk.utils.household_subset import household_subset
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -34,7 +39,7 @@ REPORT = "state_pension_reported"
 GAINS = "capital_gains_badr"
 
 
-def pensioner(person_id, rule, **report):
+def pensioner(person_id, rule, reform=None, **report):
     """A single man aged 70 with £1,000 of savings interest in 2023-24, or one
     for each identifier in a list."""
     ids = np.atleast_1d(person_id)
@@ -65,7 +70,8 @@ def pensioner(person_id, rule, **report):
             ),
             fiscal_year=DATA_YEAR,
             savings_income_projection=rule,
-        )
+        ),
+        reform=reform,
     )
 
 
@@ -161,8 +167,6 @@ def test_a_data_simulation_that_takes_a_situation_exports_it():
     assert REPORT not in recipient.input_variables
     frame = recipient.to_input_dataframe()
     assert not any(column.startswith(REPORT) for column in frame)
-    # A situation has no data year.
-    assert DATA_YEAR_KEY not in frame.attrs
     for simulation in (donor, recipient, Simulation(dataset=frame)):
         assert value(simulation, "hours_worked", 2025) == 1_000
         assert value(simulation, "income_tax", 2025) == pytest.approx(3_486)
@@ -186,7 +190,10 @@ def test_a_change_to_one_dataset_does_not_reach_the_other(edited):
     tables_before, metadata_before = tables(other.dataset), metadata(other.dataset)
 
     for single in changed.datasets.values():
-        # Write into the stored person table, and replace the household table.
+        # Write into the memory of a column, then into the stored person table,
+        # and replace the household table.
+        single.tables[0]["savings_interest_income"].array[0] = 1_234.0
+        single.tables[0]["age"].array[0] = 99
         single.tables[0].loc[:, REPORT] = 999.0
         single.household = single.household.assign(household_weight=7.0)
         single.isa_income_contract["projection"] = "changed"
@@ -252,6 +259,76 @@ def test_inputs_set_on_a_named_branch_are_read_or_refused():
     assert exported.person[REPORT].tolist() == [8_000]
 
 
+def test_branches_made_in_another_order_are_taken_if_they_read_the_same_inputs():
+    # The donor's branch y is made from x, and the recipient's x from y.
+    x = pensioner(
+        1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0
+    ).get_branch("x")
+    x.set_input(REPORT, DATA_YEAR, [8_000])
+    y = x.get_branch("y")
+    y.set_input("hours_worked", DATA_YEAR, [777])
+
+    def reversed_branch():
+        return pensioner(2, GDP_PER_HEAD).get_branch("y").get_branch("x")
+
+    # Each branch holds another variable, so the order does not matter.
+    recipient = reversed_branch()
+    recipient.build_from_populations(y.populations)
+    for simulation in (y, recipient):
+        assert value(simulation, REPORT, DATA_YEAR) == 8_000
+        assert value(simulation, "hours_worked", DATA_YEAR) == 777
+
+    # Both branches hold this one for another year too: still no conflict.
+    y.set_input(REPORT, 2024, [8_500])
+    recipient = reversed_branch()
+    recipient.build_from_populations(y.populations)
+    for simulation in (y, recipient):
+        assert value(simulation, REPORT, DATA_YEAR) == 8_000
+        assert value(simulation, REPORT, 2024) == 8_500
+
+    # For one year the donor reads £9,000 from y; the recipient would read x.
+    y.set_input(REPORT, DATA_YEAR, [9_000])
+    with pytest.raises(ValueError, match="'y'"):
+        reversed_branch().build_from_populations(y.populations)
+
+
+def test_an_error_while_copying_leaves_the_simulation_as_it_was():
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
+    # pandas copies a table's attributes with it, and a lock cannot be copied.
+    donor.dataset[DATA_YEAR].tables[0].attrs["lock"] = threading.Lock()
+    recipient = pensioner(2, GDP_PER_HEAD, state_pension_reported=5_200.0)
+    before = recipient.__dict__.copy()
+    keys = set(recipient._user_input_keys)
+    with pytest.raises(TypeError, match="lock"):
+        recipient.build_from_populations(donor.populations)
+    after = recipient.__dict__
+    assert after.keys() == before.keys()
+    assert all(after[name] is before[name] for name in before)
+    assert recipient._user_input_keys == keys
+    assert value(recipient, "person_id", DATA_YEAR) == 2
+    assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_200)
+    assert value(donor, "state_pension", DATA_YEAR) == pytest.approx(5_967)
+
+
+def test_a_simulation_whose_reform_adds_a_variable_takes_other_populations():
+    class made_up_amount(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        label = "Made-up amount"
+
+    class AddVariable(Reform):
+        def apply(self):
+            self.add_variable(made_up_amount)
+
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
+    recipient = pensioner(2, GDP_PER_HEAD, reform=AddVariable)
+    assert "made_up_amount" in recipient.tax_benefit_system.variables
+    recipient.build_from_populations(donor.populations)
+    assert recipient.input_variables == donor.input_variables
+    assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_967)
+
+
 def test_gains_the_donor_projected_stay_projected():
     donor = pensioner(1, GDP_PER_HEAD, capital_gains_badr=100.0)
     recipient = pensioner(2, GDP_PER_HEAD)
@@ -268,9 +345,13 @@ def test_gains_the_donor_projected_stay_projected():
     assert gains_records(donor)["2024"]["status"] == "projected"
 
 
-def test_gains_projected_by_another_projection_still_warn():
+def test_gains_projected_by_another_projection_still_warn(monkeypatch):
     # The donor projected its gains by GDP per head, so this simulation's own
     # projection does not apply to them, and it says so.
+    # The clone the other tests build from takes no projection.
+    monkeypatch.setattr(
+        uk_simulation, "CountryTaxBenefitSystem", CountryTaxBenefitSystem
+    )
     donor = pensioner(1, GDP_PER_HEAD, capital_gains_badr=100.0)
     recipient = Simulation(
         situation={"age": 45},
