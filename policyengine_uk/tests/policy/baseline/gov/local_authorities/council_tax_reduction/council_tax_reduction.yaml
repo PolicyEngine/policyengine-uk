@@ -917,18 +917,21 @@
     council_tax_reduction: 1_350
 
 - name: Oxford disregards Child Benefit before selecting the income band
+  # 27,107.50 of pension less 20% x (27,107.50 - 12,570) = 2,907.50 of tax is
+  # 24,200 a year, 465.38 a week: band 1, 100% of 1,800. Counting the 1,000 of
+  # Child Benefit would give 484.62 a week, band 2 (1,350).
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       claimant:
         age: 35
+        private_pension_income: 27_107.50
     benunits:
       benunit:
         members: [claimant]
         would_claim_uc: false
         claims_all_entitled_benefits: true
-        council_tax_reduction_applicable_income: 25_200
         child_benefit: 1_000
     households:
       household:
@@ -938,6 +941,7 @@
         council_tax: 1_800
         savings: 0
   output:
+    council_tax_reduction_applicable_income: 24_200
     council_tax_reduction: 1_800
 
 - name: Oxford tariff income rounds up partial 250 pound capital blocks

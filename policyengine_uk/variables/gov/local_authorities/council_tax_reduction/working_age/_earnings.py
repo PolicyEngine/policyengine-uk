@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import uk_or_scottish_basic_rate
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
@@ -73,15 +74,7 @@ def _self_employed_net_profit(person, period, parameters, london):
     allowances = income_tax.allowances.personal_allowance.amount + where(
         wales, person("blind_persons_allowance", period), 0
     )
-    # The basic rate is the first band of the rest-of-UK scale (ITA 2007
-    # s. 6(2)) and the second of the Scottish scale, after the starter rate,
-    # as in carers_allowance_earnings.
-    scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
-    basic_rate = where(
-        person("pays_scottish_income_tax", period),
-        scottish_scale.brackets[1].rate(period.start),
-        income_tax.rates.uk.rates[0],
-    )
+    basic_rate = uk_or_scottish_basic_rate(person, period, income_tax.rates)
     notional_tax = basic_rate * max_(0, profit - allowances)
     notional_class_4 = (
         person("ni_class_4_liable", period)
@@ -153,9 +146,9 @@ def working_age_earnings(person, period, parameters):
       maternity and paternity pay, and self-employed profit, less the income
       tax and National Insurance paid in respect of them and relievable
       pension contributions, with no minimum income floor. Miscellaneous
-      income, which the Universal Credit model counts as earnings, is
-      unearned income here (reg 57(1)(o)), so it comes out net of any tax
-      Universal Credit deducted on it.
+      income, which the Universal Credit model counts as earnings before the
+      trading allowance, is unearned income here (reg 57(1)(o)), so all of it
+      comes out, net of any tax Universal Credit deducted on it.
     Without Universal Credit:
     - employed earnings are pay and statutory sick, maternity and paternity
       pay, less the income tax and primary Class 1 contributions in respect of
@@ -178,7 +171,7 @@ def working_age_earnings(person, period, parameters):
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
-    miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
+    miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
     # UC then deducted tax on pay alone, even if a reform excluded other income.
     _, use_report = uc_payroll_report(person, period, parameters)

@@ -498,25 +498,77 @@ def uses_scottish_rates_on_uk_limits(person, period):
     return person("pays_scottish_income_tax", period)
 
 
-def scottish_rates_on_uk_limits(rates):
-    """The Scottish basic, higher and additional rates on the UK limits.
+# The Scottish basic, higher and additional rates of 2016-17 as enacted: the UK
+# rates less 10 points, plus the 10% Scottish rate.
+SCOTTISH_RATES_2016_17 = (0.2, 0.4, 0.45)
 
-    The additional rate also applies to the model's optional extra bracket.
-    Read this only for 2016-17, when Scotland had three rates.
+
+def scottish_rate_changes_2016_17(person, period):
+    """How many points a reform adds to each Scottish rate of 2016-17: basic,
+    higher and additional.
+
+    ITA 2007 s. 6A worked out each Scottish rate from the UK rate, so a change
+    in a UK rate reaches Scottish taxpayers as well. The Scottish parameters
+    hold the resulting rates, 20%, 40% and 45%. A reform of one of them stands
+    for the points it adds to the rate that s. 6A gives.
+
+    Read each rate from its own bracket. The scale at an instant sorts its
+    brackets by the Scottish limits, which had no effect in that year.
     """
-    scottish = rates.scotland.rates.rates
-    if len(scottish) != 3:
+    brackets = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates.brackets
+    rates = {
+        index: bracket.rate(period.start)
+        for index, bracket in enumerate(brackets)
+        if bracket.threshold(period.start) is not None
+        and bracket.rate(period.start) is not None
+    }
+    # The starter, intermediate and top brackets (0, 2 and 5) came later.
+    if set(rates) != {1, 3, 4}:
         raise ValueError(
             "In 2016-17 Scotland charged a basic, a higher and an additional "
             "rate on the UK limits. A reform can change those three rates for "
             "that year, but not add or remove a Scottish band."
         )
-    main_rates = [scottish[min(index, 2)] for index in range(len(rates.uk.rates))]
-    if main_rates == list(rates.uk.rates):
+    return tuple(
+        rates[index] - enacted
+        for index, enacted in zip((1, 3, 4), SCOTTISH_RATES_2016_17)
+    )
+
+
+def scottish_rates_on_uk_limits(person, period, rates):
+    """The Scottish basic, higher and additional rates on the UK limits.
+
+    The additional rate's change also applies to the model's optional extra
+    bracket, as the Welsh one does. Read this only for 2016-17.
+    """
+    changes = scottish_rate_changes_2016_17(person, period)
+    if not any(changes):
         return rates.uk
     scale = rates.uk.copy()
-    scale.rates = main_rates
+    scale.rates = [
+        rate + changes[min(index, 2)] for index, rate in enumerate(rates.uk.rates)
+    ]
     return scale
+
+
+def uk_or_scottish_basic_rate(person, period, rates):
+    """The basic rate, or for a Scottish taxpayer the Scottish basic rate.
+
+    There was no Scottish rate before 2016-17. In 2016-17 it follows the UK
+    rate (``scottish_rates_on_uk_limits``). From 2017-18 it is the second
+    bracket of the Scottish scale, after the starter rate. Read it from the
+    parameter tree, which keeps the null starter bracket of 2017-18 in place.
+    """
+    uk_rate = rates.uk.rates[0]
+    scottish = person("pays_scottish_income_tax", period)
+    if period.start.year < 2016 or not scottish.any():
+        return uk_rate
+    if period.start.year == 2016:
+        scottish_rate = scottish_rates_on_uk_limits(person, period, rates).rates[0]
+    else:
+        scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
+        scottish_rate = scottish_scale.brackets[1].rate(period.start)
+    return np.where(scottish, scottish_rate, uk_rate)
 
 
 def uses_welsh_income_tax(person, period):
@@ -570,7 +622,9 @@ def calc_main_income_tax(person, period, rates, income, gross_gift=None):
         non_scottish_tax = np.where(
             scottish_on_uk_limits,
             calc_income_tax_with_gift_aid(
-                scottish_rates_on_uk_limits(rates), income, gross_gift
+                scottish_rates_on_uk_limits(person, period, rates),
+                income,
+                gross_gift,
             ),
             non_scottish_tax,
         )

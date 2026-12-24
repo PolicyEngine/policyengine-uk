@@ -22,9 +22,9 @@ abolition. The uprating and combined reforms scale them by 1.15 and 1.04,
 respectively. The 2028 rates use the model's annual benefit CPI projections
 and round to the nearest 5p each year.
 
-The Welsh working family also receives Wales's £100 Household Energy Payment
-in 2026 (default band D), scaled by 1.15 under uprating and 1.04 under the
-combined reform.
+The Welsh working family, the Scottish lone parent and the Scottish pensioner
+also receive the £100 Household Energy Payment in 2026 (default band D),
+scaled by 1.15 under uprating and 1.04 under the combined reform.
 
 The reforms switch on gov.contrib.abolish_council_tax, the two
 gov.contrib.benefit_uprating rates, and a flat basic income, which the
@@ -318,8 +318,8 @@ EXPECTED = {
     ("baseline", 2026, "pensioner_couple"): (2280.0, 22386.83984375, 20106.83984375),
     ("baseline", 2026, "scottish_lone_parent"): (
         1280.0,
-        16277.134765625,
-        23997.134765625,
+        16377.134765625,
+        24097.134765625,
     ),
     ("baseline", 2026, "welsh_working_family"): (
         12580.806640625,
@@ -334,7 +334,7 @@ EXPECTED = {
     ),
     ("baseline", 2026, "unemployed_contributory_jsa"): (1480.0, 3100.0, 1620.0),
     ("baseline", 2026, "esa_and_reported_benefits"): (1380.0, 8600.0, 19220.0),
-    ("baseline", 2026, "scottish_pensioner"): (1600.0, 15348.47265625, 13748.47265625),
+    ("baseline", 2026, "scottish_pensioner"): (1600.0, 15448.47265625, 13848.47265625),
     ("baseline", 2026, "large_family_yorkshire"): (
         4628.4033203125,
         29562.759765625,
@@ -526,8 +526,8 @@ EXPECTED = {
     ("abolish_council_tax", 2026, "pensioner_couple"): (180.0, 20300.0, 20120.0),
     ("abolish_council_tax", 2026, "scottish_lone_parent"): (
         180.0,
-        15310.4306640625,
-        24130.4296875,
+        15410.4306640625,
+        24230.4296875,
     ),
     ("abolish_council_tax", 2026, "welsh_working_family"): (
         10780.806640625,
@@ -556,8 +556,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2026, "scottish_pensioner"): (
         0.0,
-        13762.916015625,
-        13762.916015625,
+        13862.916015625,
+        13862.916015625,
     ),
     ("abolish_council_tax", 2026, "large_family_yorkshire"): (
         3128.403076171875,
@@ -750,8 +750,8 @@ EXPECTED = {
     ("uprating", 2026, "pensioner_couple"): (2280.0, 23744.865234375, 21464.865234375),
     ("uprating", 2026, "scottish_lone_parent"): (
         1280.0,
-        18718.705078125,
-        26438.705078125,
+        18833.705078125,
+        26553.705078125,
     ),
     ("uprating", 2026, "welsh_working_family"): (
         12580.806640625,
@@ -768,8 +768,8 @@ EXPECTED = {
     ("uprating", 2026, "esa_and_reported_benefits"): (1380.0, 9890.0, 20510.0),
     ("uprating", 2026, "scottish_pensioner"): (
         1600.0,
-        16400.744140625,
-        14800.744140625,
+        16515.744140625,
+        14915.744140625,
     ),
     ("uprating", 2026, "large_family_yorkshire"): (
         4628.4033203125,
@@ -974,8 +974,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2026, "scottish_lone_parent"): (
         180.0,
-        20082.84765625,
-        28902.84765625,
+        20186.84765625,
+        29006.84765625,
     ),
     ("abolish_uprating_basic_income", 2026, "welsh_working_family"): (
         10780.806640625,
@@ -1004,8 +1004,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2026, "scottish_pensioner"): (
         0.0,
-        15518.4326171875,
-        15518.4326171875,
+        15622.4326171875,
+        15622.4326171875,
     ),
     ("abolish_uprating_basic_income", 2026, "large_family_yorkshire"): (
         3128.403076171875,

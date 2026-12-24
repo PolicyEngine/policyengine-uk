@@ -54,9 +54,9 @@ applicant has a Universal Credit award:
    family, recovered from each council's award (they, like Oxford, count the
    award before deductions for debts).
 7. Earlier years: in 2025, before the scheme the model holds, the reduction
-   of such a family is the band of its paragraphs 14 to 27 income less Child
-   Benefit, with no tariff income, as the model gave before PolicyEngine
-   encoded Appendix 3.
+   of such a family is the band of its paragraphs 14 to 27 income, which
+   leaves out Child Benefit, with no tariff income, as the model gave before
+   PolicyEngine encoded Appendix 3.
 8. Each receipt counts once: more of a receipt Oxford counts as other income
    raises other income by the whole amount, a carer support payment above
    DWP's cap included, and leaves DWP's net earned income unchanged. More
@@ -675,7 +675,6 @@ EARLIER_VARIABLES = [
     "universal_credit",
     "council_tax_reduction_head_applies_alone",
     "council_tax_reduction_applicable_income",
-    "child_benefit",
     "council_tax_reduction_maximum_eligible_liability",
     "council_tax_reduction_joint_liability_share",
     "oxford_council_tax_reduction_non_dep_deductions",
@@ -692,16 +691,9 @@ def test_earlier_years_keep_the_paragraphs_14_to_27_income(units):
         if not has_award(values, i):
             continue
         # Invariant 7: before April 2026 an applicant with an award keeps the
-        # paragraphs 14 to 27 income, less Child Benefit, with no tariff
-        # income from capital.
-        weekly = (
-            max(
-                0.0,
-                values["council_tax_reduction_applicable_income"][i]
-                - values["child_benefit"][i],
-            )
-            / WEEKS
-        )
+        # paragraphs 14 to 27 income, which leaves out Child Benefit, with no
+        # tariff income from capital.
+        weekly = values["council_tax_reduction_applicable_income"][i] / WEEKS
         liability = (
             values["council_tax_reduction_maximum_eligible_liability"][i]
             * values["council_tax_reduction_joint_liability_share"][i]

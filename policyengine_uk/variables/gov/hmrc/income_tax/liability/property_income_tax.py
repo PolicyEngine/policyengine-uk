@@ -106,7 +106,7 @@ class property_income_tax(Variable):
         ruk_tax = where(uses_welsh_income_tax(person, period), welsh_tax, ruk_tax)
         scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
         if scottish_on_uk_limits.any():
-            scale = scottish_rates_on_uk_limits(rates)
+            scale = scottish_rates_on_uk_limits(person, period, rates)
             ruk_tax = where(
                 scottish_on_uk_limits,
                 calc_income_tax_with_gift_aid(

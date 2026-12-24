@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import uk_or_scottish_basic_rate
 
 
 class council_tax_reduction_scotland_self_employment_deductions(Variable):
@@ -42,7 +43,11 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
         "repealing an age-related allowance and re-enacting it in the "
         "extended s. 35, so "
         "it reads the reference as the tapered s. 35 allowance, which s. "
-        "35(1) now gives every individual. A child "
+        "35(1) now gives every individual. "
+        "council_tax_reduction_tax_deduction also reads this variable for "
+        "Westminster's working-age scheme, which the council says mirrors "
+        "the default scheme: that scheme allows only the relief under ss. 35 "
+        "to 37 (SI 2012/2886 Sch para 62(1)(b)). A child "
         "minder's chargeable income comes to one-third of the earnings; the "
         "model does not identify child minders, so it treats every profit as "
         "chargeable income in full."
@@ -55,6 +60,7 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
         "https://www.legislation.gov.uk/ssi/2012/303/regulation/38",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/36",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/37",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/62",
         "https://www.legislation.gov.uk/ukpga/2007/3/section/35",
         "https://www.legislation.gov.uk/ukpga/2007/3/section/37",
         "https://www.legislation.gov.uk/ukpga/2014/26/section/2",
@@ -66,14 +72,7 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
     def formula(person, period, parameters):
         profit = max_(0, person("self_employment_income", period))
         rates = parameters(period).gov.hmrc.income_tax.rates
-        # The Scottish basic rate is the band after the starter rate.
-        scottish_bands = parameters.gov.hmrc.income_tax.rates.scotland.rates
-        scottish_basic_rate = scottish_bands.brackets[1].rate(period.start)
-        basic_rate = where(
-            person("pays_scottish_income_tax", period),
-            scottish_basic_rate,
-            rates.uk.rates[0],
-        )
+        basic_rate = uk_or_scottish_basic_rate(person, period, rates)
         # "less only the personal relief": no blind person's or marriage
         # allowance, and no married couple's allowance.
         notional_tax = basic_rate * max_(

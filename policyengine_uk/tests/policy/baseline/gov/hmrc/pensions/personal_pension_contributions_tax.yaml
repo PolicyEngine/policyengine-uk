@@ -593,3 +593,17 @@
     # The same £2,000 as in the case above: £1,000 on each side of £32,000.
     # Scotland: £1,000 x 21% + £1,000 x 41% = £620.
     personal_pension_contributions_tax: [620, 600]
+
+- name: A rise in the UK basic rate in 2016-17 reaches a Scottish taxpayer's charge
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.rates.uk[0].rate: 0.22
+    age: [45, 45]
+    employment_income: [42_000, 42_000]
+    employer_pension_contributions: [42_000, 42_000]
+    region: [SCOTLAND, NORTH_EAST]
+  output:
+    # ITA 2007 s. 6A works the Scottish basic rate out from the UK one, so it is
+    # 22% too: £1,000 x 22% + £1,000 x 40% = £620.
+    personal_pension_contributions_tax: [620, 620]

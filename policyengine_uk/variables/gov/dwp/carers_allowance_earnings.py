@@ -1,7 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
-from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.income_tax import (
+    calc_main_income_tax,
+    uk_or_scottish_basic_rate,
+)
 
 
 class carers_allowance_earnings(Variable):
@@ -70,7 +73,6 @@ class carers_allowance_earnings(Variable):
         p = parameters(period).gov.hmrc
         income_tax = p.income_tax
         class_4 = p.national_insurance.class_4
-        scottish = person("pays_scottish_income_tax", period)
         personal_allowance = income_tax.allowances.personal_allowance.amount
 
         # Recover pennies before subtracting in float64. Otherwise a float32
@@ -92,18 +94,7 @@ class carers_allowance_earnings(Variable):
         profit = max_(0, exact_amount(person("self_employment_income", period)))
         # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
         # exception to the UK basic rate for trading profits.
-        # The basic rate is the first band of the rest-of-UK scale (ITA 2007
-        # s. 6(2)). The Scottish basic rate is the second bracket of the
-        # Scottish scale, after the starter rate; read it from the parameter
-        # tree, which keeps the null starter bracket of years before 2018-19 in
-        # place. The scale at an instant drops null brackets, so its index 1
-        # was the higher rate in 2016-17 and 2017-18.
-        scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
-        basic_rate = where(
-            scottish,
-            scottish_scale.brackets[1].rate(period.start),
-            income_tax.rates.uk.rates[0],
-        )
+        basic_rate = uk_or_scottish_basic_rate(person, period, income_tax.rates)
         trading_tax = basic_rate * max_(0, profit - personal_allowance)
         trading_class_4 = (
             person("ni_class_4_liable", period)

@@ -481,3 +481,65 @@
   output:
     income_tax_before_winter_fuel_payment_charge: [5_234, 0, 4_211]
     council_tax_reduction_tax_deduction: [5_234, 3_886]
+
+- name: The deduction is no more than a supplied tax below the calculated tax
+  # SI 2012/2885 Sch 1 para 17(13) disregards tax payable. The pension
+  # alone would bear 20% × (£14,070 - £12,570) = £300, but only £100 is
+  # payable. Income is £14,070 + £600 - £100 - £5 × 52 = £14,310. The
+  # award is £2,000 - 20% × (£14,310 - £256 × 52) = £1,800.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 14_070
+        employment_income: 600
+        income_tax_before_winter_fuel_payment_charge: 100
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction_income_tax_on_other_counted_income: 300
+    council_tax_reduction_tax_deduction: 100
+    council_tax_reduction: 1_800.40
+
+- name: The deduction is no more than the tax when supplied tax without earnings exceeds it
+  # SI 2012/2885 Sch 1 para 17(13). The £500 supplied for the pension is
+  # more than the 20% × (£14,670 - £12,570) = £420 payable on all income.
+  # Income is £14,070 + £600 - £420 - £5 × 52 = £13,990. The award is
+  # £2,000 - 20% × (£13,990 - £256 × 52) = £1,864.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 14_070
+        employment_income: 600
+        pension_credit_income_tax_without_earnings: 500
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    income_tax_before_winter_fuel_payment_charge: 420
+    council_tax_reduction_tax_deduction: 420
+    council_tax_reduction: 1_864.40
