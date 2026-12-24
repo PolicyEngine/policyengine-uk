@@ -252,7 +252,8 @@
   output:
     is_lone_parent: true
     housing_benefit_attained_pension_age_before_cutoff: false
-    housing_benefit_applicable_amount: 238.00 * 52  # para 1(1)(c)
+    # Para 1(1)(c), and para 2 for the grandchild.
+    housing_benefit_applicable_amount: (238.00 + 87.88) * 52
 
 - name: Before April 2021 every pension-age unit counts as attaining State Pension age before the cutoff
   period: 2020

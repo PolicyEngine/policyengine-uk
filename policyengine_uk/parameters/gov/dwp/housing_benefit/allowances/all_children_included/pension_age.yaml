@@ -1,0 +1,27 @@
+description: >-
+  Whether the Housing Benefit applicable amount under the pension-age
+  regulations includes an amount for every child or young person in the
+  family. It is false while the two-child limit applied, and the model then
+  adds no child amounts, because it cannot tell which children were protected.
+  Annual formulas read the value on 30 April, so 2017-18 to 2024-25 are the
+  limited years. Northern Ireland's limit began on 11 May 2017, five weeks
+  later than Great Britain's, and the model treats its 2017-18 as limited too.
+values:
+  2006-03-06: true
+  2017-04-06: false
+  2024-06-08: true
+metadata:
+  unit: bool
+  period: year
+  label: Housing Benefit pension-age applicable amount includes every child
+  reference:
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006, regulation 22(1)(b)
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/22
+    - title: The Social Security (Restrictions on Amounts for Children and Qualifying Young Persons) Amendment Regulations 2017 (SI 2017/376), regulations 1 and 8
+      href: https://www.legislation.gov.uk/uksi/2017/376/made
+    - title: "The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations 2024 (SI 2024/611), regulations 1 and 6"
+      href: https://www.legislation.gov.uk/uksi/2024/611/made
+    - title: The Social Security (Restrictions on Amounts for Children and Qualifying Young Persons) (Amendment) Regulations (Northern Ireland) 2017 (SR 2017/79), regulations 1(2) and 7
+      href: https://www.legislation.gov.uk/nisr/2017/79/made
+    - title: "The Social Security (State Pension Age Claimants: Closure of Tax Credits) (Amendment) Regulations (Northern Ireland) 2024 (SR 2024/119), regulations 1 and 5"
+      href: https://www.legislation.gov.uk/nisr/2024/119/made

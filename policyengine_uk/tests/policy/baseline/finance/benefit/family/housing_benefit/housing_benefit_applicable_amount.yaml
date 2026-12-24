@@ -322,7 +322,7 @@
 # The adult term is a lawful pre-assessed carer premium: qualifying care,
 # underlying entitlement and overlapping-benefit treatment are premises.
 # It does NOT execute adult-premium, carer's allowance or ESA eligibility.
-- name: Five positive Housing Benefit components for a young lone parent before closure
+- name: Six positive Housing Benefit components for a young lone parent before closure
   period: 2015
   absolute_error_margin: 0.02
   input:
@@ -364,7 +364,8 @@
     housing_benefit_family_premium: 907.40
     housing_benefit_child_disability_premiums: 3123.12
     housing_benefit_main_phase_esa_allowance_adjustment: 790.40
-    # Personal3010.80 + carer1799.20 + family907.40 + disabled child 3123.12 + ESA790.40.
+    # Child amount 66.90 x 52: 2015-16 had no two-child limit.
+    housing_benefit_child_amounts: 3478.80
+    # Personal3010.80 + child3478.80 + carer1799.20 + family907.40 + disabled child 3123.12 + ESA790.40.
     # Personal plus ESA is73.10/week, not two full personal allowances.
-    # Fixed model component total excludes child personal allowance, not modelled (#2232).
-    housing_benefit_applicable_amount: 9630.92
+    housing_benefit_applicable_amount: 13109.72

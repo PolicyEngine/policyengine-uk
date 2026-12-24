@@ -87,6 +87,8 @@
         housing_benefit_eligible: true
         housing_benefit_pension_age_regulations_apply: true
         housing_benefit_attained_pension_age_before_cutoff: false
+        # This case tests the personal allowance, so leave out the child's.
+        housing_benefit_child_amounts: 0
         benefits_premiums: 0
   output:
     is_lone_parent: true
@@ -107,6 +109,8 @@
         housing_benefit_eligible: true
         housing_benefit_pension_age_regulations_apply: true
         housing_benefit_attained_pension_age_before_cutoff: true
+        # This case tests the personal allowance, so leave out the child's.
+        housing_benefit_child_amounts: 0
         benefits_premiums: 0
   output:
     is_lone_parent: true

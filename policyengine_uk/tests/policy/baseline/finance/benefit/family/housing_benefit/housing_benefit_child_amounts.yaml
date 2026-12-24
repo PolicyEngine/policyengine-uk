@@ -1,0 +1,202 @@
+# The amount for each child or young person in the Housing Benefit applicable
+# amount: SI 2006/213 and SI 2006/214 reg 22(1)(b) and Sch 3 para 2; Northern
+# Ireland SR 2006/405 and SR 2006/406 reg 20(1)(b) and Sch 4 para 2. The model
+# adds it in the years without a two-child limit.
+
+- name: A pensioner raising a grandchild gets the whole rent once the child counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 72
+        is_male: true
+        state_pension: 12_000
+        private_pension_income: 5_000
+      grandchild:
+        age: 8
+    benunits:
+      family:
+        members: [grandparent, grandchild]
+        would_claim_housing_benefit: true
+    households:
+      home:
+        members: [grandparent, grandchild]
+        region: SOUTH_EAST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_000
+        council_tax: 1_800
+        savings: 0
+  output:
+    housing_benefit_pension_age_regulations_apply: true
+    # Pension Credit's guarantee, (238 + 69.98 for the child) x 52 =
+    # 16,014.96, is below the income of 16,114, so no passport.
+    pension_credit: 0
+    # Income tax (17,000 - 12,570) x 20% = 886. 17,000 - 886.
+    housing_benefit_applicable_income: 16_114
+    # 87.88 x 52, the same amount that Council Tax Reduction adds.
+    housing_benefit_child_amounts: 4_569.76
+    council_tax_reduction_pensioner_child_amounts: 4_569.76
+    # (256 + 87.88) x 52.
+    housing_benefit_applicable_amount: 17_881.76
+    # Income is below that. Without the child amount the award would be
+    # 6,000 - 65% x (16,114 - 13,312) = 4,178.70.
+    housing_benefit: 6_000
+
+- name: The benefit cap limits what three children add at working age
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        spousal_maintenance_income: 12_000
+        housing_benefit_reported: 18_000
+      child_1:
+        age: 10
+      child_2:
+        age: 8
+      child_3:
+        age: 6
+    benunits:
+      family:
+        members: [parent, child_1, child_2, child_3]
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child_1, child_2, child_3]
+        region: LONDON
+        tenure_type: RENT_FROM_HA
+        rent: 23_000
+        savings: 0
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    # Maintenance less 15 a week.
+    housing_benefit_applicable_income: 11_220
+    # 3 x 87.88 x 52.
+    housing_benefit_child_amounts: 13_709.28
+    # 95.55 x 52 + 13,709.28, which is above the income.
+    housing_benefit_applicable_amount: 18_677.88
+    housing_benefit_pre_benefit_cap: 23_000
+    # (27.05 + 2 x 17.90) x 52.
+    child_benefit: 3_268.20
+    # 23,000 + 3,268.20 - 25,323. Without the child amounts the award would
+    # be 23,000 - 65% x (11,220 - 4,968.60) = 18,936.59, under the cap.
+    housing_benefit_benefit_cap_reduction: 945.20
+    housing_benefit: 22_054.80
+
+# One child in each family. Working age, then pension age, in England and then
+# Northern Ireland.
+
+- name: Every child counts under all four sets of regulations in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true]
+  output:
+    # 66.90 x 52.
+    housing_benefit_child_amounts: [3_478.80, 3_478.80, 3_478.80, 3_478.80]
+
+- name: Every child counts under all four sets of regulations in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true]
+  output:
+    housing_benefit_child_amounts: [3_478.80, 3_478.80, 3_478.80, 3_478.80]
+
+# The next two cases record what the model leaves out in the years with the
+# two-child limit, not what a council paid.
+- name: The model adds no child amount in 2017-18, when the two-child limit began
+  period: 2017
+  absolute_error_margin: 0
+  input:
+    country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true]
+  output:
+    housing_benefit_child_amounts: [0, 0, 0, 0]
+
+- name: The model adds no child amount in 2024-25, limited until 8 June 2024 at pension age
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true]
+  output:
+    housing_benefit_child_amounts: [0, 0, 0, 0]
+
+- name: From 2025-26 every child counts at pension age only
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    country: [ENGLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true]
+  output:
+    # 84.66 x 52.
+    housing_benefit_child_amounts: [0, 4_402.32, 0, 4_402.32]
+
+- name: From 2026-27 every child counts under all four sets of regulations
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: [ENGLAND, WALES, SCOTLAND, ENGLAND, NORTHERN_IRELAND, NORTHERN_IRELAND]
+    is_child_or_young_person_for_legacy_benefits: [true, true, true, true, true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true, false, true, false, true]
+  output:
+    housing_benefit_child_amounts: [4_569.76, 4_569.76, 4_569.76, 4_569.76, 4_569.76, 4_569.76]
+
+- name: A third child counts, and a looked-after child does not
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 72
+      child_1:
+        age: 4
+      child_2:
+        age: 10
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+      foster_child:
+        age: 9
+        is_looked_after_by_local_authority: true
+    benunits:
+      family:
+        members: [grandparent, child_1, child_2, young_person, foster_child]
+    households:
+      home:
+        members: [grandparent, child_1, child_2, young_person, foster_child]
+        country: ENGLAND
+  output:
+    is_child_or_young_person_for_legacy_benefits: [false, true, true, true, false]
+    # 3 x 84.66 x 52.
+    housing_benefit_child_amounts: 13_206.96
+
+- name: A family without children has no child amount
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    is_child_or_young_person_for_legacy_benefits: [false, false]
+    housing_benefit_pension_age_regulations_apply: [false, true]
+  output:
+    housing_benefit_child_amounts: [0, 0]
+
+- name: A reform that includes every child at working age in 2021-22 uses that year's rate
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    is_child_or_young_person_for_legacy_benefits: [true, true]
+    housing_benefit_pension_age_regulations_apply: [false, true]
+    gov.dwp.housing_benefit.allowances.all_children_included.working_age: true
+  output:
+    # 68.60 x 52. The pension-age regulations keep their own switch.
+    housing_benefit_child_amounts: [3_567.20, 0]

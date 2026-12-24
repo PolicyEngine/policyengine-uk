@@ -15,7 +15,8 @@
     benefits_premiums: [100, 100, 100, 100, 100]
   output:
     housing_benefit_family_premium: [0, 1051.44, 1154.3999999999999, 1051.44, 0]
-    housing_benefit_applicable_amount: [5068.599999999999, 6120.04, 6223, 6120.04, 5068.599999999999]
+    # The four families with a child also get the child amount, £87.88 x 52.
+    housing_benefit_applicable_amount: [9638.36, 10689.80, 10792.76, 10689.80, 5068.60]
 
 # Cases: none; ordinary; historical lone parent; no longer lone parent; no child.
 - name: ENGLAND pension regime true protected family categories
@@ -37,7 +38,8 @@
     benefits_premiums: [100, 100, 100, 100, 100]
   output:
     housing_benefit_family_premium: [0, 1051.44, 1051.44, 1051.44, 0]
-    housing_benefit_applicable_amount: [13412, 14463.440000000002, 14463.440000000002, 14463.440000000002, 13412]
+    # The four families with a child also get the child amount, £87.88 x 52.
+    housing_benefit_applicable_amount: [17981.76, 19033.20, 19033.20, 19033.20, 13412.00]
 
 # Cases: none; ordinary; historical lone parent; no longer lone parent; no child.
 - name: NORTHERN_IRELAND pension regime false protected family categories
@@ -56,7 +58,8 @@
     benefits_premiums: [100, 100, 100, 100, 100]
   output:
     housing_benefit_family_premium: [0, 1051.44, 1154.3999999999999, 1051.44, 0]
-    housing_benefit_applicable_amount: [5068.599999999999, 6120.04, 6223, 6120.04, 5068.599999999999]
+    # The four families with a child also get the child amount, £87.88 x 52.
+    housing_benefit_applicable_amount: [9638.36, 10689.80, 10792.76, 10689.80, 5068.60]
 
 # Cases: none; ordinary; historical lone parent; no longer lone parent; no child.
 - name: NORTHERN_IRELAND pension regime true protected family categories
@@ -78,7 +81,8 @@
     benefits_premiums: [100, 100, 100, 100, 100]
   output:
     housing_benefit_family_premium: [0, 1051.44, 1051.44, 1051.44, 0]
-    housing_benefit_applicable_amount: [13412, 14463.440000000002, 14463.440000000002, 14463.440000000002, 13412]
+    # The four families with a child also get the child amount, £87.88 x 52.
+    housing_benefit_applicable_amount: [17981.76, 19033.20, 19033.20, 19033.20, 13412.00]
 
 - name: Ordinary family premium published history 2015
   period: 2015
@@ -261,9 +265,9 @@
     benefits_premiums: 0
     housing_benefit_child_disability_premiums: 0
     housing_benefit_main_phase_esa_allowance_adjustment: 0
-    # Personal 256 x 52 + family 20.22 x 52.
-    # Fixed model component total excludes child personal allowance, not modelled (#2232).
-    housing_benefit_applicable_amount: 14363.44
+    # Personal 256 x 52 + child 87.88 x 52 + family 20.22 x 52.
+    housing_benefit_child_amounts: 4569.76
+    housing_benefit_applicable_amount: 18933.20
 
 - name: Protected family premium with real pension-age claimant ENGLAND child first
   period: 2026
@@ -301,9 +305,9 @@
     benefits_premiums: 0
     housing_benefit_child_disability_premiums: 0
     housing_benefit_main_phase_esa_allowance_adjustment: 0
-    # Personal 256 x 52 + family 20.22 x 52.
-    # Fixed model component total excludes child personal allowance, not modelled (#2232).
-    housing_benefit_applicable_amount: 14363.44
+    # Personal 256 x 52 + child 87.88 x 52 + family 20.22 x 52.
+    housing_benefit_child_amounts: 4569.76
+    housing_benefit_applicable_amount: 18933.20
 
 - name: Protected family premium with real pension-age claimant NORTHERN_IRELAND claimant first
   period: 2026
@@ -341,9 +345,9 @@
     benefits_premiums: 0
     housing_benefit_child_disability_premiums: 0
     housing_benefit_main_phase_esa_allowance_adjustment: 0
-    # Personal 256 x 52 + family 20.22 x 52.
-    # Fixed model component total excludes child personal allowance, not modelled (#2232).
-    housing_benefit_applicable_amount: 14363.44
+    # Personal 256 x 52 + child 87.88 x 52 + family 20.22 x 52.
+    housing_benefit_child_amounts: 4569.76
+    housing_benefit_applicable_amount: 18933.20
 
 - name: Protected family premium with real pension-age claimant NORTHERN_IRELAND child first
   period: 2026
@@ -381,7 +385,7 @@
     benefits_premiums: 0
     housing_benefit_child_disability_premiums: 0
     housing_benefit_main_phase_esa_allowance_adjustment: 0
-    # Personal 256 x 52 + family 20.22 x 52.
-    # Fixed model component total excludes child personal allowance, not modelled (#2232).
-    housing_benefit_applicable_amount: 14363.44
+    # Personal 256 x 52 + child 87.88 x 52 + family 20.22 x 52.
+    housing_benefit_child_amounts: 4569.76
+    housing_benefit_applicable_amount: 18933.20
 

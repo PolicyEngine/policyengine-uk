@@ -704,6 +704,11 @@ def test_unsupplied_tax_and_awards_match_main(tax_results):
     £300 of tax is all on the second partner's pension, and the excluded
     interest cannot create a Marriage Allowance transfer. Deduct £300:
     £2,000 - 20% × (£26,070 - £300 - £19,934.20) = £832.84.
+
+    The second family's Housing Benefit is worked by hand too. Its applicable
+    amount, (£238 + £87.88 for the child) × 52 = £16,945.76, exceeds its income
+    of £16,417, so it gets the £7,000 rent less the lowest non-dependant
+    deduction, £20.40 × 52: £5,939.20.
     """
     pensioner = dict(age=72, private_pension_income=14_070)
     results = tax_results(
@@ -760,7 +765,7 @@ def test_unsupplied_tax_and_awards_match_main(tax_results):
         "council_tax_reduction_tax_deduction": [300, 786, 600, 300, 800, 400],
         "rent_a_room_income_tax_without_earnings": [0] * 10 + [100],
         "pension_credit": [0] * 6,
-        "housing_benefit": [6_702.30, 3_312.55, 2_576.23, 3_206.73, 1_302.23, 2_243.30],
+        "housing_benefit": [6_702.30, 5_939.20, 2_576.23, 3_206.73, 1_302.23, 2_243.30],
         "council_tax_reduction": [1_908.40, 1_729.60, 478.84, 832.84, 202.84, 536.40],
         "income_support": [0] * 6,
     }

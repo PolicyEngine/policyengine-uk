@@ -1006,12 +1006,13 @@ LONE_PARENT_OUTPUTS = (
         # 1,300 + 9,100 + 889.20 = 11,289.20 before 5 October and of
         # 15,331.16 after, so the model disregards £889.20 of WTC in both
         # segments, and the mask takes it away. The applicable amount
-        # (allowances/lone_parent/older.yaml) comes to £95.55 a week,
-        # £4,968.60, and withdrawal_rate.yaml tapers 65%.
+        # (allowances/lone_parent/older.yaml and child_or_young_person.yaml)
+        # comes to £95.55 + £87.88 a week, £9,538.36, and withdrawal_rate.yaml
+        # tapers 65%.
         # Before 5 October: 29,490.84 - 1,300 - 9,100 = 19,090.84, and an
-        # award of 10,400 - 0.65 * (19,090.84 - 4,968.60) = 1,220.54.
-        # After: 29,490.84 - 5,341.96 - 9,100 = 15,048.88, and 3,847.82.
-        # Combined, (182 * 1,220.54 + 183 * 3,847.82) / 365 = 2,537.78.
+        # award of 10,400 - 0.65 * (19,090.84 - 9,538.36) = 4,190.89.
+        # After: 29,490.84 - 5,341.96 - 9,100 = 15,048.88, and 6,818.16.
+        # Combined, (182 * 4,190.89 + 183 * 6,818.16) / 365 = 5,508.12.
         # Annual income: 29,490.84 - 3,326.52 - 9,100 = 17,064.32. The
         # model's own award adds 0.65 * 889.20 = 577.98 in each segment.
         (
@@ -1021,13 +1022,15 @@ LONE_PARENT_OUTPUTS = (
             1_300 + 2_026.52,
             [1_300, 1_300 + 4_041.96],
             17_064.32,
-            2_537.78,
-            3_115.76,
+            5_508.12,
+            6_086.10,
         ),
         # 2024, one segment and no accommodation disregard. Income comes to
         # 29,393.55 - 1,300 - 9,100 = 18,993.55 with WTC of £6,079.55 and
         # CTC of £4,000, and the award to 10,400 - 0.65 * (18,993.55 -
-        # 4,706) = 1,113.09, where the £90.50 allowance gives £4,706.
+        # 4,706) = 1,113.09, where the £90.50 allowance gives £4,706. In
+        # 2024-25 the two-child limit applied and the model adds no child
+        # amount.
         (2024, 6_079.55, 4_000, 1_300, [1_300], 18_993.55, 1_113.09, 1_691.07),
     ],
 )

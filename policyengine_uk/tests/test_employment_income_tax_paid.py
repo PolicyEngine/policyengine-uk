@@ -316,7 +316,9 @@ def test_savings_credit_only_keeps_the_housing_benefit_earnings_disregard():
         assert amount(sim, "housing_benefit_applicable_income", year) == pytest.approx(
             16_521.56, abs=0.01
         )
-        assert amount(sim, "housing_benefit", year) == pytest.approx(5_713.79, abs=0.01)
+        # Below the applicable amount, (256 + 87.88 for the child) x 52 =
+        # 17,881.76, so Housing Benefit meets the whole rent.
+        assert amount(sim, "housing_benefit", year) == pytest.approx(7_800, abs=0.01)
 
 
 def test_negative_tax_estimate_cannot_offset_a_partners_report():
