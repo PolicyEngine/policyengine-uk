@@ -1,9 +1,14 @@
-"""A parent in Wales whose income adds up to exactly £100,000 is within the limit.
+"""How a parent's income is split doesn't decide the Childcare Offer for Wales.
 
-The Childcare Offer for Wales takes parents with gross income of no more than
-£100,000 a year each. Pay of £75,516.70, a pension of £19,529.60 and interest
-of £4,953.70 are exactly that, but added as stored 32-bit numbers they come to
-£100,000.0078.
+The model tests each parent's gross income against £100,000 a year, and their
+pay and profit against 16 hours a week at the minimum wage. Pay of £75,516.70, a
+pension of £19,529.60 and interest of £4,953.70 are exactly £100,000, but added
+as stored 32-bit numbers they come to £100,000.0078, so this parent was refused
+where one with £100,000 of pay was not.
+
+These tests don't say which side of either limit an exact amount falls: the
+Welsh Government's guidance says that, and the model follows it for an amount
+in one input. They hold a split amount to the same answer.
 """
 
 import numpy as np
@@ -12,23 +17,30 @@ from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
 
+CONDITION = "wales_childcare_offer_parent_condition"
+INCOMES = ("employment_income", "private_pension_income", "savings_interest_income")
+# Benefits count as income, so these parents get none.
+NO_CHILD_BENEFIT = {"child_benefit": 0, "would_claim_uc": False}
+CHILD = {"age": 3}
+PENNY_EITHER_SIDE = (-1, 0, 1)
+
 
 def simulate(year, families, reform=None):
     """Separate households in one simulation. A family is its members' inputs,
-    its benefit unit's and its household's."""
+    its benefit unit's and, if it isn't Wales, its region."""
     people, benunits, households = {}, {}, {}
 
     def dated(inputs):
         return {key: {year: value} for key, value in inputs.items()}
 
-    for number, (members, benunit, household) in enumerate(families):
+    for number, (members, benunit, *region) in enumerate(families):
         names = [f"person_{number}_{place}" for place in range(len(members))]
         for name, member in zip(names, members):
             people[name] = dated({"age": 40, **member})
         benunits[f"benunit_{number}"] = {"members": names, **dated(benunit)}
         households[f"household_{number}"] = {
             "members": names,
-            **dated({"region": "LONDON", **household}),
+            **dated({"region": region[0] if region else "WALES"}),
         }
     return Simulation(
         situation={"people": people, "benunits": benunits, "households": households},
@@ -36,104 +48,134 @@ def simulate(year, families, reform=None):
     )
 
 
-def of_first_members(simulation, variable, year, families):
-    values = np.asarray(simulation.calculate(variable, year))
-    return values[np.cumsum([0] + [len(family[0]) for family in families[:-1]])]
+def parent(incomes):
+    """A lone parent with these incomes and no benefits."""
+    return [incomes, CHILD], NO_CHILD_BENEFIT
 
 
-def splits(pence, count=40):
-    """An amount in pence split over three inputs, in ``count`` fixed ways."""
+def assert_split_as_undivided(year, undivided, split, reform=None):
+    """Each family in ``split[i]`` gets the answer that ``undivided[i]`` gets.
+
+    The undivided families don't all get the same one, so a limit lies among
+    them."""
+    families = undivided + [family for group in split for family in group]
+    simulation = simulate(year, families, reform)
+    answers = np.asarray(simulation.calculate(CONDITION, year))
+    starts = np.cumsum([0] + [len(family[0]) for family in families[:-1]])
+    first = answers[starts]
+    expected = first[: len(undivided)]
+    assert expected.any() and not expected.all()
+    found = first[len(undivided) :]
+    np.testing.assert_array_equal(found, np.repeat(expected, [len(g) for g in split]))
+
+
+def splits(pence, count=60):
+    """An amount in pence split over three inputs in fixed ways, with at least a
+    fifth of it in the first, which is more than the least pay."""
     for step in range(1, count + 1):
         first = pence * (step * 37 % 101) // 101
         second = (pence - first) * (step * 53 % 97) // 97
-        yield first, second, pence - first - second
+        if first >= pence // 5:
+            yield first, second, pence - first - second
 
 
-CONDITION = "wales_childcare_offer_parent_condition"
-INCOMES = ("employment_income", "private_pension_income", "savings_interest_income")
-# Benefits count as income, so these parents get none.
-NO_CHILD_BENEFIT = {"child_benefit": 0, "would_claim_uc": False}
-WALES = {"region": "WALES"}
-# £8.21 (2019) and £12.71 (2026) x 16 hours x 52 weeks: the least pay that
-# meets the offer's other test.
-LEAST_PAY = {2019: 6_830.72, 2026: 10_574.72}
+def incomes_of(split, names=INCOMES):
+    return dict(zip(names, (part / 100 for part in split)))
 
 
-def three_incomes(pence):
-    for parts in splits(pence):
-        yield dict(zip(INCOMES, (part / 100 for part in parts)))
+def three_incomes(pence, known=()):
+    known = [split for split in known if sum(split) == pence]
+    return [incomes_of(split) for split in known + [*splits(pence)]]
+
+
+def with_statutory_pay(pence):
+    """An amount in pence as pay, sick pay and maternity pay. Statutory pay is a
+    sum of its own: £73.74 + £15,722.53 is stored as £15,796.2705."""
+    names = ("employment_income", "statutory_sick_pay", "statutory_maternity_pay")
+    for step in range(100):
+        sick_pay = 73_74 + step * 7_919 % 500_000
+        maternity_pay = 15_722_53 - step * 104_729 % 1_500_000
+        yield incomes_of(
+            (pence - sick_pay - maternity_pay, sick_pay, maternity_pay), names
+        )
+
+
+# Splits that main puts on the other side from the same amount in one input.
+KNOWN = (
+    (75_516_70, 19_529_60, 4_953_70),
+    (73_850_38, 12_428_81, 13_720_81),
+    (82_323_20, 14_983_60, 2_693_20),
+    (87_242_98, 8_048_23, 4_708_80),
+    (69_482_87, 5_306_69, 25_210_45),
+    (81_968_41, 7_232_08, 10_799_52),
+)
 
 
 @pytest.mark.parametrize("year", [2019, 2026])
-def test_income_of_exactly_100_000_is_within_the_limit(year):
-    known = dict(zip(INCOMES, (75_516.70, 19_529.60, 4_953.70)))
-    families = [([known, {"age": 3}], NO_CHILD_BENEFIT, WALES)]
-    expected = [True]
-    for pence, within in ((9_999_999, True), (10_000_000, True), (10_000_001, False)):
-        for incomes in three_incomes(pence):
-            families.append(([incomes, {"age": 3}], NO_CHILD_BENEFIT, WALES))
-            enough_pay = incomes["employment_income"] >= LEAST_PAY[year]
-            expected.append(within and enough_pay)
-    simulation = simulate(year, families)
-    result = of_first_members(simulation, CONDITION, year, families)
-    np.testing.assert_array_equal(result, expected)
+def test_a_split_income_gets_the_answer_of_an_undivided_one(year):
+    totals = [100_000_00 + penny for penny in PENNY_EITHER_SIDE]
+    assert_split_as_undivided(
+        year,
+        [parent({"employment_income": total / 100}) for total in totals],
+        [
+            [
+                parent(incomes)
+                for incomes in [
+                    *three_incomes(total, KNOWN),
+                    *with_statutory_pay(total),
+                ]
+            ]
+            for total in totals
+        ],
+    )
 
 
-def test_a_couple_shares_child_benefit_and_a_loss_counts():
+def test_a_share_of_child_benefit_and_a_loss_count_to_the_penny():
     # Child Benefit of £1,406.60 (£27.05 x 52) is £703.30 for each of a couple,
-    # so £99,296.70 of other income is exactly the limit. Pay of £110,000.55
-    # with a loss of £10,000.55 is £100,000 for a parent without it. A couple
-    # needs both parents within the limit.
+    # so £99,296.70 of other income makes £100,000. So does pay of £110,000.55
+    # with a loss of £10,000.55 for a parent without it.
     partner = {"employment_income": 20_000}
-    families, expected = [], []
-    for pence, within in ((-1, True), (0, True), (1, False)):
-        for incomes in three_incomes(9_929_670 + pence):
-            if incomes["employment_income"] < LEAST_PAY[2026]:
-                continue
-            families.append(
-                (
-                    [incomes, partner, {"age": 3}],
-                    {"child_benefit": 1_406.60, "would_claim_uc": False},
-                    WALES,
-                )
-            )
-            expected.append(within)
+    child_benefit = {"child_benefit": 1_406.60, "would_claim_uc": False}
+    undivided, split = [], []
+    for penny in PENNY_EITHER_SIDE:
+        undivided.append(parent({"employment_income": (100_000_00 + penny) / 100}))
         loss = {
-            "employment_income": (11_000_055 + pence) / 100,
+            "employment_income": (110_000_55 + penny) / 100,
             "self_employment_income": -10_000.55,
         }
-        families.append(([loss, {"age": 3}], NO_CHILD_BENEFIT, WALES))
-        expected.append(within)
-    # A second family with no income doesn't meet the earnings test.
-    families.append(([{}, {"age": 3}], NO_CHILD_BENEFIT, WALES))
-    expected.append(False)
-    simulation = simulate(2026, families)
-    result = of_first_members(simulation, CONDITION, 2026, families)
-    np.testing.assert_array_equal(result, expected)
+        couples = [
+            ([incomes, partner, CHILD], child_benefit)
+            for incomes in three_incomes(99_296_70 + penny)
+        ]
+        split.append([parent(loss)] + couples)
+    assert_split_as_undivided(2026, undivided, split)
 
 
-def test_statutory_pay_that_adds_up_to_the_limit():
-    # Statutory pay is a sum of its own: £73.74 + £15,722.53 is stored as
-    # £15,796.2705.
-    names = ("employment_income", "statutory_sick_pay", "statutory_maternity_pay")
-    known = (84_203.73, 73.74, 15_722.53)
-    families = [([dict(zip(names, known)), {"age": 3}], NO_CHILD_BENEFIT, WALES)]
-    expected = [True]
-    for pence, within in ((-1, True), (0, True), (1, False)):
-        for step in range(100):
-            sick_pay = step * 7_919 % 500_000
-            maternity_pay = step * 104_729 % 1_600_000
-            pay = 10_000_000 + pence - sick_pay - maternity_pay
-            amounts = (pay / 100, sick_pay / 100, maternity_pay / 100)
-            incomes = dict(zip(names, amounts))
-            families.append(([incomes, {"age": 3}], NO_CHILD_BENEFIT, WALES))
-            expected.append(within)
-    simulation = simulate(2026, families)
-    result = of_first_members(simulation, CONDITION, 2026, families)
-    np.testing.assert_array_equal(result, expected)
+@pytest.mark.parametrize(
+    "year, minimum_wage_pence, known",
+    [
+        (2020, 872, (7_069_78, 185_26)),
+        (2023, 1042, (2_053_02, 6_616_42)),
+        (2024, 1144, (268_06, 9_250_02)),
+    ],
+)
+def test_pay_and_profit_count_together_to_the_penny(year, minimum_wage_pence, known):
+    # 16 hours a week at the minimum wage for 52 weeks.
+    least = minimum_wage_pence * 16 * 52
+    assert sum(known) == least
+    names = ("employment_income", "self_employment_income")
+    undivided, split = [], []
+    for penny in PENNY_EITHER_SIDE:
+        total = least + penny
+        parts = [(total - profit, profit) for profit in range(0, total, total // 50)]
+        undivided.append(parent({"employment_income": total / 100}))
+        split.append(
+            [parent(incomes_of(part, names)) for part in parts + [known] * (penny == 0)]
+        )
+    assert_split_as_undivided(year, undivided, split)
 
 
-def test_a_reformed_limit_holds_at_the_exact_amount():
+def test_a_reformed_limit_is_met_to_the_penny():
     reform = Reform.from_dict(
         {
             "gov.welsh_government.childcare_offer.income.limit": {
@@ -142,23 +184,25 @@ def test_a_reformed_limit_holds_at_the_exact_amount():
         },
         country_id="uk",
     )
-    families, expected = [], []
-    for pence, within in ((8_000_000, True), (8_000_001, False)):
-        for incomes in three_incomes(pence):
-            families.append(([incomes, {"age": 3}], NO_CHILD_BENEFIT, WALES))
-            expected.append(within and incomes["employment_income"] >= 10_574.72)
-    simulation = simulate(2026, families, reform)
-    result = of_first_members(simulation, CONDITION, 2026, families)
-    np.testing.assert_array_equal(result, expected)
+    totals = [80_000_00 + penny for penny in PENNY_EITHER_SIDE]
+    assert_split_as_undivided(
+        2026,
+        [parent({"employment_income": total / 100}) for total in totals],
+        [[parent(incomes) for incomes in three_incomes(total)] for total in totals],
+        reform,
+    )
 
 
-def test_the_offer_is_paid_in_wales_only():
-    known = dict(zip(INCOMES, (75_516.70, 19_529.60, 4_953.70)))
+def test_the_offer_pays_a_split_income_what_it_pays_an_undivided_one():
+    known = incomes_of(KNOWN[0])
     regions = ("WALES", "LONDON", "SCOTLAND", "NORTHERN_IRELAND")
     families = [
-        ([known, {"age": 3}], NO_CHILD_BENEFIT, {"region": region})
+        (*parent(incomes), region)
+        for incomes in ({"employment_income": 100_000}, known)
         for region in regions
     ]
-    simulation = simulate(2026, families)
-    offer = simulation.calculate("wales_childcare_offer", 2026)
-    np.testing.assert_array_equal(np.asarray(offer) > 0, [True, False, False, False])
+    offer = simulate(2026, families).calculate("wales_childcare_offer", 2026)
+    undivided, split = np.asarray(offer).reshape(2, len(regions))
+    np.testing.assert_array_equal(split, undivided)
+    # A family outside Wales gets none, whatever its income.
+    np.testing.assert_array_equal(undivided[1:], 0)

@@ -2,7 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 
 
 def add_exact(entity, period, variables):
@@ -59,14 +59,15 @@ class wales_childcare_offer_parent_condition(Variable):
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.
-        weekly_earnings = (
-            add(person, period, p.income.countable_sources) / WEEKS_IN_YEAR
-        )
+        # Compare over a year, to the penny: pay and profit that add up to the
+        # minimum can come out a fraction of a penny below it.
+        earnings = add(person, period, p.income.countable_sources)
         minimum_weekly_earnings = (
             person("minimum_wage", period) * p.income.minimum_weekly_hours
         )
         working = person("in_work", period) & (
-            weekly_earnings >= minimum_weekly_earnings
+            whole_pence(earnings)
+            >= whole_pence(minimum_weekly_earnings * WEEKS_IN_YEAR)
         )
 
         # Para 71: enrolled on a further or higher education course.
