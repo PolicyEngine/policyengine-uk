@@ -51,6 +51,10 @@ PROPERTY_SETTINGS = settings(
 
 
 def age_on(birth, day):
+    # A 29 February birthday falls on the 28th in other years, as everywhere in
+    # the model (policyengine_uk.utils.dates.add_months_to_yyyymmdd).
+    if (birth.month, birth.day) == (2, 29):
+        birth = birth.replace(day=28)
     return day.year - birth.year - ((day.month, day.day) < (birth.month, birth.day))
 
 
@@ -215,6 +219,41 @@ def test_no_pay_change_for_a_child_with_no_employer_ni():
     # Under 16 all year, no contributions are due before or after the rise.
     simulation = simulate(
         2025, [(D(2010, 5, 1), 60_000, False)], reform={RATE: {"2025": 0.16}}
+    )
+    change = values(simulation, "employer_ni_fixed_employer_cost_change", 2025)
+    assert change[0] == 0
+
+
+def test_a_29_february_birthday_falls_on_the_28_february_payday():
+    # 2024-25: 13.8% x (30,000 - 9,100) / 12 = 240.35 for February and March.
+    simulation = simulate(2024, [(D(2004, 2, 29), 30_000, False)])
+    result = values(simulation, "ni_class_1_employer", 2024)
+    assert result[0] == pytest.approx(480.70, abs=0.01)
+
+
+def test_a_negative_rate_holds_employer_cost():
+    # A 5% subsidy above £5,000. At 40, cost is 30,000 + 3,750 = £33,750, and
+    # pay P solves P - 0.05 x (P - 5,000) = 33,750: 33,500 / 0.95 = £35,263.16.
+    people = [(D(1985, 1, 1), 30_000, False), (D(2004, 10, 6), 80_000, False)]
+    simulation = simulate(2025, people, reform={RATE: {"2025": -0.05}})
+    pay = values(simulation, "employment_income", 2025)
+    assert pay[0] == pytest.approx(33_500 / 0.95, abs=0.01)
+    np.testing.assert_allclose(
+        values(simulation, "adjusted_employer_cost", 2025),
+        values(simulation, "baseline_employer_cost", 2025),
+        atol=0.02,
+    )
+
+
+def test_an_upper_threshold_reform_moves_nobody_outside_its_band():
+    simulation = simulate(
+        2025,
+        [(D(1985, 1, 1), 123_456, False)],
+        reform={
+            "gov.hmrc.national_insurance.class_1.thresholds.upper_secondary_threshold": {
+                "2025": 500
+            }
+        },
     )
     change = values(simulation, "employer_ni_fixed_employer_cost_change", 2025)
     assert change[0] == 0

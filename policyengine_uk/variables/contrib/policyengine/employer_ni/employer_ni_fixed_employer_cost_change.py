@@ -41,7 +41,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         same_bands = all(
-            threshold_b == threshold_r and np.array_equal(share_b, share_r)
+            np.array_equal(share_b, share_r)
+            and (threshold_b == threshold_r or not share_b.any())
             for (share_b, threshold_b), (share_r, threshold_r) in zip(bands_b, bands_r)
         )
         if r_b == r_r and p_b == p_r and same_bands:

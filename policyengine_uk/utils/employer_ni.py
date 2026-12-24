@@ -43,7 +43,8 @@ def secondary_class_1_bands(person, period, class_1):
     birthday = birth_day(person, period)
 
     def turns(age):
-        return add_months_to_yyyymmdd(birthday, 12 * age)
+        # A reform can lift an age limit without bound; nobody reaches 200.
+        return add_months_to_yyyymmdd(birthday, 12 * min(age, 200))
 
     turns_16 = turns(16)
     turns_21 = turns(age_limits.under_21_group)
@@ -91,11 +92,13 @@ def secondary_class_1(earnings, bands, rate):
 def cost_before_employer_ni(cost, bands, rate, offset):
     """The x at which x + secondary_class_1(x - offset) equals ``cost``.
 
-    The left side is continuous, increasing and convex in x, with a kink where
-    x - offset reaches each band's threshold. It is therefore the highest of
-    the straight lines that charge the bands below each kink, and x is the
-    lowest of those lines' solutions.
+    The left side is continuous and increasing in x, with a kink where
+    x - offset reaches each band's threshold. At a positive rate it is convex:
+    the highest of the straight lines that charge the bands below each kink,
+    so x is the lowest of those lines' solutions. At a negative rate (a
+    subsidy above -100%) it is concave, and x is the highest.
     """
+    nearest = np.fmin if rate >= 0 else np.fmax
     solution = cost
     for _, kink in bands:
         charged = [
@@ -104,9 +107,9 @@ def cost_before_employer_ni(cost, bands, rate, offset):
             if threshold <= kink
         ]
         slope = 1 + rate * sum(share for share, _ in charged)
-        # An infinite threshold leaves its band uncharged.
-        relief = sum(where(share > 0, share, 0) * start for share, start in charged)
-        solution = np.fmin(solution, (cost + rate * relief) / slope)
+        # An infinite threshold gives no finite solution, and is passed over.
+        relief = sum(share * where(share > 0, start, 0) for share, start in charged)
+        solution = nearest(solution, (cost + rate * relief) / slope)
     return solution
 
 
