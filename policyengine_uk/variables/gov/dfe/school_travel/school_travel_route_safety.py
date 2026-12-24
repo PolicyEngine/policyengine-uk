@@ -1,8 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.school_travel import SchoolTravelSafety
+from policyengine_uk.utils.school_travel import SchoolTravelChoice, SchoolTravelSafety
 
 
-class school_travel_route_safety(Variable):
+class school_travel_route_safety(SchoolTravelChoice):
     value_type = Enum
     possible_values = SchoolTravelSafety
     default_value = SchoolTravelSafety.UNKNOWN

@@ -1,8 +1,11 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.school_travel import SchoolTravelFinancialBasis
+from policyengine_uk.utils.school_travel import (
+    SchoolTravelChoice,
+    SchoolTravelFinancialBasis,
+)
 
 
-class school_travel_financial_basis(Variable):
+class school_travel_financial_basis(SchoolTravelChoice):
     value_type = Enum
     possible_values = SchoolTravelFinancialBasis
     default_value = SchoolTravelFinancialBasis.UNKNOWN
