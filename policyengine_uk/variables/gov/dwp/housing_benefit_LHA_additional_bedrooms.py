@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
     housing_benefit_other_occupiers,
 )
@@ -40,7 +43,11 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        overnight_care = person("meets_lha_overnight_care_condition", period)
+        # Reg 13D(3A)(a)(iii) counts someone who occupies the dwelling as
+        # their home.
+        overnight_care = person(
+            "meets_lha_overnight_care_condition", period
+        ) & ~lives_elsewhere(person, period)
         # HB Regs 2006 reg 13D(3A)(a)(iii): "a person (other than the
         # claimant or the claimant's partner) who occupies the claimant's
         # dwelling as their home". The model counts the occupiers of the

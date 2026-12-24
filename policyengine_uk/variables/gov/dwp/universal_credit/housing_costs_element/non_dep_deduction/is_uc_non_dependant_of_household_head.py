@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_excluded_by_uc,
 )
@@ -27,7 +30,11 @@ class is_uc_non_dependant_of_household_head(Variable):
         "non-dependant. Under para 9(2)(f), the formula also leaves out an "
         "adult in a family's own Universal Credit claim: it gives a boarder's "
         "or lodger's non-paying adult son to that family's claim if it makes "
-        "one (see uc_non_dep_deductions). The Housing Benefit and Council Tax "
+        "one (see uc_non_dep_deductions). Someone who does not normally live "
+        "in the accommodation is left out, such as a hospital patient of more "
+        "than 52 weeks (is_hospital_patient_for_over_52_weeks): para 11(6) "
+        "excludes a non-dependant whose absence exceeds 6 months. The Housing "
+        "Benefit and Council Tax "
         "Reduction "
         "formulas read is_non_dependant_of_household_head, which follows "
         "their own definitions."
@@ -37,6 +44,7 @@ class is_uc_non_dependant_of_household_head(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/8",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/9",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/10",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/11",
     )
 
     def formula(person, period, parameters):
@@ -80,4 +88,9 @@ class is_uc_non_dependant_of_household_head(Variable):
         in_own_claim = own_claim & person(
             "is_benefit_unit_non_dependant_for_universal_credit", period
         )
-        return non_dependant & ~no_one_responsible & ~in_own_claim
+        return (
+            non_dependant
+            & ~no_one_responsible
+            & ~in_own_claim
+            & ~lives_elsewhere(person, period)
+        )

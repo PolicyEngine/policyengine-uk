@@ -1,0 +1,304 @@
+# A claimant's son has been a hospital patient for more than 52 weeks and is
+# still listed in the household. He does not reside with the claimant, so there
+# is no deduction for him: HB reg 74(7)(f), pension-age reg 55(7)(f), and NI
+# regs 72(7)(f) and 53(7)(f). A patient occupies the home for up to 52 weeks of
+# absence (reg 7(17)), so he has no bedroom after that (reg 13D(3) and (12)).
+# In Universal Credit he does not normally live in the accommodation, and an
+# absence of more than 6 months takes him out of the extended benefit unit (UC
+# Regs 2013 Sch 4 paras 9(2) and 11(6)).
+#
+# The 2026-27 Maidstone rates are 172.60 a week for one bedroom (8,975.20 a
+# year) and 208.27 for two. The lowest deduction is 20.40 a week, 1,060.80 a
+# year.
+
+- name: A pension-age claimant has no deduction and one bedroom while a son is a patient for over 52 weeks
+  # Rent is 190 a week. Counting the son gives 9,880 - 1,060.80 = 8,819.20.
+  # Without him the one-bedroom rate caps the rent: 172.60 * 52 = 8,975.20.
+  # Income is set to nil, as it is for a claimant on Guarantee Credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pension_age_claimant
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+      son:
+        age: 40
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      claimant_unit: &claimant_unit
+        members: [claimant]
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+      son_unit: &son_unit
+        members: [son]
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+        universal_credit_pre_benefit_cap: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+        child_benefit: 0
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [claimant, son]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 9_880
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [1, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    housing_benefit_non_dep_deductions: [0, 0]
+    housing_benefit: [8_975.20, 0]
+
+- name: The same son at home brings the deduction and a bedroom
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_age_claimant
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+      son:
+        age: 40
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_hospital_patient_for_over_52_weeks: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, false]
+    housing_benefit_non_dep_deductions: [1_060.80, 0]
+    housing_benefit: [8_819.20, 0]
+
+- name: Northern Ireland makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_age_claimant
+    households:
+      home:
+        members: [claimant, son]
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+        tenure_type: RENT_PRIVATELY
+        rent: 5_000
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [1, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    housing_benefit_non_dep_deductions: [0, 0]
+
+- name: A patient in the claimant's own benefit unit has no deduction or bedroom
+  # He needs overnight care, but not in the claimant's home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 40
+        is_claimant_or_partner: false
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        meets_lha_overnight_care_condition: true
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family:
+        members: [claimant, son]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, son]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 5_000
+  output:
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit_has_non_dependant: false
+    housing_benefit_non_dep_deductions: 0
+
+- name: The patient's partner at home keeps a bedroom and the deduction
+  # The claimant and the partner have one bedroom each. The couple's one
+  # deduction is the higher of nil for the patient and 1,060.80 for the partner
+  # (reg 74(3); pension-age reg 55(3)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+      son:
+        age: 45
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_hospital_patient_for_over_52_weeks: true
+      partner:
+        age: 44
+        is_claimant_or_partner: true
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+    benunits:
+      claimant_unit: *claimant_unit
+      son_unit:
+        <<: *son_unit
+        members: [son, partner]
+        is_couple: true
+    households:
+      home:
+        members: [claimant, son, partner]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 9_880
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, true, false]
+    housing_benefit_non_dep_deductions: [1_060.80, 0]
+
+- name: A single renter aged 30 has the shared accommodation rate while a brother is a patient
+  # Reg 13D(2)(a)(i): no non-dependant resides with the claimant.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        is_household_head: true
+      brother:
+        age: 33
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      brother_unit:
+        members: [brother]
+        would_claim_uc: false
+    households:
+      home: &young_home
+        members: [claimant, brother]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 5_000
+  output:
+    housing_benefit_has_non_dependant: [false, false]
+    housing_benefit_LHA_allowed_bedrooms: [1, 1]
+    housing_benefit_LHA_category: [A, A]
+
+- name: The same renter on Personal Independence Payment has the one-bedroom rate
+  # Schedule 3 paragraph 14 applies when no non-dependant resides with the
+  # claimant, and it rules out the shared rate (reg 13D(2)(a)(i)). The standard
+  # daily living component is 76.70 * 52 = 3,988.40.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        is_household_head: true
+        pip_dl: 3_988.40
+      brother:
+        age: 33
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      brother_unit:
+        members: [brother]
+        would_claim_uc: false
+    households:
+      home: *young_home
+  output:
+    housing_benefit_severe_disability_premium_applies: [true, false]
+    housing_benefit_LHA_category: [B, A]
+
+- name: Universal Credit makes no housing cost contribution and gives no bedroom for the patient
+  # The rent is below the one-bedroom rate. 424.90 * 12 + 6,000 = 11,098.80.
+  # The contribution would be 96.55 * 12 = 1,158.60.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 40
+        is_claimant_or_partner: true
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      renter_family:
+        members: [renter]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      son_family:
+        members: [son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, son]
+        rent: 6_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    LHA_allowed_bedrooms: [1, 1]
+    lha_renter_has_non_dependant: [false, false]
+    uc_individual_non_dep_deduction: [0, 0]
+    uc_non_dep_deductions: [0, 0]
+    uc_housing_costs_element: [6_000, 0]
+    universal_credit: [11_098.80, 0]
+
+- name: Universal Credit treats a patient in the renter's own benefit unit the same way
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 40
+        is_claimant_or_partner: false
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        meets_lha_overnight_care_condition: true
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family:
+        members: [renter, son]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, son]
+        rent: 6_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
+    LHA_additional_bedrooms: 0
+    LHA_allowed_bedrooms: 1
+    lha_renter_has_non_dependant: false
+    uc_non_dep_deductions: 0

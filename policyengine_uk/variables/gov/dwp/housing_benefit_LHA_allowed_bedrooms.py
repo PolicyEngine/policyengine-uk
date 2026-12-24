@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
     child_bedrooms,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
@@ -70,7 +73,12 @@ def housing_benefit_occupiers_total(benunit, period):
     # housing_benefit_other_occupiers.
     joint_tenant = joint_tenant_outside_hb_family(person, period)
 
+    # Reg 13D(12) counts those who occupy the dwelling as their home. A
+    # patient does so for up to 52 weeks of absence (reg 7(17)).
+    occupier = ~lives_elsewhere(person, period)
+
     def occupiers_total(values):
+        values = values * occupier
         own = benunit.sum(values * ~placed * ~lodger * ~joint_tenant)
         others = housing_benefit_other_occupiers(benunit, period, values * other)
         return own + where(is_liable_claim, others, 0)
@@ -80,7 +88,9 @@ def housing_benefit_occupiers_total(benunit, period):
 
 def housing_benefit_couple_weights(person, period):
     """Count one couple only in claims that include both partners."""
-    partner = person("is_claimant_or_partner", period)
+    partner = person("is_claimant_or_partner", period) & ~lives_elsewhere(
+        person, period
+    )
     couple = (person.benunit.sum(partner) == 2) & person.benunit("is_couple", period)
     # A commercial lodger counts in every joint tenant's claim. When the
     # other partner counts only where they normally reside, that partner
@@ -152,7 +162,10 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "qualifying parents or carers (see "
         "housing_benefit_LHA_additional_bedrooms). Occupiers are everyone "
         "who lives in the dwelling as their home except a joint tenant "
-        "outside the claimant's household. For the household head's family "
+        "outside the claimant's household and someone who no longer lives "
+        "there, such as a hospital patient of more than 52 weeks "
+        "(is_hospital_patient_for_over_52_weeks). For the household head's "
+        "family "
         "or a sharer's, that is its own family, the household's "
         "non-dependants and anyone paying the householder rent, with their "
         "children. A separate commercial lodger in a joint tenant's unit "
@@ -176,6 +189,7 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/7",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/21",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/21",
     )

@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
     other_family_non_dependants,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     uc_commercial_payer,
 )
@@ -59,7 +62,10 @@ class lha_renter_has_non_dependant(Variable):
             | ((age >= 16) & (age < 17))
         )
         within_benefit_unit = benunit.any(
-            ~claimant_or_partner & ~child_or_qyp & ~uc_commercial_payer(person, period)
+            ~claimant_or_partner
+            & ~child_or_qyp
+            & ~uc_commercial_payer(person, period)
+            & ~lives_elsewhere(person, period)
         )
         # UC Regs 2013 Sch 4 para 28(4): "no person is a non-dependant in
         # relation to the renter". The people from other families whom the
