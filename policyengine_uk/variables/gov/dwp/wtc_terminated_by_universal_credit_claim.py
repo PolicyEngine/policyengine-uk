@@ -41,8 +41,8 @@ class wtc_terminated_by_universal_credit_claim(Variable):
         "these claimants. A protected mixed-age Pension Credit route alone "
         "does not exclude a claim. The Great Britain rule starts on 16 June "
         "2014; Northern Ireland's first staged operation starts on "
-        "27 September 2017. YEAR formulas select at the period start, so a "
-        "January-start transitional year retains the earlier rule. This is "
+        "27 September 2017, which the annual model applies from 2018-19 "
+        "(is_universal_credit_in_operation). This is "
         "not a claim-date or postcode-level rollout model."
     )
     reference = (
@@ -55,11 +55,6 @@ class wtc_terminated_by_universal_credit_claim(Variable):
     )
 
     def formula_2014_06_16(benunit, period, parameters):
-        country = benunit.members.household("country", period)
-        in_northern_ireland = benunit.any(
-            country == country.possible_values.NORTHERN_IRELAND
+        return _ordinary_claim_ends_wtc(benunit, period) & benunit(
+            "is_universal_credit_in_operation", period
         )
-        return _ordinary_claim_ends_wtc(benunit, period) & ~in_northern_ireland
-
-    def formula_2017_09_27(benunit, period, parameters):
-        return _ordinary_claim_ends_wtc(benunit, period)

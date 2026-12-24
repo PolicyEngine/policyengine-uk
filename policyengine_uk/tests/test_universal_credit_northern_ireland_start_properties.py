@@ -1,0 +1,160 @@
+"""Universal Credit's start in Northern Ireland.
+
+SR 2017/190 art. 4 brought claims into operation on 27 September 2017, in the
+first postcode districts only; the last districts opened on 5 December 2018
+(SR 2018/138 art. 3). The annual model opens claims there from 2018-19.
+
+Amounts by hand for a lone parent of two (born before April 2017) with
+£12,000 earned over 30 hours a week in 2016-17:
+
+- Working Tax Credit elements: 1,960 basic + 2,010 lone parent + 810 for 30
+  hours = 4,780.
+- Child Tax Credit elements: 545 family + 2 x 2,780 = 6,105.
+- Income reduction: 41% x (12,000 - 6,420) = 2,287.80, taken from Working Tax
+  Credit first, leaving 2,492.20 and the whole 6,105.
+"""
+
+import numpy as np
+import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from policyengine_core.reforms import Reform
+from policyengine_uk import Simulation
+
+PARAMETER = "gov.dwp.universal_credit.in_operation_in_northern_ireland"
+REGIONS = ["NORTHERN_IRELAND", "LONDON", "WALES", "SCOTLAND"]
+
+
+def situation(year, units, region="NORTHERN_IRELAND", separate_homes=True):
+    """Made-up families, each a dict with adults, children and amounts."""
+    people, benunits, households = {}, {}, {}
+    for i, unit in enumerate(units):
+        members = []
+        for j, age in enumerate(unit["adults"]):
+            name = f"a{i}_{j}"
+            people[name] = {"age": {year: age}}
+            if j == 0:
+                people[name].update(
+                    {
+                        "employment_income": {year: unit.get("earnings", 0)},
+                        "weekly_hours": {year: unit.get("hours", 0)},
+                        "working_tax_credit_reported": {year: unit.get("wtc", 0)},
+                        "child_tax_credit_reported": {year: unit.get("ctc", 0)},
+                        "housing_benefit_reported": {year: unit.get("hb", 0)},
+                    }
+                )
+            members.append(name)
+        for j, age in enumerate(unit.get("children", [])):
+            people[f"c{i}_{j}"] = {"age": {year: age}}
+            members.append(f"c{i}_{j}")
+        benunits[f"b{i}"] = {
+            "members": members,
+            "would_claim_uc": {year: unit.get("would_claim_uc", True)},
+        }
+        home = f"h{i}" if separate_homes else "h0"
+        households.setdefault(
+            home,
+            {
+                "members": [],
+                "region": {year: unit.get("region", region)},
+                "tenure_type": {year: unit.get("tenure", "OWNED_OUTRIGHT")},
+            },
+        )["members"] += members
+    return {"people": people, "benunits": benunits, "households": households}
+
+
+LONE_PARENT = dict(
+    adults=[35], children=[3, 4], earnings=12_000, hours=30, wtc=1, ctc=1
+)
+
+
+def test_lone_parent_in_2016_17_gets_tax_credits_not_universal_credit():
+    simulation = Simulation(situation=situation(2016, [LONE_PARENT]))
+    assert simulation.calculate("universal_credit", 2016)[0] == 0
+    assert simulation.calculate("working_tax_credit", 2016)[0] == pytest.approx(
+        2_492.20, abs=0.01
+    )
+    assert simulation.calculate("child_tax_credit", 2016)[0] == pytest.approx(
+        6_105, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("year", range(2015, 2028))
+def test_claims_open_in_2018_19_in_northern_ireland_only(year):
+    units = [dict(LONE_PARENT, region=region) for region in REGIONS]
+    simulation = Simulation(situation=situation(year, units))
+    expected = [year >= 2018, True, True, True]
+    claims = simulation.calculate("claims_universal_credit", year)
+    np.testing.assert_array_equal(claims, expected)
+    np.testing.assert_array_equal(
+        simulation.calculate("wtc_terminated_by_universal_credit_claim", year),
+        expected,
+    )
+
+
+def test_two_families_in_one_home_and_a_workless_family():
+    """The second family is also kept out; a family that reports no legacy
+    award gets none, as the variable documents."""
+    units = [LONE_PARENT, dict(adults=[40, 41], children=[10])]
+    simulation = Simulation(situation=situation(2016, units, separate_homes=False))
+    np.testing.assert_array_equal(
+        simulation.calculate("universal_credit", 2016), [0, 0]
+    )
+    np.testing.assert_array_equal(simulation.calculate("tax_credits", 2016)[1:], [0])
+
+
+def test_reform_moves_the_start_for_both_the_claim_and_working_tax_credit():
+    reform = Reform.from_dict({PARAMETER: {"2016": True}}, country_id="uk")
+    simulation = Simulation(situation=situation(2016, [LONE_PARENT]), reform=reform)
+    assert simulation.calculate("claims_universal_credit", 2016)[0]
+    assert simulation.calculate("universal_credit", 2016)[0] > 0
+    assert simulation.calculate("tax_credits", 2016)[0] == 0
+
+
+UNITS = st.fixed_dictionaries(
+    {
+        "adults": st.lists(st.integers(18, 90), min_size=1, max_size=2),
+        "children": st.lists(st.integers(0, 15), max_size=4),
+        "earnings": st.sampled_from([-1_000, 0, 1, 6_420, 12_000, 60_000]),
+        "hours": st.sampled_from([0, 15, 16, 24, 30, 40]),
+        "wtc": st.sampled_from([0, 1_000]),
+        "ctc": st.sampled_from([0, 1_000]),
+        "hb": st.sampled_from([0, 3_000]),
+        "tenure": st.sampled_from(["OWNED_OUTRIGHT", "RENT_FROM_COUNCIL"]),
+        "would_claim_uc": st.booleans(),
+    }
+)
+OUTPUTS = [
+    "claims_universal_credit",
+    "universal_credit",
+    "child_tax_credit",
+    "working_tax_credit",
+    "housing_benefit",
+    "benefit_cap_reduction",
+]
+
+
+@settings(
+    max_examples=15,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
+)
+@given(
+    units=st.lists(UNITS, min_size=4, max_size=8),
+    year=st.integers(2015, 2017),
+)
+def test_before_the_start_the_claim_flag_changes_nothing(units, year):
+    """No award before the start, and the same legacy awards as a family that
+    would not claim Universal Credit."""
+    drawn = Simulation(situation=situation(year, units))
+    never = Simulation(
+        situation=situation(year, [dict(u, would_claim_uc=False) for u in units])
+    )
+    assert not drawn.calculate("claims_universal_credit", year).any()
+    assert not drawn.calculate("universal_credit", year).any()
+    for name in OUTPUTS:
+        np.testing.assert_array_equal(
+            drawn.calculate(name, year), never.calculate(name, year), err_msg=name
+        )
