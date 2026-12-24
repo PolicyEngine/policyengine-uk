@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.excise import petrol_and_diesel_rate
 from policyengine_uk.utils.parameters import fiscal_year_average
 
 
@@ -38,11 +39,10 @@ class fuel_duty_vat_change(Variable):
             )
         }
         relief_area = household("in_rural_fuel_duty_relief_area", period)
-        rate_change = (
-            current.petrol_and_diesel
-            - rates["petrol_and_diesel"]
-            - relief_area
-            * (current.rural_fuel_duty_relief - rates["rural_fuel_duty_relief"])
+        rate_change = petrol_and_diesel_rate(
+            current.petrol_and_diesel, current.rural_fuel_duty_relief, relief_area
+        ) - petrol_and_diesel_rate(
+            rates["petrol_and_diesel"], rates["rural_fuel_duty_relief"], relief_area
         )
         duty_change = (
             add(household, period, ["petrol_litres", "diesel_litres"]) * rate_change
