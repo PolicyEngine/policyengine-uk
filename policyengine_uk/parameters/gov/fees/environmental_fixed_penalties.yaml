@@ -1,12 +1,16 @@
-description: "Fixed monetary penalties under environmental civil sanctions, marine licensing and conservation, workplace recycling, food waste to sewer, single-use plastics, single-use vapes, carrier bag and fly-tipping rules."
+description: "Fixed monetary penalties under environmental civil sanctions, digital waste tracking, packaging, deposit return, microbeads, wet wipes, plant health, marine licensing and conservation, workplace recycling, food waste to sewer, single-use plastics, single-use vapes, carrier bag and fly-tipping rules."
 metadata:
   label: "Environmental fixed penalties"
 # England SI 2010/1157 (Environment Agency, Natural England) and SI 2024/1216 (vapes);
 # Scotland SSI 2015/383 (SEPA); Wales WSI 2010/1821, 2011/924 (marine licensing),
 # 2023/1290 (workplace recycling), 2023/1296 (food waste to sewer), 2023/1288 (plastics)
-# and 2024/1324 (vapes); read 24 December 2026. Not coded: variable monetary penalties
-# (set case by case), sums for individuals, and the Scottish vapes penalties (the
-# regulations were not read). Enter each notice once, at the stage it was paid.
+# and 2024/1324 (vapes); read 24 December 2026. Ruling 5 batch 3 adds digital waste
+# tracking (England, Wales, Northern Ireland), packaging producer responsibility, the
+# deposit return scheme (from 1 October 2027), the Scottish microbeads, cotton bud,
+# plastic items, wet wipes, carrier bag and single-use vapes fixed penalties, England
+# microbeads and wet wipes, plant health and the Welsh separated waste ban. Not coded:
+# variable monetary penalties (set case by case) and sums for individuals. Enter each
+# notice once, at the stage it was paid.
 england_civil_sanction_full:
   description: "Environmental fixed monetary penalty, England (Environment Agency or Natural England), body corporate: £300 (SI 2010/1157 Sch 1 para 1(3)). The £100 sum for an individual is not coded. Variable monetary penalties are set case by case and are not coded. Carried forward, not a forecast."
   metadata:
@@ -1789,3 +1793,1422 @@ wales_carrier_bag_records_late:
     metadata:
       unit: currency-GBP
       label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid late"
+england_digital_waste_tracking_full:
+  description: "Digital waste tracking fixed monetary penalty, England (SI 2026/729 reg 19(1)(a), Sch 2 para 1(1)): £1,000. The regulator may withdraw a notice but has no power to set a lower sum; variable monetary penalties are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "England digital waste tracking fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England digital waste tracking fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "England digital waste tracking fixed monetary penalty in force"
+  amount:
+    description: "England digital waste tracking fixed monetary penalty."
+    values:
+      2026-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Waste (Digital Waste Tracking) (England) Regulations 2026 (SI 2026/729) reg 19 and Sch 2, in force 1 October 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/729/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "England digital waste tracking fixed monetary penalty"
+england_digital_waste_tracking_late:
+  description: "Digital waste tracking fixed monetary penalty, England (SI 2026/729 reg 19(1)(a), Sch 2 para 1(1)), not paid within the final notice period, plus 50% (Sch 2 para 7(2)): £1,500. Carried forward, not a forecast."
+  metadata:
+    label: "England digital waste tracking fixed monetary penalty paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England digital waste tracking fixed monetary penalty notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "England digital waste tracking fixed monetary penalty paid late in force"
+  amount:
+    description: "England digital waste tracking fixed monetary penalty paid late."
+    values:
+      2026-10-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Waste (Digital Waste Tracking) (England) Regulations 2026 (SI 2026/729) reg 19 and Sch 2, in force 1 October 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/729/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "England digital waste tracking fixed monetary penalty paid late"
+wales_digital_waste_tracking_full:
+  description: "Digital waste tracking fixed monetary penalty, Wales (WSI 2026/105 reg 19(1)(a), Sch 2 para 1(1)): £1,000. The regulator may withdraw a notice but has no power to set a lower sum; variable monetary penalties are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Wales digital waste tracking fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Wales digital waste tracking fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Wales digital waste tracking fixed monetary penalty in force"
+  amount:
+    description: "Wales digital waste tracking fixed monetary penalty."
+    values:
+      2026-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "WSI 2026/105 (digital waste tracking, Wales) reg 19 and Sch 2, in force 1 October 2026 (reg 1(2))"
+              href: https://www.legislation.gov.uk/wsi/2026/105/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Wales digital waste tracking fixed monetary penalty"
+wales_digital_waste_tracking_late:
+  description: "Digital waste tracking fixed monetary penalty, Wales (WSI 2026/105 reg 19(1)(a), Sch 2 para 1(1)), not paid within the final notice period, plus 50% (Sch 2 para 7(2)): £1,500. Carried forward, not a forecast."
+  metadata:
+    label: "Wales digital waste tracking fixed monetary penalty paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Wales digital waste tracking fixed monetary penalty notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-10-01: true
+    metadata:
+      unit: bool
+      label: "Wales digital waste tracking fixed monetary penalty paid late in force"
+  amount:
+    description: "Wales digital waste tracking fixed monetary penalty paid late."
+    values:
+      2026-10-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "WSI 2026/105 (digital waste tracking, Wales) reg 19 and Sch 2, in force 1 October 2026 (reg 1(2))"
+              href: https://www.legislation.gov.uk/wsi/2026/105/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Wales digital waste tracking fixed monetary penalty paid late"
+northern_ireland_digital_waste_tracking_full:
+  description: "Digital waste tracking fixed monetary penalty, Northern Ireland (SR 2026/229 reg 19(1), Sch 2 para 1(1)): £1,000. The regulator may withdraw a notice but has no power to set a lower sum; variable monetary penalties are not coded. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland digital waste tracking fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Northern ireland digital waste tracking fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland digital waste tracking fixed monetary penalty in force"
+  amount:
+    description: "Northern Ireland digital waste tracking fixed monetary penalty."
+    values:
+      2027-01-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "SR 2026/229 (digital waste tracking, Northern Ireland) reg 19 and Sch 2 Part 1, in operation 1 January 2027"
+              href: https://www.legislation.gov.uk/nisr/2026/229/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland digital waste tracking fixed monetary penalty"
+northern_ireland_digital_waste_tracking_late:
+  description: "Digital waste tracking fixed monetary penalty, Northern Ireland (SR 2026/229 reg 19(1), Sch 2 para 1(1)), not paid within the final notice period, plus 50% (Sch 2 para 4(2)): £1,500. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland digital waste tracking fixed monetary penalty paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Northern ireland digital waste tracking fixed monetary penalty notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-01-01: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland digital waste tracking fixed monetary penalty paid late in force"
+  amount:
+    description: "Northern Ireland digital waste tracking fixed monetary penalty paid late."
+    values:
+      2027-01-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "SR 2026/229 (digital waste tracking, Northern Ireland) reg 19 and Sch 2 Part 1, in operation 1 January 2027"
+              href: https://www.legislation.gov.uk/nisr/2026/229/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland digital waste tracking fixed monetary penalty paid late"
+packaging_producer_responsibility_full:
+  description: "Packaging producer responsibility fixed monetary penalty (SI 2024/1332 reg 121(1)(a)(i), Sch 13 para 2(1)): £1,000. Not Scotland: reg 122(1) disapplies the fixed monetary penalty for SEPA. The regulator may withdraw a notice (reg 125(1)) but reduce only variable penalties, which are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging producer responsibility fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Packaging regulator (Environment Agency, Natural Resources Wales or DAERA)"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Packaging producer responsibility fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging producer responsibility fixed monetary penalty in force"
+  amount:
+    description: "Packaging producer responsibility fixed monetary penalty."
+    values:
+      2025-01-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024 (SI 2024/1332) reg 121 and Sch 13 para 2, in force 1 January 2025"
+              href: https://www.legislation.gov.uk/uksi/2024/1332/schedule/13
+    metadata:
+      unit: currency-GBP
+      label: "Packaging producer responsibility fixed monetary penalty"
+packaging_producer_responsibility_late:
+  description: "Packaging producer responsibility fixed monetary penalty (SI 2024/1332 reg 121(1)(a)(i), Sch 13 para 2(1)), not paid within 56 days, plus 50% (Sch 13 para 8(2)): £1,500. Carried forward, not a forecast."
+  metadata:
+    label: "Packaging producer responsibility fixed monetary penalty paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Packaging regulator (Environment Agency, Natural Resources Wales or DAERA)"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Packaging producer responsibility fixed monetary penalty notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-01-01: true
+    metadata:
+      unit: bool
+      label: "Packaging producer responsibility fixed monetary penalty paid late in force"
+  amount:
+    description: "Packaging producer responsibility fixed monetary penalty paid late."
+    values:
+      2025-01-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024 (SI 2024/1332) reg 121 and Sch 13 para 2, in force 1 January 2025"
+              href: https://www.legislation.gov.uk/uksi/2024/1332/schedule/13
+    metadata:
+      unit: currency-GBP
+      label: "Packaging producer responsibility fixed monetary penalty paid late"
+deposit_return_higher_full:
+  description: "Deposit return scheme fixed monetary penalty for breaches set at £1,000, such as not charging a deposit, no return point or take-back service, or supplying without the logo (SI 2025/67 Sch 6 Part 2 table and para 2(3)): £1,000. Breaches by the deposit management organisation and producers carry variable penalties only and are not coded. Only the original text is published. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty (£1,000 breaches)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty (£1,000 breaches) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty (£1,000 breaches) in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty (£1,000 breaches)."
+    values:
+      2027-10-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (England and Northern Ireland) Regulations 2025 (SI 2025/67) reg 90 and Sch 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/uksi/2025/67/schedule/6
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty (£1,000 breaches)"
+deposit_return_higher_late:
+  description: "Deposit return scheme fixed monetary penalty for breaches set at £1,000, such as not charging a deposit, no return point or take-back service, or supplying without the logo (SI 2025/67 Sch 6 Part 2 table and para 2(3)), not paid within 56 days, plus 50% (Sch 6 para 7(2)): £1,500. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty (£1,000 breaches) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty (£1,000 breaches) notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty (£1,000 breaches) paid late in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty (£1,000 breaches) paid late."
+    values:
+      2027-10-01:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (England and Northern Ireland) Regulations 2025 (SI 2025/67) reg 90 and Sch 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/uksi/2025/67/schedule/6
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty (£1,000 breaches) paid late"
+deposit_return_lower_full:
+  description: "Deposit return scheme fixed monetary penalty for breaches set at £500, mainly information and display duties (SI 2025/67 Sch 6 Part 2 table and para 2(3)): £500. Only the original text is published. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty (£500 breaches)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty (£500 breaches) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty (£500 breaches) in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty (£500 breaches)."
+    values:
+      2027-10-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (England and Northern Ireland) Regulations 2025 (SI 2025/67) reg 90 and Sch 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/uksi/2025/67/schedule/6
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty (£500 breaches)"
+deposit_return_lower_late:
+  description: "Deposit return scheme fixed monetary penalty for breaches set at £500, mainly information and display duties (SI 2025/67 Sch 6 Part 2 table and para 2(3)), not paid within 56 days, plus 50% (Sch 6 para 7(2)): £750. Carried forward, not a forecast."
+  metadata:
+    label: "Deposit return scheme fixed monetary penalty (£500 breaches) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Deposit scheme enforcement authority"
+      nations: [ENGLAND, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Deposit return scheme fixed monetary penalty (£500 breaches) notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-10-01: true
+    metadata:
+      unit: bool
+      label: "Deposit return scheme fixed monetary penalty (£500 breaches) paid late in force"
+  amount:
+    description: "Deposit return scheme fixed monetary penalty (£500 breaches) paid late."
+    values:
+      2027-10-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "Deposit Scheme for Drinks Containers (England and Northern Ireland) Regulations 2025 (SI 2025/67) reg 90 and Sch 6, as made, in force 1 October 2027"
+              href: https://www.legislation.gov.uk/uksi/2025/67/schedule/6
+    metadata:
+      unit: currency-GBP
+      label: "Deposit return scheme fixed monetary penalty (£500 breaches) paid late"
+scotland_microbeads_full:
+  description: "Scotland microbeads fixed penalty (SSI 2018/162 reg 9, inserted by SSI 2025/28 reg 3): £200. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland microbeads fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland microbeads fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-31: true
+    metadata:
+      unit: bool
+      label: "Scotland microbeads fixed penalty in force"
+  amount:
+    description: "Scotland microbeads fixed penalty."
+    values:
+      2025-03-31:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Injurious Articles) (Fixed Penalty Notices and Miscellaneous Amendments) (Scotland) Regulations 2025 (SSI 2025/28), as made, in force 31 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/28/body/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland microbeads fixed penalty"
+scotland_microbeads_early:
+  description: "Scotland microbeads fixed penalty (SSI 2018/162 reg 9, inserted by SSI 2025/28 reg 3), discounted amount paid within 14 days: £100. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland microbeads fixed penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland microbeads fixed penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-31: true
+    metadata:
+      unit: bool
+      label: "Scotland microbeads fixed penalty paid early in force"
+  amount:
+    description: "Scotland microbeads fixed penalty paid early."
+    values:
+      2025-03-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Injurious Articles) (Fixed Penalty Notices and Miscellaneous Amendments) (Scotland) Regulations 2025 (SSI 2025/28), as made, in force 31 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/28/body/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland microbeads fixed penalty paid early"
+scotland_plastic_cotton_buds_full:
+  description: "Scotland plastic-stemmed cotton buds fixed penalty (SSI 2019/271 reg 9, inserted by SSI 2025/28 reg 4): £200. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland plastic-stemmed cotton buds fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland plastic-stemmed cotton buds fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-31: true
+    metadata:
+      unit: bool
+      label: "Scotland plastic-stemmed cotton buds fixed penalty in force"
+  amount:
+    description: "Scotland plastic-stemmed cotton buds fixed penalty."
+    values:
+      2025-03-31:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Injurious Articles) (Fixed Penalty Notices and Miscellaneous Amendments) (Scotland) Regulations 2025 (SSI 2025/28), as made, in force 31 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/28/body/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland plastic-stemmed cotton buds fixed penalty"
+scotland_plastic_cotton_buds_early:
+  description: "Scotland plastic-stemmed cotton buds fixed penalty (SSI 2019/271 reg 9, inserted by SSI 2025/28 reg 4), discounted amount paid within 14 days: £100. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland plastic-stemmed cotton buds fixed penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland plastic-stemmed cotton buds fixed penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-31: true
+    metadata:
+      unit: bool
+      label: "Scotland plastic-stemmed cotton buds fixed penalty paid early in force"
+  amount:
+    description: "Scotland plastic-stemmed cotton buds fixed penalty paid early."
+    values:
+      2025-03-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Injurious Articles) (Fixed Penalty Notices and Miscellaneous Amendments) (Scotland) Regulations 2025 (SSI 2025/28), as made, in force 31 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/28/body/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland plastic-stemmed cotton buds fixed penalty paid early"
+scotland_single_use_plastic_items_full:
+  description: "Scotland single-use plastic items fixed penalty (SSI 2021/410 reg 18, inserted by SSI 2025/28 reg 5): £200. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use plastic items fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use plastic items fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-31: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use plastic items fixed penalty in force"
+  amount:
+    description: "Scotland single-use plastic items fixed penalty."
+    values:
+      2025-03-31:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Injurious Articles) (Fixed Penalty Notices and Miscellaneous Amendments) (Scotland) Regulations 2025 (SSI 2025/28), as made, in force 31 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/28/body/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use plastic items fixed penalty"
+scotland_single_use_plastic_items_early:
+  description: "Scotland single-use plastic items fixed penalty (SSI 2021/410 reg 18, inserted by SSI 2025/28 reg 5), discounted amount paid within 14 days: £100. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use plastic items fixed penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use plastic items fixed penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-03-31: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use plastic items fixed penalty paid early in force"
+  amount:
+    description: "Scotland single-use plastic items fixed penalty paid early."
+    values:
+      2025-03-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Injurious Articles) (Fixed Penalty Notices and Miscellaneous Amendments) (Scotland) Regulations 2025 (SSI 2025/28), as made, in force 31 March 2025"
+              href: https://www.legislation.gov.uk/ssi/2025/28/body/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use plastic items fixed penalty paid early"
+england_microbeads_full:
+  description: "Microbeads fixed monetary penalty, England (SI 2017/1312 Sch para 1(1)(a), substituted by SI 2023/982 from 1 October 2023): £200. Before 1 October 2023 the penalty was variable and is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "England microbeads fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State or local weights and measures authority (regulator)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England microbeads fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "England microbeads fixed monetary penalty in force"
+  amount:
+    description: "England microbeads fixed monetary penalty."
+    values:
+      2023-10-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Microbeads) (England) Regulations 2017 (SI 2017/1312) Schedule paras 1 and 2, as amended by SI 2023/982 from 1 October 2023"
+              href: https://www.legislation.gov.uk/uksi/2017/1312/schedule
+    metadata:
+      unit: currency-GBP
+      label: "England microbeads fixed monetary penalty"
+england_microbeads_early:
+  description: "Microbeads fixed monetary penalty, England (SI 2017/1312 Sch para 1(1)(a), substituted by SI 2023/982 from 1 October 2023), paid within 28 days of the notice of intent (Sch para 2(2A)): £100. Carried forward, not a forecast."
+  metadata:
+    label: "England microbeads fixed monetary penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State or local weights and measures authority (regulator)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England microbeads fixed monetary penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "England microbeads fixed monetary penalty paid early in force"
+  amount:
+    description: "England microbeads fixed monetary penalty paid early."
+    values:
+      2023-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Microbeads) (England) Regulations 2017 (SI 2017/1312) Schedule paras 1 and 2, as amended by SI 2023/982 from 1 October 2023"
+              href: https://www.legislation.gov.uk/uksi/2017/1312/schedule
+    metadata:
+      unit: currency-GBP
+      label: "England microbeads fixed monetary penalty paid early"
+england_wet_wipes_full:
+  description: "Plastic wet wipes ban fixed monetary penalty, England (SI 2025/1218 Sch para 1(1)(a)): £200. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "England plastic wet wipes fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Regulator (wet wipes ban, England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England plastic wet wipes fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-05-19: true
+    metadata:
+      unit: bool
+      label: "England plastic wet wipes fixed monetary penalty in force"
+  amount:
+    description: "England plastic wet wipes fixed monetary penalty."
+    values:
+      2027-05-19:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Wet Wipes Containing Plastic) (England) Regulations 2025 (SI 2025/1218) Schedule paras 1 and 2, in force 19 May 2027"
+              href: https://www.legislation.gov.uk/uksi/2025/1218/schedule
+    metadata:
+      unit: currency-GBP
+      label: "England plastic wet wipes fixed monetary penalty"
+england_wet_wipes_early:
+  description: "Plastic wet wipes ban fixed monetary penalty, England (SI 2025/1218 Sch para 1(1)(a)), paid within 28 days of the notice of intent (Sch para 2): £100. Carried forward, not a forecast."
+  metadata:
+    label: "England plastic wet wipes fixed monetary penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Regulator (wet wipes ban, England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England plastic wet wipes fixed monetary penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-05-19: true
+    metadata:
+      unit: bool
+      label: "England plastic wet wipes fixed monetary penalty paid early in force"
+  amount:
+    description: "England plastic wet wipes fixed monetary penalty paid early."
+    values:
+      2027-05-19:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Wet Wipes Containing Plastic) (England) Regulations 2025 (SI 2025/1218) Schedule paras 1 and 2, in force 19 May 2027"
+              href: https://www.legislation.gov.uk/uksi/2025/1218/schedule
+    metadata:
+      unit: currency-GBP
+      label: "England plastic wet wipes fixed monetary penalty paid early"
+scotland_wet_wipes_full:
+  description: "Plastic wet wipes fixed penalty, Scotland (SSI 2026/75 reg 14(1)): £200. Made law with a fixed start date; the model reads 0 before it. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland plastic wet wipes fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland plastic wet wipes fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-08-11: true
+    metadata:
+      unit: bool
+      label: "Scotland plastic wet wipes fixed penalty in force"
+  amount:
+    description: "Scotland plastic wet wipes fixed penalty."
+    values:
+      2027-08-11:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Wet Wipes Containing Plastic) (Scotland) Regulations 2026 (SSI 2026/75) reg 14, as made, in force 11 August 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/75/regulation/14/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland plastic wet wipes fixed penalty"
+scotland_wet_wipes_early:
+  description: "Plastic wet wipes fixed penalty, Scotland (SSI 2026/75 reg 14(1)), discounted amount paid within 14 days: £100. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland plastic wet wipes fixed penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland plastic wet wipes fixed penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2027-08-11: true
+    metadata:
+      unit: bool
+      label: "Scotland plastic wet wipes fixed penalty paid early in force"
+  amount:
+    description: "Scotland plastic wet wipes fixed penalty paid early."
+    values:
+      2027-08-11:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Wet Wipes Containing Plastic) (Scotland) Regulations 2026 (SSI 2026/75) reg 14, as made, in force 11 August 2027"
+              href: https://www.legislation.gov.uk/ssi/2026/75/regulation/14/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland plastic wet wipes fixed penalty paid early"
+scotland_carrier_bag_full:
+  description: "Carrier bag charge fixed penalty, Scotland (SSI 2015/159 reg 4): £200. Only the original text is published. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland carrier bag charge fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland carrier bag charge fixed penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scotland carrier bag charge fixed penalty in force"
+  amount:
+    description: "Scotland carrier bag charge fixed penalty."
+    values:
+      2015-04-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Fixed Penalty Notices and Amendment) (Scotland) Regulations 2015 (SSI 2015/159) reg 4, as made, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/159/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland carrier bag charge fixed penalty"
+scotland_carrier_bag_early:
+  description: "Carrier bag charge fixed penalty, Scotland (SSI 2015/159 reg 4), discounted amount: £100. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland carrier bag charge fixed penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland carrier bag charge fixed penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "Scotland carrier bag charge fixed penalty paid early in force"
+  amount:
+    description: "Scotland carrier bag charge fixed penalty paid early."
+    values:
+      2015-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Fixed Penalty Notices and Amendment) (Scotland) Regulations 2015 (SSI 2015/159) reg 4, as made, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/ssi/2015/159/regulation/4/made
+    metadata:
+      unit: currency-GBP
+      label: "Scotland carrier bag charge fixed penalty paid early"
+scotland_single_use_vapes_full:
+  description: "Single-use vapes fixed penalty, Scotland, first notice (SSI 2024/269 reg 13(1)): £200. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (first notice)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (first notice) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (first notice) in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (first notice)."
+    values:
+      2025-06-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (first notice)"
+scotland_single_use_vapes_early:
+  description: "Single-use vapes fixed penalty, Scotland, first notice (SSI 2024/269 reg 13(1)), discounted amount paid within 14 days: £150. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (first notice) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (first notice) notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (first notice) paid early in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (first notice) paid early."
+    values:
+      2025-06-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (first notice) paid early"
+scotland_single_use_vapes_repeat_1_full:
+  description: "Single-use vapes fixed penalty, Scotland, after one earlier enforcement action in 3 years (SSI 2024/269 reg 13(2) and Table 1): £400. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years) in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years)."
+    values:
+      2025-06-01:
+        value: 400
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years)"
+scotland_single_use_vapes_repeat_1_early:
+  description: "Single-use vapes fixed penalty, Scotland, after one earlier enforcement action in 3 years (SSI 2024/269 reg 13(2) and Table 1), discounted amount paid within 14 days: £350. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years) notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years) paid early in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years) paid early."
+    values:
+      2025-06-01:
+        value: 350
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (after one earlier enforcement action in 3 years) paid early"
+scotland_single_use_vapes_repeat_2_full:
+  description: "Single-use vapes fixed penalty, Scotland, after two earlier enforcement actions in 3 years (SSI 2024/269 reg 13(2) and Table 1): £600. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years) in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years)."
+    values:
+      2025-06-01:
+        value: 600
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years)"
+scotland_single_use_vapes_repeat_2_early:
+  description: "Single-use vapes fixed penalty, Scotland, after two earlier enforcement actions in 3 years (SSI 2024/269 reg 13(2) and Table 1), discounted amount paid within 14 days: £550. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years) notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years) paid early in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years) paid early."
+    values:
+      2025-06-01:
+        value: 550
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (after two earlier enforcement actions in 3 years) paid early"
+scotland_single_use_vapes_repeat_3_full:
+  description: "Single-use vapes fixed penalty, Scotland, after three earlier enforcement actions in 3 years (SSI 2024/269 reg 13(2) and Table 1): £800. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years) in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years)."
+    values:
+      2025-06-01:
+        value: 800
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years)"
+scotland_single_use_vapes_repeat_3_early:
+  description: "Single-use vapes fixed penalty, Scotland, after three earlier enforcement actions in 3 years (SSI 2024/269 reg 13(2) and Table 1), discounted amount paid within 14 days: £750. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years) notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-06-01: true
+    metadata:
+      unit: bool
+      label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years) paid early in force"
+  amount:
+    description: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years) paid early."
+    values:
+      2025-06-01:
+        value: 750
+        metadata:
+          reference:
+            - title: "Environmental Protection (Single-use Vapes) (Scotland) Regulations 2024 (SSI 2024/269) reg 13 and Table 1, inserted by SSI 2025/28, in force 1 June 2025"
+              href: https://www.legislation.gov.uk/ssi/2024/269/regulation/13
+    metadata:
+      unit: currency-GBP
+      label: "Scotland single-use vapes fixed penalty (after three earlier enforcement actions in 3 years) paid early"
+england_plant_health_body_full:
+  description: "Plant health and genetically modified organisms fixed monetary penalty, England, company, partnership or association (Sch 4A para 3(2)): £2,000. The £250 sum for an individual is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "England plant health fixed monetary penalty (body)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Appropriate authority (plant health)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England plant health fixed monetary penalty (body) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-10-29: true
+    metadata:
+      unit: bool
+      label: "England plant health fixed monetary penalty (body) in force"
+  amount:
+    description: "England plant health fixed monetary penalty (body)."
+    values:
+      2020-10-29:
+        value: 2000
+        metadata:
+          reference:
+            - title: "SI 2019/1517 (plant health and genetically modified organisms, England) reg 48A and Sch 4A para 3(2), inserted by SI 2020/1089 from 29 October 2020"
+              href: https://www.legislation.gov.uk/uksi/2019/1517/schedule/4A
+    metadata:
+      unit: currency-GBP
+      label: "England plant health fixed monetary penalty (body)"
+england_plant_health_body_early:
+  description: "Plant health and genetically modified organisms fixed monetary penalty, England, company, partnership or association (Sch 4A para 3(2)), half if paid within 28 days (Sch 4A para 7): £1,000. Carried forward, not a forecast."
+  metadata:
+    label: "England plant health fixed monetary penalty (body) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Appropriate authority (plant health)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England plant health fixed monetary penalty (body) notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-10-29: true
+    metadata:
+      unit: bool
+      label: "England plant health fixed monetary penalty (body) paid early in force"
+  amount:
+    description: "England plant health fixed monetary penalty (body) paid early."
+    values:
+      2020-10-29:
+        value: 1000
+        metadata:
+          reference:
+            - title: "SI 2019/1517 (plant health and genetically modified organisms, England) reg 48A and Sch 4A para 3(2), inserted by SI 2020/1089 from 29 October 2020"
+              href: https://www.legislation.gov.uk/uksi/2019/1517/schedule/4A
+    metadata:
+      unit: currency-GBP
+      label: "England plant health fixed monetary penalty (body) paid early"
+england_plant_health_body_late:
+  description: "Plant health and genetically modified organisms fixed monetary penalty, England, company, partnership or association (Sch 4A para 3(2)), paid late, plus 50%: £3,000. Carried forward, not a forecast."
+  metadata:
+    label: "England plant health fixed monetary penalty (body) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Appropriate authority (plant health)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England plant health fixed monetary penalty (body) notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-10-29: true
+    metadata:
+      unit: bool
+      label: "England plant health fixed monetary penalty (body) paid late in force"
+  amount:
+    description: "England plant health fixed monetary penalty (body) paid late."
+    values:
+      2020-10-29:
+        value: 3000
+        metadata:
+          reference:
+            - title: "SI 2019/1517 (plant health and genetically modified organisms, England) reg 48A and Sch 4A para 3(2), inserted by SI 2020/1089 from 29 October 2020"
+              href: https://www.legislation.gov.uk/uksi/2019/1517/schedule/4A
+    metadata:
+      unit: currency-GBP
+      label: "England plant health fixed monetary penalty (body) paid late"
+wales_plant_health_body_full:
+  description: "Plant health and genetically modified organisms fixed monetary penalty, Wales, company, partnership or association (Sch 4A para 3(2)): £2,000. The £250 sum for an individual is not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Wales plant health fixed monetary penalty (body)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Appropriate authority (plant health)"
+      nations: WALES
+      units:
+        input:
+          label: "Wales plant health fixed monetary penalty (body) notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-15: true
+    metadata:
+      unit: bool
+      label: "Wales plant health fixed monetary penalty (body) in force"
+  amount:
+    description: "Wales plant health fixed monetary penalty (body)."
+    values:
+      2020-12-15:
+        value: 2000
+        metadata:
+          reference:
+            - title: "WSI 2020/206 (plant health, Wales) reg 48A and Sch 4A para 3(2), inserted by WSI 2020/1303 from 15 December 2020"
+              href: https://www.legislation.gov.uk/wsi/2020/206/schedule/4A
+    metadata:
+      unit: currency-GBP
+      label: "Wales plant health fixed monetary penalty (body)"
+wales_plant_health_body_early:
+  description: "Plant health and genetically modified organisms fixed monetary penalty, Wales, company, partnership or association (Sch 4A para 3(2)), half if paid within 28 days (Sch 4A para 7): £1,000. Carried forward, not a forecast."
+  metadata:
+    label: "Wales plant health fixed monetary penalty (body) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Appropriate authority (plant health)"
+      nations: WALES
+      units:
+        input:
+          label: "Wales plant health fixed monetary penalty (body) notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-15: true
+    metadata:
+      unit: bool
+      label: "Wales plant health fixed monetary penalty (body) paid early in force"
+  amount:
+    description: "Wales plant health fixed monetary penalty (body) paid early."
+    values:
+      2020-12-15:
+        value: 1000
+        metadata:
+          reference:
+            - title: "WSI 2020/206 (plant health, Wales) reg 48A and Sch 4A para 3(2), inserted by WSI 2020/1303 from 15 December 2020"
+              href: https://www.legislation.gov.uk/wsi/2020/206/schedule/4A
+    metadata:
+      unit: currency-GBP
+      label: "Wales plant health fixed monetary penalty (body) paid early"
+wales_plant_health_body_late:
+  description: "Plant health and genetically modified organisms fixed monetary penalty, Wales, company, partnership or association (Sch 4A para 3(2)), paid late, plus 50%: £3,000. Carried forward, not a forecast."
+  metadata:
+    label: "Wales plant health fixed monetary penalty (body) paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Appropriate authority (plant health)"
+      nations: WALES
+      units:
+        input:
+          label: "Wales plant health fixed monetary penalty (body) notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-15: true
+    metadata:
+      unit: bool
+      label: "Wales plant health fixed monetary penalty (body) paid late in force"
+  amount:
+    description: "Wales plant health fixed monetary penalty (body) paid late."
+    values:
+      2020-12-15:
+        value: 3000
+        metadata:
+          reference:
+            - title: "WSI 2020/206 (plant health, Wales) reg 48A and Sch 4A para 3(2), inserted by WSI 2020/1303 from 15 December 2020"
+              href: https://www.legislation.gov.uk/wsi/2020/206/schedule/4A
+    metadata:
+      unit: currency-GBP
+      label: "Wales plant health fixed monetary penalty (body) paid late"
+wales_separated_waste_ban_full:
+  description: "Fixed monetary penalty for burning or landfilling separately collected waste, Wales (WSI 2023/1289 Sch para 1(3)): £500. Carried forward, not a forecast."
+  metadata:
+    label: "Wales separated waste burning or landfill fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural Resources Wales (or the local authority for small incineration plants)"
+      nations: WALES
+      units:
+        input:
+          label: "Wales separated waste burning or landfill fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-06: true
+    metadata:
+      unit: bool
+      label: "Wales separated waste burning or landfill fixed monetary penalty in force"
+  amount:
+    description: "Wales separated waste burning or landfill fixed monetary penalty."
+    values:
+      2024-04-06:
+        value: 500
+        metadata:
+          reference:
+            - title: "WSI 2023/1289 (civil sanctions for burning or landfilling separately collected waste, Wales) reg 3 and Schedule Part 1 para 1(3), in force 6 April 2024"
+              href: https://www.legislation.gov.uk/wsi/2023/1289/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Wales separated waste burning or landfill fixed monetary penalty"
+wales_separated_waste_ban_early:
+  description: "Fixed monetary penalty for burning or landfilling separately collected waste, Wales (WSI 2023/1289 Sch para 1(3)), paid within 28 days: £250. Carried forward, not a forecast."
+  metadata:
+    label: "Wales separated waste burning or landfill fixed monetary penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural Resources Wales (or the local authority for small incineration plants)"
+      nations: WALES
+      units:
+        input:
+          label: "Wales separated waste burning or landfill fixed monetary penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-06: true
+    metadata:
+      unit: bool
+      label: "Wales separated waste burning or landfill fixed monetary penalty paid early in force"
+  amount:
+    description: "Wales separated waste burning or landfill fixed monetary penalty paid early."
+    values:
+      2024-04-06:
+        value: 250
+        metadata:
+          reference:
+            - title: "WSI 2023/1289 (civil sanctions for burning or landfilling separately collected waste, Wales) reg 3 and Schedule Part 1 para 1(3), in force 6 April 2024"
+              href: https://www.legislation.gov.uk/wsi/2023/1289/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Wales separated waste burning or landfill fixed monetary penalty paid early"
+wales_separated_waste_ban_late:
+  description: "Fixed monetary penalty for burning or landfilling separately collected waste, Wales (WSI 2023/1289 Sch para 1(3)), not paid within 56 days, plus 50%: £750. Carried forward, not a forecast."
+  metadata:
+    label: "Wales separated waste burning or landfill fixed monetary penalty paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural Resources Wales (or the local authority for small incineration plants)"
+      nations: WALES
+      units:
+        input:
+          label: "Wales separated waste burning or landfill fixed monetary penalty notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-06: true
+    metadata:
+      unit: bool
+      label: "Wales separated waste burning or landfill fixed monetary penalty paid late in force"
+  amount:
+    description: "Wales separated waste burning or landfill fixed monetary penalty paid late."
+    values:
+      2024-04-06:
+        value: 750
+        metadata:
+          reference:
+            - title: "WSI 2023/1289 (civil sanctions for burning or landfilling separately collected waste, Wales) reg 3 and Schedule Part 1 para 1(3), in force 6 April 2024"
+              href: https://www.legislation.gov.uk/wsi/2023/1289/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Wales separated waste burning or landfill fixed monetary penalty paid late"

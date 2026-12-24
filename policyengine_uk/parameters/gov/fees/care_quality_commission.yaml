@@ -923,3 +923,366 @@ fees_other:
       reference:
         - title: "CQC, provider fees payable"
           href: https://www.cqc.org.uk/guidance-regulation/fees/provider-fees-payable
+penalty_notice_fundamental_standards:
+  description: "CQC penalty notice to a service provider for breaching the fundamental standards in regs 11, 12, 13(1) to (4) or 14 (SI 2014/2936 reg 22(1)(a) or (2)): £4,000. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Fundamental standards penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to in force"
+  amount:
+    description: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to."
+    values:
+      2015-04-01:
+        value: 4000
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, breaching the fundamental standards in regs 11, 12, 13(1) to"
+penalty_notice_unregistered_activity:
+  description: "CQC penalty notice for carrying on a regulated activity without being registered (Health and Social Care Act 2008 s.10(1)): £4,000. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, carrying on a regulated activity without being registered"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Unregistered activity penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, carrying on a regulated activity without being registered in force"
+  amount:
+    description: "CQC penalty notice, carrying on a regulated activity without being registered."
+    values:
+      2015-04-01:
+        value: 4000
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, carrying on a regulated activity without being registered"
+penalty_notice_registration_conditions:
+  description: "CQC penalty notice to a service provider for breaching registration conditions (2008 Act s.33): £4,000. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, breaching registration conditions"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Registration conditions penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, breaching registration conditions in force"
+  amount:
+    description: "CQC penalty notice, breaching registration conditions."
+    values:
+      2015-04-01:
+        value: 4000
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, breaching registration conditions"
+penalty_notice_activity_while_suspended:
+  description: "CQC penalty notice for carrying on a regulated activity while registration is suspended (2008 Act s.34(1)): £4,000. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, carrying on a regulated activity while registration is suspended"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Activity while suspended penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, carrying on a regulated activity while registration is suspended in force"
+  amount:
+    description: "CQC penalty notice, carrying on a regulated activity while registration is suspended."
+    values:
+      2015-04-01:
+        value: 4000
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, carrying on a regulated activity while registration is suspended"
+penalty_notice_registration_regulations:
+  description: "CQC penalty notice to a service provider for breaching the Care Quality Commission (Registration) Regulations 2009 regs 12 and 14 to 20 (reg 25 of those Regulations): £1,250. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, breaching the Care Quality Commission"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Registration Regulations penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, breaching the Care Quality Commission in force"
+  amount:
+    description: "CQC penalty notice, breaching the Care Quality Commission."
+    values:
+      2015-04-01:
+        value: 1250
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, breaching the Care Quality Commission"
+penalty_notice_duty_of_candour:
+  description: "CQC penalty notice for breaching the duty of candour, reg 20(2)(a) and (3) (SI 2014/2936 reg 22(1)(d)): £1,250. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Duty of candour penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and in force"
+  amount:
+    description: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and."
+    values:
+      2015-04-01:
+        value: 1250
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, breaching the duty of candour, reg 20(2)(a) and"
+penalty_notice_complaints_governance:
+  description: "CQC penalty notice for breaching regs 16(3) or 17(3) on complaints and governance records (SI 2014/2936 reg 22(1)(b) or (c)): £300. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, breaching regs 16(3) or 17(3) on complaints and governance records"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Complaints and governance penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, breaching regs 16(3) or 17(3) on complaints and governance records in force"
+  amount:
+    description: "CQC penalty notice, breaching regs 16(3) or 17(3) on complaints and governance records."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, breaching regs 16(3) or 17(3) on complaints and governance records"
+penalty_notice_obstructing_inspection:
+  description: "CQC penalty notice for obstructing entry and inspection (2008 Act s.63(7)): £300. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, obstructing entry and inspection"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Obstruction penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, obstructing entry and inspection in force"
+  amount:
+    description: "CQC penalty notice, obstructing entry and inspection."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, obstructing entry and inspection"
+penalty_notice_documents:
+  description: "CQC penalty notice for failing to provide documents and information (2008 Act s.64(4)): £300. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, failing to provide documents and information"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Documents and information penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, failing to provide documents and information in force"
+  amount:
+    description: "CQC penalty notice, failing to provide documents and information."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, failing to provide documents and information"
+penalty_notice_explanation:
+  description: "CQC penalty notice for failing to provide an explanation (2008 Act s.65(4)): £300. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, failing to provide an explanation"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Explanation penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, failing to provide an explanation in force"
+  amount:
+    description: "CQC penalty notice, failing to provide an explanation."
+    values:
+      2015-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, failing to provide an explanation"
+penalty_notice_rating_display:
+  description: "CQC penalty notice for not displaying the performance rating, reg 20A (SI 2014/2936 reg 22(1)(e)): £100. The Commission may withdraw a notice only for error (reg 24(11)); there is no power to lower the sum. Sums for a registered manager, and the £2,000 for managing while registration is cancelled or suspended, fall on an individual and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "CQC penalty notice, not displaying the performance rating, reg 20A"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Care Quality Commission"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Rating display penalty notices paid"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-04-01: true
+    metadata:
+      unit: bool
+      label: "CQC penalty notice, not displaying the performance rating, reg 20A in force"
+  amount:
+    description: "CQC penalty notice, not displaying the performance rating, reg 20A."
+    values:
+      2015-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Health and Social Care Act 2008 (Regulated Activities) Regulations 2014 (SI 2014/2936) reg 24 and Sch 5, in force 1 April 2015"
+              href: https://www.legislation.gov.uk/uksi/2014/2936/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "CQC penalty notice, not displaying the performance rating, reg 20A"

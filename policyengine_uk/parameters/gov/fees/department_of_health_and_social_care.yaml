@@ -209,3 +209,366 @@ nhs_charges_in_patient:
           href: https://www.legislation.gov.uk/uksi/2026/962/made
         - title: "GOV.UK, NHS injury costs recovery scheme: tariff and charges from 1 October 2026"
           href: https://www.gov.uk/guidance/nhs-injury-costs-recovery-scheme-tariff-and-charges-from-1-october-2026
+medicines_information_single_penalty:
+  description: "Health service medicines information penalty for not complying with a compliance notice about regs 27 or 28: a single £1,000 (SI 2018/677 reg 32(3)). Regs 31 to 33 give no power to lower or waive it. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information single penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Medicines information single penalties"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information single penalty in force"
+  amount:
+    description: "Medicines information single penalty."
+    values:
+      2018-07-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) reg 32, in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/regulation/32
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information single penalty"
+medicines_information_daily_small_producer_first_14_days:
+  description: "Health service medicines information daily penalty, small producer, days 1 to 14: £250 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (small producer, days 1 to 14)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (small producer, days 1 to 14)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (small producer, days 1 to 14) in force"
+  amount:
+    description: "Medicines information daily penalty (small producer, days 1 to 14)."
+    values:
+      2018-07-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (small producer, days 1 to 14)"
+medicines_information_daily_small_producer_from_day_15:
+  description: "Health service medicines information daily penalty, small producer, day 15 onwards: £500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (small producer, day 15 onwards)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (small producer, day 15 onwards)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (small producer, day 15 onwards) in force"
+  amount:
+    description: "Medicines information daily penalty (small producer, day 15 onwards)."
+    values:
+      2018-07-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (small producer, day 15 onwards)"
+medicines_information_daily_band_5m_to_20m_first_14_days:
+  description: "Health service medicines information daily penalty, income over £5m and under £20m, days 1 to 14: £500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income over £5m and under £20m, days 1 to 14)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income over £5m and under £20m, days 1 to 14)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income over £5m and under £20m, days 1 to 14) in force"
+  amount:
+    description: "Medicines information daily penalty (income over £5m and under £20m, days 1 to 14)."
+    values:
+      2018-07-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income over £5m and under £20m, days 1 to 14)"
+medicines_information_daily_band_5m_to_20m_from_day_15:
+  description: "Health service medicines information daily penalty, income over £5m and under £20m, day 15 onwards: £1,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income over £5m and under £20m, day 15 onwards)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income over £5m and under £20m, day 15 onwards)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income over £5m and under £20m, day 15 onwards) in force"
+  amount:
+    description: "Medicines information daily penalty (income over £5m and under £20m, day 15 onwards)."
+    values:
+      2018-07-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income over £5m and under £20m, day 15 onwards)"
+medicines_information_daily_band_20m_to_50m_first_14_days:
+  description: "Health service medicines information daily penalty, income £20m to under £50m, days 1 to 14: £1,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income £20m to under £50m, days 1 to 14)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income £20m to under £50m, days 1 to 14)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income £20m to under £50m, days 1 to 14) in force"
+  amount:
+    description: "Medicines information daily penalty (income £20m to under £50m, days 1 to 14)."
+    values:
+      2018-07-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income £20m to under £50m, days 1 to 14)"
+medicines_information_daily_band_20m_to_50m_from_day_15:
+  description: "Health service medicines information daily penalty, income £20m to under £50m, day 15 onwards: £2,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income £20m to under £50m, day 15 onwards)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income £20m to under £50m, day 15 onwards)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income £20m to under £50m, day 15 onwards) in force"
+  amount:
+    description: "Medicines information daily penalty (income £20m to under £50m, day 15 onwards)."
+    values:
+      2018-07-01:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income £20m to under £50m, day 15 onwards)"
+medicines_information_daily_band_50m_to_100m_first_14_days:
+  description: "Health service medicines information daily penalty, income £50m to under £100m, days 1 to 14: £2,500 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income £50m to under £100m, days 1 to 14)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income £50m to under £100m, days 1 to 14)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income £50m to under £100m, days 1 to 14) in force"
+  amount:
+    description: "Medicines information daily penalty (income £50m to under £100m, days 1 to 14)."
+    values:
+      2018-07-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income £50m to under £100m, days 1 to 14)"
+medicines_information_daily_band_50m_to_100m_from_day_15:
+  description: "Health service medicines information daily penalty, income £50m to under £100m, day 15 onwards: £5,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income £50m to under £100m, day 15 onwards)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income £50m to under £100m, day 15 onwards)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income £50m to under £100m, day 15 onwards) in force"
+  amount:
+    description: "Medicines information daily penalty (income £50m to under £100m, day 15 onwards)."
+    values:
+      2018-07-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income £50m to under £100m, day 15 onwards)"
+medicines_information_daily_band_100m_plus_first_14_days:
+  description: "Health service medicines information daily penalty, income £100m or more, days 1 to 14: £5,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income £100m or more, days 1 to 14)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income £100m or more, days 1 to 14)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income £100m or more, days 1 to 14) in force"
+  amount:
+    description: "Medicines information daily penalty (income £100m or more, days 1 to 14)."
+    values:
+      2018-07-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income £100m or more, days 1 to 14)"
+medicines_information_daily_band_100m_plus_from_day_15:
+  description: "Health service medicines information daily penalty, income £100m or more, day 15 onwards: £10,000 a day (SI 2018/677 reg 32(4) and Sch 3). Who counts as a small producer is set in Sch 2, not read. Carried forward, not a forecast."
+  metadata:
+    label: "Medicines information daily penalty (income £100m or more, day 15 onwards)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State for Health and Social Care"
+      nations: UK
+      units:
+        input:
+          label: "Days of medicines information penalty (income £100m or more, day 15 onwards)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-07-01: true
+    metadata:
+      unit: bool
+      label: "Medicines information daily penalty (income £100m or more, day 15 onwards) in force"
+  amount:
+    description: "Medicines information daily penalty (income £100m or more, day 15 onwards)."
+    values:
+      2018-07-01:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Health Service Products (Provision and Disclosure of Information) Regulations 2018 (SI 2018/677) Sch 3 (daily penalty bands), in force 1 July 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/677/schedule/3
+    metadata:
+      unit: currency-GBP
+      label: "Medicines information daily penalty (income £100m or more, day 15 onwards)"

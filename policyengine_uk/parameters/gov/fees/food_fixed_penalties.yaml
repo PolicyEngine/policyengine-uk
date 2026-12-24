@@ -1,4 +1,4 @@
-description: "Fixed penalties under food information and food hygiene rating law."
+description: "Fixed penalties under food information, food hygiene rating, novel foods and retail goods marking law."
 metadata:
   label: "Food law fixed penalties"
 # England: less healthy food promotion (SI 2021/1368) and calorie labelling (SI 2021/909).
@@ -400,3 +400,201 @@ wales_promotion_late:
     metadata:
       unit: currency-GBP
       label: "Fixed monetary penalty for not complying with an improvement notice under the less healthy food promotion and placement rules, Wales (WSI 2025/395 reg 11), not paid within 28 days of the final notice"
+great_britain_not_for_eu_marking_full:
+  description: "'Not for EU' retail goods marking fixed monetary penalty, Great Britain, after an improvement notice was not complied with (SI 2025/790 Schedule para 1(2)): £2,500. Carried forward, not a forecast."
+  metadata:
+    label: "Great Britain retail goods marking fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Enforcement authority (Food Standards Agency or local authority)"
+      nations: GB
+      units:
+        input:
+          label: "Great britain retail goods marking fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-01: true
+    metadata:
+      unit: bool
+      label: "Great Britain retail goods marking fixed monetary penalty in force"
+  amount:
+    description: "Great Britain retail goods marking fixed monetary penalty."
+    values:
+      2025-07-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Marking of Retail Goods Regulations 2025 (SI 2025/790) reg 10 and Schedule paras 1, 3, 7 and 10, as made, in force 1 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/790/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Great Britain retail goods marking fixed monetary penalty"
+great_britain_not_for_eu_marking_early:
+  description: "'Not for EU' retail goods marking fixed monetary penalty, Great Britain, after an improvement notice was not complied with (SI 2025/790 Schedule para 1(2)), half if paid within 28 days of the notice of intent (Schedule paras 3 and 7): £1,250. Carried forward, not a forecast."
+  metadata:
+    label: "Great Britain retail goods marking fixed monetary penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Enforcement authority (Food Standards Agency or local authority)"
+      nations: GB
+      units:
+        input:
+          label: "Great britain retail goods marking fixed monetary penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-01: true
+    metadata:
+      unit: bool
+      label: "Great Britain retail goods marking fixed monetary penalty paid early in force"
+  amount:
+    description: "Great Britain retail goods marking fixed monetary penalty paid early."
+    values:
+      2025-07-01:
+        value: 1250
+        metadata:
+          reference:
+            - title: "Marking of Retail Goods Regulations 2025 (SI 2025/790) reg 10 and Schedule paras 1, 3, 7 and 10, as made, in force 1 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/790/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Great Britain retail goods marking fixed monetary penalty paid early"
+great_britain_not_for_eu_marking_late:
+  description: "'Not for EU' retail goods marking fixed monetary penalty, Great Britain, after an improvement notice was not complied with (SI 2025/790 Schedule para 1(2)), not paid within 28 days of the final notice, plus 50% (Schedule para 10(2)): £3,750. Carried forward, not a forecast."
+  metadata:
+    label: "Great Britain retail goods marking fixed monetary penalty paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Enforcement authority (Food Standards Agency or local authority)"
+      nations: GB
+      units:
+        input:
+          label: "Great britain retail goods marking fixed monetary penalty notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-07-01: true
+    metadata:
+      unit: bool
+      label: "Great Britain retail goods marking fixed monetary penalty paid late in force"
+  amount:
+    description: "Great Britain retail goods marking fixed monetary penalty paid late."
+    values:
+      2025-07-01:
+        value: 3750
+        metadata:
+          reference:
+            - title: "Marking of Retail Goods Regulations 2025 (SI 2025/790) reg 10 and Schedule paras 1, 3, 7 and 10, as made, in force 1 July 2025"
+              href: https://www.legislation.gov.uk/uksi/2025/790/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Great Britain retail goods marking fixed monetary penalty paid late"
+england_novel_foods_full:
+  description: "Novel foods fixed monetary penalty, England (SI 2018/154 reg 5(1), Sch 2 para 1(3)): £200. Carried forward, not a forecast."
+  metadata:
+    label: "England novel foods fixed monetary penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Food authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England novel foods fixed monetary penalty notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-03-08: true
+    metadata:
+      unit: bool
+      label: "England novel foods fixed monetary penalty in force"
+  amount:
+    description: "England novel foods fixed monetary penalty."
+    values:
+      2018-03-08:
+        value: 200
+        metadata:
+          reference:
+            - title: "Novel Foods (England) Regulations 2018 (SI 2018/154) reg 5 and Sch 2, in force 8 March 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/154/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "England novel foods fixed monetary penalty"
+england_novel_foods_early:
+  description: "Novel foods fixed monetary penalty, England (SI 2018/154 reg 5(1), Sch 2 para 1(3)), paid within 28 days (Sch 2 para 3): £100. Carried forward, not a forecast."
+  metadata:
+    label: "England novel foods fixed monetary penalty paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Food authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England novel foods fixed monetary penalty notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-03-08: true
+    metadata:
+      unit: bool
+      label: "England novel foods fixed monetary penalty paid early in force"
+  amount:
+    description: "England novel foods fixed monetary penalty paid early."
+    values:
+      2018-03-08:
+        value: 100
+        metadata:
+          reference:
+            - title: "Novel Foods (England) Regulations 2018 (SI 2018/154) reg 5 and Sch 2, in force 8 March 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/154/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "England novel foods fixed monetary penalty paid early"
+england_novel_foods_late:
+  description: "Novel foods fixed monetary penalty, England (SI 2018/154 reg 5(1), Sch 2 para 1(3)), not paid within 56 days, plus 50%: £300. Carried forward, not a forecast."
+  metadata:
+    label: "England novel foods fixed monetary penalty paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Food authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England novel foods fixed monetary penalty notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-03-08: true
+    metadata:
+      unit: bool
+      label: "England novel foods fixed monetary penalty paid late in force"
+  amount:
+    description: "England novel foods fixed monetary penalty paid late."
+    values:
+      2018-03-08:
+        value: 300
+        metadata:
+          reference:
+            - title: "Novel Foods (England) Regulations 2018 (SI 2018/154) reg 5 and Sch 2, in force 8 March 2018"
+              href: https://www.legislation.gov.uk/uksi/2018/154/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "England novel foods fixed monetary penalty paid late"

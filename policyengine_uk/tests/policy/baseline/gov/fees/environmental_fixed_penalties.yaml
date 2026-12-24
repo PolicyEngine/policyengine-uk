@@ -668,3 +668,515 @@
     firm_fee__environmental_fixed_penalties__ni_marine_conservation_full: [0]
     firm_fee__environmental_fixed_penalties__ni_marine_conservation_early: [0]
     firm_fee__environmental_fixed_penalties__ni_marine_conservation_late: [0]
+
+- name: environmental_fixed_penalties.england_digital_waste_tracking_full, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_digital_waste_tracking_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_digital_waste_tracking_full: [2000]
+
+- name: environmental_fixed_penalties.england_digital_waste_tracking_late, two units at 1,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_digital_waste_tracking_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_digital_waste_tracking_late: [3000]
+
+- name: environmental_fixed_penalties.wales_digital_waste_tracking_full, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_digital_waste_tracking_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_digital_waste_tracking_full: [2000]
+
+- name: environmental_fixed_penalties.wales_digital_waste_tracking_late, two units at 1,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_digital_waste_tracking_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_digital_waste_tracking_late: [3000]
+
+- name: environmental_fixed_penalties.northern_ireland_digital_waste_tracking_full, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_full: [2000]
+
+- name: environmental_fixed_penalties.northern_ireland_digital_waste_tracking_late, two units at 1,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_late: [3000]
+
+- name: environmental_fixed_penalties.packaging_producer_responsibility_full, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__packaging_producer_responsibility_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__packaging_producer_responsibility_full: [2000]
+
+- name: environmental_fixed_penalties.packaging_producer_responsibility_late, two units at 1,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__packaging_producer_responsibility_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__packaging_producer_responsibility_late: [3000]
+
+- name: environmental_fixed_penalties.deposit_return_higher_full, two units at 1,000 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__deposit_return_higher_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__deposit_return_higher_full: [2000]
+
+- name: environmental_fixed_penalties.deposit_return_higher_late, two units at 1,500 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__deposit_return_higher_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__deposit_return_higher_late: [3000]
+
+- name: environmental_fixed_penalties.deposit_return_lower_full, two units at 500 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__deposit_return_lower_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__deposit_return_lower_full: [1000]
+
+- name: environmental_fixed_penalties.deposit_return_lower_late, two units at 750 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__deposit_return_lower_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__deposit_return_lower_late: [1500]
+
+- name: environmental_fixed_penalties.scotland_microbeads_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_microbeads_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_microbeads_full: [400]
+
+- name: environmental_fixed_penalties.scotland_microbeads_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_microbeads_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_microbeads_early: [200]
+
+- name: environmental_fixed_penalties.scotland_plastic_cotton_buds_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_plastic_cotton_buds_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_plastic_cotton_buds_full: [400]
+
+- name: environmental_fixed_penalties.scotland_plastic_cotton_buds_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_plastic_cotton_buds_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_plastic_cotton_buds_early: [200]
+
+- name: environmental_fixed_penalties.scotland_single_use_plastic_items_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_plastic_items_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_plastic_items_full: [400]
+
+- name: environmental_fixed_penalties.scotland_single_use_plastic_items_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_plastic_items_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_plastic_items_early: [200]
+
+- name: environmental_fixed_penalties.england_microbeads_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_microbeads_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_microbeads_full: [400]
+
+- name: environmental_fixed_penalties.england_microbeads_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_microbeads_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_microbeads_early: [200]
+
+- name: environmental_fixed_penalties.england_wet_wipes_full, two units at 200 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_wet_wipes_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_wet_wipes_full: [400]
+
+- name: environmental_fixed_penalties.england_wet_wipes_early, two units at 100 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_wet_wipes_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_wet_wipes_early: [200]
+
+- name: environmental_fixed_penalties.scotland_wet_wipes_full, two units at 200 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_wet_wipes_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_wet_wipes_full: [400]
+
+- name: environmental_fixed_penalties.scotland_wet_wipes_early, two units at 100 each in 2028 (read at 30 April 2028; the rule starts after 30 April 2027).
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_wet_wipes_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_wet_wipes_early: [200]
+
+- name: environmental_fixed_penalties.scotland_carrier_bag_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_carrier_bag_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_carrier_bag_full: [400]
+
+- name: environmental_fixed_penalties.scotland_carrier_bag_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_carrier_bag_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_carrier_bag_early: [200]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_full: [400]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_early, two units at 150 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_early: [300]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_repeat_1_full, two units at 400 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_full: [800]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_repeat_1_early, two units at 350 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_early: [700]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_repeat_2_full, two units at 600 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_full: [1200]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_repeat_2_early, two units at 550 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_early: [1100]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_repeat_3_full, two units at 800 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_full: [1600]
+
+- name: environmental_fixed_penalties.scotland_single_use_vapes_repeat_3_early, two units at 750 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_early: [1500]
+
+- name: environmental_fixed_penalties.england_plant_health_body_full, two units at 2,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_plant_health_body_full: [4000]
+
+- name: environmental_fixed_penalties.england_plant_health_body_early, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_plant_health_body_early: [2000]
+
+- name: environmental_fixed_penalties.england_plant_health_body_late, two units at 3,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__england_plant_health_body_late: [6000]
+
+- name: environmental_fixed_penalties.wales_plant_health_body_full, two units at 2,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_plant_health_body_full: [4000]
+
+- name: environmental_fixed_penalties.wales_plant_health_body_early, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_plant_health_body_early: [2000]
+
+- name: environmental_fixed_penalties.wales_plant_health_body_late, two units at 3,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_plant_health_body_late: [6000]
+
+- name: environmental_fixed_penalties.wales_separated_waste_ban_full, two units at 500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_full: [1000]
+
+- name: environmental_fixed_penalties.wales_separated_waste_ban_early, two units at 250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_early: [500]
+
+- name: environmental_fixed_penalties.wales_separated_waste_ban_late, two units at 750 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_late: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_late: [1500]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__packaging_producer_responsibility_full: [1]
+    firm_fee_units__environmental_fixed_penalties__packaging_producer_responsibility_late: [1]
+    firm_fee_units__environmental_fixed_penalties__england_microbeads_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_microbeads_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_late: [1]
+  output:
+    firm_penalties_and_awards: [8800]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__environmental_fixed_penalties__scotland_microbeads_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_microbeads_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_plastic_cotton_buds_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_plastic_cotton_buds_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_plastic_items_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_plastic_items_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_carrier_bag_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_carrier_bag_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_early: [1]
+  output:
+    firm_penalties_and_awards: [5000]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_late: [1]
+  output:
+    firm_penalties_and_awards: [7500]
+
+- name: environmental_fixed_penalties, the industry-check rows read 0 before their first verified amount (2020).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__england_digital_waste_tracking_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_digital_waste_tracking_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_digital_waste_tracking_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_digital_waste_tracking_late: [1]
+    firm_fee_units__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_full: [1]
+    firm_fee_units__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_late: [1]
+    firm_fee_units__environmental_fixed_penalties__packaging_producer_responsibility_full: [1]
+    firm_fee_units__environmental_fixed_penalties__packaging_producer_responsibility_late: [1]
+    firm_fee_units__environmental_fixed_penalties__deposit_return_higher_full: [1]
+    firm_fee_units__environmental_fixed_penalties__deposit_return_higher_late: [1]
+    firm_fee_units__environmental_fixed_penalties__deposit_return_lower_full: [1]
+    firm_fee_units__environmental_fixed_penalties__deposit_return_lower_late: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_microbeads_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_microbeads_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_plastic_cotton_buds_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_plastic_cotton_buds_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_plastic_items_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_plastic_items_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_microbeads_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_microbeads_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_wet_wipes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_wet_wipes_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_wet_wipes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_wet_wipes_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_early: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_full: [1]
+    firm_fee_units__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_full: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_early: [1]
+    firm_fee_units__environmental_fixed_penalties__england_plant_health_body_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_plant_health_body_late: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_full: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_early: [1]
+    firm_fee_units__environmental_fixed_penalties__wales_separated_waste_ban_late: [1]
+  output:
+    firm_fee__environmental_fixed_penalties__england_digital_waste_tracking_full: [0]
+    firm_fee__environmental_fixed_penalties__england_digital_waste_tracking_late: [0]
+    firm_fee__environmental_fixed_penalties__wales_digital_waste_tracking_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_digital_waste_tracking_late: [0]
+    firm_fee__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_full: [0]
+    firm_fee__environmental_fixed_penalties__northern_ireland_digital_waste_tracking_late: [0]
+    firm_fee__environmental_fixed_penalties__packaging_producer_responsibility_full: [0]
+    firm_fee__environmental_fixed_penalties__packaging_producer_responsibility_late: [0]
+    firm_fee__environmental_fixed_penalties__deposit_return_higher_full: [0]
+    firm_fee__environmental_fixed_penalties__deposit_return_higher_late: [0]
+    firm_fee__environmental_fixed_penalties__deposit_return_lower_full: [0]
+    firm_fee__environmental_fixed_penalties__deposit_return_lower_late: [0]
+    firm_fee__environmental_fixed_penalties__scotland_microbeads_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_microbeads_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_plastic_cotton_buds_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_plastic_cotton_buds_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_plastic_items_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_plastic_items_early: [0]
+    firm_fee__environmental_fixed_penalties__england_microbeads_full: [0]
+    firm_fee__environmental_fixed_penalties__england_microbeads_early: [0]
+    firm_fee__environmental_fixed_penalties__england_wet_wipes_full: [0]
+    firm_fee__environmental_fixed_penalties__england_wet_wipes_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_wet_wipes_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_wet_wipes_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_1_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_2_early: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_full: [0]
+    firm_fee__environmental_fixed_penalties__scotland_single_use_vapes_repeat_3_early: [0]
+    firm_fee__environmental_fixed_penalties__england_plant_health_body_full: [0]
+    firm_fee__environmental_fixed_penalties__england_plant_health_body_early: [0]
+    firm_fee__environmental_fixed_penalties__england_plant_health_body_late: [0]
+    firm_fee__environmental_fixed_penalties__wales_plant_health_body_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_plant_health_body_early: [0]
+    firm_fee__environmental_fixed_penalties__wales_plant_health_body_late: [0]
+    firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_full: [0]
+    firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_early: [0]
+    firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_late: [0]

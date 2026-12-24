@@ -1,4 +1,4 @@
-description: "Fixed penalties under the waste duty of care, for not producing waste carrier authority and for breaching a commercial waste receptacle notice."
+description: "Fixed penalties under the waste duty of care, for not producing waste carrier authority and for breaching a commercial waste receptacle notice, and for hazardous waste paperwork offences."
 metadata:
   label: "Waste duty of care and carrier fixed penalties"
 # Environmental Protection Act 1990 s.34A and Control of Pollution (Amendment) Act 1989
@@ -169,3 +169,102 @@ northern_ireland_commercial_receptacle:
     metadata:
       unit: currency-GBP
       label: "Commercial waste receptacle fixed penalty, Northern Ireland"
+england_hazardous_waste_paperwork:
+  description: "Fixed penalty for hazardous waste paperwork offences (consignment notes, schedules and records), England: £300 (SI 2005/894 reg 70(8)). Paid by the producer, carrier or consignee who committed the offence. Unamended since 2005. Carried forward, not a forecast."
+  metadata:
+    label: "England hazardous waste paperwork fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Environment Agency"
+      nations: ENGLAND
+      units:
+        input:
+          label: "England hazardous waste paperwork fixed penalty notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2005-07-16: true
+    metadata:
+      unit: bool
+      label: "England hazardous waste paperwork fixed penalty in force"
+  amount:
+    description: "England hazardous waste paperwork fixed penalty."
+    values:
+      2005-07-16:
+        value: 300
+        metadata:
+          reference:
+            - title: "Hazardous Waste (England and Wales) Regulations 2005 (SI 2005/894) reg 70(8), in force 16 July 2005"
+              href: https://www.legislation.gov.uk/uksi/2005/894/regulation/70
+    metadata:
+      unit: currency-GBP
+      label: "England hazardous waste paperwork fixed penalty"
+wales_hazardous_waste_paperwork:
+  description: "Fixed penalty for hazardous waste paperwork offences (consignment notes, schedules and records), Wales: £300 (WSI 2005/1806 reg 70(8)). Paid by the producer, carrier or consignee who committed the offence. Unamended since 2005. Carried forward, not a forecast."
+  metadata:
+    label: "Wales hazardous waste paperwork fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural Resources Wales"
+      nations: WALES
+      units:
+        input:
+          label: "Wales hazardous waste paperwork fixed penalty notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2005-07-16: true
+    metadata:
+      unit: bool
+      label: "Wales hazardous waste paperwork fixed penalty in force"
+  amount:
+    description: "Wales hazardous waste paperwork fixed penalty."
+    values:
+      2005-07-16:
+        value: 300
+        metadata:
+          reference:
+            - title: "Hazardous Waste (Wales) Regulations 2005 (WSI 2005/1806) reg 70(8), in force 16 July 2005"
+              href: https://www.legislation.gov.uk/wsi/2005/1806/regulation/70
+    metadata:
+      unit: currency-GBP
+      label: "Wales hazardous waste paperwork fixed penalty"
+northern_ireland_hazardous_waste_paperwork:
+  description: "Fixed penalty for hazardous waste paperwork offences (consignment notes, schedules and records), Northern Ireland: £200 (SR 2005/300 reg 46(7)). Paid by the producer, carrier or consignee who committed the offence. Unamended since 2005. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland hazardous waste paperwork fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Northern ireland hazardous waste paperwork fixed penalty notices"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2005-07-16: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland hazardous waste paperwork fixed penalty in force"
+  amount:
+    description: "Northern Ireland hazardous waste paperwork fixed penalty."
+    values:
+      2005-07-16:
+        value: 200
+        metadata:
+          reference:
+            - title: "Hazardous Waste Regulations (Northern Ireland) 2005 (SR 2005/300) reg 46(7), in operation 16 July 2005"
+              href: https://www.legislation.gov.uk/nisr/2005/300/regulation/46
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland hazardous waste paperwork fixed penalty"
