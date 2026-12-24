@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.meets_housing_benefit_additional_earnings_disregard_conditions import (
+    meets_additional_earnings_disregard_conditions,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -20,7 +23,11 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
         "kinds of deduction (SI 2012/2885 Sch 1 para 19, WSI 2013/3029 Sch 1 "
         "para 13, SSI 2012/319 reg 33), so the Housing Benefit work "
         "conditions and earnings rules are used, with the scheme's own share "
-        "of pension contributions (council_tax_reduction_net_earnings). The "
+        "of pension contributions (council_tax_reduction_net_earnings) and "
+        "its own lone parent and family "
+        "(is_council_tax_reduction_lone_parent, "
+        "is_responsible_for_child_or_young_person_for_council_tax_reduction). "
+        "The "
         "notional tax on estimated earnings "
         "and on self-employed profit can differ (Scotland deducts only the "
         "personal allowance, SSI 2012/319 regs 33(4) and 37(1)); the model "
@@ -68,13 +75,15 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
         # with no partner or children.
         net_earnings = benunit("council_tax_reduction_net_earnings", period)
         head_applies_alone = benunit("council_tax_reduction_head_applies_alone", period)
+        lone_parent = benunit("is_council_tax_reduction_lone_parent", period)
+        couple = benunit("is_couple", period)
         # SI 2012/2885 Sch 4 paras 2 and 8; WSI 2013/3029 Sch 3 paras 2 and 8;
         # SSI 2012/319 Sch 2 paras 2 and 8. A lone parent has £25 in all,
         # not £25 plus para 8's £5, as for Housing Benefit.
         weekly_amount = select(
             [
-                ~head_applies_alone & benunit("is_lone_parent", period),
-                ~head_applies_alone & benunit("is_couple", period),
+                ~head_applies_alone & lone_parent,
+                ~head_applies_alone & couple,
             ],
             [national("lone_parent"), national("couple")],
             default=national("single"),
@@ -110,11 +119,21 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
                 )
             )
         )
+        # Para 10(2)(b)(ii) and (iii) in each: a couple whose family includes a
+        # child or young person (in Wales, whose applicable amount includes a
+        # family premium), or a lone parent.
+        family_with_child = lone_parent | (
+            couple
+            & benunit(
+                "is_responsible_for_child_or_young_person_for_council_tax_reduction",
+                period,
+            )
+        )
         meets_conditions = where(
             head_applies_alone,
             head_meets_conditions,
-            benunit(
-                "meets_housing_benefit_additional_earnings_disregard_conditions", period
+            meets_additional_earnings_disregard_conditions(
+                benunit, period, parameters, family_with_child
             ),
         )
         additional = where(
