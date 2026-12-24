@@ -1,8 +1,11 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.school_travel import SchoolTravelTerritory
+from policyengine_uk.utils.school_travel import (
+    SchoolTravelChoice,
+    SchoolTravelTerritory,
+)
 
 
-class school_travel_assessment_territory(Variable):
+class school_travel_assessment_territory(SchoolTravelChoice):
     value_type = Enum
     possible_values = SchoolTravelTerritory
     default_value = SchoolTravelTerritory.UNKNOWN
