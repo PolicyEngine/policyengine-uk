@@ -1541,10 +1541,9 @@ def test_search_keeps_a_rounding_within_half_a_penny_of_the_shared_allowances():
     them: 10.75% above the £500 allowance, £3,566.28, or £3,314.28 after the
     £252 reduction. With no property income the two deductions must take the
     whole shared amount, and float32 cannot hold the deduction from dividends.
-    The nearest value, £18,935.298828125, leaves income over the limit;
-    ``main`` stores it and charges £3,566.29. The next value up,
-    £18,935.30078125, sets 0.08p more than the shared amount, within
-    ``OVER_DEDUCTION``, and meets the rate test, so the search keeps it."""
+    The nearest value, £18,935.298828125, leaves the income held 0.12p over the
+    limit. The rate test works from the pence entered, which are on the limit, so
+    the search can keep the nearest value and the reduction."""
     year = 2027
     sim = explicit_couples(
         year,
@@ -1558,7 +1557,7 @@ def test_search_keeps_a_rounding_within_half_a_penny_of_the_shared_allowances():
     )
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     to_dividends = sim.calculate("received_allowances_dividend_income", year)[0]
-    assert to_dividends == 18_935.30078125
+    assert to_dividends == 18_935.298828125
     tax = sim.calculate("income_tax", year).astype(float)[0]
     assert tax == pytest.approx(3_314.28, abs=0.01)
 
