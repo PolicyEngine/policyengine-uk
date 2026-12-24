@@ -18,6 +18,8 @@
 # for the decile comparison), and never put the dataset in the Actions cache.
 # Both sides are measured in one job so that detail stays on the runner.
 # test_aggregate_impact_workflow.py enforces this.
+#
+# The two sides run at once: each is a single process of close to two hours.
 
 name: Aggregate impact
 
@@ -58,7 +60,13 @@ jobs:
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 240
+    # Worst case: longest parallel measurement seen (173 min, #3173) plus
+    # measuring one killed side again by itself (~120 min, from #3095's
+    # 224 min two-side sequential median; tails can run longer) plus setup,
+    # compare and upload (~15 min) = 308 min (or ~345 min if both sides were
+    # stopped around 90 min and each ran alone). 345 min covers both cases
+    # while staying under GitHub-hosted runners' 360-minute hard limit.
+    timeout-minutes: 345
     permissions:
       contents: read
       issues: write
@@ -137,7 +145,81 @@ jobs:
           (cd base && uv sync --frozen --no-dev)
           (cd head && uv sync --frozen --no-dev)
 
-      - name: Measure base, then head
+      - name: Add swap space
+        # Swap pages can hold the licensed dataset's records. They stay on this
+        # job's own ephemeral runner, just as the dataset and measured/private/
+        # already do, and are never uploaded or cached.
+        #
+        # Size swap from free disk after both checkouts and virtual environments
+        # are already on disk. Reserve 6 GiB (6144 MiB) for the estimated
+        # certified dataset download (~1 GiB, one shared Hugging Face cache
+        # copy on /), measured/ (~0.5 GiB), report/, and runner headroom, and
+        # cap swap at 8 GiB (8192 MiB): two 7.5-8.5 GiB peaks plus OS on a
+        # 16 GB runner overshoot RAM by 1-3 GiB, so 8 GiB absorbs peak overlaps
+        # with room to grow. Never fail the job if swap cannot be enabled.
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          swapfile="${AGGREGATE_IMPACT_SWAPFILE:-/swapfile-aggregate-impact}"
+          reserve_mib=6144
+          max_swap_mib=8192
+          min_swap_mib=1024
+
+          show_resources() {
+            echo "--- Memory and swap ---"
+            if command -v free >/dev/null 2>&1; then
+              free -h || true
+            elif [ -r /proc/meminfo ]; then
+              grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo || true
+            fi
+            echo "--- Free disk (/) ---"
+            df -h / || true
+          }
+
+          echo "Before adding swap:"
+          show_resources
+
+          free_mib=$(df -Pm / 2>/dev/null | awk 'NR==2 { print $4 }') || free_mib=""
+          if ! [[ "$free_mib" =~ ^[0-9]+$ ]]; then
+            echo "::warning::Could not determine free disk space on /; continuing without added swap."
+            exit 0
+          fi
+
+          avail_mib=$((free_mib - reserve_mib))
+          if [ "$avail_mib" -lt "$min_swap_mib" ]; then
+            echo "::warning::Only ${free_mib} MiB free on / (need >= $((reserve_mib + min_swap_mib)) MiB to keep ${reserve_mib} MiB reserve); continuing without added swap."
+            exit 0
+          fi
+
+          swap_mib=$avail_mib
+          if [ "$swap_mib" -gt "$max_swap_mib" ]; then
+            swap_mib=$max_swap_mib
+          fi
+
+          enable_swap() {
+            sudo -n chmod 600 "$swapfile" && sudo -n mkswap "$swapfile" && sudo -n swapon "$swapfile"
+          }
+
+          setup_swap() {
+            # Create root-only (0600) before allocating so the file is never world-readable.
+            sudo -n install -m 600 -o root -g root /dev/null "$swapfile" || return 1
+            if sudo -n fallocate -l "${swap_mib}M" "$swapfile" && enable_swap; then
+              return 0
+            fi
+            sudo -n dd if=/dev/zero of="$swapfile" bs=1M count="$swap_mib" status=none && enable_swap
+          }
+
+          if setup_swap; then
+            echo "Added ${swap_mib} MiB swapfile at $swapfile (kept >= ${reserve_mib} MiB free on /)."
+          else
+            echo "::warning::Could not enable ${swap_mib} MiB swapfile at $swapfile; continuing without added swap."
+            sudo -n rm -f "$swapfile" 2>/dev/null || true
+          fi
+
+          echo "After adding swap:"
+          show_resources
+
+      - name: Measure base and head
         id: measure
         env:
           HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
@@ -162,18 +244,119 @@ jobs:
             exit 1
           fi
           measure() {
-            side="$1"; name="$2"
+            side="$1"; name="$2"; sha="$3"
             # A crash is recorded in result.json for the comparison to judge.
-            (cd "$side" && PYTHONPATH="$tool" .venv/bin/python -m pe_uk_aggregate_impact measure \
+            # Raise this process's OOM score so the kernel kills a measurement
+            # before Runner.Worker if memory spikes between watchdog checks.
+            # exec replaces the subshell so $! is the Python process's own pid.
+            echo 500 > /proc/self/oom_score_adj 2>/dev/null || true
+            cd "$side" || exit 1
+            PYTHONPATH="$tool" exec .venv/bin/python -m pe_uk_aggregate_impact measure \
               --label "$side" \
               --pin "$GITHUB_WORKSPACE/head/policyengine_uk/tests/certified_dataset.yaml" \
               --fallback-partition "$GITHUB_WORKSPACE/head/policyengine_uk/data/fiscal_partition.yaml" \
-              --git-sha "$(git rev-parse HEAD)" \
+              --git-sha "$sha" \
               --git-ref "$name" \
-              --out "$GITHUB_WORKSPACE/measured/$side") || true
+              --out "$GITHUB_WORKSPACE/measured/$side"
           }
-          measure base "$BASE_NAME"
-          measure head "$HEAD_NAME"
+          is_alive() {
+            pid="$1"
+            kill -0 "$pid" 2>/dev/null || return 1
+            if [ -r "$proc_dir/$pid/status" ]; then
+              pstate=$(awk '/^State:/ { print $2; exit }' "$proc_dir/$pid/status" 2>/dev/null || true)
+              [ "$pstate" = "Z" ] && return 1
+            fi
+            return 0
+          }
+          read_rss_kib() {
+            pid="$1"
+            val=$(awk '/^VmRSS:/ { print $2; found=1; exit } END { if (!found) print -1 }' "$proc_dir/$pid/status" 2>/dev/null) || val=-1
+            if [[ "$val" =~ ^-?[0-9]+$ ]]; then
+              echo "$val"
+            else
+              echo -1
+            fi
+          }
+          base_sha=$(git -C base rev-parse HEAD)
+          head_sha=$(git -C head rev-parse HEAD)
+          (measure base "$BASE_NAME" "$base_sha") &
+          base_pid=$!
+          (measure head "$HEAD_NAME" "$head_sha") &
+          head_pid=$!
+
+          # Watch runner memory while both sides run at once. Check every 2 s
+          # against a 2 GiB (2097152 KiB) floor on MemAvailable + SwapFree:
+          # enough headroom for Runner.Worker, kernel slab/buffers and a 2 s
+          # allocation burst, while letting swap absorb normal peak overlaps.
+          # Kill at most one side (the larger VmRSS when readable, otherwise
+          # head) by its exact pid so the survivor finishes and the fallback
+          # runs the stopped side alone without the watchdog.
+          proc_dir="${AGGREGATE_IMPACT_PROC_DIR:-/proc}"
+          watchdog_interval="${AGGREGATE_IMPACT_WATCHDOG_INTERVAL:-2}"
+          watchdog_min_kib="${AGGREGATE_IMPACT_WATCHDOG_MIN_KIB:-2097152}"
+          log_interval="${AGGREGATE_IMPACT_LOG_INTERVAL:-300}"
+          next_log_sec=0
+          killed_side=""
+          echo "Memory watchdog active (base pid=${base_pid}, head pid=${head_pid}, interval=${watchdog_interval}s, threshold=${watchdog_min_kib} KiB)."
+          while is_alive "$base_pid" && is_alive "$head_pid"; do
+            if [ -r "$proc_dir/meminfo" ]; then
+              read -r has_avail mem_avail_kib swap_free_kib < <(awk '
+                /^MemAvailable:/ { avail = $2; has_avail = 1 }
+                /^SwapFree:/     { swap = $2 }
+                END              { printf "%d %d %d\n", has_avail + 0, avail + 0, swap + 0 }
+              ' "$proc_dir/meminfo" 2>/dev/null || echo "0 0 0")
+              if [ "$has_avail" -eq 1 ]; then
+                free_kib=$((mem_avail_kib + swap_free_kib))
+                if [ "$SECONDS" -ge "$next_log_sec" ]; then
+                  base_rss=$(read_rss_kib "$base_pid")
+                  head_rss=$(read_rss_kib "$head_pid")
+                  echo "Memory status: MemAvailable=${mem_avail_kib} KiB, SwapFree=${swap_free_kib} KiB, free=${free_kib} KiB (base VmRSS=${base_rss} KiB, head VmRSS=${head_rss} KiB)"
+                  next_log_sec=$((SECONDS + log_interval))
+                fi
+                if [ "$free_kib" -lt "$watchdog_min_kib" ]; then
+                  base_rss=$(read_rss_kib "$base_pid")
+                  head_rss=$(read_rss_kib "$head_pid")
+                  if [ "$base_rss" -ge 0 ] && [ "$head_rss" -ge 0 ] && [ "$base_rss" -gt "$head_rss" ]; then
+                    victim_side="base"
+                    victim_pid="$base_pid"
+                    victim_rss="$base_rss"
+                    other_side="head"
+                  else
+                    victim_side="head"
+                    victim_pid="$head_pid"
+                    victim_rss="$head_rss"
+                    other_side="base"
+                  fi
+                  if is_alive "$base_pid" && is_alive "$head_pid"; then
+                    echo "::warning::Low runner memory (MemAvailable=${mem_avail_kib} KiB, SwapFree=${swap_free_kib} KiB, free=${free_kib} KiB < threshold=${watchdog_min_kib} KiB); stopping ${victim_side} (pid ${victim_pid}, VmRSS=${victim_rss} KiB; base=${base_rss} KiB, head=${head_rss} KiB) so ${other_side} can finish."
+                    kill -KILL "$victim_pid" 2>/dev/null || true
+                    killed_side="$victim_side"
+                    break
+                  fi
+                fi
+              fi
+            fi
+            sleep "$watchdog_interval"
+          done
+
+          base_rc=0; wait "$base_pid" || base_rc=$?
+          head_rc=0; wait "$head_pid" || head_rc=$?
+          if [ "$killed_side" = "base" ] && [ "$base_rc" -ne 0 ]; then
+            rm -f measured/base/result.json
+          elif [ "$killed_side" = "head" ] && [ "$head_rc" -ne 0 ]; then
+            rm -f measured/head/result.json
+          fi
+
+          # A side killed for lack of memory leaves no result at all. Measure
+          # it again with the runner to itself. The watchdog does not run here.
+          if [ ! -f measured/base/result.json ]; then
+            echo "::warning::The base measurement was killed, so it is running again by itself."
+            (measure base "$BASE_NAME" "$base_sha") || true
+          fi
+          if [ ! -f measured/head/result.json ]; then
+            echo "::warning::The head measurement was killed, so it is running again by itself."
+            (measure head "$HEAD_NAME" "$head_sha") || true
+          fi
           if [ ! -f measured/head/result.json ]; then
             echo "::error::The head measurement wrote no result."
             exit 1

@@ -70,7 +70,9 @@ must equal the value the engine returned.
 """
 
 import enum
+import sys
 from functools import cache
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -92,6 +94,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "benefit_cap_welfare_benefits",
         "bus_fare_spending",
         "bus_in_london_trips",
+        "carbon_consumption",
         "carer_support_payment",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
@@ -99,6 +102,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carers_allowance_pre_overlap",
         "cdp_care_category",
         "cdp_mobility_category",
+        "cps_baseline_marriage_allowance_debit",
         "current_education",
         "early_years_term_share_before_school",
         "electricity_consumption_kwh",
@@ -113,13 +117,18 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "housing_benefit_pre_benefit_cap",
         "housing_benefit_specified_or_temporary_accommodation_disregard",
         "housing_benefit_wtc_disregard",
+        "household_uc_company_holding_pool_scale",
+        "household_uc_pool_company_holdings",
+        "household_uc_reported_financial_capital",
         "in_HE",
         "is_entitled_to_carer_benefit",
         "is_pension_credit_eligible",
+        "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "net_income",
         "new_state_pension",
         "ni_class_4_losses_brought_forward",
         "ni_class_4_trading_loss",
@@ -128,7 +137,9 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pays_scottish_income_tax",
         "pays_welsh_income_tax",
         "pension_credit",
+        "pension_credit_deemed_income",
         "pension_credit_entitlement",
+        "personal_allowance",
         "pip_dl_category",
         "pip_dl_points",
         "pip_m_category",
@@ -138,14 +149,20 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "receives_carers_allowance",
         "savings_credit",
         "self_employment_income",
+        "share_like_capital",
+        "share_like_capital_with_sale_expenses",
+        "share_like_capital_without_sale_expenses",
         "state_pension_addon_weekly_base",
         "state_pension_flat_share",
+        "state_pension_split_type",
         "targeted_childcare_entitlement",
         "tenure_type",
         "trading_allowance_deduction",
         "trading_loss",
         "uc_carer_element",
+        "uc_childcare_element",
         "uc_LCWRA_element",
+        "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
         "universal_credit",
         # Stored inputs the dataset build assigns. Their readers ask whether a
@@ -232,49 +249,6 @@ def _engine_read_storage(holder, period: Period, branch_name: str):
                 return storage
             return None
     return None
-
-
-def supplied_store_sequence(simulation, key) -> Optional[int]:
-    """Identify the supplied store that Core would preserve during replay."""
-    if key not in (getattr(simulation, "_user_input_keys", None) or ()):
-        return None
-    name, branch, period = key
-    holder = simulation.get_holder(name)
-    storage = _supplied_value_storage(holder, period, branch)
-    if storage is None:
-        return None
-    separator = ":" if storage is holder._memory_storage else "_"
-    return storage._sequence_numbers.get(f"{branch}{separator}{period}")
-
-
-def reads_post_load_input(simulation, variable_name: str, period: Period) -> bool:
-    """Whether Core reads a replayable input written after the dataset loaded.
-
-    Core gives each input store a new sequence number, even for an equal
-    overwrite. Compare the currently visible store with the loader's snapshot.
-    """
-    dataset_inputs = getattr(simulation, "_state_pension_dataset_inputs", None)
-    if dataset_inputs is None:
-        return False
-    holder = simulation.get_holder(variable_name)
-    period = holder._storage_period(period)
-    branch = holder._branch_storing(period, simulation.branch_name)
-    if branch is None:
-        return False
-    key = (variable_name, branch, period)
-    sequence = supplied_store_sequence(simulation, key)
-    if (
-        sequence is None
-        or sequence == dataset_inputs.get(key)
-        or sequence != holder._stored_sequence_number(period, branch)
-    ):
-        return False
-    storage = _engine_read_storage(holder, period, branch)
-    if storage is None:
-        return False
-    return key not in (getattr(simulation, "_model_values", None) or {}) or (
-        not _is_model_value(simulation, key, storage.get(period, branch))
-    )
 
 
 def _counted_input(simulation, holder, key) -> Optional[np.ndarray]:
@@ -458,6 +432,23 @@ def redefines(population, variable_class, period: Period) -> bool:
     return calculation_definition(variable, period) != calculation_definition(
         _model_variable(variable_class), period
     )
+
+
+def uses_outside_definition(population) -> bool:
+    """Whether any variable in the simulation's tax-benefit system comes from
+    a class defined outside the model's own code, as a structural reform's
+    does. Its formula can read any other variable, so a formula that relies on
+    what the model's own variables read has to allow for it. The model's
+    reforms and scenarios are its own code, and a neutralized variable keeps
+    its class and reads nothing."""
+    model = f"{Path(__file__).parents[1]}/"
+    tests = f"{model}tests/"
+    for variable in population.simulation.tax_benefit_system.variables.values():
+        module = sys.modules.get(type(variable).__module__)
+        source = getattr(module, "__file__", None) or ""
+        if not source.startswith(model) or source.startswith(tests):
+            return True
+    return False
 
 
 def replaces_definition(population, variable_class, period: Period) -> bool:

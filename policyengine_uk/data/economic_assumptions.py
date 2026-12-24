@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 import logging
 
+from policyengine_uk.utils.state_pension import SPLIT_INPUTS
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.utils.stored_draws import (
     STUDENT_LOAN_TAKE_UP,
@@ -168,8 +169,8 @@ def growth_rate(
 #
 # Past this year policyengine-core serves each stored input from the last
 # projected year. An input whose variable has a formula is calculated by it
-# instead (pension_credit_reported_capital reads benunit_reported_capital,
-# which the Enhanced FRS does not store, so it falls to -1); one whose
+# instead (the complete pension_credit_reported_capital override defaults
+# to -1, while financial observations are assessed separately); one whose
 # variable has an `uprating` attribute is scaled by that index; any other,
 # rent and council tax among them, is held at its last projected value.
 # Simulation grows the household totals in STORED_HOUSEHOLD_TOTALS itself.
@@ -213,11 +214,31 @@ DATASET_UPRATING_EXCLUSIONS = DECLARED_ENERGY_INPUTS
 BEREAVEMENT_SPLIT_INPUTS = frozenset(
     {"war_widows_pension_reported", "widowed_parents_allowance_reported"}
 )
-# Inputs that describe only the year they are stored for, so are not carried
-# into projected years. Unused annual allowance comes from the three tax years
-# before this one (Finance Act 2004 s. 228A), a window that moves each year; a
-# projected year uses the variable's own estimate instead (#2523).
-YEAR_SPECIFIC_INPUTS = frozenset({"unused_pension_annual_allowance"})
+# Keep each year's own observations unchanged. Uprating never grows these
+# inputs from the previous year: a year keeps the value it stores, and a year
+# without one uses the variable's estimate. extend_single_year_dataset deletes
+# them from the later copies it makes. A caller that copies and relabels a year
+# itself must delete them too, or use extend_single_year_dataset; otherwise the
+# copy keeps the earlier year's value. Unused annual allowance comes from a
+# moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# A Childcare Grant assessment applies to one academic year. Without a
+# fresh assessment the grant uses the household income proxy (#2604). A
+# payroll tax report is the tax on that year's wages, so a projected year, with
+# its own wages, uses the estimate too (#2108). A UC migration assessment
+# belongs to the year its first assessment period starts (#1912).
+YEAR_SPECIFIC_INPUTS = frozenset(
+    {
+        "childcare_grant_assessed_dependants_income",
+        "employment_income_tax_paid",
+        "uc_migration_claim",
+        "uc_migration_first_assessment_start",
+        "uc_migration_income_deduction",
+        "uc_migration_indicative_amount",
+        "uc_migration_maximum_amount",
+        "uc_migration_total_legacy_amount",
+        "unused_pension_annual_allowance",
+    }
+)
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
@@ -267,7 +288,11 @@ ENERGY_PRICE_SERIES = {
 }
 RESIDENTIAL_PROPERTY_INPUTS = (
     "main_residence_value",
+    "main_residence_land_value",
     "other_residential_property_value",
+    # The let part of other_residential_property_value. One ratio for the
+    # part and its total keeps the part within the total in every year.
+    "buy_to_let_property_value",
 )
 
 
@@ -367,6 +392,14 @@ def extend_single_year_dataset(
     for year in range(start_year, end_year + 1):
         next_year = dataset.copy()
         next_year.time_period = str(year)
+        # The first copy holds the observed year. Only later copies inherit
+        # inputs that belong exclusively to that year.
+        if year > start_year:
+            for table in next_year.tables:
+                for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
+                    table.columns
+                ):
+                    del table[name]
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
     return apply_uprating(
@@ -603,15 +636,8 @@ def apply_single_year_uprating(
                 f"not {source_year}–{target_year}."
             )
 
-    # Year-specific inputs are dropped from every projected year.
-    for table_name in current_year.table_names:
-        table = getattr(current_year, table_name)
-        stored = [name for name in YEAR_SPECIFIC_INPUTS if name in table.columns]
-        if stored:
-            table.drop(columns=stored, inplace=True)
-
-    # First, apply standard variable-YoY growth based uprating.
-
+    # Extension has already removed inherited year-specific inputs. Any
+    # remaining values belong to this year, including after reset_uprating.
     savings_rule = uniform_savings_income_projection(
         [
             previous_year.savings_income_projection,
@@ -624,6 +650,8 @@ def apply_single_year_uprating(
             parameters, index_name, current_year.time_period, savings_rule
         )
         for variable in variables:
+            if variable in YEAR_SPECIFIC_INPUTS:
+                continue
             for table_name, df in zip(current_year.table_names, current_year.tables):
                 if variable in df.columns:
                     prev_year_value = getattr(previous_year, table_name)[variable]
@@ -697,7 +725,7 @@ def apply_single_year_uprating(
         for variable, index_name in _unmapped_uprating_indices(uprating).items():
             # Handled above for new additive data; deliberately unchanged for
             # legacy gross data, whose exemption never had this new index.
-            if variable == ISA_INTEREST:
+            if variable == ISA_INTEREST or variable in YEAR_SPECIFIC_INPUTS:
                 continue
             for table_name in current_year.table_names:
                 table = getattr(current_year, table_name)
@@ -875,12 +903,14 @@ def uprate_council_tax(
 ):
     # Uprate council tax for a single year dataset.
     #
-    # Each country's series is the growth in its council tax receipts: the
+    # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
     # grows by receipts growth net of the weights' growth. A country's
     # weighted total then grows by its receipts growth. Growing the bills by
     # receipts growth counted the growth in households twice (#2067).
+    # The Scottish inputs for 2025 and 2026 include weight growth so that
+    # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
@@ -1243,6 +1273,8 @@ def reset_uprating(
         for name, target, source in zip(
             reset.table_names, reset.tables, current.tables
         ):
+            # Reset replaces the demographics. Never transplant a fitted split.
+            target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
             for column in YEAR_SPECIFIC_INPUTS:
                 if column in source:
                     target[column] = getattr(aligned[year], name)[column]

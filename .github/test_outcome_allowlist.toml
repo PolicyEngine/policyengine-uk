@@ -20,6 +20,24 @@
 # warning; remove it once its bug is fixed. Failures can never be accepted.
 
 [[allow]]
+nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_calculation_after_july[[]*]"
+outcome = "xfailed"
+reason = 'Core 3\.43\.0 simulations/simulation\.py:2480'
+why = "Core reads July's cached result or starts the sum on 1 July before the reclaim formulas see 15 July (policyengine-core#526, #282)."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_get_array_cannot_return_july[[]*]"
+outcome = "xfailed"
+reason = 'Core 3\.43\.0 simulations/simulation\.py:3433'
+why = "Core's get_array uses the same cache key for 1 and 15 July (policyengine-core#526, #282)."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_default_cannot_supply_july[[]*]"
+outcome = "xfailed"
+reason = 'Core 3\.43\.0 simulations/simulation_builder\.py:618'
+why = "Core drops the day from the builder's default period before UK validation (#282, PR #3072)."
+
+[[allow]]
 nodeid = "policyengine_uk/tests/test_build_metadata.py::test_runtime_metadata_uses_bundle_contract_when_available"
 outcome = "skipped"
 reason = "policyengine_bundles"
@@ -84,3 +102,9 @@ nodeid = "policyengine_uk/tests/test_marriage_allowance_election_reforms.py::tes
 outcome = "xfailed"
 reason = "limit 7 in the module docstring"
 why = "A reform that charges one spouse when the other elects can make the Marriage Allowance election differ from the least-tax one: the comparison counts the elector's own rise and the recipient's fall, not a charge on the recipient. No current-law reform does this. Pinned by a strict xfail until #3045 is fixed."
+
+[[allow]]
+nodeid = "policyengine_uk/tests/test_state_pension_dataset_years.py::test_earlier_whole_year_input_keeps_pension_data_year_on_reload"
+outcome = "xfailed"
+reason = "^E15: loading an earlier whole-year input moves the frame's data year"
+why = "An earlier whole-year input moves the data year and changes the pension on frame reload (#3078)."

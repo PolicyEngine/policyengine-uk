@@ -8,10 +8,13 @@ The surcharge's published 2026 valuation bands supply the charge oracle.
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
 
-from policyengine_uk import Microsimulation, Simulation
+from policyengine_uk import Microsimulation, Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.data.economic_assumptions import (
+    PROJECTION_END_YEAR,
     extend_single_year_dataset,
     uprating_input_fingerprint,
 )
@@ -19,17 +22,46 @@ from policyengine_uk.model_api import Scenario
 from policyengine_uk.scenarios import no_economic_assumptions
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
-ASSETS = ["main_residence_value", "other_residential_property_value"]
+ASSETS = [
+    "main_residence_value",
+    "other_residential_property_value",
+    "buy_to_let_property_value",
+]
 HPI_2026_TO_2028 = 1.029 * 1.027
 MAIN_VALUES = np.array([1_880_000, 2_360_000, 3_280_000, 4_700_000], dtype=float)
 OTHER_VALUES = np.array([125_000, 0, 900_000, 60_000], dtype=float)
+# The let part of each other residence value: all of it, none of a zero
+# total, part of it and none of it.
+BUY_TO_LET_VALUES = np.array([125_000, 0, 650_000, 0], dtype=float)
+ASSET_VALUES = [MAIN_VALUES, OTHER_VALUES, BUY_TO_LET_VALUES]
 
 
 def property_dataset(
-    main_values=MAIN_VALUES, other_values=OTHER_VALUES, fiscal_year=2024
+    main_values=MAIN_VALUES,
+    other_values=OTHER_VALUES,
+    fiscal_year=2024,
+    buy_to_let_values=None,
 ):
-    """One adult per synthetic owner household, with no private data."""
+    """One adult per synthetic owner household, with no private data.
+
+    Without buy-to-let values the dataset has no such column, like data
+    that do not split the let part out of other residential property.
+    """
     ids = np.arange(1, len(main_values) + 1)
+    household = pd.DataFrame(
+        {
+            "household_id": ids,
+            "household_weight": 1.0,
+            "region": "LONDON",
+            "tenure_type": "OWNED_OUTRIGHT",
+            "rent": 0.0,
+            "council_tax": 0.0,
+            "main_residence_value": main_values,
+            "other_residential_property_value": other_values,
+        }
+    )
+    if buy_to_let_values is not None:
+        household["buy_to_let_property_value"] = buy_to_let_values
     return UKSingleYearDataset(
         person=pd.DataFrame(
             {
@@ -41,25 +73,16 @@ def property_dataset(
             }
         ),
         benunit=pd.DataFrame({"benunit_id": ids}),
-        household=pd.DataFrame(
-            {
-                "household_id": ids,
-                "household_weight": 1.0,
-                "region": "LONDON",
-                "tenure_type": "OWNED_OUTRIGHT",
-                "rent": 0.0,
-                "council_tax": 0.0,
-                "main_residence_value": main_values,
-                "other_residential_property_value": other_values,
-            }
-        ),
+        household=household,
         fiscal_year=fiscal_year,
     )
 
 
 @pytest.fixture(scope="module")
 def projected_properties(cloned_uk_tax_benefit_system):
-    return Microsimulation(dataset=property_dataset())
+    return Microsimulation(
+        dataset=property_dataset(buy_to_let_values=BUY_TO_LET_VALUES)
+    )
 
 
 @pytest.mark.parametrize("asset", ASSETS)
@@ -82,7 +105,7 @@ def test_direct_property_stock_uses_house_price_growth(asset):
         )
 
 
-@pytest.mark.parametrize("asset,values", zip(ASSETS, [MAIN_VALUES, OTHER_VALUES]))
+@pytest.mark.parametrize("asset,values", list(zip(ASSETS, ASSET_VALUES)))
 def test_dataset_property_stocks_use_house_price_growth(
     projected_properties, asset, values
 ):
@@ -101,6 +124,52 @@ def test_dataset_property_stocks_use_house_price_growth(
         np.testing.assert_allclose(
             projected_properties.calculate(asset, year), expected, atol=0.25
         )
+
+
+# Pound amounts as the model stores them, in float32.
+STORED_AMOUNTS = st.floats(
+    min_value=0,
+    max_value=10_000_000,
+    allow_nan=False,
+    allow_infinity=False,
+    allow_subnormal=False,
+    width=32,
+)
+
+
+@st.composite
+def let_holdings(draw):
+    """Other residential property and the part of it the household lets."""
+    total = draw(STORED_AMOUNTS)
+    part = draw(st.floats(0, total, allow_subnormal=False, width=32))
+    return total, part
+
+
+@settings(max_examples=10, deadline=None, derandomize=True)
+@given(
+    holdings=st.lists(let_holdings(), min_size=1, max_size=4),
+    year=st.integers(2025, PROJECTION_END_YEAR),
+)
+# All of the total let, none of a zero total, part of it and none of it.
+@example(holdings=list(zip(OTHER_VALUES, BUY_TO_LET_VALUES)), year=2028)
+def test_projected_buy_to_let_part_moves_with_its_total(holdings, year):
+    """A projected year moves the let part by its total's ratio, the
+    house-price ratio from the observed year, and the part stays within
+    its total. A part copied unchanged into later years, while house
+    prices move its total, fails here."""
+    total, part = (np.array(values, dtype=np.float32) for values in zip(*holdings))
+    dataset = property_dataset(np.zeros(len(total)), total, buy_to_let_values=part)
+    projected = extend_single_year_dataset(dataset, parameters, end_year=year)
+    table = projected[year].household
+    projected_total = table["other_residential_property_value"].to_numpy()
+    projected_part = table["buy_to_let_property_value"].to_numpy()
+    hpi = parameters.get_child("gov.economic_assumptions.indices.obr.house_prices")
+    factor = hpi(year) / hpi(2024)
+    np.testing.assert_allclose(projected_total, total * factor, rtol=1e-6)
+    np.testing.assert_allclose(projected_part, part * factor, rtol=1e-6)
+    assert np.all(projected_part <= projected_total)
+    all_let = part == total
+    np.testing.assert_array_equal(projected_part[all_let], projected_total[all_let])
 
 
 def test_projected_homes_use_2026_house_price_bands(projected_properties):
@@ -213,16 +282,21 @@ def test_projection_fingerprints_cumulative_house_price_overrides(projected_prop
     hpi.update(period="2027", value=changed_level)
     assert uprating_input_fingerprint(parameters) != baseline
     projected = extend_single_year_dataset(
-        property_dataset(fiscal_year=2026), parameters, end_year=2027
+        property_dataset(fiscal_year=2026, buy_to_let_values=BUY_TO_LET_VALUES),
+        parameters,
+        end_year=2027,
     )
     factor = changed_level / hpi(2026)
-    for asset, values in zip(ASSETS, [MAIN_VALUES, OTHER_VALUES]):
+    for asset, values in zip(ASSETS, ASSET_VALUES):
         np.testing.assert_allclose(projected[2027].household[asset], values * factor)
 
 
 def test_frozen_assumptions_keep_residential_stocks_at_observed_values():
-    sim = Microsimulation(dataset=property_dataset(), scenario=no_economic_assumptions)
-    for asset, values in zip(ASSETS, [MAIN_VALUES, OTHER_VALUES]):
+    sim = Microsimulation(
+        dataset=property_dataset(buy_to_let_values=BUY_TO_LET_VALUES),
+        scenario=no_economic_assumptions,
+    )
+    for asset, values in zip(ASSETS, ASSET_VALUES):
         np.testing.assert_array_equal(sim.calculate(asset, 2028), values)
 
 
