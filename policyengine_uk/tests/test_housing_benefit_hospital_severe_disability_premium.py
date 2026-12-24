@@ -1108,41 +1108,46 @@ def test_low_earnings_can_lose_the_hours_disregard_to_the_higher_standard_one(
 
 
 @pytest.mark.parametrize(
-    "earner, pension, patient, limited_capability, award",
+    "earner, pension, patient, limited_capability, activity_group, award",
     [
         # No disability benefit stopped, £10 disregard:
         # 10,400 - 65% * (12,000 - 520 + 6,000 - 7,521.80) = 3,927.17.
-        ("employee", 6_000, False, False, 3_927.17),
+        ("employee", 6_000, False, False, False, 3_927.17),
         # PIP stopped, premium 61.65 * 52 = 3,205.80 and £20 disregard:
         # 10,400 - 65% * (12,000 - 1,040 + 6,000 - 10,727.60) = 6,348.94.
-        ("employee", 6_000, True, False, 6_348.94),
+        ("employee", 6_000, True, False, False, 6_348.94),
         # Para 13(9): person2 claims and has limited capability for work, so
-        # there is no premium. The £20 disregard comes from para 3(2) instead:
+        # there is no premium. That input alone doesn't give the £20 disregard:
+        # 10,400 - 65% * (12,000 - 520 + 6,000 - 7,521.80) = 3,927.17.
+        ("employee", 6_000, True, True, False, 3_927.17),
+        # The same claimant is entered as qualifying for the £20 disregard, as a
+        # member of the work-related activity group (para 3(2)):
         # 10,400 - 65% * (12,000 - 1,040 + 6,000 - 7,521.80) = 4,265.17.
-        ("employee", 6_000, True, True, 4_265.17),
+        ("employee", 6_000, True, True, True, 4_265.17),
         # £30 a week covers £10 + £17.10:
         # 10,400 - 65% * (1,560 - 1,409.20 + 12,000 - 7,521.80) = 7,391.15.
-        ("low-earner", 12_000, False, False, 7_391.15),
+        ("low-earner", 12_000, False, False, False, 7_391.15),
         # £30 a week does not cover £20 + £17.10, but the premium is worth more:
         # 10,400 - 65% * (1,560 - 1,040 + 12,000 - 10,727.60) = 9,234.94.
-        ("low-earner", 12_000, True, False, 9_234.94),
+        ("low-earner", 12_000, True, False, False, 9_234.94),
     ],
 )
 def test_hospital_disability_premium_in_the_award(
-    earner, pension, patient, limited_capability, award
+    earner, pension, patient, limited_capability, activity_group, award
 ):
     """SI 2006/213 Sch 3 paras 12(b)(ii), 13(1)(a)(iiia) and 13(9).
 
     A council tenant couple. person1 earns; person2 has a private pension and,
     where they are the patient, standard rate PIP that stopped in hospital.
-    person1 claims, except in the para 13(9) case. The couple's allowance is
+    person1 claims, except in the para 13(9) cases. The couple's allowance is
     144.65 * 52 = 7,521.80. All incomes are below the personal allowance and
     the primary threshold.
 
-    In the para 13(9) case person2 has National Insurance credits for limited
-    capability for work and no Employment and Support Allowance. They are a
-    member of the work-related activity group (regulation 2(1)), so Sch 4 para
-    3(2) gives the £20 disregard. The model takes that as an input.
+    In the para 13(9) cases person2 has National Insurance credits for limited
+    capability for work and no Employment and Support Allowance. A member of the
+    work-related activity group (regulation 2(1)) gets the £20 disregard under
+    Sch 4 para 3(2). The model doesn't work out who is in that group: it takes
+    housing_benefit_special_earnings_disregard_eligible as an input.
     """
     year = 2025
     situation = _working_age_situation(year=year)
@@ -1170,7 +1175,7 @@ def test_hospital_disability_premium_in_the_award(
             },
         }
     )
-    if limited_capability:
+    if activity_group:
         situation["benunits"]["benunit"][
             "housing_benefit_special_earnings_disregard_eligible"
         ] = {year: True}
