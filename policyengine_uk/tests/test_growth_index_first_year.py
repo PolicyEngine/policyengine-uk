@@ -13,15 +13,22 @@ A reform can state growth in or before the base year. The index is then 1 in
 the reform's first year and grows by the reform's rate from the next.
 """
 
+import pandas as pd
 import pytest
 from policyengine_core.parameters import Parameter
 
 from policyengine_uk import Simulation, parameters
+from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import (
+    PROJECTION_END_YEAR,
+    extend_single_year_dataset,
+)
 from policyengine_uk.model_api import Scenario
 from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
     create_economic_assumption_indices,
 )
 from policyengine_uk.tax_benefit_system import GENERATION_STEPS, statutory_parameters
+from policyengine_uk.utils.uk_totals import KEYS, components, total_name, uk_totals
 
 YOY = "gov.economic_assumptions.yoy_growth."
 INDICES = "gov.economic_assumptions.indices."
@@ -186,6 +193,12 @@ UK_TOTAL_REFORMS = {
     },
     "GDP, undated": {"obr.per_capita.gdp": 0.03},
     "population, undated": {"ons.population": 0.01},
+    # The indices read a rate on 1 January, so they take this one from 2025.
+    # Dataset projection takes it from the fiscal year it starts in, 2024.
+    "population from April 2024": {"ons.population": {"2024-04-06.2030-04-05": 0.03}},
+    # The last listed rate is for 2073. A rate that ends during that year gives
+    # way to the listed one on 1 January 2074.
+    "population until June 2073": {"ons.population": {"2024-01-01.2073-06-30": 0.03}},
     "CPI from 2018": {"obr.consumer_price_index": {"2018-01-01.2030-12-31": 0.05}},
 }
 
@@ -219,7 +232,7 @@ def test_uk_totals_grow_as_the_columns_and_weights_they_sum(reform):
     simulation = simulation_with_uk_totals(UK_TOTAL_REFORMS[reform], 2025)
     tree = simulation.tax_benefit_system.parameters
     for total, column in UK_TOTALS.items():
-        for year in range(2015, 2040):
+        for year in range(2015, 2080):
 
             def step(series):
                 levels = tree.get_child(INDICES + series)
@@ -254,4 +267,87 @@ def test_uk_totals_dated_2019_stay_in_step_in_2020(reform, wealth, weight, healt
     )
     assert value("uk_total_health_consumption") == pytest.approx(
         health * weight, rel=1e-4
+    )
+
+
+def test_a_uk_total_takes_the_listed_rate_after_a_reform_ends_in_the_last_year():
+    # Population falls by 0.1% in 2074 and CPI grows by 2%: 0.999 x 1.02 is
+    # 1.01898, not the 1.03 x 1.02 = 1.0506 of the reform's years.
+    simulation = simulation_with_uk_totals(
+        UK_TOTAL_REFORMS["population until June 2073"], 2025
+    )
+    level = simulation.tax_benefit_system.parameters.get_child(
+        INDICES + "uk_totals.consumer_price_index"
+    )
+    assert level("2074-01-01") / level("2073-01-01") == pytest.approx(
+        1.01898, rel=ROUNDING
+    )
+
+
+COLUMNS = [component for key in KEYS for component in components(key)]
+
+
+def projected_households(reform, year):
+    # Two households with £100 of each column, at weights of 600 and 400: the
+    # UK total of each is £100,000. Projected as a dataset.
+    ids = [1, 2]
+    household = pd.DataFrame(
+        {
+            "household_id": ids,
+            "region": ["LONDON"] * 2,
+            "tenure_type": ["OWNED_OUTRIGHT"] * 2,
+            "council_tax": [0.0] * 2,
+            "rent": [0.0] * 2,
+            "household_weight": [600.0, 400.0],
+            **{column: [100.0] * 2 for column in COLUMNS},
+        }
+    )
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_benunit_id": ids,
+                "person_household_id": ids,
+                "age": [40] * 2,
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=household.assign(**uk_totals(household)),
+        fiscal_year=year,
+    )
+    tree = simulation_with_uk_totals(
+        UK_TOTAL_REFORMS[reform], 2025
+    ).tax_benefit_system.parameters
+    projected = extend_single_year_dataset(dataset, tree)
+    return {
+        later: projected[later].household
+        for later in range(year, PROJECTION_END_YEAR + 1)
+    }
+
+
+@pytest.mark.parametrize("reform", UK_TOTAL_REFORMS)
+@pytest.mark.parametrize("year", [2015, 2019, 2023])
+def test_a_projected_datasets_uk_totals_stay_the_sums_of_its_columns(reform, year):
+    for later, household in projected_households(reform, year).items():
+        for total, expected in uk_totals(household).items():
+            assert household[total].to_numpy() == pytest.approx(expected, rel=1e-6), (
+                total,
+                later,
+            )
+
+
+@pytest.mark.parametrize(
+    "reform, weights, total",
+    [
+        # £100 grows to £100.60. Weights that add up to 1,000 grow by 0.36%.
+        ("current law", 1_003.6, 100_962.16),
+        # The reform makes that 3%: 1,030 x £100.60.
+        ("population from its base year", 1_030, 103_618),
+    ],
+)
+def test_a_2019_datasets_spending_total_grows_with_its_weights(reform, weights, total):
+    household = projected_households(reform, 2019)[2020]
+    assert household["household_weight"].sum() == pytest.approx(weights, rel=1e-6)
+    assert household[total_name("health_consumption")].iloc[0] == pytest.approx(
+        total, rel=1e-6
     )

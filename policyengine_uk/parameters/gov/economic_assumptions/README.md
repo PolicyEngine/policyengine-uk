@@ -22,8 +22,14 @@ setting. A reform that starts later, in the first growth year, doesn't.
 The two `uk_totals` series combine a column's growth with population growth,
 each as its own index has it: no growth up to the year in which that index is
 1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
-population joins it from 2021. A UK total then keeps step with the household
-amounts and weights it sums, from any year and under any reform.
+population joins it from 2021. An input carried forward by the indices then
+keeps step with the household amounts and weights it sums, from any year and
+under any reform of the growth rates. Setting the level of an index itself,
+such as `indices.ons.population`, moves the column or the weights but not the
+total. Dataset projection grows a total by the growth rates it grows the column
+and the weights by, so there too the total keeps step from any year. It does
+not read the two `uk_totals` series: to change a total's growth, change the
+growth of its column or of population.
 
 Index levels are rounded to five decimals, so the ratio of two later levels
 can differ from the listed growth by up to about 2 parts in 100,000. An input
