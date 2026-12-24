@@ -148,7 +148,13 @@ def hold(branch, period, held):
         variable
         for variable in held
         if branch.get_array(variable, period) is not None
-        and not holds(branch, variable, period, held[variable])
+        and not holds(
+            branch,
+            variable,
+            period,
+            held[variable],
+            rows_held(branch, variable, period),
+        )
     )
     if different:
         # Core keeps an input the branch reads in place of a calculated
@@ -174,18 +180,18 @@ def store_calculated(branch, variable, period, value):
     )
 
 
-def holds(branch, variable, period, value):
+def holds(branch, variable, period, value, rows=slice(None)):
     """Whether ``branch`` holds ``value``, bit for bit, for the variable and
-    period."""
+    period, in ``rows``."""
     current = branch.get_array(variable, period)
-    if current is None:
-        return False
-    # An input keeps its default in the rows of households it was not given
-    # for, which the branch works out as the simulation does.
+    return current is not None and same_bits(current[rows], np.asanyarray(value)[rows])
+
+
+def rows_held(branch, variable, period):
+    """The rows an input the branch reads was given for. The branch works out
+    the others as the simulation does (see ``utils.unrelated_inputs``)."""
     missing = unrelated_rows(branch.get_holder(variable), period, branch.branch_name)
-    if missing is not None:
-        current, value = current[~missing], np.asanyarray(value)[~missing]
-    return same_bits(current, value)
+    return slice(None) if missing is None else ~missing
 
 
 def same_bits(a, b):
