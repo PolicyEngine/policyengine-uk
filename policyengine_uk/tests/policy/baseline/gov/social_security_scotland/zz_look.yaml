@@ -1,0 +1,56 @@
+- name: look 1 amounts alone do not reach the bedroom lists
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND, SCOTLAND]
+    age: [30, 30, 30]
+    dla: [3_988.40, 0, 0]
+    dla_sc: [0, 3_988.40, 0]
+    dla_sc_category: [NONE, NONE, MIDDLE]
+    has_non_resident_overnight_carer: [true, true, true]
+    is_uc_single_or_joint_claimant: [true, true, true]
+  output:
+    meets_lha_overnight_care_condition: [false, false, true]
+    is_lha_shared_accommodation_rate_specified_renter: [true, true, false]
+
+- name: look 2 entered cdp_care in England exempts, the category does not
+  period: 2026
+  input:
+    country: [ENGLAND, ENGLAND]
+    age: [18, 18]
+    cdp_care: [1_575.60, 0]
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+
+- name: look 2b category in England
+  period: 2026
+  input:
+    country: ENGLAND
+    age: 18
+    has_transferred_to_cdp: true
+    cdp_care_category: LOWER
+  output:
+    cdp_care: 0
+    council_tax_reduction_applicant_has_non_dep_exemption: false
+
+- name: look 4 hospital
+  period: 2026
+  input:
+    country: SCOTLAND
+    age: 40
+    adp_daily_living: 0
+    would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+  output:
+    uc_non_dep_deductions_renter_exempt: false
+    council_tax_reduction_applicant_has_non_dep_exemption: true
+
+- name: look 5 part year
+  period: 2026
+  input:
+    country: SCOTLAND
+    age: 10
+    cdp_care: 1_994.20
+    cdp_care_category: MIDDLE
+    has_non_resident_overnight_carer: true
+  output:
+    has_middle_or_higher_cdp_care_award: false
+    meets_lha_overnight_care_condition: false
