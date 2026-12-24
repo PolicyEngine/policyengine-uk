@@ -9,13 +9,11 @@ HB_STATUTORY_PAY = [
     "statutory_paternity_pay",
 ]
 
-# Taxable income other than earnings that Housing Benefit and Income Support
-# count. Rent for letting part of the home is added separately.
-COUNTED_TAXABLE_INCOME = (
-    "taxable_pension_income",
-    "taxable_social_security_income",
-    "taxable_miscellaneous_income",
-)
+# Taxable income other than earnings that the legacy means tests count. A test
+# that leaves some of it out takes that off in counted_income_changes.
+# Miscellaneous income and rent for letting part of the home are added
+# separately.
+COUNTED_TAXABLE_INCOME = ("taxable_pension_income", "taxable_social_security_income")
 
 
 def _legacy_payroll_report(
@@ -119,6 +117,11 @@ def _tax_on_other_counted_income(
     counted = {
         name: taxable[name] for name in COUNTED_TAXABLE_INCOME if name in taxable
     }
+    # The tests leave out miscellaneous receipts matched to Part 2 capital. The
+    # trading allowance then comes off the receipts that are left.
+    counted["taxable_miscellaneous_income"] = person(
+        "legacy_benefits_miscellaneous_income", period
+    ) - person("miscellaneous_income_trading_allowance_deduction", period)
     # Rent for letting part of the home is counted; other rent is not.
     counted["taxable_property_income"] = person("taxable_rent_a_room_income", period)
     if basic_income.include_in_means_tests and "basic_income" in taxable:
@@ -140,6 +143,8 @@ def _tax_on_other_counted_income(
     pay = person("taxable_employment_income", period)
     letting = person("taxable_rent_a_room_income", period)
     relieved = person("property_finance_costs_relieved", period)
+    # Housing Benefit works out the relief that goes with the rent it counts.
+    counted_relieved = changes.get("property_finance_costs_relieved", relieved)
     pension_relief = person("pension_contributions_relief", period)
     payroll_relief = person("net_pay_pension_relief", period)
     election = person("makes_marriage_allowance_election", period)
@@ -174,7 +179,7 @@ def _tax_on_other_counted_income(
         # legacy_means_test_tax_split.
         profits = max_(0, other_income.get("taxable_property_income", 0) - letting)
         inputs["property_finance_costs_relieved"] = where(
-            people, min_(relieved, profits), relieved
+            people, min_(counted_relieved, profits), relieved
         )
         return calculated_tax(person, period, inputs, tax_with_same_election)
 
@@ -214,7 +219,7 @@ def legacy_applicable_income_tax(
     (_tax_on_other_counted_income).
     ``counted_income_changes`` returns a scheme's changes to that income, by
     taxable income variable. Housing Benefit passes one for Part 2 capital
-    income and rent from non-dependants.
+    income, rent from non-dependants and the Scottish Carer Supplement.
     """
     person = benunit.members
     members = person("is_claimant_or_partner", period)
