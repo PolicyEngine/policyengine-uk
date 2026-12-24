@@ -759,3 +759,70 @@
     benunit_is_rent_liable: [false, true, true]
     uc_eligible_rent: [0, 0, 0]
     uc_housing_costs_element: [0, 0, 0]
+
+- name: Case 25, a supplied personal tenancy does not override a qualified owner's false family declaration.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_liable_for_household_rent: true
+    benunits:
+      benunit:
+        members: [person1]
+        is_married: false
+        would_claim_uc: true
+        would_claim_housing_benefit: false
+        has_qualifying_site_or_mooring_liability: true
+        benunit_is_rent_liable: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    uc_housing_costs_element: 0
+
+# UC Regs 2013 reg 26(2) and Sch 4 para 1 make an owner who pays for a site or
+# mooring a renter, so a non-dependant's contribution comes off (paras 9, 13
+# and 14). 5,200 - 96.55 x 12 = 5,200 - 1,158.60 = 4,041.40.
+- name: Case 26, an owner paying site fees bears the contribution of an adult non-dependant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 45
+        is_household_head: true
+      friend:
+        age: 30
+        is_household_head: false
+    benunits:
+      owner_family:
+        members: [owner]
+        is_married: false
+        would_claim_uc: true
+        would_claim_housing_benefit: false
+        has_qualifying_site_or_mooring_liability: true
+      friend_family:
+        members: [friend]
+        is_married: false
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+    households:
+      household:
+        members: [owner, friend]
+        country: ENGLAND
+        region: LONDON
+        brma: INNER_SOUTH_EAST_LONDON
+        tenure_type: OWNED_OUTRIGHT
+        accommodation_type: MOBILE
+        rent: 5_200
+  output:
+    uc_non_dep_deductions: [1_158.60, 0]
+    uc_housing_costs_element: [4_041.40, 0]

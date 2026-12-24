@@ -556,8 +556,57 @@
   output:
     # UC reg 25 and HB reg 8. Asha is the only tenant on the £6,000 bill.
     uc_eligible_rent: 6_000
+    uc_housing_costs_element: 6_000
     housing_benefit_eligible_rent: 6_000
     housing_benefit_eligible: true
+
+- name: Lee, 18 and in sixth form, is the only tenant and the family reports no separate liability
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      jo: {<<: *jo, age: 45}
+      lee: {<<: *lee_pays, age: 18, current_education: UPPER_SECONDARY}
+    benunits:
+      family: {<<: *continuing, benunit_is_rent_liable: false}
+    households:
+      home: {<<: *private, tenure_type: RENT_FROM_COUNCIL}
+  output:
+    # UC Sch 2 para 1(1)(a). Jo is treated as liable for the rent of the
+    # qualifying young person she is responsible for. £6,000 × 1/1.
+    uc_eligible_rent: 6_000
+    uc_housing_costs_element: 6_000
+
+- name: A joint tenant who pays nothing still owes half the council rent
+  period: 2026
+  input:
+    people:
+      alex: {age: 45, is_household_head: true, personal_rent: 12_000}
+      bea: {age: 40, is_household_head: false, personal_rent: 0}
+    benunits:
+      first: {members: [alex]}
+      second: {members: [bea], liable_for_share_of_household_rent: true}
+    households:
+      home: {<<: *two, rent: 12_000}
+  output:
+    # UC Sch 4 para 35(4) counts the people liable, not what each pays.
+    # £12,000 × 1/2 each, although Bea has no rent amount of her own.
+    benunit_rent: [12_000, 0]
+    benunit_is_rent_liable: [true, false]
+    uc_eligible_rent: [6_000, 6_000]
+    uc_housing_costs_element: [6_000, 6_000]
+
+- name: Asha's eligible council rent is supplied without a gross rent
+  period: 2026
+  input:
+    age: 40
+    tenure_type: RENT_FROM_COUNCIL
+    uc_eligible_rent: 6_000
+  output:
+    # UC Sch 4 para 33. The whole supplied amount, with no LHA cap and no
+    # contributions.
+    benunit_rent: 0
+    uc_housing_costs_element: 6_000
 
 - name: Pat owes a separate £6,000 and Dev pays £2,000 to the householder
   period: 2026

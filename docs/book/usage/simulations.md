@@ -971,6 +971,41 @@ retain the supplied facts. This change does not infer `RELHRP`, classify agreeme
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
 
+## Site and mooring payments, and declaring rent liability
+
+Housing Benefit and Universal Credit can cover the site payments of someone who owns
+their caravan or mobile home, and the mooring charges of someone who owns their
+houseboat. Three annual benefit unit inputs describe the payment:
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `has_qualifying_site_or_mooring_liability` | `False` | The family is liable for a site payment or mooring charge that qualifies under the housing-payment rules. Enter the amount in `benunit_rent`. |
+| `qualifying_site_or_mooring_provider_is_social` | `False` | The family owes that amount to a provider of social housing, so Universal Credit does not apply the Local Housing Allowance cap. |
+| `benunit_is_rent_liable` | Whether the family has a rent amount | Whether the family is liable for its rent or qualifying payment. Supply `False` for a family that is not. |
+
+If you supply `benunit_is_rent_liable` for one family, supply it for every family in
+the simulation. Once one family has a value, a family left out reads as `False`. The
+model cannot tell that from a `False` you supplied, so it treats the family as not
+liable, which can remove its Housing Benefit and its Universal Credit housing costs
+element. For example, when a tenant householder lets a room to a family with its own rent:
+
+```python
+"benunits": {
+    "householder": {
+        "members": ["alex"],
+        "benunit_is_rent_liable": {2026: True},  # needed because the lodgers have one
+    },
+    "lodgers": {
+        "members": ["pat", "dev"],
+        "benunit_rent": {2026: 11000},
+        "benunit_is_rent_liable": {2026: True},
+    },
+}
+```
+
+The same applies to simulations that hold many households. If you leave the input out
+for every family, the model works out liability from the tenancy and rent inputs.
+
 ## Comparing Council Tax Reduction sources
 
 The final `council_tax_benefit` award can use the simulated scheme, a reported

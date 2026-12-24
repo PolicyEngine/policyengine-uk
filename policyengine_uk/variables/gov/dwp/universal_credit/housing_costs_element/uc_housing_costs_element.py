@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.household.income._householder_rent import (
     only_landlord_rent_remains,
     uc_disallowed_householder_rent,
@@ -13,11 +14,16 @@ class uc_housing_costs_element(Variable):
         "The rent first meets the supplied resident-householder relationship and "
         "commercial-agreement liability tests (uc_eligible_rent); gross expenses "
         "remain recorded even where support is barred. "
-        "The Universal Credit housing costs element for a family liable for "
-        "rent (benunit_is_rent_liable): eligible rent, limited for a private "
-        "renter by the Local Housing Allowance (uc_LHA_cap), less "
-        "non-dependant deductions. An owner with qualifying site or mooring "
-        "payment liability (has_qualifying_site_or_mooring_liability) uses "
+        "The Universal Credit housing costs element for a renter: eligible "
+        "rent, limited for a private renter by the Local Housing Allowance "
+        "(uc_LHA_cap), less non-dependant deductions. A joint tenant's share "
+        "counts even if they pay nothing towards the rent. A supplied "
+        "benunit_is_rent_liable of false makes the element nil, unless "
+        "is_liable_for_household_rent is also supplied as true for a claimant, "
+        "their partner or a child or qualifying young person they are "
+        "responsible for in a rented home. An owner with qualifying site or "
+        "mooring payment liability "
+        "(has_qualifying_site_or_mooring_liability) uses "
         "the existing social rent route when the independently supplied "
         "qualifying_site_or_mooring_provider_is_social is true; otherwise "
         "the private capped-rent route applies. The existing council or "
@@ -39,8 +45,10 @@ class uc_housing_costs_element(Variable):
     defined_for = "would_claim_uc_housing_costs_element"
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/25",
+        "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/1",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/nisr/2016/216/regulation/26",
+        "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/1",
         "https://www.legislation.gov.uk/nisr/2016/216/schedule/2/paragraph/5",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3",
         "https://www.legislation.gov.uk/uksi/2013/376/schedule/1/paragraph/3A",
@@ -113,6 +121,31 @@ class uc_housing_costs_element(Variable):
         # payments (Sch 1 para 3(h) and (i); NI: SR 2016/216 Sch 1 para 3(e)
         # and (ea)), so they bring no housing costs element.
         excluded = benunit("in_specified_or_temporary_accommodation", period)
-        liable = benunit("benunit_is_rent_liable", period)
+        # By default benunit_is_rent_liable only says whether the family has a
+        # rent amount. A joint tenant who pays nothing has none, but still
+        # owes a share of the bill (Sch 4 paras 24(4) and 35(4)), which
+        # uc_eligible_rent includes. So only a supplied false denies the
+        # element (reg 25).
+        payment_liable = benunit("benunit_is_rent_liable", period)
+        declared_not_liable = ~payment_liable & is_supplied_input(
+            benunit, "benunit_is_rent_liable", period, payment_liable
+        )
+        # A supplied tenancy still counts in a rented home, as in
+        # housing_benefit_eligible. For Universal Credit, the claimant is also
+        # treated as liable where their child or qualifying young person is
+        # (Sch 2 para 1(1)(a); NI: the same).
+        person = benunit.members
+        personal_liability = person("is_liable_for_household_rent", period)
+        personal_declared = is_supplied_input(
+            person, "is_liable_for_household_rent", period, personal_liability
+        )
+        listed = person("is_uc_assessed_claimant", period) | person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        )
+        renting = social_rent | (tenure_type == tenure_types.RENT_PRIVATELY)
+        personal_tenancy = (
+            renting & personal_declared & benunit.any(listed & personal_liability)
+        )
+        denied = declared_not_liable & ~personal_tenancy
         element = max_(max_housing_costs - non_dependent_deductions, 0)
-        return where(liable & ~excluded, element, 0)
+        return where(excluded | denied, 0, element)
