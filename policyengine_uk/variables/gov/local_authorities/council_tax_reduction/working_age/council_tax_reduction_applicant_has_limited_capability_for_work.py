@@ -12,11 +12,13 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
         "Whether the working-age Council Tax Reduction applicant has, or is "
         "treated as having, limited capability for work, as Employment and "
         "Support Allowance decides it. Such an applicant gets no disability "
-        "premium in Scotland or Wales. A partner's limited capability for work "
+        "premium in Scotland, Wales, Merton, Kingston upon Thames, Newham or "
+        "Westminster. A partner's limited capability for work "
         "does not count. The model reads this only for the disability premium "
         "of someone whose disability benefit stopped in hospital, and only "
         "where the family has no Universal Credit "
-        "(council_tax_reduction_working_age_adult_premiums). "
+        "(council_tax_reduction_working_age_adult_premiums and "
+        "council_tax_reduction_premiums). "
         "Enter it where it is known. Otherwise the model takes it from the "
         "applicant's own award of Employment and Support Allowance "
         "(has_own_esa_award). Where is_council_tax_reduction_applicant does not "
@@ -30,6 +32,7 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/12",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/10/2022-03-31",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/10",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/3/regulation/10/made",
         "https://www.legislation.gov.uk/ukpga/2007/5/section/1",
     )
 

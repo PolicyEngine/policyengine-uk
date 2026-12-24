@@ -1,0 +1,357 @@
+# The severe disability premium for a couple in working-age Council Tax
+# Reduction when a hospital stay stops a disability or carer benefit.
+#
+# - Scotland: SSI 2021/249 Sch 1 paras 13(5) and 17; before April 2022, SSI
+#   2012/303 Sch 1 paras 11(5) and 17.
+# - Wales: WSI 2013/3029 Sch 7 paras 11(5) and 17(2).
+# - Merton, Kingston upon Thames and Newham: Sch 3 paras 11(5) and 17(2) of each
+#   council's 2026-27 scheme. Westminster: the Default Scheme, SI 2012/2886 Sch 3
+#   paras 11(5) and 17(2).
+#
+# A couple qualify when both are paid a listed benefit. For that test a patient
+# of more than 28 days counts as still paid, and so does their carer. A couple
+# who qualify only this way get the single rate.
+#
+# Weekly amounts for 2026-27: severe disability premium 86.05 single rate, 172.10
+# double rate; disability premium 64.00 couple; enhanced disability premium 31.40
+# couple; couple's allowance 150.15 in Scotland and Merton, 159.85 in Wales. A
+# year is 52 weeks, and the reduction falls by 20% of income above the applicable
+# amount. Standard rate payments do not bring the enhanced premium in Scotland or
+# Wales. Daily living at either rate brings it in Merton (Sch 3 para 12(1)(c)).
+# Kingston's 2026-27 scheme still prints 81.50 for the single rate in Sch 3 para
+# 17(2), but its introduction says that premiums are uprated, so the model uses
+# the national amount. No amount here comes from a model run.
+
+- name: Scotland, a couple keep one severe disability premium when a hospital stay stops one partner's Adult Disability Payment
+  # The applicable amount is (150.15 + 64.00 + 86.05) * 52 = 15,610.40.
+  # 2,000 - 20% * (11,000 + 6,000 - 15,610.40) = 1,722.08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: &paid_partner
+        age: 60
+        pip_dl_category: STANDARD
+        private_pension_income: 11_000
+      patient: &patient
+        age: 58
+        private_pension_income: 6_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit: &couple
+        members: [paid, patient]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household: &scottish_home
+        members: [paid, patient]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    severe_disability_premium: 0
+    council_tax_reduction_severe_disability_premium: 4_474.60
+    # (64.00 + 86.05) * 52.
+    council_tax_reduction_working_age_adult_premiums: 7_802.60
+    council_tax_reduction_working_age_applicable_amount: 15_610.40
+    council_tax_reduction: 1_722.08
+
+- name: Wales, a couple keep one severe disability premium when a hospital stay stops one partner's Personal Independence Payment
+  # The applicable amount is (159.85 + 64.00 + 86.05) * 52 = 16,114.80.
+  # 2,000 - 20% * (17,000 - 16,114.80) = 1,822.96.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: &paid_pip_partner
+        <<: *paid_partner
+        # Outside Scotland the shared disability premium reads this input, not
+        # the payment.
+        is_disabled_for_benefits: true
+      patient: *patient
+    benunits:
+      benunit: *couple
+    households:
+      household: &welsh_home
+        <<: *scottish_home
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+  output:
+    council_tax_reduction_severe_disability_premium: 4_474.60
+    council_tax_reduction_working_age_applicable_amount: 16_114.80
+    council_tax_reduction: 1_822.96
+
+- name: Merton, a couple keep one severe disability premium when a hospital stay stops one partner's Personal Independence Payment
+  # The premiums are (64.00 + 31.40 + 86.05) * 52 = 9,435.40, and the applicable
+  # amount is 150.15 * 52 + 9,435.40 = 17,243.20.
+  # 2,000 - 20% * (12,000 + 7,000 - 17,243.20) = 1,648.64.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid:
+        <<: *paid_pip_partner
+        private_pension_income: 12_000
+      patient:
+        <<: *patient
+        private_pension_income: 7_000
+    benunits:
+      benunit: *couple
+    households:
+      household:
+        <<: *scottish_home
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+  output:
+    council_tax_reduction_severe_disability_premium: 4_474.60
+    council_tax_reduction_premiums: 9_435.40
+    council_tax_reduction_applicable_amount: 17_243.20
+    council_tax_reduction: 1_648.64
+
+- name: Kingston upon Thames, Newham and Westminster give the same premium when a hospital stay stops Disability Living Allowance care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kingston_paid: &paid_only
+        age: 60
+        pip_dl_category: STANDARD
+      kingston_patient: &dla_patient
+        age: 58
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      newham_paid: *paid_only
+      newham_patient: *dla_patient
+      westminster_paid: *paid_only
+      westminster_patient: *dla_patient
+    benunits:
+      kingston:
+        members: [kingston_paid, kingston_patient]
+        would_claim_uc: false
+      newham:
+        members: [newham_paid, newham_patient]
+        would_claim_uc: false
+      westminster:
+        members: [westminster_paid, westminster_patient]
+        would_claim_uc: false
+    households:
+      kingston:
+        members: [kingston_paid, kingston_patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+      newham:
+        members: [newham_paid, newham_patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+      westminster:
+        members: [westminster_paid, westminster_patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: WESTMINSTER
+  output:
+    council_tax_reduction_severe_disability_premium: [4_474.60, 4_474.60, 4_474.60]
+
+- name: Two partners in hospital share one premium
+  # (64.00 + 86.05) * 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *patient
+      patient: *patient
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_severe_disability_premium: 4_474.60
+    council_tax_reduction_working_age_adult_premiums: 7_802.60
+
+- name: A couple who are both still paid keep the double rate
+  # The input is redundant: the payment has not stopped. 172.10 * 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *paid_partner
+      patient:
+        <<: *patient
+        pip_dl_category: STANDARD
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_severe_disability_premium: 8_949.20
+
+- name: A carer benefit that stopped because of the hospital stay still counts, so a couple who are both paid get one premium
+  # SSI 2021/249 Sch 1 para 13(5)(b).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *paid_partner
+      patient:
+        <<: *patient
+        pip_dl_category: STANDARD
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_severe_disability_premium: 4_474.60
+
+- name: A paid carer for the partner at home leaves the one premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: &paid_partner_with_carer
+        <<: *paid_partner
+        is_cared_for_by_carer_benefit_recipient: true
+      patient:
+        <<: *patient
+        is_cared_for_by_carer_benefit_recipient: false
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_severe_disability_premium: 4_474.60
+
+- name: A carer for each partner means no premium, even where one carer's benefit stopped with the hospital stay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *paid_partner_with_carer
+      patient:
+        <<: *patient
+        is_cared_for_by_carer_benefit_recipient: false
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_severe_disability_premium: 0
+
+- name: A partner with no disability benefit means no premium for the patient's
+  # Neither the couple's test nor the single test is met.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid:
+        age: 60
+      patient: *patient
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_severe_disability_premium: 0
+
+- name: Another adult in the home bars the premium, and so does one whose own benefit stopped in hospital
+  # Sch 1 para 13(4)(a) leaves out a resident "receiving" the benefit. Para
+  # 13(5) speaks only of the couple's test. The third son is still paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_paid: *paid_only
+      a_patient: *patient
+      a_son: &son
+        age: 30
+        current_education: NOT_IN_EDUCATION
+      b_paid: *paid_only
+      b_patient: *patient
+      b_son:
+        <<: *son
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      c_paid: *paid_only
+      c_patient: *patient
+      c_son:
+        <<: *son
+        pip_dl_category: STANDARD
+    benunits:
+      a_couple: {members: [a_paid, a_patient], would_claim_uc: false}
+      a_son: {members: [a_son], would_claim_uc: false}
+      b_couple: {members: [b_paid, b_patient], would_claim_uc: false}
+      b_son: {members: [b_son], would_claim_uc: false}
+      c_couple: {members: [c_paid, c_patient], would_claim_uc: false}
+      c_son: {members: [c_son], would_claim_uc: false}
+    households:
+      a: {members: [a_paid, a_patient, a_son], country: SCOTLAND, region: SCOTLAND, local_authority: GLASGOW_CITY}
+      b: {members: [b_paid, b_patient, b_son], country: SCOTLAND, region: SCOTLAND, local_authority: GLASGOW_CITY}
+      c: {members: [c_paid, c_patient, c_son], country: SCOTLAND, region: SCOTLAND, local_authority: GLASGOW_CITY}
+  output:
+    council_tax_reduction_severe_disability_premium: [0, 0, 0, 0, 4_474.60, 0]
+
+- name: Scotland, a young person in the family under the scheme's own definition does not bar the premium
+  # SSI 2021/249 regs 6 and 8(2)(a). The statuses are supplied, as in
+  # severe_disability_premium_young_person.yaml.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid:
+        <<: *paid_partner
+        is_claimant_or_partner: true
+      patient:
+        <<: *patient
+        is_claimant_or_partner: true
+      student:
+        age: 19
+        is_claimant_or_partner: false
+        is_child_or_qualifying_young_person_for_child_benefit: false
+        is_qualifying_young_person_for_universal_credit: true
+    benunits:
+      benunit:
+        members: [paid, patient, student]
+        would_claim_uc: false
+    households:
+      household:
+        <<: *scottish_home
+        members: [paid, patient, student]
+  output:
+    has_non_dependant_for_severe_disability_premium: true
+    council_tax_reduction_severe_disability_premium: 4_474.60
+
+- name: Scotland, the rule applied before April 2022 too
+  # The disability premium is 48.95 and the severe one 65.85 (SSI 2019/29 reg 5).
+  # (48.95 + 65.85) * 52.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *paid_pip_partner
+      patient: *patient
+    benunits:
+      benunit: *couple
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 5_969.60
+
+- name: Wales, the rule in the first year that the model covers
+  # (45.95 + 61.85) * 52.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *paid_pip_partner
+      patient: *patient
+    benunits:
+      benunit: *couple
+    households:
+      household: *welsh_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 5_605.60

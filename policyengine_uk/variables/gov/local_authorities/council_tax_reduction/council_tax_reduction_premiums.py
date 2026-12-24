@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    disability_benefit_stopped_in_hospital,
+)
 
 
 class council_tax_reduction_premiums(Variable):
@@ -17,7 +20,14 @@ class council_tax_reduction_premiums(Variable):
         "council_tax_reduction_pensioner_child_disability_premiums; otherwise "
         "working_age_benefits_premiums, with Council Tax Reduction's own "
         "severe disability, enhanced disability and carer premiums in place "
-        "of the shared ones. Where the household head applies "
+        "of the shared ones. In Scotland, Wales, Merton, Kingston upon Thames, "
+        "Newham and Westminster the working-age disability premium also counts "
+        "an applicant or partner whose disability benefit stopped because of a "
+        "hospital stay, unless the family has Universal Credit or the "
+        "applicant has limited capability for work "
+        "(council_tax_reduction_applicant_has_limited_capability_for_work). "
+        "The hospital inputs add no enhanced disability premium. "
+        "Where the household head applies "
         "alone (council_tax_reduction_head_applies_alone), they are the "
         "premiums of a single claimant on the head's own circumstances, under "
         "the same conditions: the disability premium on her own disability and "
@@ -51,10 +61,26 @@ class council_tax_reduction_premiums(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3",
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/6",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/3/regulation/10/made",
+        "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
+        "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
+        "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
     )
 
     def formula(benunit, period, parameters):
         pensioner = benunit("council_tax_reduction_pensioner", period)
+        disability = parameters(period).gov.dwp.disability_premia
+        # Added only where the shared disability premium is not already due.
+        stopped_in_hospital = disability_benefit_stopped_in_hospital(benunit, period)
+        hospital_disability_premium = (
+            stopped_in_hospital
+            * ~(benunit("disability_premium", period) > 0)
+            * (
+                benunit("is_single", period) * disability.disability_single
+                + benunit("is_couple", period) * disability.disability_couple
+            )
+            * WEEKS_IN_YEAR
+        )
         # The working-age severe disability premium takes Council Tax
         # Reduction's own family test (council_tax_reduction_severe_disability_
         # premium), and the working-age carer premium its own caring test
@@ -73,6 +99,7 @@ class council_tax_reduction_premiums(Variable):
                 "council_tax_reduction_pensioner_child_disability_premiums", period
             ),
             benunit("working_age_benefits_premiums", period)
+            + hospital_disability_premium
             + (
                 benunit("council_tax_reduction_severe_disability_premium", period)
                 - benunit("severe_disability_premium", period)
@@ -95,7 +122,6 @@ class council_tax_reduction_premiums(Variable):
         def head_has(condition):
             return benunit.any(head & condition)
 
-        disability = parameters(period).gov.dwp.disability_premia
         carer = parameters(period).gov.dwp.carer_premium
         # The severe disability premium's non-dependants: every resident aged
         # 18 or over outside the applicant's family who neither receives a
@@ -125,7 +151,7 @@ class council_tax_reduction_premiums(Variable):
         )
         # The pension-age schedules have no adult disability or enhanced
         # disability premium.
-        head_disabled = head_has(
+        head_disabled = stopped_in_hospital | head_has(
             person("is_disabled_for_benefits", period)
             | (person("adult_disability_payment", period) > 0)
             | (person("child_disability_payment", period) > 0)

@@ -1,0 +1,178 @@
+# The disability premium in the working-age schemes of Merton, Kingston upon
+# Thames, Newham and Westminster when a hospital stay stops the disability
+# benefit.
+#
+# - Merton, Kingston and Newham: Sch 3 para 10(1)(a)(iii) and (iv) of each
+#   council's 2026-27 scheme. Newham's schemes for 2014-15 and 2017-18 say the
+#   same.
+# - Westminster: the Default Scheme, SI 2012/2886 Sch 3 para 10(1)(a)(iii) and
+#   (iv).
+# - No premium where the applicant has limited capability for work: para 10(8).
+#
+# Weekly amounts for 2026-27: disability premium 44.85 single; allowance 95.55
+# single. A year is 52 weeks, and the reduction falls by 20% of income above the
+# applicable amount. Kingston's 2026-27 scheme still prints 34.95 in Sch 3 para
+# 17(1), but its introduction says that premiums are uprated, so the model uses
+# the national amount. The awards that stopped are Disability Living Allowance care
+# at the middle rate, which brings no enhanced disability premium. No amount here
+# comes from a model run.
+
+- name: Merton, a single applicant keeps the premium when a hospital stay stops Disability Living Allowance care
+  # The applicable amount is (95.55 + 44.85) * 52 = 7,300.80.
+  # 2,000 - 20% * (9,000 - 7,300.80) = 1,660.16.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        private_pension_income: 9_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: &claims_council_tax_reduction_only
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household: &merton_home
+        members: [person]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    disability_premium: 0
+    council_tax_reduction_premiums: 2_332.20
+    council_tax_reduction_applicable_amount: 7_300.80
+    council_tax_reduction: 1_660.16
+
+- name: Kingston upon Thames, Newham and Westminster give the same premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      kingston: &dla_patient
+        age: 60
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      newham: *dla_patient
+      westminster: *dla_patient
+    benunits:
+      kingston: {members: [kingston], would_claim_uc: false}
+      newham: {members: [newham], would_claim_uc: false}
+      westminster: {members: [westminster], would_claim_uc: false}
+    households:
+      kingston: {members: [kingston], country: ENGLAND, region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      newham: {members: [newham], country: ENGLAND, region: LONDON, local_authority: NEWHAM}
+      westminster: {members: [westminster], country: ENGLAND, region: LONDON, local_authority: WESTMINSTER}
+  output:
+    council_tax_reduction_premiums: [2_332.20, 2_332.20, 2_332.20]
+
+- name: Merton, a patient's Personal Independence Payment also raises the couple's earnings disregard to £20 a week
+  # Merton Sch 7 para 4: 20 * 52 = 1,040, in place of 10 * 52 = 520. The worker
+  # does 15 hours, so the 17.10 disregard is not due.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        employment_income: 12_000
+        weekly_hours: 15
+      patient:
+        age: 58
+        private_pension_income: 6_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [worker, patient]
+        would_claim_uc: false
+    households:
+      household:
+        <<: *merton_home
+        members: [worker, patient]
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+    # 12,000 - 1,040 + 6,000.
+    council_tax_reduction_applicable_income: 16_960
+
+- name: Merton, an applicant with an award of Employment and Support Allowance gets no premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        <<: *dla_patient
+        has_own_esa_award: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *merton_home
+  output:
+    council_tax_reduction_applicant_has_limited_capability_for_work: true
+    council_tax_reduction_premiums: 0
+
+- name: Merton, a patient over pension age gets no working-age premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 70
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *merton_home
+  output:
+    council_tax_reduction_pensioner: true
+    council_tax_reduction_premiums: 0
+
+- name: Merton, a household head who applies alone keeps the premium on her own hospital stay
+  # The young couple are the benefit unit's claimant and partner.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        is_household_head: true
+        private_pension_income: 9_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      young_mother: &young_parent
+        age: 17
+        is_parent: true
+        is_household_head: false
+      young_father: *young_parent
+      baby:
+        age: 0
+        is_household_head: false
+    benunits:
+      family:
+        members: [head, young_mother, young_father, baby]
+        claims_all_entitled_benefits: true
+        would_claim_uc: false
+    households:
+      home:
+        <<: *merton_home
+        members: [head, young_mother, young_father, baby]
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction_premiums: 2_332.20
+
+- name: Newham, the premium in the first year that the model covers
+  # 32.25 * 52.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person: *dla_patient
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household:
+        <<: *merton_home
+        local_authority: NEWHAM
+  output:
+    council_tax_reduction_premiums: 1_677
