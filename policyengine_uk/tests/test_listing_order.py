@@ -1,4 +1,4 @@
-"""No result depends on the order people, families or households are entered.
+"""Results do not depend on the order people, families or households are entered.
 
 Made-up households are entered twice: once in order, and once with the people,
 families and households each shuffled. Every variable must give each person,
@@ -10,9 +10,12 @@ are often the same age, which is where a rule such as "the elder" runs out and
 listing order can creep in. The heads are supplied there, because without them
 the first listed of the eldest is the head on purpose.
 
-A new variable is held automatically. If one fails here, make its formula choose
-by a fact about the people. ``KNOWN_FAILURES`` lists the faults of issue #3339;
-delete a name once its fault is fixed.
+A new variable is compared automatically, but only as far as these households
+reach it: one that is zero for all of them cannot fail. If one fails here, make
+its formula choose by a fact about the people. ``KNOWN_FAILURES`` lists the
+faults found for issue #3339; delete a name once its fault is fixed. Then keep
+``adult_index_cg``, ``is_cared_for_by_carer_benefit_recipient`` and
+``is_higher_earner`` in the equal-age list, because twins can still tie.
 """
 
 import numpy as np
@@ -33,6 +36,7 @@ IDENTIFIERS = {
 # amounts are those that follow the first of two twins.
 ON_PURPOSE = {
     "adult_index",
+    "cliff_evaluated",
     "child_benefit_child_index",
     "child_benefit_respective_amount",
     "child_index",
@@ -46,20 +50,13 @@ ON_PURPOSE = {
     "uc_is_child_limit_affected",
 }
 
-# Each recalculates the simulation for the members adult_index picks, which
-# would take this test past two minutes. The before-budget results are the
-# current ones where there is no reform.
+# Each recalculates the whole simulation, for 6 to 21 seconds a time, which
+# would take this test past two minutes.
 TOO_SLOW = {
-    "cliff_evaluated",
     "cliff_gap",
     "is_on_cliff",
     "marginal_tax_rate",
-    "marginal_tax_rate_on_capital_gains",
     "marginal_tax_rate_wrt_employer_cost",
-    "pre_budget_change_household_benefits",
-    "pre_budget_change_household_net_income",
-    "pre_budget_change_household_tax",
-    "pre_budget_change_ons_household_income_decile",
     "relative_income_change",
     "relative_wage_change",
 }
@@ -70,12 +67,20 @@ KNOWN_FAILURES = {
     "household_wealth_decile",
     "is_cared_for_by_carer_benefit_recipient",
     "is_higher_earner",
+    "marginal_tax_rate_on_capital_gains",
     # They follow is_higher_earner.
     "CB_HITC",
+    "council_tax_reduction_net_earnings",
+    "housing_benefit_childcare_earnings_limit",
+    "housing_benefit_net_earnings",
+    "income_support_net_earnings",
     "income_tax",
     "income_tax_before_winter_fuel_payment_charge",
     "income_tax_charges",
     "legacy_means_test_deducted_income_tax",
+    "legacy_means_test_uncounted_income_tax_without_earnings",
+    "pension_credit_income_tax_without_earnings",
+    "pension_credit_income_tax_without_employment_income",
     "tax",
     "tax_modelling",
 }
@@ -87,14 +92,16 @@ KNOWN_FAILURES_AT_EQUAL_AGES = {
     "benefit_cap_reduction",
     "benefit_cap_welfare_benefits",
     "benefits_premiums",
+    "care_to_learn",
+    "childcare_grant",
     "council_tax_reduction_applicable_amount",
     "council_tax_reduction_applicable_income",
     "council_tax_reduction_individual_non_dep_deduction",
-    "council_tax_reduction_net_earnings",
     "council_tax_reduction_non_dep_deduction_exempt",
     "council_tax_reduction_premiums",
     "council_tax_reduction_relevant_universal_credit_payments",
     "council_tax_reduction_severe_disability_premium",
+    "council_tax_reduction_tax_deduction",
     "council_tax_reduction_working_age_adult_premiums",
     "council_tax_reduction_working_age_applicable_amount",
     "council_tax_reduction_working_age_applicable_income",
@@ -127,8 +134,7 @@ KNOWN_FAILURES_AT_EQUAL_AGES = {
     "housing_benefit_applicable_income",
     "housing_benefit_applicable_income_disregard",
     "housing_benefit_applied_standard_earnings_disregard",
-    "housing_benefit_childcare_earnings_limit",
-    "housing_benefit_net_earnings",
+    "housing_benefit_savings_credit_only_income",
     "housing_benefit_severe_disability_premium",
     "housing_benefit_special_earnings_disregard",
     "housing_benefit_special_earnings_disregard_eligible",
@@ -144,7 +150,7 @@ KNOWN_FAILURES_AT_EQUAL_AGES = {
     "in_relative_poverty_bhc",
     "income_decile",
     "income_support_applicable_amount",
-    "income_support_net_earnings",
+    "income_support_applicable_income",
     "is_child_receiving_extended_childcare",
     "is_child_receiving_targeted_childcare",
     "meets_universal_credit_criteria_for_targeted_childcare_entitlement",
@@ -152,15 +158,20 @@ KNOWN_FAILURES_AT_EQUAL_AGES = {
     "oxford_council_tax_reduction_universal_credit_income",
     "pawhp_eligible",
     "pension_age_winter_heating_payment",
-    "pension_credit_income_tax_without_employment_income",
+    "pension_credit_employment_income_tax",
+    "pension_credit_income",
     "poverty_gap",
     "poverty_gap_ahc",
     "poverty_gap_bhc",
+    "pre_budget_change_household_benefits",
+    "pre_budget_change_household_net_income",
+    "pre_budget_change_ons_household_income_decile",
     "real_hbai_household_net_income",
     "real_hbai_household_net_income_ahc",
     "real_household_net_income",
     "real_household_net_income_ahc",
     "receives_uc_carer_element",
+    "savings_credit_income",
     "severe_disability_minimum_guarantee_addition",
     "severe_disability_premium",
     "severe_disability_premium_before_non_dependant_test",
@@ -234,14 +245,24 @@ def households(seed, count, equal_ages):
             "esa_income",
             "housing_benefit",
             "income_support",
+            "jsa_income",
             "pension_credit",
             "universal_credit",
+            "working_tax_credit",
         ):
-            maybe(person, 0.1, f"{award}_reported", 500.0, 3e3)
+            maybe(person, 0.15, f"{award}_reported", 500.0, 3e3)
+        maybe(person, 0.15, "property_rental_income", 900.0, 1.5e3, 2e4)
+        maybe(person, 0.1, "is_disabled_for_benefits", True)
         if pensioner:
+            maybe(person, 0.3, "aa_category", "LOWER", "HIGHER")
             maybe(person, 0.8, "state_pension_reported", 4e3, 12e3)
             maybe(person, 0.5, "private_pension_income", 1e3, 3e4)
         return person
+
+    def student(person):
+        young = person["age"] < 20
+        person["current_education"] = "UPPER_SECONDARY" if young else "TERTIARY"
+        person["childcare_grant_full_time_student"] = not young
 
     def child(age):
         person = {"age": age, "is_claimant_or_partner": False}
@@ -257,36 +278,45 @@ def households(seed, count, equal_ages):
         def new_age(low, high, like=None):
             if equal_ages and like is not None and rng.random() < 0.6:
                 return like
-            age = int(rng.choice([a for a in range(low, high) if a not in used]))
+            free = [a for a in range(low, high) if a not in used]
+            age = int(rng.choice(free or [a for a in range(19) if a not in used]))
             used.add(age)
             return age
 
         # Two in five households have a second family, a lodger or both.
         for f in range(rng.choice([1, 2, 3], p=[0.6, 0.3, 0.1])):
             pensioner = rng.random() < 0.2
-            low, high = (66, 90) if pensioner else (20, 65)
+            young = f == 0 and not pensioner and rng.random() < 0.15
+            low, high = (66, 90) if pensioner else (17, 20) if young else (20, 65)
             ages = [new_age(low, high)]
             if rng.random() < 0.65:
                 ages.append(new_age(low, high, like=ages[0]))
             family = [adult(age, pensioner) for age in ages]
+            if len(family) == 2 and rng.random() < 0.25:
+                family[1] = {**family[0], "age": ages[1]}
+            if young or (not pensioner and rng.random() < 0.15):
+                for person in family:
+                    student(person)
             if not pensioner and rng.random() < 0.6:
-                child_ages = [new_age(0, 19)]
-                for _ in range(rng.integers(0, 4)):
-                    child_ages.append(new_age(0, 19, like=child_ages[-1]))
+                oldest = 3 if young else 19
+                child_ages = [new_age(0, oldest)]
+                for _ in range(rng.integers(0, 2 if young else 4)):
+                    child_ages.append(new_age(0, oldest, like=child_ages[-1]))
                 for person in family:
                     person["is_parent"] = True
                 family += [child(age) for age in child_ages]
+            # An adult son or daughter is neither claimant nor partner.
+            if low > 40 or (ages[0] > 45 and rng.random() < 0.3):
+                grown_up = adult(new_age(20, 28), False)
+                family.append({**grown_up, "is_claimant_or_partner": False})
             if f > 0:
                 maybe(family[0], 0.4, "rent_paid_as_lodger", 2e3, 5e3)
             names = [f"{home} family {f} person {p}" for p in range(len(family))]
             people.update(zip(names, family))
             families[f"{home} family {f}"] = {"members": names}
-            maybe(
-                families[f"{home} family {f}"],
-                0.3,
-                "partners_care_for_same_severely_disabled_person",
-                True,
-            )
+            unit = families[f"{home} family {f}"]
+            maybe(unit, 0.3, "partners_care_for_same_severely_disabled_person", True)
+            maybe(unit, 0.4, "would_claim_uc", False)
             members += names
         homes[home] = {
             "members": members,
@@ -356,15 +386,15 @@ def changed_by_order(seed, count, year, equal_ages, skip):
     return changed
 
 
-@pytest.mark.parametrize("year", [2018, 2026])
-def test_order_changes_nothing_where_ages_differ(year):
-    changed = changed_by_order(year, 150, year, False, skip=KNOWN_FAILURES)
+def test_order_changes_nothing_where_ages_differ():
+    changed = changed_by_order(1, 150, 2026, False, skip=KNOWN_FAILURES)
     assert changed == {}
 
 
-def test_order_changes_nothing_where_ages_are_equal():
+@pytest.mark.parametrize("year", [2018, 2026])
+def test_order_changes_nothing_where_ages_are_equal(year):
     skip = KNOWN_FAILURES | KNOWN_FAILURES_AT_EQUAL_AGES
-    changed = changed_by_order(1, 150, 2026, True, skip=skip)
+    changed = changed_by_order(year, 150, year, True, skip=skip)
     assert changed == {}
 
 
