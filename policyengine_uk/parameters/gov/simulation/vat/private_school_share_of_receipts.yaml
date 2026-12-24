@@ -6,12 +6,11 @@ metadata:
   label: Private school fees' share of VAT receipts
   derivation: >-
     HMRC's OBR-certified costing of VAT on private school fees divided by OBR
-    cash-basis VAT receipts for the same fiscal year: 1,505 / 179,861 in
+    cash-basis VAT receipts for the same fiscal year: 460 / 170,994 in 2024-25
+    (one term, from 1 January 2025), 1,505 / 179,861 in
     2025-26 (outturn), 1,560 / 186,154 in 2026-27, 1,610 / 193,974 in 2027-28,
     1,665 / 203,284 in 2028-29 and 1,725 / 211,701 in 2029-30 (£m). Each value starts on
-    1 April, so a model year reads its fiscal year's share. The 2024-25
-    part-year receipt (£460m from 1 January 2025, 0.27% of £170,994m) is left in
-    general VAT, as private_school_vat is zero in model year 2024. The survey
+    1 April, so a model year reads its fiscal year's share. The survey
     consumption coverage is fitted to receipts net of VAT on energy bills, which
     still include school-fee VAT, so the grossed-up amount includes it. The
     share is taken of total receipts and applied to the grossed-up amount only,
@@ -31,6 +30,7 @@ metadata:
       href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 values:
   2010-01-01: 0
+  2024-04-01: 0.002690
   2025-04-01: 0.008368
   2026-04-01: 0.008380
   2027-04-01: 0.008300

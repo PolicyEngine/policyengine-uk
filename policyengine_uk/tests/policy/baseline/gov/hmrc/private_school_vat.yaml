@@ -20,8 +20,8 @@
   output:
     private_school_vat: 0
 
-- name: Fees were exempt in 2024
-  period: 2024
+- name: Fees were exempt in 2023
+  period: 2023
   input:
     gov.simulation.private_school_vat.private_school_fees: 10_000
     gov.simulation.private_school_vat.private_school_vat_basis: 1
@@ -36,6 +36,26 @@
         members: [adult, child]
   output:
     private_school_vat: 0
+
+- name: One term of three bears VAT in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.private_school_vat.private_school_fees: 15_000
+    gov.simulation.private_school_vat.private_school_vat_basis: 0.75
+    people:
+      adult:
+        age: 40
+      child:
+        age: 10
+        attends_private_school: true
+    households:
+      household:
+        members: [adult, child]
+  output:
+    # Spring term 2025: 5,000 x 75% x 20%.
+    private_school_vat: 750
+    private_school_vat_change: 0
 
 - name: Standard rate on one pupil's fees from 2025
   period: 2025

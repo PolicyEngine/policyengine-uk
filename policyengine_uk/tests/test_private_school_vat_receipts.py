@@ -42,18 +42,20 @@ FACTOR = 0.69 * 0.7
 # 2024 Table 5.1, £m) and OBR cash-basis VAT receipts (October 2026 EFO
 # detailed forecast tables, receipts, sheet 4.8, row 13, cells D13:H13, £m),
 # by the model year of each fiscal year.
-COSTING = {2025: 1_505, 2026: 1_560, 2027: 1_610, 2028: 1_665, 2029: 1_725}
+COSTING = {2024: 460, 2025: 1_505, 2026: 1_560, 2027: 1_610, 2028: 1_665, 2029: 1_725}
+# 2024-25 is one term's fees over the March 2026 EFO's outturn (table 3.8).
 RECEIPTS = {
+    2024: 170_994.00,
     2025: 179_861.00,
     2026: 186_154.08,
     2027: 193_973.60,
     2028: 203_284.38,
     2029: 211_700.88,
 }
-# The share is zero before the 2025-26 model year and the 2029-30 value is
+# The share is zero before the 2024-25 model year and the 2029-30 value is
 # held from then on.
 OFFICIAL_SHARE = {
-    2024: 0.0,
+    2023: 0.0,
     **{year: COSTING[year] / RECEIPTS[year] for year in COSTING},
     2030: COSTING[2029] / RECEIPTS[2029],
     2031: COSTING[2029] / RECEIPTS[2029],
@@ -123,10 +125,12 @@ def test_vat_is_gross_vat_less_the_official_share(year, standard, coverage):
     assert amount(sim, "baseline_vat", year) == pytest.approx(
         baseline_gross * keep, abs=0.01
     )
-    # The fees bear the standard rate from 2025; each head responds to its
-    # own base, so a standard-rate change moves the fees' VAT once.
-    school = 0 if year < 2025 else 10_000 * standard
-    baseline_school = 0 if year < 2025 else 10_000 * 0.2
+    # The fees bear the standard rate from January 2025, on one term of three in
+    # 2024-25; each head responds to its own base, so a standard-rate change
+    # moves the fees' VAT once.
+    taxed = 1 / 3 if year == 2024 else 1
+    school = 10_000 * taxed * standard
+    baseline_school = 10_000 * taxed * 0.2
     assert amount(sim, "private_school_vat", year) == pytest.approx(school)
     change = amount(sim, "vat_change", year) + amount(
         sim, "private_school_vat_change", year
@@ -192,10 +196,11 @@ def test_vat_reads_neither_attendance_nor_fees():
 def test_published_microcosm_receipts_check_is_unchanged():
     # Rounded aggregate inputs that docs/engineering/vat-coverage.md publishes
     # for Microcosm a6299504, with energy bills split out: the standard-rated
-    # base, and the energy-bill VAT, which vat adds after grossing. Model year
-    # 2024 has no school charge and no share to reallocate.
+    # base, and the energy-bill VAT, which vat adds after grossing. The school
+    # share is added back to general VAT, as those receipts include it.
     sim = simulation(year=2024, full=407.40e9, reduced=0, energy_vat=2.33e9)
-    combined = amount(sim, "vat", 2024) + amount(sim, "private_school_vat", 2024)
+    general = amount(sim, "vat", 2024) - 2.33e9
+    combined = general / (1 - share(2024)) + 2.33e9
     expected = 0.2 * 407.40e9 / FACTOR + 2.33e9
     assert combined == pytest.approx(expected)
     assert combined / 170.994e9 == pytest.approx(1, rel=0.001)

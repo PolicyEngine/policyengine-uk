@@ -185,7 +185,7 @@ base of £0.00bn, and energy-bill VAT of £2.43bn, £2.43bn and £1.76bn.
 Total `vat` leaves out `private_school_vat`, which the receipts include: about
 £1.5bn a year from 2025-26 on HMRC's costing (see
 [Private school VAT](#private-school-vat-splitting-the-existing-receipts-total)).
-Model year 2024 has no school charge.
+Model year 2024 has a school charge on one term, from January 2025.
 
 ### Bound
 
@@ -467,10 +467,12 @@ is not grossed up, so a reform to the VAT on energy bills changes `vat` by
 exactly the change in `E`.
 
 `s` is the costing divided by OBR cash-basis VAT receipts for the same
-fiscal year (October 2026 EFO, table 4.8; 2025-26 is outturn):
+fiscal year (October 2026 EFO, table 4.8, where 2025-26 is outturn; 2024-25
+is the outturn in the March 2026 EFO, table 3.8):
 
 | Fiscal year | School-fee VAT (£m) | VAT receipts (£m) | Share |
 |---|---:|---:|---:|
+| 2024-25 | 460 | 170,994 | 0.2690% |
 | 2025-26 | 1,505 | 179,861 | 0.8368% |
 | 2026-27 | 1,560 | 186,154 | 0.8380% |
 | 2027-28 | 1,610 | 193,974 | 0.8300% |
@@ -544,9 +546,8 @@ overstatements nearly offset in that run: VAT exceeded OBR receipts by 40%
 attendance is imputed for 751,000 weighted pupils (policyengine-uk-data issue
 568). The difference belongs to those two calibrations, not to the split.
 
-The split leaves the receipts check for the coverage factor unchanged. Model
-year 2024 has no school charge and a zero share, so, using the rounded 2024-25
-inputs for `a6299504`, `81.48 / (0.69 * 0.7) + 2.33 = £171.026bn`, against
+The split leaves the receipts check for the coverage factor unchanged. General
+VAT before it gives up the school share, using the rounded 2024-25 inputs for `a6299504`, `81.48 / (0.69 * 0.7) + 2.33 = £171.026bn`, against
 OBR's £170.994bn: 0.02% above receipts. The run at 0.69 gives £171.02bn on the
 unrounded inputs (see
 [Derivation on `a6299504`](#derivation-on-a6299504-november-2026)). With 0.67,
@@ -556,10 +557,11 @@ Enhanced FRS's larger overstatement, still require dataset-specific
 calibration. Aggregate impact CI compares the combined VAT report group
 against the PR's base.
 
-Model year 2024 represents 2024-25 but reads annual policy before the
-January 2025 commencement, so `P0` and the share are both zero for that
-year. The £460m part-year receipt (0.27% of £170,994m) remains in general
-VAT; this change does not model its separate timing.
+Finance Act 2025 s. 49 taxes education provided on or after 1 January 2025,
+so model year 2024 bears VAT on the spring term only. `private_school_vat`
+reads the exemption in each of three terms and takes the year's fees as equal
+between them. The share for 2024-25 is the £460m part-year costing over the
+year's £170,994m of receipts.
 
 ## Later Microcosm cuts (24 October 2026)
 

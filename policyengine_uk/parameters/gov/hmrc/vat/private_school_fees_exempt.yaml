@@ -20,6 +20,8 @@ metadata:
   unit: bool
   period: year
   label: Private school fees exempt from VAT
+  # private_school_vat reads this in each school term.
+  preserve_calendar_dates: true
   reference:
     - title: Value Added Tax Act 1994, Schedule 9 (exemptions)
       href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9

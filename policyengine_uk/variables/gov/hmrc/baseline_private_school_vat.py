@@ -19,12 +19,13 @@ class baseline_private_school_vat(Variable):
 
     def formula(household, period, parameters):
         # parameters.baseline is cloned before the fiscal-year conversion, so
-        # it reads the exemption and rates at 1 January where the level reads
-        # them at 30 April. They agree while none changes between those
-        # dates; baseline_vat has the same property.
+        # it reads the rates at 1 January where the level reads them at 30
+        # April. They agree while none changes between those dates;
+        # baseline_vat has the same property. Both read the exemption by term.
         return private_school_vat_liability(
             household,
             period,
             parameters(period).baseline.gov,
+            parameters.baseline.gov.hmrc.vat.private_school_fees_exempt,
             parameters(period).gov.simulation.private_school_vat,
         )
