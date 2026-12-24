@@ -139,3 +139,39 @@ def test_the_payment_is_income_that_no_means_test_counts():
             atol=0.01,
             err_msg=income,
         )
+
+
+@pytest.mark.parametrize(
+    "with_component, expected",
+    [("claimant", 25), ("partner", 0), (None, 0)],
+)
+def test_a_held_award_goes_to_the_member_who_reports_it(with_component, expected):
+    """disable_simulated_benefits keeps the reported award of a couple whose
+    reports a Universal Credit claim closes. The claimant alone reports it, so
+    only the claimant's support component counts (regulation 1A(3)(e)(ii))."""
+    people = {
+        name: {
+            "age": {2025: age},
+            "is_claimant_or_partner": {2025: True},
+            "esa_income_reported": {2025: reported},
+            "esa_includes_support_component": {2025: name == with_component},
+        }
+        for name, age, reported in [("claimant", 42, 4_000), ("partner", 45, 0)]
+    }
+    members = list(people)
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "couple": {"members": members, "would_claim_uc": {2025: True}}
+            },
+            "households": {
+                "home": {"members": members, "region": {2025: "NORTH_EAST"}}
+            },
+        },
+        reform={"gov.contrib.policyengine.disable_simulated_benefits": True},
+    )
+    assert simulation.calculate("esa_income_report_closed", 2025).all()
+    assert simulation.calculate("claimant_or_partner_esa_income", 2025)[0] == 4_000
+    # One cold period in the North East in 2025-26 x £25.
+    assert simulation.calculate("cold_weather_payment", 2025)[0] == expected

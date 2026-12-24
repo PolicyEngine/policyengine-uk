@@ -388,3 +388,82 @@
       household: {members: [claimant, partner, child], region: NORTH_EAST}
   output:
     cold_weather_payment: 25
+
+- name: Case 27, an adult outside the couple with their own income-related ESA gets their own payment (reg. 1A(2)(d) and (3)(e)(ii)).
+  # The adult children have their own £4,000 award. The first parent has no
+  # award, so the child's payment is the only one: £25. The second and third
+  # have Pension Credit: 2 x £25 = £50 with the child in the support group and
+  # £25 with the child outside it. The fourth has their own award in the
+  # support group: £50. The fifth child is over the £16,000 capital limit, so
+  # their award isn't paid and nobody qualifies.
+  period: 2025
+  input:
+    people:
+      parent1: {age: 55, is_claimant_or_partner: true}
+      child1: {age: 25, is_claimant_or_partner: false, esa_income_reported: 4_000}
+      parent2: {age: 75, is_claimant_or_partner: true}
+      child2: {age: 25, is_claimant_or_partner: false, esa_income_reported: 4_000}
+      parent3: {age: 75, is_claimant_or_partner: true}
+      child3: {age: 25, is_claimant_or_partner: false, esa_income_reported: 4_000, esa_includes_support_component: false}
+      parent4: {age: 55, is_claimant_or_partner: true, esa_income_reported: 3_000}
+      child4: {age: 25, is_claimant_or_partner: false, esa_income_reported: 4_000}
+      parent5: {age: 55, is_claimant_or_partner: true}
+      child5: {age: 25, is_claimant_or_partner: false, esa_income_reported: 4_000}
+    benunits:
+      benunit1: {members: [parent1, child1], would_claim_uc: false}
+      benunit2: {members: [parent2, child2], would_claim_uc: false}
+      benunit3: {members: [parent3, child3], would_claim_uc: false}
+      benunit4: {members: [parent4, child4], would_claim_uc: false}
+      benunit5: {members: [parent5, child5], would_claim_uc: false, esa_income_assessable_capital: 16_001}
+    households:
+      household1: {members: [parent1, child1], region: NORTH_EAST}
+      household2: {members: [parent2, child2], region: NORTH_EAST}
+      household3: {members: [parent3, child3], region: NORTH_EAST}
+      household4: {members: [parent4, child4], region: NORTH_EAST}
+      household5: {members: [parent5, child5], region: NORTH_EAST}
+  output:
+    cold_weather_payment: [25, 50, 25, 50, 0]
+
+- name: Case 28, an adult child's own income-related ESA stopped before the winter of 2026-27 unless it was saved.
+  # The North East average is 0.82 periods: 0.82 x £25 = £20.50.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: 55, is_claimant_or_partner: true}
+      child1: {age: 25, is_claimant_or_partner: false, esa_income_reported: 4_000}
+      parent2: {age: 55, is_claimant_or_partner: true}
+      child2: {age: 25, is_claimant_or_partner: false, esa_income_reported: 4_000, esa_income_appointee_saving: true}
+    benunits:
+      benunit1: {members: [parent1, child1], would_claim_uc: false}
+      benunit2: {members: [parent2, child2], would_claim_uc: false}
+    households:
+      household1: {members: [parent1, child1], region: NORTH_EAST}
+      household2: {members: [parent2, child2], region: NORTH_EAST}
+  output:
+    cold_weather_payment: [0, 20.50]
+
+- name: Case 29, where both members of a couple report income-related ESA, only one who can be its claimant counts.
+  # In the first two couples the partner earns £10,400 a year from 20 hours a
+  # week, so only the claimant can have the award (Welfare Reform Act 2007
+  # Sch 1 para 6(1)(e)). Nobody in the last couple works, so either could.
+  period: 2025
+  input:
+    people:
+      claimant1: {age: 45, is_claimant_or_partner: true, esa_income_reported: 4_000, esa_includes_support_component: false}
+      partner1: {age: 42, is_claimant_or_partner: true, esa_income_reported: 1_200, esa_includes_support_component: true, weekly_hours: 20, employment_income: 10_400}
+      claimant2: {age: 45, is_claimant_or_partner: true, esa_income_reported: 4_000, esa_includes_support_component: true}
+      partner2: {age: 42, is_claimant_or_partner: true, esa_income_reported: 1_200, esa_includes_support_component: false, weekly_hours: 20, employment_income: 10_400}
+      claimant3: {age: 45, is_claimant_or_partner: true, esa_income_reported: 4_000, esa_includes_support_component: false}
+      partner3: {age: 42, is_claimant_or_partner: true, esa_income_reported: 1_200, esa_includes_support_component: true}
+    benunits:
+      benunit1: {members: [claimant1, partner1], would_claim_uc: false}
+      benunit2: {members: [claimant2, partner2], would_claim_uc: false}
+      benunit3: {members: [claimant3, partner3], would_claim_uc: false}
+    households:
+      household1: {members: [claimant1, partner1], region: NORTH_EAST}
+      household2: {members: [claimant2, partner2], region: NORTH_EAST}
+      household3: {members: [claimant3, partner3], region: NORTH_EAST}
+  output:
+    claimant_or_partner_esa_income: [5_200, 5_200, 5_200]
+    cold_weather_payment: [0, 25, 25]
