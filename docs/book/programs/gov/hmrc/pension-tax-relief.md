@@ -76,11 +76,18 @@ by average earnings growth, and carries forward what the last three years'
 allowances leave unused, after each year's excess has used the unused
 allowance of the three years before it, earliest first (s. 228A(7)). The
 estimate is nil for someone with no pension input this year, and nil before
-2020-21. The money purchase
-annual allowance, the £10,000 limit on money purchase savings after pensions
-are first flexibly accessed
-([s. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA)),
-is not modelled.
+2020-21.
+
+The money purchase annual allowance
+([ss. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA) and
+[227B](https://www.legislation.gov.uk/ukpga/2004/12/section/227B)) limits money
+purchase savings after pensions are first flexibly accessed: £10,000 in
+2016-17, £4,000 from 2017-18 to 2022-23 and £10,000 from 2023-24. It applies to
+people marked with the input `has_flexibly_accessed_pension`, which defaults to
+no because survey data does not record it. Savings over the limit are charged
+even where the annual allowance is not used up, and unused allowance carried
+forward does not cover them. The model leaves out 2015-16 and hybrid
+arrangements.
 
 Contributions **above** the annual allowance can still be relieved and
 separately attract the annual allowance charge,
