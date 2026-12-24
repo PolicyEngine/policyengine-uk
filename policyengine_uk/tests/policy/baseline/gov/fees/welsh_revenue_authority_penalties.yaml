@@ -1,0 +1,339 @@
+# Worked cases for the Welsh Revenue Authority penalties rows of the fee table.
+
+- name: welsh_revenue_authority_penalties.ltt_late_return_initial, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_return_initial: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_return_initial: [200]
+
+- name: welsh_revenue_authority_penalties.ltt_late_payment, £10,000 at a rate of 0.05 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_payment: [500.0]
+
+- name: welsh_revenue_authority_penalties.ltt_late_payment_6_months, £10,000 at a rate of 0.05 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment_6_months: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_payment_6_months: [500.0]
+
+- name: welsh_revenue_authority_penalties.ltt_late_payment_12_months, £10,000 at a rate of 0.05 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment_12_months: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_payment_12_months: [500.0]
+
+- name: welsh_revenue_authority_penalties.ldt_unregistered_taxable_operations, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_unregistered_taxable_operations: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_unregistered_taxable_operations: [600]
+
+- name: welsh_revenue_authority_penalties.ldt_late_return_initial, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_initial: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_initial: [200]
+
+- name: welsh_revenue_authority_penalties.ldt_late_return_repeat_1st, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_1st: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_repeat_1st: [400]
+
+- name: welsh_revenue_authority_penalties.ldt_late_return_repeat_2nd, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_2nd: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_repeat_2nd: [600]
+
+- name: welsh_revenue_authority_penalties.ldt_late_return_repeat_3rd_plus, two units at 400 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_3rd_plus: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_repeat_3rd_plus: [800]
+
+- name: welsh_revenue_authority_penalties.ldt_late_payment, £10,000 at a rate of 0.01 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment: [100.0]
+
+- name: welsh_revenue_authority_penalties.ldt_late_payment_repeat_1st, £10,000 at a rate of 0.02 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_1st: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_repeat_1st: [200.0]
+
+- name: welsh_revenue_authority_penalties.ldt_late_payment_repeat_2nd, £10,000 at a rate of 0.03 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_2nd: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_repeat_2nd: [300.0]
+
+- name: welsh_revenue_authority_penalties.ldt_late_payment_repeat_3rd_plus, £10,000 at a rate of 0.04 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_3rd_plus: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_repeat_3rd_plus: [400.0]
+
+- name: welsh_revenue_authority_penalties.ldt_late_payment_6_months, £10,000 at a rate of 0.05 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_6_months: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_6_months: [500.0]
+
+- name: welsh_revenue_authority_penalties.ldt_late_payment_12_months, £10,000 at a rate of 0.05 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_12_months: [10000]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_12_months: [500.0]
+
+- name: welsh_revenue_authority_penalties.information_notice_penalty, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__information_notice_penalty: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__information_notice_penalty: [600]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_unregistered_initial, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_initial: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_initial: [200]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_unregistered_daily, two units at 10 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_daily: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_daily: [20]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_unregistered_final, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_final: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_final: [2000]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_change_not_notified_initial, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_initial: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_initial: [200]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_change_not_notified_daily, two units at 10 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_daily: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_daily: [20]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_change_not_notified_final, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_final: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_final: [2000]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_information_not_given_initial, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_initial: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_initial: [200]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_information_not_given_daily, two units at 10 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_daily: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_daily: [20]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_information_not_given_final, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_final: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_final: [2000]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_removal_not_applied_initial, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_initial: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_initial: [200]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_removal_not_applied_daily, two units at 10 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_daily: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_daily: [20]
+
+- name: welsh_revenue_authority_penalties.visitor_accommodation_removal_not_applied_final, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_final: [2]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_final: [2000]
+
+- name: welsh_revenue_authority_penalties, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_return_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment_6_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment_12_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_unregistered_taxable_operations: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_1st: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_2nd: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_3rd_plus: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_1st: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_2nd: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_3rd_plus: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_6_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_12_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__information_notice_penalty: [1]
+  output:
+    firm_penalties_and_awards: [1700.35]
+
+- name: welsh_revenue_authority_penalties, the industry-check rows read 0 before their first verified amount (2017).
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_return_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment_6_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ltt_late_payment_12_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_unregistered_taxable_operations: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_1st: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_2nd: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_return_repeat_3rd_plus: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_1st: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_2nd: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_repeat_3rd_plus: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_6_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__ldt_late_payment_12_months: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__information_notice_penalty: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_daily: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_final: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_daily: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_final: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_daily: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_final: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_initial: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_daily: [1]
+    firm_fee_units__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_final: [1]
+  output:
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_return_initial: [0]
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_payment: [0]
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_payment_6_months: [0]
+    firm_fee__welsh_revenue_authority_penalties__ltt_late_payment_12_months: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_unregistered_taxable_operations: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_initial: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_repeat_1st: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_repeat_2nd: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_return_repeat_3rd_plus: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_repeat_1st: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_repeat_2nd: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_repeat_3rd_plus: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_6_months: [0]
+    firm_fee__welsh_revenue_authority_penalties__ldt_late_payment_12_months: [0]
+    firm_fee__welsh_revenue_authority_penalties__information_notice_penalty: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_initial: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_daily: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_unregistered_final: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_initial: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_daily: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_change_not_notified_final: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_initial: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_daily: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_information_not_given_final: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_initial: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_daily: [0]
+    firm_fee__welsh_revenue_authority_penalties__visitor_accommodation_removal_not_applied_final: [0]

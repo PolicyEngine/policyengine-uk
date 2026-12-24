@@ -359,3 +359,71 @@
     firm_fee__highway_authorities__permit_scheme_condition_breach_full: [0]
     firm_fee__highway_authorities__permit_scheme_condition_breach_discounted: [0]
     firm_fee__highway_authorities__street_works_inspection_fee: [0]
+
+- name: highway_authorities.wales_street_works_fixed_penalty, two units at 120 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_street_works_fixed_penalty: [2]
+  output:
+    firm_fee__highway_authorities__wales_street_works_fixed_penalty: [240]
+
+- name: highway_authorities.wales_street_works_fixed_penalty_discounted, two units at 80 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_street_works_fixed_penalty_discounted: [2]
+  output:
+    firm_fee__highway_authorities__wales_street_works_fixed_penalty_discounted: [160]
+
+- name: highway_authorities.wales_permit_scheme_no_permit, two units at 500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_permit_scheme_no_permit: [2]
+  output:
+    firm_fee__highway_authorities__wales_permit_scheme_no_permit: [1000]
+
+- name: highway_authorities.wales_permit_scheme_no_permit_discounted, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_permit_scheme_no_permit_discounted: [2]
+  output:
+    firm_fee__highway_authorities__wales_permit_scheme_no_permit_discounted: [600]
+
+- name: highway_authorities.wales_permit_scheme_condition_breach, two units at 120 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_permit_scheme_condition_breach: [2]
+  output:
+    firm_fee__highway_authorities__wales_permit_scheme_condition_breach: [240]
+
+- name: highway_authorities.wales_permit_scheme_condition_breach_discounted, two units at 80 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_permit_scheme_condition_breach_discounted: [2]
+  output:
+    firm_fee__highway_authorities__wales_permit_scheme_condition_breach_discounted: [160]
+
+- name: highway_authorities, one of each industry-check row in force by 30 April 2026 in Wales goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__highway_authorities__wales_street_works_fixed_penalty: [1]
+    firm_fee_units__highway_authorities__wales_street_works_fixed_penalty_discounted: [1]
+    firm_fee_units__highway_authorities__wales_permit_scheme_no_permit: [1]
+    firm_fee_units__highway_authorities__wales_permit_scheme_no_permit_discounted: [1]
+    firm_fee_units__highway_authorities__wales_permit_scheme_condition_breach: [1]
+    firm_fee_units__highway_authorities__wales_permit_scheme_condition_breach_discounted: [1]
+  output:
+    firm_penalties_and_awards: [1200]

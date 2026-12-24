@@ -1,4 +1,4 @@
-description: "Fixed monetary penalties under environmental civil sanctions, workplace recycling, food waste to sewer, single-use plastics and single-use vapes rules."
+description: "Fixed monetary penalties under environmental civil sanctions, marine licensing and conservation, workplace recycling, food waste to sewer, single-use plastics, single-use vapes, carrier bag and fly-tipping rules."
 metadata:
   label: "Environmental fixed penalties"
 # England SI 2010/1157 (Environment Agency, Natural England) and SI 2024/1216 (vapes);
@@ -1030,3 +1030,762 @@ wales_single_use_vapes_early:
     metadata:
       unit: currency-GBP
       label: "Single-use vapes fixed monetary penalty, Wales, paid early"
+england_single_use_plastic_items_full:
+  description: "Single-use plastic plates, cutlery, balloon sticks and polystyrene containers fixed monetary penalty, England: £200 (SI 2023/982 Sch 1 para 1(1)(a)). The supplying business is liable; the schedule states no late payment increase, so none is coded. Carried forward, not a forecast."
+  metadata:
+    label: "Single-use plastic items fixed monetary penalty, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Single-use plastic items fixed monetary penalty notices in England paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Single-use plastic items fixed monetary penalty, England in force"
+  amount:
+    description: "Single-use plastic items fixed monetary penalty, England."
+    values:
+      2023-10-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Plastic Plates etc. and Polystyrene Containers etc.) (England) Regulations 2023 (SI 2023/982) Sch 1 paras 1(1)(a) and 2(3) to (4), in force 1 October 2023"
+              href: https://www.legislation.gov.uk/uksi/2023/982/schedule/1/part/1
+    metadata:
+      unit: currency-GBP
+      label: "Single-use plastic items fixed monetary penalty, England"
+england_single_use_plastic_items_early:
+  description: "Single-use plastic plates, cutlery, balloon sticks and polystyrene containers fixed monetary penalty, England, paid within 28 days of the notice of intent: £100 (SI 2023/982 Sch 1 para 2(3) to (4)). The supplying business is liable; the schedule states no late payment increase, so none is coded. Carried forward, not a forecast."
+  metadata:
+    label: "Single-use plastic items fixed monetary penalty, England, paid within 28 days of the notice of intent"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Single-use plastic items fixed monetary penalty notices in England, paid within 28 days of the notice of intent"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Single-use plastic items fixed monetary penalty, England, paid within 28 days of the notice of intent in force"
+  amount:
+    description: "Single-use plastic items fixed monetary penalty, England, paid within 28 days of the notice of intent."
+    values:
+      2023-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Plastic Plates etc. and Polystyrene Containers etc.) (England) Regulations 2023 (SI 2023/982) Sch 1 paras 1(1)(a) and 2(3) to (4), in force 1 October 2023"
+              href: https://www.legislation.gov.uk/uksi/2023/982/schedule/1/part/1
+    metadata:
+      unit: currency-GBP
+      label: "Single-use plastic items fixed monetary penalty, England, paid within 28 days of the notice of intent"
+england_plastic_straws_stirrers_buds_full:
+  description: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England: £200 (SI 2020/971 Sch para 1(1)(a)). The supplying business is liable; the schedule states no late payment increase, so none is coded. Carried forward, not a forecast."
+  metadata:
+    label: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Plastic straws, stirrers and cotton buds fixed monetary penalty notices in England paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England in force"
+  amount:
+    description: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England."
+    values:
+      2023-10-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Environmental Protection (Plastic Straws, Cotton Buds and Stirrers) (England) Regulations 2020 (SI 2020/971) Sch paras 1(1)(a) and 2(2A) to (2B), as substituted by SI 2023/982 from 1 October 2023"
+              href: https://www.legislation.gov.uk/uksi/2020/971/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England"
+england_plastic_straws_stirrers_buds_early:
+  description: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England, paid within 28 days of the notice of intent: £100 (SI 2020/971 Sch para 2(2A) to (2B)). The supplying business is liable; the schedule states no late payment increase, so none is coded. Carried forward, not a forecast."
+  metadata:
+    label: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England, paid within 28 days of the notice of intent"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Plastic straws, stirrers and cotton buds fixed monetary penalty notices in England, paid within 28 days of the notice of intent"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-10-01: true
+    metadata:
+      unit: bool
+      label: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England, paid within 28 days of the notice of intent in force"
+  amount:
+    description: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England, paid within 28 days of the notice of intent."
+    values:
+      2023-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Environmental Protection (Plastic Straws, Cotton Buds and Stirrers) (England) Regulations 2020 (SI 2020/971) Sch paras 1(1)(a) and 2(2A) to (2B), as substituted by SI 2023/982 from 1 October 2023"
+              href: https://www.legislation.gov.uk/uksi/2020/971/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Plastic straws, stirrers and cotton buds fixed monetary penalty, England, paid within 28 days of the notice of intent"
+scotland_fly_tipping:
+  description: "Fly-tipping fixed penalty, Scotland, for depositing waste or causing or permitting its deposit (Environmental Protection Act 1990 s.33A(9)): £500 from 1 January 2024 (Fly-tipping (Fixed Penalty) (Scotland) Order 2023, SSI 2023/335). A firm that deposits waste can be given the notice. The earlier £200 sum is not coded, so years before 2024 read 0. In England the council sets the sum within a range, so that is documented. Carried forward, not a forecast."
+  metadata:
+    label: "Fly-tipping fixed penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Scotland) or Loch Lomond and The Trossachs National Park Authority"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Fly-tipping fixed penalty notices, Scotland"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-01-01: true
+    metadata:
+      unit: bool
+      label: "Fly-tipping fixed penalty, Scotland in force"
+  amount:
+    description: "Fly-tipping fixed penalty, Scotland."
+    values:
+      2024-01-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Environmental Protection Act 1990 s.33A(9), as amended by SSI 2023/335 art 2, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1990/43/section/33A
+    metadata:
+      unit: currency-GBP
+      label: "Fly-tipping fixed penalty, Scotland"
+england_carrier_bag_not_charging_full:
+  description: "Carrier bag charge fixed monetary penalty, England, for not charging for single-use carrier bags: £200 (SI 2015/776 Sch 5 para 1). The seller, a business, is liable. Variable penalties and non-compliance penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, England, not charging for single-use carrier bags"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority administering the carrier bag charge (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in England, not charging for single-use carrier bags"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-10-05: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, England, not charging for single-use carrier bags in force"
+  amount:
+    description: "Carrier bag penalty, England, not charging for single-use carrier bags."
+    values:
+      2015-10-05:
+        value: 200
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charges (England) Order 2015 (SI 2015/776) Sch 5 paras 1, 3, 8 and 9, in force 5 October 2015, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2015/776/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, England, not charging for single-use carrier bags"
+england_carrier_bag_not_charging_early:
+  description: "Carrier bag charge fixed monetary penalty, England, for not charging, paid within 28 days of the notice of intent or of the final notice: £100 (Sch 5 paras 3 and 8). The seller, a business, is liable. Variable penalties and non-compliance penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, England, not charging, paid within 28 days of the notice of intent or of the final notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority administering the carrier bag charge (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in England, not charging, paid within 28 days of the notice of intent or of the final notice"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-10-05: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, England, not charging, paid within 28 days of the notice of intent or of the final notice in force"
+  amount:
+    description: "Carrier bag penalty, England, not charging, paid within 28 days of the notice of intent or of the final notice."
+    values:
+      2015-10-05:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charges (England) Order 2015 (SI 2015/776) Sch 5 paras 1, 3, 8 and 9, in force 5 October 2015, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2015/776/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, England, not charging, paid within 28 days of the notice of intent or of the final notice"
+england_carrier_bag_not_charging_late:
+  description: "Carrier bag charge fixed monetary penalty, England, for not charging, not paid within 56 days of the final notice: £300 (increased by 50%, Sch 5 para 9). The seller, a business, is liable. Variable penalties and non-compliance penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, England, not charging, not paid within 56 days of the final notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority administering the carrier bag charge (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in England, not charging, not paid within 56 days of the final notice"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-10-05: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, England, not charging, not paid within 56 days of the final notice in force"
+  amount:
+    description: "Carrier bag penalty, England, not charging, not paid within 56 days of the final notice."
+    values:
+      2015-10-05:
+        value: 300
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charges (England) Order 2015 (SI 2015/776) Sch 5 paras 1, 3, 8 and 9, in force 5 October 2015, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2015/776/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, England, not charging, not paid within 56 days of the final notice"
+england_carrier_bag_records_full:
+  description: "Carrier bag charge fixed monetary penalty, England, for not keeping or not supplying records: £100 (Sch 5 para 1). The seller, a business, is liable. Variable penalties and non-compliance penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, England, not keeping or not supplying records"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority administering the carrier bag charge (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in England, not keeping or not supplying records"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-10-05: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, England, not keeping or not supplying records in force"
+  amount:
+    description: "Carrier bag penalty, England, not keeping or not supplying records."
+    values:
+      2015-10-05:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charges (England) Order 2015 (SI 2015/776) Sch 5 paras 1, 3, 8 and 9, in force 5 October 2015, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2015/776/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, England, not keeping or not supplying records"
+england_carrier_bag_records_early:
+  description: "Carrier bag charge fixed monetary penalty, England, records breach, paid within 28 days of the notice of intent or of the final notice: £50 (Sch 5 paras 3 and 8). The seller, a business, is liable. Variable penalties and non-compliance penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, England, records breach, paid within 28 days of the notice of intent or of the final notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority administering the carrier bag charge (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in England, records breach, paid within 28 days of the notice of intent or of the final notice"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-10-05: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, England, records breach, paid within 28 days of the notice of intent or of the final notice in force"
+  amount:
+    description: "Carrier bag penalty, England, records breach, paid within 28 days of the notice of intent or of the final notice."
+    values:
+      2015-10-05:
+        value: 50
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charges (England) Order 2015 (SI 2015/776) Sch 5 paras 1, 3, 8 and 9, in force 5 October 2015, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2015/776/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, England, records breach, paid within 28 days of the notice of intent or of the final notice"
+england_carrier_bag_records_late:
+  description: "Carrier bag charge fixed monetary penalty, England, records breach, not paid within 56 days of the final notice: £150 (increased by 50%, Sch 5 para 9). The seller, a business, is liable. Variable penalties and non-compliance penalties are set case by case and are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, England, records breach, not paid within 56 days of the final notice"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority administering the carrier bag charge (England)"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in England, records breach, not paid within 56 days of the final notice"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-10-05: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, England, records breach, not paid within 56 days of the final notice in force"
+  amount:
+    description: "Carrier bag penalty, England, records breach, not paid within 56 days of the final notice."
+    values:
+      2015-10-05:
+        value: 150
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charges (England) Order 2015 (SI 2015/776) Sch 5 paras 1, 3, 8 and 9, in force 5 October 2015, no known outstanding effects"
+              href: https://www.legislation.gov.uk/uksi/2015/776/schedule/5
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, England, records breach, not paid within 56 days of the final notice"
+ni_marine_licensing_full:
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual: £300. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  metadata:
+    label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-06: true
+    metadata:
+      unit: bool
+      label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual in force"
+  amount:
+    description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual."
+    values:
+      2011-04-06:
+        value: 300
+        metadata:
+          reference:
+            - title: "Marine Licensing (Civil Sanctions) Order (Northern Ireland) 2011 (SR 2011/81) arts 4(3), 6, 9 and 10, in force 6 April 2011"
+              href: https://www.legislation.gov.uk/nisr/2011/81/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual"
+ni_marine_licensing_early:
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £150 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  metadata:
+    label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-06: true
+    metadata:
+      unit: bool
+      label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early in force"
+  amount:
+    description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early."
+    values:
+      2011-04-06:
+        value: 150.0
+        metadata:
+          reference:
+            - title: "Marine Licensing (Civil Sanctions) Order (Northern Ireland) 2011 (SR 2011/81) arts 4(3), 6, 9 and 10, in force 6 April 2011"
+              href: https://www.legislation.gov.uk/nisr/2011/81/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid early"
+ni_marine_licensing_late:
+  description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late: £450 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  metadata:
+    label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-06: true
+    metadata:
+      unit: bool
+      label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late in force"
+  amount:
+    description: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late."
+    values:
+      2011-04-06:
+        value: 450.0
+        metadata:
+          reference:
+            - title: "Marine Licensing (Civil Sanctions) Order (Northern Ireland) 2011 (SR 2011/81) arts 4(3), 6, 9 and 10, in force 6 April 2011"
+              href: https://www.legislation.gov.uk/nisr/2011/81/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Marine licensing fixed monetary penalty, Northern Ireland, other than an individual, paid late"
+ni_marine_conservation_full:
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual: £200. The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  metadata:
+    label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual notices paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-06-19: true
+    metadata:
+      unit: bool
+      label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual in force"
+  amount:
+    description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual."
+    values:
+      2015-06-19:
+        value: 200
+        metadata:
+          reference:
+            - title: "Marine Conservation (Fixed Monetary Penalties) Order (Northern Ireland) 2015 (SR 2015/279) arts 3(3), 5, 8 and 9, in force 19 June 2015"
+              href: https://www.legislation.gov.uk/nisr/2015/279/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual"
+ni_marine_conservation_early:
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid within 28 days: £100 (50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  metadata:
+    label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual notices paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-06-19: true
+    metadata:
+      unit: bool
+      label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early in force"
+  amount:
+    description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early."
+    values:
+      2015-06-19:
+        value: 100.0
+        metadata:
+          reference:
+            - title: "Marine Conservation (Fixed Monetary Penalties) Order (Northern Ireland) 2015 (SR 2015/279) arts 3(3), 5, 8 and 9, in force 19 June 2015"
+              href: https://www.legislation.gov.uk/nisr/2015/279/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid early"
+ni_marine_conservation_late:
+  description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late: £300 (increased by 50%). The £100 sum for an individual is not coded. Only the original text is published; no amendments are listed. Carried forward, not a forecast."
+  metadata:
+    label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Department of Agriculture, Environment and Rural Affairs (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual notices paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-06-19: true
+    metadata:
+      unit: bool
+      label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late in force"
+  amount:
+    description: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late."
+    values:
+      2015-06-19:
+        value: 300.0
+        metadata:
+          reference:
+            - title: "Marine Conservation (Fixed Monetary Penalties) Order (Northern Ireland) 2015 (SR 2015/279) arts 3(3), 5, 8 and 9, in force 19 June 2015"
+              href: https://www.legislation.gov.uk/nisr/2015/279/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Marine conservation byelaw fixed monetary penalty, Northern Ireland, other than an individual, paid late"
+wales_carrier_bag_not_charging_full:
+  description: "Carrier bag charge fixed monetary penalty, Wales, for not charging for single-use carrier bags: £200. The seller, a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in Wales for not charging for single-use carrier bags, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-10-01: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags in force"
+  amount:
+    description: "Carrier bag penalty, Wales, for not charging for single-use carrier bags."
+    values:
+      2011-10-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Wales) Regulations 2010 (WSI 2010/2880) Sch 2 Part 2 and paras 4, 9 and 10, in force 1 October 2011, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2010/2880/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags"
+wales_carrier_bag_not_charging_early:
+  description: "Carrier bag charge fixed monetary penalty, Wales, for not charging for single-use carrier bags, paid within 28 days of the notice of intent or of the final notice: £100. The seller, a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in Wales for not charging for single-use carrier bags, paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-10-01: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid early in force"
+  amount:
+    description: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid early."
+    values:
+      2011-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Wales) Regulations 2010 (WSI 2010/2880) Sch 2 Part 2 and paras 4, 9 and 10, in force 1 October 2011, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2010/2880/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid early"
+wales_carrier_bag_not_charging_late:
+  description: "Carrier bag charge fixed monetary penalty, Wales, for not charging for single-use carrier bags, not paid within 56 days of the final notice: £300. The seller, a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in Wales for not charging for single-use carrier bags, paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-10-01: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid late in force"
+  amount:
+    description: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid late."
+    values:
+      2011-10-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Wales) Regulations 2010 (WSI 2010/2880) Sch 2 Part 2 and paras 4, 9 and 10, in force 1 October 2011, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2010/2880/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, Wales, for not charging for single-use carrier bags, paid late"
+wales_carrier_bag_records_full:
+  description: "Carrier bag charge fixed monetary penalty, Wales, for not keeping, retaining, supplying or publishing records: £100. The seller, a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in Wales for not keeping, retaining, supplying or publishing records, paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-10-01: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records in force"
+  amount:
+    description: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records."
+    values:
+      2011-10-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Wales) Regulations 2010 (WSI 2010/2880) Sch 2 Part 2 and paras 4, 9 and 10, in force 1 October 2011, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2010/2880/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records"
+wales_carrier_bag_records_early:
+  description: "Carrier bag charge fixed monetary penalty, Wales, for not keeping, retaining, supplying or publishing records, paid within 28 days of the notice of intent or of the final notice: £50. The seller, a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in Wales for not keeping, retaining, supplying or publishing records, paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-10-01: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid early in force"
+  amount:
+    description: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid early."
+    values:
+      2011-10-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Wales) Regulations 2010 (WSI 2010/2880) Sch 2 Part 2 and paras 4, 9 and 10, in force 1 October 2011, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2010/2880/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid early"
+wales_carrier_bag_records_late:
+  description: "Carrier bag charge fixed monetary penalty, Wales, for not keeping, retaining, supplying or publishing records, not paid within 56 days of the final notice: £150. The seller, a business, is liable. Carried forward, not a forecast."
+  metadata:
+    label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid late"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (Wales)"
+      nations: WALES
+      units:
+        input:
+          label: "Carrier bag fixed monetary penalties in Wales for not keeping, retaining, supplying or publishing records, paid late"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-10-01: true
+    metadata:
+      unit: bool
+      label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid late in force"
+  amount:
+    description: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid late."
+    values:
+      2011-10-01:
+        value: 150
+        metadata:
+          reference:
+            - title: "Single Use Carrier Bags Charge (Wales) Regulations 2010 (WSI 2010/2880) Sch 2 Part 2 and paras 4, 9 and 10, in force 1 October 2011, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/wsi/2010/2880/schedule/2
+    metadata:
+      unit: currency-GBP
+      label: "Carrier bag penalty, Wales, for not keeping, retaining, supplying or publishing records, paid late"

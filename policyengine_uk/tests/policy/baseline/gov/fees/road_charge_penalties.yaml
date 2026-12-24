@@ -323,3 +323,99 @@
     firm_fee__road_charge_penalties__scotland_lez_fifth_car_van_discounted: [0]
     firm_fee__road_charge_penalties__scotland_lez_fifth_heavy_full: [0]
     firm_fee__road_charge_penalties__scotland_lez_fifth_heavy_discounted: [0]
+
+- name: road_charge_penalties.london_hgv_safety_permit_full, two units at 550 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_hgv_safety_permit_full: [2]
+  output:
+    firm_fee__road_charge_penalties__london_hgv_safety_permit_full: [1100]
+
+- name: road_charge_penalties.london_hgv_safety_permit_discounted, two units at 275 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_hgv_safety_permit_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__london_hgv_safety_permit_discounted: [550]
+
+- name: road_charge_penalties.london_hgv_safety_permit_increased, two units at 825 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_hgv_safety_permit_increased: [2]
+  output:
+    firm_fee__road_charge_penalties__london_hgv_safety_permit_increased: [1650]
+
+- name: road_charge_penalties.london_lorry_control_operator_full, two units at 550 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lorry_control_operator_full: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lorry_control_operator_full: [1100]
+
+- name: road_charge_penalties.london_lorry_control_operator_discounted, two units at 275 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lorry_control_operator_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lorry_control_operator_discounted: [550]
+
+- name: road_charge_penalties.london_lorry_control_operator_increased, two units at 825 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_lorry_control_operator_increased: [2]
+  output:
+    firm_fee__road_charge_penalties__london_lorry_control_operator_increased: [1650]
+
+- name: road_charge_penalties.london_river_crossing_tunnels_full, two units at 180 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_river_crossing_tunnels_full: [2]
+  output:
+    firm_fee__road_charge_penalties__london_river_crossing_tunnels_full: [360]
+
+- name: road_charge_penalties.london_river_crossing_tunnels_discounted, two units at 90 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_river_crossing_tunnels_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__london_river_crossing_tunnels_discounted: [180]
+
+- name: road_charge_penalties.london_river_crossing_tunnels_increased, two units at 270 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_river_crossing_tunnels_increased: [2]
+  output:
+    firm_fee__road_charge_penalties__london_river_crossing_tunnels_increased: [540]
+
+- name: road_charge_penalties, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__london_hgv_safety_permit_full: [1]
+    firm_fee_units__road_charge_penalties__london_hgv_safety_permit_discounted: [1]
+    firm_fee_units__road_charge_penalties__london_hgv_safety_permit_increased: [1]
+    firm_fee_units__road_charge_penalties__london_lorry_control_operator_full: [1]
+    firm_fee_units__road_charge_penalties__london_lorry_control_operator_discounted: [1]
+    firm_fee_units__road_charge_penalties__london_lorry_control_operator_increased: [1]
+    firm_fee_units__road_charge_penalties__london_river_crossing_tunnels_full: [1]
+    firm_fee_units__road_charge_penalties__london_river_crossing_tunnels_discounted: [1]
+    firm_fee_units__road_charge_penalties__london_river_crossing_tunnels_increased: [1]
+  output:
+    firm_fee__road_charge_penalties__london_hgv_safety_permit_full: [0]
+    firm_fee__road_charge_penalties__london_hgv_safety_permit_discounted: [0]
+    firm_fee__road_charge_penalties__london_hgv_safety_permit_increased: [0]
+    firm_fee__road_charge_penalties__london_lorry_control_operator_full: [0]
+    firm_fee__road_charge_penalties__london_lorry_control_operator_discounted: [0]
+    firm_fee__road_charge_penalties__london_lorry_control_operator_increased: [0]
+    firm_fee__road_charge_penalties__london_river_crossing_tunnels_full: [0]
+    firm_fee__road_charge_penalties__london_river_crossing_tunnels_discounted: [0]
+    firm_fee__road_charge_penalties__london_river_crossing_tunnels_increased: [0]
