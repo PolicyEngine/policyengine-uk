@@ -160,6 +160,7 @@ gov.economic_assumptions.yoy_growth.obr.per_capita.gdp:
 - sublet_income
 - consumer_debt
 - mortgage_debt
+- student_loan_balance
 - rent_paid_as_boarder
 - rent_paid_as_lodger
 - owned_company_capital
