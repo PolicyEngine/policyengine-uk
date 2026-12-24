@@ -112,6 +112,7 @@ from policyengine_uk.utils.measurement_branches import (
     retained_input_variables,
 )
 from policyengine_uk.utils.subsample import subsample_simulation
+from policyengine_uk.utils.uk_totals import PREFIX as UK_TOTAL_PREFIX
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
     _visible_branch_names,
@@ -1153,12 +1154,36 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
+    def _uk_total_without_weights(self, variable, period):
+        # A UK total's own index grows it with population, as Core grows the
+        # household weights. Data with no weights count each household as one
+        # in every year, so there the total grows like the column it sums. A
+        # situation's household is not the whole UK: its total grows with the
+        # UK's population, whether or not the household has a weight.
+        if not built_from_data(self):
+            return None
+        # Weights set later for this year or an earlier one change the result.
+        self._record_derived("household_weight")
+        if self._latest_source("household_weight", period) is not None:
+            return None
+        self._record_derived(variable.name)
+        source = self._latest_source(variable.name, period)
+        if source is None:
+            return None
+        column = self.tax_benefit_system.variables[
+            variable.name.removeprefix(UK_TOTAL_PREFIX)
+        ]
+        stored = self.get_holder(variable.name).get_array(source, self.branch_name)
+        return stored * self._index_growth(column.uprating, source, period)
+
     def _run_formula(self, variable, population, period):
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:
                 return stored
         result = super()._run_formula(variable, population, period)
+        if result is None and variable.name.startswith(UK_TOTAL_PREFIX):
+            return self._uk_total_without_weights(variable, period)
         if (
             result is not None
             or variable.name != SAVINGS_INTEREST
