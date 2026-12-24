@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    _tax_on_other_counted_income,
+)
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
@@ -37,8 +40,10 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     applicant_family,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    NOT_COUNTED_TAXABLE_UNEARNED,
     STATUTORY_PAY,
     london_disregard_schemes,
+    london_payroll_report,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -89,6 +94,43 @@ def _oxford_payroll_report(benunit, period, parameters, oxford, members):
     )
     remaining = max_(0, pay - person("ni_class_1_employee", period) - pension)
     return min_(reported, remaining), use_report
+
+
+def _london_payroll_tax(benunit, period, parameters, london, members):
+    """Tax for the people with a payroll report in the schemes whose paragraph
+    52(3)(a) takes off the tax deducted from pay, and who those people are.
+
+    Each amount is the report plus the tax on the person's other counted
+    income (Schedule 8 disregards tax paid on it). Tax on a trade is not
+    included: paragraph 62 charges the profit a notional amount.
+    """
+    person = benunit.members
+    reported, use_report = london_payroll_report(person, period, parameters)
+    use_report &= members & benunit.project(london)
+    if not use_report.any():
+        return person.empty_array(), use_report
+
+    def counted_income_changes():
+        # The schemes leave out rent from the head's own non-dependants, and
+        # the model does not count the Scottish Carer Supplement in them.
+        rent = tax_on_disregarded_non_dependant_rent(
+            benunit,
+            period,
+            members,
+            tax=person("taxable_rent_a_room_income", period),
+        )
+        head = person("is_resolved_household_head", period)
+        return {
+            "taxable_property_income": -benunit.project(rent) * head,
+            "taxable_social_security_income": -add(
+                person, period, NOT_COUNTED_TAXABLE_UNEARNED
+            ),
+        }
+
+    other_tax = _tax_on_other_counted_income(
+        person, period, parameters, use_report, counted_income_changes
+    )
+    return where(use_report, reported + other_tax, 0), use_report
 
 
 class council_tax_reduction_tax_deduction(Variable):
@@ -162,7 +204,12 @@ class council_tax_reduction_tax_deduction(Variable):
         "carries T less T(E) and primary Class 1, never voluntary Class 3. "
         "The model removes T(E) less T(E, S) from the legacy estimate so "
         "other income bears the tax due without pay or profit. It floors "
-        "the family's remaining tax at nil after the rent adjustment. For "
+        "the family's remaining tax at nil after the rent adjustment. "
+        "Where a person has a qualifying payroll report "
+        "(employment_income_tax_paid), their pay carries the reported tax "
+        "instead (london_payroll_report). Their other counted income bears "
+        "the rest of the tax due on both, but no less than its tax without "
+        "the pay and no more than the tax it adds on top of the pay. For "
         "the tax and contributions on profit it uses "
         "pension_credit_self_employment_deductions in Newham, Merton and "
         "Kingston upon Thames, whose paragraph 62 allows the reliefs of ITA "
@@ -299,6 +346,23 @@ class council_tax_reduction_tax_deduction(Variable):
             london = (np.logical_or.reduce(areas) | westminster) & ~has_universal_credit
             # Para 52(3)(a) takes only primary Class 1 off pay.
             contributions = where(london, class_1, contributions)
+            without_report = members
+            if london.any():
+                payroll_tax, london_report = _london_payroll_tax(
+                    benunit, period, parameters, london, members
+                )
+                if london_report.any():
+                    # The estimate stays for anyone without a report.
+                    without_report = members & ~london_report
+                    deductible_tax = where(
+                        london,
+                        benunit.sum(estimated * without_report)
+                        - tax_on_disregarded_non_dependant_rent(
+                            benunit, period, without_report
+                        ),
+                        deductible_tax,
+                    )
+                    payroll = payroll + benunit.sum(payroll_tax)
             london_trade = london & benunit.any(
                 members & (person("self_employment_income", period) > 0)
             )
@@ -307,11 +371,16 @@ class council_tax_reduction_tax_deduction(Variable):
                 # 62.
                 # Measure the tax on profit with pay set to nil. Removing it
                 # keeps the tax added by pay and the tax on other counted income.
-                profit_tax = total(
-                    person(
-                        "pension_credit_income_tax_without_employment_income", period
+                # A payroll report already leaves the tax on profit out.
+                profit_tax = benunit.sum(
+                    (
+                        person(
+                            "pension_credit_income_tax_without_employment_income",
+                            period,
+                        )
+                        - person("pension_credit_income_tax_without_earnings", period)
                     )
-                    - person("pension_credit_income_tax_without_earnings", period)
+                    * without_report
                 )
                 deductible_tax = where(
                     london_trade, deductible_tax - profit_tax, deductible_tax

@@ -26,11 +26,15 @@ class income_support_applicable_income(Variable):
         "paragraph 19 disregard. Rent from other premises whose value is "
         "disregarded (Schedule 10 paragraphs 2, 4 and 25 to 28) also stays "
         "income, but the model cannot identify those premises. In Great "
-        "Britain, the model can use reported payroll tax where employment "
-        "is the sole taxable source and the person has no self-employment "
-        "income, charges included in the tax estimate or statutory sick or "
-        "parental pay. The deduction is limited to their earnings after "
-        "Class 1 National Insurance and the pension deduction."
+        "Britain, the model can use reported payroll tax for the pay of a "
+        "person with no self-employment income or statutory sick or parental "
+        "pay. The report is limited to their earnings after Class 1 National "
+        "Insurance and the pension deduction. Their other counted income then "
+        "bears the rest of the tax due on both, but no less than its tax "
+        "without the pay and no more than the tax it adds on top of the pay. "
+        "The regulations do not prescribe this split. The model leaves out "
+        "tax on uncounted income, and charges such as the High Income Child "
+        "Benefit Charge."
     )
     definition_period = YEAR
     unit = GBP
