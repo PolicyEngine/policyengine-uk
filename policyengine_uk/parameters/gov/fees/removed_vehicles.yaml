@@ -2759,3 +2759,2316 @@ ni_parking_immobilisation_release:
     metadata:
       unit: currency-GBP
       label: "Northern Ireland parking vehicle clamp release"
+# Northern Ireland: police seizures (SR 2008/494 and 2008/495, tables from 10 November 2025),
+# roadside prohibitions (SR 2012/19) and taxi seizures (SR 2016/90), read 24 December 2026.
+# Disposal charges for vehicles seized to collect fines (SR 2018/102) are not coded.
+ni_police_removal_on_road_upright_undamaged_or_two_wheeled_le_3_5t:
+  description: "Northern Ireland police seizure removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes: £192. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes."
+    values:
+      2025-11-10:
+        value: 192
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
+ni_police_removal_on_road_upright_undamaged_or_two_wheeled_3_5_to_7_5t:
+  description: "Northern Ireland police seizure removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes: £256. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes."
+    values:
+      2025-11-10:
+        value: 256
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
+ni_police_removal_on_road_upright_undamaged_or_two_wheeled_7_5_to_18t:
+  description: "Northern Ireland police seizure removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes: £448. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes."
+    values:
+      2025-11-10:
+        value: 448
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
+ni_police_removal_on_road_upright_undamaged_or_two_wheeled_over_18t:
+  description: "Northern Ireland police seizure removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes: £448. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes."
+    values:
+      2025-11-10:
+        value: 448
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
+ni_police_removal_on_road_overturned_or_damaged_le_3_5t:
+  description: "Northern Ireland police seizure removal charge, on road, not upright or substantially damaged, up to 3.5 tonnes: £320. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, not upright or substantially damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, up to 3.5 tonnes."
+    values:
+      2025-11-10:
+        value: 320
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, up to 3.5 tonnes"
+ni_police_removal_on_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "Northern Ireland police seizure removal charge, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £832. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2025-11-10:
+        value: 832
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+ni_police_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "Northern Ireland police seizure removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £2,561. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2025-11-10:
+        value: 2561
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+ni_police_removal_on_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "Northern Ireland police seizure removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £3,842. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2025-11-10:
+        value: 3842
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+ni_police_removal_on_road_overturned_or_damaged_over_18t_unladen:
+  description: "Northern Ireland police seizure removal charge, on road, not upright or substantially damaged, over 18 tonnes, unladen: £3,842. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, not upright or substantially damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, unladen."
+    values:
+      2025-11-10:
+        value: 3842
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, unladen"
+ni_police_removal_on_road_overturned_or_damaged_over_18t_laden:
+  description: "Northern Ireland police seizure removal charge, on road, not upright or substantially damaged, over 18 tonnes, laden: £5,763. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, on road, not upright or substantially damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, laden."
+    values:
+      2025-11-10:
+        value: 5763
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, on road, not upright or substantially damaged, over 18 tonnes, laden"
+ni_police_removal_off_road_upright_undamaged_le_3_5t:
+  description: "Northern Ireland police seizure removal charge, off road, upright and not substantially damaged, up to 3.5 tonnes: £256. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, upright and not substantially damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, up to 3.5 tonnes."
+    values:
+      2025-11-10:
+        value: 256
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, up to 3.5 tonnes"
+ni_police_removal_off_road_upright_undamaged_3_5_to_7_5t:
+  description: "Northern Ireland police seizure removal charge, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes: £512. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2025-11-10:
+        value: 512
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
+ni_police_removal_off_road_upright_undamaged_7_5_to_18t_unladen:
+  description: "Northern Ireland police seizure removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen: £1,281. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2025-11-10:
+        value: 1281
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
+ni_police_removal_off_road_upright_undamaged_7_5_to_18t_laden:
+  description: "Northern Ireland police seizure removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden: £1,921. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2025-11-10:
+        value: 1921
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
+ni_police_removal_off_road_upright_undamaged_over_18t_unladen:
+  description: "Northern Ireland police seizure removal charge, off road, upright and not substantially damaged, over 18 tonnes, unladen: £1,921. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, upright and not substantially damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, unladen."
+    values:
+      2025-11-10:
+        value: 1921
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, unladen"
+ni_police_removal_off_road_upright_undamaged_over_18t_laden:
+  description: "Northern Ireland police seizure removal charge, off road, upright and not substantially damaged, over 18 tonnes, laden: £2,561. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, upright and not substantially damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, laden."
+    values:
+      2025-11-10:
+        value: 2561
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, upright and not substantially damaged, over 18 tonnes, laden"
+ni_police_removal_off_road_overturned_or_damaged_le_3_5t:
+  description: "Northern Ireland police seizure removal charge, off road, not upright or substantially damaged, up to 3.5 tonnes: £384. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, not upright or substantially damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, up to 3.5 tonnes."
+    values:
+      2025-11-10:
+        value: 384
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, up to 3.5 tonnes"
+ni_police_removal_off_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "Northern Ireland police seizure removal charge, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £1,088. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2025-11-10:
+        value: 1088
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+ni_police_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "Northern Ireland police seizure removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £3,842. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2025-11-10:
+        value: 3842
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+ni_police_removal_off_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "Northern Ireland police seizure removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £5,763. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2025-11-10:
+        value: 5763
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+ni_police_removal_off_road_overturned_or_damaged_over_18t_unladen:
+  description: "Northern Ireland police seizure removal charge, off road, not upright or substantially damaged, over 18 tonnes, unladen: £5,763. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, not upright or substantially damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, unladen."
+    values:
+      2025-11-10:
+        value: 5763
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, unladen"
+ni_police_removal_off_road_overturned_or_damaged_over_18t_laden:
+  description: "Northern Ireland police seizure removal charge, off road, not upright or substantially damaged, over 18 tonnes, laden: £7,684. Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland police seizure rules, off road, not upright or substantially damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, laden."
+    values:
+      2025-11-10:
+        value: 7684
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure removal, off road, not upright or substantially damaged, over 18 tonnes, laden"
+ni_police_storage_per_day_two_wheeled:
+  description: "Northern Ireland police seizure storage per day, two-wheeled: £13. For each 24 hours or part in custody (reg 6(3)). Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure storage per day, two-wheeled"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized by the Northern Ireland police were kept, two-wheeled"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure storage per day, two-wheeled in force"
+  amount:
+    description: "Northern Ireland police seizure storage per day, two-wheeled."
+    values:
+      2025-11-10:
+        value: 13
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure storage per day, two-wheeled"
+ni_police_storage_per_day_le_3_5t:
+  description: "Northern Ireland police seizure storage per day, up to 3.5 tonnes: £26. For each 24 hours or part in custody (reg 6(3)). Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure storage per day, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized by the Northern Ireland police were kept, up to 3.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure storage per day, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure storage per day, up to 3.5 tonnes."
+    values:
+      2025-11-10:
+        value: 26
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure storage per day, up to 3.5 tonnes"
+ni_police_storage_per_day_3_5_to_7_5t:
+  description: "Northern Ireland police seizure storage per day, over 3.5 to 7.5 tonnes: £32. For each 24 hours or part in custody (reg 6(3)). Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure storage per day, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized by the Northern Ireland police were kept, over 3.5 to 7.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure storage per day, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure storage per day, over 3.5 to 7.5 tonnes."
+    values:
+      2025-11-10:
+        value: 32
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure storage per day, over 3.5 to 7.5 tonnes"
+ni_police_storage_per_day_7_5_to_18t:
+  description: "Northern Ireland police seizure storage per day, over 7.5 to 18 tonnes: £38. For each 24 hours or part in custody (reg 6(3)). Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure storage per day, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized by the Northern Ireland police were kept, over 7.5 to 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure storage per day, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure storage per day, over 7.5 to 18 tonnes."
+    values:
+      2025-11-10:
+        value: 38
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure storage per day, over 7.5 to 18 tonnes"
+ni_police_storage_per_day_over_18t:
+  description: "Northern Ireland police seizure storage per day, over 18 tonnes: £45. For each 24 hours or part in custody (reg 6(3)). Set by SR 2008/494 reg 6 (vehicles seized for driving without insurance) and SR 2008/495 reg 6 (careless, inconsiderate or illegal off-road driving), the same in both, for vehicles seized from 10 November 2025. The owner or registered keeper pays before release (reg 5(1)), which can be a business; a keeper who did not know of the use and could not prevent it is excused (reg 5(5)). The earlier sums were not read, so they are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland police seizure storage per day, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Police Service of Northern Ireland (authorised person)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized by the Northern Ireland police were kept, over 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2025-11-10: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland police seizure storage per day, over 18 tonnes in force"
+  amount:
+    description: "Northern Ireland police seizure storage per day, over 18 tonnes."
+    values:
+      2025-11-10:
+        value: 45
+        metadata:
+          reference:
+            - title: "Road Traffic (NI) Order 1981 and Criminal Justice (NI) Order 2008 (Retention and Disposal of Seized Motor Vehicles) Regulations (NI) 2008 (SR 2008/494 and SR 2008/495) reg 6, Tables substituted by SR 2025/168 and SR 2025/167 for vehicles seized from 10 November 2025"
+              href: https://www.legislation.gov.uk/nisr/2008/494/regulation/6
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland police seizure storage per day, over 18 tonnes"
+ni_roadside_immobilisation_release:
+  description: "Northern Ireland roadside prohibition clamp release charge: £80 (SR 2012/19 reg 4(4)). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition clamp release"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles released from a clamp after a roadside prohibition in Northern Ireland"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition clamp release in force"
+  amount:
+    description: "Northern Ireland roadside prohibition clamp release."
+    values:
+      2012-04-23:
+        value: 80
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition clamp release"
+ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_le_3_5t:
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes: £150. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes."
+    values:
+      2012-04-23:
+        value: 150
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, up to 3.5 tonnes"
+ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_3_5_to_7_5t:
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes: £200. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes."
+    values:
+      2012-04-23:
+        value: 200
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 3.5 to 7.5 tonnes"
+ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_7_5_to_18t:
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes: £350. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes."
+    values:
+      2012-04-23:
+        value: 350
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 7.5 to 18 tonnes"
+ni_roadside_removal_on_road_upright_undamaged_or_two_wheeled_over_18t:
+  description: "Northern Ireland roadside prohibition removal charge, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes: £350. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes."
+    values:
+      2012-04-23:
+        value: 350
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, upright and not substantially damaged, or any two-wheeled vehicle, over 18 tonnes"
+ni_roadside_removal_on_road_overturned_or_damaged_le_3_5t:
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, up to 3.5 tonnes: £250. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, not upright or substantially damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, up to 3.5 tonnes."
+    values:
+      2012-04-23:
+        value: 250
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, up to 3.5 tonnes"
+ni_roadside_removal_on_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £650. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2012-04-23:
+        value: 650
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+ni_roadside_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £2,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2012-04-23:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+ni_roadside_removal_on_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £3,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2012-04-23:
+        value: 3000
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+ni_roadside_removal_on_road_overturned_or_damaged_over_18t_unladen:
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 18 tonnes, unladen: £3,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, not upright or substantially damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, unladen."
+    values:
+      2012-04-23:
+        value: 3000
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, unladen"
+ni_roadside_removal_on_road_overturned_or_damaged_over_18t_laden:
+  description: "Northern Ireland roadside prohibition removal charge, on road, not upright or substantially damaged, over 18 tonnes, laden: £4,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, on road, not upright or substantially damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, laden."
+    values:
+      2012-04-23:
+        value: 4500
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, on road, not upright or substantially damaged, over 18 tonnes, laden"
+ni_roadside_removal_off_road_upright_undamaged_le_3_5t:
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, up to 3.5 tonnes: £200. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, upright and not substantially damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, up to 3.5 tonnes."
+    values:
+      2012-04-23:
+        value: 200
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, up to 3.5 tonnes"
+ni_roadside_removal_off_road_upright_undamaged_3_5_to_7_5t:
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes: £650. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2012-04-23:
+        value: 650
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 3.5 to 7.5 tonnes"
+ni_roadside_removal_off_road_upright_undamaged_7_5_to_18t_unladen:
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen: £1,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2012-04-23:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, unladen"
+ni_roadside_removal_off_road_upright_undamaged_7_5_to_18t_laden:
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden: £1,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2012-04-23:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 7.5 to 18 tonnes, laden"
+ni_roadside_removal_off_road_upright_undamaged_over_18t_unladen:
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 18 tonnes, unladen: £1,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, upright and not substantially damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, unladen."
+    values:
+      2012-04-23:
+        value: 1500
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, unladen"
+ni_roadside_removal_off_road_upright_undamaged_over_18t_laden:
+  description: "Northern Ireland roadside prohibition removal charge, off road, upright and not substantially damaged, over 18 tonnes, laden: £2,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, upright and not substantially damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, laden."
+    values:
+      2012-04-23:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, upright and not substantially damaged, over 18 tonnes, laden"
+ni_roadside_removal_off_road_overturned_or_damaged_le_3_5t:
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, up to 3.5 tonnes: £300. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, not upright or substantially damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, up to 3.5 tonnes."
+    values:
+      2012-04-23:
+        value: 300
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, up to 3.5 tonnes"
+ni_roadside_removal_off_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes: £850. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2012-04-23:
+        value: 850
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 3.5 to 7.5 tonnes"
+ni_roadside_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen: £3,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2012-04-23:
+        value: 3000
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, unladen"
+ni_roadside_removal_off_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden: £4,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2012-04-23:
+        value: 4500
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 7.5 to 18 tonnes, laden"
+ni_roadside_removal_off_road_overturned_or_damaged_over_18t_unladen:
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 18 tonnes, unladen: £4,500. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, not upright or substantially damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, unladen."
+    values:
+      2012-04-23:
+        value: 4500
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, unladen"
+ni_roadside_removal_off_road_overturned_or_damaged_over_18t_laden:
+  description: "Northern Ireland roadside prohibition removal charge, off road, not upright or substantially damaged, over 18 tonnes, laden: £6,000. SR 2012/19 reg 15(2) Table 1. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed under northern ireland roadside prohibition rules, off road, not upright or substantially damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, laden."
+    values:
+      2012-04-23:
+        value: 6000
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition removal, off road, not upright or substantially damaged, over 18 tonnes, laden"
+ni_roadside_storage_per_day_two_wheeled:
+  description: "Northern Ireland roadside prohibition storage per day, two-wheeled: £10. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition storage per day, two-wheeled"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed after a Northern Ireland roadside prohibition were kept, two-wheeled"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition storage per day, two-wheeled in force"
+  amount:
+    description: "Northern Ireland roadside prohibition storage per day, two-wheeled."
+    values:
+      2012-04-23:
+        value: 10
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition storage per day, two-wheeled"
+ni_roadside_storage_per_day_le_3_5t:
+  description: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes: £20. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed after a Northern Ireland roadside prohibition were kept, up to 3.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes."
+    values:
+      2012-04-23:
+        value: 20
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition storage per day, up to 3.5 tonnes"
+ni_roadside_storage_per_day_3_5_to_7_5t:
+  description: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes: £25. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed after a Northern Ireland roadside prohibition were kept, over 3.5 to 7.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes."
+    values:
+      2012-04-23:
+        value: 25
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition storage per day, over 3.5 to 7.5 tonnes"
+ni_roadside_storage_per_day_7_5_to_18t:
+  description: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes: £30. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed after a Northern Ireland roadside prohibition were kept, over 7.5 to 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes."
+    values:
+      2012-04-23:
+        value: 30
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition storage per day, over 7.5 to 18 tonnes"
+ni_roadside_storage_per_day_over_18t:
+  description: "Northern Ireland roadside prohibition storage per day, over 18 tonnes: £35. For each 24 hours or part (SR 2012/19 reg 15(3) Table 2). For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition storage per day, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed after a Northern Ireland roadside prohibition were kept, over 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition storage per day, over 18 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition storage per day, over 18 tonnes."
+    values:
+      2012-04-23:
+        value: 35
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition storage per day, over 18 tonnes"
+ni_roadside_disposal_two_wheeled:
+  description: "Northern Ireland roadside prohibition disposal, two-wheeled: £50. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition disposal, two-wheeled"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed after a Northern Ireland roadside prohibition and disposed of, two-wheeled"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition disposal, two-wheeled in force"
+  amount:
+    description: "Northern Ireland roadside prohibition disposal, two-wheeled."
+    values:
+      2012-04-23:
+        value: 50
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/16
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition disposal, two-wheeled"
+ni_roadside_disposal_le_3_5t:
+  description: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes: £75. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed after a Northern Ireland roadside prohibition and disposed of, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes."
+    values:
+      2012-04-23:
+        value: 75
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/16
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition disposal, up to 3.5 tonnes"
+ni_roadside_disposal_3_5_to_7_5t:
+  description: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes: £100. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed after a Northern Ireland roadside prohibition and disposed of, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes."
+    values:
+      2012-04-23:
+        value: 100
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/16
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition disposal, over 3.5 to 7.5 tonnes"
+ni_roadside_disposal_7_5_to_18t:
+  description: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes: £125. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed after a Northern Ireland roadside prohibition and disposed of, over 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes."
+    values:
+      2012-04-23:
+        value: 125
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/16
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition disposal, over 7.5 to 18 tonnes"
+ni_roadside_disposal_over_18t:
+  description: "Northern Ireland roadside prohibition disposal, over 18 tonnes: £150. SR 2012/19 reg 16. For goods vehicles, buses and foreign vehicles prohibited from being driven, or held for an unpaid roadside deposit. Recoverable from the vehicle's owner or the person in charge of it (reg 17), which can be an operator. No amendment to the sums is shown. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland roadside prohibition disposal, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed after a Northern Ireland roadside prohibition and disposed of, over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2012-04-23: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland roadside prohibition disposal, over 18 tonnes in force"
+  amount:
+    description: "Northern Ireland roadside prohibition disposal, over 18 tonnes."
+    values:
+      2012-04-23:
+        value: 150
+        metadata:
+          reference:
+            - title: "Road Traffic (Immobilisation, Removal and Disposal of Vehicles) Regulations (Northern Ireland) 2012 (SR 2012/19) regs 4, 15 and 16; earliest in-force date shown 23 April 2012"
+              href: https://www.legislation.gov.uk/nisr/2012/19/regulation/16
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland roadside prohibition disposal, over 18 tonnes"
+ni_taxi_release_application:
+  description: "Fee for an application to release a seized vehicle: £30 in every weight band (SR 2016/90 Sch 1). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi release application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Applications to release vehicles seized under the Taxis Act (Northern Ireland) 2008"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi release application in force"
+  amount:
+    description: "Northern Ireland seized taxi release application."
+    values:
+      2016-05-31:
+        value: 30
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi release application"
+ni_taxi_removal_le_3_5t:
+  description: "Removal charge for a vehicle seized under the Taxis Act, up to 3.5 tonnes: £150 (SR 2016/90 Sch 1). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi removal, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles seized under the Taxis Act (Northern Ireland) 2008 and removed, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi removal, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi removal, up to 3.5 tonnes."
+    values:
+      2016-05-31:
+        value: 150
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi removal, up to 3.5 tonnes"
+ni_taxi_removal_3_5_to_7_5t:
+  description: "Removal charge for a vehicle seized under the Taxis Act, over 3.5 to 7.5 tonnes: £200 (SR 2016/90 Sch 1). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi removal, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles seized under the Taxis Act (Northern Ireland) 2008 and removed, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi removal, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi removal, over 3.5 to 7.5 tonnes."
+    values:
+      2016-05-31:
+        value: 200
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi removal, over 3.5 to 7.5 tonnes"
+ni_taxi_removal_7_5_to_18t:
+  description: "Removal charge for a vehicle seized under the Taxis Act, over 7.5 to 18 tonnes: £350 (SR 2016/90 Sch 1). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi removal, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles seized under the Taxis Act (Northern Ireland) 2008 and removed, over 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi removal, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi removal, over 7.5 to 18 tonnes."
+    values:
+      2016-05-31:
+        value: 350
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi removal, over 7.5 to 18 tonnes"
+ni_taxi_removal_over_18t:
+  description: "Removal charge for a vehicle seized under the Taxis Act, over 18 tonnes: £350 (SR 2016/90 Sch 1). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi removal, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles seized under the Taxis Act (Northern Ireland) 2008 and removed, over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi removal, over 18 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi removal, over 18 tonnes."
+    values:
+      2016-05-31:
+        value: 350
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi removal, over 18 tonnes"
+ni_taxi_retention_per_day_le_3_5t:
+  description: "Retention charge for a vehicle seized under the Taxis Act, up to 3.5 tonnes: £20 for each 24 hours or part (SR 2016/90 Sch 1, reg 8(2)). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi retention per day, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized under the Taxis Act (Northern Ireland) 2008 were kept, up to 3.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi retention per day, up to 3.5 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi retention per day, up to 3.5 tonnes."
+    values:
+      2016-05-31:
+        value: 20
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi retention per day, up to 3.5 tonnes"
+ni_taxi_retention_per_day_3_5_to_7_5t:
+  description: "Retention charge for a vehicle seized under the Taxis Act, over 3.5 to 7.5 tonnes: £25 for each 24 hours or part (SR 2016/90 Sch 1, reg 8(2)). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi retention per day, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized under the Taxis Act (Northern Ireland) 2008 were kept, over 3.5 to 7.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi retention per day, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi retention per day, over 3.5 to 7.5 tonnes."
+    values:
+      2016-05-31:
+        value: 25
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi retention per day, over 3.5 to 7.5 tonnes"
+ni_taxi_retention_per_day_7_5_to_18t:
+  description: "Retention charge for a vehicle seized under the Taxis Act, over 7.5 to 18 tonnes: £30 for each 24 hours or part (SR 2016/90 Sch 1, reg 8(2)). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi retention per day, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized under the Taxis Act (Northern Ireland) 2008 were kept, over 7.5 to 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi retention per day, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi retention per day, over 7.5 to 18 tonnes."
+    values:
+      2016-05-31:
+        value: 30
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi retention per day, over 7.5 to 18 tonnes"
+ni_taxi_retention_per_day_over_18t:
+  description: "Retention charge for a vehicle seized under the Taxis Act, over 18 tonnes: £35 for each 24 hours or part (SR 2016/90 Sch 1, reg 8(2)). Payable by the owner of the vehicle on applying for its release (regs 7(1) and 8(1)), which can be a taxi business; an owner who did not know of the use, did not consent and could not have prevented it is excused (reg 7(3)). Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi retention per day, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles seized under the Taxis Act (Northern Ireland) 2008 were kept, over 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi retention per day, over 18 tonnes in force"
+  amount:
+    description: "Northern Ireland seized taxi retention per day, over 18 tonnes."
+    values:
+      2016-05-31:
+        value: 35
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi retention per day, over 18 tonnes"
+ni_taxi_equipment_release_application:
+  description: "Fee for an application to release seized equipment or items: £30 (SR 2016/90 reg 11(2)). Payable by the owner of the equipment; reg 11(4) excuses an owner who did not know of the use. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland seized taxi equipment release application"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Applications to release equipment or items seized under the Taxis Act (Northern Ireland) 2008"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-05-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland seized taxi equipment release application in force"
+  amount:
+    description: "Northern Ireland seized taxi equipment release application."
+    values:
+      2016-05-31:
+        value: 30
+        metadata:
+          reference:
+            - title: "Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016"
+              href: https://www.legislation.gov.uk/nisr/2016/90
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland seized taxi equipment release application"
