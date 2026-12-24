@@ -908,11 +908,9 @@ class Simulation(CoreSimulation):
         new baseline. Populations that no simulation made, which hold no
         inputs yet, leave ``baseline`` as it was.
 
-        The stored Universal Credit health elements are worked out again
-        under each simulation's own policy, for the years in which both
-        simulations have the rebalancing switched on. In a year with it on in
-        only one of them, the element is the one the other left: its stored
-        amount, or none, and then the formula's amount for new claimants.
+        The Universal Credit health elements that the other simulation stored
+        when it was built are among the values taken, so this simulation and
+        its new baseline keep the other's amounts.
 
         Raises:
             ValueError: If the other simulation is a household subset
@@ -989,14 +987,6 @@ class Simulation(CoreSimulation):
             self.branches = {}
         if isinstance(donor, Simulation):
             self._adopt_data_records(donor)
-            if (
-                donor._rebalanced_awards_stale
-                or getattr(donor, "changed_from_baseline", False)
-                or getattr(self, "changed_from_baseline", False)
-            ):
-                # The health elements the donor stored may follow other rules
-                # than this simulation's, or inputs it has since changed.
-                self._mark_rebalanced_awards_stale()
         self._capture_cgt_supplied_inputs()
         if donor is not None:
             self._rebuild_baseline(given)
@@ -1023,6 +1013,13 @@ class Simulation(CoreSimulation):
         # definitions, which its reform may have changed.
         baseline._bind_to_tax_benefit_system()
         self.baseline = baseline
+        # A simulation and its baselines share one dataset, as when built, so
+        # keep one copy of it.
+        while baseline is not None:
+            baseline.dataset = self.dataset
+            # What an export leaves out depends on the baseline's own rules.
+            baseline._update_split_exports()
+            baseline = baseline.baseline
 
     def _check_branch_inputs(self, donor: CoreSimulation, adopted) -> None:
         """Refuse inputs copied from ``donor`` that this simulation would not
@@ -1068,7 +1065,18 @@ class Simulation(CoreSimulation):
             **self._cgt_input_provenance,
         }
         if getattr(self, "input_variables", None) is not None:
-            self.input_variables = self.get_known_variables()
+            # The populations look variables up in the donor's tax-benefit
+            # system, which need not have all of this one's. So list the inputs
+            # from what they hold, in the order get_known_variables gives.
+            held = {
+                name
+                for population in self.populations.values()
+                for name, holder in population._holders.items()
+                if holder.get_known_periods()
+            }
+            self.input_variables = [
+                name for name in self.tax_benefit_system.variables if name in held
+            ]
         # Whether the dataset leaves out a State Pension split depends on this
         # simulation's rules, not the donor's.
         self._update_split_exports()
