@@ -1,0 +1,388 @@
+# Worked cases for the removed_vehicles rows of the fee table.
+
+- name: removed_vehicles.scotland_removal_two_wheeled, 2 units at 190 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_two_wheeled: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_two_wheeled: [380]
+
+- name: removed_vehicles.scotland_removal_on_road_upright_undamaged_le_3_5t, 2 units at 190 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_upright_undamaged_le_3_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_upright_undamaged_le_3_5t: [380]
+
+- name: removed_vehicles.scotland_removal_on_road_upright_undamaged_3_5_to_7_5t, 2 units at 250 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_upright_undamaged_3_5_to_7_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_upright_undamaged_3_5_to_7_5t: [500]
+
+- name: removed_vehicles.scotland_removal_on_road_upright_undamaged_7_5_to_18t, 2 units at 440 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_upright_undamaged_7_5_to_18t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_upright_undamaged_7_5_to_18t: [880]
+
+- name: removed_vehicles.scotland_removal_on_road_upright_undamaged_over_18t, 2 units at 440 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_upright_undamaged_over_18t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_upright_undamaged_over_18t: [880]
+
+- name: removed_vehicles.scotland_removal_on_road_overturned_or_damaged_le_3_5t, 2 units at 315 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_le_3_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_le_3_5t: [630]
+
+- name: removed_vehicles.scotland_removal_on_road_overturned_or_damaged_3_5_to_7_5t, 2 units at 820 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_3_5_to_7_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_3_5_to_7_5t: [1640]
+
+- name: removed_vehicles.scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen, 2 units at 2525 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen: [5050]
+
+- name: removed_vehicles.scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_laden, 2 units at 3790 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_laden: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_laden: [7580]
+
+- name: removed_vehicles.scotland_removal_on_road_overturned_or_damaged_over_18t_unladen, 2 units at 3790 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_over_18t_unladen: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_over_18t_unladen: [7580]
+
+- name: removed_vehicles.scotland_removal_on_road_overturned_or_damaged_over_18t_laden, 2 units at 5680 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_over_18t_laden: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_on_road_overturned_or_damaged_over_18t_laden: [11360]
+
+- name: removed_vehicles.scotland_removal_off_road_upright_undamaged_le_3_5t, 2 units at 250 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_upright_undamaged_le_3_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_upright_undamaged_le_3_5t: [500]
+
+- name: removed_vehicles.scotland_removal_off_road_upright_undamaged_3_5_to_7_5t, 2 units at 505 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_upright_undamaged_3_5_to_7_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_upright_undamaged_3_5_to_7_5t: [1010]
+
+- name: removed_vehicles.scotland_removal_off_road_upright_undamaged_7_5_to_18t_unladen, 2 units at 1260 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_upright_undamaged_7_5_to_18t_unladen: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_upright_undamaged_7_5_to_18t_unladen: [2520]
+
+- name: removed_vehicles.scotland_removal_off_road_upright_undamaged_7_5_to_18t_laden, 2 units at 1890 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_upright_undamaged_7_5_to_18t_laden: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_upright_undamaged_7_5_to_18t_laden: [3780]
+
+- name: removed_vehicles.scotland_removal_off_road_upright_undamaged_over_18t_unladen, 2 units at 1890 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_upright_undamaged_over_18t_unladen: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_upright_undamaged_over_18t_unladen: [3780]
+
+- name: removed_vehicles.scotland_removal_off_road_upright_undamaged_over_18t_laden, 2 units at 2525 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_upright_undamaged_over_18t_laden: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_upright_undamaged_over_18t_laden: [5050]
+
+- name: removed_vehicles.scotland_removal_off_road_overturned_or_damaged_le_3_5t, 2 units at 380 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_le_3_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_le_3_5t: [760]
+
+- name: removed_vehicles.scotland_removal_off_road_overturned_or_damaged_3_5_to_7_5t, 2 units at 1075 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_3_5_to_7_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_3_5_to_7_5t: [2150]
+
+- name: removed_vehicles.scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen, 2 units at 3790 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen: [7580]
+
+- name: removed_vehicles.scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_laden, 2 units at 5680 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_laden: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_laden: [11360]
+
+- name: removed_vehicles.scotland_removal_off_road_overturned_or_damaged_over_18t_unladen, 2 units at 5680 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_over_18t_unladen: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_over_18t_unladen: [11360]
+
+- name: removed_vehicles.scotland_removal_off_road_overturned_or_damaged_over_18t_laden, 2 units at 7570 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_over_18t_laden: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_off_road_overturned_or_damaged_over_18t_laden: [15140]
+
+- name: removed_vehicles.scotland_removal_mileage, 2 units at 1.1 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_mileage: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_mileage: [2.2]
+
+- name: removed_vehicles.scotland_removal_ferry, 2 units at 125 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_removal_ferry: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_removal_ferry: [250]
+
+- name: removed_vehicles.scotland_storage_per_day_two_wheeled, 2 units at 13 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_storage_per_day_two_wheeled: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_storage_per_day_two_wheeled: [26]
+
+- name: removed_vehicles.scotland_storage_per_day_le_3_5t, 2 units at 25 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_storage_per_day_le_3_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_storage_per_day_le_3_5t: [50]
+
+- name: removed_vehicles.scotland_storage_per_day_3_5_to_7_5t, 2 units at 32 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_storage_per_day_3_5_to_7_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_storage_per_day_3_5_to_7_5t: [64]
+
+- name: removed_vehicles.scotland_storage_per_day_7_5_to_18t, 2 units at 38 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_storage_per_day_7_5_to_18t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_storage_per_day_7_5_to_18t: [76]
+
+- name: removed_vehicles.scotland_storage_per_day_over_18t, 2 units at 44 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_storage_per_day_over_18t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_storage_per_day_over_18t: [88]
+
+- name: removed_vehicles.scotland_disposal_two_wheeled, 2 units at 63 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_disposal_two_wheeled: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_disposal_two_wheeled: [126]
+
+- name: removed_vehicles.scotland_disposal_le_3_5t, 2 units at 95 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_disposal_le_3_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_disposal_le_3_5t: [190]
+
+- name: removed_vehicles.scotland_disposal_3_5_to_7_5t, 2 units at 126 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_disposal_3_5_to_7_5t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_disposal_3_5_to_7_5t: [252]
+
+- name: removed_vehicles.scotland_disposal_7_5_to_18t, 2 units at 158 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_disposal_7_5_to_18t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_disposal_7_5_to_18t: [316]
+
+- name: removed_vehicles.scotland_disposal_over_18t, 2 units at 189 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__scotland_disposal_over_18t: [2]
+  output:
+    firm_fee__removed_vehicles__scotland_disposal_over_18t: [378]
+
+- name: removed_vehicles.wales_cpe_removal, 2 units at 105 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__wales_cpe_removal: [2]
+  output:
+    firm_fee__removed_vehicles__wales_cpe_removal: [210]
+
+- name: removed_vehicles.wales_cpe_storage_per_day, 2 units at 12 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__wales_cpe_storage_per_day: [2]
+  output:
+    firm_fee__removed_vehicles__wales_cpe_storage_per_day: [24]
+
+- name: removed_vehicles.wales_cpe_disposal, 2 units at 50 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__wales_cpe_disposal: [2]
+  output:
+    firm_fee__removed_vehicles__wales_cpe_disposal: [100]
+
+- name: removed_vehicles.wales_cpe_immobilisation_release, 2 units at 40 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__wales_cpe_immobilisation_release: [2]
+  output:
+    firm_fee__removed_vehicles__wales_cpe_immobilisation_release: [80]
+
+- name: removed_vehicles.ni_parking_removal, 2 units at 105 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__ni_parking_removal: [2]
+  output:
+    firm_fee__removed_vehicles__ni_parking_removal: [210]
+
+- name: removed_vehicles.ni_parking_storage_per_day, 2 units at 12 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__ni_parking_storage_per_day: [2]
+  output:
+    firm_fee__removed_vehicles__ni_parking_storage_per_day: [24]
+
+- name: removed_vehicles.ni_parking_disposal, 2 units at 50 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__ni_parking_disposal: [2]
+  output:
+    firm_fee__removed_vehicles__ni_parking_disposal: [100]
+
+- name: removed_vehicles.ni_parking_immobilisation_release, 2 units at 40 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__removed_vehicles__ni_parking_immobilisation_release: [2]
+  output:
+    firm_fee__removed_vehicles__ni_parking_immobilisation_release: [80]

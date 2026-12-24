@@ -1335,3 +1335,1427 @@ london_clamp_release:
     metadata:
       unit: currency-GBP
       label: "London clamp release"
+# Scotland: police and council removals under SSI 2019/230, from 10 October 2019, read 24
+# December 2026 (as made). Wales: council civil enforcement charges under WSI 2013/1969, from
+# 2 November 2013. Northern Ireland: Department for Infrastructure parking removals and
+# clamping under SR 2006/337 and SR 2006/339, from 30 October 2006. Not yet coded: the
+# Northern Ireland police, roadside prohibition and taxi seizure tables.
+scotland_removal_two_wheeled:
+  description: "The charge for removing a vehicle in Scotland, two-wheeled, any position or condition: £190 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, two-wheeled, any position or condition"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, two-wheeled, any position or condition"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, two-wheeled, any position or condition in force"
+  amount:
+    description: "Scotland vehicle removal, two-wheeled, any position or condition."
+    values:
+      2019-10-10:
+        value: 190
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, two-wheeled, any position or condition"
+scotland_removal_on_road_upright_undamaged_le_3_5t:
+  description: "The charge for removing a vehicle in Scotland, on road, upright and not significantly damaged, up to 3.5 tonnes: £190 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, upright and not significantly damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, upright and not significantly damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, on road, upright and not significantly damaged, up to 3.5 tonnes."
+    values:
+      2019-10-10:
+        value: 190
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, up to 3.5 tonnes"
+scotland_removal_on_road_upright_undamaged_3_5_to_7_5t:
+  description: "The charge for removing a vehicle in Scotland, on road, upright and not significantly damaged, over 3.5 to 7.5 tonnes: £250 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, upright and not significantly damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, on road, upright and not significantly damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2019-10-10:
+        value: 250
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 3.5 to 7.5 tonnes"
+scotland_removal_on_road_upright_undamaged_7_5_to_18t:
+  description: "The charge for removing a vehicle in Scotland, on road, upright and not significantly damaged, over 7.5 to 18 tonnes: £440 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, upright and not significantly damaged, over 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, on road, upright and not significantly damaged, over 7.5 to 18 tonnes."
+    values:
+      2019-10-10:
+        value: 440
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 7.5 to 18 tonnes"
+scotland_removal_on_road_upright_undamaged_over_18t:
+  description: "The charge for removing a vehicle in Scotland, on road, upright and not significantly damaged, over 18 tonnes: £440 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, upright and not significantly damaged, over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 18 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, on road, upright and not significantly damaged, over 18 tonnes."
+    values:
+      2019-10-10:
+        value: 440
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, upright and not significantly damaged, over 18 tonnes"
+scotland_removal_on_road_overturned_or_damaged_le_3_5t:
+  description: "The charge for removing a vehicle in Scotland, on road, not upright or significantly damaged, up to 3.5 tonnes: £315 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, not upright or significantly damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, not upright or significantly damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, on road, not upright or significantly damaged, up to 3.5 tonnes."
+    values:
+      2019-10-10:
+        value: 315
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, up to 3.5 tonnes"
+scotland_removal_on_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "The charge for removing a vehicle in Scotland, on road, not upright or significantly damaged, over 3.5 to 7.5 tonnes: £820 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, not upright or significantly damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, on road, not upright or significantly damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2019-10-10:
+        value: 820
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 3.5 to 7.5 tonnes"
+scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "The charge for removing a vehicle in Scotland, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen: £2,525 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2019-10-10:
+        value: 2525
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen"
+scotland_removal_on_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "The charge for removing a vehicle in Scotland, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden: £3,790 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2019-10-10:
+        value: 3790
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden"
+scotland_removal_on_road_overturned_or_damaged_over_18t_unladen:
+  description: "The charge for removing a vehicle in Scotland, on road, not upright or significantly damaged, over 18 tonnes, unladen: £3,790 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, not upright or significantly damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, unladen."
+    values:
+      2019-10-10:
+        value: 3790
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, unladen"
+scotland_removal_on_road_overturned_or_damaged_over_18t_laden:
+  description: "The charge for removing a vehicle in Scotland, on road, not upright or significantly damaged, over 18 tonnes, laden: £5,680 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, on road, not upright or significantly damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, laden."
+    values:
+      2019-10-10:
+        value: 5680
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, on road, not upright or significantly damaged, over 18 tonnes, laden"
+scotland_removal_off_road_upright_undamaged_le_3_5t:
+  description: "The charge for removing a vehicle in Scotland, off road, upright and not significantly damaged, up to 3.5 tonnes: £250 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, upright and not significantly damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, upright and not significantly damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, off road, upright and not significantly damaged, up to 3.5 tonnes."
+    values:
+      2019-10-10:
+        value: 250
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, up to 3.5 tonnes"
+scotland_removal_off_road_upright_undamaged_3_5_to_7_5t:
+  description: "The charge for removing a vehicle in Scotland, off road, upright and not significantly damaged, over 3.5 to 7.5 tonnes: £505 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, upright and not significantly damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, off road, upright and not significantly damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2019-10-10:
+        value: 505
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 3.5 to 7.5 tonnes"
+scotland_removal_off_road_upright_undamaged_7_5_to_18t_unladen:
+  description: "The charge for removing a vehicle in Scotland, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, unladen: £1,260 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2019-10-10:
+        value: 1260
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, unladen"
+scotland_removal_off_road_upright_undamaged_7_5_to_18t_laden:
+  description: "The charge for removing a vehicle in Scotland, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, laden: £1,890 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2019-10-10:
+        value: 1890
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 7.5 to 18 tonnes, laden"
+scotland_removal_off_road_upright_undamaged_over_18t_unladen:
+  description: "The charge for removing a vehicle in Scotland, off road, upright and not significantly damaged, over 18 tonnes, unladen: £1,890 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, upright and not significantly damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, unladen."
+    values:
+      2019-10-10:
+        value: 1890
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, unladen"
+scotland_removal_off_road_upright_undamaged_over_18t_laden:
+  description: "The charge for removing a vehicle in Scotland, off road, upright and not significantly damaged, over 18 tonnes, laden: £2,525 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, upright and not significantly damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, laden."
+    values:
+      2019-10-10:
+        value: 2525
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, upright and not significantly damaged, over 18 tonnes, laden"
+scotland_removal_off_road_overturned_or_damaged_le_3_5t:
+  description: "The charge for removing a vehicle in Scotland, off road, not upright or significantly damaged, up to 3.5 tonnes: £380 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, not upright or significantly damaged, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, not upright or significantly damaged, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, up to 3.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, off road, not upright or significantly damaged, up to 3.5 tonnes."
+    values:
+      2019-10-10:
+        value: 380
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, up to 3.5 tonnes"
+scotland_removal_off_road_overturned_or_damaged_3_5_to_7_5t:
+  description: "The charge for removing a vehicle in Scotland, off road, not upright or significantly damaged, over 3.5 to 7.5 tonnes: £1,075 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, not upright or significantly damaged, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle removal, off road, not upright or significantly damaged, over 3.5 to 7.5 tonnes."
+    values:
+      2019-10-10:
+        value: 1075
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 3.5 to 7.5 tonnes"
+scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_unladen:
+  description: "The charge for removing a vehicle in Scotland, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen: £3,790 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen in force"
+  amount:
+    description: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen."
+    values:
+      2019-10-10:
+        value: 3790
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, unladen"
+scotland_removal_off_road_overturned_or_damaged_7_5_to_18t_laden:
+  description: "The charge for removing a vehicle in Scotland, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden: £5,680 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden in force"
+  amount:
+    description: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden."
+    values:
+      2019-10-10:
+        value: 5680
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 7.5 to 18 tonnes, laden"
+scotland_removal_off_road_overturned_or_damaged_over_18t_unladen:
+  description: "The charge for removing a vehicle in Scotland, off road, not upright or significantly damaged, over 18 tonnes, unladen: £5,680 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, unladen"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, not upright or significantly damaged, over 18 tonnes, unladen"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, unladen in force"
+  amount:
+    description: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, unladen."
+    values:
+      2019-10-10:
+        value: 5680
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, unladen"
+scotland_removal_off_road_overturned_or_damaged_over_18t_laden:
+  description: "The charge for removing a vehicle in Scotland, off road, not upright or significantly damaged, over 18 tonnes, laden: £7,570 (SSI 2019/230 Sch 1 Part 1). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, laden"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland, off road, not upright or significantly damaged, over 18 tonnes, laden"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, laden in force"
+  amount:
+    description: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, laden."
+    values:
+      2019-10-10:
+        value: 7570
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, off road, not upright or significantly damaged, over 18 tonnes, laden"
+scotland_removal_mileage:
+  description: "£1.10 a mile over 40 miles, measured from and back to the operator's base, added to the removal charge (SSI 2019/230 reg 3(3)(a)). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, miles over 40"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Miles over 40 driven to remove vehicles in Scotland (from and back to the operator's base)"
+          unit: mile
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, miles over 40 in force"
+  amount:
+    description: "Scotland vehicle removal, miles over 40."
+    values:
+      2019-10-10:
+        value: 1.1
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, miles over 40"
+scotland_removal_ferry:
+  description: "£125 for each ferry journey needed to remove the vehicle, added to the removal charge (SSI 2019/230 reg 3(3)(b)). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle removal, ferry journey"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Ferry journeys needed to remove vehicles in Scotland"
+          unit: journey
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle removal, ferry journey in force"
+  amount:
+    description: "Scotland vehicle removal, ferry journey."
+    values:
+      2019-10-10:
+        value: 125
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/regulation/3
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle removal, ferry journey"
+scotland_storage_per_day_two_wheeled:
+  description: "Storage of a removed vehicle in Scotland, two-wheeled: £13 for each 24 hours or part (SSI 2019/230 reg 3(4) and Sch 1 Part 2). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle storage per day, two-wheeled"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed in Scotland were stored, two-wheeled"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle storage per day, two-wheeled in force"
+  amount:
+    description: "Scotland vehicle storage per day, two-wheeled."
+    values:
+      2019-10-10:
+        value: 13
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle storage per day, two-wheeled"
+scotland_storage_per_day_le_3_5t:
+  description: "Storage of a removed vehicle in Scotland, up to 3.5 tonnes: £25 for each 24 hours or part (SSI 2019/230 reg 3(4) and Sch 1 Part 2). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle storage per day, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed in Scotland were stored, up to 3.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle storage per day, up to 3.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle storage per day, up to 3.5 tonnes."
+    values:
+      2019-10-10:
+        value: 25
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle storage per day, up to 3.5 tonnes"
+scotland_storage_per_day_3_5_to_7_5t:
+  description: "Storage of a removed vehicle in Scotland, over 3.5 to 7.5 tonnes: £32 for each 24 hours or part (SSI 2019/230 reg 3(4) and Sch 1 Part 2). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle storage per day, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed in Scotland were stored, over 3.5 to 7.5 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle storage per day, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle storage per day, over 3.5 to 7.5 tonnes."
+    values:
+      2019-10-10:
+        value: 32
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle storage per day, over 3.5 to 7.5 tonnes"
+scotland_storage_per_day_7_5_to_18t:
+  description: "Storage of a removed vehicle in Scotland, over 7.5 to 18 tonnes: £38 for each 24 hours or part (SSI 2019/230 reg 3(4) and Sch 1 Part 2). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle storage per day, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed in Scotland were stored, over 7.5 to 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle storage per day, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Scotland vehicle storage per day, over 7.5 to 18 tonnes."
+    values:
+      2019-10-10:
+        value: 38
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle storage per day, over 7.5 to 18 tonnes"
+scotland_storage_per_day_over_18t:
+  description: "Storage of a removed vehicle in Scotland, over 18 tonnes: £44 for each 24 hours or part (SSI 2019/230 reg 3(4) and Sch 1 Part 2). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle storage per day, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Days (24-hour periods, part periods counted) vehicles removed in Scotland were stored, over 18 tonnes"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle storage per day, over 18 tonnes in force"
+  amount:
+    description: "Scotland vehicle storage per day, over 18 tonnes."
+    values:
+      2019-10-10:
+        value: 44
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle storage per day, over 18 tonnes"
+scotland_disposal_two_wheeled:
+  description: "Disposal of a removed vehicle in Scotland, two-wheeled: £63 (SSI 2019/230 Sch 1 Part 3). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle disposal, two-wheeled"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland and disposed of, two-wheeled"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle disposal, two-wheeled in force"
+  amount:
+    description: "Scotland vehicle disposal, two-wheeled."
+    values:
+      2019-10-10:
+        value: 63
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle disposal, two-wheeled"
+scotland_disposal_le_3_5t:
+  description: "Disposal of a removed vehicle in Scotland, up to 3.5 tonnes: £95 (SSI 2019/230 Sch 1 Part 3). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle disposal, up to 3.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland and disposed of, up to 3.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle disposal, up to 3.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle disposal, up to 3.5 tonnes."
+    values:
+      2019-10-10:
+        value: 95
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle disposal, up to 3.5 tonnes"
+scotland_disposal_3_5_to_7_5t:
+  description: "Disposal of a removed vehicle in Scotland, over 3.5 to 7.5 tonnes: £126 (SSI 2019/230 Sch 1 Part 3). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle disposal, over 3.5 to 7.5 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland and disposed of, over 3.5 to 7.5 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle disposal, over 3.5 to 7.5 tonnes in force"
+  amount:
+    description: "Scotland vehicle disposal, over 3.5 to 7.5 tonnes."
+    values:
+      2019-10-10:
+        value: 126
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle disposal, over 3.5 to 7.5 tonnes"
+scotland_disposal_7_5_to_18t:
+  description: "Disposal of a removed vehicle in Scotland, over 7.5 to 18 tonnes: £158 (SSI 2019/230 Sch 1 Part 3). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle disposal, over 7.5 to 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland and disposed of, over 7.5 to 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle disposal, over 7.5 to 18 tonnes in force"
+  amount:
+    description: "Scotland vehicle disposal, over 7.5 to 18 tonnes."
+    values:
+      2019-10-10:
+        value: 158
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle disposal, over 7.5 to 18 tonnes"
+scotland_disposal_over_18t:
+  description: "Disposal of a removed vehicle in Scotland, over 18 tonnes: £189 (SSI 2019/230 Sch 1 Part 3). Set in SSI 2019/230 for vehicles removed in Scotland from 10 October 2019; recoverable from the person responsible, usually the owner or keeper, which can be a business. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Scotland vehicle disposal, over 18 tonnes"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The police or the council (Scotland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed in Scotland and disposed of, over 18 tonnes"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-10-10: true
+    metadata:
+      unit: bool
+      label: "Scotland vehicle disposal, over 18 tonnes in force"
+  amount:
+    description: "Scotland vehicle disposal, over 18 tonnes."
+    values:
+      2019-10-10:
+        value: 189
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Sums and Charges etc.) (Scotland) Regulations 2019 (SSI 2019/230) reg 3 and Sch 1, as made; in force 10 October 2019"
+              href: https://www.legislation.gov.uk/ssi/2019/230/schedule/1
+    metadata:
+      unit: currency-GBP
+      label: "Scotland vehicle disposal, over 18 tonnes"
+wales_cpe_removal:
+  description: "Welsh council civil enforcement vehicle removal: £105 (Table 2 item 1) of WSI 2013/1969. Paid by whoever recovers the vehicle, usually the owner or keeper, which can be a business. The Welsh Ministers may permit a departure from the guidelines (para 4); none is coded. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Welsh council vehicle removal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The council (Wales)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by Welsh councils under civil parking enforcement"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Welsh council vehicle removal in force"
+  amount:
+    description: "Welsh council vehicle removal."
+    values:
+      2013-11-02:
+        value: 105
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969) Sch paras 2 and 3, as made; in force 2 November 2013"
+              href: https://www.legislation.gov.uk/wsi/2013/1969
+    metadata:
+      unit: currency-GBP
+      label: "Welsh council vehicle removal"
+wales_cpe_storage_per_day:
+  description: "Welsh council civil enforcement vehicle storage per day: £12 for each day or part day (Table 2 item 2) of WSI 2013/1969. Paid by whoever recovers the vehicle, usually the owner or keeper, which can be a business. The Welsh Ministers may permit a departure from the guidelines (para 4); none is coded. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Welsh council vehicle storage per day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The council (Wales)"
+      nations: UK
+      units:
+        input:
+          label: "Days or part days vehicles removed by Welsh councils were impounded"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Welsh council vehicle storage per day in force"
+  amount:
+    description: "Welsh council vehicle storage per day."
+    values:
+      2013-11-02:
+        value: 12
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969) Sch paras 2 and 3, as made; in force 2 November 2013"
+              href: https://www.legislation.gov.uk/wsi/2013/1969
+    metadata:
+      unit: currency-GBP
+      label: "Welsh council vehicle storage per day"
+wales_cpe_disposal:
+  description: "Welsh council civil enforcement vehicle disposal: £50 (Table 2 item 3) of WSI 2013/1969. Paid by whoever recovers the vehicle, usually the owner or keeper, which can be a business. The Welsh Ministers may permit a departure from the guidelines (para 4); none is coded. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Welsh council vehicle disposal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The council (Wales)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by Welsh councils and disposed of"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Welsh council vehicle disposal in force"
+  amount:
+    description: "Welsh council vehicle disposal."
+    values:
+      2013-11-02:
+        value: 50
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969) Sch paras 2 and 3, as made; in force 2 November 2013"
+              href: https://www.legislation.gov.uk/wsi/2013/1969
+    metadata:
+      unit: currency-GBP
+      label: "Welsh council vehicle disposal"
+wales_cpe_immobilisation_release:
+  description: "Welsh council civil enforcement vehicle clamp release: £40 (para 3) of WSI 2013/1969. Paid by whoever recovers the vehicle, usually the owner or keeper, which can be a business. The Welsh Ministers may permit a departure from the guidelines (para 4); none is coded. Published only as made. Carried forward, not a forecast."
+  metadata:
+    label: "Welsh council vehicle clamp release"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "The council (Wales)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles released from a clamp by Welsh councils"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-11-02: true
+    metadata:
+      unit: bool
+      label: "Welsh council vehicle clamp release in force"
+  amount:
+    description: "Welsh council vehicle clamp release."
+    values:
+      2013-11-02:
+        value: 40
+        metadata:
+          reference:
+            - title: "Civil Enforcement of Road Traffic Contraventions (Guidelines on Levels of Charges) (Wales) Order 2013 (WSI 2013/1969) Sch paras 2 and 3, as made; in force 2 November 2013"
+              href: https://www.legislation.gov.uk/wsi/2013/1969
+    metadata:
+      unit: currency-GBP
+      label: "Welsh council vehicle clamp release"
+ni_parking_removal:
+  description: "Northern Ireland parking enforcement vehicle removal: £105 (SR 2006/337 reg 3(a)). Paid to the Department for Infrastructure by the vehicle's owner on recovering it, which can be a business. In force 30 October 2006; published only as made, no amending instrument found by title. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland parking vehicle removal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the Department for Infrastructure for parking contraventions"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-10-30: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland parking vehicle removal in force"
+  amount:
+    description: "Northern Ireland parking vehicle removal."
+    values:
+      2006-10-30:
+        value: 105
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Charges) Regulations (Northern Ireland) 2006 (SR 2006/337) reg 3, as made; in force 30 October 2006"
+              href: https://www.legislation.gov.uk/nisr/2006/337
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland parking vehicle removal"
+ni_parking_storage_per_day:
+  description: "Northern Ireland parking enforcement vehicle storage per day: £12 for each 24 hours or part (SR 2006/337 reg 3(b)). Paid to the Department for Infrastructure by the vehicle's owner on recovering it, which can be a business. In force 30 October 2006; published only as made, no amending instrument found by title. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland parking vehicle storage per day"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "24-hour periods or part periods vehicles removed by the Department for Infrastructure were stored"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-10-30: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland parking vehicle storage per day in force"
+  amount:
+    description: "Northern Ireland parking vehicle storage per day."
+    values:
+      2006-10-30:
+        value: 12
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Charges) Regulations (Northern Ireland) 2006 (SR 2006/337) reg 3, as made; in force 30 October 2006"
+              href: https://www.legislation.gov.uk/nisr/2006/337
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland parking vehicle storage per day"
+ni_parking_disposal:
+  description: "Northern Ireland parking enforcement vehicle disposal: £50 (SR 2006/337 reg 3(c)). Paid to the Department for Infrastructure by the vehicle's owner on recovering it, which can be a business. In force 30 October 2006; published only as made, no amending instrument found by title. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland parking vehicle disposal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles removed by the Department for Infrastructure and disposed of"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-10-30: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland parking vehicle disposal in force"
+  amount:
+    description: "Northern Ireland parking vehicle disposal."
+    values:
+      2006-10-30:
+        value: 50
+        metadata:
+          reference:
+            - title: "Removal, Storage and Disposal of Vehicles (Prescribed Charges) Regulations (Northern Ireland) 2006 (SR 2006/337) reg 3, as made; in force 30 October 2006"
+              href: https://www.legislation.gov.uk/nisr/2006/337
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland parking vehicle disposal"
+ni_parking_immobilisation_release:
+  description: "Northern Ireland parking enforcement vehicle clamp release: £40 (SR 2006/339 reg 2). Paid to the Department for Infrastructure by the vehicle's owner on recovering it, which can be a business. In force 30 October 2006; published only as made, no amending instrument found by title. Carried forward, not a forecast."
+  metadata:
+    label: "Northern Ireland parking vehicle clamp release"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Department for Infrastructure (Northern Ireland)"
+      nations: UK
+      units:
+        input:
+          label: "Vehicles released from a clamp by the Department for Infrastructure"
+          unit: vehicle
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-10-30: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland parking vehicle clamp release in force"
+  amount:
+    description: "Northern Ireland parking vehicle clamp release."
+    values:
+      2006-10-30:
+        value: 40
+        metadata:
+          reference:
+            - title: "Immobilisation and Release of Vehicles (Charge) Regulations (Northern Ireland) 2006 (SR 2006/339) reg 2, as made; in force 30 October 2006"
+              href: https://www.legislation.gov.uk/nisr/2006/339
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland parking vehicle clamp release"
