@@ -253,15 +253,16 @@
   output:
     council_tax_reduction_tax_deduction: 1_486
 
-- name: Income equal to the guarantee gives no Guarantee Credit, with or without Class 3
+- name: Income a trace over the guarantee gives no Guarantee Credit, with or without Class 3
   # A Welsh couple aged 75 and 62 who keep Pension Credit under SI 2019/37 art 4.
   # The partner's profit is 13,310.86. The notional deductions are Class 2 of
-  # 3.45 x 52 = 179.40 and (20% + 9%) x (13,310.86 - 12,570) = 214.85. Savings
+  # 3.45 x 52 = 179.40 and (20% + 9%) x (13,310.86 - 12,570) = 214.8494. Savings
   # of 20,000 count as (20,000 - 10,000) / 500 = 20 a week, 1,040. Income
-  # 13,310.86 + 2,519.59 + 1,040 - 394.25 - 520 = 15,956.20, which is the
-  # guarantee: 306.85 x 52. Guarantee Credit of even a fraction of a penny would
-  # give the couple all of their 7,800 rent and 2,000 council tax. The second
-  # couple also pays Class 3.
+  # 13,310.86 + 2,519.59 + 1,040 - 394.2494 - 520 = 15,956.2006, just over the
+  # guarantee of 306.85 x 52 = 15,956.20. Guarantee Credit of even a fraction of
+  # a penny would give the couple all of their 7,800 rent and 2,000 council tax.
+  # The second couple also pays Class 3. test_guarantee_credit_shortfall.py has
+  # incomes on both sides of the guarantee.
   period: 2023
   absolute_error_margin: 0
   input:
@@ -347,3 +348,72 @@
     pension_credit_income: 12_800
     guarantee_credit: 0
     savings_credit: 377.66
+
+- name: Counting Class 3 as income can end Savings Credit and raise Housing Benefit
+  # Aged 80. Income for Pension Credit is 7,000 + 7,320 less the 5 x 52 = 260
+  # earnings disregard = 14,060. The most Savings Credit is 60% x (11,809.20 -
+  # 198.27 x 52) = 899.50, less 40% x (14,060 - 11,809.20) = 900.32, which leaves
+  # nothing. With the 174.50 off income it would be 899.50 - 830.52 = 68.98, and
+  # the council would start from the Pension Service's income: 13,885.50 + 68.98
+  # = 13,954.48. Without Savings Credit it works out income itself and takes off
+  # the tax payable, 20% x (14,320 - 12,570) = 350: 14,320 - 350 - 260 = 13,710.
+  # Housing Benefit is 7,800 - 65% x (13,710 - 244.40 x 52) = 7,149.22. It would
+  # be 6,990.31 with Savings Credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 80
+        state_pension: 7_000
+        self_employment_income: 7_320
+        ni_class_3: 174.50
+    benunits:
+      benunit:
+        members: [trader]
+        would_claim_pc: true
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [trader]
+        country: WALES
+        region: WALES
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_800
+        savings: 0
+  output:
+    pension_credit_income: 14_060
+    savings_credit: 0
+    housing_benefit_applicable_income: 13_710
+    housing_benefit: 7_149.22
+
+- name: Losing Guarantee Credit ends an English pensioner's full Council Tax Reduction
+  # Aged 67. Savings of 20,000 count as (20,000 - 10,000) / 500 = 20 a week, so
+  # income is 11,000 + 1,040 = 12,040, over the guarantee of 11,809.20. With the
+  # 907.40 off, Guarantee Credit would be 676.60 and the reduction the whole
+  # 2,000. Without it, savings over 16,000 rule the reduction out.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 67
+        state_pension: 11_000
+        ni_class_3: 907.40
+    benunits:
+      benunit:
+        members: [pensioner]
+        would_claim_pc: true
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      household:
+        members: [pensioner]
+        country: ENGLAND
+        region: NORTH_WEST
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    guarantee_credit: 0
+    simulated_council_tax_reduction_benunit: 0
