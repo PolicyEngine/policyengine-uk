@@ -25,6 +25,18 @@ Use this skill whenever adding, moving, or reviewing tests.
   private H5 files in unit-style tests. Mock those seams or skip cleanly when the
   external artifact is unavailable.
 
+## Recalculation Limits
+
+`policyengine_uk/tests/test_recalculation_counts.py` counts the branches
+(temporary copies of a simulation, in which formulas calculate part of the model
+again) that a 2026 current-law run of ten described households makes, and fails
+when any kind is made more often than its number in `RECALCULATION_LIMITS`. It
+counts because each branch costs time in every run and branches made inside
+branches multiply, while a count, unlike a time, is the same on every machine.
+Raise a limit only when a rule cannot be worked out without the extra
+calculation, after looking for one it could share, and say why in the pull
+request; lower it when a change makes fewer.
+
 ## Microsimulation Data
 
 Microsimulation tests run on one certified dataset, pinned by Hugging Face
