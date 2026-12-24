@@ -1,0 +1,16 @@
+description: Share of the Band D council tax charged on a band A home that gets the disabled band reduction in Great Britain. Until 31 March 2000 band A homes got no reduction and paid the full band A share of six ninths.
+metadata:
+  economy: false
+  unit: /1
+  period: year
+  label: Disabled band reduction band A ratio
+  reference:
+    - title: "The Council Tax (Reductions for Disabilities) Regulations 1992 (S.I. 1992/554), regulation 4(3A)(b) (England and Wales)"
+      href: https://www.legislation.gov.uk/uksi/1992/554/regulation/4
+    - title: "The Council Tax (Reductions for Disabilities) (Amendment) Regulations 1999 (S.I. 1999/1004), regulation 2"
+      href: https://www.legislation.gov.uk/uksi/1999/1004/made
+    - title: "The Council Tax (Reductions for Disabilities) (Scotland) Amendment Regulations 1999 (S.I. 1999/756), regulation 3"
+      href: https://www.legislation.gov.uk/uksi/1999/756/made
+values:
+  1993-04-01: 0.666666667  # 6/9, no reduction
+  2000-04-01: 0.555555556  # 5/9

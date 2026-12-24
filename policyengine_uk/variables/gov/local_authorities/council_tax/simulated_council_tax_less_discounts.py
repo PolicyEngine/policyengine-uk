@@ -6,7 +6,8 @@ class simulated_council_tax_less_discounts(Variable):
     entity = Household
     label = "Simulated council tax after statutory discounts"
     documentation = (
-        "Simulated gross council tax less the statutory discount, on a "
+        "Simulated gross council tax less the disabled band reduction and then "
+        "the statutory discount, on a "
         "consistent basis across Great Britain so that a UK aggregate does not "
         "mix a net-of-discount England with a gross Wales and Scotland. The "
         "discount is that of section 11 of the Local Government Finance Act "
@@ -36,4 +37,6 @@ class simulated_council_tax_less_discounts(Variable):
     def formula(household, period, parameters):
         gross = household("simulated_council_tax", period)
         discount_rate = household("council_tax_discount_rate", period)
-        return gross * (1 - discount_rate)
+        # SI 1992/554 reg 4(4)-(5): the discount applies to the reduced amount.
+        reduction = household("council_tax_disabled_band_reduction", period)
+        return (gross - reduction) * (1 - discount_rate)

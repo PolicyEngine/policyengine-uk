@@ -1,0 +1,69 @@
+# SI 1992/554 reg 4 (England and Wales) and SI 1992/1335 (Scotland), as amended
+# from April 2000: charge the band below, or 5/9 of Band D for a band A home.
+- name: A band E home in Maidstone with the reduction is charged band D
+  # 2,502.59 x 11/9 = 3,058.72; less 2,502.59 = 556.13; then 2,502.59 x 0.75.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax_band: E
+        has_council_tax_disabled_band_reduction: true
+  output:
+    council_tax_charged_band: D
+    simulated_council_tax: 3058.72
+    council_tax_disabled_band_reduction: 556.13
+    simulated_council_tax_less_discounts: 1876.94
+    household_energy_payment: 100
+
+- name: A band A home in Cardiff with the reduction is charged five ninths of Band D
+  # 2,013.18 x 6/9 = 1,342.12; x 5/9 = 1,118.43; x 0.75 = 838.83.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: WALES
+        local_authority: CARDIFF
+        council_tax_band: A
+        has_council_tax_disabled_band_reduction: true
+  output:
+    council_tax_charged_band: A
+    council_tax_disabled_band_reduction: 223.69
+    simulated_council_tax_less_discounts: 838.83
+
+- name: A band E home that the reduction brings to band D got the 2022 Council Tax Rebate
+  # Billing authority guidance, paragraph 11(i).
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SOUTH_EAST
+        council_tax_band: E
+        has_council_tax_disabled_band_reduction: true
+  output:
+    ebr_council_tax_rebate: 150

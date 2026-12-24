@@ -22,9 +22,8 @@ spike in domestic energy prices. Two strands:
   councils tested receipt on 14 February 2022 and Welsh councils on 15
   February 2022. The model reads `council_tax_reduction` for the whole year.
   Councils in all three nations also paid band E homes they charged at band
-  D under the disabled band reduction. The model has no input for that
-  reduction. In Scotland and Wales it pays those homes only when they also
-  receive Council Tax Reduction; in England it never pays them. The model
+  D under the disabled band reduction. The model pays them when
+  `has_council_tax_disabled_band_reduction` is supplied. The model
   doesn't simulate Scotland's separate Council Tax Reduction for bands E to
   H (regulation 14A; SSI 2016/253), so a Scottish household on that alone
   misses the payment. Northern Ireland levies domestic rates, not
@@ -143,6 +142,8 @@ with parameters at `parameters/gov/treasury/household_energy_payment/`:
   and Scotland)
 - `council_tax_reduction_countries.yaml`: countries whose local authorities
   also pay Council Tax Reduction recipients in any band (Wales and Scotland)
+- `disabled_band_reduction_countries.yaml`: countries whose local authorities
+  also pay homes with a disabled band reduction in any band (Wales)
 
 It counts in `household_benefits` and `gov_spending`, as the Energy Bills
 Rebate does, and in `hbai_household_net_income`: HBAI counted the 2022 Council
@@ -172,10 +173,10 @@ model pays every household in a qualifying band. Survey data hold only main
 homes, so the second homes and empty properties the schemes exclude do not
 arise. The model can't tell which households have a landlord liable for
 council tax (council tax in the rent) or an exemption that rules out the
-payment, so it pays them, which slightly overstates recipients. It also has no
-input for disabled band reduction, so Welsh homes in bands E to I with that
-reduction, and Scottish band E homes that it brings down to band D, qualify
-only when they also receive Council Tax Reduction. Exempt Scottish households
+payment, so it pays them, which slightly overstates recipients. Homes with a
+disabled band reduction count only when `has_council_tax_disabled_band_reduction`
+is supplied: Wales then pays them in any band, and England and Scotland pay band
+E homes that the reduction brings down to band D. Exempt Scottish households
 in bands E to H are left out too.
 
 Scotland tests receipt of Council Tax Reduction on 30 November 2026. The model

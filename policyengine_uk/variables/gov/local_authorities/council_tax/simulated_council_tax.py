@@ -7,8 +7,8 @@ class simulated_council_tax(Variable):
     label = "Simulated gross council tax"
     documentation = (
         "Gross annual council tax liability computed as the local authority's "
-        "Band D amount multiplied by the statutory band ratio. Before "
-        "discounts, exemptions, premiums and Council Tax Reduction."
+        "Band D amount multiplied by the statutory band ratio. Before the "
+        "disabled band reduction, discounts, exemptions, premiums and Council Tax Reduction."
     )
     definition_period = YEAR
     unit = GBP

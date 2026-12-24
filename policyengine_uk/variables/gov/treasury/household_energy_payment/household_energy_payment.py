@@ -23,10 +23,9 @@ class household_energy_payment(Variable):
         "households have a landlord liable for council tax (council tax in the "
         "rent) or an exemption that rules out the payment, so it pays them, which "
         "slightly overstates recipients. Wales also pays homes receiving a "
-        "disabled band reduction in any band, and Scotland pays homes that the "
-        "reduction brings down to band D; the model has no input for that "
-        "reduction, so it pays those homes in bands E to I only when they also "
-        "receive Council Tax Reduction. It also leaves out Scottish exempt "
+        "disabled band reduction in any band, and England and Scotland pay "
+        "homes that the reduction brings down to band D, when "
+        "has_council_tax_disabled_band_reduction is supplied. It also leaves out Scottish exempt "
         "households in bands E to H. Scotland tests receipt of Council Tax "
         "Reduction on 30 November 2026, but the model reads council_tax_reduction "
         "for the whole year, so it also pays a household whose reduction ended "
@@ -38,7 +37,8 @@ class household_energy_payment(Variable):
         "discretionary funds and Northern Ireland's Home Heating Oil Support "
         "Scheme (no heating-fuel input). The optional Scottish reform replaces "
         "the current-law payment in Scotland with its "
-        "own amount and maximum Council Tax band, and can also pay Scottish "
+        "own amount and maximum Council Tax band (the valuation band, before "
+        "any disabled band reduction), and can also pay Scottish "
         "households that receive Council Tax Reduction in any band. A reform "
         "that abolishes council tax leaves the payment as it is under current "
         "law, by either route. That is a modelling choice: none of the schemes "
@@ -52,6 +52,7 @@ class household_energy_payment(Variable):
         "https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=117",
         "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
         "https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills",
+        "https://www.gov.uk/government/news/100-household-energy-payment-factsheet",
         "https://www.gov.wales/household-energy-payment-scheme-wales-2026",
         "https://www.gov.scot/publications/local-government-finance-circular-11-2026-gbp100-energy-payment-guidance-for-local-authorities/",
     ]
@@ -62,7 +63,11 @@ class household_energy_payment(Variable):
         band = household("council_tax_band", period)
         country = household("country", period)
         country_str = country.decode_to_str()
-        in_band = np.isin(band.decode_to_str(), list(p.bands))
+        charged_band = household("council_tax_charged_band", period)
+        in_band = np.isin(charged_band.decode_to_str(), list(p.bands))
+        in_band |= household(
+            "has_council_tax_disabled_band_reduction", period
+        ) & np.isin(country_str, list(p.disabled_band_reduction_countries))
         in_country = np.isin(country_str, list(p.countries))
         pays_reduction_recipients = in_country & np.isin(
             country_str, list(p.council_tax_reduction_countries)
