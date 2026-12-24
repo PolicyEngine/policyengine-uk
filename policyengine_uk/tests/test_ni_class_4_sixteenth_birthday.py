@@ -146,3 +146,17 @@ def test_class_4_matches_the_age_on_6_april(year, drawn):
     # A profit of £1,000 or less may be covered by the trading allowance, but
     # it is far below the lower profits limit either way.
     np.testing.assert_allclose(class_4(year, people), expected, atol=0.02)
+
+
+def test_a_supplied_age_status_holds():
+    situation = {
+        "people": {
+            "p": {
+                "age": {2025: 15},
+                "over_16": {2025: True},
+                "self_employment_income": {2025: 30_000},
+            }
+        }
+    }
+    result = Simulation(situation=situation).calculate("ni_class_4", 2025)
+    assert result[0] == pytest.approx(1_045.80, abs=0.01)

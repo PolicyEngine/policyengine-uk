@@ -54,9 +54,10 @@ class ni_class_4_liable(Variable):
         # the birthday (Family Law Reform Act 1969 s.9(1)).
         year_start = 10_000 * period.start.year + 406
         sixteenth_birthday = add_months_to_yyyymmdd(birth_day(person, period), 12 * 16)
-        under_16_at_start_of_year = sixteenth_birthday > year_start
-        return (
-            person("over_16", period)
-            & ~under_16_at_start_of_year
-            & ~over_pension_age_at_start_of_year
+        # A supplied over_16 that the age does not give holds instead.
+        over_16 = person("over_16", period)
+        supplied = over_16 != (person("age", period) >= 16)
+        over_16_at_start_of_year = where(
+            supplied, over_16, sixteenth_birthday <= year_start
         )
+        return over_16_at_start_of_year & ~over_pension_age_at_start_of_year
