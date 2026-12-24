@@ -11,5 +11,6 @@ class age(Variable):
     unit = "year"
     documentation = "Age in years"
     definition_period = YEAR
+    current_law_read = True
     quantity_type = STOCK
     default_value = 40
