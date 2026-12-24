@@ -60,11 +60,15 @@ NOT_ENTERED = {
     "person_household_id",
     "person_household_role",
     "person_id",
-    # Needs housing_benefit_pre_benefit_cap.
-    "benefit_cap_welfare_benefits",
     # Has to agree with age.
     "date_of_birth",
-    # Each needs the other.
+}
+
+
+# Inputs refused without each other, entered in one group.
+ENTERED_TOGETHER = {
+    "benefit_cap_welfare_benefits",
+    "housing_benefit_pre_benefit_cap",
     "state_pension_addon_weekly_base",
     "state_pension_flat_share",
 }
@@ -120,6 +124,47 @@ HOMES = [
         main_residence_value=900_000,
     ),
     home([dict(age=30)]),
+    # Awards, studies and journeys that a formula takes another route for once
+    # anyone has a newer input.
+    home(
+        [
+            dict(age=40, pip_dl_category="ENHANCED", pip_m_points={2024: 12}),
+            dict(age=9, dla_sc_category="HIGHER", dla_m_category="HIGHER"),
+        ],
+        region="SCOTLAND",
+    ),
+    home(
+        [
+            dict(age=48, employment_income=30_000),
+            dict(
+                age=19,
+                current_education="TERTIARY",
+                maintenance_loan_has_sponsor=True,
+                maintenance_loan_sponsor_income=30_000,
+                local_bus_trips=200,
+            ),
+        ],
+        region="NORTH_WEST",
+    ),
+    home(
+        [
+            dict(
+                age=45,
+                pip_dl_category={2024: "STANDARD"},
+                bsp_add_calculated_award=True,
+                bsp_initial_payment_year={2024: YEAR},
+                bsp_initial_payment_rate={2024: "HIGHER"},
+                bsp_standard_instalments={2024: 6},
+                bsp_higher_instalments={2024: 0},
+                bsp_instalments_received_before_year={2024: 0},
+                self_employment_income=20_000,
+                trading_loss={2024: 5_000},
+            )
+        ],
+        region={2024: "WALES"},
+        tenure_type="RENT_PRIVATELY",
+        rent=9_000,
+    ),
 ]
 
 NEIGHBOURS = [
@@ -152,6 +197,8 @@ def period_for(variable):
 
 
 def value_to_enter(variable):
+    if variable.name == "state_pension_flat_share":
+        return 0.5
     if variable.value_type is bool:
         return not variable.default_value
     if variable.value_type is float:
@@ -184,7 +231,10 @@ def simulate(entered=(), values=None):
                 }
 
         def dated(inputs):
-            return {name: {YEAR: value} for name, value in inputs.items()}
+            return {
+                name: value if isinstance(value, dict) else {YEAR: value}
+                for name, value in inputs.items()
+            }
 
         for member, inputs in zip(members, people):
             situation["people"][member] = {**dated(inputs), **given["people"]}
@@ -247,7 +297,7 @@ def names_to_enter(with_formula):
     return sorted(
         name
         for name, variable in variables().items()
-        if name not in NOT_ENTERED | KNOWN_FAILURES
+        if name not in NOT_ENTERED | KNOWN_FAILURES | ENTERED_TOGETHER
         and variable.is_input_variable() != with_formula
     )
 
@@ -258,6 +308,8 @@ def names_to_enter(with_formula):
 )
 def test_neighbours_inputs_change_nothing(with_formula, group):
     names = names_to_enter(with_formula)[group :: GROUPS[with_formula]]
+    if with_formula and group == 0:
+        names += sorted(ENTERED_TOGETHER)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         changed = changed_outputs(names)
@@ -282,5 +334,11 @@ def test_known_failures_still_fail():
 
 
 def test_the_lists_name_real_variables():
-    listed = DEPEND_ON_THE_POPULATION | KNOWN_FAILURES | SLOW_OUTPUTS | NOT_ENTERED
-    assert listed <= set(variables())
+    lists = (
+        DEPEND_ON_THE_POPULATION,
+        KNOWN_FAILURES,
+        SLOW_OUTPUTS,
+        NOT_ENTERED,
+        ENTERED_TOGETHER,
+    )
+    assert set().union(*lists) <= set(variables())
