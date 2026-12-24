@@ -169,6 +169,28 @@ def test_a_much_younger_partner_entered_without_a_role_is_charged():
     assert result["CB_HITC"].tolist() == [0, 1_406, 0]
 
 
+def test_a_grown_up_child_is_not_charged_when_the_parents_are_known():
+    """A daughter of 24 on £90,000. With the parent of 50 on £70,000 marked as
+    the claimant, the parent pays 50%, £703. With two parents flagged, on
+    £62,000 and £20,000, the first pays 10%, £140."""
+    grown_up = dict(age=24, employment_income=90_000)
+    young = dict(age=5)
+    marked = [
+        parent(70_000, age=50),
+        dict(grown_up, is_claimant_or_partner=False),
+        dict(young, is_claimant_or_partner=False),
+    ]
+    flagged = [
+        dict(age=50, employment_income=62_000, is_parent=True),
+        dict(age=48, employment_income=20_000, is_parent=True),
+        grown_up,
+        young,
+    ]
+    for unit, expected in ((marked, [703, 0, 0]), (flagged, [140, 0, 0, 0])):
+        result, _ = simulate(2026, [("LONDON", [unit])], ["CB_HITC"])
+        assert result["CB_HITC"].tolist() == expected
+
+
 def test_the_elder_is_charged_when_incomes_are_equal():
     result, _ = simulate(
         2026,
