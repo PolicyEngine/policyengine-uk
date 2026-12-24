@@ -1,0 +1,205 @@
+"""A formula that asks whether an input was given answers for each household.
+
+Several formulas take another route once an input is supplied. An unrelated
+household's input must not move anyone else to that route. The amounts are
+for a household simulated alone, worked out by hand from published rates.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+
+def simulate(year, *homes, **options):
+    """Each home is (people's inputs, household inputs)."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+
+    def dated(inputs):
+        return {
+            name: value if isinstance(value, dict) else {year: value}
+            for name, value in inputs.items()
+        }
+
+    for number, (people, household) in enumerate(homes):
+        members = [f"person_{number}_{index}" for index in range(len(people))]
+        situation["people"].update(zip(members, map(dated, people)))
+        situation["benunits"][f"family_{number}"] = {"members": members}
+        situation["households"][f"home_{number}"] = {
+            "members": members,
+            **dated(household),
+        }
+    return Simulation(situation=situation, **options)
+
+
+def adult(**inputs):
+    return {"age": 40, **inputs}
+
+
+@pytest.mark.parametrize(
+    "earnings, tax",
+    [
+        # (£60,000 - £50,270) x 40% + (£50,270 - £12,570) x 20%.
+        (60_000, 11_432),
+        (50_270, 7_540),
+        (12_570, 0),
+        (0, 0),
+    ],
+)
+def test_neighbours_adjusted_net_income_leaves_income_tax_alone(earnings, tax):
+    simulation = simulate(
+        2026,
+        ([adult(employment_income=earnings)], {}),
+        ([adult(employment_income=30_000, adjusted_net_income=20_000)], {}),
+    )
+    # The neighbour is taxed on the £20,000 entered: £7,430 x 20%.
+    assert simulation.calculate("income_tax", 2026).tolist() == pytest.approx(
+        [tax, 1_486], abs=0.01
+    )
+
+
+def test_three_households_with_different_answers():
+    simulation = simulate(
+        2026,
+        ([adult(employment_income=60_000)], {}),
+        ([adult(adjusted_net_income=20_000)], {}),
+        ([adult(employment_income=30_000, pays_welsh_income_tax=True)], {}),
+    )
+    assert simulation.calculate("net_income", 2026).tolist() == pytest.approx(
+        [60_000, 20_000, 30_000]
+    )
+    assert simulation.calculate("pays_scottish_income_tax", 2026).tolist() == [
+        False,
+        False,
+        False,
+    ]
+
+
+def test_neighbours_tax_nation_leaves_a_scottish_taxpayer_alone():
+    # The neighbour lives in Scotland but is declared a Welsh taxpayer.
+    simulation = simulate(
+        2026,
+        ([adult(employment_income=30_000)], {"region": "SCOTLAND"}),
+        (
+            [adult(employment_income=30_000, pays_welsh_income_tax=True)],
+            {"region": "SCOTLAND"},
+        ),
+    )
+    assert simulation.calculate("pays_scottish_income_tax", 2026).tolist() == [
+        True,
+        False,
+    ]
+
+
+@pytest.mark.parametrize("region", ["NORTH_EAST", "SCOTLAND", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("trips", [0, 100])
+def test_neighbours_bus_trips_leave_reported_spending_alone(region, trips):
+    simulation = simulate(
+        2026,
+        ([adult()], {"region": region, "bus_fare_spending_reported": 500}),
+        ([adult(other_local_bus_trips=trips)], {"region": region}),
+    )
+    assert simulation.calculate("person_bus_fare_spending", 2026)[0] == pytest.approx(
+        500, abs=0.01
+    )
+
+
+COUPLE = [
+    adult(employment_income=30_000),
+    dict(age=38),
+]
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        dict(marriage_allowance_relinquished=0),
+        dict(marriage_allowance=0),
+        dict(marriage_allowance_tax_reduction=100),
+        dict(makes_marriage_allowance_election=False),
+        dict(personal_allowance=0),
+        dict(allowances=0),
+        dict(trading_loss=-5),
+    ],
+    ids=lambda given: next(iter(given)),
+)
+def test_neighbours_tax_inputs_leave_the_marriage_allowance_alone(given):
+    # £17,430 x 20%, less 20% of the £1,260 the partner gives up.
+    simulation = simulate(2026, (COUPLE, {}), ([adult(**given)], {}))
+    assert simulation.calculate("income_tax", 2026)[:2].tolist() == pytest.approx(
+        [3_486 - 252, 0], abs=0.01
+    )
+
+
+PARENTS = [adult(employment_income=20_000), dict(age=39, employment_income=15_000)]
+
+
+@pytest.mark.parametrize("year", [2015, 2019, 2023, 2026])
+@pytest.mark.parametrize(
+    "region", ["NORTH_EAST", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+)
+def test_household_matches_itself_alone(year, region):
+    home = (PARENTS + [dict(age=3), dict(age=9)], {"region": region, "rent": 6_000})
+    neighbour = (
+        [
+            adult(
+                adjusted_net_income=-10,
+                receives_carers_allowance=True,
+                trading_loss=500,
+                self_employment_income=0,
+            ),
+            dict(
+                age=3,
+                universal_childcare_entitlement=100,
+                targeted_childcare_entitlement=0,
+                extended_childcare_entitlement_total_per_child=0,
+            ),
+        ],
+        {"region": region, "tenure_type": "OWNED_OUTRIGHT"},
+    )
+    alone, beside = simulate(year, home), simulate(year, home, neighbour)
+    for name in (
+        "net_income",
+        "income_tax",
+        "national_insurance",
+        "universal_childcare_entitlement",
+        "extended_childcare_entitlement",
+        "universal_credit",
+        "household_net_income",
+    ):
+        expected = alone.calculate(name, year)
+        actual = np.asarray(beside.calculate(name, year))[: len(expected)]
+        assert actual.tolist() == pytest.approx(expected.tolist(), abs=0.01), name
+
+
+def test_a_reform_applies_on_both_routes():
+    reform = {
+        "gov.hmrc.income_tax.allowances.personal_allowance.amount": {
+            "2026-01-01.2026-12-31": 10_000
+        }
+    }
+    simulation = simulate(
+        2026,
+        ([adult(employment_income=30_000)], {}),
+        ([adult(adjusted_net_income=20_000)], {}),
+        reform=reform,
+    )
+    assert simulation.calculate("income_tax", 2026).tolist() == pytest.approx(
+        [4_000, 2_000], abs=0.01
+    )
+
+
+def test_a_marker_for_not_reported_is_not_uprated():
+    situation = {
+        "people": {name: {"age": {2026: 40}} for name in "ab"},
+        "benunits": {
+            "a": {"members": ["a"]},
+            "b": {"members": ["b"], "benunit_reported_capital": {2025: 100}},
+        },
+        "households": {name: {"members": [name]} for name in "ab"},
+    }
+    capital = Simulation(situation=situation).calculate(
+        "benunit_reported_capital", 2026
+    )
+    assert capital[0] == -1
+    assert capital[1] > 100

@@ -82,7 +82,7 @@ from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
 from policyengine_core.simulations.simulation import _latest_input_key
 
-from policyengine_uk.utils.unrelated_inputs import unrelated_rows
+from policyengine_uk.utils.unrelated_inputs import told_not_supplied, unrelated_rows
 
 
 # Variables that formulas ask about through the helpers below.
@@ -295,6 +295,7 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
             and _supplied_without_reading(
                 simulation, holder, (name, branch_name, period)
             )
+            and not told_not_supplied(population, variable_name, period)
         },
         key=lambda period: period.start,
     )
@@ -352,7 +353,11 @@ def stored_as_input(population, variable_name: str, period: Period) -> bool:
     _check_registered(variable_name)
     holder = population.get_holder(variable_name)
     branch_name = holder._branch_storing(period, population.simulation.branch_name)
-    return branch_name is not None and holder._is_input(period, branch_name)
+    return (
+        branch_name is not None
+        and holder._is_input(period, branch_name)
+        and not told_not_supplied(population, variable_name, period)
+    )
 
 
 def rows_given(population, variable_name: str, period: Period) -> np.ndarray:
@@ -526,6 +531,8 @@ def is_supplied_input(population, variable_name: str, period: Period, value) -> 
 def _supplied_value(population, variable_name: str, period: Period):
     """``supplied_input``, for any variable."""
     simulation = population.simulation
+    if told_not_supplied(population, variable_name, period):
+        return None
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
     holder = population.get_holder(variable_name)
     for branch_name in _visible_branch_names(simulation):

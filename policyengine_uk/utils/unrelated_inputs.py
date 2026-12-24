@@ -18,10 +18,17 @@ The record sits on each holder, by branch and period, as the State Pension
 split's does (``utils.state_pension.record_split_omissions``). Clones and
 branches share it until one stores an input for the slot
 (``Simulation._record_input``): an array set directly covers every row.
+
+Some formulas ask whether a variable was supplied, and take another route if
+it was. The helpers in ``utils.supplied_inputs`` give one answer for the whole
+simulation, so ``Simulation._run_formula`` runs such a formula once for each
+set of answers the households have (``separate_households``), and gives each
+household the rows worked out with its own answers.
 """
 
 import warnings
 from contextvars import ContextVar
+from dataclasses import dataclass, field
 
 import numpy as np
 from policyengine_core.enums import EnumArray
@@ -32,6 +39,21 @@ ATTRIBUTE = "_unrelated_omissions"
 
 # Whether a calculation is already working out rows an input was not given for.
 _filling = ContextVar("filling_unrelated_rows", default=False)
+
+
+@dataclass
+class _Answers:
+    """What one run of a formula was told about the inputs some households
+    were not given: the inputs it asked about, each with the households not
+    given it, and those it was told were not supplied."""
+
+    simulation: object
+    not_supplied: frozenset = frozenset()
+    asked: dict = field(default_factory=dict)
+
+
+# The run of the formula now being calculated.
+_answers = ContextVar("unrelated_input_answers", default=None)
 
 
 def _household_of_rows(simulation, entity_key):
@@ -107,6 +129,7 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
                     omissions["default", stored] = missing
             if omissions:
                 setattr(holder, ATTRIBUTE, omissions)
+                simulation._has_unrelated_omissions = True
 
 
 def forget_omission(holder, branch_name, period) -> None:
@@ -189,14 +212,7 @@ def value_without_input(simulation, variable, holder, period):
     try:
         return _value_without_input(simulation, variable, holder, period)
     except CycleError:
-        warnings.warn(
-            f"{variable.name} was entered for some households and not others, "
-            f"and could not be calculated for the others for {period}. They "
-            "keep its default, so their results can differ from a simulation "
-            "of their own.",
-            UserWarning,
-            stacklevel=2,
-        )
+        _warn_circle(variable, "calculated for the others, so they keep the default")
         return None
     finally:
         _filling.reset(token)
@@ -215,7 +231,11 @@ def _value_without_input(simulation, variable, holder, period):
             return None
         value = simulation.calculate(variable.name, source)
         if variable.uprating is not None:
-            value = value * simulation._index_growth(variable.uprating, source, period)
+            grown = value * simulation._index_growth(variable.uprating, source, period)
+            # A default other than nil, such as -1 for "not reported", is a
+            # marker, not an amount.
+            default = variable.default_value
+            value = np.where(value == default, value, grown) if default else grown
     value = simulation._cast_formula_result(value, variable)
     if variable.defined_for is not None:
         applies = simulation.calculate(
@@ -237,3 +257,85 @@ def _choose(condition, first, second):
 def fill_rows(missing, value, stored):
     """``value`` in the rows given nothing, and the stored input elsewhere."""
     return _choose(missing, value, stored)
+
+
+def told_not_supplied(population, variable_name, period) -> bool:
+    """Whether the formula now running is worked out for households that were
+    not given ``variable_name`` for ``period``. Notes that it asked."""
+    answers = _answers.get()
+    if answers is None or answers.simulation is not population.simulation:
+        return False
+    holder = population.get_holder(variable_name)
+    missing = unrelated_rows(holder, period, population.simulation.branch_name)
+    if missing is None:
+        return False
+    key = (variable_name, period)
+    if key not in answers.asked:
+        rows = _household_of_rows(population.simulation, population.entity.key)
+        households = np.zeros(
+            population.simulation.populations["household"].count, dtype=bool
+        )
+        households[rows[missing]] = True
+        answers.asked[key] = households
+    return key in answers.not_supplied
+
+
+def start_run(simulation, not_supplied=()):
+    """Note what the next run of a formula asks. Returns the notes, and the
+    token for ``finish_run``, which must follow the run."""
+    answers = _Answers(simulation, frozenset(not_supplied))
+    return answers, _answers.set(answers)
+
+
+def finish_run(token) -> None:
+    _answers.reset(token)
+
+
+def separate_households(simulation, variable, first, answers, run):
+    """``first``, the result of the variable's formula, with the rows of each
+    household that was not given an input the formula asked about replaced by
+    those of a run that is told so. ``run`` runs the formula again.
+
+    ``Simulation._run_formula`` makes the first run itself: a call between
+    the two would add to the depth of every formula's stack."""
+    asked = dict(answers.asked)
+    result = simulation._cast_formula_result(first, variable)
+    rows = _household_of_rows(simulation, variable.entity.key)
+    done = ~np.logical_or.reduce(list(asked.values()))
+    while not done.all():
+        household = int(np.argmin(done))
+        answers, token = start_run(
+            simulation,
+            [key for key, missing in asked.items() if missing[household]],
+        )
+        try:
+            value = run()
+        except CycleError:
+            _warn_circle(variable, "calculated separately for the others")
+            return first
+        finally:
+            finish_run(token)
+        if value is None:
+            return first
+        asked.update(answers.asked)
+        # These rows are right for the households with the same answers to
+        # everything this run asked. If it asked about something else this
+        # household was not given, none match yet, and the next run knows.
+        same = ~done
+        for key, missing in answers.asked.items():
+            same &= missing == (key in answers.not_supplied)
+        if same.any():
+            value = simulation._cast_formula_result(value, variable)
+            result = _choose((rows >= 0) & same[rows], value, result)
+            done |= same
+    return result
+
+
+def _warn_circle(variable, what):
+    warnings.warn(
+        f"{variable.name} depends on an input entered for some households and "
+        f"not others, and could not be {what}: that needs a value that itself "
+        "needs it. Their results can differ from a simulation of their own.",
+        UserWarning,
+        stacklevel=3,
+    )

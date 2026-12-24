@@ -136,11 +136,14 @@ from policyengine_uk.utils.state_pension import (
 from policyengine_uk.utils.unrelated_inputs import (
     carries_filled_rows,
     fill_rows,
+    finish_run,
     forget_omission,
     has_omissions,
     omissions_to_move,
     record_unrelated_omissions,
     restore_moved_omissions,
+    separate_households,
+    start_run,
     unrelated_rows,
     value_without_input,
 )
@@ -907,6 +910,11 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        self._has_unrelated_omissions = any(
+            has_omissions(holder)
+            for population in populations.values()
+            for holder in population._holders.values()
+        )
         unchanged = {
             name
             for population in populations.values()
@@ -1170,7 +1178,23 @@ class Simulation(CoreSimulation):
             stored = self._stored_household_total(variable, period)
             if stored is not None:
                 return stored
-        result = super()._run_formula(variable, population, period)
+        if getattr(self, "_has_unrelated_omissions", False):
+            answers, token = start_run(self)
+            try:
+                result = super()._run_formula(variable, population, period)
+            finally:
+                finish_run(token)
+            if answers.asked and result is not None:
+                run = super()._run_formula
+                return separate_households(
+                    self,
+                    variable,
+                    result,
+                    answers,
+                    lambda: run(variable, population, period),
+                )
+        else:
+            result = super()._run_formula(variable, population, period)
         if (
             result is not None
             or variable.name != SAVINGS_INTEREST
