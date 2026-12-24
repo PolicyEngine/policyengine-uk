@@ -187,6 +187,25 @@ def test_charges_and_reductions_count_in_the_tax_saved():
     )
 
 
+def test_the_charges_use_the_benefits_the_family_receives():
+    # The relief changes income, not awards. This pensioner couple get
+    # Pension Credit, so no winter fuel charge would arise without it:
+    # £5,600 - £4,686.
+    pensioners = [
+        worker(36_000, 28_000, age=70),
+        {"age": 70},
+        {"age": 5},
+        {"age": 8},
+    ]
+    simulation = simulate(
+        2025, pensioners, benunits=[[f"person_{i}" for i in range(4)]]
+    )
+    assert simulation.calculate("pension_credit", 2025)[0] > 0
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [914, 0, 0, 0], atol=0.05
+    )
+
+
 def test_relief_at_source_still_counts_for_the_limits_and_the_taper():
     people = [
         # £39,430 within a limit of £40,700, all at 20%: £7,886 saved, and

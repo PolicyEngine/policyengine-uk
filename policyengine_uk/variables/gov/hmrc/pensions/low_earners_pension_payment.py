@@ -1,6 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.child_benefit import (
+    child_benefit_charge_percentage,
+    round_down_to_pounds,
+)
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import (
+    add_with_statutory_marriage_allowance,
     employee_pension_relief,
     statutory_marriage_allowance_value,
     uses_welsh_income_tax,
@@ -9,6 +14,9 @@ from policyengine_uk.utils.income_tax import (
 from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.charges.winter_fuel_payment_charge import (
+    WINTER_FUEL_PAYMENTS,
 )
 
 # s. 193A(2)(b)(i): one measure of the relief leaves out the reduction for the
@@ -55,20 +63,50 @@ def tax_after_reductions(person, period, excluded=()):
 
 
 def tax_measures(person, period):
-    """Liability to income tax, as it is and without the married couple's
-    allowance: s. 193A(2)(a) and (b).
-
-    Includes the Step 7 charges that income sets, on Child Benefit and on
-    winter fuel payments. The annual allowance charge falls on what is paid
-    in, whether or not it is relieved, so it is left out.
-    """
-    charges = person("CB_HITC", period)
-    if (person("winter_fuel_payment_charge_ceiling", period) > 0).any():
-        charges = charges + person("winter_fuel_payment_charge", period)
+    """Income tax after Step 6, as it is and without the married couple's
+    allowance (s. 193A(2)(a) and (b)), and the income that sets the charges."""
     return (
-        tax_after_reductions(person, period) + charges,
-        tax_after_reductions(person, period, EXCLUDED_REDUCTIONS) + charges,
+        tax_after_reductions(person, period),
+        tax_after_reductions(person, period, EXCLUDED_REDUCTIONS),
+        person("is_higher_earner", period),
+        person("adjusted_net_income", period),
+        person("total_income", period),
     )
+
+
+def income_charges(person, period, parameters):
+    """A function giving the Step 7 charges on Child Benefit and on winter
+    fuel payments at given incomes, for the benefits the person's family in
+    fact receives: the relief changes their income, not their awards. The
+    annual allowance charge falls on what is paid in, whether or not it is
+    relieved, so it is left out."""
+    charges = parameters(period).gov.hmrc.income_tax.charges
+    child = charges.CB_HITC
+    child_benefit = round_down_to_pounds(person.benunit("child_benefit", period))
+    winter = charges.winter_fuel_payment
+    winter_payment = np.zeros(person.count)
+    if winter.in_effect:
+        exempt = (
+            add_with_statutory_marriage_allowance(
+                person,
+                period,
+                winter.relevant_benefits,
+                "winter_fuel_payment.relevant_benefits",
+            )
+            > 0
+        )
+        winter_payment = add(person, period, WINTER_FUEL_PAYMENTS) * ~exempt
+
+    def charged(is_higher_earner, adjusted_net_income, total_income):
+        percentage = child_benefit_charge_percentage(
+            adjusted_net_income, child.phase_out_start, child.phase_out_end
+        )
+        return (
+            round_down_to_pounds(percentage * child_benefit) * (is_higher_earner > 0)
+            + (total_income > winter.income_threshold) * winter_payment
+        )
+
+    return charged
 
 
 def rate_position(person, period):
@@ -108,7 +146,9 @@ def relief_at_source_rules(person, period, parameters):
     )
 
 
-def payment_to(person, period, contributor, contributions, rate, basic_rate_limit):
+def payment_to(
+    person, period, parameters, contributor, contributions, rate, basic_rate_limit
+):
     """The payment to each ``contributor``, at most one in a household."""
     relief = person("pension_contributions_relief", period)
     # The person's contributions relieved at source. The model gives their
@@ -169,7 +209,9 @@ def payment_to(person, period, contributor, contributions, rate, basic_rate_limi
             if at_source.any()
             else tax_measures(person, period)
         )
-        tax_saved = max_(before[0] - after[0], before[1] - after[1])
+        charged = income_charges(person, period, parameters)
+        charges_saved = charged(*before[2:]) - charged(*after[2:])
+        tax_saved = max_(before[0] - after[0], before[1] - after[1]) + charges_saved
         relief_at_source = rate * contributions
         # Step 3 names s. 192(4) alone, not the provisions for Scottish and
         # Welsh taxpayers. Hold the Personal Allowance: only the limits move.
@@ -250,6 +292,9 @@ class low_earners_pension_payment(Variable):
         may_be_paid = (rate * contributions > 0) & (
             (person("earned_taxable_income", period) <= lower_rate_limit)
             | (tax_reductions(person, period, EXCLUDED_REDUCTIONS) > 0)
+            # Net pay can also end the higher rate limits that a person's own
+            # relief at source gives them.
+            | (person("pension_contributions_relief", period) > contributions)
         )
         if not may_be_paid.any():
             return nil
@@ -265,6 +310,7 @@ class low_earners_pension_payment(Variable):
                 payment_to(
                     person,
                     period,
+                    parameters,
                     contributor,
                     contributions,
                     rate,
