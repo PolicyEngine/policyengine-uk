@@ -304,7 +304,20 @@ programs:
     budget_uprating: [all]
     parameter_prefix: gov.dwp.state_pension
     verified_start_year: 2022
-    notes: New State Pension and basic State Pension
+    notes: Reported new/basic State Pension and age addition; opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
+
+  - id: category_d_state_pension
+    name: Category D State Pension
+    full_name: Category D retirement pension (over 80 pension)
+    category: Benefits
+    agency: DWP
+    status: partial
+    coverage: UK
+    variable: category_d_state_pension
+    parameter_prefix: gov.dwp.state_pension.category_d
+    verified_start_year: 2026
+    verified_end_year: 2027
+    notes: Opt-in financial assessment from 2026-27 for complete externally assessed ordinary none/Category A/Category B cases with stable 52-week facts. Category D rates after 2026-27 are projections. Included once within State Pension, not as a separate budget term. Reported mode does not identify D separately; historical, international, Category C, increments, multi-benefit overlap and partial-year cases remain outside this route.
 
   - id: housing_benefit
     name: Housing Benefit
@@ -549,6 +562,18 @@ programs:
       gov.welsh_government, gov.scottish_government and gov.northern_ireland.dfe.
 
   # --- DfE programs ---
+  - id: free_school_meals_infant_route
+    name: Infant free school lunches
+    full_name: England statutory infant-year-group free-school-lunch route
+    category: Education
+    agency: DfE
+    status: partial
+    coverage: England
+    variable: free_school_meals_infant_route_eligible
+    parameter_prefix: gov.dfe.school_meals.infant_route
+    verified_start_year: 2014
+    notes: Monthly eligibility from 1 September 2014 using observed registration, provider, school location, school year group and free-lunch request facts. Covers the enumerated infant-year-group route only; CTC and technology-of-arts college agreements enter on 29 June 2026. Excludes meal receipt and valuation, means-tested and other routes. The existing annual reported free_school_meals amount remains separate.
+
   - id: universal_childcare_entitlement
     name: Universal childcare entitlement (15h)
     full_name: Universal Free Childcare Entitlement (3- and 4-year-olds, England)
@@ -789,24 +814,30 @@ programs:
     category: Benefits
     agency: Treasury
     status: partial
-    coverage: England and Wales
+    coverage: England, Wales and Scotland
     variable: household_energy_payment
     budget: benefit
     parameter_prefix: gov.treasury.household_energy_payment
     verified_start_year: 2026
     verified_end_year: 2026
     notes: >-
-      One-off £100 paid by local authorities from January 2027 to households in
+      One-off £100 paid by local authorities in 2026-27 to households in
       council tax bands A to D in England (Budget 2026) and to households in
       bands A to D or receiving Council Tax Reduction in any band in Wales
-      (Welsh Government Household Energy Payment Scheme). The model has no
-      input for disabled band reduction (Wales Condition C) or council tax
-      exemptions (England covers most exempt households, while Wales excludes
-      exempt dwellings from its main scheme, so the model overstates Welsh
-      recipients slightly). It also omits local-authority discretionary funds
-      (£100 million in England and £8 million in Wales), Northern Ireland's
-      Home Heating Oil Support Scheme (no heating-fuel input) and Scotland's
-      optional reform at baseline.
+      (Welsh Government Household Energy Payment Scheme) and Scotland
+      (Scottish Government Local government finance circular 11/2026). The
+      model has no input for disabled band reduction (Wales Condition C, and
+      Scottish homes it brings down to band D) or council tax
+      exemptions (England covers most exempt households, Scotland covers some
+      exempt groups, and Wales excludes exempt dwellings from its main scheme,
+      so the model overstates recipients slightly in bands A to D and misses
+      Scottish exempt groups in bands E to H). It reads Council Tax Reduction
+      for the whole year, where Scotland tests it on 30 November 2026, and
+      does not simulate second adult rebate or Scotland's separate reduction
+      for bands E to H. It also omits local-authority
+      discretionary funds (£100 million in England and £8 million in Wales)
+      and Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
+      input).
 
   # --- Ofgem programs ---
   - id: energy_price_guarantee

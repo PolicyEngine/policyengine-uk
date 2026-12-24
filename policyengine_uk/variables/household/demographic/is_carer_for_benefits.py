@@ -30,7 +30,9 @@ class is_carer_for_benefits(Variable):
         "A reported Carer's Allowance award the person would claim also "
         "counts, so a carer whose earnings put them over the Carer's Allowance "
         "earnings limit keeps the Universal Credit carer element, which does "
-        "not apply that limit (regulation 30(1)(a)(i))."
+        "not apply that limit (regulation 30(1)(a)(i)). This variable has no "
+        "education test: the Universal Credit rules for carers read "
+        "uc_has_regular_and_substantial_caring_responsibilities, which does."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/30",

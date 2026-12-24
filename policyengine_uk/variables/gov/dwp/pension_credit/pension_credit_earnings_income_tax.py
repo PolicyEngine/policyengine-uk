@@ -114,8 +114,33 @@ def person_variable_with_inputs_zeroed(
     return person_variable_with_inputs(simulation, period, inputs, output)
 
 
+def without_unpaid_payroll_giving(simulation, period, inputs):
+    """Remove the Payroll Giving donation of anyone the inputs leave without pay.
+
+    An employer withholds the donation from pay (ITEPA 2003 s. 713), so it
+    goes when every source of employed earnings goes. Left in place, it would
+    come off other income, such as a company car benefit. Inputs that leave
+    out a source of employed earnings, or set the donation, stay as they are.
+    """
+    sources = employed_earnings_sources(
+        simulation.tax_benefit_system.parameters, period
+    )
+    if "payroll_giving" in inputs or not set(sources) <= set(inputs):
+        return inputs
+    donations = simulation.populations["person"]("payroll_giving", period)
+    if not donations.any():
+        return inputs
+    unpaid = np.logical_and.reduce([inputs[source] == 0 for source in sources])
+    return {**inputs, "payroll_giving": where(unpaid, 0, donations)}
+
+
 def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
-    """Evaluate a person variable or function on a branch with replaced inputs."""
+    """Evaluate a person variable or function on a branch with replaced inputs.
+
+    Inputs that remove all of a person's employed earnings also remove their
+    Payroll Giving donation.
+    """
+    inputs = without_unpaid_payroll_giving(simulation, period, inputs)
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
     # Reusing an ancestor's name can hide a nearer override of the same input.

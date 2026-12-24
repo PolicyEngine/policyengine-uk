@@ -78,6 +78,7 @@ benunit worked. PolicyEngine computes it via `ctc_entitlement`, gated by
 | Element | Parameter |
 |---------|-----------|
 | Family | `family_element.yaml` (one amount, subject to the birth-date condition below) |
+| Family, baby uplift to 5 April 2011 | `baby_addition.yaml` |
 | Per qualifying child | `child_element.yaml` |
 | Disabled child addition | `dis_child_element.yaml` |
 | Severely disabled child addition | `severe_dis_child_element.yaml` |
@@ -96,10 +97,11 @@ looked-after-child and own-right-benefit approximations.
 child element's two-child limit. Its activation and cutoff parameters live
 under `child_tax_credit/eligibility/`; reforming them does not change the
 individual-element cutoff. The existing flat £545 amount is unchanged.
-Before the condition applies, supported model years retain the prior flat
-family amount. The false activation value at 2015-01-01 anchors model
-coverage, rather than statutory commencement. Annual parameters use the
-existing April sampling convention; this is not a part-year award model.
+In 2015-16 and 2016-17, before the condition applies, the family element is
+the flat amount. The activation parameter is false from 6 April 2003, when
+CTC began; its 2015-01-01 entry anchors model coverage. Annual parameters
+use the existing April sampling convention; this is not a part-year award
+model.
 
 The rule reuses `birth_day`: a supplied valid `date_of_birth` must agree
 with legal age on 6 October. A missing or zero date uses the existing
@@ -110,10 +112,10 @@ override contract and are not evidence of legal entitlement. Continuing
 claims, income tests, minimum awards, other elements and 2025 closure are
 unchanged; this update does not audit daily statutory award rounding.
 
-Historical coverage remains incomplete: this change addresses the
-supported 2015+ birth-date rule only. The pre-2011 baby addition and
-2003–2014 coverage remain follow-up work under issue #2050; no raw
-historical values or annual-conversion rules were extended.
+For 2003 to 2014 the family element is averaged over the fiscal year from
+the first qualifying birth, with the baby rate to 5 April 2011. The other
+Child Tax Credit elements and the income thresholds have no values before
+2015, so the model does not calculate a whole award for those years.
 
 ### Two-child limit
 
