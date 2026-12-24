@@ -1,0 +1,33 @@
+description: Weekly income up to which Scotland's Council Tax Reduction for homes in bands E to H is paid in full.
+single:
+  description: Weekly income threshold for an applicant who has no partner and is not responsible for a child or young person.
+  values:
+    2017-04-01: 321
+  metadata:
+    label: Scotland Council Tax Reduction for bands E to H, income threshold for a single person without children
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 14(5)(a)(ii)(aa) and (6)
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/14
+      - title: The Council Tax Reduction (State Pension Credit) (Scotland) Regulations 2012 reg. 14A(5)(a)(ii)(aa) and (6)
+        href: https://www.legislation.gov.uk/ssi/2012/319/regulation/14A
+      - title: The Council Tax Reduction (Scotland) Regulations 2012 reg. 14A(5)(a)(ii)(aa) and (6) (1 April 2017 to 31 March 2022)
+        href: https://www.legislation.gov.uk/ssi/2012/303/regulation/14A/2017-04-01
+couple_or_with_children:
+  description: Weekly income threshold for every other applicant, that is, one with a partner or responsible for a child or young person.
+  values:
+    2017-04-01: 479
+  metadata:
+    label: Scotland Council Tax Reduction for bands E to H, income threshold for a couple or an applicant with children
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 14(5)(a)(ii)(bb)
+        href: https://www.legislation.gov.uk/ssi/2021/249/regulation/14
+      - title: The Council Tax Reduction (State Pension Credit) (Scotland) Regulations 2012 reg. 14A(5)(a)(ii)(bb)
+        href: https://www.legislation.gov.uk/ssi/2012/319/regulation/14A
+      - title: The Council Tax Reduction (Scotland) Regulations 2012 reg. 14A(5)(a)(ii)(bb) (1 April 2017 to 31 March 2022)
+        href: https://www.legislation.gov.uk/ssi/2012/303/regulation/14A/2017-04-01
+metadata:
+  label: Scotland Council Tax Reduction for bands E to H, income thresholds

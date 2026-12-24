@@ -1,14 +1,23 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
+from policyengine_uk.utils.capital_valuation import (
+    exact_amount,
+    exact_total,
+    round_to_penny,
+)
 from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
+)
+from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    universal_credit_award,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_newham_working_age,
     is_scotland_scheme,
     is_wales_scheme,
+    uses_pre_2022_scottish_ctr,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
@@ -23,6 +32,101 @@ LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES = [
 ]
 
 
+def _exact_share(share):
+    """One over a whole number of people, in 64 bits. Any other share that was
+    entered stays as it is."""
+    stored = np.asarray(share, dtype=np.float32)
+    people = np.maximum(np.round(1 / np.maximum(stored, 1e-6).astype(np.float64)), 1)
+    return np.where((1 / people).astype(np.float32) == stored, 1 / people, stored)
+
+
+def _exact_deductions(deductions):
+    """Deductions are whole pence, or whole pence divided between the people
+    who share the bill. Whole sixtieths of a penny cover up to six people."""
+    pence = np.asarray(deductions, dtype=np.float64) * 100
+    return exact_pence(deductions, np.round(pence * 60) / 60) / 100
+
+
+def _scottish_bands_e_to_h_reduction(
+    benunit, period, parameters, liability, applicable_income, non_dep_deductions
+):
+    """Scotland's separate reduction for homes in bands E to H, before the
+    capital limit. SSI 2021/249 regs 14 and 79(2) cover people under pension
+    age, SSI 2012/319 regs 14A and 47(1A) pensioners, and SSI 2012/303 reg 14A
+    people under pension age before April 2022."""
+    ctr = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    p = ctr.bands_e_to_h
+    scotland = is_scotland_scheme(benunit.household("country", period))
+    if not (p.in_effect and scotland.any()):
+        return benunit.empty_array()
+
+    # The most it can be is A - A / C less the non-dependant deductions. A is
+    # the claim's share of the bill after discounts (reg 79(4)) and C depends
+    # on the band. Bands A to D have no reduction of this kind.
+    band = benunit.household("council_tax_band", period)
+    bands = ("E", "F", "G", "H")
+    divisor = select(
+        [band == band.possible_values[name] for name in bands],
+        [getattr(p.band_divisor, name) for name in bands],
+        default=1,
+    )
+    maximum = liability - liability / divisor - non_dep_deductions
+
+    pensioner = benunit("council_tax_reduction_pensioner", period)
+    pre_2022 = uses_pre_2022_scottish_ctr(benunit, period, parameters)
+    applicant_family = ~benunit("council_tax_reduction_head_applies_alone", period)
+    # The lower threshold is for someone with no partner who is not
+    # responsible for a child or young person. Under reg 10 of both 2012
+    # schemes a person is responsible for a child who normally lives with
+    # them, a foster child included, though reg 11 keeps that child out of the
+    # household for the applicable amount. Reg 7(8) of the 2021 scheme says
+    # that a foster carer is not responsible.
+    has_child = benunit(
+        "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
+    ) | (
+        (pensioner | pre_2022)
+        & benunit.any(
+            benunit.members("is_child_or_young_person_placed_with_family", period)
+        )
+    )
+    threshold = where(
+        applicant_family & (benunit("is_couple", period) | has_child),
+        p.income_threshold.couple_or_with_children,
+        p.income_threshold.single,
+    )
+
+    # Both reductions use the same income (SSI 2021/249 regs 38(2) and 42(2);
+    # SSI 2012/319 reg 28(1)). Before April 2022 a claim with Universal Credit
+    # counted the Secretary of State's income figure plus the award, including
+    # what is deducted from it to pay a third party (SSI 2012/303 reg 26).
+    # applicable_income follows the 2021 rules for those claims (#2937), which
+    # leave most of the award out. A supplied payment comes before the modelled
+    # award.
+    with_award = (
+        pre_2022
+        & ~pensioner
+        & benunit("council_tax_reduction_universal_credit_award", period)
+    )
+    income = applicable_income
+    if with_award.any():
+        award = where(
+            benunit("universal_credit", period) > 0,
+            universal_credit_award(benunit, period),
+            benunit("council_tax_reduction_working_age_universal_credit_award", period),
+        )
+        income = where(
+            with_award,
+            exact_amount(benunit("uc_earned_income_before_work_allowance", period))
+            + exact_amount(benunit("uc_unearned_income", period))
+            + exact_amount(award),
+            income,
+        )
+    excess_income = max_(0, income - threshold * WEEKS_IN_YEAR)
+    # Reg 14(5)(b) withdraws 2 6/7 per cent a day, as reg 13(6)(b) does.
+    reduction = max_(0, maximum - excess_income * ctr.means_test.withdrawal_rate)
+    return where(scotland, reduction, 0)
+
+
 class simulated_council_tax_reduction_benunit(Variable):
     value_type = float
     entity = BenUnit
@@ -34,13 +138,37 @@ class simulated_council_tax_reduction_benunit(Variable):
         "regulations nor Newham's scheme says how to share the bill in this "
         "case. The model keeps the pensioner's award and divides any remaining "
         "tax between those working-age claims in proportion to their awards "
-        "if the total would exceed the bill."
+        "if the total would exceed the bill. "
+        "In Scotland a claim for a home in council tax bands E to H gets the "
+        "larger of the ordinary reduction and a separate one, which takes off "
+        "the rise in those bands' multipliers on 1 April 2017. The separate "
+        "reduction is paid in full up to a weekly income threshold and then "
+        "withdrawn at the same rate as the ordinary one. The model reads the "
+        "band from council_tax_band, which is band D unless entered. "
+        "Before April 2022 the separate reduction for a claim with Universal "
+        "Credit counts the income figure for the award plus the award (SSI "
+        "2012/303 reg 26). The model has no input for the two amounts that "
+        "regulation leaves out: transitional severe disability premium "
+        "payments from 26 November 2019, and the £500 payment to NHS and "
+        "social care workers from 25 February 2021. "
+        "Every scheme works by the week or day. The model multiplies weekly "
+        "amounts by 52, so it withdraws 364 days of a reduction from a bill "
+        "for 365 or 366, and just above the income where a reduction ends it "
+        "can still give a small award. "
+        "A reduction under a national scheme that comes to less than half a "
+        "penny a year is nil. "
+        "The model doesn't simulate second adult rebate."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
         "https://www.legislation.gov.uk/ukpga/1992/14/section/13A",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/7",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/14",
+        "https://www.legislation.gov.uk/ssi/2021/249/regulation/79",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/14A",
+        "https://www.legislation.gov.uk/ssi/2012/319/regulation/47",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/14A/2017-04-01",
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
     )
 
@@ -69,23 +197,32 @@ class simulated_council_tax_reduction_benunit(Variable):
             "council_tax_reduction_maximum_eligible_liability", period
         )
         share = benunit("council_tax_reduction_joint_liability_share", period)
-        liability = bill * share
+        # The award is worked out in 64 bits, from the pence that the stored
+        # 32-bit amounts stand for, so that an award next to half a penny falls
+        # on its own side of it.
+        liability = exact_amount(bill) * _exact_share(share)
         # Scotland's working-age scheme and the Welsh rules for persons who
         # are not pensioners have their own applicable amounts and income.
         devolved_working_age = benunit(
             "council_tax_reduction_devolved_working_age", period
         )
-        applicable_amount = where(
-            devolved_working_age,
-            benunit("council_tax_reduction_working_age_applicable_amount", period),
-            benunit("council_tax_reduction_applicable_amount", period),
+        applicable_amount = exact_amount(
+            where(
+                devolved_working_age,
+                benunit("council_tax_reduction_working_age_applicable_amount", period),
+                benunit("council_tax_reduction_applicable_amount", period),
+            )
         )
-        applicable_income = where(
-            devolved_working_age,
-            benunit("council_tax_reduction_working_age_applicable_income", period),
-            benunit("council_tax_reduction_applicable_income", period),
+        applicable_income = exact_amount(
+            where(
+                devolved_working_age,
+                benunit("council_tax_reduction_working_age_applicable_income", period),
+                benunit("council_tax_reduction_applicable_income", period),
+            )
         )
-        non_dep_deductions = benunit("council_tax_reduction_non_dep_deductions", period)
+        non_dep_deductions = _exact_deductions(
+            benunit("council_tax_reduction_non_dep_deductions", period)
+        )
 
         max_support = select(
             [england_pensioners, scotland, wales],
@@ -121,6 +258,26 @@ class simulated_council_tax_reduction_benunit(Variable):
             liability * max_support
             - excess_income * withdrawal_rate
             - non_dep_deductions,
+        )
+        # A claim gets whichever Scottish reduction is larger (SSI 2021/249
+        # regs 13(4) and 14(1)(b); SSI 2012/319 regs 14(3A) and 14A(1)(b)).
+        preliminary_award = max_(
+            preliminary_award,
+            _scottish_bands_e_to_h_reduction(
+                benunit,
+                period,
+                parameters,
+                liability,
+                applicable_income,
+                non_dep_deductions,
+            ),
+        )
+        # An award of less than half a penny is nothing, because other payments
+        # ask whether there is an award.
+        preliminary_award = where(
+            round_to_penny(preliminary_award, round_down=False) > 0,
+            preliminary_award,
+            0,
         )
         capital = benunit("council_tax_reduction_assessable_capital", period)
         # Scottish councils count Part 2 capital for the reg 40 limit
@@ -177,7 +334,9 @@ class simulated_council_tax_reduction_benunit(Variable):
         limited = newham & (share < pensioner_share)
         other_awards = household_total_over_families(benunit, award, ~limited)
         claims = household_total_over_families(benunit, award, limited)
-        remaining = max_(0, bill - other_awards)
+        # In the pence the bill stands for, as the awards are, so that nothing
+        # is left of a bill that they cover.
+        remaining = max_(0, exact_total(exact_amount(bill) - other_awards))
         return where(
             limited & (claims > remaining),
             award * remaining / where(claims > 0, claims, 1),

@@ -54,24 +54,23 @@ not):
      its pension-age adults.
    Each family's awards are still computed, so a claim that read another
    family's awards would fail. Its council_tax_benefit is unchanged too,
-   unless it falls back to a reported reduction and whether a simulated
-   claim in its household pays something changes (property 5's
-   reconciliation). Populations that broke earlier versions of this
+   unless it falls back to a reported reduction and whether property 5
+   limits that report changes. Populations that broke earlier versions of this
    property are pinned as examples.
 5. Fallback: a claiming family gets its simulated reduction where its scheme
-   is simulated, and otherwise its reported one. Beside a simulated claim
-   that pays something, a jointly liable claimant's reported reduction is
-   limited to its share of the council tax. If the share may count a student
+   is simulated, and otherwise its reported one. Beside a simulated claim,
+   even one that comes to nothing, a jointly liable claimant's reported
+   reduction is limited to its share of the council tax, because the share
+   depends on who is liable. If the share may count a student
    who should be left out, the report is capped only when simulated awards
    and all claiming families' fallback reports together exceed the bill.
-   Without a paying simulated claim the report stands. A family that
+   Without a simulated claim the report stands. A family that
    cannot claim gets its reported reduction only where no claim in its
    household is simulated. Every adult here is 20 or over, so
    current_education's age default (tertiary at 18 and 19) never applies;
    the YAML covers it.
 6. Bounds: a family that cannot claim gets no simulated reduction; a
-   household whose simulated claims pay something, and whose share counts no
-   one who may be a student, never gets more than its council tax.
+   household with a simulated claim never gets more than its council tax.
 7. The exemption is the applicant's own: in a council's working-age scheme,
    giving one claiming family an exempting benefit removes the non-dependant
    deductions from its own reduction and leaves every other claim's
@@ -395,9 +394,26 @@ OVER_BILL_STUDENT_REPORT = [
 ]
 
 
+# The pensioner's income is far too high for a reduction. The two reports are
+# still limited to a third of the £2,250.06 bill each, £750.02.
+NIL_AWARD_BESIDE_REPORTS = [
+    pinned_household(
+        "MAIDSTONE",
+        [
+            pinned_family("head", [75], [40_000.0]),
+            pinned_family("sharer", [40], [0.0], reported=1_400.0),
+            pinned_family("sharer", [40], [0.0], reported=1_400.0),
+        ],
+        [70] * 6,
+        council_tax=2_250.06,
+    )
+]
+
+
 @PROPERTY_SETTINGS
 @given(population)
 @example(population=OVER_BILL_STUDENT_REPORT)
+@example(population=NIL_AWARD_BESIDE_REPORTS)
 def test_scheme_follows_own_family(population):
     situation, facts = build(population)
     sim = Simulation(situation=situation)
@@ -460,16 +476,16 @@ def test_scheme_follows_own_family(population):
     household_simulates = simulates[house].astype(bool)
     paid = np.bincount(house, weights=(claimant & supported) * simulated)
     reports = np.bincount(house, weights=(claimant & ~supported) * reported_amount)
-    household_pays = paid[house] > 0
     may_count_student = facts["share_may_count_student"]
-    over_bill = (paid + reports)[house] > bill
+    # To the nearest penny, because the amounts are stored in 32 bits.
+    over_bill = np.rint((paid + reports)[house] * 100) > np.rint(bill * 100)
     expected = np.where(
         claimant,
         np.where(
             supported,
             simulated,
             np.where(
-                household_pays & (share < 1) & (~may_count_student | over_bill),
+                household_simulates & (share < 1) & (~may_count_student | over_bill),
                 np.minimum(reported_amount, bill * share),
                 reported_amount,
             ),
@@ -484,8 +500,7 @@ def test_scheme_follows_own_family(population):
     assert np.all(simulated[~claimant] == 0)
     household_reduction = calc(sim, "council_tax_reduction")
     over = household_reduction > calc(sim, "council_tax") + 0.01
-    counts_student = np.bincount(house, weights=may_count_student) > 0
-    assert not np.any(over & (paid > 0) & ~counts_student)
+    assert not np.any(over & simulates.astype(bool))
 
 
 # Populations that broke earlier versions of property 4, each through one of
@@ -593,19 +608,27 @@ def test_other_families_do_not_change_a_claim(population):
             atol=1e-6,
             err_msg=variable,
         )
-    # A reported fallback is reconciled against the household's paid
-    # simulated claims (property 5); compare it wherever that is the same.
+    # Property 5 can limit a reported fallback beside a simulated claim;
+    # compare it wherever that is the same.
     house = facts["house"]
     supported = calc(before, "council_tax_reduction_scheme_supported").astype(bool)
 
-    def household_pays(sim_):
+    def limits_reports(sim_):
         claims = calc(sim_, "council_tax_reduction_claimant_benunit").astype(bool)
         supported_ = calc(sim_, "council_tax_reduction_scheme_supported").astype(bool)
-        simulated = calc(sim_, "simulated_council_tax_reduction_benunit")
-        paid = np.bincount(house, weights=(claims & supported_) * simulated)
-        return paid[house] > 0
+        simulates = calc(sim_, "council_tax_reduction_household_has_simulated_claim")
+        awards = np.where(
+            supported_,
+            calc(sim_, "simulated_council_tax_reduction_benunit"),
+            calc(sim_, "council_tax_benefit_reported", map_to="benunit"),
+        )
+        total = np.bincount(house, weights=claims * awards)
+        over_bill = np.rint(total * 100) > np.rint(calc(sim_, "council_tax") * 100)
+        return simulates[house].astype(bool) & (
+            ~facts["share_may_count_student"] | over_bill[house]
+        )
 
-    same_reconciliation = household_pays(before) == household_pays(after)
+    same_reconciliation = limits_reports(before) == limits_reports(after)
     compare = target & (supported | same_reconciliation)
     np.testing.assert_allclose(
         calc(before, "council_tax_benefit")[compare],
