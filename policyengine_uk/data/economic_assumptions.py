@@ -18,7 +18,7 @@ from policyengine_uk.data.isa_income import (
     legacy_projection_source,
     ordinary_interest,
 )
-from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.data.entity_contract import UKDatasetContractError, align_years
 
 import copy
 import hashlib
@@ -225,11 +225,17 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912).
+# belongs to the year its first assessment period starts (#1912). The weeks of
+# an assessed contributory JSA claim, and the instalments of a Bereavement
+# Support Payment award, are paid once, in the year they are given for (#3217).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
+        "bsp_higher_instalments",
+        "bsp_instalments_received_before_year",
+        "bsp_standard_instalments",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "jsa_contrib_assessed_payable_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
@@ -237,6 +243,32 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
         "unused_pension_annual_allowance",
+    }
+)
+# The weeks and instalments above. A year without them pays none, as a year that
+# stores zero does.
+ASSESSED_AWARD_COUNTS = frozenset(
+    {
+        "bsp_higher_instalments",
+        "bsp_instalments_received_before_year",
+        "bsp_standard_instalments",
+        "jsa_contrib_assessed_payable_weeks",
+    }
+)
+# The facts that decide whether and how the weeks and instalments above pay. A
+# later year without them uses the latest earlier value, so uprating leaves them
+# alone. But reset_uprating keeps a later year's own, because the first year's
+# facts don't describe the later year's award (#3217). None of them is uprated.
+ASSESSED_AWARD_FACTS = frozenset(
+    {
+        "bsp_add_calculated_award",
+        "bsp_initial_payment_rate",
+        "bsp_initial_payment_year",
+        "jsa_contrib_assessed_conditions_met",
+        "jsa_contrib_assessed_weekly_net_earnings",
+        "jsa_contrib_assessed_weekly_pension",
+        "jsa_contrib_use_assessed_award",
+        "would_claim_jsa_contrib",
     }
 )
 
@@ -1236,12 +1268,21 @@ def uprate_student_loan_plans(
 def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
-    """Reset to the first year without carrying year-specific observations."""
+    """Reset to the first year without carrying year-specific observations.
+
+    A later year keeps its own ``YEAR_SPECIFIC_INPUTS`` and
+    ``ASSESSED_AWARD_FACTS``. One that it doesn't store is left out, so a
+    simulation uses the latest earlier fact.
+
+    A year with observations to keep must hold the first year's people. Award
+    facts, or counts of zero or less, don't by themselves make a year one of
+    these: if its people differ, they are dropped with the rest of that year's
+    records.
+    """
+    kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
     for year, current in dataset.datasets.items():
         for name, table in zip(current.table_names, current.tables):
-            repeated = YEAR_SPECIFIC_INPUTS.intersection(
-                table.columns[table.columns.duplicated()]
-            )
+            repeated = kept.intersection(table.columns[table.columns.duplicated()])
             if repeated:
                 raise ValueError(
                     f"The {name} table for {year} stores {sorted(repeated)} "
@@ -1249,19 +1290,33 @@ def reset_uprating(
                 )
     first_year = min(dataset.years)
     base = dataset[first_year]
-    # Only years contributing observations need to match the base records.
-    observed = {
-        year: current
-        for year, current in dataset.datasets.items()
-        if year != first_year
-        and any(YEAR_SPECIFIC_INPUTS.intersection(t.columns) for t in current.tables)
-    }
-    aligned = dataset
-    if observed:
+
+    def align_with_base(years):
         # Keep this dataset's year keys: a year's time_period can be edited.
         view = copy.copy(dataset)
-        view.datasets = {first_year: base, **observed}
-        aligned = align_years(view)
+        view.datasets = {first_year: base, **years}
+        return align_years(view).datasets
+
+    # Only years contributing observations need to match the base records.
+    observed, optional = {}, {}
+    for year, current in dataset.datasets.items():
+        if year == first_year:
+            continue
+        if any(
+            name not in ASSESSED_AWARD_COUNTS or (table[name] > 0).any()
+            for table in current.tables
+            for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns)
+        ):
+            observed[year] = current
+        elif any(kept.intersection(table.columns) for table in current.tables):
+            optional[year] = current
+    aligned = align_with_base(observed) if observed else {}
+    for year, current in optional.items():
+        try:
+            aligned[year] = align_with_base({year: current})[year]
+        except UKDatasetContractError:
+            # Other people's facts never move to the first year's people.
+            pass
 
     resets = {}
     for year, current in dataset.datasets.items():
@@ -1275,8 +1330,8 @@ def reset_uprating(
         ):
             # Reset replaces the demographics. Never transplant a fitted split.
             target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
-            for column in YEAR_SPECIFIC_INPUTS:
-                if column in source:
+            for column in kept:
+                if column in source and year in aligned:
                     target[column] = getattr(aligned[year], name)[column]
                 elif column in target:
                     del target[column]
