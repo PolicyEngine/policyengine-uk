@@ -171,6 +171,34 @@ def hb_income_before_deductions(benunit, period, parameters):
             - uncounted_rent_tax
         )
 
+    def counted_income_changes():
+        # The same adjustments as estimated_tax, for the other income of a
+        # person whose payroll report covers the tax on their pay.
+        # The helper applies a non-dependant's share of the head's rent, here
+        # to the taxable rent and not to the tax on it.
+        disregarded_rent = where(
+            pension_age,
+            0,
+            tax_on_disregarded_non_dependant_rent(
+                benunit,
+                period,
+                members,
+                tax=person("taxable_rent_a_room_income", period),
+                housing_benefit=True,
+            ),
+        )
+        return {
+            "taxable_pension_income": -pension_disregard,
+            "taxable_miscellaneous_income": -miscellaneous_disregard
+            * benunit.project(pension_age),
+            "taxable_property_income": counted.get("property_income", 0)
+            - benunit.project(disregarded_rent)
+            * person("is_resolved_household_head", period),
+            "taxable_savings_interest_income": counted.get("savings_interest_income", 0)
+            + counted.get("other_investment_income", 0),
+            "taxable_dividend_income": counted.get("dividend_income", 0),
+        }
+
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
     # tax on income the council takes into account.
     income_tax = legacy_applicable_income_tax(
@@ -180,6 +208,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         p.pension_contribution_deduction_rate,
         statutory_pay_is_earnings=True,
         estimated_tax=estimated_tax,
+        counted_income_changes=counted_income_changes,
     )
     tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
     increased_income_reduced_by_tax_and_pensions = (
@@ -225,11 +254,14 @@ class housing_benefit_applicable_income(Variable):
         "earnings. Rent from other "
         "premises that councils disregard as capital also stays income, but the model "
         "cannot identify those premises. Under the general rules in Great "
-        "Britain, the model can use reported payroll tax when employment "
-        "is the person's only taxable source and they have no self-employment "
-        "income or charges included in the tax estimate. The deduction is "
-        "limited to their earnings after Class 1 National Insurance and "
-        "the pension deduction."
+        "Britain, the model can use reported payroll tax for the pay of a "
+        "person with no self-employment income. The report is limited to "
+        "their earnings after Class 1 National Insurance and the pension "
+        "deduction. Their other counted income then bears the rest of the "
+        "tax due on both, but no less than its tax without the pay and no "
+        "more than the tax it adds on top of the pay. The regulations do not "
+        "prescribe this split. The model leaves out tax on uncounted income, "
+        "and charges such as the High Income Child Benefit Charge."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
