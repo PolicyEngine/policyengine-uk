@@ -220,6 +220,7 @@ def legacy_council_tax_reduction(
     working_age,
     non_dep_deductions_variable,
     additional_applicable_income=0,
+    disregards_universal_credit_capital=False,
 ):
     is_household_head_benunit = benunit(
         "council_tax_reduction_claimant_benunit", period
@@ -284,13 +285,18 @@ def legacy_council_tax_reduction(
     # para 37(6)), including one the benefit cap or deductions reduce to nil.
     # Most councils keep the default scheme's disregard of the whole capital of
     # an applicant on Income Support, income-based JSA or income-related ESA
-    # (its Schedule 10 para 8); each scheme says whether it does.
+    # (its Schedule 10 para 8); each scheme says whether it does. Newham's
+    # para 8 also covered an applicant entitled to Universal Credit in some
+    # years (disregards_universal_credit_capital).
     passported_capital_disregarded = (
         relevant_income_based_benefit
         & ctr.means_test.disregards_passported_applicants_capital
     )
+    universal_credit_capital_disregarded = (
+        has_uc_award & disregards_universal_credit_capital
+    )
     capital = where(
-        passported_capital_disregarded,
+        passported_capital_disregarded | universal_credit_capital_disregarded,
         0,
         benunit("council_tax_reduction_assessable_capital", period),
     )

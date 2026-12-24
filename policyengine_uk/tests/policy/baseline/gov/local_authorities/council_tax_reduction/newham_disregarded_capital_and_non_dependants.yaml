@@ -1,0 +1,932 @@
+# Newham's working-age scheme: whose capital it ignores, and what it takes off
+# for another adult in the home. Until March 2026, Schedule 10 paragraphs 8 and
+# 9 ignore the whole capital of an applicant on Income Support, income-based
+# Jobseeker's Allowance or income-related Employment and Support Allowance. The
+# 2022, 2023 and 2025-26 texts add an applicant entitled to Universal Credit,
+# and the model starts that in April 2019. The 2026 text leaves both paragraphs
+# blank. Paragraph 30A, later 30B, sets the weekly deductions: 6.60, 13.10,
+# 16.50 and 19.80 until March 2025, and 10% more from April 2025.
+# The capital limit is 16,000 until March 2025 and 6,000 from April 2025. The
+# most the scheme pays is 80% of the bill from 2013, 90% from 2019, 80% from
+# 2025 and 70% from 2026.
+
+- name: Newham ignores the capital of a person on income-related ESA in 2025
+  # Both people have 8,000 of savings, over the 6,000 limit, and a bill of
+  # 1,000. Paragraph 8 ignores the first person's savings, and income-related
+  # ESA leaves no excess income: 80% x 1,000 = 800. The second person is on none
+  # of the three benefits and gets nothing.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_esa: {age: 40}
+      on_none: {age: 40}
+    benunits:
+      on_esa:
+        members: [on_esa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        esa_income: 4_000
+      on_none:
+        members: [on_none]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+    households:
+      on_esa:
+        members: [on_esa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      on_none:
+        members: [on_none]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+  output:
+    newham_council_tax_reduction: [800, 0]
+    council_tax_reduction: [800, 0]
+
+- name: Newham ignores the capital of a couple when one partner is on income-based JSA in 2025
+  # Paragraph 9 covers a member of a joint-claim couple whose partner is on
+  # income-based JSA. 80% x 2,000 = 1,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 40}
+      partner: {age: 38}
+    benunits:
+      couple:
+        members: [applicant, partner]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        jsa_income: 4_000
+    households:
+      couple:
+        members: [applicant, partner]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 8_000
+  output:
+    council_tax_reduction_assessable_capital: 8_000
+    council_tax_reduction: 1_600
+
+- name: Newham ignores capital above 16,000 on each of the three older benefits in 2015
+  # 2015 has no scheme text. The council's budget report kept the 2014 scheme.
+  # The awards are entered directly beside 20,000 of savings, to test the rule
+  # against the 16,000 limit. 80% x 2,000 = 1,600. The fourth person is on none
+  # of them and gets nothing.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_is: {age: 40}
+      on_jsa: {age: 40}
+      on_esa: {age: 40}
+      on_none: {age: 40}
+    benunits:
+      on_is:
+        members: [on_is]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        income_support: 4_000
+      on_jsa:
+        members: [on_jsa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        jsa_income: 4_000
+      on_esa:
+        members: [on_esa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        esa_income: 4_000
+      on_none:
+        members: [on_none]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+    households:
+      on_is:
+        members: [on_is]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_jsa:
+        members: [on_jsa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_esa:
+        members: [on_esa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_none:
+        members: [on_none]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    newham_council_tax_reduction: [1_600, 1_600, 1_600, 0]
+    council_tax_reduction: [1_600, 1_600, 1_600, 0]
+
+- name: Newham ignores capital above 16,000 on each of the three older benefits in 2017
+  # The 2017 text, Schedule 10 paragraph 8. The awards are entered directly
+  # beside 20,000 of savings, to test the rule against the 16,000 limit. 80% x
+  # 2,000 = 1,600. The fourth person is on none of them and gets nothing.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_is: {age: 40}
+      on_jsa: {age: 40}
+      on_esa: {age: 40}
+      on_none: {age: 40}
+    benunits:
+      on_is:
+        members: [on_is]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        income_support: 4_000
+      on_jsa:
+        members: [on_jsa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        jsa_income: 4_000
+      on_esa:
+        members: [on_esa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        esa_income: 4_000
+      on_none:
+        members: [on_none]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+    households:
+      on_is:
+        members: [on_is]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_jsa:
+        members: [on_jsa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_esa:
+        members: [on_esa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_none:
+        members: [on_none]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    newham_council_tax_reduction: [1_600, 1_600, 1_600, 0]
+    council_tax_reduction: [1_600, 1_600, 1_600, 0]
+
+- name: Newham ignores capital above 16,000 on each of the three older benefits in 2024
+  # 2024 has no scheme text. The 2023 and 2025-26 texts both have the rule. The
+  # awards are entered directly beside 20,000 of savings, to test the rule
+  # against the 16,000 limit. 90% x 2,000 = 1,800. The fourth person is on none
+  # of them and gets nothing.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_is: {age: 40}
+      on_jsa: {age: 40}
+      on_esa: {age: 40}
+      on_none: {age: 40}
+    benunits:
+      on_is:
+        members: [on_is]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        income_support: 4_000
+      on_jsa:
+        members: [on_jsa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        jsa_income: 4_000
+      on_esa:
+        members: [on_esa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        esa_income: 4_000
+      on_none:
+        members: [on_none]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+    households:
+      on_is:
+        members: [on_is]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_jsa:
+        members: [on_jsa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_esa:
+        members: [on_esa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+      on_none:
+        members: [on_none]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    newham_council_tax_reduction: [1_800, 1_800, 1_800, 0]
+    council_tax_reduction: [1_800, 1_800, 1_800, 0]
+
+- name: Newham ignores the capital of a Universal Credit claimant in 2025
+  # Universal Credit in 2025-26 is 400.14 x 12 = 4,801.68 less the assumed yield
+  # on savings over 6,000: 8 x 4.35 x 12 = 417.60 on 8,000, and 40 x 4.35 x 12 =
+  # 2,088 on 16,000. The council counts that yield and the award, which add up
+  # to the 4,801.68 maximum amount, so there is no excess income: 80% x 1,000 =
+  # 800. At 16,001 there is no Universal Credit, and nothing ignores the
+  # savings.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_8000: {age: 40}
+      at_16000: {age: 40}
+      at_16001: {age: 40}
+    benunits:
+      at_8000:
+        members: [at_8000]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+      at_16000:
+        members: [at_16000]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+      at_16001:
+        members: [at_16001]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      at_8000:
+        members: [at_8000]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      at_16000:
+        members: [at_16000]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 16_000
+      at_16001:
+        members: [at_16001]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 16_001
+  output:
+    universal_credit: [4_384.08, 2_713.68, 0]
+    newham_council_tax_reduction: [800, 800, 0]
+    council_tax_reduction: [800, 800, 0]
+
+- name: Newham still counts the Secretary of State's yield on ignored capital in 2025
+  # Paragraph 37 takes the Universal Credit income figure, which has the yield
+  # of 417.60 on 8,000. The award is 4,801.68 - 417.60 - 55% x 6,000 of earnings
+  # = 1,084.08. 6,000 + 417.60 + 1,084.08 = 7,501.68, which is 2,700 over the
+  # maximum amount of 4,801.68. 25% of that is 675. 80% x 2,000 - 675 = 925.
+  # Without the yield the council would take off 104.40 less.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 40, employment_income: 6_000}
+    benunits:
+      claimant:
+        members: [claimant]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      claimant:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 8_000
+  output:
+    uc_unearned_income: 417.60
+    universal_credit: 1_084.08
+    newham_council_tax_reduction: 925
+    council_tax_reduction: 925
+
+- name: Newham ignores the capital of a tax credit claimant moved to Universal Credit in 2024
+  # A lone parent with one child and no work had Child Tax Credit, which has no
+  # capital limit. For up to 12 months after the move to Universal Credit,
+  # savings over 16,000 are ignored there (SI 2014/1230 reg 51). The model has no
+  # such rule, so the award is entered directly. The maximum amount is (393.45 +
+  # 287.92) x 12 = 8,176.44, the yield on 16,000 is 2,088 and the award is
+  # 6,088.44. Income is 2,088 + 6,088.44 = 8,176.44, the maximum amount, so
+  # nothing is taken off: 90% x 2,000 = 1,800.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 4}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_maximum_amount: 8_176.44
+        universal_credit: 6_088.44
+        uc_unearned_income: 2_088
+    households:
+      family:
+        members: [parent, child]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    newham_council_tax_reduction: 1_800
+    council_tax_reduction: 1_800
+
+- name: Newham's 2017 text tests the capital of a Universal Credit claimant
+  # Paragraph 8 of the 2017 text names only the three older benefits. The award
+  # is entered directly beside 20,000 of savings, to test the rule against the
+  # 16,000 limit.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 40}
+    benunits:
+      claimant:
+        members: [claimant]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_maximum_amount: 5_000
+        universal_credit: 2_912
+        uc_unearned_income: 2_088
+    households:
+      claimant:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    newham_council_tax_reduction: 0
+    council_tax_reduction: 0
+
+- name: Newham tests everyone's capital from April 2026
+  # The 2026 text leaves Schedule 10 paragraphs 8 and 9 blank, so 8,000 of
+  # savings is over the 6,000 limit on any of the four benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_is: {age: 40}
+      on_jsa: {age: 40}
+      on_esa: {age: 40}
+      on_uc: {age: 40}
+    benunits:
+      on_is:
+        members: [on_is]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        income_support: 4_000
+      on_jsa:
+        members: [on_jsa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        jsa_income: 4_000
+      on_esa:
+        members: [on_esa]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        esa_income: 4_000
+      on_uc:
+        members: [on_uc]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      on_is:
+        members: [on_is]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      on_jsa:
+        members: [on_jsa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      on_esa:
+        members: [on_esa]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      on_uc:
+        members: [on_uc]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+  output:
+    newham_council_tax_reduction: [0, 0, 0, 0]
+    council_tax_reduction: [0, 0, 0, 0]
+
+- name: Merton, Kingston upon Thames and Westminster still test a Universal Credit claimant's capital
+  # The rule for Universal Credit claimants is Newham's alone. A reform that
+  # lowers the other three limits to 6,000 shows that they still test 8,000 of
+  # savings. Newham pays 80% x 1,000 = 800.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.local_authorities.merton.council_tax_reduction.means_test.capital_limit: 6_000
+    gov.local_authorities.kingston_upon_thames.council_tax_reduction.means_test.capital_limit: 6_000
+    gov.local_authorities.westminster.council_tax_reduction.means_test.capital_limit: 6_000
+    people:
+      merton: {age: 40}
+      kingston: {age: 40}
+      westminster: {age: 40}
+      newham: {age: 40}
+    benunits:
+      merton:
+        members: [merton]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+      kingston:
+        members: [kingston]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+      westminster:
+        members: [westminster]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+      newham:
+        members: [newham]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+    households:
+      merton:
+        members: [merton]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      kingston:
+        members: [kingston]
+        country: ENGLAND
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      westminster:
+        members: [westminster]
+        country: ENGLAND
+        region: LONDON
+        local_authority: WESTMINSTER
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+      newham:
+        members: [newham]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_000
+        savings: 8_000
+  output:
+    council_tax_reduction: [0, 0, 0, 800]
+
+- name: Newham's deductions for a working adult in the home in 2015
+  # 2015 has no scheme text, and the 2014 and 2017 texts agree. The adult earns
+  # 182.98, 183, 316 and 394 a week for 16 hours. A year's deduction is 52 x
+  # 6.60, 13.10, 16.50 and 19.80: 343.20, 681.20, 858.00, 1,029.60. 80% x 2,000
+  # = 1,600, less those: 1,256.80, 918.80, 742.00, 570.40.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      under_183_applicant: {age: 45}
+      under_183_adult: {age: 20, employment_income: 9_515, weekly_hours: 16}
+      from_183_applicant: {age: 45}
+      from_183_adult: {age: 20, employment_income: 9_516, weekly_hours: 16}
+      from_316_applicant: {age: 45}
+      from_316_adult: {age: 20, employment_income: 16_432, weekly_hours: 16}
+      from_394_applicant: {age: 45}
+      from_394_adult: {age: 20, employment_income: 20_488, weekly_hours: 16}
+    benunits:
+      under_183_applicant:
+        members: [under_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      under_183_adult:
+        members: [under_183_adult]
+        would_claim_uc: false
+      from_183_applicant:
+        members: [from_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_183_adult:
+        members: [from_183_adult]
+        would_claim_uc: false
+      from_316_applicant:
+        members: [from_316_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_316_adult:
+        members: [from_316_adult]
+        would_claim_uc: false
+      from_394_applicant:
+        members: [from_394_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_394_adult:
+        members: [from_394_adult]
+        would_claim_uc: false
+    households:
+      under_183:
+        members: [under_183_applicant, under_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_183:
+        members: [from_183_applicant, from_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_316:
+        members: [from_316_applicant, from_316_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_394:
+        members: [from_394_applicant, from_394_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction_individual_non_dep_deduction: [0, 343.20, 0, 681.20, 0, 858.00, 0, 1_029.60]
+    council_tax_reduction: [1_256.80, 918.80, 742.00, 570.40]
+
+- name: Newham's deductions for a working adult in the home in 2017
+  # The 2017 text, paragraph 30A. The adult earns 182.98, 183, 316 and 394 a
+  # week for 16 hours. A year's deduction is 52 x 6.60, 13.10, 16.50 and 19.80:
+  # 343.20, 681.20, 858.00, 1,029.60. 80% x 2,000 = 1,600, less those: 1,256.80,
+  # 918.80, 742.00, 570.40.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      under_183_applicant: {age: 45}
+      under_183_adult: {age: 20, employment_income: 9_515, weekly_hours: 16}
+      from_183_applicant: {age: 45}
+      from_183_adult: {age: 20, employment_income: 9_516, weekly_hours: 16}
+      from_316_applicant: {age: 45}
+      from_316_adult: {age: 20, employment_income: 16_432, weekly_hours: 16}
+      from_394_applicant: {age: 45}
+      from_394_adult: {age: 20, employment_income: 20_488, weekly_hours: 16}
+    benunits:
+      under_183_applicant:
+        members: [under_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      under_183_adult:
+        members: [under_183_adult]
+        would_claim_uc: false
+      from_183_applicant:
+        members: [from_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_183_adult:
+        members: [from_183_adult]
+        would_claim_uc: false
+      from_316_applicant:
+        members: [from_316_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_316_adult:
+        members: [from_316_adult]
+        would_claim_uc: false
+      from_394_applicant:
+        members: [from_394_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_394_adult:
+        members: [from_394_adult]
+        would_claim_uc: false
+    households:
+      under_183:
+        members: [under_183_applicant, under_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_183:
+        members: [from_183_applicant, from_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_316:
+        members: [from_316_applicant, from_316_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_394:
+        members: [from_394_applicant, from_394_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction_individual_non_dep_deduction: [0, 343.20, 0, 681.20, 0, 858.00, 0, 1_029.60]
+    council_tax_reduction: [1_256.80, 918.80, 742.00, 570.40]
+
+- name: Newham's deductions for a working adult in the home in 2024
+  # 2024 has no scheme text. The 2025-26 amounts are 10% above the 2023 ones.
+  # The adult earns 182.98, 183, 316 and 394 a week for 16 hours. A year's
+  # deduction is 52 x 6.60, 13.10, 16.50 and 19.80: 343.20, 681.20, 858.00,
+  # 1,029.60. 90% x 2,000 = 1,800, less those: 1,456.80, 1,118.80, 942.00,
+  # 770.40.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      under_183_applicant: {age: 45}
+      under_183_adult: {age: 20, employment_income: 9_515, weekly_hours: 16}
+      from_183_applicant: {age: 45}
+      from_183_adult: {age: 20, employment_income: 9_516, weekly_hours: 16}
+      from_316_applicant: {age: 45}
+      from_316_adult: {age: 20, employment_income: 16_432, weekly_hours: 16}
+      from_394_applicant: {age: 45}
+      from_394_adult: {age: 20, employment_income: 20_488, weekly_hours: 16}
+    benunits:
+      under_183_applicant:
+        members: [under_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      under_183_adult:
+        members: [under_183_adult]
+        would_claim_uc: false
+      from_183_applicant:
+        members: [from_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_183_adult:
+        members: [from_183_adult]
+        would_claim_uc: false
+      from_316_applicant:
+        members: [from_316_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_316_adult:
+        members: [from_316_adult]
+        would_claim_uc: false
+      from_394_applicant:
+        members: [from_394_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_394_adult:
+        members: [from_394_adult]
+        would_claim_uc: false
+    households:
+      under_183:
+        members: [under_183_applicant, under_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_183:
+        members: [from_183_applicant, from_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_316:
+        members: [from_316_applicant, from_316_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_394:
+        members: [from_394_applicant, from_394_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction_individual_non_dep_deduction: [0, 343.20, 0, 681.20, 0, 858.00, 0, 1_029.60]
+    council_tax_reduction: [1_456.80, 1_118.80, 942.00, 770.40]
+
+- name: Newham's deductions for a working adult in the home in 2025
+  # The 2025-26 text, paragraph 30B: 10% more. The adult earns 182.98, 183, 316
+  # and 394 a week for 16 hours. A year's deduction is 52 x 7.26, 14.41, 18.15
+  # and 21.78: 377.52, 749.32, 943.80, 1,132.56. 80% x 2,000 = 1,600, less
+  # those: 1,222.48, 850.68, 656.20, 467.44.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      under_183_applicant: {age: 45}
+      under_183_adult: {age: 20, employment_income: 9_515, weekly_hours: 16}
+      from_183_applicant: {age: 45}
+      from_183_adult: {age: 20, employment_income: 9_516, weekly_hours: 16}
+      from_316_applicant: {age: 45}
+      from_316_adult: {age: 20, employment_income: 16_432, weekly_hours: 16}
+      from_394_applicant: {age: 45}
+      from_394_adult: {age: 20, employment_income: 20_488, weekly_hours: 16}
+    benunits:
+      under_183_applicant:
+        members: [under_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      under_183_adult:
+        members: [under_183_adult]
+        would_claim_uc: false
+      from_183_applicant:
+        members: [from_183_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_183_adult:
+        members: [from_183_adult]
+        would_claim_uc: false
+      from_316_applicant:
+        members: [from_316_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_316_adult:
+        members: [from_316_adult]
+        would_claim_uc: false
+      from_394_applicant:
+        members: [from_394_applicant]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+        council_tax_reduction_relevant_income_based_benefit: false
+      from_394_adult:
+        members: [from_394_adult]
+        would_claim_uc: false
+    households:
+      under_183:
+        members: [under_183_applicant, under_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_183:
+        members: [from_183_applicant, from_183_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_316:
+        members: [from_316_applicant, from_316_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      from_394:
+        members: [from_394_applicant, from_394_adult]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    newham_council_tax_reduction_individual_non_dep_deduction: [0, 377.52, 0, 749.32, 0, 943.80, 0, 1_132.56]
+    council_tax_reduction: [1_222.48, 850.68, 656.20, 467.44]
