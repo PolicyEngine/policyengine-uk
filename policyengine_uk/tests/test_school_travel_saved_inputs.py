@@ -153,5 +153,80 @@ def test_a_position_too_large_for_storage_is_invalid(field):
     assert _status(simulation, 2026) == [INVALID] * 3 + [YES]
 
 
+def _child(**facts):
+    child = {PREFIX + k: {2026: _text(v)} for k, v in (FACTS | facts).items()}
+    return Simulation(
+        situation={
+            "people": {"child": child},
+            "benunits": {"benunit": {"members": ["child"]}},
+            "households": {"household": {"members": ["child"]}},
+        }
+    )
+
+
+CHOICES = [name for name, value in FACTS.items() if isinstance(value, str)]
+BAD_CHOICES = [0.5, -0.5, 1.9, True, False, float("nan"), "0", "yes", "YES "]
+
+
+@pytest.mark.parametrize("field", CHOICES)
+def test_a_choice_that_is_not_on_the_list_is_refused_when_set(field):
+    simulation = _child()
+    for value in [*BAD_CHOICES, float("inf"), None, [0], pd.Timestamp("2026-06-15")]:
+        as_object = np.empty(1, dtype=object)
+        as_object[0] = value
+        for values in ([value], np.array([value]), as_object):
+            with pytest.raises((ValueError, TypeError)):
+                simulation.set_input(PREFIX + field, 2026, values)
+    # What was there before stays.
+    assert _status(simulation, 2026) == [YES]
+
+
+@pytest.mark.parametrize("field", CHOICES)
+@pytest.mark.parametrize("value", BAD_CHOICES, ids=repr)
+def test_a_choice_that_is_not_on_the_list_is_refused_in_a_dataset(
+    tmp_path, field, value
+):
+    dataset = _dataset(2026, **FACTS | {field: value})
+    with pytest.raises(ValueError):
+        Microsimulation(dataset=dataset)
+    path = tmp_path / "saved.h5"
+    dataset.save(path)
+    with pytest.raises(ValueError):
+        Microsimulation(dataset=UKSingleYearDataset(path))
+
+
+@pytest.mark.parametrize("field", CHOICES)
+@pytest.mark.parametrize("value", BAD_CHOICES, ids=repr)
+def test_a_choice_that_is_not_on_the_list_is_refused_in_a_data_frame(field, value):
+    frame = Microsimulation(dataset=_dataset(2026, **FACTS)).to_input_dataframe()
+    frame[f"{PREFIX}{field}__2026"] = [value]
+    with pytest.raises(ValueError):
+        Simulation(dataset=frame)
+
+
+def test_a_data_frame_keeps_its_choices_and_dates():
+    frame = Microsimulation(dataset=_dataset(2026, **FACTS)).to_input_dataframe()
+    assert _status(Simulation(dataset=frame), 2026) == [YES]
+
+
+def test_a_value_from_another_list_is_refused():
+    # Position 0 is a yes on one list and targeted free school meals on another.
+    simulation = _child()
+    variables = simulation.tax_benefit_system.variables
+    school = variables[PREFIX + "qualifying_school"].possible_values
+    basis = PREFIX + "financial_basis"
+    own = variables[basis].possible_values
+    values = [school.YES, own.UNKNOWN]
+    for given in (np.array(values[:1]), school.encode(np.array(["YES"]))):
+        with pytest.raises(ValueError, match="must belong to SchoolTravelFinancial"):
+            simulation.set_input(basis, 2026, given)
+    for mixed in (values[::-1], [own.UNKNOWN, "UNKNOWN"], ["UNKNOWN", own.UNKNOWN]):
+        with pytest.raises(ValueError, match="must belong to SchoolTravelFinancial"):
+            own.encode(np.array(mixed, dtype=object))
+    assert _status(simulation, 2026) == [YES]
+    simulation.set_input(basis, 2026, np.array(values[1:]))
+    assert _status(simulation, 2026) == ["MISSING_FACTS"]
+
+
 def _text(value):
     return str(value.date()) if isinstance(value, pd.Timestamp) else value
