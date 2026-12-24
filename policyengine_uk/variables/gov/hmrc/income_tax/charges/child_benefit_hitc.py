@@ -3,6 +3,9 @@ from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
     round_down_to_pounds,
 )
+from policyengine_uk.utils.income_tax_allocation import (
+    adjusted_net_income_for_thresholds,
+)
 
 
 class CB_HITC(Variable):
@@ -32,7 +35,9 @@ class CB_HITC(Variable):
     def formula(person, period, parameters):
         CB_received = round_down_to_pounds(person.benunit("child_benefit", period))
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
-        income = person("adjusted_net_income", period)
+        income = adjusted_net_income_for_thresholds(
+            person, period, parameters(period).gov.hmrc.income_tax
+        )
         percentage = child_benefit_charge_percentage(
             income, hitc.phase_out_start, hitc.phase_out_end
         )
