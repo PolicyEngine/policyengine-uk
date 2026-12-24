@@ -9,7 +9,12 @@ class new_non_residential_lease_term(Variable):
         "granted this year, whatever rent the household pays. "
         "A lease of both a home and other property counts here. "
         "Enter 1 for a tenancy with no fixed term, such as a periodic one: "
-        "each tax first treats it as a lease for one year. The term belongs to "
+        "each tax first treats it as a lease for one year. The model takes this "
+        "year's non_residential_rent as a whole year's rent under the lease. If "
+        "it covers less, as with a lease for under a year or one granted part "
+        "way through the year, enter "
+        "new_non_residential_lease_rent_net_present_value_reported instead. "
+        "The term belongs to "
         "the year it is entered for and doesn't carry into later years, so "
         "the lease is charged once."
     )
