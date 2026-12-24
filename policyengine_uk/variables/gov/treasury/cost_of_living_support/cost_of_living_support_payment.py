@@ -7,7 +7,9 @@ class cost_of_living_support_payment(Variable):
         "The household's Cost of Living Payments in the year: the "
         "means-tested payment to each of its qualifying benefit units, the "
         "disability payment to each of its qualifying members, and the "
-        "pensioner payment once if the household has a Winter Fuel Payment."
+        "pensioner payment to each member with a Winter Fuel Payment. Where "
+        "the household's Winter Fuel Payment is entered without saying which "
+        "member gets it, the household gets one full pensioner payment."
     )
     entity = Household
     definition_period = YEAR
@@ -18,6 +20,8 @@ class cost_of_living_support_payment(Variable):
         "https://www.legislation.gov.uk/ukpga/2022/38/section/5",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/1",
         "https://www.legislation.gov.uk/ukpga/2023/7/section/5",
+        "https://www.legislation.gov.uk/uksi/2022/813/regulation/2/made",
+        "https://www.legislation.gov.uk/uksi/2023/549/regulation/2/made",
         "https://www.gov.uk/guidance/cost-of-living-payment#pensioner-cost-of-living-payment",
     ]
 
@@ -34,4 +38,8 @@ class cost_of_living_support_payment(Variable):
         on_pensioner_benefit = (
             add(household, period, pensioners.qualifying_benefits) > 0
         )
-        return unit_and_person_payments + pensioners.amount * on_pensioner_benefit
+        members_payments = add(household, period, ["cost_of_living_pensioner_payment"])
+        pensioner_payments = where(
+            members_payments > 0, members_payments, pensioners.amount
+        )
+        return unit_and_person_payments + pensioner_payments * on_pensioner_benefit
