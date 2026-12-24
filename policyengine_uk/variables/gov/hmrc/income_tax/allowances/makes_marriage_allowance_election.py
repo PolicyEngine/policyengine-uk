@@ -8,6 +8,7 @@ from policyengine_uk.utils.income_tax import (
     cps_income_split_choice,
     statutory_marriage_allowance_value,
 )
+from policyengine_uk.utils.property_allowance_route import propose_election
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -88,6 +89,7 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
             branch.set_input(
                 "marriage_allowance_if_income_conditions_met", period, receivable
             )
+        propose_election(branch, period)
         hold(branch, period, held)
         population = branch.populations["person"]
         return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
@@ -110,7 +112,9 @@ def hold(branch, period, held):
     The branch fixes as inputs what it represents: the election, the amount
     given up and the receipt proposed (set by ``tax_position``), and the
     choices settled before the election (SETTLED_WITH_ELECTION). Anything made
-    from the branch keeps them, as it keeps the election.
+    from the branch keeps them, as it keeps the election, except that a
+    counterfactual that compares property allowance routes works the election
+    out again for each route (``drop_proposed_election``).
 
     Every other held value is an amount the election does not change, or the
     property allowance route, which is weighed first, with the election each
@@ -124,8 +128,8 @@ def hold(branch, period, held):
     simulation does, whatever the order the simulation worked them out in. So a
     descendant that works values out again (a measurement branch, or a
     counterfactual such as Pension Credit's with earnings set to nil) chooses
-    the route again under the election the branch represents, as one made from a
-    simulation given that election does. A copy under the branch's own name also
+    the route again, as one made from the simulation does once the election is
+    made. A copy under the branch's own name also
     survives Core deleting the simulation's copy from the branch (the
     invalidations after a spiral, which a branch inherits). Where Core keeps no
     calculated value (a variable its cache settings exclude), the branch works
