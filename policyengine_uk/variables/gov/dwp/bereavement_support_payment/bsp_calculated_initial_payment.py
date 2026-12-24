@@ -24,14 +24,17 @@ def bsp_supplied_array_at_or_before(person, name, period):
 def bsp_initial_payment_in_award(person, period):
     """The part of ``bsp`` known to be the payment for the first month.
 
-    ``bsp`` holds the calculated initial payment only for a person who opts in
-    to the calculated award. A total entered directly can be smaller than that
-    payment, so this is never more than ``bsp``.
+    ``bsp`` adds the calculated award to the reported one, and only for a person
+    who opts in. The calculated award or the total can also be entered directly.
+    So this is never more than the calculated award, never more than what the
+    total holds beyond the reported award, and never below zero.
     """
-    initial = person("bsp_calculated_initial_payment", period) * person(
-        "bsp_add_calculated_award", period
+    beyond_reported = person("bsp", period) - max_(person("bsp_reported", period), 0)
+    initial = min_(
+        person("bsp_calculated_initial_payment", period),
+        min_(person("bsp_calculated", period), beyond_reported),
     )
-    return min_(person("bsp", period), initial)
+    return person("bsp_add_calculated_award", period) * max_(initial, 0)
 
 
 class bsp_calculated_initial_payment(Variable):
