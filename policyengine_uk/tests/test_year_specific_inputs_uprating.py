@@ -1,5 +1,7 @@
 """Uprating preserves each year's own inputs and drops inherited copies."""
 
+import h5py
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -15,6 +17,7 @@ from policyengine_uk.data.economic_assumptions import (
     apply_uprating,
     extend_single_year_dataset,
 )
+from policyengine_uk.data.entity_contract import UKDatasetContractError
 from policyengine_uk.system import system
 
 
@@ -277,3 +280,187 @@ def test_no_assessed_award_fact_is_uprated():
     assert not mapped & ASSESSED_AWARD_FACTS
     for name in ASSESSED_AWARD_FACTS:
         assert system.variables[name].uprating is None
+
+
+def test_resetting_uprating_leaves_an_absent_fact_to_the_latest_earlier_value():
+    # The person earns £200 a week from 2026, so 2027's ten weeks pay nothing.
+    # 2025's £0 must not come back.
+    earnings = "jsa_contrib_assessed_weekly_net_earnings"
+    dataset = UKMultiYearDataset(
+        datasets=[
+            _with_person_facts(
+                _observation(2025, JSA_WEEKS, 0), {**JSA_FACTS, earnings: 0.0}
+            ),
+            _with_person_facts(_observation(2026, JSA_WEEKS), {earnings: 200.0}),
+            _observation(2027, JSA_WEEKS, 10),
+        ]
+    )
+    for _ in range(2):
+        dataset.reset_uprating()
+        dataset = apply_uprating(dataset, parameters)
+        assert earnings not in dataset[2027].person
+        simulation = Simulation(dataset=dataset)
+        assert simulation.calculate(earnings, 2027).item() == 200
+        assert simulation.calculate("jsa_contrib", 2027).item() == 0
+
+
+def _someone_else(dataset):
+    dataset.person["person_id"] = 2
+    return dataset
+
+
+@pytest.mark.parametrize(
+    "facts",
+    [
+        {"jsa_contrib_use_assessed_award": False},
+        {"jsa_contrib_use_assessed_award": False, JSA_WEEKS: 0},
+        {"jsa_contrib_assessed_weekly_net_earnings": 20.0},
+        {
+            "bsp_add_calculated_award": False,
+            "bsp_higher_instalments": 0,
+            # The default, for "not known".
+            "bsp_instalments_received_before_year": -1,
+        },
+    ],
+    ids=["switch", "zero weeks", "earnings", "zero instalments"],
+)
+def test_resetting_uprating_drops_another_persons_facts(facts):
+    dataset = UKMultiYearDataset(
+        datasets=[
+            _with_person_facts(_observation(2025, JSA_WEEKS, 10), JSA_FACTS),
+            _someone_else(_with_person_facts(_observation(2026, JSA_WEEKS), facts)),
+        ]
+    )
+    dataset.reset_uprating()
+
+    # As every record does, 2026 now describes the first year's person.
+    assert dataset[2026].person["person_id"].tolist() == [1]
+    assert not set(facts) & set(dataset[2026].person.columns)
+    simulation = Simulation(dataset=dataset)
+    assert simulation.calculate("jsa_contrib_use_assessed_award", 2026).item()
+    assert simulation.calculate("jsa_contrib", 2026).item() == 0
+
+
+def test_resetting_uprating_refuses_another_persons_weeks():
+    dataset = UKMultiYearDataset(
+        datasets=[
+            _observation(2025, JSA_WEEKS, 10),
+            _someone_else(_observation(2026, JSA_WEEKS, 10)),
+        ]
+    )
+    with pytest.raises(UKDatasetContractError):
+        dataset.reset_uprating()
+
+
+def _core_file(path, first, later):
+    """A Core H5 file with ``first``'s records and later years' columns."""
+    with h5py.File(path, "w") as file:
+        for name, values in first.load().items():
+            if values.dtype.kind in "OU":
+                possible_values = system.variables[name].possible_values
+                values = possible_values.encode(np.asarray(values))
+            file.create_dataset(f"{name}/{first.time_period}", data=values)
+        for (name, year), values in later.items():
+            file.create_dataset(f"{name}/{year}", data=values)
+    return path
+
+
+@pytest.mark.parametrize(
+    "first, second, awards",
+    [
+        # 2025-26: £92.05 a week. 2026-27: £95.55 a week.
+        (26, 26, (2_393.30, 2_484.30)),
+        (16, 10, (1_472.80, 955.50)),
+        (0, 10, (0, 955.50)),
+        (26, 0, (2_393.30, 0)),
+        (26, None, (2_393.30, 0)),
+        (None, 10, (0, 955.50)),
+    ],
+)
+def test_a_core_file_keeps_each_years_jsa_weeks(tmp_path, first, second, awards):
+    base = _with_person_facts(_observation(2025, JSA_WEEKS, first), JSA_FACTS)
+    later = {} if second is None else {(JSA_WEEKS, 2026): [second]}
+    simulation = Simulation(dataset=_core_file(tmp_path / "jsa.h5", base, later))
+
+    for year, award in zip((2025, 2026, 2027), (*awards, 0)):
+        assert simulation.calculate("jsa_contrib", year).item() == pytest.approx(
+            award, abs=0.01
+        )
+    for year, weeks in ((2025, first), (2026, second), (2027, None)):
+        stored = simulation.dataset[year].person.get(JSA_WEEKS)
+        assert (None if stored is None else stored.tolist()) == (
+            None if weeks is None else [weeks]
+        )
+
+
+def test_a_core_file_keeps_later_award_facts_with_their_people(tmp_path):
+    earnings = "jsa_contrib_assessed_weekly_net_earnings"
+    ids = [1, 2]
+    base = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_benunit_id": ids,
+                "person_household_id": ids,
+                "age": 45,
+                **JSA_FACTS,
+                "bsp_add_calculated_award": True,
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": 1.0,
+                "region": "LONDON",
+                "tenure_type": "OWNED_OUTRIGHT",
+                "rent": 0.0,
+                "council_tax": 0.0,
+            }
+        ),
+        fiscal_year=2025,
+    )
+    rates = system.variables["bsp_initial_payment_rate"].possible_values
+    later = {
+        # Person 2 comes first in 2026.
+        ("person_id", 2026): [2, 1],
+        (JSA_WEEKS, 2026): [10, 10],
+        (earnings, 2026): [200.0, 20.0],
+        ("bsp_higher_instalments", 2026): [2, 0],
+        ("bsp_standard_instalments", 2026): [0, 3],
+        ("bsp_instalments_received_before_year", 2026): [0, 0],
+        ("bsp_initial_payment_year", 2026): [2026, 0],
+        ("bsp_initial_payment_rate", 2026): rates.encode(
+            np.array(["HIGHER", "UNKNOWN"])
+        ),
+        # 2027 gives weeks alone, in the first year's order, and 2040 is after
+        # the last projected year.
+        (JSA_WEEKS, 2027): [0, 10],
+        (JSA_WEEKS, 2040): [0, 10],
+    }
+    simulation = Simulation(dataset=_core_file(tmp_path / "facts.h5", base, later))
+
+    assert simulation.calculate("jsa_contrib", 2025).tolist() == [0, 0]
+    # Person 1: (£95.55 - (£20 - £5)) x 10. Person 2's £200 leaves nothing, and
+    # still does in later years.
+    assert simulation.calculate("jsa_contrib", 2026).tolist() == pytest.approx(
+        [805.50, 0], abs=0.01
+    )
+    for year in (2027, 2040):
+        assert simulation.calculate(earnings, year).tolist() == [20, 200]
+        assert simulation.calculate(JSA_WEEKS, year).tolist() == [0, 10]
+        assert simulation.calculate("jsa_contrib", year).tolist() == [0, 0]
+    # Person 1: three instalments of £100. Person 2: £3,500 and two of £350.
+    assert simulation.calculate("bsp_calculated", 2026).tolist() == [300, 4_200]
+    assert simulation.calculate("bsp_calculated", 2027).tolist() == [0, 0]
+
+
+def test_a_zero_count_stops_an_exported_dataset_paying_carried_weeks():
+    # A single-year export gives each input its value in that year, carried
+    # forward or not, so its reader enters that year's own weeks.
+    source = _with_person_facts(_observation(2025, JSA_WEEKS, 26), JSA_FACTS)
+    exported = UKSingleYearDataset.from_simulation(Simulation(dataset=source), 2026)
+    assert exported.person[JSA_WEEKS].tolist() == [26]
+    exported.person[JSA_WEEKS] = 0
+
+    assert Simulation(dataset=exported).calculate("jsa_contrib", 2026).item() == 0

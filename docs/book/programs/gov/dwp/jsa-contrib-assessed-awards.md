@@ -59,6 +59,19 @@ value in a later year that has none. Assessed mode therefore stays on, and
 `jsa_contrib` is zero without a new count. To go back to reported awards in a
 later year, set `jsa_contrib_use_assessed_award` to `false` for that year.
 
+`UKSingleYearDataset.from_simulation(simulation, year)` writes each input's value
+in the export year, carried forward or not. If the simulation holds an earlier
+year's count, the exported dataset holds it as its own year's, and a simulation
+built from that dataset pays the weeks again. Before you use the dataset, set
+`jsa_contrib_assessed_payable_weeks` to that year's own weeks, or to zero if it
+has none. `to_input_dataframe()` keeps each input in the year it was supplied for.
+
+`UKMultiYearDataset.reset_uprating()` gives later years the first year's records.
+If a later year holds the same people, it keeps its own weeks and its own other
+assessment inputs, and one that it doesn't store takes the latest earlier value.
+If it holds other people, their assessment inputs are dropped with the rest of
+that year's records, and a count above zero is refused.
+
 Leave assessed mode off when any required assessment fact is unknown or
 incomplete. The model does not detect missing monetary facts, infer
 qualification, or complete an assessment from those zeros.
