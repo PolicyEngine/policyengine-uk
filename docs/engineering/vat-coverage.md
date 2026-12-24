@@ -185,7 +185,8 @@ base of £0.00bn, and energy-bill VAT of £2.43bn, £2.43bn and £1.76bn.
 Total `vat` leaves out `private_school_vat`, which the receipts include: about
 £1.5bn a year from 2025-26 on HMRC's costing (see
 [Private school VAT](#private-school-vat-splitting-the-existing-receipts-total)).
-Model year 2024 has a school charge on one term, from January 2025.
+The 2024-25 totals above were run before model year 2024 had a school charge,
+so they still include the £460m on the spring term of 2025.
 
 ### Bound
 
@@ -547,15 +548,16 @@ attendance is imputed for 751,000 weighted pupils (policyengine-uk-data issue
 568). The difference belongs to those two calibrations, not to the split.
 
 The split leaves the receipts check for the coverage factor unchanged. General
-VAT before it gives up the school share, using the rounded 2024-25 inputs for `a6299504`, `81.48 / (0.69 * 0.7) + 2.33 = £171.026bn`, against
-OBR's £170.994bn: 0.02% above receipts. The run at 0.69 gives £171.02bn on the
-unrounded inputs (see
-[Derivation on `a6299504`](#derivation-on-a6299504-november-2026)). With 0.67,
-the rounded `f9d1922c` inputs gave `79.23 / (0.67 * 0.7) + 1.99 = £170.924bn`,
-about 0.04% below receipts. The existing differences from receipts, including
-Enhanced FRS's larger overstatement, still require dataset-specific
-calibration. Aggregate impact CI compares the combined VAT report group
-against the PR's base.
+VAT before it gives up the school share, using the rounded 2024-25 inputs for
+`a6299504`, `81.48 / (0.69 * 0.7) + 2.33 = £171.026bn`, against OBR's
+£170.994bn: 0.02% above receipts. The run at 0.69 gives £171.02bn on the
+unrounded inputs (see [Derivation on
+`a6299504`](#derivation-on-a6299504-november-2026)). With 0.67, the rounded
+`f9d1922c` inputs gave `79.23 / (0.67 * 0.7) + 1.99 = £170.924bn`, about 0.04%
+below receipts. The existing differences from receipts, including Enhanced
+FRS's larger overstatement, still require dataset-specific calibration.
+Aggregate impact CI compares the combined VAT report group against the PR's
+base.
 
 Finance Act 2025 s. 49 taxes education provided on or after 1 January 2025,
 so model year 2024 bears VAT on the spring term only. `private_school_vat`

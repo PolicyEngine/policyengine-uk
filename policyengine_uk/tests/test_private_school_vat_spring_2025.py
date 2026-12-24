@@ -15,7 +15,7 @@ EXEMPT = "gov.hmrc.vat.private_school_fees_exempt"
 CONTRIB = "gov.contrib.labour.private_school_vat"
 
 
-def school_vat(year, changes=None, trace=False, region="LONDON"):
+def school_vat(year, changes=None, trace=False, region="LONDON", dated=None):
     """A couple with two pupils, and a second family with one."""
     pupils = {
         name: {"age": {year: 10}, "attends_private_school": {year: True}}
@@ -47,6 +47,7 @@ def school_vat(year, changes=None, trace=False, region="LONDON"):
                 FEES: {str(year): 15_000},
                 BASIS: {str(year): 0.75},
                 **{k: {str(year): v} for k, v in (changes or {}).items()},
+                **(dated or {}),
             }
         ),
         trace=trace,
@@ -87,6 +88,13 @@ def test_reforms_of_2024():
 def test_a_reform_of_one_year_covers_all_its_terms():
     assert school_vat(2025, {EXEMPT: True})[0] == [0, 0]
     assert school_vat(2023, {EXEMPT: False})[0] == pytest.approx([6_750, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("year, terms", [(2024, 0), (2025, 1), (2026, 3)])
+def test_a_reform_given_by_dates_covers_the_terms_within_them(year, terms):
+    """Exempting calendar 2025 exempts its spring, summer and autumn terms."""
+    level, _ = school_vat(year, dated={EXEMPT: {"2025-01-01.2025-12-31": True}})
+    assert level == pytest.approx([3 * 750 * terms, 0], abs=0.01)
 
 
 def test_a_traced_simulation_agrees():

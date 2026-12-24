@@ -1,4 +1,4 @@
-description: Education, vocational training and closely related board and lodging supplied by a private school are exempt from VAT if this is true. From 1 January 2025 they are not exempt, so the fees bear VAT at the standard rate.
+description: Education, vocational training and closely related board and lodging supplied by a private school are exempt from VAT if this is true. From 1 January 2025 they are not exempt, so the fees bear VAT at the standard rate. The model reads this in each school term, so a change given by dates covers only the terms within them.
 values:
   1973-04-01:
     value: true
@@ -20,7 +20,11 @@ metadata:
   unit: bool
   period: year
   label: Private school fees exempt from VAT
-  # private_school_vat reads this in each school term.
+  # private_school_vat reads this on 1 May, 1 October and 1 February, one date
+  # in each school term. A reform keyed by a bare year covers the fiscal year's
+  # three terms. One given by dates covers the terms in those dates: calendar
+  # 2025 is the spring, summer and autumn terms of 2025. A reform of 1 January
+  # alone, as a reform= dict allows, changes nothing.
   preserve_calendar_dates: true
   reference:
     - title: Value Added Tax Act 1994, Schedule 9 (exemptions)
