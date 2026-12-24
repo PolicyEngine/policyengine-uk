@@ -103,9 +103,10 @@ class council_tax_reduction_applicable_income(Variable):
         "(rent_a_room_income_tax_without_earnings). This covers all home "
         "letting on the Universal Credit route and disregarded payments from "
         "non-dependants under the other working-age rules. Where the "
-        "London working-age disregard applies without Universal Credit, "
-        "paragraphs 61 and 62 replace the actual tax and contributions on "
-        "self-employed profit with notional amounts."
+        "London working-age disregard applies without Universal Credit, and "
+        "in Westminster without Universal Credit, paragraphs 61 and 62 "
+        "replace the actual tax and contributions on self-employed profit "
+        "with notional amounts."
     )
     definition_period = YEAR
     unit = GBP
