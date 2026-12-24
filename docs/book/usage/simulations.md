@@ -325,9 +325,11 @@ print(sim.calculate("council_tax", 2025))  # One value per household
 
 By default, `to_input_dataframe()` exports supplied inputs. Pass
 `include_computed_variables=True` to include stored calculated values as well.
-For annual State Pension, this option calculates all three components before
-exporting a partly calculated pension. Reloading these values treats them as
-supplied overrides; use the default export to recalculate from the supplied data.
+`to_input_dict()` takes the same option. For annual State Pension, both calculate
+all three components of a year before exporting a partly calculated pension, and
+the simulation keeps the values this calculates. Reloading exported values treats
+them as supplied overrides, so a reform to the basic State Pension rate, say, no
+longer changes them. Use the default export to recalculate from the supplied data.
 
 - `benunit_id__<year>` and `household_id__<year>` name each person's benefit
   unit and household. Without them, `person_benunit_id__<year>` and
