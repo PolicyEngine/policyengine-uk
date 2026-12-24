@@ -201,14 +201,14 @@ _OBR_ELASTICITIES_REPLACEMENT = (
 )
 
 _LONE_PARENT_HB_DISREGARD_REPLACEMENT = (
-    "Nothing read it, so setting it never changed any output. Change "
+    "No benefit formula used it, so changing it changed no award. Change "
     "gov.dwp.housing_benefit.means_test.income_disregard.lone_parent, the "
     "weekly net earnings that Housing Benefit disregards for a lone parent (HB "
     "Regs 2006 Sch 4 para 4), instead."
 )
 
 _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT = (
-    "Nothing read it, so setting it never changed any output. Income-related "
+    "No benefit formula used it, so changing it changed no award. Income-related "
     "ESA has no general disregard of a claimant's own earnings: it disregards "
     "earnings from exempt work up to the exempt work limits (ESA Regs 2008 Sch "
     "7 para 5). Change gov.dwp.ESA.exempt_work.lower_earnings_limit or "
@@ -218,7 +218,7 @@ _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT = (
 )
 
 _PENSION_DISREGARD_REPLACEMENT = (
-    "Nothing read it, so setting it never changed any output, and the benefit's "
+    "No benefit formula used it, so changing it changed no award, and the benefit's "
     "rules have no £50 disregard for occupational and personal pensions. The "
     "£50 a week is contributory Jobseeker's Allowance's (JSA Regs 2013 reg 51). "
     "Change gov.dwp.JSA.contrib.pension_disregard for that benefit."
@@ -322,6 +322,15 @@ REMOVED_PARAMETERS = {
         "gov.hmrc.income_tax.rates.scotland.rates[3].threshold (the start of "
         "the Scottish higher rate).",
     ),
+    "gov.dwp.universal_credit.rollout_rate": RemovedParameter(
+        "removed Universal Credit roll-out rate",
+        "No benefit formula used it, so changing it changed no award. The years in "
+        "which tax credits, Income Support and income-based Jobseeker's "
+        "Allowance still pay are set by gov.dwp.tax_credits.active, "
+        "gov.dwp.income_support.active and gov.dwp.JSA.income.active, and "
+        "legacy_benefits_closed says whether a family has moved off its legacy "
+        "benefits.",
+    ),
 }
 
 
@@ -336,6 +345,24 @@ def check_parameter_not_removed(path: str) -> None:
         raise ValueError(
             f"The parameter {path} has been removed. {removed.replacement}"
         )
+
+
+def check_reform_names_no_removed_parameter(reform) -> None:
+    """Raise if ``reform`` names a removed parameter, before any of it applies.
+
+    Core applies a reform's entries one by one, so an entry that fails leaves
+    the ones before it in place. This reads dictionaries, ``Reform.from_dict``
+    classes and tuples of either. A reform class written in code is checked
+    only as it runs.
+    """
+    if isinstance(reform, tuple):
+        for part in reform:
+            check_reform_names_no_removed_parameter(part)
+        return
+    changes = getattr(reform, "parameter_values", reform)
+    if isinstance(changes, dict):
+        for path in changes:
+            check_parameter_not_removed(path)
 
 
 class RemovedParameterNode(ParameterNode):
