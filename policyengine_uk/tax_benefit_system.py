@@ -98,6 +98,7 @@ from policyengine_uk.utils.dated_reforms import (
 from policyengine_uk.utils.parameters import (
     add_removed_parameter_aliases,
     backdate_parameters,
+    check_reform_names_no_removed_parameter,
     convert_to_fiscal_year_parameters,
 )
 
@@ -309,6 +310,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     def preprocess_situation(self, situation: dict, default_period=None) -> dict:
         check_reclaim_situation(situation, default_period)
         return situation
+
+    def apply_reform_set(self, reform) -> None:
+        """Apply a reform, unless it names a removed parameter."""
+        check_reform_names_no_removed_parameter(reform)
+        super().apply_reform_set(reform)
 
     def neutralize_variable(self, variable_name: str) -> None:
         super().neutralize_variable(variable_name)
