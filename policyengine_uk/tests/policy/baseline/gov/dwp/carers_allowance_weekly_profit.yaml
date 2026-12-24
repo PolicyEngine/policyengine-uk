@@ -1,0 +1,162 @@
+# £151 limit and £81.90 weekly award in 2024-25. No tax or NI here.
+# £151.01 x 365 / 7 = £7,874.092857... is the first excluded boundary.
+- name: A trader at the old first excluded penny gets the full award
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    country: ENGLAND
+    care_hours: 40
+    self_employment_income: 7852.52
+  output:
+    carers_allowance_earnings: 7852.52
+    carers_allowance_weekly_earnings_above_limit: 0
+    carers_allowance: 4258.80
+
+- name: Last included and first excluded annual penny for a trader
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: [45, 45]
+    care_hours: [40, 40]
+    self_employment_income: [7874.09, 7874.10]
+  output:
+    carers_allowance_weekly_earnings_above_limit: [0, 0.01]
+    carers_allowance_pre_overlap: [4258.80, 0]
+
+- name: Pay stays on 52 weeks and only the combined weekly amount loses subpennies
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: [45, 45, 45, 45]
+    care_hours: [40, 40, 40, 40]
+    employment_income: [4000, 4000, 4000, 7852.52]
+    # £4000 / 52 + £3863.11 x 7 / 365 = £151.010118...
+    self_employment_income: [3852.52, 3863.10, 3863.11, 0]
+  output:
+    carers_allowance_weekly_earnings_above_limit: [0, 0, 0.01, 0.01]
+    carers_allowance_pre_overlap: [4258.80, 4258.80, 0, 0]
+
+- name: The tax year beginning in April 2023 includes 29 February 2024
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    age: [45, 45]
+    # Below the Class 2 liability threshold. £139.01 x 366 / 7 = £7268.237...
+    self_employment_income: [7268.23, 7268.24]
+  output:
+    carers_allowance_weekly_earnings_above_limit: [0, 0.01]
+
+- name: Occupational contributions reduce pay and personal premiums reduce profit once
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: [45, 45]
+    employment_income: [4500, 4500]
+    employee_pension_contributions: [1000, 1000]
+    self_employment_income: [4863.10, 4863.11]
+    personal_pension_contributions: [2000, 2000]
+  output:
+    # Net pay £4000 and profit £3863.10 or £3863.11 as above.
+    carers_allowance_earnings: [7863.10, 7863.11]
+    carers_allowance_weekly_earnings_above_limit: [0, 0.01]
+
+- name: A total pension override reduces a sole trader's profit
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    self_employment_income: 8874.10
+    pension_contributions: 2000
+  output:
+    carers_allowance_weekly_earnings_above_limit: 0.01
+
+- name: A supplied annual figure has no source split
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    self_employment_income: 7852.52
+    carers_allowance_earnings: 7852.52
+  output:
+    carers_allowance_weekly_earnings_above_limit: 0.01
+
+- name: Tax and Class 4 come off before spreading trading profits
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    self_employment_income: 14000
+  output:
+    # (14000 - 1430 x 0.26) x 7 / 365 = £261.3627...
+    carers_allowance_weekly_earnings_above_limit: 57.36
+
+- name: Scottish Carer Support Payment keeps its annual comparison
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    country: SCOTLAND
+    age: 45
+    care_hours: 40
+    self_employment_income: 10608.52
+  output:
+    carers_allowance_earnings: 10608.52
+    carer_support_payment: 0
+
+- name: A loss cannot reduce pay and a personal pension still reduces pay alone
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: [45, 45]
+    employment_income: [7852.52, 8852.52]
+    self_employment_income: [-500, 0]
+    personal_pension_contributions: [0, 2000]
+  output:
+    carers_allowance_weekly_earnings_above_limit: [0.01, 0.01]
+
+- name: Keep half a penny of annual earnings until the weekly comparison
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    self_employment_income: 14000
+    personal_pension_contributions: 5981.07
+  output:
+    # £13628.20 - £2990.535 = £10637.665, just over £204.01 x 365 / 7.
+    # Rounding the annual amount down to £10637.66 would admit the carer.
+    carers_allowance_weekly_earnings_above_limit: 0.01
+
+- name: Employee deductions beyond pay cannot leave more trading profit than total net earnings
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    self_employment_income: 8874.10
+    employee_pension_contributions: 2000
+  output:
+    carers_allowance_earnings: 7874.10
+    carers_allowance_weekly_earnings_above_limit: 0.01
+
+- name: Recover the input pennies before combining pay and profit
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 1002.03
+    self_employment_income: 6869.31
+  output:
+    # £1002.03 / 52 + £6869.31 x 7 / 365 = £151.009999473...
+    # Float32 stores the profit as £6869.31005859375, enough to cross.
+    carers_allowance_weekly_earnings_above_limit: 0
+
+- name: Recover both contributions before adding them for the weekly test
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 3950.52
+    self_employment_income: 4532.52
+    employee_pension_contributions: 101.04
+    personal_pension_contributions: 305.04
+  output:
+    # £3900 / 52 + £4380 x 7 / 365 = £75 + £84 exactly.
+    carers_allowance_weekly_earnings_above_limit: 8

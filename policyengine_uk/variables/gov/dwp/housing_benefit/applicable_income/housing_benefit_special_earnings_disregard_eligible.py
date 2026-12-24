@@ -67,7 +67,11 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # Working-age para. 3(2) asks whether the applicable amount includes
         # the disability premium or the severe disability premium.
         working = (benunit("disability_premium", period) > 0) | (
-            benunit("severe_disability_premium", period) > 0
+            benunit(
+                "housing_benefit_severe_disability_premium_before_hospital_rules",
+                period,
+            )
+            > 0
         )
         # Housing Benefit's own severe disability premium also covers a couple
         # who qualify through a hospital stay (Sch. 3 para. 14(5)). Count it
@@ -78,8 +82,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
                 _working_age_hospital_scope(benunit, period, parameters)
                 & (benunit("housing_benefit_severe_disability_premium", period) > 0)
             )
-        # Carers can reduce that premium to nil and leave the shared one. The
-        # shared premium still counts here, as it did before: such a couple
+        # Carers can reduce that premium to nil and leave the one before the
+        # hospital rules, which still counts here, as it did before: such a couple
         # receive a qualifying benefit, which usually gives the disability
         # premium (para. 13(1)(a)). The model doesn't work that premium out
         # from PIP alone, and para. 13(9) rules it out where the claimant has
