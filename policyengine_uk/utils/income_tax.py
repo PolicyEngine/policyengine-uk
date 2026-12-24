@@ -503,6 +503,26 @@ def welsh_income_tax_scale(rates):
     return scale
 
 
+def dividend_scale_after_tax_credit(rates):
+    """The dividend scale less the dividend tax credit, on the grossed-up dividend.
+
+    Before 2016-17 a dividend carried a tax credit of one-ninth. The rates
+    applied to the dividend plus the credit (ITTOIA 2005 s. 398(1)), and the
+    credit then came off the tax (s. 397(2)). One-ninth of the dividend is a
+    tenth of the grossed-up amount, and allowances set against the dividend
+    reduce the credit in proportion (s. 397(3)). So the credit takes ten
+    points off each rate, on whatever part of the dividend is taxed.
+    """
+    credit = rates.dividend_tax_credit
+    if not credit:
+        return rates.dividends
+    share_of_gross = credit / (1 + credit)
+    scale = rates.dividends.copy()
+    # Rounding keeps 10% less the credit at exactly nil.
+    scale.rates = [round(rate - share_of_gross, 12) for rate in rates.dividends.rates]
+    return scale
+
+
 def calc_main_income_tax(person, period, rates, income, gross_gift=None):
     """Tax at the person's main rates, extending limits only when given Gift Aid."""
     scottish = rates.scotland.rates

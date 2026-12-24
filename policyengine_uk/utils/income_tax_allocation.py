@@ -317,6 +317,7 @@ from policyengine_uk.utils.income_tax import (
     CPS_FULL_TRANSFER,
     STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
     cps_full_transfer_mask,
+    dividend_scale_after_tax_credit,
     first_extended_scottish_threshold,
     has_cps_full_transfer,
     income_tax_base,
@@ -619,7 +620,7 @@ def _build(inputs, income_tax):
             if scottish_property_scale is scottish_scale
             else _schedule(scottish_property_scale, gift, first_extended, last_extended)
         ),
-        dividend_scale=_schedule(rates.dividends, gift),
+        dividend_scale=_schedule(dividend_scale_after_tax_credit(rates), gift),
         bands=(
             uk_thresholds[0],
             uk_thresholds[1] + gift,
