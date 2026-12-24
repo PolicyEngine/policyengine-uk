@@ -117,7 +117,7 @@ def test_the_students_own_income_does_not_count():
     families = [
         # A lone parent with pay of £30,000.
         family(student={"employment_income": 30_000}),
-        family({"employment_income": 17_000}, {"employment_income": 30_000}),
+        family({"employment_income": 17_000}, {"employment_income": 20_000}),
         # A partner's loss is no income, and leaves the child's alone:
         # £2,024 - (£16,910 - £14,910) / 2.
         family(
@@ -128,6 +128,39 @@ def test_the_students_own_income_does_not_count():
     learning, adult = awards(families)
     np.testing.assert_allclose(learning, [2_024, 979, 1_024], atol=0.002)
     np.testing.assert_allclose(adult, [0, 0, 0], atol=0.002)
+
+
+def test_a_high_household_income_brings_a_contribution():
+    # Sch. 4 paras 3(3) and 9: £1 for each complete £8.73 of household income
+    # over £39,796, after £1,130 for the child, up to £6,210. Reg. 103: it comes
+    # off Adult Dependants' Grant, then Parents' Learning Allowance but £50.
+    cases = [
+        # A lone parent on £40,926 - £1,130 = £39,796, then one step more.
+        (None, 40_926, 2_024, 0),
+        (None, 40_934.72, 2_024, 0),
+        (None, 40_934.73, 2_023, 0),
+        # £48,870 - £39,796 = £9,074, or 1,039 steps.
+        (None, 50_000, 985, 0),
+        # £58,870 - £39,796 = £19,074, or 2,184 steps.
+        (None, 60_000, 50, 0),
+        (None, 200_000, 50, 0),
+        # £51,616 - £39,796 = £11,820, or 1,353 steps, off £1,545.
+        (12_746, 40_000, 2_024, 192),
+        # £61,616 - £39,796 = £21,820, or 2,499 steps: £1,545, then £954.
+        (12_746, 50_000, 1_070, 0),
+        # £45,870 - £39,796 = £6,074, or 695 steps, off £979.
+        (17_000, 30_000, 284, 0),
+    ]
+    families = [
+        family(
+            None if partner is None else {"employment_income": partner},
+            {"employment_income": own},
+        )
+        for partner, own, _, _ in cases
+    ]
+    learning, adult = awards(families)
+    np.testing.assert_allclose(learning, [case[2] for case in cases], atol=0.002)
+    np.testing.assert_allclose(adult, [case[3] for case in cases], atol=0.002)
 
 
 def test_another_adult_dependant_and_another_family():
@@ -145,6 +178,17 @@ def test_another_adult_dependant_and_another_family():
     learning, adult = awards(families)
     np.testing.assert_allclose(learning, [2_024, 0, 2_024], atol=0.002)
     np.testing.assert_allclose(adult, [2_545, 0, 0], atol=0.002)
+
+
+def test_an_unmarried_partner_counts_from_25():
+    # Reg. 42(1)(h). £2,024 - (£17,000 - £14,910) / 2 = £979.
+    partner = {"employment_income": 17_000}
+    families = []
+    for age, married in ((24, False), (24, True), (25, False)):
+        members, _, household = family(partner, {"age": age})
+        families.append((members, {"is_married": married}, household))
+    learning, _ = awards(families)
+    np.testing.assert_allclose(learning, [2_024, 979, 979], atol=0.002)
 
 
 def test_the_grants_are_paid_in_england_only():
