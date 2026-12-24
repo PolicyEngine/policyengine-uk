@@ -55,6 +55,8 @@ CURRENT_LAW_READS = {
     "salary_sacrifice_pension_ni_excess",
     "ni_class_1a",
     "ni_class_1_secondary_liable",
+    "age",
+    "is_apprentice",
 }
 
 # The calls a formula may read current law with. A read of the deprecated
