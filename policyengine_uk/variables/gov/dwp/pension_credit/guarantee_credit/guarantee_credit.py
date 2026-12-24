@@ -22,7 +22,6 @@ class guarantee_credit(Variable):
     defined_for = "is_pension_credit_eligible"
 
     def formula(benunit, period, parameters):
-        income = benunit("pension_credit_income", period)
-        minimum_guarantee = benunit("minimum_guarantee", period)
+        shortfall = benunit("guarantee_credit_shortfall", period)
         eligible = benunit("is_guarantee_credit_eligible", period)
-        return max_(0, minimum_guarantee - income) * eligible
+        return max_(0, shortfall) * eligible
