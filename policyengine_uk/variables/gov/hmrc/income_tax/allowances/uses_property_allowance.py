@@ -21,6 +21,15 @@ INDEPENDENT_OF_ROUTE = [
     "pays_scottish_income_tax",
     "other_tax_credits",
 ]
+# The amounts beside the Personal Allowance that the model deducts in
+# ``allowances``. None depends on how property profits are computed.
+OTHER_ALLOWANCES = [
+    "blind_persons_allowance",
+    "covenanted_payments",
+    "charitable_investment_gifts",
+    "other_deductions",
+    "pension_contributions_relief",
+]
 # Rounds of decisions within a household before the routes are taken as
 # settled. Members' routes interact only through small amounts (such as the
 # Marriage Allowance, or a shared winter fuel payment and so its charge), so
@@ -120,6 +129,54 @@ def with_route(households, name, period, uses_allowance, variables, restored_deb
         del simulation.branches[name]
 
 
+def higher_income_can_win_marriage_allowance(person, period, parameters, profit):
+    """Spouses for whom the property allowance could lose the couple the
+    Marriage Allowance, by lowering their income.
+
+    A person who pays the dividend nil rate meets the income conditions only if
+    they would pay no dividend upper rate without it (ITA 2007 s. 55B(2)(ba) and
+    s. 55C(1)(ca)). With savings and dividends that take income after allowances
+    just past the basic rate limit, a little more income can make that so. The
+    function picks out everyone it could be so for: income before the property
+    allowance is above the limit, and by no more than every deduction, the
+    savings allowance and the dividend allowance could cover. Whether it is so
+    is left to the comparison of tax.
+    """
+    income_tax = parameters(period).gov.hmrc.income_tax
+    nobody = np.zeros(person.count, dtype=bool)
+    # The dividend nil rate starts in 2016-17 (FA 2016 s. 5).
+    dividend_allowance = income_tax.allowances.dividend_allowance
+    if period.start.year < 2016 or not dividend_allowance > 0:
+        return nobody
+    candidate = (
+        person("is_marriage_allowance_spouse", period)
+        & (person("taxable_savings_interest_income", period) > 0)
+        & (person("taxable_dividend_income", period) > 0)
+    )
+    if not candidate.any():
+        return nobody
+    income = (
+        sum(
+            person(variable, period)
+            for variable in income_tax.adjusted_net_income_components
+            if variable in INDEPENDENT_OF_ROUTE
+        )
+        + profit
+        + person("taxable_rent_a_room_income", period)
+    )
+    limit = income_tax.rates.uk.thresholds[1] + person("gift_aid_grossed_up", period)
+    most = (
+        limit
+        + income_tax.allowances.personal_savings_allowance.basic
+        + dividend_allowance
+        + income_tax.allowances.personal_allowance.amount
+        + sum(person(variable, period) for variable in OTHER_ALLOWANCES)
+        + person("trading_loss", period)
+        + person("property_allowance_deduction_if_used", period)
+    )
+    return candidate & (income > limit) & (income <= most)
+
+
 class uses_property_allowance(Variable):
     value_type = bool
     entity = Person
@@ -148,11 +205,12 @@ class uses_property_allowance(Variable):
         "allowance keeps full relief even where electing out would carry "
         "finance costs forward. Without finance costs to relieve, the "
         "allowance is used whenever it lowers taxable property income, "
-        "without comparing tax. That is the lower tax before the "
-        "winter fuel payment charge, with one rare exception: a spouse with "
-        "savings and dividends whose income after allowances is just above "
-        "the basic rate limit can gain the Marriage Allowance only at a "
-        "slightly higher income (ITA 2007 s. 55B(2)(ba)). "
+        "without comparing tax, except for a spouse with savings and "
+        "dividends whose income after allowances may be just above the basic "
+        "rate limit. A slightly higher income can win that couple the Marriage "
+        "Allowance (ITA 2007 s. 55B(2)(ba)), so the model compares tax for "
+        "them too. For everyone else the allowance always gives the lower tax "
+        "before the winter fuel payment charge. "
         "While the charge has effect it can "
         "rarely cost more: the lower tax can lower the income tax the "
         "Pension Credit formula deducts "
@@ -198,24 +256,35 @@ class uses_property_allowance(Variable):
         reduction_at_stake = (
             person("property_finance_costs_relievable", period) > 0
         ) & (profit > 0)
-        # Without a reduction at stake, lower taxable property income means
-        # lower tax before the winter fuel payment charge (outside the narrow
-        # Marriage Allowance case in the documentation), so the allowance
+        # Nor does the allowance always save tax for a spouse whom a higher
+        # income can win the Marriage Allowance.
+        marriage_allowance_at_stake = lowers_income & ~reduction_at_stake
+        if marriage_allowance_at_stake.any():
+            marriage_allowance_at_stake &= higher_income_can_win_marriage_allowance(
+                person, period, parameters, profit
+            )
+        # With neither at stake, lower taxable property income means
+        # lower tax before the winter fuel payment charge, so the allowance
         # is used without comparing. The charge can rarely reverse that
         # (lower tax can lower the tax the Pension Credit formula deducts,
         # and so end Pension Credit and with it the exemption, s.681I(4));
         # see the documentation for when that happens and why it is not
         # compared.
-        uses = lowers_income & ~reduction_at_stake
-        choosing = lowers_income & reduction_at_stake
+        choosing = lowers_income & (reduction_at_stake | marriage_allowance_at_stake)
+        uses = lowers_income & ~choosing
         if not choosing.any():
             # Nobody has a choice to weigh: skip the branches.
             return uses
         # Full relief applies unless electing out of it (s. 783BJ) lowers
         # tax; partial relief applies only if electing for it (s. 783BK)
-        # lowers tax. Until a person decides, they keep that default.
-        full_relief = person("property_receipts_within_allowance", period)
-        route = where(choosing, full_relief, uses)
+        # lowers tax. Until a person decides, they keep that default. Without
+        # finance costs the default is the allowance on either relief, as it is
+        # for those who don't compare.
+        default = (
+            person("property_receipts_within_allowance", period)
+            | marriage_allowance_at_stake
+        )
+        route = where(choosing, default, uses)
         for variable in INDEPENDENT_OF_ROUTE:
             person(variable, period)
         simulation = person.simulation
@@ -327,7 +396,7 @@ class uses_property_allowance(Variable):
                         tax_not_using = benunit_total(tax_not_using)
                 # Round the tax saving to the nearest penny.
                 saving = np.round(tax_not_using - tax_using, 2)
-                prefers_allowance = where(full_relief, saving >= 0, saving > 0)
+                prefers_allowance = where(default, saving >= 0, saving > 0)
                 decided = where(deciding, prefers_allowance, route)
                 changed = changed | person.household.any(decided != route)
                 route = decided
