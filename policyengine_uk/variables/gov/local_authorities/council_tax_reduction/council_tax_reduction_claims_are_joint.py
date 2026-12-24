@@ -1,7 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
-    shares_rent_with_head,
-)
 
 
 class council_tax_reduction_claims_are_joint(Variable):
@@ -9,9 +6,9 @@ class council_tax_reduction_claims_are_joint(Variable):
     entity = Household
     label = "Families in the household claim Council Tax Reduction on their shares"
     documentation = (
-        "Whether families share the household's rent, people in more than one "
-        "family are liable for the council tax, or an independent joint "
-        "tenant shares the liability. Each claim, joint or "
+        "Whether people in more than one family are liable for the council "
+        "tax or someone outside the applicant and partner shares the "
+        "liability. Each claim, joint or "
         "not, is assessed on the applicant's own family: its scheme "
         "(council_tax_reduction_pensioner) and its exemption from "
         "non-dependant deductions "
@@ -25,15 +22,14 @@ class council_tax_reduction_claims_are_joint(Variable):
 
     def formula(household, period, parameters):
         person = household.members
-        shares_rent = household.any(shares_rent_with_head(person.benunit, period))
         liable = person("council_tax_reduction_liable_person", period)
         applicant_or_partner = person(
             "is_council_tax_reduction_applicant_or_partner", period
         )
         independent_joint_tenant = household.any(liable & ~applicant_or_partner)
-        # Joint owners in separate families, supplied as liable without the
-        # rent-sharing flag.
+        # Merton para 29(3)-(4) and SI 2012/2885 Sch 1 para 7(3)-(4)
+        # cover joint owners as well as joint tenants.
         liable_families = household.sum(
             person("is_benunit_head", period) * person.benunit.any(liable)
         )
-        return shares_rent | independent_joint_tenant | (liable_families > 1)
+        return independent_joint_tenant | (liable_families > 1)
