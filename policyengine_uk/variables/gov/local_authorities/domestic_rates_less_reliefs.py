@@ -12,7 +12,8 @@ class domestic_rates_less_reliefs(Variable):
         "Council Tax Reduction that a Northern Ireland household reports may "
         "be this same Rate Relief (policyengine-uk#2681), and "
         "household_benefits already counts it, so only the part of the relief "
-        "above the report comes off. Not taken off, because the model doesn't "
+        "above each family's own report comes off "
+        "(universal_credit_rate_relief_above_report). Not taken off, because the model doesn't "
         "calculate them: the Housing Benefit rate rebate (SR 2006/405 and "
         "2006/406) and the older low-income rate relief (SR 2007/203 and "
         "2007/204). The cap on a home's capital value (£400,000 from 1 April "
@@ -30,10 +31,8 @@ class domestic_rates_less_reliefs(Variable):
 
     def formula(household, period, parameters):
         bill = household("domestic_rates", period)
-        rate_relief = max_(
-            add(household, period, ["universal_credit_rate_relief"])
-            - household("council_tax_reduction", period),
-            0,
+        rate_relief = add(
+            household, period, ["universal_credit_rate_relief_above_report"]
         )
         reliefs = (
             household("domestic_rates_disabled_persons_allowance", period)

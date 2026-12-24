@@ -12,10 +12,11 @@ class lone_pensioner_allowance(Variable):
         "is_disregarded_for_lone_pensioner_allowance don't count. "
         "The 20% applies after other reliefs (regulation 8 and the "
         "explanatory note, paragraph (h)): the model takes off Disabled "
-        "Person's Allowance and Rate Relief with Universal Credit first. It "
-        "should also come after a Housing Benefit rate rebate and the 2007 "
-        "low-income rate relief. The model calculates neither, so the "
-        "allowance is too high for a household that gets one. Someone who "
+        "Person's Allowance, Rate Relief with Universal Credit and any support "
+        "the household reports as Council Tax Reduction first. It should also "
+        "come after a Housing Benefit rate rebate and the 2007 low-income "
+        "rate relief. The model calculates neither, so the allowance is too "
+        "high for a household that gets one without reporting it. Someone who "
         "turns 70 during the year gets a part-year rebate in law (regulation "
         "3(5)); the model reads their age for the year."
     )
@@ -44,7 +45,8 @@ class lone_pensioner_allowance(Variable):
         chargeable = max_(
             household("domestic_rates", period)
             - household("domestic_rates_disabled_persons_allowance", period)
-            - add(household, period, ["universal_credit_rate_relief"]),
+            - add(household, period, ["universal_credit_rate_relief_above_report"])
+            - household("council_tax_reduction", period),
             0,
         )
         return where(in_northern_ireland & lives_alone, chargeable * p.rate, 0)

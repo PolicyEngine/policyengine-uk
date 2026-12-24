@@ -255,6 +255,60 @@ def test_rate_relief_with_universal_credit():
     )
 
 
+def test_reported_support_counts_for_its_own_family_and_first():
+    """A lone pensioner reporting 600 or 1,200 gets 20% of what is left, 120
+    or nothing. One family's report doesn't use up another's relief: joint
+    tenants, one reporting 600 and the other on Universal Credit with half
+    the bill, 600, to relieve."""
+    pensioner = dict(ages=[75], uc=False)
+    inputs = on_universal_credit(
+        2025,
+        [
+            dict(pensioner, reported=600),
+            dict(pensioner, reported=1_200),
+            dict(ages=[60], uc=False, reported=600),
+            dict(ages=[35]),
+        ],
+    )
+    # Put the last two families in one rented home.
+    home = inputs["households"]["h2"]
+    home["members"] = home["members"] + inputs["households"].pop("h3")["members"]
+    home["tenure_type"] = {2025: "RENT_PRIVATELY"}
+    for benunit in ["b0", "b1", "b2", "b3"]:
+        inputs["benunits"][benunit]["share_of_household_rent"] = {
+            2025: 0.5 if benunit in ["b2", "b3"] else 1
+        }
+    simulation = Simulation(situation=inputs)
+    np.testing.assert_allclose(
+        simulation.calculate("lone_pensioner_allowance", 2025), [120, 0, 0], atol=0.01
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("domestic_rates_less_reliefs", 2025),
+        [1_080, 1_200, 600],
+        atol=0.01,
+    )
+
+
+def test_no_rate_relief_beside_housing_benefit_and_the_cap_lowers_income():
+    """Regulation 10(1)(c), and 10(6)(c): the award counts after the cap."""
+    inputs = on_universal_credit(2025, [dict(ages=[35]), dict(ages=[35])])
+    for benunit, amount in [("b0", 0), ("b1", 1)]:
+        inputs["benunits"][benunit]["housing_benefit"] = {2025: amount}
+        inputs["benunits"][benunit]["in_specified_or_temporary_accommodation"] = {
+            2025: True
+        }
+    simulation = Simulation(situation=inputs)
+    np.testing.assert_allclose(
+        simulation.calculate("universal_credit_rate_relief", 2025), [1_200, 0]
+    )
+    # Unearned income of 1,000 with no cap leaves income at the maximum. A
+    # cap of 2,000 lowers it, so the relief is still the whole bill.
+    capped = on_universal_credit(2025, [dict(ages=[35], uc_unearned_income=1_000)])
+    capped["benunits"]["b0"]["uc_benefit_cap_reduction_after_floor"] = {2025: 2_000}
+    simulation = Simulation(situation=capped)
+    assert simulation.calculate("universal_credit_rate_relief", 2025)[0] == 1_200
+
+
 @pytest.mark.parametrize("year,bill", [(2016, 1_200), (2017, 1_200), (2018, 0)])
 def test_rate_relief_starts_with_universal_credit(year, bill):
     simulation = Simulation(situation=on_universal_credit(year, [dict(ages=[35])]))

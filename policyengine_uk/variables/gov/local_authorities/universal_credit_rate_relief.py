@@ -14,8 +14,9 @@ class universal_credit_rate_relief(Variable):
         "after the benefit cap and before deductions. The rates are the "
         "family's share of the bill, by the people liable for the home, after "
         "Disabled Person's Allowance (Rates (Northern Ireland) Order 1977 "
-        "article 31A(14)). A family on Housing Benefit can't get it, except "
-        "for specified or temporary accommodation. The regulations fix the "
+        "article 31A(14)). A family on Housing Benefit can't get it. The model "
+        "leaves out the exception for a family in specified or temporary "
+        "accommodation that has another home (regulation 10(2)). The regulations fix the "
         "income figures at the date of the claim and once a year after that; "
         "the model uses the year's amounts."
     )
@@ -37,9 +38,7 @@ class universal_credit_rate_relief(Variable):
         # Regulation 2: an award the benefit cap or deductions reduce to nil
         # still counts as entitlement.
         entitled = benunit("is_uc_entitled", period)
-        on_housing_benefit = (benunit("housing_benefit", period) > 0) & ~benunit(
-            "in_specified_or_temporary_accommodation", period
-        )
+        on_housing_benefit = benunit("housing_benefit", period) > 0
         eligible = (
             (country == country.possible_values.NORTHERN_IRELAND)
             & entitled
