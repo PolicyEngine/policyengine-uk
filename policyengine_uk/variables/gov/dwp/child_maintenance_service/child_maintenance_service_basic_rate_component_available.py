@@ -13,7 +13,9 @@ class child_maintenance_service_basic_rate_component_available(Variable):
         "from confirmed GB 2012-scheme basic-route facts and explicit assessed "
         "income and child counts. Only 2026 model snapshots are currently "
         "supported; that software boundary is not statutory commencement or "
-        "expiry. False means unavailable, not no maintenance liability."
+        "expiry. The assessed route INCOME confirms the basic route too, and a "
+        "flat- or nil-rate route rules it out. False means unavailable, not no "
+        "maintenance liability."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/1",
@@ -26,6 +28,12 @@ class child_maintenance_service_basic_rate_component_available(Variable):
     def formula_2026_01_01(person, period, parameters):
         confirmed = person(
             "child_maintenance_service_basic_rate_assessment_confirmed", period
+        )
+        route = person("child_maintenance_service_assessed_route", period)
+        routes = route.possible_values
+        # A reported route decides; a flat or nil route rules out the basic rate.
+        basic_route = (route == routes.INCOME) | (
+            confirmed & (route == routes.UNREPORTED)
         )
         gross = person("child_maintenance_service_assessed_gross_weekly_income", period)
         qualifying = person("child_maintenance_service_qualifying_children", period)
@@ -40,7 +48,7 @@ class child_maintenance_service_basic_rate_component_available(Variable):
         p = parameters(period).gov.dwp.child_maintenance_service.basic_rate
         # The route boundary precedes paragraph 2(3)'s income reduction.
         return (
-            confirmed
+            basic_route
             & in_great_britain
             & np.isfinite(gross)
             & (gross >= p.minimum_gross_weekly_income)

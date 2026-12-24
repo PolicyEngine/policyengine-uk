@@ -514,16 +514,16 @@ programs:
 
   - id: child_maintenance_service
     name: Child Maintenance Service
-    full_name: GB 2012-scheme Child Maintenance Service basic-rate component
+    full_name: GB 2012-scheme Child Maintenance Service weekly rate
     category: Other
     agency: DWP
     status: partial
     coverage: Great Britain
-    variable: child_maintenance_service_basic_rate_weekly_component
+    variable: child_maintenance_service_weekly_rate
     parameter_prefix: gov.dwp.child_maintenance_service
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: Optional unrounded weekly basic/basic-plus component from explicit assessed route, income and child-count facts for 2026 snapshots only. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
+    notes: Optional unrounded weekly nil, flat, reduced or basic rate from explicit assessed route, income and child-count facts for 2026 snapshots only. A separate variable takes off shared care. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
 
   - id: education_maintenance_allowance
     name: Education Maintenance Allowance

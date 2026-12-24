@@ -1,0 +1,297 @@
+# Child Support Act 1991 Schedule 1 paragraphs 7 and 8.
+# https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/7
+# https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/8
+
+# 7 + 56 x 25% = 21; 21 x 5/7 = 15.
+- name: "Case 1, 104 nights take two-sevenths off the reduced rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 104
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 15
+
+# 600 x 16% = 96; no shared care.
+- name: "Case 2, 0 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 96
+
+# 600 x 16% = 96; below the first band.
+- name: "Case 3, 51 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 51
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 96
+
+# 600 x 16% = 96; 6/7: 96 x 6/7 = 82.2857.
+- name: "Case 4, 52 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 52
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 82.2857
+
+# 600 x 16% = 96; 6/7: 96 x 6/7 = 82.2857.
+- name: "Case 5, 103 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 103
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 82.2857
+
+# 600 x 16% = 96; 5/7: 96 x 5/7 = 68.5714.
+- name: "Case 6, 104 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 104
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 68.5714
+
+# 600 x 16% = 96; 5/7: 96 x 5/7 = 68.5714.
+- name: "Case 7, 155 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 155
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 68.5714
+
+# 600 x 16% = 96; 4/7: 96 x 4/7 = 54.8571.
+- name: "Case 8, 156 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 156
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 54.8571
+
+# 600 x 16% = 96; 4/7: 96 x 4/7 = 54.8571.
+- name: "Case 9, 174 nights on a basic rate of 96."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 174
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 54.8571
+
+# 96 / 2 - 2 x 7 = 34.
+- name: "Case 10, 175 nights halve the basic rate and take off 7 for each child."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 175
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 34
+
+# 7 + 50 x 17% = 15.50; 15.50 / 2 - 7 = 0.75, so paragraph 7(7) gives 7.
+- name: "Case 11, the amount does not fall below 7."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 150
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 175
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 7
+
+# Paragraph 8(1)(b) leaves out paragraph 4(1)(a).
+- name: "Case 12, a flat rate set by income is not reduced."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 80
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 120
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 7
+
+# Paragraph 8(2): nil.
+- name: "Case 13, a flat rate set by a benefit ends at 52 nights."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_shared_care_nights: 52
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 0
+
+# Paragraph 8(2) needs at least 52.
+- name: "Case 14, a flat rate set by a benefit stays at 51 nights."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_shared_care_nights: 51
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 7
+
+# Paragraph 8(1)(b) names paragraph 4(2).
+- name: "Case 15, the halved flat rate ends at 52 nights too."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT_PARTNER_ALSO_PAYS
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_shared_care_nights: 52
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 0
+
+# Paragraph 7(7) minimum of 7 does not apply to it: 3.50.
+- name: "Case 16, the halved flat rate stays at 51 nights."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT_PARTNER_ALSO_PAYS
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_shared_care_nights: 51
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 3.5
+
+# The paragraph 7(7) minimum does not apply to the nil rate.
+- name: "Case 17, the nil rate stays nil."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: NIL_RATE
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_shared_care_nights: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 0
+
+# Income below 7; the paragraph 7(7) minimum does not apply.
+- name: "Case 18, nil by income stays nil."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 5
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0
+    child_maintenance_service_shared_care_nights: 60
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_after_shared_care_available: true
+    child_maintenance_service_weekly_rate_after_shared_care: 0
+
+# The rate before shared care is still 96.
+- name: "Case 19, unreported nights leave the amount after shared care unavailable."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate: 96
+    child_maintenance_service_weekly_rate_after_shared_care_available: false
+    child_maintenance_service_weekly_rate_after_shared_care: 0

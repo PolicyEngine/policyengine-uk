@@ -1,8 +1,63 @@
-# Child Maintenance Service basic-rate component
+# Child Maintenance Service weekly rates
 
-PolicyEngine provides an optional preliminary basic/basic-plus component of the GB 2012 Child Maintenance Service scheme for **2026 model snapshots**. It returns pounds per week before the later adjustments that determine maintenance actually payable. It does not calculate eligibility or a full maintenance award.
+PolicyEngine works out optional weekly rates of the GB 2012 Child Maintenance Service scheme for **2026 model snapshots**, from assessed facts that the caller supplies. It covers the nil, flat, reduced and basic rates and the reduction for shared care. It does not decide eligibility or give a full maintenance award.
 
-## Assessed facts and availability
+There are three outputs, each in pounds per week and each with an availability flag:
+
+| Output | What it gives |
+| --- | --- |
+| `child_maintenance_service_weekly_rate` | The nil, flat, reduced or basic rate, before shared care. |
+| `child_maintenance_service_weekly_rate_after_shared_care` | The same rate after the reduction for nights the children stay with the paying parent. |
+| `child_maintenance_service_basic_rate_weekly_component` | The basic rate alone. |
+
+## Which rate applies
+
+`child_maintenance_service_assessed_route` says what decides the rate. The default, `UNREPORTED`, gives no rate unless the caller confirms a basic-rate assessment (below). Any other value confirms an assessed GB 2012-scheme case with no variation and no other maintenance arrangement under [paragraph 5A](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/5A).
+
+| Route | Gross weekly income | Weekly rate in 2026 |
+| --- | --- | --- |
+| `NIL_RATE`: a description in [regulation 45(1)](https://www.legislation.gov.uk/uksi/2012/2677/regulation/45), such as a child or a prisoner, or income below £7 even with benefits added | Not needed | £0 |
+| `FLAT_RATE_BENEFIT`: the paying parent receives a benefit, pension or allowance in [regulation 44(1)](https://www.legislation.gov.uk/uksi/2012/2677/regulation/44), or they or their partner receive one in regulation 44(2) | Not needed | £7 |
+| `FLAT_RATE_BENEFIT_PARTNER_ALSO_PAYS`: the partner is also a non-resident parent with a calculation in force, and either receives a benefit in regulation 44(2) | Not needed | £3.50 |
+| `INCOME`: none of the above | Below £7 | £0 |
+| | £7 to £100 | £7 |
+| | Above £100 and below £200 | Reduced rate |
+| | £200 or more | Basic rate |
+
+Universal Credit leads to the flat rate only if the award is worked out on the basis that the paying parent has no earned income.
+
+The [reduced rate](https://www.legislation.gov.uk/uksi/2012/2677/regulation/43) is £7 plus this share of gross weekly income above £100:
+
+| Qualifying children | No relevant other children | 1 | 2 | 3 or more |
+| --- | --- | --- | --- | --- |
+| 1 | 17% | 14.1% | 13.2% | 12.4% |
+| 2 | 25% | 21.2% | 19.9% | 18.9% |
+| 3 or more | 31% | 26.4% | 24.9% | 23.8% |
+
+These shares already allow for relevant other children, so the income itself is not reduced first. A parent with assessed income of £156, two qualifying children and no other children pays £7 + £56 × 25% = **£21**.
+
+The flat rate, the nil-rate limit and the £7 minimum after shared care were £5 until 24 November 2013. The reduced-rate shares changed on 25 November 2013 too.
+
+## Shared care
+
+`child_maintenance_service_shared_care_nights` is the number of nights a year that each qualifying child stays with the paying parent. The default of -1 means unreported, and zero means none. One number covers every qualifying child: if children stay for numbers of nights in different bands, leave it unreported.
+
+[Paragraph 7](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/7) reduces the basic and reduced rates:
+
+| Nights a year | Share taken off |
+| --- | --- |
+| 52 to 103 | One-seventh |
+| 104 to 155 | Two-sevenths |
+| 156 to 174 | Three-sevenths |
+| 175 or more | One-half, and then £7 for each child |
+
+The result cannot fall below £7 a week. With 104 nights, the £21 above becomes £21 × 5/7 = **£15**.
+
+[Paragraph 8](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/8) covers the flat rate. If a benefit sets it, 52 or more nights reduce it to nil. If income alone sets it, shared care changes nothing.
+
+The amount is the total for everyone who cares for the children. The model does not split it between them.
+
+## Assessed facts and availability of the basic rate
 
 The caller supplies these person-level facts for the assessment year:
 
@@ -13,13 +68,15 @@ The caller supplies these person-level facts for the assessment year:
 | `child_maintenance_service_qualifying_children` | The assessed qualifying-child count for the paying parent. |
 | `child_maintenance_service_relevant_other_children` | The assessed relevant-other-child count. |
 
-The three numeric inputs default to **-1, meaning unreported**. An explicit zero is distinct: zero other children permits calculation, whereas zero income or zero qualifying children is outside this basic component's domain. Confirmation alone does not supply missing facts. Inputs apply only in the year supplied.
+The three numeric inputs default to **-1, meaning unreported**. An explicit zero is distinct: zero other children permits calculation, whereas zero income or zero qualifying children is outside this basic component's domain. The route `INCOME` does the same job as the confirmation, and a flat- or nil-rate route rules the basic rate out even if the confirmation is given. Confirmation alone does not supply missing facts. Inputs apply only in the year supplied.
 
-`child_maintenance_service_basic_rate_component_available` is true only for a 2026 snapshot with confirmation, complete supported facts, gross weekly income of at least £200, and an England, Wales or Scotland household. False means unavailable, not zero maintenance liability. When unavailable, `child_maintenance_service_basic_rate_weekly_component` returns a placeholder zero; always read it together with availability.
+`child_maintenance_service_basic_rate_component_available` is true only for a 2026 snapshot with confirmation or the route `INCOME`, complete supported facts, gross weekly income of at least £200, and an England, Wales or Scotland household. False means unavailable, not zero maintenance liability. When unavailable, `child_maintenance_service_basic_rate_weekly_component` returns a placeholder zero; always read it together with availability.
 
 CMS income has already been assessed under [regulation 34](https://www.legislation.gov.uk/uksi/2012/2677/regulation/34). It is not reconstructed from current salary, annual income divided by 52, household children or private relationships. Qualifying children may live outside the model household.
 
-## Calculation
+`child_maintenance_service_weekly_rate_available` needs the same country, year and qualifying children. The `INCOME` route also needs the income and the count of relevant other children; the other routes do not. The nil rate is available and zero.
+
+## Calculation of the basic rate
 
 [Child Support Act 1991 Schedule 1 paragraph 10(3)](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/10) first excludes gross weekly income above £3,000. [Paragraph 2](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/2) then reduces that capped income for relevant other children and applies these rates:
 
@@ -46,6 +103,6 @@ The basic percentages and £800 band come from [the 2008 Act, Schedule 4 paragra
 
 ## Reported payments and remaining scope
 
-The weekly component does not replace `maintenance_income`, `spousal_maintenance_income` or `maintenance_expenses`. Those reported annual inputs retain their existing meaning. The component is outside household income, tax/benefit totals and government spending; maintenance transfers are not a new government expenditure.
+The weekly rates do not replace `maintenance_income`, `spousal_maintenance_income` or `maintenance_expenses`. Those reported annual inputs retain their existing meaning. The rates are outside household income, tax/benefit totals and government spending; maintenance transfers are not a new government expenditure.
 
-Income selection and pension adjustments, route eligibility, other rates, qualifying maintenance arrangements, apportionment, shared care, collection fees, court top-ups, Northern Ireland and legacy schemes remain outside this component. It does not infer inter-household links or establish final amounts paid or received.
+Income selection and pension adjustments, the check of which route applies, variations, qualifying maintenance arrangements, apportionment between carers, shared care that differs between children, local authority care, the default rate, collection fees, court top-ups, Northern Ireland and legacy schemes remain outside the model. It does not infer inter-household links or establish final amounts paid or received.

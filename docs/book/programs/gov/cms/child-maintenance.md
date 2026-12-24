@@ -1,10 +1,13 @@
-# Child maintenance (planned)
+# Child maintenance (partly modelled)
 
 ```{warning}
-**Not yet modelled in detail.** The model does not calculate a Child
-Maintenance Service (CMS) award. This page sets out the scope for doing that,
-tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
-(still open, October 2026).
+**Not a full award.** The model works out weekly Child Maintenance Service
+(CMS) rates for 2026, with shared care, from assessed facts that the caller
+supplies: see [Child Maintenance Service weekly
+rates](../dwp/child-maintenance-service-basic-rate.md). It does not work out
+an award from a household's own income, and no dataset supplies the facts. This
+page sets out the wider scope, tracked in
+[#669](https://github.com/PolicyEngine/policyengine-uk/issues/669).
 ```
 
 ## What the model does today
@@ -127,6 +130,11 @@ not supply it keep today's results.
 
 ### Phase 3: model the CMS calculation
 
+The rates and shared care below are in the engine for assessed cases in 2026,
+under `gov/dwp/child_maintenance_service`. The default rate, variations, other
+maintenance arrangements and the step from a household's income to an
+assessment are not.
+
 Derive the CMS weekly amount when the inputs are available, from the paying
 parent's gross weekly income
 ([GOV.UK](https://www.gov.uk/how-child-maintenance-is-worked-out);
@@ -168,6 +176,9 @@ Phase 3 is optional for UC analysis, which needs only Phases 1 and 2. It
 allows reforms to the CMS rates or bands to be scored.
 
 ## Implementation outline
+
+This outline came before the engine work. The parameters and variables in use
+are under `gov/dwp/child_maintenance_service`, not `gov/cms`.
 
 ### Parameters under `gov/cms/`
 

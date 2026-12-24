@@ -1,0 +1,201 @@
+# Unavailable is not a nil award: each case that lacks a fact gives false and a placeholder 0.
+
+# No route, income or counts.
+- name: "Case 1, nothing reported."
+  period: 2026
+  input:
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_assessed_route: UNREPORTED
+    child_maintenance_service_shared_care_nights: -1
+    child_maintenance_service_weekly_rate_available: false
+    child_maintenance_service_weekly_rate: 0
+    child_maintenance_service_weekly_rate_after_shared_care_available: false
+    child_maintenance_service_weekly_rate_after_shared_care: 0
+
+# A route has to be reported.
+- name: "Case 2, no route is assumed from complete numbers."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# That confirmation covers the basic rate only.
+- name: "Case 3, a confirmed basic-rate assessment below 200 stays unavailable."
+  period: 2026
+  input:
+    child_maintenance_service_basic_rate_assessment_confirmed: true
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# Income is unreported.
+- name: "Case 4, the income route needs an income."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# The count is unreported.
+- name: "Case 5, the income route needs a count of other children."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# Below zero.
+- name: "Case 6, a negative income is unsupported."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: -2
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# Not finite.
+- name: "Case 7, an infinite income is unsupported."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: .inf
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# No qualifying child, no case.
+- name: "Case 8, the income route needs a qualifying child."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 0
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# No qualifying child, no case.
+- name: "Case 9, the benefit route needs a qualifying child."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT
+    child_maintenance_service_qualifying_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# The count is unreported.
+- name: "Case 10, the nil route needs a count of qualifying children."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: NIL_RATE
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# The 1991 Act rates apply in Great Britain.
+- name: "Case 11, the scheme covers Great Britain (WALES)."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "WALES"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+
+# The 1991 Act rates apply in Great Britain.
+- name: "Case 12, the scheme covers Great Britain (SCOTLAND)."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "SCOTLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+
+# The 1991 Act rates apply in Great Britain.
+- name: "Case 13, the scheme covers Great Britain (NORTHERN_IRELAND)."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "NORTHERN_IRELAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# The 1991 Act rates apply in Great Britain.
+- name: "Case 14, the scheme covers Great Britain (UNKNOWN)."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "UNKNOWN"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# A model limit, not the start or end of the law.
+- name: "Case 15, 2025 is outside the supported snapshot."
+  period: 2025
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# A model limit, not the start or end of the law.
+- name: "Case 16, 2027 is outside the supported snapshot."
+  period: 2027
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+
+# Facts belong to the year they are given for.
+- name: "Case 17, facts supplied for 2025 do not carry into 2026."
+  period: 2026
+  input:
+    child_maintenance_service_assessed_route: {"2025": INCOME}
+    child_maintenance_service_assessed_gross_weekly_income: {"2025": 156}
+    child_maintenance_service_qualifying_children: {"2025": 2}
+    child_maintenance_service_relevant_other_children: {"2025": 0}
+    child_maintenance_service_shared_care_nights: {"2025": 104}
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_assessed_route: UNREPORTED
+    child_maintenance_service_shared_care_nights: -1
+    child_maintenance_service_weekly_rate_available: false
