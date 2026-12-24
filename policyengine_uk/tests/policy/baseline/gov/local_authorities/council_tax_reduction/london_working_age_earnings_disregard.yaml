@@ -1050,3 +1050,48 @@
   output:
     council_tax_reduction_tax_deduction: [1_200, 0]
     council_tax_reduction_applicable_income: [16_110, 0]
+
+- name: Four London councils leave out the tax on trust income they do not count
+  # The councils count the 1,500 of odd-job income and not the 2,000 from the
+  # trust. The trading allowance comes off the 1,500, so 20% x 500 = 100 is
+  # due on it. The employer deducted 800 and NI is 400. 17,570 + 1,500 -
+  # 1,300 = 17,770, less 260 where Schedule 7 applies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [17_570, 17_570, 17_570, 17_570]
+    employment_income_tax_paid: [800, 800, 800, 800]
+    miscellaneous_income: [3_500, 3_500, 3_500, 3_500]
+    income_not_otherwise_charged: [1_500, 1_500, 1_500, 1_500]
+    part_2_capital_income: [2_000, 2_000, 2_000, 2_000]
+    part_2_capital_value: [9_000, 9_000, 9_000, 9_000]
+    weekly_hours: [25, 25, 25, 25]
+    would_claim_uc: [false, false, false, false]
+    region: [LONDON, LONDON, LONDON, LONDON]
+    local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
+  output:
+    council_tax_reduction_tax_deduction: [1_300, 1_300, 1_300, 1_300]
+    council_tax_reduction_applicable_income: [17_510, 17_510, 17_510, 17_770]
+
+- name: Four London councils leave out the tax on the Scottish Carer Supplement
+  # A carer who moved from Scotland gets 13 weeks of Carer Support Payment,
+  # 13 x 86.45 = 1,123.85, and of the supplement, 13 x 11.70 = 152.10. The
+  # model does not count the supplement. The employer deducted nothing and no
+  # NI is due. The other income bears 20% x (9,500 + 4,000 + 1,123.85 -
+  # 12,570) = 410.77. The supplement would add 30.42.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [9_500, 9_500, 9_500, 9_500]
+    employment_income_tax_paid: [0, 0, 0, 0]
+    private_pension_income: [4_000, 4_000, 4_000, 4_000]
+    carer_support_payment: [1_123.85, 1_123.85, 1_123.85, 1_123.85]
+    scottish_carer_supplement: [152.10, 152.10, 152.10, 152.10]
+    weekly_hours: [14, 14, 14, 14]
+    would_claim_uc: [false, false, false, false]
+    region: [LONDON, LONDON, LONDON, LONDON]
+    local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
+  output:
+    council_tax_reduction_tax_deduction: [410.77, 410.77, 410.77, 410.77]
