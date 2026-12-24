@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    awards_by_period,
+    benefit_cap_reductions_by_period,
+)
 
 
 class uc_benefit_cap_reduction(Variable):
@@ -18,7 +22,9 @@ class uc_benefit_cap_reduction(Variable):
         "uc_benefit_cap_reduction_after_floor, is the smaller of the two "
         "under current law. A binding protected floor can lower that amount "
         "further. That applied amount is the Universal Credit part of "
-        "benefit_cap_reduction."
+        "benefit_cap_reduction. For a family with student income, which counts "
+        "in some assessment periods only, it is the sum of the reductions in "
+        "each period."
     )
     definition_period = YEAR
     unit = GBP
@@ -39,4 +45,12 @@ class uc_benefit_cap_reduction(Variable):
         excess = max_(welfare_benefits - benunit("uc_benefit_cap", period), 0)
         reduction = max_(excess - benunit("uc_childcare_element", period), 0)
         has_award = benunit("universal_credit_pre_benefit_cap", period) > 0
-        return where(has_award, reduction, 0)
+        reduction = where(has_award, reduction, 0)
+        by_period = awards_by_period(benunit, period, parameters)
+        if by_period is None:
+            return reduction
+        # Student income lowers the award in some assessment periods only, and
+        # reg 81 applies the cap in each.
+        known, awards = by_period
+        capped = benefit_cap_reductions_by_period(benunit, period, awards)
+        return where(known, capped.sum(axis=0), reduction)
