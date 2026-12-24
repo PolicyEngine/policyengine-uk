@@ -176,17 +176,14 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # The child test (working_age_child) uses the model's Council Tax
         # Reduction child flag
         # (is_child_or_young_person_for_council_tax_reduction) and benefit-unit
-        # membership as a proxy for the statutory family. The flag excludes
-        # every child the model identifies as looked after through
-        # is_looked_after_child. Scotland's reg 7(8) is narrower: from April
-        # 2022 it left out a looked-after child unless placed with or living
-        # with a parent, a person with parental responsibility or an approved
-        # kinship carer, and from 31 October 2024 (SSI 2024/230) it leaves out
-        # only a child placed with a foster carer.
-        # So the model can deny the disregard where reg 7 counts a looked-after
-        # child. The flag also omits the run-on after a child's death and the
-        # Welsh and pre-April 2022 Scottish leaving-care exclusions
-        # (#2935). A household head who applies alone has no children
+        # membership as a proxy for the statutory family. From April 2022 the
+        # flag follows Scotland's reg 7(8) for a looked-after child where
+        # scottish_council_tax_reduction_child_placement gives the placement.
+        # With no placement entered, and in Wales and in Scotland before
+        # April 2022, it leaves out every looked-after child. Wales, and
+        # Scotland before April 2022, also leave out a young person whom the
+        # Leaving Care Act excludes from benefits.
+        # A household head who applies alone has no children
         # in the assessment, so gets no disregard.
         maintenance = benunit.sum(
             max_(0, person("spousal_maintenance_income", period)) * members

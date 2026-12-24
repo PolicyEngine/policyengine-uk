@@ -1,3 +1,19 @@
+## [3.20.0] - 2026-12-24
+
+### Added
+
+- Tests cover how Scotland's working-age council tax reduction counts Universal Credit that the benefit cap has reduced.
+- Add the £7.50 residential care TV licence, free for residents aged 75 or over without Pension Credit, for households marked as living in a qualifying care home or sheltered housing scheme.
+
+### Fixed
+
+- The descriptions of three income-based Jobseeker's Allowance parameters no longer call the benefit contributory.
+- For Council Tax Reduction claims without Universal Credit, Westminster deducts notional tax and contributions from self-employed profit, and voluntary Class 3 contributions no longer come off income in Westminster or Oxford, in Newham from 2023-24, or in Merton and Kingston upon Thames from 2025-26.
+- Council Tax Reduction in England, Wales and Scotland's pension-age scheme, and in Scotland's working-age scheme before April 2022, now leaves out of the family a 16- or 17-year-old entered as excluded from benefits by the Children (Leaving Care) Act 2000. In England and Wales the applicant can still be a lone parent; in those Scottish schemes they cannot be one because of that young person.
+- The Minimum Income Standard error and guide now say that a case selected for 2026 stays selected in later years, and how to avoid the error in a run that covers them.
+- Real household income after housing costs now uses ONS's after housing costs price index for every year from 2009, which removes a step between 2021-22 and 2022-23 and corrects the index's growth for 2022 to 2025.
+
+
 ## [3.19.2] - 2026-12-24
 
 ### Fixed
