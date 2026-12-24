@@ -262,3 +262,30 @@ def test_a_full_year_director_keeps_the_annual_period():
     simulation = simulate(2022, [(D(1956, 10, 6), director), (D(1957, 3, 6), director)])
     result = values(simulation, "ni_class_1_employee", 2022)
     np.testing.assert_allclose(result, [0, 0.1273 * (30_000 - 11_908)], atol=0.01)
+
+
+def test_a_man_reaching_65_in_2016():
+    # Pensions Act 1995 Sch 4 para 1 rule (1): a man born on 6 November 1951
+    # attains pensionable age at 65, on 6 November 2016. Seven paydays at
+    # 12% x (30,000 - 8,060) / 12 = 219.40.
+    simulation = simulate(
+        2016, [(D(1951, 11, 6), {"employment_income": 30_000, "is_male": True})]
+    )
+    result = values(simulation, "ni_class_1_employee", 2016)
+    assert result[0] == pytest.approx(1_535.80, abs=0.01)
+
+
+def test_esa_exempt_work_deducts_the_contributions_paid():
+    # Born 6 December 1956, pay of £100,000 in 2022-23: eight paydays before
+    # 66, seven of them at the 3.25% additional rate and one at 2%. Income tax
+    # is 37,700 x 20% + 49,730 x 40% = 27,432, so the weekly figure is
+    # (100,000 - 27,432 - Class 1) / 52.
+    main = 8 * 0.1325 * (50_270 - 190 * 52) / 12
+    additional = (7 * 0.0325 + 0.02) * (100_000 - 50_270) / 12
+    simulation = simulate(2022, [(D(1956, 12, 6), {"employment_income": 100_000})])
+    paid = values(simulation, "ni_class_1_employee", 2022)
+    weekly = values(simulation, "esa_exempt_work_earnings", 2022)
+    assert paid[0] == pytest.approx(main + additional, abs=0.02)
+    assert weekly[0] == pytest.approx(
+        (100_000 - 27_432 - main - additional) / 52, abs=0.01
+    )

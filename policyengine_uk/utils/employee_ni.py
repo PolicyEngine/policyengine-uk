@@ -1,3 +1,4 @@
+from policyengine_core.model_api import WEEKS_IN_YEAR, max_
 from policyengine_core.periods import MONTH, YEAR
 
 
@@ -29,10 +30,21 @@ def average_employee_additional_rate(parameters, period):
     return total / len(months)
 
 
-def primary_class_1_liable_share(person, period):
-    """Share of the year's paydays on which primary Class 1 is payable."""
+def primary_class_1_on_pay(person, period, parameters, pay):
+    """Primary Class 1 on annual pay spread evenly over the year's paydays,
+    on those when the person's age makes it payable.
+
+    The main rate and thresholds are the year's, and the additional rate is
+    the one in force on each payday.
+    """
+    scale = parameters(period).gov.hmrc.national_insurance.class_1.employee_scale
+    primary_threshold = scale.components[1].threshold * WEEKS_IN_YEAR
+    upper_earnings_limit = scale.components[2].threshold * WEEKS_IN_YEAR
+    above_limit = max_(0, pay - upper_earnings_limit)
+    main = scale.components[1].rate * (max_(0, pay - primary_threshold) - above_limit)
     months = period.get_subperiods(MONTH)
-    paydays = sum(
-        person("ni_class_1_primary_liable", month).astype(int) for month in months
-    )
-    return paydays / len(months)
+    return sum(
+        person("ni_class_1_primary_liable", month)
+        * (main + employee_additional_rate(parameters, month) * above_limit)
+        for month in months
+    ) / len(months)

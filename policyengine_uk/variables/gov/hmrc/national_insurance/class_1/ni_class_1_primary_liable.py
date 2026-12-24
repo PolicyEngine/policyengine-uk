@@ -16,7 +16,8 @@ class ni_class_1_primary_liable(Variable):
         "ni_class_1_employee_additional does, and tests the person's age on "
         "that day. Where ni_liable or is_SP_age is supplied and differs from "
         "what the date of birth gives, the supplied status holds all year. A "
-        "full-year category A director has one annual earnings period, so "
+        "reform that changes the ages of liability has to change this variable "
+        "as well as ni_liable. A full-year category A director has one annual earnings period, so "
         "also keeps the annual status."
     )
     entity = Person
