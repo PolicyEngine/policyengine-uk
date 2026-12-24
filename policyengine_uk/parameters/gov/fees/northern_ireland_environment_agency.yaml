@@ -203,3 +203,267 @@ water_charges_other:
           href: https://www.daera-ni.gov.uk/sites/default/files/2026-09/Water%20Regulation%20-%20Water%20Order%20Fees%20and%20Charges%20Schemes%20-%20WEF%201%20April%202026.PDF
         - title: "DAERA, application fees for discharge consent 2026-27"
           href: https://www.daera-ni.gov.uk/sites/default/files/2026-10/Water%20Regulation%20-%20Application%20Fees%20for%20Discharge%20Consent%202026-27.pdf
+uk_ets_permit_application_category_a:
+  description: "UK ETS greenhouse gas permit application, Northern Ireland, category A (under 50,000 tonnes): £1,958, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS greenhouse gas permit application, Northern Ireland, category A (under 50,000 tonnes)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permit applications for category A installations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS greenhouse gas permit application, Northern Ireland, category A (under 50,000 tonnes) in force"
+  amount:
+    description: "UK ETS greenhouse gas permit application, Northern Ireland, category A (under 50,000 tonnes)."
+    values:
+      2026-04-01:
+        value: 1958
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS greenhouse gas permit application, Northern Ireland, category A (under 50,000 tonnes)"
+uk_ets_permit_application_category_b:
+  description: "UK ETS greenhouse gas permit application, Northern Ireland, category B (50,000 to 500,000 tonnes): £3,671, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS greenhouse gas permit application, Northern Ireland, category B (50,000 to 500,000 tonnes)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permit applications for category B installations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS greenhouse gas permit application, Northern Ireland, category B (50,000 to 500,000 tonnes) in force"
+  amount:
+    description: "UK ETS greenhouse gas permit application, Northern Ireland, category B (50,000 to 500,000 tonnes)."
+    values:
+      2026-04-01:
+        value: 3671
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS greenhouse gas permit application, Northern Ireland, category B (50,000 to 500,000 tonnes)"
+uk_ets_permit_application_category_c:
+  description: "UK ETS greenhouse gas permit application, Northern Ireland, category C (over 500,000 tonnes): £8,769, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS greenhouse gas permit application, Northern Ireland, category C (over 500,000 tonnes)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permit applications for category C installations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS greenhouse gas permit application, Northern Ireland, category C (over 500,000 tonnes) in force"
+  amount:
+    description: "UK ETS greenhouse gas permit application, Northern Ireland, category C (over 500,000 tonnes)."
+    values:
+      2026-04-01:
+        value: 8769
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS greenhouse gas permit application, Northern Ireland, category C (over 500,000 tonnes)"
+uk_ets_subsistence_category_a:
+  description: "UK ETS annual subsistence charge, Northern Ireland, category A installation: £3,737 a year, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS annual subsistence charge, Northern Ireland, category A installation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permitted category A installations"
+          unit: installation
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS annual subsistence charge, Northern Ireland, category A installation in force"
+  amount:
+    description: "UK ETS annual subsistence charge, Northern Ireland, category A installation."
+    values:
+      2026-04-01:
+        value: 3737
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS annual subsistence charge, Northern Ireland, category A installation"
+uk_ets_subsistence_category_b:
+  description: "UK ETS annual subsistence charge, Northern Ireland, category B installation: £4,869 a year, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS annual subsistence charge, Northern Ireland, category B installation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permitted category B installations"
+          unit: installation
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS annual subsistence charge, Northern Ireland, category B installation in force"
+  amount:
+    description: "UK ETS annual subsistence charge, Northern Ireland, category B installation."
+    values:
+      2026-04-01:
+        value: 4869
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS annual subsistence charge, Northern Ireland, category B installation"
+uk_ets_subsistence_category_c:
+  description: "UK ETS annual subsistence charge, Northern Ireland, category C installation: £5,986 a year, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS annual subsistence charge, Northern Ireland, category C installation"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permitted category C installations"
+          unit: installation
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS annual subsistence charge, Northern Ireland, category C installation in force"
+  amount:
+    description: "UK ETS annual subsistence charge, Northern Ireland, category C installation."
+    values:
+      2026-04-01:
+        value: 5986
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS annual subsistence charge, Northern Ireland, category C installation"
+uk_ets_permit_variation_or_transfer:
+  description: "UK ETS permit variation or transfer, Northern Ireland: £618, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS permit variation or transfer, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permit variations and transfers"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS permit variation or transfer, Northern Ireland in force"
+  amount:
+    description: "UK ETS permit variation or transfer, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 618
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS permit variation or transfer, Northern Ireland"
+uk_ets_permit_surrender_or_revocation:
+  description: "UK ETS permit surrender or revocation, Northern Ireland: £986, due from 1 April 2026 (DAERA summary of the 2026 charging scheme; the scheme document was not opened). Earlier years read 0. The new entrant reserve and hourly retention charges are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "UK ETS permit surrender or revocation, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Northern Ireland Environment Agency (DAERA)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "UK ETS permit surrenders and revocations"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "UK ETS permit surrender or revocation, Northern Ireland in force"
+  amount:
+    description: "UK ETS permit surrender or revocation, Northern Ireland."
+    values:
+      2026-04-01:
+        value: 986
+        metadata:
+          reference:
+            - title: "DAERA, Emissions trading schemes: fees, charges and civil penalties (Northern Ireland UK ETS charging scheme 2026), read 24 December 2026"
+              href: https://www.daera-ni.gov.uk/articles/emissions-trading-schemes-fees-charges-and-civil-penalties
+    metadata:
+      unit: currency-GBP
+      label: "UK ETS permit surrender or revocation, Northern Ireland"

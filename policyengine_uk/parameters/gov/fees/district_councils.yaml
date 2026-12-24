@@ -971,3 +971,432 @@ ni_street_trading_licence:
       reference:
         - title: "Street Trading Act (Northern Ireland) 2001, section 15"
           href: https://www.legislation.gov.uk/nia/2001/8/section/15
+ni_petroleum_spirit_licence_up_to_2500l:
+  description: "Licence to keep petroleum-spirit, Northern Ireland, up to 2,500 litres: £42 a year (SR 2012/255 Sch 1). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Licence to keep petroleum-spirit, Northern Ireland, up to 2,500 litres"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Years of petroleum-spirit licence for up to 2,500 litres"
+          unit: licence year
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Licence to keep petroleum-spirit, Northern Ireland, up to 2,500 litres in force"
+  amount:
+    description: "Licence to keep petroleum-spirit, Northern Ireland, up to 2,500 litres."
+    values:
+      2026-12-24:
+        value: 42
+        metadata:
+          reference:
+            - title: "Health and Safety (Fees) Regulations (Northern Ireland) 2012 (SR 2012/255) Sch 1, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2012/255/schedules
+    metadata:
+      unit: currency-GBP
+      label: "Licence to keep petroleum-spirit, Northern Ireland, up to 2,500 litres"
+ni_petroleum_spirit_licence_up_to_50000l:
+  description: "Licence to keep petroleum-spirit, Northern Ireland, over 2,500 and up to 50,000 litres: £58 a year (SR 2012/255 Sch 1). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Licence to keep petroleum-spirit, Northern Ireland, over 2,500 and up to 50,000 litres"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Years of petroleum-spirit licence for 2,500 to 50,000 litres"
+          unit: licence year
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Licence to keep petroleum-spirit, Northern Ireland, over 2,500 and up to 50,000 litres in force"
+  amount:
+    description: "Licence to keep petroleum-spirit, Northern Ireland, over 2,500 and up to 50,000 litres."
+    values:
+      2026-12-24:
+        value: 58
+        metadata:
+          reference:
+            - title: "Health and Safety (Fees) Regulations (Northern Ireland) 2012 (SR 2012/255) Sch 1, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2012/255/schedules
+    metadata:
+      unit: currency-GBP
+      label: "Licence to keep petroleum-spirit, Northern Ireland, over 2,500 and up to 50,000 litres"
+ni_petroleum_spirit_licence_over_50000l:
+  description: "Licence to keep petroleum-spirit, Northern Ireland, over 50,000 litres: £120 a year (SR 2012/255 Sch 1). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Licence to keep petroleum-spirit, Northern Ireland, over 50,000 litres"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Years of petroleum-spirit licence for over 50,000 litres"
+          unit: licence year
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Licence to keep petroleum-spirit, Northern Ireland, over 50,000 litres in force"
+  amount:
+    description: "Licence to keep petroleum-spirit, Northern Ireland, over 50,000 litres."
+    values:
+      2026-12-24:
+        value: 120
+        metadata:
+          reference:
+            - title: "Health and Safety (Fees) Regulations (Northern Ireland) 2012 (SR 2012/255) Sch 1, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2012/255/schedules
+    metadata:
+      unit: currency-GBP
+      label: "Licence to keep petroleum-spirit, Northern Ireland, over 50,000 litres"
+ni_petroleum_spirit_licence_transfer:
+  description: "Transfer of a petroleum-spirit licence, Northern Ireland: £8 (SR 2012/255 Sch 1). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Transfer of a petroleum-spirit licence, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Petroleum-spirit licence transfers"
+          unit: transfer
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Transfer of a petroleum-spirit licence, Northern Ireland in force"
+  amount:
+    description: "Transfer of a petroleum-spirit licence, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 8
+        metadata:
+          reference:
+            - title: "Health and Safety (Fees) Regulations (Northern Ireland) 2012 (SR 2012/255) Sch 1, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/nisr/2012/255/schedules
+    metadata:
+      unit: currency-GBP
+      label: "Transfer of a petroleum-spirit licence, Northern Ireland"
+ni_dog_breeding_licence_up_to_10:
+  description: "Dog breeding establishment licence, Northern Ireland, up to 10 breeding bitches: £150 (SR 2013/43 reg 8). Only the original text is published. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Dog breeding establishment licence, up to 10 breeding bitches, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dog breeding establishment licences for up to 10 breeding bitches"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dog breeding establishment licence, up to 10 breeding bitches, Northern Ireland in force"
+  amount:
+    description: "Dog breeding establishment licence, up to 10 breeding bitches, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 150
+        metadata:
+          reference:
+            - title: "Welfare of Animals (Dog Breeding Establishments and Miscellaneous Amendments) Regulations (Northern Ireland) 2013 (SR 2013/43) reg 8"
+              href: https://www.legislation.gov.uk/nisr/2013/43/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Dog breeding establishment licence, up to 10 breeding bitches, Northern Ireland"
+ni_dog_breeding_licence_11_to_25:
+  description: "Dog breeding establishment licence, Northern Ireland, 11 to 25 breeding bitches: £200 (SR 2013/43 reg 8). Only the original text is published. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Dog breeding establishment licence, 11 to 25 breeding bitches, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dog breeding establishment licences for 11 to 25 breeding bitches"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dog breeding establishment licence, 11 to 25 breeding bitches, Northern Ireland in force"
+  amount:
+    description: "Dog breeding establishment licence, 11 to 25 breeding bitches, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Welfare of Animals (Dog Breeding Establishments and Miscellaneous Amendments) Regulations (Northern Ireland) 2013 (SR 2013/43) reg 8"
+              href: https://www.legislation.gov.uk/nisr/2013/43/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Dog breeding establishment licence, 11 to 25 breeding bitches, Northern Ireland"
+ni_dog_breeding_licence_26_to_50:
+  description: "Dog breeding establishment licence, Northern Ireland, 26 to 50 breeding bitches: £250 (SR 2013/43 reg 8). Only the original text is published. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Dog breeding establishment licence, 26 to 50 breeding bitches, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dog breeding establishment licences for 26 to 50 breeding bitches"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dog breeding establishment licence, 26 to 50 breeding bitches, Northern Ireland in force"
+  amount:
+    description: "Dog breeding establishment licence, 26 to 50 breeding bitches, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 250
+        metadata:
+          reference:
+            - title: "Welfare of Animals (Dog Breeding Establishments and Miscellaneous Amendments) Regulations (Northern Ireland) 2013 (SR 2013/43) reg 8"
+              href: https://www.legislation.gov.uk/nisr/2013/43/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Dog breeding establishment licence, 26 to 50 breeding bitches, Northern Ireland"
+ni_dog_breeding_licence_51_to_100:
+  description: "Dog breeding establishment licence, Northern Ireland, 51 to 100 breeding bitches: £300 (SR 2013/43 reg 8). Only the original text is published. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Dog breeding establishment licence, 51 to 100 breeding bitches, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dog breeding establishment licences for 51 to 100 breeding bitches"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dog breeding establishment licence, 51 to 100 breeding bitches, Northern Ireland in force"
+  amount:
+    description: "Dog breeding establishment licence, 51 to 100 breeding bitches, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 300
+        metadata:
+          reference:
+            - title: "Welfare of Animals (Dog Breeding Establishments and Miscellaneous Amendments) Regulations (Northern Ireland) 2013 (SR 2013/43) reg 8"
+              href: https://www.legislation.gov.uk/nisr/2013/43/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Dog breeding establishment licence, 51 to 100 breeding bitches, Northern Ireland"
+ni_dog_breeding_licence_101_to_200:
+  description: "Dog breeding establishment licence, Northern Ireland, 101 to 200 breeding bitches: £350 (SR 2013/43 reg 8). Only the original text is published. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Dog breeding establishment licence, 101 to 200 breeding bitches, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dog breeding establishment licences for 101 to 200 breeding bitches"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dog breeding establishment licence, 101 to 200 breeding bitches, Northern Ireland in force"
+  amount:
+    description: "Dog breeding establishment licence, 101 to 200 breeding bitches, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 350
+        metadata:
+          reference:
+            - title: "Welfare of Animals (Dog Breeding Establishments and Miscellaneous Amendments) Regulations (Northern Ireland) 2013 (SR 2013/43) reg 8"
+              href: https://www.legislation.gov.uk/nisr/2013/43/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Dog breeding establishment licence, 101 to 200 breeding bitches, Northern Ireland"
+ni_dog_breeding_licence_over_200_base:
+  description: "Dog breeding establishment licence, Northern Ireland, over 200 breeding bitches: £350, plus £50 for every additional 100 bitches, entered in the next row (SR 2013/43 reg 8). Only the original text is published. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Dog breeding establishment licence, over 200 bitches, base, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Dog breeding establishment licences for over 200 breeding bitches"
+          unit: licence
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dog breeding establishment licence, over 200 bitches, base, Northern Ireland in force"
+  amount:
+    description: "Dog breeding establishment licence, over 200 bitches, base, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 350
+        metadata:
+          reference:
+            - title: "Welfare of Animals (Dog Breeding Establishments and Miscellaneous Amendments) Regulations (Northern Ireland) 2013 (SR 2013/43) reg 8"
+              href: https://www.legislation.gov.uk/nisr/2013/43/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Dog breeding establishment licence, over 200 bitches, base, Northern Ireland"
+ni_dog_breeding_licence_over_200_per_100:
+  description: "Dog breeding establishment licence, Northern Ireland, each additional 100 breeding bitches over 200: £50 (SR 2013/43 reg 8). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Dog breeding establishment licence, each further 100 bitches over 200, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Further hundreds of breeding bitches over 200 on dog breeding licences"
+          unit: hundred bitches
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Dog breeding establishment licence, each further 100 bitches over 200, Northern Ireland in force"
+  amount:
+    description: "Dog breeding establishment licence, each further 100 bitches over 200, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 50
+        metadata:
+          reference:
+            - title: "Welfare of Animals (Dog Breeding Establishments and Miscellaneous Amendments) Regulations (Northern Ireland) 2013 (SR 2013/43) reg 8"
+              href: https://www.legislation.gov.uk/nisr/2013/43/regulation/8
+    metadata:
+      unit: currency-GBP
+      label: "Dog breeding establishment licence, each further 100 bitches over 200, Northern Ireland"
+ni_society_lottery_registration:
+  description: "Society lottery registration with a district council, Northern Ireland: £35 (1985 Order art 136(3)). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Society lottery registration, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Society lottery registrations"
+          unit: registration
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Society lottery registration, Northern Ireland in force"
+  amount:
+    description: "Society lottery registration, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 35
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985 (SI 1985/1204 (NI 11)) art 136(3) and (8), amounts as amended by SR 1995/343"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/article/136
+    metadata:
+      unit: currency-GBP
+      label: "Society lottery registration, Northern Ireland"
+ni_society_lottery_annual_fee:
+  description: "Society lottery annual fee, Northern Ireland, paid to the district council on 1 January each year while registered: £17.50 (1985 Order art 136(8)). Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Society lottery annual fee, Northern Ireland"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "District council (Northern Ireland)"
+      nations: NORTHERN_IRELAND
+      units:
+        input:
+          label: "Society lottery registration renewals"
+          unit: registration
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Society lottery annual fee, Northern Ireland in force"
+  amount:
+    description: "Society lottery annual fee, Northern Ireland."
+    values:
+      2026-12-24:
+        value: 17.5
+        metadata:
+          reference:
+            - title: "Betting, Gaming, Lotteries and Amusements (Northern Ireland) Order 1985 (SI 1985/1204 (NI 11)) art 136(3) and (8), amounts as amended by SR 1995/343"
+              href: https://www.legislation.gov.uk/nisi/1985/1204/article/136
+    metadata:
+      unit: currency-GBP
+      label: "Society lottery annual fee, Northern Ireland"
