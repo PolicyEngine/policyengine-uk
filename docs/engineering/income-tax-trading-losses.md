@@ -30,13 +30,20 @@ in several zero-profit years without being deducted in any of them.
 An explicit `loss_relief` input, including zero, overrides that year's opening
 stock and starts a new accounting segment. Use it to reconcile earlier
 history or relief obtained outside the model, including other Income Tax or
-capital-gains claims. Do not enter a loss again merely because it remains
+capital-gains claims. Give it for every person in the simulation or for
+none: the engine reads a person left out as zero. A household description
+that leaves out someone with an earlier loss is refused with an error, rather
+than dropping their loss. A loss given only through an axis isn't checked. The
+parameters of the years before 2015 are incomplete, so a loss from then usually
+needs a supplied balance for a later year; without one the calculation stops with
+an error that asks for it. Do not enter a loss again merely because it remains
 unused. The stock can exceed the current deduction: taxable trading profits
 remain floored at zero, and brought-forward losses do not reduce other income.
 
-The annual formula resolves past opening balances in ascending order before
-requesting each year's allowance and general-income relief. It uses ordinary
-engine calculation caching and the existing supplied-input API, without
+The annual formula starts from the latest supplied opening balance, or
+otherwise the first supplied loss, and works out each later year once, in
+order, before requesting the next year's allowance and general-income relief. It
+uses ordinary engine calculation caching and the existing supplied-input API, without
 writing inputs or private caches. The pension annual-allowance net-pay
 recomputation also recognises only the exact supplied current loss; its other
 pension rules are unchanged.
@@ -64,4 +71,8 @@ If instead both the old and new losses belong to A while the £8,000 profit belo
 
 ## Projected dataset inputs
 
-If a data producer copies a supplied `trading_loss` value into later years, each physical annual input is treated as a new loss for that year. Preserve the original supplied year of a one-off loss and use assessed later inputs, including explicit zeros where appropriate; do not forward-fill it because it remains unused. Copying `loss_relief` likewise supplies a new opening-balance override each year. This conditional input-contract warning makes no claim about current certified-data columns, population coverage or national effects.
+`extend_single_year_dataset` turns one observed year into every year to 2032. A projected year stands for the observed one: the same people have losses, grown with `self_employment_income`, and each projected loss is relieved against that year's general income. Those copies are not further losses of one trade, so the projection stores `loss_relief` for every projected year too, at the opening balance observed, or zero where the data hold none. The unused part of a projected loss is therefore not carried forward. This is how projected data behaved before the carry-forward existed.
+
+A dataset that holds several years of its own is different: each year's `trading_loss` is that year's loss, and what general income cannot use is carried to the next year. Don't forward-fill a one-off loss in such data. Copying `loss_relief` likewise supplies a new opening balance each year.
+
+After 2032 the engine only inherits the last stored `trading_loss`, so Income Tax counts no new loss. The balance for 2033 holds what was left unused in 2032.
