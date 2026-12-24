@@ -9,7 +9,7 @@ class tax_free_childcare_self_employment_start_up_period(Variable):
         "Whether this self-employed person is excused the minimum income test: "
         "in the 12 months after they start a trade, and for the three "
         "declarations that follow. It applies only to the year it is entered "
-        "for. Enter it again for the next year if that time runs into it."
+        "for. Enter it again for each later year that time runs into."
     )
     definition_period = YEAR
     default_value = False
