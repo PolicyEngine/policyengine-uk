@@ -13,10 +13,11 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Alcohol, tobacco and car duty calculations cover 2024/25 to 2026/27. The alcohol
-parameter history starts on 1 August 2023; the preceding alcohol regime and a
-complete 2023/24 calculation are outside this implementation. Tobacco rates
-start on 22 November 2023. The new alcohol, tobacco and car formulas return their
+Tobacco and car duty calculations cover 2024/25 to 2026/27. Alcohol duty covers
+2015/16 to 2026/27, under two Acts: the Alcoholic Liquor Duties Act 1979 to
+31 July 2023 and Finance (No. 2) Act 2023 from 1 August 2023. The model year 2023
+weights the two by days. Tobacco rates
+start on 22 November 2023. The tobacco and car formulas return their
 default zero before 2024; that is an unmodelled period, not a statutory exemption.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
 that Budget 2025 announced and moved the December 2026 step to 1 January 2027.
@@ -79,6 +80,15 @@ that do not qualify as cider belong under `other_fermented`. The model covers
 Schedule 7 strength bands, Schedule 8 draught rates, the sparkling-cider 5.5%
 boundary, and the temporary wine-strength easement ending on 1 February 2025.
 Small producer relief and demand responses are excluded.
+
+Before 1 August 2023 beer and spirits paid on the alcohol in them, and cider and
+wine on their volume, in steps of strength (`rates_before_august_2023` and
+`strength_limits_before_august_2023`). There was no draught relief. Sparkling wine
+and other sparkling fermented drinks above 5.5% had rates of their own, so supply
+`wine_sparkling_share` and `other_fermented_sparkling_share`, default zero. The
+reduced beer rates for small breweries are excluded. The HMRC table of historic
+rates is the source for charging beer above 22% as spirits; cider of 8.5% or more
+is charged as made-wine, as it is outside HMRC's cider bands.
 
 The result `alcohol_duty` sums the six product-duty outputs. In 2026/27,
 100 litres of 5% beer gives £112.90 with no draught relief, or £97.25 when all of

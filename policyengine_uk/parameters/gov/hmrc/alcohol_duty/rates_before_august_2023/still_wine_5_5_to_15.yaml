@@ -1,0 +1,16 @@
+description: Duty on still wine and made-wine above 5.5% and up to 15%, per hectolitre of drink, before 1 August 2023.
+values:
+  '2015-03-23': 273.31
+  '2016-03-21': 277.84
+  '2017-03-13': 288.65
+  '2019-02-01': 297.57
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Duty on still wine and made-wine above 5.5% and up to 15% before August 2023
+  reference:
+  - title: Alcoholic Liquor Duties Act 1979, Schedule 1
+    href: https://www.legislation.gov.uk/ukpga/1979/4/schedule/1/2019-02-01
+  - title: HMRC historic Alcohol Duty rates
+    href: https://www.gov.uk/government/statistics/alcohol-bulletin/alcohol-bulletin-historic-duty-rates
+  preserve_calendar_dates: true

@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.excise import fiscal_year_segments
+from policyengine_uk.utils.alcohol_duty import alcohol_duty_segments, old_cider_duty
 
 
 class cider_duty(Variable):
@@ -8,17 +8,21 @@ class cider_duty(Variable):
     definition_period = YEAR
     unit = GBP
     label = "Alcohol duty on cider"
-    reference = "https://www.legislation.gov.uk/ukpga/2023/30/schedule/7"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2023/30/schedule/7",
+        "https://www.legislation.gov.uk/ukpga/1979/4/section/62",
+    )
 
-    def formula_2024(household, period, parameters):
+    def formula_2015(household, period, parameters):
         p = parameters(period).gov.hmrc.alcohol_duty
         litres = max_(household("cider_litres", period), 0)
         abv = clip(household("cider_abv", period), 0, 1)
         draught = clip(household("cider_draught_share", period), 0, 1)
         total = 0
-        for rates, share in fiscal_year_segments(
-            parameters.gov.hmrc.alcohol_duty.rates, period.start.year
-        ):
+        for rates, share in alcohol_duty_segments(parameters, period.start.year):
+            if not rates.charged_on_strength:
+                total += litres * old_cider_duty(rates, p, abv, sparkling=False) * share
+                continue
             standard = rates.cider
             draught_rate = rates.draught_cider
             rate = select(
