@@ -6,8 +6,10 @@ class student_loan_balance(Variable):
     entity = Person
     label = "Student loan balance"
     documentation = (
-        "Outstanding student loan balance. "
-        "When not provided, repayments are left uncapped."
+        "Outstanding student loan balance, zero or more. Without one, or with "
+        "a balance of zero, repayments are left uncapped. For a borrower who "
+        "has cleared the loan, set student_loan_plan to NONE for that year. A "
+        "balance is not reduced by the repayments the model calculates."
     )
     definition_period = YEAR
     unit = GBP
