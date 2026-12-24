@@ -13,6 +13,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     calculated_income_tax,
     employment_tax_change,
 )
+from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_student_income_reduction import (
+    counted_student_income,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
@@ -44,7 +47,12 @@ def _oxford_payroll_report(benunit, period, parameters, oxford, members):
     # Oxford counts UC alongside wages. Keep the same deduction when the
     # taper exhausts the award or the family takes Tax-Free Childcare instead.
     maximum = benunit("uc_maximum_amount", period)
-    tapered_to_nil = (maximum > benunit("uc_unearned_income", period)) & (
+    # Leave student income out, so that a loan or grant beside a payroll report
+    # does not move Oxford's income. The comparison is to half a penny.
+    other_unearned_income = benunit("uc_unearned_income", period) - benunit.sum(
+        counted_student_income(benunit, period, parameters)
+    )
+    tapered_to_nil = (maximum - other_unearned_income >= 0.005) & (
         benunit("uc_income_reduction", period) >= maximum
     )
     assessed_without_award = (
