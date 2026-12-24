@@ -6,6 +6,24 @@ calibrate the input dataset. The source of the default economic series is
 generated from it by
 [`create_economic_assumption_indices.py`](./create_economic_assumption_indices.py).
 
+An index is 1 in its series' first listed year by default, so that year's
+growth is not in it. A series that sets `index_base_year` to the year before
+is 1 there instead, and its first step is the first listed growth (#2692).
+`obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
+`obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
+`obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
+`ons.population` and the two `uk_totals` series set it to 2020,
+`obr.private_pension_index` to 2019 and `obr.lagged_average_earnings` to
+2021. Only an input dated before the first growth year reads that step. If a
+reform states growth in or before that year, the index is 1 in the reform's
+first year, as for a series without the setting.
+
+Index levels are rounded to five decimals, so the ratio of two later levels
+can differ from the listed growth by up to about 2 parts in 100,000. An input
+supplied for one year and read in a later one grows by that ratio. Dataset
+projection multiplies by the growth rates themselves. The exception is
+residential property, which reads the `obr.house_prices` index.
+
 The dedicated `capital_gains` growth/index paths copy GDP per capita by
 default. A simulation can instead supply a versioned aggregate gains
 projection, converted to per-record factors using population growth after

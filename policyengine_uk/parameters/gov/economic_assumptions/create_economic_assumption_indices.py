@@ -70,6 +70,17 @@ def create_economic_assumption_indices(
             )
         else:
             start_year = int(descendant.values_list[-1].instant_str[:4])
+            # By default the first growth year is the index base, so its
+            # growth is not in the index. A series can set
+            # `index_base_year` to an earlier year to anchor the index there
+            # instead, so the first growth step is included. The anchor is
+            # an index level of 1, not a growth observation. A reform can
+            # state growth in or before that year (an undated change starts
+            # in 2000); the index then starts in the reform's first year, as
+            # it does for a series without the setting.
+            base_year = (descendant.metadata or {}).get("index_base_year")
+            if base_year is not None:
+                start_year = min(start_year, base_year)
             values = {start_year: 1.0}
 
             for year in range(start_year + 1, horizon + 1):
