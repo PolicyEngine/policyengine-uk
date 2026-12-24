@@ -2,6 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
+from policyengine_uk.utils.single_precision import exact_amount
+
+
+def add_exact(entity, period, variables):
+    """Add variables in 64 bits, from the amounts the stored numbers stand for."""
+    return sum(exact_amount(add(entity, period, [name])) for name in variables)
 
 
 class wales_childcare_offer_parent_condition(Variable):
@@ -32,20 +38,22 @@ class wales_childcare_offer_parent_condition(Variable):
         # Benefits paid to the benefit unit count too, shared equally between
         # the claimant and any partner (a lone parent counts all of it).
         claimant_or_partner = person("is_claimant_or_partner", period)
-        benunit_income = add(
+        # Add the exact pence that the stored 32-bit amounts stand for: added
+        # as stored, £100,000.00 can come out a fraction of a penny higher.
+        benunit_income = add_exact(
             person.benunit, period, p.income.benunit_gross_income_sources
         )
         parents = person.benunit.sum(claimant_or_partner)
         benunit_share = where(claimant_or_partner, benunit_income / max_(parents, 1), 0)
         gross_income = (
-            add(person, period, p.income.gross_income_sources) + benunit_share
+            add_exact(person, period, p.income.gross_income_sources) + benunit_share
         )
         # The model reads the limit as a test of recurring income, so it
         # leaves out the first month's Bereavement Support Payment, a lump
         # sum, where the calculated award identifies it.
         if "bsp" in p.income.gross_income_sources:
             gross_income = gross_income - bsp_initial_payment_in_award(person, period)
-        within_income_limit = gross_income <= p.income.limit
+        within_income_limit = np.round(gross_income, 4) <= p.income.limit
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.
