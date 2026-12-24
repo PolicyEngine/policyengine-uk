@@ -23,7 +23,9 @@ class northern_ireland_benefit_cap_payment(Variable):
         "couldn't rise above the first reduction, which the model doesn't "
         "hold. The Housing Benefit payment also needs the person to have "
         "lived in Northern Ireland on 6 November 2016 (regulation 13(c)), "
-        "which the model assumes."
+        "which the model assumes. The Housing Benefit payment leaves out a "
+        "family whose only children are placed with it by a local authority "
+        "or for adoption, as the model's Housing Benefit rules do."
     )
     definition_period = YEAR
     unit = GBP
@@ -41,6 +43,17 @@ class northern_ireland_benefit_cap_payment(Variable):
         # The two caps already count a 16-year-old dependant for the whole
         # year, so the payments do too.
         has_sixteen_year_old = has_sixteen_year_old_dependant(benunit, period)
+        # Nobody is responsible under Universal Credit for a child the local
+        # authority looks after (SR 2025/60 regulation 18(6)(b)).
+        person = benunit.members
+        age = person("age", period)
+        has_universal_credit_sixteen_year_old = benunit.any(
+            (age >= 16)
+            & (age < 17)
+            & ~person("is_claimant_or_partner", period)
+            & ~person("is_uc_assessed_claimant", period)
+            & ~person("is_looked_after_by_local_authority", period)
+        )
         has_housing_benefit_child = (
             benunit.any(
                 benunit.members("is_child_or_young_person_for_legacy_benefits", period)
@@ -52,7 +65,7 @@ class northern_ireland_benefit_cap_payment(Variable):
                 "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
                 period,
             )
-            | has_sixteen_year_old
+            | has_universal_credit_sixteen_year_old
         )
         meets_entry_condition = (
             not p.housing_benefit_continuing_claimants_only

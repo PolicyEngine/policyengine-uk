@@ -129,6 +129,22 @@ def test_universal_credit_payment_and_totals(year, payment):
         assert gain == pytest.approx(payment, abs=0.05), name
 
 
+def test_a_fostered_child_brings_no_universal_credit_payment():
+    """At any age, 16 included; the family's own child does."""
+    fostered = [16, 10, 15, 16]
+    units = [
+        dict(adults=[35], children=[age], rent=30_000, uc=True) for age in fostered
+    ]
+    inputs = situation(2026, units)
+    for i in range(3):
+        inputs["people"][f"c{i}_0"]["is_looked_after_by_local_authority"] = {2026: True}
+    simulation = Simulation(situation=inputs)
+    assert (simulation.calculate("benefit_cap_reduction", 2026) > 0).all()
+    payment = simulation.calculate(PAYMENT, 2026)
+    np.testing.assert_array_equal(payment[:3], 0)
+    assert payment[3] > 0
+
+
 def test_payment_ends_after_2027_28():
     for year, paid in [(2027, True), (2028, False)]:
         simulation = Simulation(situation=situation(year, [ON_UC]))
