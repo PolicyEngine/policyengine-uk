@@ -453,3 +453,61 @@ def test_an_exported_simulation_reloads_the_same():
         ), name
     # (£24,000 - £12,570) x 20%.
     assert reloaded.calculate("income_tax", 2026)[0] == pytest.approx(2_286)
+
+
+def test_receipts_dated_to_one_year_are_not_paid_again_beside_a_neighbour():
+    # Six instalments in 2025 and 20 weeks in 2025 pay nothing in 2026.
+    def widowed(year, number):
+        home = neighbour(
+            bsp_add_calculated_award={2026: True},
+            bsp_standard_instalments={year: 6},
+            bsp_higher_instalments={year: 0},
+            bsp_instalments_received_before_year={year: 0},
+            ema_weekly_award={2026: 40},
+            ema_payable_weeks={year: 20},
+        )
+        home["people"] = {f"person_{number}": home["people"]["neighbour"]}
+        home["benunits"] = {f"family_{number}": {}}
+        return home
+
+    simulation = simulate(2026, widowed(2025, 1), widowed(2026, 2))
+    # Six standard payments of £100 and 20 weeks of £40.
+    assert simulation.calculate("bsp_calculated_monthly_payments", 2026).tolist() == [
+        0,
+        600,
+    ]
+    assert simulation.calculate("education_maintenance_allowance", 2026).tolist() == [
+        0,
+        800,
+    ]
+
+
+@pytest.mark.parametrize("given", ["income_tax", "winter_fuel_payment_eligible"])
+@pytest.mark.parametrize("reform", [None, "full transfer"])
+def test_landlords_choice_beside_someone_given_a_tax_or_payment(given, reform):
+    couple = {
+        "people": {
+            "landlord": dict(
+                age=45,
+                employment_income=4_000,
+                property_income=900,
+                property_finance_costs=40_000,
+                savings_interest_income=3_000,
+            ),
+            "spouse": dict(age=45, employment_income=4_000),
+        },
+        "benunits": {"couple": {}},
+        "household": {"region": "WALES"},
+    }
+    prefix = "gov.contrib.cps.marriage_tax_reforms.expanded_ma."
+    options = {}
+    if reform:
+        options["reform"] = {
+            prefix + "remove_income_condition": {"2026-01-01.2026-12-31": True},
+            prefix + "ma_rate": {"2026-01-01.2026-12-31": 1},
+        }
+    alone = simulate(2026, couple, **options)
+    value = 0 if given == "income_tax" else False
+    beside = simulate(2026, couple, neighbour(age=70, **{given: value}), **options)
+    outputs = ("uses_property_allowance", "income_tax", "household_net_income")
+    assert_same_first_home(alone, beside, 2026, outputs)
