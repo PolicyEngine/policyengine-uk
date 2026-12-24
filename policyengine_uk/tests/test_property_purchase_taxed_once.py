@@ -95,6 +95,52 @@ def test_a_purchase_entered_for_two_years_applies_to_both():
     assert charges == pytest.approx({2026: 20_000, 2027: 20_000, 2028: 0}, abs=0.01)
 
 
+@pytest.mark.parametrize("years", [(2026, 2027, 2028, 2029), (2029, 2028, 2027, 2026)])
+@pytest.mark.parametrize("long_entry_first", [True, False])
+def test_a_later_entry_leaves_the_other_years_of_a_longer_one(years, long_entry_first):
+    entries = [("year:2026:3", 300_000), (2027, 200_000)]
+    simulation = Simulation(situation=situation())
+    for period, price in entries if long_entry_first else entries[::-1]:
+        simulation.set_input(ADDITIONAL, period, [price])
+    for copy in (simulation, simulation.clone(), simulation.get_branch("copy")):
+        charges = {year: tax(copy, year) for year in years}
+        assert charges == pytest.approx(
+            {2026: 20_000, 2027: 11_500, 2028: 20_000, 2029: 0}, abs=0.01
+        )
+
+
+def test_a_situation_can_enter_overlapping_periods():
+    simulation = Simulation(
+        situation=situation(**{ADDITIONAL: {"year:2026:3": 300_000, "2027": 0}})
+    )
+    charges = {year: tax(simulation, year) for year in (2026, 2027, 2028, 2029)}
+    assert charges == pytest.approx(
+        {2026: 20_000, 2027: 0, 2028: 20_000, 2029: 0}, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "name, value",
+    [("property_purchased", True), (ADDITIONAL, 300_000), (NON_RESIDENTIAL, 400_000)],
+)
+@pytest.mark.parametrize("period", ["2026-06", "year:2026-04"])
+def test_a_purchase_entered_for_part_of_a_year_is_refused(name, value, period):
+    # Core would read the entry in 2027, not in the year of the purchase.
+    with pytest.raises(ValueError, match=f"{name} is an annual input.* 2026"):
+        Simulation(situation=situation(**{name: {period: value}}))
+
+    simulation = Simulation(situation=situation())
+    simulation.set_input(name, period, [value])
+    with pytest.raises(ValueError, match=f"{name} is an annual input.* 2026"):
+        tax(simulation, 2026)
+
+
+def test_a_january_purchase_is_taxed_in_its_own_year():
+    simulation = Simulation(situation=situation(**{ADDITIONAL: {"2026-01": 300_000}}))
+    charges = {year: tax(simulation, year) for year in (2026, 2027)}
+    assert charges == pytest.approx({2026: 20_000, 2027: 0}, abs=0.01)
+
+
 def test_a_reform_its_baseline_and_copies_tax_the_purchase_once():
     simulation = Simulation(
         situation=situation(**{ADDITIONAL: {2026: 300_000}}),
@@ -155,6 +201,36 @@ def test_a_projected_datasets_buyers_stay_in_every_year():
         assert simulation.calculate("property_purchased", year).tolist() == [True]
         assert simulation.calculate(ADDITIONAL, year)[0] >= 300_000
         assert simulation.calculate(NON_RESIDENTIAL, year)[0] >= 400_000
+
+
+@pytest.mark.parametrize("receiver_is_data", [True, False])
+@pytest.mark.parametrize("donor_is_data", [True, False])
+def test_purchases_keep_their_rule_when_another_simulation_takes_them(
+    donor_is_data, receiver_is_data
+):
+    def build(is_data):
+        if is_data:
+            return Simulation(dataset=UKMultiYearDataset(datasets=[dataset(2026)]))
+        return Simulation(situation=situation(**{ADDITIONAL: {2026: 300_000}}))
+
+    donor = build(donor_is_data)
+    receiver = build(receiver_is_data)
+    tax(donor, 2027)
+    tax(receiver, 2027)
+    receiver.build_from_populations(donor.populations)
+    # A third simulation takes them from the second.
+    third = build(receiver_is_data)
+    third.build_from_populations(receiver.populations)
+
+    charges = {2026: 29_500, 2027: 29_500} if donor_is_data else {2026: 20_000, 2027: 0}
+    for simulation in (receiver, receiver.clone(), receiver.get_branch("copy"), third):
+        assert {year: tax(simulation, year) for year in charges} == pytest.approx(
+            charges, abs=0.01
+        )
+
+    # New people from a situation bring their own rule.
+    receiver.build_from_situation(situation(**{ADDITIONAL: {2026: 300_000}}))
+    assert tax(receiver, 2027) == 0
 
 
 @pytest.mark.parametrize("name", ["property_purchased", ADDITIONAL, NON_RESIDENTIAL])
