@@ -3,7 +3,11 @@ from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
 )
-from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.utils.part_2_tax import (
+    calculated_tax,
+    part_2_legacy_income_tax,
+    retained_receipts,
+)
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
@@ -13,6 +17,42 @@ from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income impor
     tax_on_disregarded_non_dependant_rent,
 )
 from policyengine_uk.variables.household.demographic.country import Country
+
+
+def taxable_part_2_income(person, period, counted):
+    """Taxable rent, interest and dividends from the counted Part 2 receipts.
+
+    The counted receipts take the allowances first, as in
+    part_2_legacy_income_tax, so receipts the council leaves out cannot use up
+    the property allowance. The finance costs relieved go with the same choice:
+    nobody gets both the allowance and the relief.
+    """
+    if not any((amount > 0).any() for amount in counted.values()):
+        return {}
+    letting = person("taxable_rent_a_room_income", period)
+
+    def taxable(people, period):
+        return {
+            # Rent for letting part of the home is counted separately.
+            "taxable_property_income": people("taxable_property_income", period)
+            - letting,
+            "taxable_savings_interest_income": people(
+                "taxable_savings_interest_income", period
+            ),
+            "taxable_dividend_income": people("taxable_dividend_income", period),
+            "property_finance_costs_relieved": people(
+                "property_finance_costs_relieved", period
+            ),
+        }
+
+    receipts = {
+        name: amount
+        for name, amount in counted.items()
+        if name != "miscellaneous_income"
+    }
+    return calculated_tax(
+        person, period, retained_receipts(person, period, receipts), taxable
+    )
 
 
 def hb_income_before_deductions(benunit, period, parameters):
@@ -172,8 +212,8 @@ def hb_income_before_deductions(benunit, period, parameters):
         )
 
     def counted_income_changes():
-        # The same adjustments as estimated_tax, for the other income of a
-        # person whose payroll report covers the tax on their pay.
+        # What this test counts of the other income of a person whose payroll
+        # report covers the tax on their pay.
         # The helper applies a non-dependant's share of the head's rent, here
         # to the taxable rent and not to the tax on it.
         disregarded_rent = where(
@@ -187,16 +227,20 @@ def hb_income_before_deductions(benunit, period, parameters):
                 housing_benefit=True,
             ),
         )
+        part_2 = taxable_part_2_income(person, period, counted)
         return {
+            **part_2,
             "taxable_pension_income": -pension_disregard,
-            "taxable_miscellaneous_income": -miscellaneous_disregard
-            * benunit.project(pension_age),
-            "taxable_property_income": counted.get("property_income", 0)
+            # Not in PERSONAL_BENEFITS above. At either age the council counts
+            # every other benefit in taxable_social_security_income (widowed
+            # parent's allowance less a fixed amount).
+            "taxable_social_security_income": -person(
+                "scottish_carer_supplement", period
+            ),
+            "taxable_miscellaneous_income": counted.get("miscellaneous_income", 0),
+            "taxable_property_income": part_2.get("taxable_property_income", 0)
             - benunit.project(disregarded_rent)
             * person("is_resolved_household_head", period),
-            "taxable_savings_interest_income": counted.get("savings_interest_income", 0)
-            + counted.get("other_investment_income", 0),
-            "taxable_dividend_income": counted.get("dividend_income", 0),
         }
 
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
