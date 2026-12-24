@@ -1,5 +1,11 @@
+import numpy as np
+
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
+from policyengine_uk.utils.carer_support_payment import only_education_bars
+from policyengine_uk.utils.couple_carer_award import (
+    limit_carer_benefit_to_one_partner,
+    unlimited_carer_benefit_entitlement,
+)
 
 
 class carer_support_payment_pre_overlap(Variable):
@@ -19,7 +25,12 @@ class carer_support_payment_pre_overlap(Variable):
         "evenly over 52 weeks. This approximates constant earnings; it cannot "
         "resolve the award-week or, from 16 November 2025, preceding-award-week "
         "assessment for varying earnings. The reader's standard-code PAYE and "
-        "unrepresented care-charge/disregard assumptions also apply."
+        "unrepresented care-charge/disregard assumptions also apply. "
+        "Where education or training bars one partner "
+        "(is_barred_from_carer_support_payment_by_education), the couple's one "
+        "award can go to the other, unless an input says that the barred "
+        "partner has a carer benefit all the same: that is then the couple's "
+        "one award."
     )
     definition_period = YEAR
     unit = GBP
@@ -35,4 +46,22 @@ class carer_support_payment_pre_overlap(Variable):
 
     def formula(person, period, parameters):
         candidate = person("carer_support_payment_pre_couple_limit", period)
-        return limit_carer_benefit_to_one_partner(person, period, candidate)
+        # The education bar leaves someone no candidate award, so the couple's
+        # one award can pass to their partner. It can't where an input gives the
+        # barred person a carer benefit (a payment, a Carer's Allowance amount
+        # or the entitlement itself): they still hold the couple's one award.
+        holds_award = only_education_bars(
+            person, period, parameters
+        ) & unlimited_carer_benefit_entitlement(person, period)
+        if not holds_award.any():
+            return limit_carer_benefit_to_one_partner(person, period, candidate)
+        # Let them stand for it at the full rate, in the candidates' precision
+        # so that equal awards tie, and then take their own amount away.
+        rate = parameters(
+            period
+        ).gov.social_security_scotland.carer_support_payment.rate
+        full_award = np.asarray(rate * WEEKS_IN_YEAR, dtype=candidate.dtype)
+        award = limit_carer_benefit_to_one_partner(
+            person, period, np.where(holds_award, full_award, candidate)
+        )
+        return np.where(holds_award, 0, award)
