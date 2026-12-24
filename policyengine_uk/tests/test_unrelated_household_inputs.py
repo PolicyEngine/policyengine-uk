@@ -380,6 +380,76 @@ def test_another_spelling_of_the_year_next_door(variable, first, second, read, g
     )
 
 
+MONTHS = [f"2026-{month:02d}" for month in range(1, 13)]
+
+
+def one_adult(name, household=None, **person):
+    return {
+        "people": {name: {"age": 40, **person}},
+        "benunits": {f"{name}_family": {}},
+        "household": household or {},
+    }
+
+
+@pytest.mark.parametrize(
+    "next_door",
+    [
+        {"2026-03": 10},
+        {"month:2026-03:3": 30},
+        # On main this raised an error: all twelve months were already set.
+        dict.fromkeys(MONTHS, 10),
+        {2025: 600},
+    ],
+    ids=["a month", "a quarter", "every month", "another year"],
+)
+def test_a_years_energy_use_is_shared_over_its_own_months(next_door):
+    # £1,200 a year is 100 a month, and True for the year is True all year.
+    simulation = simulate(
+        2026,
+        one_adult(
+            "first",
+            {"electricity_consumption_kwh": 1_200},
+            school_meals_registered_pupil=True,
+        ),
+        one_adult(
+            "second",
+            {"electricity_consumption_kwh": next_door},
+            school_meals_registered_pupil={when: False for when in next_door},
+        ),
+    )
+    for month in MONTHS:
+        assert simulation.calculate("electricity_consumption_kwh", month)[0] == 100
+        assert simulation.calculate("school_meals_registered_pupil", month)[0]
+
+
+def test_each_household_keeps_the_months_it_gave():
+    simulation = simulate(
+        2026,
+        one_adult("first", ni_class_1_employee={"2026-03": 60, 2026: 1_160}),
+        one_adult("second", ni_class_1_employee={"2026-05": 10, 2026: 120}),
+        one_adult("third", ni_class_1_employee={"2026-05": 7}),
+    )
+    paid = np.array(
+        [simulation.calculate("ni_class_1_employee", month) for month in MONTHS]
+    ).T
+    # What is left of each year is shared over the other eleven months.
+    assert paid[0].tolist() == [100, 100, 60] + [100] * 9
+    assert paid[1].tolist() == [10] * 12
+    assert paid[2].tolist() == [0] * 4 + [7] + [0] * 7
+
+
+@pytest.mark.parametrize("next_door", [{2025: 10}, {2026: 10}, {"2026-06": 10}])
+def test_two_years_given_at_once_keep_both_years(next_door):
+    # care_hours has no formula and is carried forward unchanged.
+    simulation = simulate(
+        2026,
+        one_adult("first", care_hours={"year:2025:2": 35}),
+        one_adult("second", care_hours=next_door),
+    )
+    for year in (2025, 2026, 2027):
+        assert simulation.calculate("care_hours", year)[0] == 35
+
+
 def test_a_monthly_marker_is_kept_in_every_month():
     # -1 means the use isn't known; core spreads a year's array over months.
     first = neighbour()
@@ -410,6 +480,24 @@ def test_someone_listed_in_no_family_does_not_get_the_neighbours_award(
         [100, 424.90 * 12], abs=0.05
     )
     assert simulation.calculate("rent", 2026).tolist() == [6_000, 0]
+
+
+@pytest.mark.parametrize("listed", ["one home", "two homes"])
+def test_someone_listed_in_no_household_pays_nobody_elses_rent(listed):
+    # Core repeats the first home's rent for them, or stops with an error
+    # where two homes are listed.
+    situation = {"people": {name: {"age": {2026: 40}} for name in "abc"}}
+    if listed == "one home":
+        situation["household"] = {"members": ["a", "b"], "rent": {2026: 6_000}}
+        expected = [6_000, 6_000, 0]
+    else:
+        situation["households"] = {
+            "one": {"members": ["a"], "rent": {2026: 6_000}},
+            "two": {"members": ["b"], "rent": {2026: 7_000}},
+        }
+        expected = [6_000, 7_000, 0]
+    simulation = Simulation(situation=situation)
+    assert simulation.calculate("rent", 2026, map_to="person").tolist() == expected
 
 
 def test_an_exported_simulation_reloads_the_same():

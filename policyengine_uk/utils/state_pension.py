@@ -12,6 +12,7 @@ from policyengine_uk.utils.supplied_inputs import (
     redefines,
     supplied_input,
 )
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
     state_pension_data_year,
 )
@@ -210,9 +211,9 @@ def has_reformed_pension_type(simulation):
     )
 
 
-def components_follow_formulas(person, period) -> bool:
-    """Whether Core works out basic, new and additional State Pension for
-    the period from the model's own formulas.
+def components_follow_formulas(person, period) -> np.ndarray:
+    """The people for whom Core works out basic, new and additional State
+    Pension for the period from the model's own formulas.
 
     A supplied split keeps the State Pension a report gives only if Core sums
     the three components the split gives. Core reads any value stored for
@@ -237,16 +238,23 @@ def components_follow_formulas(person, period) -> bool:
     outermost calculation and refuses another calculation within the same call.
     """
     simulation = person.simulation
+    nobody = np.zeros(person.count, dtype=bool)
+    follow = ~nobody
     for variable_class in _component_classes():
         name = variable_class.__name__
         if _abolished(simulation, name, period):
-            return False
+            return nobody
         if redefines(person, variable_class, period):
-            return False
+            return nobody
         holder = simulation.get_holder(name)
         if reads_nonderived_value(holder, period, simulation.branch_name):
-            return False
-    return True
+            # A situation can give a component to some households only. Core
+            # works it out for the others.
+            others = people_not_given(simulation, name, period)
+            if others is None:
+                return nobody
+            follow = follow & others
+    return follow
 
 
 class _Report(NamedTuple):
@@ -669,22 +677,29 @@ def _split_in_use(person, period, *, applies=None):
     simulation = person.simulation
     stored = supplied_split_input(person, SPLIT_TYPE, data_period)
     fitted = "NOT_SUPPLIED" if stored is None else stored.decode_to_str()
-    if applies is not None:
-        share, addon = (
-            None if value is None else np.where(applies, value, 0)
-            for value in (share, addon)
+    fitted = np.broadcast_to(fitted, person.count)
+
+    def only_for(people):
+        return (
+            *(
+                None if value is None else np.where(people, value, 0)
+                for value in (share, addon)
+            ),
+            np.where(people, fitted, "NOT_SUPPLIED"),
         )
-        fitted = np.where(applies, fitted, "NOT_SUPPLIED")
-    if not components_follow_formulas(person, period):
-        _record_split_decision(simulation, period, "component")
+
+    if applies is not None:
+        share, addon, fitted = only_for(applies)
+    follow = components_follow_formulas(person, period)
+    if not follow.all():
         # An empty NOT_SUPPLIED pair has no split to ignore. Incomplete
         # inputs still warn here, without validating an overridden split.
         if (
             share is None
             or addon is None
-            or np.any(fitted != "NOT_SUPPLIED")
-            or np.any(share)
-            or np.any(addon)
+            or np.any(~follow & (fitted != "NOT_SUPPLIED"))
+            or np.any(share[~follow])
+            or np.any(addon[~follow])
         ):
             _warn_split_ignored(
                 person,
@@ -692,9 +707,14 @@ def _split_in_use(person, period, *, applies=None):
                 "component",
                 f"a component is stored for {period}, redefined or abolished",
             )
-        return None, None
-    has_share = split_amount_rows(person, FLAT_SHARE, data_period, share)
-    has_addon = split_amount_rows(person, ADDON_WEEKLY_BASE, data_period, addon)
+        if not follow.any():
+            _record_split_decision(simulation, period, "component")
+            return None, None
+        share, addon, fitted = only_for(follow)
+    has_share = split_amount_rows(person, FLAT_SHARE, data_period, share) & follow
+    has_addon = (
+        split_amount_rows(person, ADDON_WEEKLY_BASE, data_period, addon) & follow
+    )
     if applies is not None:
         has_share, has_addon = has_share & applies, has_addon & applies
     incomplete = np.flatnonzero(has_share != has_addon)
