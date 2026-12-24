@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    is_long_term_patient,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
     has_other_family_non_dependant,
 )
@@ -57,7 +60,7 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         # housing_benefit_has_non_dependant.
         age = person("age", period)
         # A patient of more than 52 weeks no longer resides with the claimant.
-        patient = person("is_hospital_patient_for_over_52_weeks", period)
+        patient = is_long_term_patient(person, period)
         adult_non_dependant = (age >= 18) & ~qualifying & ~blind & ~patient
         # A child or young person placed with the family as a foster child or
         # for adoption is not a non-dependant either (reg 3(2)(c) with reg
