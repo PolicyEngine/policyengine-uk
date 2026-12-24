@@ -151,6 +151,7 @@ carries:
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
     - is_engaged_in_owned_company_trade
+    - is_excluded_from_benefits_under_leaving_care_act
     - is_full_year_category_a_director
     - is_in_approved_training
     - is_in_full_time_education
@@ -164,6 +165,7 @@ carries:
     - legacy_prescribed_accommodation_capital_exception
     - liable_for_share_of_household_rent
     - lifetime_isa_balance
+    - lives_in_tv_licence_residential_care_accommodation
     - local_authority
     - main_residence_land_value
     - main_residence_land_value_supplied

@@ -5,21 +5,19 @@ base year by the index in the period. ``inflation_adjustment_ahc`` divides one
 index on 1 January of the base year by the same index in the period. It uses
 ``consumer_price_index_ahc`` when both dates fall within its modeled coverage
 and have index values, and ``consumer_price_index`` on both dates otherwise.
-The coverage year excludes the flat values that parameter processing backdates
-before the first modeled AHC year. No formula reads the clock,
-so a simulation gives the same answers whatever year it runs in.
+Both indices start in 2009, so in the baseline the fallback is never used. No
+formula reads the clock, so a simulation gives the same answers whatever year
+it runs in.
 
 Invariants:
 
 1. Identity: each adjustment equals 1 when the period equals the base year,
-   for every base year from 2009, where the CPI index starts. For
-   ``inflation_adjustment_ahc`` that includes base years before 2022.
+   for every base year from 2009, where both indices start.
 2. Positivity: each adjustment stays positive wherever the indices have
    values.
 3. Rebasing: for any two base years, the ratio of the two adjustments does
-   not depend on the period. It holds for ``inflation_adjustment`` from 2009
-   and for ``inflation_adjustment_ahc`` across periods and base years from
-   2022.
+   not depend on the period. It holds for both from 2009, because each
+   adjustment uses one index in every year.
 4. Before-housing-costs real incomes use ``inflation_adjustment``. The two
    after-housing-costs real incomes use ``inflation_adjustment_ahc``, including
    its CPI fallback when either date has no AHC index.
@@ -54,9 +52,8 @@ SITUATION = {
     "households": {"household": {"members": ["adult"]}},
 }
 
-# Base years the property tests draw from: the first CPI year, years before
-# and within the stretch where the AHC index reads 1, the default, a forecast
-# year and a year after the last index value.
+# Base years the property tests draw from: the first index year, later outturn
+# years, the default, a forecast year and a year after the last index value.
 BASE_YEARS = [2009, 2014, 2018, 2022, 2026, 2031, 2080]
 PERIODS = st.integers(min_value=2009, max_value=2080)
 
@@ -136,27 +133,42 @@ def test_inflation_adjustment_against_cpi(period):
 
 def test_ahc_adjustment_uses_one_index():
     sim = baseline_simulation()
-    start_year = int(
-        sim.tax_benefit_system.parameters.get_child(
-            "gov.simulation.ahc_price_index_start_year"
-        )("2026-01-01")
-    )
-    for period in (2012, 2015, 2021, 2022, 2027, 2030):
-        if period >= start_year and DEFAULT_BASE_YEAR >= start_year:
-            expected = CPI_AHC("2026-01-01") / CPI_AHC(f"{period}-01-01")
-        else:
-            expected = cpi(2026) / cpi(period)
+    for period in (2009, 2012, 2015, 2021, 2022, 2027, 2030):
+        expected = CPI_AHC("2026-01-01") / CPI_AHC(f"{period}-01-01")
         actual = sim.calculate("inflation_adjustment_ahc", period)[0]
         assert actual == pytest.approx(expected, rel=1e-6)
-    # Backdating supplies flat values in 2015 and 2021; those values do not
-    # extend the modeled history. CPI also prices both dates for an early base.
-    assert CPI_AHC("2012-01-01") is None
-    assert CPI_AHC("2015-01-01") == 1
-    assert CPI_AHC("2021-01-01") == 1
+    # Both indices start in 2009, so neither prices an earlier year.
+    for index in (CPI, CPI_AHC):
+        assert index("2008-01-01") is None
+        assert index("2009-01-01") == 1
     for base_year in (2012, 2015, 2021):
         early_base = simulation_at_base_year(base_year)
         actual = early_base.calculate("inflation_adjustment_ahc", 2026)[0]
-        assert actual == pytest.approx(cpi(base_year) / cpi(2026), rel=1e-6)
+        expected = CPI_AHC(f"{base_year}-01-01") / CPI_AHC("2026-01-01")
+        assert actual == pytest.approx(expected, rel=1e-6)
+
+
+# Calendar-year averages of the monthly ONS index of CPI excluding rents,
+# maintenance repairs and water charges (2015 = 100): ad hoc 2863, sheet 1a, to
+# April 2025, then ad hoc 3582, Table 1.
+@pytest.mark.parametrize(
+    "earlier_year, earlier_level, later_level",
+    [
+        pytest.param(2014, 100.1667, 100.0083, id="2014-to-2015"),
+        pytest.param(2020, 109.0667, 112.0250, id="2020-to-2021"),
+        pytest.param(2021, 112.0250, 122.9000, id="2021-to-2022"),
+        pytest.param(2022, 122.9000, 132.0750, id="2022-to-2023"),
+        pytest.param(2024, 134.9583, 138.9917, id="2024-to-2025"),
+    ],
+)
+def test_ahc_prices_rise_by_the_published_amount(
+    earlier_year, earlier_level, later_level
+):
+    sim = baseline_simulation()
+    earlier = sim.calculate("inflation_adjustment_ahc", earlier_year)[0]
+    later = sim.calculate("inflation_adjustment_ahc", earlier_year + 1)[0]
+    # The stored growth is rounded to four decimal places.
+    assert earlier / later == pytest.approx(later_level / earlier_level, abs=1e-4)
 
 
 def test_reform_changes_the_base_year():
@@ -239,10 +251,8 @@ def test_rebasing_does_not_depend_on_the_period(base_years, periods):
 
 @PROPERTY_SETTINGS
 @given(
-    base_years=st.lists(
-        st.sampled_from([b for b in BASE_YEARS if b >= 2022]), min_size=2, max_size=2
-    ),
-    periods=st.lists(st.integers(2022, 2080), min_size=2, max_size=2),
+    base_years=st.lists(st.sampled_from(BASE_YEARS), min_size=2, max_size=2),
+    periods=st.lists(PERIODS, min_size=2, max_size=2),
 )
 def test_ahc_rebasing_does_not_depend_on_the_period(base_years, periods):
     (b1, b2), (p1, p2) = base_years, periods
@@ -334,38 +344,38 @@ def test_real_income_is_nominal_times_adjustment(base_year, period):
         pytest.param(
             2015,
             2026,
-            {2015: 1, 2026: 120},
+            {2015: 100, 2026: 120},
             {2015: 100, 2026: 150},
+            6 / 5,
             3 / 2,
-            3 / 2,
-            id="backdated-2015-period-falls-back-to-cpi",
+            id="supported-2015-period-uses-ahc",
         ),
         pytest.param(
             2026,
             2015,
-            {2015: 1, 2026: 120},
-            {2015: 100, 2026: 150},
-            2 / 3,
-            2 / 3,
-            id="backdated-2015-base-falls-back-to-cpi",
+            {2015: 100, 2026: 125},
+            {2015: 90, 2026: 100},
+            4 / 5,
+            9 / 10,
+            id="supported-2015-base-uses-ahc",
         ),
         pytest.param(
             2021,
             2026,
-            {2021: 1, 2026: 120},
+            {2021: 100, 2026: 120},
             {2021: 100, 2026: 150},
+            6 / 5,
             3 / 2,
-            3 / 2,
-            id="backdated-2021-period-falls-back-to-cpi",
+            id="supported-2021-period-uses-ahc",
         ),
         pytest.param(
             2026,
             2021,
-            {2021: 1, 2026: 120},
-            {2021: 100, 2026: 150},
-            2 / 3,
-            2 / 3,
-            id="backdated-2021-base-falls-back-to-cpi",
+            {2021: 100, 2026: 125},
+            {2021: 90, 2026: 100},
+            4 / 5,
+            9 / 10,
+            id="supported-2021-base-uses-ahc",
         ),
         pytest.param(
             2022,
@@ -449,14 +459,13 @@ def test_real_ahc_income_uses_appropriate_price_index(
             )
             continue
         for year, level in values.items():
-            if level is None:
-                assert node(f"{year}-01-01") is None
-            else:
-                node.update(
-                    start=instant(f"{year}-01-01"),
-                    stop=instant(f"{year}-12-31"),
-                    value=level,
-                )
+            # A level of None removes that year's index value.
+            node.update(
+                start=instant(f"{year}-01-01"),
+                stop=instant(f"{year}-12-31"),
+                value=level,
+            )
+            assert node(f"{year}-01-01") == level
     sim.tax_benefit_system._parameters_at_instant_cache.clear()
 
     # BHC controls precede the AHC assertion, including on the RED baseline.
@@ -488,7 +497,7 @@ def test_real_ahc_income_uses_appropriate_price_index(
 
 
 def test_ahc_coverage_year_matches_first_stored_growth_year():
-    """Keep model coverage tied to the raw AHC series, before backdating."""
+    """Keep model coverage tied to the raw AHC series."""
     from pathlib import Path
 
     import yaml
@@ -503,7 +512,7 @@ def test_ahc_coverage_year_matches_first_stored_growth_year():
     coverage = yaml.load(coverage_path.read_text(), Loader=yaml.BaseLoader)
     dates = growth["obr"]["consumer_price_index_ahc"]["values"]
     first_stored_year = min(int(date[:4]) for date in dates)
-    assert first_stored_year == 2022
+    assert first_stored_year == 2009
     assert {int(value) for value in coverage["values"].values()} == {first_stored_year}
     assert (
         system.parameters.get_child("gov.simulation.ahc_price_index_start_year")(
