@@ -25,5 +25,5 @@ class support_for_mortgage_interest_eligible(Variable):
     )
 
     def formula(benunit, period, parameters):
-        # Less than half a penny left over is rounding, not a loan.
-        return benunit("support_for_mortgage_interest_loan", period) >= 0.005
+        # The loan is in whole pence, so any loan is a penny or more.
+        return benunit("support_for_mortgage_interest_loan", period) > 0
