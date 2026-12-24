@@ -1783,6 +1783,49 @@
     oxford_council_tax_reduction_universal_credit_income: 28_654.98
     oxford_council_tax_reduction: 900
 
+- name: Oxford counts reported Bereavement Support Payment when a total entered directly holds nothing more
+  # As the Child Benefit case, with 2,600 of reported payments and a total of
+  # 2,600 entered directly, so the total holds no first payment. Other income
+  # 2,337.40 + 2,600 = 4,937.40. Appendix 3: 14,751.60 + 8,965.98 + 4,937.40 =
+  # 28,654.98 a year, 551.06 a week: band 3, 50% of 1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_600
+        bsp_add_calculated_award: true
+        bsp_initial_payment_year: 2026
+        bsp_initial_payment_rate: HIGHER
+        bsp_standard_instalments: 0
+        bsp_higher_instalments: 0
+        bsp_instalments_received_before_year: 0
+        bsp_reported: 2_600
+        bsp: 2_600
+      person2:
+        age: 5
+      person3:
+        age: 8
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    oxford_council_tax_reduction_universal_credit_other_income: 4_937.40
+    oxford_council_tax_reduction_universal_credit_income: 28_654.98
+    oxford_council_tax_reduction: 900
+
 - name: Oxford takes nothing off a negative reported Bereavement Support Payment without the calculated award
   # As the Child Benefit case, with a reported adjustment of -100 and no opt-in.
   # Other income 2,337.40 - 100 = 2,237.40, and Appendix 3 income 25,954.98:

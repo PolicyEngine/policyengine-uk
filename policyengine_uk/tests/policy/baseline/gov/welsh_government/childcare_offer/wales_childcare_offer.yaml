@@ -1140,3 +1140,33 @@
     # Counted: 98,600 + 2,600 = 101,200 > 100,000
     bsp: [2_600, 0]
     wales_childcare_offer: 0
+
+- name: Reported Bereavement Support Payment counts towards the £100,000 limit when a total entered directly holds nothing more
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 98_600
+        bsp_add_calculated_award: true
+        bsp_initial_payment_year: 2026
+        bsp_initial_payment_rate: HIGHER
+        bsp_standard_instalments: 0
+        bsp_higher_instalments: 4
+        bsp_instalments_received_before_year: 0
+        bsp_reported: 2_600
+        bsp: 2_600
+      child:
+        age: 3
+    benunits:
+      benunit:
+        members: [parent, child]
+        child_benefit: 0  # Child Benefit also counts; zero leaves this source to decide the result
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+  output:
+    # Counted: 98,600 + 2,600 = 101,200 > 100,000
+    wales_childcare_offer: 0
