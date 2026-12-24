@@ -90,6 +90,33 @@ marginal_tax_rate = sim.calculate("marginal_tax_rate", 2025)
 These calculations return arrays because simulations can handle multiple people, benefit units or households simultaneously. Each variable gives you results at the appropriate level - income tax is calculated per person, Universal Credit per benefit unit, and council tax per household.
 ```
 
+## Main-home land inputs
+
+`main_residence_land_value` supplies the land component of a household's
+`main_residence_value`, as an annual stock in GBP. Pair it with the annual
+household Boolean `main_residence_land_value_supplied`. When the flag is
+`True`, the amount replaces the main home's regional estimate in
+`household_land_value`, including when the amount is zero. When the flag is
+`False` or absent, the regional estimate applies regardless of the amount.
+The amount defaults to zero and the flag defaults to `False`; the model never
+infers coverage from a positive value. Households in one simulation can use
+different paths. The fallback uses `region`, not the default or a supplied
+`local_authority`.
+
+For example, a London household with a £100,000 main home and no other property
+has £85,000 of estimated land under the existing regional intensity. Supplying
+£25,000 of main-home land with the flag set to `True` changes
+`household_land_value` to £25,000 and leaves `property_wealth` at £100,000.
+The land already belongs to that property's value and adds nothing to
+`total_wealth` or means-tested capital.
+
+Both situation carry-forward and dataset projection grow the amount by the
+same annual OBR house-price index as `main_residence_value`. This holds the
+supplied land share fixed; it does not recalculate land as a residual when
+house prices and rebuild costs grow at different rates. The Boolean coverage
+flag carries forward without uprating. Explicit inputs for later years replace
+the carried amount or flag for those years.
+
 ## Apprenticeship inputs
 
 Apprentice status and entitlement to the apprentice minimum wage use separate
@@ -142,6 +169,62 @@ Annual minimum-wage calculations retain the existing fiscal-year conversion:
 the model uses the rate in force on 30 April for the whole labelled year.
 This change does not introduce a pay-reference-period calculation or alter
 the dated rate parameters.
+
+## Foster parents between placements
+
+Housing Benefit and Universal Credit use separate annual person inputs:
+
+| Input | Assessed period without a placement |
+| --- | --- |
+| `is_housing_benefit_approved_foster_parent_without_placement` | No more than 52 consecutive weeks since the last placement ended, or since first approval if there has never been a placement. |
+| `is_approved_foster_parent_without_placement` | No more than 12 calendar months on the same basis, for Universal Credit. |
+
+Set the relevant fact for an approved foster parent or carer with no current
+placement. For example, a placement ending on 1 May 2019 is 365 days in the
+past on 30 April 2020: supply `False` for the Housing Benefit input and
+`True` for the Universal Credit input. Exactly 52 weeks (364 days) still
+satisfies the Housing Benefit condition. These limits also apply to a newly
+approved carer awaiting their first placement.
+
+### Migration
+
+The Universal Credit input defaults to `False`. For compatibility with
+existing callers, the calculated Housing Benefit default uses that input
+when no Housing Benefit input array is stored for the annual period. A
+calculated default containing a `True` value emits a `UserWarning` asking
+the caller to provide the Housing Benefit assessment. An all-false legacy
+default emits no migration notice.
+
+This fallback preserves legacy behaviour but assumes the shorter Housing
+Benefit condition is met. The Universal Credit fact does not establish that
+52 weeks have not elapsed. Supply
+`is_housing_benefit_approved_foster_parent_without_placement` explicitly
+when the Housing Benefit assessment is known: `False` overrides a true
+Universal Credit fact, and `True` can establish the Housing Benefit
+condition without changing the Universal Credit fact. Explicit Housing
+Benefit inputs do not use the fallback or emit its migration notice.
+
+Core stores an input as a population array for a period. A stored Housing
+Benefit array takes precedence over the calculated default for that array;
+there is no separate per-person omission mask. Supply the Housing Benefit
+fact for every relevant person when providing such an array. Do not rely on
+partially specified person rows to inherit the Universal Credit fact
+individually.
+
+These inputs classify the annual scenario supplied by the caller. The model
+does not calculate the gap from placement or approval dates, change status
+within a year, or prorate an award at either limit. Supply assessed facts for
+each modelled year; this change adds no survey-data imputation.
+
+Housing Benefit's qualifying-parent definition also requires a spare bedroom.
+Its existing calculation assumes one is available because it does not observe
+that condition. The new input does not resolve that separate limitation or
+change the current-placement route.
+
+See the [Housing Benefit rules](https://www.legislation.gov.uk/uksi/2006/213/regulation/2),
+[Northern Ireland equivalent](https://www.legislation.gov.uk/nisr/2006/405/regulation/2),
+[official first-approval guidance](https://www.gov.uk/housing-benefit/what-youll-get)
+and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12).
 
 ## Simulating policy scenarios
 
@@ -239,6 +322,12 @@ sim = Simulation(dataset=df)
 print(sim.calculate("income_tax", 2025))  # One value per person
 print(sim.calculate("council_tax", 2025))  # One value per household
 ```
+
+By default, `to_input_dataframe()` exports supplied inputs. Pass
+`include_computed_variables=True` to include stored calculated values as well.
+For annual State Pension, this option calculates all three components before
+exporting a partly calculated pension. Reloading these values treats them as
+supplied overrides; use the default export to recalculate from the supplied data.
 
 - `benunit_id__<year>` and `household_id__<year>` name each person's benefit
   unit and household. Without them, `person_benunit_id__<year>` and
@@ -417,7 +506,24 @@ print(f"Total UK income tax revenue: £{total_income_tax:.1f}bn")
 
 ## Microsimulation analysis
 
-The `Microsimulation` class extends `Simulation` with survey weights for population estimates:
+The `Microsimulation` class extends `Simulation` with survey weights for population estimates.
+
+When constructed from a dataset, `Microsimulation` emits one `UserWarning`
+listing omitted Boolean `would_claim_*` inputs that have no formula and default
+to `True`, such as `would_claim_uc` and `would_claim_carers_allowance`.
+These calculator defaults do not establish benefit eligibility or certify
+population take-up rates. Supply take-up assumptions appropriate to the dataset,
+or suppress the diagnostic explicitly:
+
+```python
+sim = Microsimulation(dataset=dataset, warn_on_missing_takeup_inputs=False)
+```
+
+The check counts an input as supplied if it has at least one genuine input
+period, including an explicit scenario override. It does not check every year
+or record, and it does not verify calibration. The warning leaves inputs and
+calculation results unchanged. Plain `Simulation` and situation-built
+`Microsimulation` do not emit this diagnostic.
 
 ```python
 from policyengine_uk import Microsimulation
@@ -486,6 +592,38 @@ scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0
 # The parameter change won't take effect unless you reset the cache:
 sim.tax_benefit_system.reset_parameter_caches()
 ```
+
+### Moving stored values
+
+`Simulation.move_values(source, target)` transfers stored values between variables
+on the same entity. Ordinary transfers select the source's physical default
+slots, including stored values hidden by neutralisation. Named branch overrides
+remain in place; a source with only named overrides produces no transfer.
+The method visits each distinct immediate registered simulation and then the
+calling simulation, writing to each simulation's current recipient branch.
+It does not recursively visit nested simulations.
+
+All selected amounts are snapshotted before recipient writes begin. Finite
+periods are replayed from shortest to longest, followed by eternity. Requests
+with the same calendar extent form one group. PolicyEngine Core handles the
+target's type conversion and period allocation, so a shorter observation can
+constrain the residual amount allocated from a longer observation.
+
+A group's source default slots are removed only after every request has a
+recorded, surviving recipient input. An ignored or cache-only recipient write
+raises an error and retains the unfinished group's source inputs. If a recipient
+handler raises after partially writing, accepted target writes remain; earlier
+completed groups also remain moved. This operation does not roll back arbitrary
+handler side effects or restore invalidated calculated caches.
+
+A failed automatic transfer during `Simulation` construction propagates its
+exception and prevents construction from returning a simulation. If you catch
+an error from a manual `move_values` call on an existing simulation, discard
+that simulation and rebuild it from the original inputs before calculating
+results. Accepted target writes and retained source inputs can otherwise
+coexist after the failure.
+
+Capital-gains transfers retain their separate provenance-aware path.
 
 ### Calculating multiple variables efficiently
 
@@ -570,6 +708,19 @@ sim.subsample(n=10_000, seed=0, time_period=2026)
 It draws `n` households with replacement, each with probability proportional to its weight in `time_period` (with the default `quantize_weights=True`), and keeps every household drawn at least once, with its benefit units and people. So the sample holds at most `n` households. A household's new weight is proportional to the number of times it was drawn, and the total household weight of every year is unchanged. The values the simulation was given are kept for the sampled records; results are calculated again on the sample, so population estimates then carry sampling error.
 
 The simulation's `baseline` and `dataset` are replaced with copies cut down to the same households; the objects they held before are left as they were. The `dataset` holds the rows of the dataset the simulation was built from, so it holds whole years only and does not include values set with `set_input` after the simulation was built. The same `seed` always draws the same households.
+
+### Recorded birthday months
+
+With the standard input carry-over settings, a population dataset's recorded
+`months_since_last_birthday` continues to apply beyond its projected years.
+Sampling households then preserves each retained person's recorded birthday
+position, including the value used to calculate their State Pension. A later
+input replaces the earlier observation; a future-only input does not apply
+backwards.
+
+The recorded value identifies the position within the year. `date_of_birth`
+also uses the person's modelled age for that year. Data without an applicable
+birthday observation retains the existing weighted birthday draw.
 
 ## Debugging simulations
 
@@ -782,3 +933,47 @@ the enum names above. Supported H5 files, copies, input frames and household ext
 retain the supplied facts. This change does not infer `RELHRP`, classify agreements in
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
+
+## Comparing Council Tax Reduction sources
+
+The final `council_tax_benefit` award can use the simulated scheme, a reported
+reduction, or zero when another claim in the household is simulated. Inspect
+that choice per benefit unit with:
+
+```python
+from policyengine_uk.utils.council_tax_benefit_sources import (
+    council_tax_benefit_sources,
+    compare_council_tax_benefit_sources,
+)
+
+sources = council_tax_benefit_sources(simulation, 2026)
+comparison = compare_council_tax_benefit_sources(reform.baseline, reform, 2026)
+```
+
+The first frame contains `source` and the actual final `amount`, indexed by
+benefit-unit identifier. `SIMULATED` means a claimant uses its simulated scheme;
+`REPORTED` includes a claimant's report after any joint-liability cap, and a
+non-claimant's report where no household claim is simulated. `SUPPRESSED` means
+a non-claimant gets zero because a household claim is simulated. These labels
+describe the selected branch even when an amount is zero.
+
+The comparison contains `baseline_source`, `reform_source`, `source_changed`,
+`baseline_amount` and `reform_amount`. It flags equal-amount source switches;
+a cash change alone does not set the flag. Supply both simulations explicitly:
+the single-simulation helper makes no claim about a change. The two populations
+must have unique, identically ordered person, benefit-unit and household
+identifiers, memberships and roles. The helpers return detached frames and
+recompute the diagnostic on each call.
+
+These diagnostics support one calendar year and the standard final award
+formula, including Scottish selection and parameter reforms. They reject
+neutralized or replaced final formulas and any visible stored final-award input
+or override, including an earlier or future year's input and a readable parent
+branch's input. This includes reforms that disable simulated benefits by setting
+the final award directly. Ordinary `council_tax_benefit_reported` person inputs
+remain supported; dataset loaders preserve that column name. A dataset that
+instead supplies `council_tax_benefit` supplies an override and is rejected.
+
+The diagnostic identifies a computational source switch. It does not change
+the award, anchor a reform to reported cash, or establish that a cash difference
+is a policy effect.

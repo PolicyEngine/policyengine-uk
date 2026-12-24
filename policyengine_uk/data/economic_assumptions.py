@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 import logging
 
+from policyengine_uk.utils.state_pension import SPLIT_INPUTS
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.utils.stored_draws import (
     STUDENT_LOAN_TAKE_UP,
@@ -223,11 +224,18 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
-# its own wages, uses the estimate too (#2108).
+# its own wages, uses the estimate too (#2108). A UC migration assessment
+# belongs to the year its first assessment period starts (#1912).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "uc_migration_claim",
+        "uc_migration_first_assessment_start",
+        "uc_migration_income_deduction",
+        "uc_migration_indicative_amount",
+        "uc_migration_maximum_amount",
+        "uc_migration_total_legacy_amount",
         "unused_pension_annual_allowance",
     }
 )
@@ -280,7 +288,11 @@ ENERGY_PRICE_SERIES = {
 }
 RESIDENTIAL_PROPERTY_INPUTS = (
     "main_residence_value",
+    "main_residence_land_value",
     "other_residential_property_value",
+    # The let part of other_residential_property_value. One ratio for the
+    # part and its total keeps the part within the total in every year.
+    "buy_to_let_property_value",
 )
 
 
@@ -384,7 +396,9 @@ def extend_single_year_dataset(
         # inputs that belong exclusively to that year.
         if year > start_year:
             for table in next_year.tables:
-                for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns):
+                for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
+                    table.columns
+                ):
                     del table[name]
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
@@ -889,12 +903,14 @@ def uprate_council_tax(
 ):
     # Uprate council tax for a single year dataset.
     #
-    # Each country's series is the growth in its council tax receipts: the
+    # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
     # grows by receipts growth net of the weights' growth. A country's
     # weighted total then grows by its receipts growth. Growing the bills by
     # receipts growth counted the growth in households twice (#2067).
+    # The Scottish inputs for 2025 and 2026 include weight growth so that
+    # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
@@ -1257,6 +1273,8 @@ def reset_uprating(
         for name, target, source in zip(
             reset.table_names, reset.tables, current.tables
         ):
+            # Reset replaces the demographics. Never transplant a fitted split.
+            target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
             for column in YEAR_SPECIFIC_INPUTS:
                 if column in source:
                     target[column] = getattr(aligned[year], name)[column]

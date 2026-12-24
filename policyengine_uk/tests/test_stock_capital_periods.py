@@ -1,4 +1,39 @@
+import numpy as np
+import pytest
+
 from policyengine_uk import Simulation
+
+
+@pytest.mark.parametrize(
+    "capital",
+    [0.0, float(np.finfo(np.float32).smallest_subnormal)],
+    ids=["zero", "subnormal"],
+)
+def test_uc_share_like_capital_with_underflow_raised(capital):
+    # Universal Credit Regulations 2013 reg 72(1) assumes no income from
+    # capital below £6,000. With no other income or additions, a single
+    # claimant aged 25 or over gets the standard allowance under reg 36(1).
+    # In 2025 this pays 12 × £400.14 = £4,801.68.
+    sim = Simulation(
+        situation={
+            "people": {
+                "person": {
+                    "age": {2025: 30},
+                    "stocks_and_shares_isa_balance": {2025: capital},
+                }
+            },
+            "benunits": {
+                "unit": {"members": ["person"], "would_claim_uc": {2025: True}}
+            },
+            "households": {
+                "home": {"members": ["person"], "share_like_capital": {2025: capital}}
+            },
+        }
+    )
+    with np.errstate(under="raise"):
+        award = sim.calculate("universal_credit", 2025)[0]
+    assert award == pytest.approx(4_801.68, abs=0.01)
+    assert sim.calculate("stocks_and_shares_isa_countable_capital", 2025)[0] == capital
 
 
 def test_uc_capital_stocks_are_not_prorated_in_monthly_calculations():

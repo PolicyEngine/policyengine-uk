@@ -1482,9 +1482,48 @@
     council_tax_reduction_working_age_childcare_deduction: 9_100
     council_tax_reduction: 1_891.35
 
+- name: Scotland 2022-23 without UC, two children with charges take the weekly cap
+  # SSI 2021/249 reg 38(2)(c), (2)(d) and (4)(b): the model applies the
+  # £300 weekly maximum to the whole childcare deduction. Both children
+  # have relevant charges: min(10,000 + 10,000, 300 x 52) = 15,600.
+  # The parent works 30 hours and earns enough to cover the deduction.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 30_000
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+      young_child:
+        age: 5
+        childcare_expenses: 10_000
+      older_child:
+        age: 10
+        childcare_expenses: 10_000
+    benunits:
+      benunit:
+        members: [parent, young_child, older_child]
+        would_claim_uc: false
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, young_child, older_child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 3_000
+        savings: 0
+  output:
+    council_tax_reduction_devolved_working_age: true
+    claims_universal_credit: false
+    universal_credit: 0
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_childcare_deduction: 15_600
+
 - name: Scotland without UC, the childcare cap counts only children with charges
-  # SSI 2021/249 reg 38(4): £175 a week where only one child has relevant
-  # childcare charges. Lone parent, children aged 5 and 10, £12,000 of
+  # SSI 2021/249 reg 38(2)(c), (2)(d) and (4): £175 a week where only one
+  # child has relevant childcare charges. Lone parent, children aged 5 and 10, £12,000 of
   # charges on the five-year-old only: cap 175 x 52 = 9,100. Earnings
   # 32,254.53 after tax and NI; disregard (25 + 17.10) x 52 = 2,189.20;
   # income 32,254.53 - 2,189.20 - 9,100 = 20,965.33. Applicable amount
