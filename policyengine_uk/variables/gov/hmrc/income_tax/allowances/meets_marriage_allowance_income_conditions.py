@@ -19,9 +19,9 @@ def liable_only_at_marriage_allowance_rates(person, period, parameters):
     the model's historical Scottish liability currently reads the 2017-18
     schedule. The test also follows the statute where the model's liability
     departs from it: it starts the dividend upper rate at the basic rate
-    limit (ss. 10 and 13), counts no savings nil rate before 2016-17 (FA 2016
-    s. 4(17)), and places the nil-rate slice above the starting rate limit
-    for savings (s. 12A).
+    limit (ss. 10 and 13), whatever limits the dividend scale holds, counts no
+    savings nil rate before 2016-17 (FA 2016 s. 4(17)), and places the
+    nil-rate slice above the starting rate limit for savings (s. 12A).
 
     Parliament charges tax at each rate at Step 4 and takes tax reductions
     off at Step 6 (s. 23), and it gives the allowance as a tax reduction at
