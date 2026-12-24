@@ -58,8 +58,18 @@ def test_a_placement_in_each_of_two_years_is_paid_in_each():
     assert grants(facts) == [1_697, 0, 1_000, 0]
 
 
-def test_costs_without_a_placement_that_year_bring_nothing():
-    facts = {ABROAD: {2025: True}, EXPENSES: {2025: 2_000, 2026: 2_000}}
+@pytest.mark.parametrize("placement", [ABROAD, CLINICAL])
+def test_costs_in_two_years_of_one_placement_are_paid_in_both(placement):
+    # A placement entered once can last: only its costs belong to one year.
+    facts = {placement: {2025: True}, EXPENSES: {2025: 2_000, 2026: 1_303}}
+    assert grants(facts) == [1_697, 1_000, 0, 0]
+
+
+def test_costs_in_a_year_after_the_placement_ended_bring_nothing():
+    facts = {
+        ABROAD: {2025: True, 2026: False},
+        EXPENSES: {2025: 2_000, 2026: 2_000},
+    }
     assert grants(facts) == [1_697, 0, 0, 0]
 
 

@@ -1,7 +1,8 @@
 """Child Benefit after leaving education applies to the year entered (#3286).
 
-It ends with the terminal date, at most about three months after the person left,
-or 20 weeks after they left (SI 2006/223 regulations 7 and 5).
+It ends with the terminal date, the first of four dates in the year after the
+person left or sat their last exam, or 20 weeks after they left (SI 2006/223
+regulations 7 and 5).
 
 By hand, for an only child: £26.05 x 52 = £1,354.60 in 2025-26 and
 £27.05 x 52 = £1,406.60 in 2026-27.
