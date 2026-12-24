@@ -870,3 +870,62 @@
     firm_scottish_alcohol_licence_fees_paid: [1000]
   output:
     firm_fee_body__licensing_boards: [1000]
+
+- name: licensing_boards.club_permit_application, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__club_permit_application: [2]
+  output:
+    firm_fee__licensing_boards__club_permit_application: [400]
+
+- name: licensing_boards.club_permit_application_existing_operator, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__club_permit_application_existing_operator: [2]
+  output:
+    firm_fee__licensing_boards__club_permit_application_existing_operator: [200]
+
+- name: licensing_boards.club_permit_renewal, two units in 2027 at 200 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__club_permit_renewal: [2]
+  output:
+    firm_fee__licensing_boards__club_permit_renewal: [400]
+
+- name: licensing_boards.club_permit_annual, two units in 2027 at 50 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__club_permit_annual: [2]
+  output:
+    firm_fee__licensing_boards__club_permit_annual: [100]
+
+- name: licensing_boards.club_permit_variation, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__club_permit_variation: [2]
+  output:
+    firm_fee__licensing_boards__club_permit_variation: [200]
+
+- name: licensing_boards, one of each industry-check row in force by 30 April 2026 in Scotland goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__licensing_boards__club_permit_application: [1]
+    firm_fee_units__licensing_boards__club_permit_application_existing_operator: [1]
+    firm_fee_units__licensing_boards__club_permit_renewal: [1]
+    firm_fee_units__licensing_boards__club_permit_annual: [1]
+    firm_fee_units__licensing_boards__club_permit_variation: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [650]

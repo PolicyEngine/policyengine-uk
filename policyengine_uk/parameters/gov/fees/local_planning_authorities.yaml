@@ -316,7 +316,7 @@ planning_prior_approval:
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
 planning_application_fees_other:
-  description: "Planning application fees (England) not computed by a row, supplied by the firm (firm_planning_application_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees."
+  description: "Planning application fees (England) not computed by a row, supplied by the firm (firm_planning_application_fees_other_paid): an amount supplied, not a computed rule. This row puts it in firm_statutory_fees. Exclude site monitoring visit fees, which have their own rows."
   metadata:
     label: "Planning application fees (England) not computed by a row"
     fee:
@@ -338,3 +338,69 @@ planning_application_fees_other:
           href: https://www.hounslow.gov.uk/planning-building/planning-fees-charges/2
         - title: "GOV.UK, planning application fees"
           href: https://www.gov.uk/government/publications/planning-application-fees
+mineral_site_monitoring_visit_active:
+  description: "Mineral or landfill site monitoring visit, active site: £607 a visit, up to 8 visits in 12 months (SI 2012/2920 reg 15(4)). Earlier amounts are not coded, so years before the 2026 substitution read 0."
+  metadata:
+    label: "Mineral or landfill site monitoring visit, active site"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Monitoring visits to the firm's active mineral or landfill sites"
+          unit: visit
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Mineral or landfill site monitoring visit, active site in force"
+  amount:
+    description: "Mineral or landfill site monitoring visit, active site."
+    values:
+      2026-12-08:
+        value: 607
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) reg 15(4) and (5), as substituted by SI 2026/1192 from 8 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Mineral or landfill site monitoring visit, active site"
+mineral_site_monitoring_visit_inactive:
+  description: "Mineral or landfill site monitoring visit, other site: £202 a visit, up to 1 visit in 12 months (SI 2012/2920 reg 15(5)). Earlier amounts are not coded, so years before the 2026 substitution read 0."
+  metadata:
+    label: "Mineral or landfill site monitoring visit, other site"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Local planning authority"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Monitoring visits to the firm's other mineral or landfill sites"
+          unit: visit
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-08: true
+    metadata:
+      unit: bool
+      label: "Mineral or landfill site monitoring visit, other site in force"
+  amount:
+    description: "Mineral or landfill site monitoring visit, other site."
+    values:
+      2026-12-08:
+        value: 202
+        metadata:
+          reference:
+            - title: "Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) (England) Regulations 2012 (SI 2012/2920) reg 15(4) and (5), as substituted by SI 2026/1192 from 8 December 2026"
+              href: https://www.legislation.gov.uk/uksi/2012/2920/regulation/15
+    metadata:
+      unit: currency-GBP
+      label: "Mineral or landfill site monitoring visit, other site"

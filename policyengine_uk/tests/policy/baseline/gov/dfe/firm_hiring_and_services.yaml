@@ -134,3 +134,35 @@
   output:
     firm_exchequer_support_received: [14_000]
     firm_public_service_income: [1_500]
+
+- name: Case 10, the foundation trainee pharmacist grant from 1 September 2026, and the supplied research grant and disease compensation, are Exchequer support.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_foundation_trainee_pharmacist_places: [1.5]
+    firm_research_block_grant_receipt: [10_000]
+    firm_fmd_swine_fever_compensation_receipt: [5_000]
+  output:
+    # 1.5 x 28,196 = 42,294.
+    firm_foundation_trainee_pharmacist_grant_receipt: [42_294]
+    # 42,294 + 10,000 + 5,000 = 57,294.
+    firm_exchequer_support_received: [57_294]
+    firm_support_received: [57_294]
+
+- name: Case 11, the foundation trainee pharmacist grant gives 0 before the 1 September 2026 rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_foundation_trainee_pharmacist_places: [1]
+  output:
+    firm_foundation_trainee_pharmacist_grant_receipt: [0]
+
+- name: Case 12, supplied teaching grants and Scottish free personal and nursing care payments are public service income, not support.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_higher_education_teaching_grant_income: [20_000]
+    firm_scotland_free_personal_nursing_care_income: [3_000]
+  output:
+    firm_public_service_income: [23_000]
+    firm_support_received: [0]

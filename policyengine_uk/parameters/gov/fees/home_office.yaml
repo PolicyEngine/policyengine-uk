@@ -1059,3 +1059,36 @@ aspa_personal_licence_holder:
       reference:
         - title: "The Animals (Scientific Procedures) Act 1986 (Fees) Order 2026 (SI 2026/291)"
           href: https://www.legislation.gov.uk/uksi/2026/291/made
+carriers_liability_charge:
+  description: "Carriers' liability charge for each passenger arriving without proper documents: £2,000 (Immigration and Asylum Act 1999 s.40(1)). Dated from the version of s.40 in force from 20 March 2026; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "Carriers' liability charge, passenger without documents"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Home Office"
+      nations: UK
+      units:
+        input:
+          label: "Passengers arriving without proper documents charged to the carrier"
+          unit: passenger
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-20: true
+    metadata:
+      unit: bool
+      label: "Carriers' liability charge, passenger without documents in force"
+  amount:
+    description: "Carriers' liability charge, passenger without documents."
+    values:
+      2026-03-20:
+        value: 2000
+        metadata:
+          reference:
+            - title: "Immigration and Asylum Act 1999 s.40(1), revised text as amended from 20 March 2026"
+              href: https://www.legislation.gov.uk/ukpga/1999/33/section/40
+    metadata:
+      unit: currency-GBP
+      label: "Carriers' liability charge, passenger without documents"

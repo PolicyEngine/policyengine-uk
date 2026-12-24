@@ -721,3 +721,36 @@ opbas_per_individual:
       reference:
         - title: "FCA Handbook, FEES App 2 Annex 2, OPBAS fees"
           href: https://handbook.fca.org.uk/handbook/feesapp2/feesapp2s5
+late_return_administrative_fee:
+  description: "FCA administrative fee for a regulatory report not submitted complete by its due date: £100 (SUP 16.3.14R, version from 1 April 2026). Earlier amounts are not coded, so years before 2026-27 read 0. The Handbook lists a future version of SUP 16.3 from 18 March 2027, not read. Carried forward, not a forecast."
+  metadata:
+    label: "FCA late regulatory return administrative fee"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Financial Conduct Authority"
+      nations: UK
+      units:
+        input:
+          label: "Regulatory reports submitted late or incomplete"
+          unit: report
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-04-01: true
+    metadata:
+      unit: bool
+      label: "FCA late regulatory return administrative fee in force"
+  amount:
+    description: "FCA late regulatory return administrative fee."
+    values:
+      2026-04-01:
+        value: 100
+        metadata:
+          reference:
+            - title: "FCA Handbook SUP 16.3.14R (version dated 1 April 2026), read 24 December 2026"
+              href: https://handbook.fca.org.uk/handbook/sup16/sup16s3
+    metadata:
+      unit: currency-GBP
+      label: "FCA late regulatory return administrative fee"

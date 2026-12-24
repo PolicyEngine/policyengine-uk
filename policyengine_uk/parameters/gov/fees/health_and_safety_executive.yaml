@@ -1096,3 +1096,267 @@ reach_ppord:
       reference:
         - title: "HSE, UK REACH fees and charges table"
           href: https://www.hse.gov.uk/reach/fees-and-charges-table.htm
+asbestos_licence_assessment:
+  description: "HSE asbestos licence assessment fee, new licence or renewal: £3,683. The HSE page gives the fee as updated on 9 September 2024, so it is dated from then; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "HSE asbestos licence assessment fee, new licence or renewal"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Asbestos licence applications or renewals"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-09-09: true
+    metadata:
+      unit: bool
+      label: "HSE asbestos licence assessment fee, new licence or renewal in force"
+  amount:
+    description: "HSE asbestos licence assessment fee, new licence or renewal."
+    values:
+      2024-09-09:
+        value: 3683
+        metadata:
+          reference:
+            - title: "HSE, Asbestos licensing: applying for a licence (updated 9 September 2024)"
+              href: https://www.hse.gov.uk/asbestos/licensing/application.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE asbestos licence assessment fee, new licence or renewal"
+asbestos_licence_reassessment_or_amendment:
+  description: "HSE asbestos licence reassessment after a conditional refusal, or amendment of a condition or the duration: £844. The HSE page gives the fee as updated on 9 September 2024, so it is dated from then; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "HSE asbestos licence reassessment after a conditional refusal, or amendment of a condition or the duration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Asbestos licence reassessments or amendments of condition or duration"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-09-09: true
+    metadata:
+      unit: bool
+      label: "HSE asbestos licence reassessment after a conditional refusal, or amendment of a condition or the duration in force"
+  amount:
+    description: "HSE asbestos licence reassessment after a conditional refusal, or amendment of a condition or the duration."
+    values:
+      2024-09-09:
+        value: 844
+        metadata:
+          reference:
+            - title: "HSE, Asbestos licensing: applying for a licence (updated 9 September 2024)"
+              href: https://www.hse.gov.uk/asbestos/licensing/application.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE asbestos licence reassessment after a conditional refusal, or amendment of a condition or the duration"
+asbestos_licence_other_amendment:
+  description: "HSE asbestos licence, other amendment or replacement: £91. The HSE page gives the fee as updated on 9 September 2024, so it is dated from then; earlier years read 0. Carried forward, not a forecast."
+  metadata:
+    label: "HSE asbestos licence, other amendment or replacement"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "Other asbestos licence amendments or replacements"
+          unit: application
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-09-09: true
+    metadata:
+      unit: bool
+      label: "HSE asbestos licence, other amendment or replacement in force"
+  amount:
+    description: "HSE asbestos licence, other amendment or replacement."
+    values:
+      2024-09-09:
+        value: 91
+        metadata:
+          reference:
+            - title: "HSE, Asbestos licensing: applying for a licence (updated 9 September 2024)"
+              href: https://www.hse.gov.uk/asbestos/licensing/application.htm
+    metadata:
+      unit: currency-GBP
+      label: "HSE asbestos licence, other amendment or replacement"
+gmo_premises_notification:
+  description: "GMO contained use, premises notification: £538 (SI 2022/1378 Sch 9(a)). Carried forward, not a forecast."
+  metadata:
+    label: "GMO contained use, premises notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "GMO contained use premises notifications"
+          unit: notification
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "GMO contained use, premises notification in force"
+  amount:
+    description: "GMO contained use, premises notification."
+    values:
+      2024-04-01:
+        value: 538
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "GMO contained use, premises notification"
+gmo_class_2:
+  description: "GMO contained use, class 2 activity notification, with or without premises notification, or a reg 12(2) notification: £1,074 (SI 2022/1378 Sch 9(b), (c), (h), (i)). Carried forward, not a forecast."
+  metadata:
+    label: "GMO contained use, class 2 activity notification, with or without premises notification, or a reg 12(2) notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "GMO contained use class 2 or reg 12(2) notifications"
+          unit: notification
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "GMO contained use, class 2 activity notification, with or without premises notification, or a reg 12(2) notification in force"
+  amount:
+    description: "GMO contained use, class 2 activity notification, with or without premises notification, or a reg 12(2) notification."
+    values:
+      2024-04-01:
+        value: 1074
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "GMO contained use, class 2 activity notification, with or without premises notification, or a reg 12(2) notification"
+gmo_class_3:
+  description: "GMO contained use, class 3 activity notification, with or without premises notification: £1,163 (SI 2022/1378 Sch 9(d), (e)). Carried forward, not a forecast."
+  metadata:
+    label: "GMO contained use, class 3 activity notification, with or without premises notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "GMO contained use class 3 notifications"
+          unit: notification
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "GMO contained use, class 3 activity notification, with or without premises notification in force"
+  amount:
+    description: "GMO contained use, class 3 activity notification, with or without premises notification."
+    values:
+      2024-04-01:
+        value: 1163
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "GMO contained use, class 3 activity notification, with or without premises notification"
+gmo_class_4:
+  description: "GMO contained use, class 4 activity notification, with or without premises notification: £1,341 (SI 2022/1378 Sch 9(f), (g)). Carried forward, not a forecast."
+  metadata:
+    label: "GMO contained use, class 4 activity notification, with or without premises notification"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "GMO contained use class 4 notifications"
+          unit: notification
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "GMO contained use, class 4 activity notification, with or without premises notification in force"
+  amount:
+    description: "GMO contained use, class 4 activity notification, with or without premises notification."
+    values:
+      2024-04-01:
+        value: 1341
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "GMO contained use, class 4 activity notification, with or without premises notification"
+gmo_change_or_agreement:
+  description: "GMO contained use, change notification under reg 15(1) or application under reg 19(2): £803 (SI 2022/1378 Sch 9(j), (k)). Carried forward, not a forecast."
+  metadata:
+    label: "GMO contained use, change notification under reg 15(1) or application under reg 19(2)"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Health and Safety Executive"
+      nations: GB
+      units:
+        input:
+          label: "GMO contained use change notifications or reg 19(2) applications"
+          unit: notification
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2024-04-01: true
+    metadata:
+      unit: bool
+      label: "GMO contained use, change notification under reg 15(1) or application under reg 19(2) in force"
+  amount:
+    description: "GMO contained use, change notification under reg 15(1) or application under reg 19(2)."
+    values:
+      2024-04-01:
+        value: 803
+        metadata:
+          reference:
+            - title: "Health and Safety and Nuclear (Fees) Regulations 2022 (SI 2022/1378) Schedule 9, sums substituted by SI 2024/322 from 1 April 2024"
+              href: https://www.legislation.gov.uk/uksi/2022/1378/schedule/9
+    metadata:
+      unit: currency-GBP
+      label: "GMO contained use, change notification under reg 15(1) or application under reg 19(2)"

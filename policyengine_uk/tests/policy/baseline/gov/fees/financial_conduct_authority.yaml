@@ -385,3 +385,27 @@
     firm_fca_payment_institution_type: SMALL_ELECTRONIC_MONEY_INSTITUTION_ISSUANCE_ONLY
   output:
     firm_fca_payment_services_and_e_money_fees: [1432]
+
+- name: financial_conduct_authority.late_return_administrative_fee, two units in 2027 at 100 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__late_return_administrative_fee: [2]
+  output:
+    firm_fee__financial_conduct_authority__late_return_administrative_fee: [200]
+
+- name: financial_conduct_authority, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__late_return_administrative_fee: [1]
+  output:
+    firm_penalties_and_awards: [100]
+
+- name: financial_conduct_authority, the industry-check rows read 0 before their first verified amount (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__financial_conduct_authority__late_return_administrative_fee: [1]
+  output:
+    firm_fee__financial_conduct_authority__late_return_administrative_fee: [0]

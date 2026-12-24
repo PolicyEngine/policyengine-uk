@@ -198,3 +198,36 @@ first_registration:
       reference:
         - title: "GOV.UK, vehicle registration: new registrations fee"
           href: https://www.gov.uk/vehicle-registration/new-registrations-fee
+number_plate_supplier_registration:
+  description: "Register of number plate suppliers: a one-off £40 for each place of business registered. GOV.UK gives no date and no nations, so the row is dated from the day read (earlier years read 0) and covers a firm anywhere in the UK, as the other DVLA rows. Carried forward, not a forecast."
+  metadata:
+    label: "Number plate supplier registration"
+    fee:
+      shape: flat
+      total: firm_statutory_fees
+      payee: "Driver and Vehicle Licensing Agency"
+      nations: UK
+      units:
+        input:
+          label: "Places of business registered as number plate suppliers"
+          unit: place of business
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Number plate supplier registration in force"
+  amount:
+    description: "Number plate supplier registration."
+    values:
+      2026-12-24:
+        value: 40
+        metadata:
+          reference:
+            - title: "GOV.UK, Register as a number plate supplier (read 24 December 2026)"
+              href: https://www.gov.uk/find-licences/register-as-number-plate-supplier
+    metadata:
+      unit: currency-GBP
+      label: "Number plate supplier registration"

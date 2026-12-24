@@ -1,0 +1,77 @@
+# Worked cases for the Road user charge penalties rows of the fee table.
+
+- name: road_charge_penalties.ulez_full, two units in 2027 at 180 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__ulez_full: [2]
+  output:
+    firm_fee__road_charge_penalties__ulez_full: [360]
+
+- name: road_charge_penalties.ulez_discounted, two units in 2027 at 90 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__ulez_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__ulez_discounted: [180]
+
+- name: road_charge_penalties.dart_full, two units in 2027 at 70 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__dart_full: [2]
+  output:
+    firm_fee__road_charge_penalties__dart_full: [140]
+
+- name: road_charge_penalties.dart_discounted, two units in 2027 at 35 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__dart_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__dart_discounted: [70]
+
+- name: road_charge_penalties.dart_increased, two units in 2027 at 105 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__dart_increased: [2]
+  output:
+    firm_fee__road_charge_penalties__dart_increased: [210]
+
+- name: road_charge_penalties.bristol_caz_full, two units in 2027 at 120 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__bristol_caz_full: [2]
+  output:
+    firm_fee__road_charge_penalties__bristol_caz_full: [240]
+
+- name: road_charge_penalties.bristol_caz_discounted, two units in 2027 at 60 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__bristol_caz_discounted: [2]
+  output:
+    firm_fee__road_charge_penalties__bristol_caz_discounted: [120]
+
+- name: road_charge_penalties, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__ulez_full: [1]
+    firm_fee_units__road_charge_penalties__ulez_discounted: [1]
+    firm_fee_units__road_charge_penalties__dart_full: [1]
+    firm_fee_units__road_charge_penalties__dart_discounted: [1]
+    firm_fee_units__road_charge_penalties__dart_increased: [1]
+    firm_fee_units__road_charge_penalties__bristol_caz_full: [1]
+    firm_fee_units__road_charge_penalties__bristol_caz_discounted: [1]
+  output:
+    firm_fee__road_charge_penalties__ulez_full: [0]
+    firm_fee__road_charge_penalties__ulez_discounted: [0]
+    firm_fee__road_charge_penalties__dart_full: [0]
+    firm_fee__road_charge_penalties__dart_discounted: [0]
+    firm_fee__road_charge_penalties__dart_increased: [0]
+    firm_fee__road_charge_penalties__bristol_caz_full: [0]
+    firm_fee__road_charge_penalties__bristol_caz_discounted: [0]
