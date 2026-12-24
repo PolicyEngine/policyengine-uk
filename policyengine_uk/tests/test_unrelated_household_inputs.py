@@ -179,6 +179,29 @@ def test_a_later_year_given_to_the_neighbour_keeps_uprated_income(amount):
     assert beside.calculate(amount, 2026)[4] == pytest.approx(20_000)
 
 
+@pytest.mark.parametrize(
+    "given, moved_to",
+    [
+        ("employment_income", "employment_income_before_lsr"),
+        ("bus_fare_spending", "bus_fare_spending_reported"),
+        ("capital_gains", "capital_gains_before_response"),
+    ],
+)
+def test_an_input_moved_to_another_keeps_what_the_first_home_gave_it(given, moved_to):
+    def give(name, amount):
+        home = neighbour()
+        entity = "household" if name.startswith("bus") else "people"
+        inputs = home[entity] if entity == "household" else home[entity]["neighbour"]
+        inputs[name] = amount
+        return home
+
+    second = give(given, 20_000)
+    second["people"] = {"other": second["people"]["neighbour"]}
+    second["benunits"] = {"other_family": {}}
+    simulation = simulate(2026, give(moved_to, 30_000), second)
+    assert simulation.calculate(moved_to, 2026).tolist() == [30_000, 20_000]
+
+
 def test_two_neighbours_given_different_inputs():
     home = family(2026)
     second = neighbour(personal_allowance=0)
