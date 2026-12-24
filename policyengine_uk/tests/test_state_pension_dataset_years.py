@@ -152,7 +152,7 @@ def test_household_subset_exports_redraw_the_birthday_on_reload():
         check_reload(UKSingleYearDataset.from_simulation(branch, 2024))
 
 
-def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
+def test_rebuilt_dataset_export_keeps_the_rebuilt_birthday():
     data = observed()
     data.person = data.person.drop(columns=BIRTHDAY)
     with pytest.warns(StatePensionSplitIgnoredWarning):
@@ -161,8 +161,9 @@ def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
     sim.build_from_multi_year_dataset(UKMultiYearDataset(datasets=[observed()]))
     np.testing.assert_array_equal(parts(sim, 2024)[:, 0], ALL_ADDITIONAL)
     exported = UKSingleYearDataset.from_simulation(sim, 2024)
-    assert BIRTHDAY not in exported.person
-    check_reload(exported)
+    assert exported.person[BIRTHDAY].tolist() == [9]
+    reloaded = Microsimulation(dataset=exported)
+    np.testing.assert_array_equal(parts(reloaded, 2024)[:, 0], ALL_ADDITIONAL)
 
 
 def test_reset_uprating_drops_a_later_split_with_its_demographics():
@@ -255,14 +256,10 @@ def test_an_edited_report_or_addon_is_checked_again_on_each_export(name, new):
     with pytest.warns(StatePensionSplitIgnoredWarning):
         check(Microsimulation(dataset=sim.to_input_dataframe()), expected)
     exported = UKSingleYearDataset.from_simulation(sim, 2024)
-    # The single-year exporter calculates only the original input names.
-    if name == NET and NET not in exported.person:
-        np.testing.assert_array_equal(
-            calculate(from_year(exported), "additional_state_pension", 2024), [1560] * 2
-        )
-    else:
-        with pytest.warns(StatePensionSplitIgnoredWarning):
-            check(from_year(exported), expected)
+    # The data had no NET column, so this also checks an input set later.
+    assert exported.person[name].tolist()[0] == new
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        check(from_year(exported), expected)
 
 
 def test_export_of_an_incomplete_split_checks_the_inputs_that_arrive():

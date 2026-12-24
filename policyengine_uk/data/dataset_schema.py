@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 from pathlib import Path
 import h5py
 import json
-from policyengine_core.periods import period as period_
+from policyengine_core.periods import YEAR, period as period_
 from policyengine_uk.utils.state_pension import (
     ADDON_WEEKLY_BASE,
     FLAT_SHARE,
@@ -18,7 +18,11 @@ from policyengine_uk.utils.state_pension import (
     split_amount_rows,
     supplied_split_input,
 )
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    _supplied_value,
+    same_array,
+    supplied_input,
+)
 
 from policyengine_uk.data.energy_price_basis import (
     EnergyPriceBasis,
@@ -39,6 +43,7 @@ from policyengine_uk.data.isa_income import (
     MISSING_CONTRACT,
     contract_envelope,
     contracts_for_years,
+    latest_input,
     read_h5_contract,
     resolve_contracts,
     simulation_contract,
@@ -81,6 +86,70 @@ def _export_split(split, paired):
         name: np.where(paired, value, "NOT_SUPPLIED" if name == SPLIT_TYPE else 0)
         for name, value in split.items()
     }
+
+
+def _inputs_set_after_build(simulation, year):
+    """Names of the inputs set since the build that give a value for ``year``.
+
+    ``simulation.input_variables`` holds the names the simulation was built
+    with. A value the model stored itself (``set_model_value``) is not an
+    input. The State Pension split has its own route (``_split_for_export``).
+    """
+    period = period_(year)
+    variables = simulation.tax_benefit_system.variables
+    recorded = {
+        name for name, _, _ in getattr(simulation, "_user_input_keys", None) or ()
+    }
+    return [
+        name
+        for name in sorted(
+            recorded.difference(simulation.input_variables, SPLIT_INPUTS)
+        )
+        if _input_gives_value(simulation, variables[name], period)
+    ]
+
+
+def _input_gives_value(simulation, variable, period):
+    """Whether a supplied input gives the variable's value for the period."""
+    name = variable.name
+    population = simulation.get_variable_population(name)
+    if _supplied_value(population, name, period) is not None:
+        return True
+    if variable.definition_period != YEAR or variable.is_neutralized:
+        # A table has one value a year, so inputs for single months have no
+        # place in it. A neutralized variable reads no input.
+        return False
+    source = latest_input(simulation, name, period)
+    if source is None:
+        return False
+    supplied = _supplied_value(population, name, source)
+    if supplied is None:
+        return False
+    if variable.get_formula(period) is None and not (
+        variable.adds or variable.subtracts
+    ):
+        # Core carries or uprates the earlier input into this year.
+        return True
+    # The formula gives this year's value. Some formulas keep an earlier
+    # input, such as brma, and most don't read it. Exporting a value that
+    # doesn't use the input would turn a calculated value into a supplied one.
+    # So change the input on a copy, and see whether this year's value moves.
+    # Removing it instead would miss an input equal to the formula's default.
+    from policyengine_uk.utils.subsample import _copy_sharing_arrays
+
+    changed = _copy_sharing_arrays(simulation)
+    stored = np.asarray(supplied)
+    if stored.dtype.kind in "biuf":
+        # An Enum stores the positions of its members.
+        changed.set_input(
+            name, source, np.where(stored == 0, 1, 0).astype(stored.dtype)
+        )
+    else:
+        changed.delete_arrays(name)
+    return not same_array(
+        np.asarray(simulation.calculate(name, period)),
+        np.asarray(changed.calculate(name, period)),
+    )
 
 
 class UKSingleYearDataset:
@@ -324,13 +393,17 @@ class UKSingleYearDataset:
         simulation, columns, paired = _split_for_export(
             simulation, fiscal_year, for_rebuild=_for_rebuild
         )
+        names = list(simulation.input_variables)
+        if not _for_rebuild:
+            # A rebuild runs during construction, with its own list of names.
+            names += _inputs_set_after_build(simulation, fiscal_year)
 
         entity_dfs = {}
 
         for entity in ["person", "benunit", "household"]:
             input_variables = [
                 variable
-                for variable in simulation.input_variables
+                for variable in names
                 if variable not in SPLIT_INPUTS
                 and simulation.tax_benefit_system.variables[variable].entity.key
                 == entity
