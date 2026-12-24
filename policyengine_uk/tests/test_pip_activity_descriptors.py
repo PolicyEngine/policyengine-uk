@@ -9,10 +9,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from policyengine_core.parameters import Parameter, ParameterNode
 from policyengine_core.periods import period
+from policyengine_core.reforms import Reform
 from policyengine_uk import Simulation
 from policyengine_uk.data.dataset_schema import UKSingleYearDataset
 from policyengine_uk.utils.pip import ACTIVITIES, latest_descriptors
+from policyengine_uk.utils.supplied_inputs import set_model_value
 
 # Points for descriptors a, b, c and so on, in the order of the Schedule.
 SCHEDULE = {
@@ -32,8 +35,10 @@ SCHEDULE = {
 NOT_ASSESSED = -1
 
 
-def _simulation(people: dict, region: str = "LONDON", **options) -> Simulation:
-    """Adults aged 40, each in their own benefit unit and household."""
+def _simulation(people: dict, region="LONDON", **options) -> Simulation:
+    """Adults aged 40, each in their own benefit unit and household. ``region``
+    is one name, or one for each person."""
+    regions = region if isinstance(region, dict) else dict.fromkeys(people, region)
     return Simulation(
         situation={
             "people": {
@@ -41,7 +46,10 @@ def _simulation(people: dict, region: str = "LONDON", **options) -> Simulation:
             },
             "benunits": {f"benunit_{name}": {"members": [name]} for name in people},
             "households": {
-                f"household_{name}": {"members": [name], "region": {"2026": region}}
+                f"household_{name}": {
+                    "members": [name],
+                    "region": {"2026": regions[name]},
+                }
                 for name in people
             },
         },
@@ -148,27 +156,125 @@ def _awards(people, region, component, *years):
     return awards[0] if len(years) == 1 else awards
 
 
-@pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
-@pytest.mark.parametrize("component", ["dl", "m"])
-@pytest.mark.parametrize("category_year", ["2025", "2026", "2027"])
-@pytest.mark.parametrize("adp_category", [False, True])
-def test_anothers_category_leaves_a_descriptor_award_alone(
-    region, component, category_year, adp_category
-):
-    # A has 12 points for 2026. B's category for a year is stored for A too,
-    # as NONE.
-    category = ADP_CATEGORY[component] if adp_category else f"pip_{component}_category"
-    people = {
-        "a": TWELVE_POINTS[component],
-        "b": {category: {category_year: "STANDARD"}},
+def _entered(inputs, variable, year, missing):
+    """What a person entered for a variable for ``year`` or earlier."""
+    return {
+        int(when): value
+        for when, value in inputs.get(variable, {}).items()
+        if int(when) <= year and value != missing
     }
-    years = (2025, 2026, 2027, 2028)
-    with_b = [award[0] for award in _awards(people, region, component, *years)]
-    alone = _awards({"a": people["a"]}, region, component, *years)
-    assert with_b == [award[0] for award in alone]
-    assert with_b[0] == 0
-    assert with_b[1] == pytest.approx(ENHANCED[component] * 52, abs=0.05)
-    assert min(with_b[2:]) > with_b[1]
+
+
+def _expected(inputs, region, component, year):
+    """The category that a person's own entries give in ``year``, or None if
+    they have no descriptor or activity points for the component by then.
+
+    Written out from the rule, without the model's code: the latest year with
+    an entry decides. Within a year the order is the Adult Disability Payment
+    category (in Scotland), the PIP category, total points, activity points
+    and descriptors.
+    """
+
+    def band(points):
+        return "ENHANCED" if points >= 12 else "STANDARD" if points >= 8 else "NONE"
+
+    prefix = f"pip_{component}"
+    letters = {
+        variable: _entered(inputs, variable, year, "NOT_GIVEN")
+        for variable in SCHEDULE
+        if variable.startswith(prefix)
+    }
+    activity = _entered(inputs, f"{prefix}_activity_points", year, NOT_ASSESSED)
+    if not activity and not any(letters.values()):
+        return None
+    total = _entered(inputs, f"{prefix}_points", year, NOT_ASSESSED)
+    categories = [_entered(inputs, f"{prefix}_category", year, "NONE")]
+    if region == "SCOTLAND":
+        categories.insert(0, _entered(inputs, ADP_CATEGORY[component], year, "NONE"))
+    for when in range(year, 2020, -1):
+        for category in categories:
+            if when in category:
+                return category[when]
+        for points in (total, activity):
+            if when in points:
+                return band(points[when])
+        if any(when in given for given in letters.values()):
+            return band(
+                sum(
+                    SCHEDULE[variable]["ABCDEFG".index(given[max(given)])]
+                    for variable, given in letters.items()
+                    if given
+                )
+            )
+
+
+def _paid(simulation, regions, component, year):
+    """The category at which each person's award is paid, from the amount."""
+    gov = simulation.tax_benefit_system.parameters(year).gov
+    name = {"dl": "daily_living", "m": "mobility"}[component]
+    payments = {
+        "LONDON": gov.dwp.pip[name],
+        "SCOTLAND": gov.social_security_scotland.adult_disability_payment[name],
+    }
+    amounts = {
+        region: simulation.calculate(AWARDS[region, component], year)
+        for region in payments
+    }
+    paid = []
+    for person, region in enumerate(regions):
+        rates = payments[region]
+        weekly = amounts[region][person] / 52
+        bands = {"NONE": 0, "STANDARD": rates.standard, "ENHANCED": rates.enhanced}
+        paid += [name for name, rate in bands.items() if abs(weekly - rate) < 0.005]
+    assert len(paid) == len(regions)
+    return paid
+
+
+# Each kind of entry for one year, for both components.
+KINDS = {
+    "descriptors": {
+        "pip_dl_engaging_with_people": "D",  # 8
+        "pip_m_planning_and_following_journeys": "C",  # 8
+    },
+    "activity points": {"pip_dl_activity_points": 8, "pip_m_activity_points": 8},
+    "total points": {"pip_dl_points": 8, "pip_m_points": 8},
+    "PIP category": {"pip_dl_category": "STANDARD", "pip_m_category": "STANDARD"},
+    "ADP category": {
+        "adp_daily_living_category": "STANDARD",
+        "adp_mobility_category": "STANDARD",
+    },
+}
+
+
+@pytest.mark.parametrize("b_year", ["2025", "2026", "2027"])
+@pytest.mark.parametrize("b_kind", KINDS)
+@pytest.mark.parametrize("a_kind", ["descriptors", "activity points"])
+def test_anothers_entry_leaves_an_award_alone(a_kind, b_kind, b_year):
+    # A has 12 points for each component for 2026. B's entry, of any kind and
+    # for any year, is stored for A too, with the variable's default.
+    twelve = {
+        "descriptors": {**TWELVE_POINTS["dl"], **TWELVE_POINTS["m"]},
+        "activity points": {
+            "pip_dl_activity_points": {"2026": 12},
+            "pip_m_activity_points": {"2026": 12},
+        },
+    }[a_kind]
+    b = {variable: {b_year: value} for variable, value in KINDS[b_kind].items()}
+    regions = ["LONDON", "LONDON", "SCOTLAND", "SCOTLAND"]
+    names = ["a_london", "b_london", "a_scotland", "b_scotland"]
+    simulation = _simulation(
+        dict(zip(names, [twelve, b, twelve, b])), dict(zip(names, regions))
+    )
+    for component in ("dl", "m"):
+        for year in (2025, 2026, 2027, 2028):
+            paid = _paid(simulation, regions, component, year)
+            a = "ENHANCED" if year >= 2026 else "NONE"
+            b_paid = "STANDARD" if year >= int(b_year) else "NONE"
+            # England and Wales have no Adult Disability Payment.
+            b_london = "NONE" if b_kind == "ADP category" else b_paid
+            assert paid == [a, b_london, a, b_paid], (component, year)
+    enhanced = simulation.calculate("has_enhanced_pip_dl_award", 2026)
+    assert enhanced.tolist() == [True, False, False, False]
 
 
 def test_anothers_category_leaves_the_enhanced_rate_test_alone():
@@ -220,14 +326,31 @@ def test_what_a_person_with_descriptors_enters_beside_them(region, component):
 
 @pytest.mark.parametrize("component", ["dl", "m"])
 def test_anothers_category_still_hides_total_points_without_descriptors(component):
-    # A person with no descriptors is treated as before the descriptors
-    # existed. Give everyone's category for the year, or none.
+    # A person with neither descriptors nor activity points is treated as
+    # before those existed. Give everyone in the household a category for the
+    # year, or nobody.
     category, points = f"pip_{component}_category", f"pip_{component}_points"
-    people = {"a": {points: {"2026": 12}}, "b": {category: {"2026": "STANDARD"}}}
-    assert _awards(people, "LONDON", component, 2026)[0] == 0
+
+    def award(a):
+        people = {"a": a, "b": {category: {"2026": "STANDARD"}}}
+        simulation = Simulation(
+            situation={
+                "people": {
+                    name: {"age": {"2026": 40}, **inputs}
+                    for name, inputs in people.items()
+                },
+                "benunits": {name: {"members": [name]} for name in people},
+                "households": {
+                    "household": {"members": ["a", "b"], "region": {"2026": "LONDON"}}
+                },
+            }
+        )
+        return simulation.calculate(f"pip_{component}", 2026)[0]
+
+    total = {points: {"2026": 12}}
+    assert award(total) == 0
     # Total points count for a person who has a descriptor too.
-    people["a"] = {**people["a"], **TWELVE_POINTS[component]}
-    assert _awards(people, "LONDON", component, 2026)[0] > 0
+    assert award({**total, **TWELVE_POINTS[component]}) > 0
 
 
 @pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
@@ -303,45 +426,94 @@ def test_a_neutralised_category_pays_nobody():
     assert simulation.calculate("pip_dl", 2026).tolist() == [0, 0]
 
 
-@pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
-def test_everyone_with_descriptors_gets_the_award_they_get_alone(region):
-    rng = np.random.default_rng(1069)
-
-    def random_inputs():
-        inputs = {}
-        for variable, choices in {
-            "pip_dl_category": ["STANDARD", "ENHANCED"],
-            "adp_daily_living_category": ["STANDARD", "ENHANCED"],
-            "pip_dl_points": [0, 7, 8, 12],
-            "pip_dl_communicating_verbally": list("ABCDE"),
-            "pip_dl_engaging_with_people": list("ABCD"),
-        }.items():
+def _drawn_people(rng, number):
+    """People with random entries of every kind for 2024 to 2026, defaults
+    entered as such included."""
+    choices = {
+        "pip_dl_communicating_verbally": ["NOT_GIVEN", *"ABCDE"],
+        "pip_dl_engaging_with_people": ["NOT_GIVEN", *"ABCD"],
+        "pip_m_planning_and_following_journeys": ["NOT_GIVEN", *"ABCDEF"],
+        "pip_m_moving_around": ["NOT_GIVEN", *"ABCDEF"],
+    }
+    for component in ("dl", "m"):
+        for variable in (f"pip_{component}_activity_points", f"pip_{component}_points"):
+            choices[variable] = [NOT_ASSESSED, 0, 7, 8, 11, 12]
+        for variable in (f"pip_{component}_category", ADP_CATEGORY[component]):
+            choices[variable] = ["NONE", "STANDARD", "ENHANCED"]
+    people = {}
+    for person in range(number):
+        inputs = people[f"person_{person}"] = {}
+        for variable, values in choices.items():
             for year in ("2024", "2025", "2026"):
-                if rng.random() < 0.25:
-                    value = choices[rng.integers(len(choices))]
+                if rng.random() < 0.15:
+                    value = values[rng.integers(len(values))]
                     inputs.setdefault(variable, {})[year] = value
-        return inputs
+    return people
 
-    people = {f"person_{number}": random_inputs() for number in range(24)}
-    years = (2025, 2026, 2027)
-    together = _simulation(people, region)
-    points = [together.calculate("pip_dl_activity_points", year) for year in years]
-    described = np.array(points) != NOT_ASSESSED
-    awards = np.array(
-        [together.calculate(AWARDS[region, "dl"], year) for year in years]
+
+def test_drawn_people_get_the_award_their_own_entries_give():
+    people = _drawn_people(np.random.default_rng(1069), 160)
+    regions = {name: ("LONDON", "SCOTLAND")[i % 2] for i, name in enumerate(people)}
+    together = _simulation(people, regions)
+    without = _simulation(
+        {
+            name: {
+                variable: values
+                for variable, values in inputs.items()
+                if variable not in SCHEDULE and "activity_points" not in variable
+            }
+            for name, inputs in people.items()
+        },
+        regions,
     )
-    assert described.sum() > 30
-    for number, (name, inputs) in enumerate(people.items()):
-        has = described[:, number]
-        if has.any():
-            alone = np.array(_awards({name: inputs}, region, "dl", *years))[:, 0]
-            assert awards[has, number].tolist() == alone[has].tolist(), inputs
+    alone = {
+        name: _simulation({name: people[name]}, regions[name])
+        for name in list(people)[:6]
+    }
+    checked = {"NONE": 0, "STANDARD": 0, "ENHANCED": 0}
+    for component in ("dl", "m"):
+        for year in (2024, 2025, 2026, 2027):
+            paid = _paid(together, list(regions.values()), component, year)
+            # What the model gives where nobody has activity evidence.
+            plain = _paid(without, list(regions.values()), component, year)
+            for number, (name, inputs) in enumerate(people.items()):
+                region = regions[name]
+                expected = _expected(inputs, region, component, year)
+                case = (component, year, region, inputs)
+                if expected is None:
+                    assert paid[number] == plain[number], case
+                    continue
+                assert paid[number] == expected, case
+                checked[expected] += 1
+                if name in alone:
+                    own = _paid(alone[name], [region], component, year)
+                    assert own == [expected], case
+            if component == "dl":
+                enhanced = together.calculate("receives_enhanced_pip_dl", year)
+                assert enhanced.tolist() == [
+                    category == "ENHANCED" and region == "LONDON"
+                    for category, region in zip(paid, regions.values())
+                ]
+    assert min(checked.values()) > 100, checked
 
 
 @pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
 @pytest.mark.parametrize(
     "given",
-    [{}, {"pip_dl_points": {"2026": 8}}, {"pip_dl_category": {"2026": "STANDARD"}}],
+    [
+        {},
+        {"pip_dl_points": {"2026": 8}},
+        {"pip_dl_category": {"2026": "STANDARD"}},
+        # NOT_GIVEN entered as such, and a descriptor for a later year only.
+        {
+            "pip_dl_preparing_food": {"2026": "NOT_GIVEN"},
+            "pip_m_moving_around": {"2025": "NOT_GIVEN"},
+        },
+        {
+            "pip_dl_preparing_food": {"2027": "F"},
+            "pip_m_moving_around": {"2027": "F"},
+        },
+    ],
 )
 def test_activity_points_are_not_worked_out_when_nobody_has_a_descriptor(region, given):
     simulation = _simulation({"person": given}, region)
@@ -352,20 +524,94 @@ def test_activity_points_are_not_worked_out_when_nobody_has_a_descriptor(region,
         assert holder.get_known_periods() == []
 
 
-def test_activity_points_set_directly_count_for_that_year():
-    simulation = _simulation({"a": {}, "b": {"pip_dl_points": {"2025": 12}}})
-    simulation.set_input("pip_dl_activity_points", 2026, np.array([8, -1]))
-    assert list(simulation.calculate("pip_dl_category", 2026)) == [
-        "STANDARD",
-        "ENHANCED",
-    ]
+def test_activity_points_count_from_the_year_they_are_entered_for():
+    earlier = {"pip_dl_communicating_verbally": {"2024": "E"}}  # 12
+    simulation = _simulation(
+        {
+            # Neither the 2024 descriptor nor the 2025 total is the latest.
+            "a": {**earlier, "pip_dl_points": {"2025": 0}},
+            "b": {"pip_dl_points": {"2025": 0}},
+            "c": {"pip_dl_points": {"2025": 12}},
+            # A descriptor for 2027 replaces the points for 2026.
+            "d": {"pip_dl_communicating_verbally": {"2027": "E"}},
+            # A total for the same year comes first.
+            "e": {"pip_dl_points": {"2026": 0}},
+        }
+    )
+    regions = ["LONDON"] * 5
+    before = _paid(simulation, regions, "dl", 2026)
+    assert before == ["NONE", "NONE", "ENHANCED", "NONE", "NONE"]
+    simulation.set_input("pip_dl_activity_points", 2026, np.array([8, 8, -1, 8, 12]))
+    assert _paid(simulation, regions, "dl", 2025) == [*before[:3], "NONE", "NONE"]
+    standard = ["STANDARD", "STANDARD", "ENHANCED"]
+    assert _paid(simulation, regions, "dl", 2026) == [*standard, "STANDARD", "NONE"]
+    assert _paid(simulation, regions, "dl", 2027) == [*standard, "ENHANCED", "NONE"]
+    # In 2027 nothing is entered, so the variable shows whose points carry on.
+    # C has no descriptor and no activity points.
+    points = simulation.calculate("pip_dl_activity_points", 2027)
+    assert points.tolist() == [8, 8, NOT_ASSESSED, 12, 12]
 
 
-@pytest.mark.parametrize("given", [{}, {"pip_dl_points": {"2026": 8}}])
+def _abolish_activity_points():
+    class abolish(Reform):
+        def apply(self):
+            gov = self.parameters.gov
+            if "abolitions" not in gov.children:
+                gov.add_child("abolitions", ParameterNode("gov.abolitions", data={}))
+            name = "pip_dl_activity_points"
+            gov.abolitions.add_child(
+                name,
+                Parameter(
+                    f"gov.abolitions.{name}", data={"values": {"2015-01-01": True}}
+                ),
+            )
+
+    return {"reform": abolish}
+
+
+@pytest.mark.parametrize("how", ["neutralized", "abolished"])
+def test_switched_off_activity_points_give_no_award(how):
+    people = {
+        "a": TWELVE_POINTS["dl"],
+        "b": {"pip_dl_activity_points": {"2026": 12}},
+        "c": {"pip_dl_category": {"2026": "STANDARD"}},
+        "d": {"pip_dl_category": {"2026": "STANDARD"}, **TWELVE_POINTS["dl"]},
+    }
+    simulation = _simulation(
+        people, **(_abolish_activity_points() if how == "abolished" else {})
+    )
+    if how == "neutralized":
+        simulation.tax_benefit_system.neutralize_variable("pip_dl_activity_points")
+    paid = _paid(simulation, ["LONDON"] * 4, "dl", 2026)
+    assert paid == ["NONE", "NONE", "STANDARD", "STANDARD"]
+
+
+def test_a_scenario_that_stores_the_points_it_read_changes_nothing():
+    people = {
+        "a": {
+            "pip_dl_communicating_verbally": {"2024": "E"},
+            "pip_dl_points": {"2025": 0},
+        },
+        "b": TWELVE_POINTS["dl"],
+        "c": {"pip_dl_category": {"2026": "STANDARD"}},
+    }
+    simulation = _simulation(people)
+    points = simulation.calculate("pip_dl_activity_points", 2026)
+    set_model_value(simulation, "pip_dl_activity_points", 2026, np.array(points))
+    paid = _paid(simulation, ["LONDON"] * 3, "dl", 2026)
+    assert paid == ["NONE", "ENHANCED", "STANDARD"]
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        {},
+        {"pip_dl_points": {"2026": 8}},
+        {"pip_dl_preparing_food": {"2026": "NOT_GIVEN"}},
+        # Descriptors given only for a later year.
+        {"pip_dl_preparing_food": {"2027": "F"}},
+    ],
+)
 def test_no_descriptor_arrays_are_built_when_none_is_given(given):
     person = _simulation({"person": given}).populations["person"]
-    assert latest_descriptors(person, period("2026"), "dl") == ({}, {})
-    # Nor for descriptors given only for a later year.
-    person = _simulation({"person": {"pip_dl_preparing_food": {"2027": "F"}}})
-    person = person.populations["person"]
     assert latest_descriptors(person, period("2026"), "dl") == ({}, {})
