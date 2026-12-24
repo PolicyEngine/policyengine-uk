@@ -438,3 +438,89 @@
     council_tax_reduction_working_age_applicable_amount: 8_606
     council_tax_reduction_working_age_applicable_income: 7_420
     council_tax_reduction: 975
+
+- name: Scotland 2021-22, the award's own earnings figure counts where it is entered
+  # Reg 26(1)(a) takes the calculation made for the award. That figure is 23,000,
+  # though the pay entered would give less. The award is 16,790 - 63% x 23,000 =
+  # 2,300, and income is 25,300. Ordinary reduction: 20% of the 8,510 above 16,790
+  # is over the £1,640 bill, so nil. Band E: 1,640 - 1,640 / 1.075 - 20% x (25,300 -
+  # 24,908) = 36.02.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 20_000
+        weekly_hours: 35
+      partner:
+        age: 40
+    benunits:
+      benunit:
+        members: [worker, partner]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+        uc_maximum_amount: 16_790
+        uc_earned_income_before_work_allowance: 23_000
+        uc_unearned_income: 0
+    households:
+      household:
+        members: [worker, partner]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax_band: E
+        council_tax: 1_640
+        savings: 0
+  output:
+    universal_credit: 2_300
+    council_tax_reduction_working_age_applicable_income: 25_300
+    council_tax_reduction: 36.02
+
+- name: Scotland 2021-22, an award entered for one family leaves the other families' rules alone
+  # Both people earn 6,000. The first has an award of 858.12 paid and 300 taken from
+  # it: 1,158.12 in all, so income of 7,158.12 against 4,938.12, and 1,000 - 444 =
+  # 556. The second has no award: 6,000 - 5 x 52 = 5,740 against 74.70 x 52 =
+  # 3,884.40, and 1,000 - 371.12 = 628.88.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_award:
+        age: 40
+        employment_income: 6_000
+        weekly_hours: 12
+      without:
+        age: 40
+        employment_income: 6_000
+        weekly_hours: 12
+    benunits:
+      with_award:
+        members: [with_award]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        universal_credit: 858.12
+        uc_deductions: 300
+      without:
+        members: [without]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      with_award:
+        members: [with_award]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_000
+        rent: 0
+        savings: 0
+      without:
+        members: [without]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_000
+        rent: 0
+        savings: 0
+  output:
+    council_tax_reduction_working_age_has_universal_credit: [true, false]
+    council_tax_reduction_working_age_applicable_amount: [4_938.12, 3_884.40]
+    council_tax_reduction_working_age_applicable_income: [7_158.12, 5_740]
+    council_tax_reduction: [556, 628.88]
