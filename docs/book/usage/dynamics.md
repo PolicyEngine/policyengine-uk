@@ -126,13 +126,9 @@ progression["age_group"] = pd.cut(
 )
 
 # Analyse by income decile
-by_decile = progression.groupby("decile").agg(
-    {
-        "total_response_ftes": "sum",
-        "substitution_response_ftes": "sum",
-        "income_response_ftes": "sum",
-    }
-)
+by_decile = progression.groupby("decile")[
+    ["total_response_ftes", "substitution_response_ftes", "income_response_ftes"]
+].sum()  # Weighted, unlike .agg()
 
 print("FTE changes by income decile:")
 print(by_decile.round(0))

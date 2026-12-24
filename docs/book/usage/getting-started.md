@@ -143,7 +143,7 @@ print(f"Additional revenue: £{revenue:.1f}bn per year")
 ```
 
 ```{note}
-Revenue is calculated as the negative of household net income changes - when households have less net income, government revenue increases. This is approximate for income tax reforms, because realised capital gains respond to them by default. Use `gov_balance` for those: see [Simulations](simulations.md).
+Revenue is calculated as the negative of household net income changes - when households have less net income, government revenue increases. This is approximate for reforms that change the tax on capital gains, including income tax bands and allowances, because realised gains respond by default. Use `gov_balance` for those: see [Simulations](simulations.md).
 ```
 
 An earlier run gave about £35.5bn a year. Your figure depends on the model version and the dataset.

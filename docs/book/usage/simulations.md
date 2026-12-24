@@ -244,11 +244,19 @@ scenario = Scenario(
     }
 )
 
-# Apply the scenario to create a new simulation
-reformed_sim = Simulation(situation=situation, scenario=scenario)
+# A single person with low earnings
+low_earner = {
+    "people": {"person": {"age": {2025: 30}, "employment_income": {2025: 8_000}}},
+    "benunits": {"benunit": {"members": ["person"]}},
+    "households": {"household": {"members": ["person"]}},
+}
+
+# Simulate them with and without the scenario
+baseline_sim = Simulation(situation=low_earner)
+reformed_sim = Simulation(situation=low_earner, scenario=scenario)
 
 # Compare the average UC payment between baseline and scenario
-baseline_uc = sim.calculate("universal_credit", 2025).mean()
+baseline_uc = baseline_sim.calculate("universal_credit", 2025).mean()
 reformed_uc = reformed_sim.calculate("universal_credit", 2025).mean()
 
 # Calculate the difference to see the policy impact
@@ -289,7 +297,8 @@ child_benefit = family_sim.calculate("child_benefit", 2025).mean()
 childcare_support = family_sim.calculate("uc_childcare_element", 2025).mean()
 
 print(f"Child benefit: £{child_benefit:.2f} per year")
-print(f"Childcare support: £{childcare_support:.2f} per year")
+# The element before the income taper, not the amount received
+print(f"UC childcare element: £{childcare_support:.2f} per year")
 ```
 
 ## Using different data sources
@@ -486,7 +495,9 @@ Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
 
 Use `UKMultiYearDataset` when you already have explicit tables for multiple
-years and want those year-by-year values loaded as-is:
+years and want those year-by-year values loaded as-is. Here `person_2026`,
+`benunit_2026` and `household_2026` are tables you supply with the same columns
+as the 2025 ones:
 
 ```python
 dataset = UKMultiYearDataset(
@@ -513,6 +524,8 @@ Files written by either `UKSingleYearDataset.save(path)` or
 The loader detects single-year tables and multi-year groups from the H5 layout.
 
 ```python
+from policyengine_uk import Microsimulation
+
 sim = Microsimulation(
     dataset="gs://policyengine-uk-data-private/enhanced_frs_2023_24.h5@1.55.10"
 )

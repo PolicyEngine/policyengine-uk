@@ -81,7 +81,8 @@ welfare_reform = Scenario(
 family_situation = {
     "people": {
         "parent": {"age": {2025: 30}, "employment_income": {2025: 20_000}},
-        "child": {"age": {2025: 5}},
+        # Annual childcare costs, recorded on the child
+        "child": {"age": {2025: 5}, "childcare_expenses": {2025: 3_000}},
     },
     "benunits": {"family": {"members": ["parent", "child"]}},
     "households": {
@@ -470,7 +471,7 @@ Each way of passing a reform reads period keys as it always has:
 | `"2027-04-06"` | that one day of the annualised value | that one day | from that day onwards |
 | a value with no period | from 1 January 2023 onwards | 2000 to 2099 | 2000 to 2099 |
 
-A single-date key in a `reform=` dict overrides the annualised value on that day only. Formulas read annual values on 1 January, so `"2027-01-01"` sets fiscal year 2027 and `"2027-04-06"` changes nothing. On a calendar-year series (below), a 1 January key names that calendar year instead. The model gives a `ReformPeriodWarning` when a key can change nothing. Use `"start.stop"` keys for dated measures.
+A single-date key in a `reform=` dict overrides the annualised value on that day only. Formulas read annual values on 1 January, so `"2027-01-01"` sets fiscal year 2027 and `"2027-04-06"` changes nothing. On a calendar-year series (below), a 1 January key names that calendar year instead. For a `reform=` dict, the model gives a `ReformPeriodWarning` when a key can change nothing. Use `"start.stop"` keys for dated measures.
 
 Some parameters hold one value per calendar year, dated 1 January, and are read there: the growth rates under `gov.economic_assumptions.yoy_growth`, the indices built from them under `gov.economic_assumptions.indices`, and the `household` parameters, which are not annualised. On these a bare year, or its 1 January, names the calendar year. So `{"gov.economic_assumptions.yoy_growth.obr.average_earnings": {"2027": 0.05}}` sets earnings growth in 2027: the 2027 earnings index, the May to July 2027 earnings input and the April 2028 triple lock all follow it.
 
@@ -564,6 +565,8 @@ for year in [2025, 2027, 2029]:
     )
 ```
 
+One household can't show an average effect: here the random draw leaves this person's PIP unchanged in every year. Use survey data to see who is affected.
+
 ### Building Universal Credit scenarios with dynamic changes
 
 Some scenarios need to make changes that depend on the simulation's own data. Here's how to create a UC scenario that adjusts health-element payments based on claimant characteristics:
@@ -654,6 +657,8 @@ for year in [2026, 2028]:
     )
 ```
 
+One household can't show an average effect: here the random draw leaves this claimant's health element unchanged in every year. Use survey data to see who is affected.
+
 ## Analysing scenarios at population level
 
 Use microsimulation to understand the broader impact of your scenarios:
@@ -732,8 +737,8 @@ with_uc_changes = with_tax_changes + Scenario(
 # Add child benefit changes
 full_scenario = with_uc_changes + Scenario(
     parameter_changes={
-        "gov.hmrc.child_benefit.amount.eldest": 25,
-        "gov.hmrc.child_benefit.amount.additional": 18,
+        "gov.hmrc.child_benefit.amount.eldest": 28,  # Pounds a week
+        "gov.hmrc.child_benefit.amount.additional": 20,
     }
 )
 
