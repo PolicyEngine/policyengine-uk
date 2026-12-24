@@ -1,7 +1,6 @@
 description: The standard interest rate the Department for Work and Pensions uses to calculate a Support for Mortgage Interest loan.
 values:
   # The loans began on 6 April 2018.
-  2015-04-06: 0
   2018-04-06: 0.0261
   2021-04-12: 0.0209
   2023-05-10: 0.0265
@@ -11,9 +10,9 @@ metadata:
   unit: /1
   period: year
   label: Support for Mortgage Interest standard interest rate
-  # The rate applies to payments through the year, so a year with a change
-  # takes the average over its days.
-  fiscal_year_blend: true
+  # Each payment uses the rate in force at the time, and a loan may be payable
+  # for part of a year only, so the loan formula reads the dates itself.
+  preserve_calendar_dates: true
   reference:
     - title: The Loans for Mortgage Interest Regulations 2017 reg. 13
       href: https://www.legislation.gov.uk/uksi/2017/725/regulation/13

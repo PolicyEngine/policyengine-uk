@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.excise import fiscal_year_segments
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
     gets_legacy_benefit,
     gets_universal_credit,
@@ -22,13 +23,19 @@ class support_for_mortgage_interest_loan(Variable):
         "standard interest rate, less income above the Pension Credit minimum "
         "guarantee, deductions for non-dependants (not on Universal Credit) and "
         "mortgage insurance payments (not on Pension Credit), for the part of "
-        "the year after the waiting period. Nil before 6 April 2018, when help "
+        "the year after the waiting period. Each part of that period takes the "
+        "standard interest rate in force then, with income and deductions "
+        "spread evenly over the year. Nil before 6 April 2018, when help "
         "with mortgage interest was part of the benefits instead: the model "
         "does not include that. "
+        "Deductions for non-dependants are Housing Benefit's, and all of them "
+        "come off the loan: the law shares them with other housing costs in the "
+        "benefit, such as service charges, which the model does not have for "
+        "owners. "
         "Not modelled: loans for adaptations for a disabled person, which the "
-        "limit leaves out; a family with too much income for one of the older "
-        "benefits by less than the loan; and the four weeks of payments after a "
-        "return to work."
+        "limit leaves out; a family whose income equals the limit for one of the "
+        "older benefits, or is above it by less than the loan; and the four "
+        "weeks of payments after a return to work."
     )
     definition_period = YEAR
     unit = GBP
@@ -49,11 +56,11 @@ class support_for_mortgage_interest_loan(Variable):
         capital = max_(0, benunit("support_for_mortgage_interest_loan_capital", period))
         if not capital.any():
             return benunit.empty_array()
-        p = parameters(period).gov.dwp.support_for_mortgage_interest
-        rate = p.standard_interest_rate
-        # Loans began on 6 April 2018, and the other parameters start then.
-        if rate == 0:
+        # Loans began on 6 April 2018, and the parameters start then.
+        year = period.start.year
+        if year < 2018:
             return benunit.empty_array()
+        p = parameters(period).gov.dwp.support_for_mortgage_interest
 
         universal_credit = gets_universal_credit(benunit, period)
         legacy = gets_legacy_benefit(benunit, period)
@@ -71,7 +78,7 @@ class support_for_mortgage_interest_loan(Variable):
             p.capital_limit.higher,
             p.capital_limit.lower,
         )
-        interest = min_(capital, limit) * rate
+        covered = min_(capital, limit)
         # An entitled Universal Credit claimant has no unearned income above
         # their maximum amount, nor a claimant of an older benefit any income
         # above their applicable amount.
@@ -87,7 +94,6 @@ class support_for_mortgage_interest_loan(Variable):
             benunit("housing_benefit_non_dep_deductions", period),
             0,
         )
-        full_year = max_(0, interest - excess_income - non_dependants)
 
         # Reg. 8(1): the loan starts after the qualifying period.
         served = max_(
@@ -118,7 +124,25 @@ class support_for_mortgage_interest_loan(Variable):
             ),
             1,
         )
-        share_of_year = max_(0, payable_until - wait)
+
+        # Reg. 13: each payment uses the standard rate in force at the time, so
+        # a rate counts only for the part of the year when it was in force and
+        # the loan was payable.
+        payable = 0
+        start = 0
+        for rates, share in fiscal_year_segments(
+            {
+                "standard_interest_rate": parameters.gov.dwp.support_for_mortgage_interest.standard_interest_rate
+            },
+            year,
+        ):
+            end = start + share
+            payable_share = max_(0, min_(end, payable_until) - max_(start, wait))
+            interest = covered * rates.standard_interest_rate
+            payable += payable_share * max_(
+                0, interest - excess_income - non_dependants
+            )
+            start = end
 
         # Reg. 14A.
         insurance = where(
@@ -129,4 +153,4 @@ class support_for_mortgage_interest_loan(Variable):
             ),
         )
         entitled = universal_credit | legacy | pension_credit
-        return entitled * max_(0, full_year * share_of_year - insurance)
+        return entitled * max_(0, payable - insurance)
