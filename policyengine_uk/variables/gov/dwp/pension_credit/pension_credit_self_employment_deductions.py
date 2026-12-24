@@ -1,6 +1,69 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
 from policyengine_uk.utils.income_tax import personal_reliefs_for_income_tax
+from policyengine_uk.utils.single_precision import exact_amount
+
+
+def notional_deductions(person, period, parameters):
+    """The deductions in 64 bits, before they are stored in 32.
+
+    Pension Credit compares the income they leave with the guarantee, where
+    the rounding of a stored amount could decide the award."""
+    profit = max_(0, exact_amount(person("self_employment_income", period)))
+    rates = parameters(period).gov.hmrc.income_tax.rates
+    # The Scottish basic rate is the band after the starter rate; read the
+    # band itself, since the scale at an instant leaves out the starter
+    # band before 2018-19.
+    scottish_bands = parameters.gov.hmrc.income_tax.rates.scotland.rates
+    scottish_basic_rate = scottish_bands.brackets[1].rate(period.start)
+    basic_rate = where(
+        person("pays_scottish_income_tax", period),
+        scottish_basic_rate,
+        rates.uk.rates[0],
+    )
+    # Chapter 2 relieves income through personal and blind person's allowances.
+    # The transferor's personal allowance already reflects the cut under
+    # ITA 2007 s. 55B(6).
+    # Chapter 3 (married couple's allowance) reduces the tax, and so does
+    # Chapter 3A: the Marriage Allowance gives a reduction of the basic
+    # rate, or the Scottish basic rate, on the transferable amount
+    # (ITA 2007 s. 55B(1) and (3)). At this single notional rate, with
+    # both floored at zero, deducting the amount from the profit gives the
+    # same tax as that reduction: rate * max(0, profit - reliefs - amount)
+    # equals max(0, rate * max(0, profit - reliefs) - rate * amount).
+    reliefs = exact_amount(
+        personal_reliefs_for_income_tax(person, period, include_marriage_allowance=True)
+    )
+    notional_tax = max_(
+        0,
+        basic_rate * max_(0, profit - reliefs)
+        - exact_amount(person("married_couples_allowance_deduction", period)),
+    )
+    class_4 = parameters(period).gov.hmrc.national_insurance.class_4
+    lower = class_4.contribution_scale.components[1].threshold
+    upper = class_4.contribution_scale.components[2].threshold
+    notional_class_4 = where(
+        person("ni_class_4_liable", period),
+        class_4.contribution_scale.components[1].rate
+        * min_(max_(0, profit - lower), upper - lower),
+        0,
+    )
+    class_2 = parameters(period).gov.hmrc.national_insurance.class_2
+    # CER 14(2)(a), (3), before 6 April 2024: test this employment's
+    # chargeable income, not actual NI profits after trading allowance
+    # or other employment losses. SSCBA s.11 supplies the rate and
+    # age-liability rules. The compulsory rate is nil from 2024-25.
+    notional_class_2 = (
+        person("ni_liable", period)
+        * class_2_liable(profit, class_2)
+        * class_2.flat_rate
+        * class_2_contribution_weeks(period.start.year)
+    )
+    return where(
+        profit > 0,
+        notional_tax + notional_class_4 + notional_class_2,
+        0,
+    )
 
 
 class pension_credit_self_employment_deductions(Variable):
@@ -31,58 +94,4 @@ class pension_credit_self_employment_deductions(Variable):
     )
 
     def formula(person, period, parameters):
-        profit = max_(0, person("self_employment_income", period))
-        rates = parameters(period).gov.hmrc.income_tax.rates
-        # The Scottish basic rate is the band after the starter rate; read the
-        # band itself, since the scale at an instant leaves out the starter
-        # band before 2018-19.
-        scottish_bands = parameters.gov.hmrc.income_tax.rates.scotland.rates
-        scottish_basic_rate = scottish_bands.brackets[1].rate(period.start)
-        basic_rate = where(
-            person("pays_scottish_income_tax", period),
-            scottish_basic_rate,
-            rates.uk.rates[0],
-        )
-        # Chapter 2 relieves income through personal and blind person's allowances.
-        # The transferor's personal allowance already reflects the cut under
-        # ITA 2007 s. 55B(6).
-        # Chapter 3 (married couple's allowance) reduces the tax, and so does
-        # Chapter 3A: the Marriage Allowance gives a reduction of the basic
-        # rate, or the Scottish basic rate, on the transferable amount
-        # (ITA 2007 s. 55B(1) and (3)). At this single notional rate, with
-        # both floored at zero, deducting the amount from the profit gives the
-        # same tax as that reduction: rate * max(0, profit - reliefs - amount)
-        # equals max(0, rate * max(0, profit - reliefs) - rate * amount).
-        reliefs = personal_reliefs_for_income_tax(
-            person, period, include_marriage_allowance=True
-        )
-        notional_tax = max_(
-            0,
-            basic_rate * max_(0, profit - reliefs)
-            - person("married_couples_allowance_deduction", period),
-        )
-        class_4 = parameters(period).gov.hmrc.national_insurance.class_4
-        lower = class_4.contribution_scale.components[1].threshold
-        upper = class_4.contribution_scale.components[2].threshold
-        notional_class_4 = where(
-            person("ni_class_4_liable", period),
-            class_4.contribution_scale.components[1].rate
-            * min_(max_(0, profit - lower), upper - lower),
-            0,
-        )
-        class_2 = parameters(period).gov.hmrc.national_insurance.class_2
-        # CER 14(2)(a), (3), before 6 April 2024: test this employment's
-        # chargeable income, not actual NI profits after trading allowance
-        # or other employment losses. SSCBA s.11 supplies the rate and
-        # age-liability rules. The compulsory rate is nil from 2024-25.
-        notional_class_2 = (
-            person("ni_liable", period)
-            * class_2_liable(profit, class_2)
-            * class_2.flat_rate
-            * class_2_contribution_weeks(period.start.year)
-        )
-        return where(
-            profit > 0,
-            notional_tax + notional_class_4 + notional_class_2,
-            0,
-        )
+        return notional_deductions(person, period, parameters)

@@ -139,6 +139,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pension_credit",
         "pension_credit_deemed_income",
         "pension_credit_entitlement",
+        "pension_credit_income",
         "personal_allowance",
         "pip_dl_category",
         "pip_dl_points",
