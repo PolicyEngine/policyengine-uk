@@ -16,8 +16,8 @@ class is_in_esa_assessment_phase(Variable):
         "income-related award as well (is_on_income_related_esa). Someone "
         "with an award is otherwise assumed to have the support component: "
         "set esa_includes_support_component to false for them too. The value "
-        "holds for the whole year. A dataset projected to later years does "
-        "not carry it forward. It is false unless supplied."
+        "holds for the whole year it is supplied for and no other: supply it "
+        "for each year in which it is true. It is false unless supplied."
     )
     definition_period = YEAR
     default_value = False
