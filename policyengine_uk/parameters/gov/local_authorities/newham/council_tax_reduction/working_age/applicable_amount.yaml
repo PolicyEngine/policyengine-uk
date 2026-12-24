@@ -33,7 +33,7 @@ child_or_young_person:
       - title: The Housing Benefit Regulations 2006, Sch. 3 para. 2
         href: &housing_benefit https://www.legislation.gov.uk/uksi/2006/213/schedule/3
 child_limit:
-  description: Number of children and young persons whose amounts Newham includes in a working-age applicable amount, where a later one was born on or after the date in child_limit_born_from and no Child Tax Credit exception applies. The council applied the limit from 1 April 2017 and removed it from 1 April 2026.
+  description: Number of children and young persons whose amounts Newham includes in a working-age applicable amount, where a later one was born on or after the date in child_limit_born_from and no Child Tax Credit exception applies. The exceptions cover every first and second child from 28 November 2018, and the model gives them their amounts in 2017-18 and 2018-19 too. The council applied the limit from 1 April 2017 and removed it from 1 April 2026.
   values:
     2015-04-01: .inf
     2017-04-01: 2
@@ -51,6 +51,8 @@ child_limit:
         href: *scheme_2025
       - title: Newham Council Tax Reduction Scheme 2026, para. 26(1) (no limit)
         href: *scheme_2026
+      - title: The Child Tax Credit Regulations 2002, reg. 9(1)(b) (the first and second child)
+        href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2025-04-06
 child_limit_born_from:
   description: Newham limits the amounts only for a third or later child or young person born on or after this date, written as a YYYYMMDD number.
   values:
