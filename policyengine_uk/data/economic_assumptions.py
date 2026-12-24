@@ -225,11 +225,17 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912).
+# belongs to the year its first assessment period starts (#1912). The weeks of
+# an assessed contributory JSA claim, and the instalments of a Bereavement
+# Support Payment award, are paid once, in the year they are given for (#3217).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
+        "bsp_higher_instalments",
+        "bsp_instalments_received_before_year",
+        "bsp_standard_instalments",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "jsa_contrib_assessed_payable_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
@@ -903,12 +909,14 @@ def uprate_council_tax(
 ):
     # Uprate council tax for a single year dataset.
     #
-    # Each country's series is the growth in its council tax receipts: the
+    # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
     # grows by receipts growth net of the weights' growth. A country's
     # weighted total then grows by its receipts growth. Growing the bills by
     # receipts growth counted the growth in households twice (#2067).
+    # The Scottish inputs for 2025 and 2026 include weight growth so that
+    # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))

@@ -598,7 +598,8 @@
   period: 2026
   absolute_error_margin: 0.01
   # 2025: 92.05 x 16 = 1,472.80. 2026: 95.55 x 10 = 955.50. Together 26 weeks.
-  # The other facts are supplied for 2025 only and still hold in 2026.
+  # The other assessment inputs are supplied for 2025 only and still hold in
+  # 2026.
   input:
     age:
       2025: 40

@@ -134,3 +134,71 @@ def test_chargeable_amount_uses_each_years_unused_allowance_after_reset_and_upra
     chargeable = "pension_annual_allowance_chargeable_amount"
     assert simulation.calculate(chargeable, 2025).tolist() == [8_000.0]
     assert simulation.calculate(chargeable, 2026).tolist() == [3_000.0]
+
+
+JSA_WEEKS = "jsa_contrib_assessed_payable_weeks"
+JSA_FACTS = {
+    "jsa_contrib_use_assessed_award": True,
+    "jsa_contrib_assessed_conditions_met": True,
+    "would_claim_jsa_contrib": True,
+}
+
+
+def _with_person_facts(dataset, facts):
+    for name, value in facts.items():
+        dataset.person[name] = value
+    return dataset
+
+
+def test_a_projected_dataset_pays_assessed_jsa_weeks_once():
+    # Jobseekers Act 1995 s. 5(1): 182 days for one pair of contribution years.
+    # 2026-27: £95.55 x 26 = £2,484.30, which is all 182 days.
+    source = _with_person_facts(_observation(2026, JSA_WEEKS, 26), JSA_FACTS)
+    simulation = Simulation(
+        dataset=extend_single_year_dataset(source, parameters, end_year=2028)
+    )
+
+    assert simulation.calculate("jsa_contrib", 2026).item() == pytest.approx(
+        2_484.30, abs=0.01
+    )
+    for year in (2027, 2028):
+        # The other facts carry forward, so the week count alone stops it.
+        assert simulation.calculate("jsa_contrib_use_assessed_award", year).item()
+        assert simulation.calculate("jsa_contrib", year).item() == 0
+
+
+def test_resetting_uprating_keeps_each_years_own_jsa_weeks():
+    # 2025-26: £92.05 x 16 = £1,472.80. 2026-27: £95.55 x 10 = £955.50.
+    dataset = UKMultiYearDataset(
+        datasets=[
+            _with_person_facts(_observation(2025, JSA_WEEKS, 16), JSA_FACTS),
+            _with_person_facts(_observation(2026, JSA_WEEKS, 10), JSA_FACTS),
+            _with_person_facts(_observation(2027, JSA_WEEKS), JSA_FACTS),
+        ]
+    )
+    dataset.reset_uprating()
+    simulation = Simulation(dataset=apply_uprating(dataset, parameters))
+
+    for year, award in ((2025, 1_472.80), (2026, 955.50), (2027, 0)):
+        assert simulation.calculate("jsa_contrib", year).item() == pytest.approx(
+            award, abs=0.01
+        )
+
+
+def test_a_projected_dataset_pays_bereavement_instalments_once():
+    # SI 2017/410 reg. 3: four higher-rate instalments of £350 are £1,400.
+    source = _with_person_facts(
+        _observation(2026, "bsp_higher_instalments", 4),
+        {
+            "bsp_add_calculated_award": True,
+            "bsp_standard_instalments": 0,
+            "bsp_instalments_received_before_year": 0,
+        },
+    )
+    simulation = Simulation(
+        dataset=extend_single_year_dataset(source, parameters, end_year=2027)
+    )
+
+    assert simulation.calculate("bsp_calculated", 2026).item() == 1_400
+    assert simulation.calculate("bsp_add_calculated_award", 2027).item()
+    assert simulation.calculate("bsp_calculated", 2027).item() == 0
