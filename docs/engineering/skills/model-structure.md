@@ -53,6 +53,9 @@ metadata:
   held_flat: The regulations fix the sum and provide for no annual rise.
 ```
 
+For a rate that a later law replaced, write `ended` instead, and name the law:
+`ended: Finance (No. 2) Act 2023 replaced this rate on 1 August 2023.`
+
 `policyengine_uk/tests/test_money_parameters_kept_current.py` checks this. The
 amounts that had none of the three on 24 December 2026 are listed by name in
 `money_parameters_standing_still.yaml` beside it. Don't add names to that list;
@@ -61,8 +64,8 @@ government freezes for some years belongs on dated values instead, one for each
 year of the freeze.
 
 Each April, once the new amounts are in, set `CURRENT_TAX_YEAR` in the test to
-the new year and deal with the amounts it then names. The test starts to fail on
-1 July if nobody has.
+the new year and deal with the amounts it then names. The test warns from 1 July
+if nobody has, but the date never fails it.
 
 ## Program Registry
 

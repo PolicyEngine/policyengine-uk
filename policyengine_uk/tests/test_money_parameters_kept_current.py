@@ -7,8 +7,9 @@ An amount of money in the parameters needs one of three things:
    to the calendar year their tax year starts in);
 2. uprating that applies this year, through its ``uprating`` metadata or a
    script that projects it. Uprating starts after the last stated value;
-3. a ``held_flat`` line that says why it stands still, in its own metadata or
-   that of its scale or a node above it.
+3. a ``held_flat`` line that says why it stands still, or an ``ended`` line that
+   says what replaced it, in its own metadata or that of its scale or a node
+   above it.
 
 The parameters that had none of them when this test was written are listed by
 name in ``money_parameters_standing_still.yaml``. The list is where the model
@@ -21,6 +22,7 @@ or that a series with a value for this year stops too early after it.
 
 import datetime
 import math
+import warnings
 from pathlib import Path
 
 import pytest
@@ -33,8 +35,8 @@ from policyengine_uk.system import system
 # The tax year that starts in this year. Move it on each April, once the new
 # amounts are in, and deal with the amounts the test then names.
 CURRENT_TAX_YEAR = 2026
-# The last day before the test asks for the next tax year: 30 June after it
-# starts, which leaves twelve weeks to add the new amounts.
+# The last day before the test warns that the next tax year is due: 30 June
+# after it starts, which leaves twelve weeks to add the new amounts.
 MOVE_ON_AFTER = datetime.date(CURRENT_TAX_YEAR + 1, 6, 30)
 
 EXCEPTIONS_FILE = Path(__file__).parent / "money_parameters_standing_still.yaml"
@@ -45,13 +47,17 @@ MONEY_WITHOUT_A_UNIT = ("gov.dwp.benefit_cap.",)
 LAST_YEAR = 2040
 
 
+def reason_in(metadata, otherwise=None):
+    return metadata.get("held_flat", metadata.get("ended", otherwise))
+
+
 def leaves(node, unit=None, held=None):
     """Every (parameter, unit, reason held flat) below a node.
 
     A leaf without a unit or reason of its own takes the nearest one above it.
     """
     unit = node.metadata.get("unit", unit)
-    held = node.metadata.get("held_flat", held)
+    held = reason_in(node.metadata, held)
     for child in node.children.values():
         if isinstance(child, Parameter):
             yield from leaf_of(child, unit, held)
@@ -64,7 +70,7 @@ def leaves(node, unit=None, held=None):
                     yield from leaf_of(
                         leaf,
                         amount_unit if key == "amount" else None,
-                        child.metadata.get("held_flat", held),
+                        reason_in(child.metadata, held),
                     )
         else:
             yield from leaves(child, unit, held)
@@ -72,7 +78,7 @@ def leaves(node, unit=None, held=None):
 
 def leaf_of(leaf, unit, held):
     metadata = leaf.metadata
-    yield leaf, metadata.get("unit", unit), metadata.get("held_flat", held)
+    yield leaf, metadata.get("unit", unit), reason_in(metadata, held)
 
 
 def is_money(name, unit):
@@ -151,9 +157,10 @@ def test_no_other_money_parameter_has_stopped(stopped, exceptions):
     new = sorted(stopped - set(exceptions))
     assert not new, (
         f"These amounts have no value for {CURRENT_TAX_YEAR}-"
-        f"{(CURRENT_TAX_YEAR + 1) % 100}, no uprating that applies this year and no `held_flat` reason. "
-        "Add the current value, or uprating, or a `held_flat` line in the "
-        "metadata that says why the amount stands still:\n" + "\n".join(new)
+        f"{(CURRENT_TAX_YEAR + 1) % 100}, no uprating that applies this year and "
+        "no `held_flat` or `ended` reason. Add the current value, or uprating, or "
+        "a `held_flat` line in the metadata that says why the amount stands still, "
+        "or an `ended` line that says what law replaced it:\n" + "\n".join(new)
     )
 
 
@@ -169,11 +176,22 @@ def test_the_list_is_sorted_and_names_each_parameter_once(exceptions):
     assert exceptions == sorted(set(exceptions))
 
 
-def test_the_tax_year_is_current():
-    assert datetime.date.today() <= MOVE_ON_AFTER, (
-        f"Set CURRENT_TAX_YEAR to {CURRENT_TAX_YEAR + 1}, and add the new "
-        "amounts to the parameters this test then names."
-    )
+def warn_if_out_of_date(today):
+    if today > MOVE_ON_AFTER:
+        warnings.warn(
+            f"Set CURRENT_TAX_YEAR to {CURRENT_TAX_YEAR + 1}, and deal with the "
+            "amounts of money this test then names."
+        )
+
+
+def test_an_old_tax_year_only_warns():
+    """The date never fails the suite, which would stop every merge and release."""
+    warn_if_out_of_date(datetime.date.today())
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warn_if_out_of_date(MOVE_ON_AFTER)
+    with pytest.warns(UserWarning, match="Set CURRENT_TAX_YEAR to"):
+        warn_if_out_of_date(MOVE_ON_AFTER + datetime.timedelta(days=1))
 
 
 def tree(**children):
@@ -202,6 +220,7 @@ def test_a_stopped_amount_is_named():
         money({"2026-10-01": 11, "2027-02-01": 12, "2030-04-06": 13}),
         money({"2025-04-06": 11}, uprating="gov.index"),
         money({"2025-04-06": 11}, held_flat="Regulation 1 fixes the sum."),
+        money({"2015-04-06": 11}, ended="The 2023 Act replaced this rate."),
         # Ended, or never an amount.
         money({"2022-04-06": 150, "2023-04-06": 0}),
         money({"2022-04-06": 150, "2023-04-06": None}),
