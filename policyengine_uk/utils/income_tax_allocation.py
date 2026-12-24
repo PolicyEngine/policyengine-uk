@@ -804,6 +804,12 @@ def _held_error(person, period, income_tax, name, known):
 
     variable = system.variables[name]
     held = values(name)
+    if variable.is_input_variable() and name not in EXACT and name not in SUMS:
+        # An entry, supplied or left at its default. Asking which would work
+        # the tax out again for each household with a different answer (see
+        # utils.unrelated_inputs).
+        known[name] = _entry_error(held)
+        return known[name]
     if is_supplied_input(person, name, period, held):
         # The model reads this amount as supplied and never works out its
         # parts, so neither does this function: a part can be a formula the
