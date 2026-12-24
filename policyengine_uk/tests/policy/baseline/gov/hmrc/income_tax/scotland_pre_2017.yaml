@@ -280,7 +280,8 @@
     pays_scottish_income_tax: [true, false]
 
 - name: Case 9, country determines the Scottish flag in 2016-17.
-  # The flag follows the country in every year; the tax does not read it here.
+  # The tax reads the flag from this year on. The Scottish rates equalled the UK
+  # rates in 2016-17, so the tax differs only under a reform (Case 13).
   period: 2016
   input:
     people:
