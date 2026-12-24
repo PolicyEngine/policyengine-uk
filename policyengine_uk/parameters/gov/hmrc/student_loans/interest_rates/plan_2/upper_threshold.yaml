@@ -12,37 +12,76 @@ metadata:
     Above this income, borrowers pay the maximum rate (RPI + 3%).
     Between the lower and upper thresholds, the rate is tapered.
 
-    Per Regulation 21AA, this is the "higher interest threshold".
+    Per Regulation 21AA, this is the "higher interest threshold". It is set for
+    each repayment threshold year, 6 April to 5 April (Regulation 3), and
+    compared with the borrower's income for the tax year, so it does not follow
+    the academic year as the interest rates do.
 
 values:
-  2024-09-01:
+  2012-09-01:
+    value: 41_000
+    metadata:
+      reference:
+        - title: Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012, Regulation 21A(13)
+          href: https://www.legislation.gov.uk/uksi/2012/1309/made
+  2018-04-06:
+    value: 45_000
+    metadata:
+      reference:
+        - title: Education (Student Loans) (Repayment) (Amendment) Regulations 2018, Regulation 4
+          href: https://www.legislation.gov.uk/uksi/2018/284/made
+  2019-04-06:
+    value: 46_305
+    metadata:
+      reference:
+        - title: Student Loans Company - Changes to Interest Rates and Thresholds, 20 August 2018
+          href: https://webarchive.nationalarchives.gov.uk/ukgwa/20190301124528mp_/https://www.slc.co.uk/media/latest-news/changes-to-interest-rates-and-thresholds.aspx
+  2020-04-06:
+    value: 47_835
+    metadata:
+      reference:
+        - title: Student loans interest and repayment threshold announcement, 8 August 2019
+          href: https://www.gov.uk/government/news/student-loans-interest-and-repayment-threshold-announcement
+  # The same for four years, 2021-22 to 2024-25.
+  2021-04-06:
     value: 49_130
     metadata:
       reference:
-        - title: Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022, Regulation 21AA
+        - title: Student loans interest rates and repayment threshold announcement, 11 August 2020 (2021-22)
+          href: https://www.gov.uk/government/news/student-loans-interest-rates-and-repayment-threshold-announcement
+        - title: Update to the repayment thresholds of post-2012 and postgraduate Income Contingent Student Loans (2022-23)
+          href: https://www.gov.uk/government/news/update-to-the-repayment-thresholds-of-post-2012-and-postgraduate-income-contingent-student-loans
+        - title: Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022, Regulation 26 (2023-24 and 2024-25)
           href: https://www.legislation.gov.uk/uksi/2022/1335/made
-        - title: Student loans - a guide to terms and conditions 2024 to 2025
-          href: https://www.gov.uk/government/publications/student-loans-a-guide-to-terms-and-conditions/student-loans-a-guide-to-terms-and-conditions-2024-to-2025
-  2025-09-01:
+  2025-04-06:
     value: 51_245
     metadata:
       reference:
-        - title: Student loans - a guide to terms and conditions 2025 to 2026
-          href: https://www.gov.uk/government/publications/student-loans-a-guide-to-terms-and-conditions/student-loans-a-guide-to-terms-and-conditions-2025-to-2026
-  2026-09-01:
+        - title: Student loans interest rates and repayment threshold announcement, 2024
+          href: https://www.gov.uk/government/news/student-loans-interest-rates-and-repayment-threshold-announcement--5
+  2026-04-06:
     value: 52_885
     metadata:
       reference:
         - title: Student Loans Interest and Repayment Threshold Announcement for Plan 2 and Plan 3 loans
           href: https://www.gov.uk/government/news/student-loans-interest-and-repayment-threshold-announcement-for-plan-2-and-plan-3-loans
-  # Budget 2025: interest rate thresholds frozen 2027-2030 (OBR EFO Nov 2025, section 3.22)
-  2027-09-01:
+  # SI 2026/1175 holds it at this figure to 2029-30. RPI raises it again from
+  # 2030-31.
+  2027-04-06:
     value: 52_885
     metadata:
       reference:
-        - title: Autumn Budget 2025 - Student loans threshold freeze
-          href: https://www.gov.uk/government/publications/budget-2025-document/budget-2025-html
-  2028-09-01:
+        - title: Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2026, Regulation 2(2)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/made
+  2028-04-06:
     value: 52_885
-  2029-09-01:
+    metadata:
+      reference:
+        - title: Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2026, Regulation 2(2)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/made
+  2029-04-06:
     value: 52_885
+    metadata:
+      reference:
+        - title: Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2026, Regulation 2(2)
+          href: https://www.legislation.gov.uk/uksi/2026/1175/made

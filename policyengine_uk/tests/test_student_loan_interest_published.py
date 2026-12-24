@@ -87,6 +87,39 @@ def test_plan_2_rates_are_the_published_ones(year):
     assert highest == pytest.approx(published_plan_2(year, 1), abs=1e-6)
 
 
+# The income halfway between the lower and upper interest thresholds of each tax
+# year. The upper ones are £41,000 to 2017-18, then £45,000, £46,305 and £47,835,
+# and £51,245 in 2025-26 and £52,885 in 2026-27 (SI 2009/470 reg. 21AA, and reg.
+# 21A(13) before April 2023).
+HALFWAY_INCOME = {
+    2015: (21_000 + 41_000) / 2,
+    2016: (21_000 + 41_000) / 2,
+    2017: (21_000 + 41_000) / 2,
+    2018: (25_000 + 45_000) / 2,
+    2019: (25_725 + 46_305) / 2,
+    2020: (26_575 + 47_835) / 2,
+    2025: (28_470 + 51_245) / 2,
+}
+
+
+@pytest.mark.parametrize("year", HALFWAY_INCOME)
+def test_plan_2_rate_halfway_between_the_thresholds(year):
+    # No cap applied in these years, so halfway between the thresholds the rate
+    # is halfway between the lowest and highest published ones.
+    halfway = (published_plan_2(year, 0) + published_plan_2(year, 1)) / 2
+    assert rate(
+        "plan_2_interest_rate", year, pay=HALFWAY_INCOME[year]
+    ) == pytest.approx(halfway, abs=1e-6)
+
+
+def test_plan_2_rate_halfway_between_the_thresholds_in_2026():
+    # Halfway between £29,385 and £52,885 the borrower pays 1.5 points over RPI
+    # of 3.2% and then 4.1%: 4.7% and 5.6%, both under the 6% cap.
+    assert rate("plan_2_interest_rate", 2026, pay=41_135) == pytest.approx(
+        (5 * 0.047 + 7 * 0.056) / 12, abs=1e-6
+    )
+
+
 @pytest.mark.parametrize("year", range(2017, 2026))
 def test_postgraduate_rates_are_the_published_ones(year):
     # Postgraduate loans bear Plan 2's highest rate whatever the income.

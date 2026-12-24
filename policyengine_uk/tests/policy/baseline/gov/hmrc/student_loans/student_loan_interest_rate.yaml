@@ -37,16 +37,15 @@
 
 - name: Plan 2 - Mid income gets tapered rate
   period: 2025
-  absolute_error_margin: 0.002
+  absolute_error_margin: 0.0001
   input:
     people:
       person:
         student_loan_plan: PLAN_2
         adjusted_net_income: 40_000
   output:
-    # In law 2025-26's thresholds are 28,470 and 51,245: 3.66% + 3% x 11,530 /
-    # 22,775 = 5.18%. The model still reads 2024-25's upper threshold of 49,130
-    # for 2025, which gives 5.33%.
+    # 2025-26's thresholds are 28,470 and 51,245: 3.66% + 3% x 11,530 / 22,775
+    # = 5.18%.
     plan_2_interest_rate: 0.0518
 
 - name: Plan 2 - Halfway between the thresholds, with a market rate cap to August
