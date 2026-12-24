@@ -1,0 +1,50 @@
+- name: PROBE A verified interests take the student off the bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner: {age: 75, is_household_head: true, council_tax_resident_interest: NON_INFERIOR_LEASEHOLDER, council_tax_liability_disregard_category: NOT_DISREGARDED}
+      student: {age: 40, in_HE: true, private_pension_income: 7_000, council_tax_resident_interest: NON_INFERIOR_LEASEHOLDER, council_tax_liability_disregard_category: STUDENTS_ETC}
+      child: {age: 6}
+      single: {age: 25, council_tax_resident_interest: NON_INFERIOR_LEASEHOLDER, council_tax_liability_disregard_category: NOT_DISREGARDED}
+    benunits: &fam
+      a: {members: [pensioner], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      b: {members: [student, child], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+      c: {members: [single], liable_for_share_of_household_rent: true, would_claim_uc: true, would_claim_council_tax_reduction: true}
+    households: &home
+      home: {members: [pensioner, student, child, single], region: LONDON, local_authority: NEWHAM, tenure_type: RENT_PRIVATELY, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction_liable_person: [true, false, false, true]
+    council_tax_reduction_joint_liability_share: [0.5, 1, 0.5]
+    council_tax_benefit: [900, 0, 720]
+- name: PROBE B a childless student loses beside a parent who isn't a student
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner: {age: 75, is_household_head: true}
+      student: {age: 40, private_pension_income: 7_000}
+      child: {age: 6}
+      single: {age: 25, in_HE: true}
+    benunits:
+      a: {members: [pensioner], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      b: {members: [student, child], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+      c: {members: [single], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households: *home
+  output:
+    newham_council_tax_reduction: [0, 480, 480]
+    council_tax_benefit: [900, 450, 450]
+- name: PROBE C the same home in Westminster has no such limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner: {age: 75, is_household_head: true}
+      student: {age: 40, in_HE: true, private_pension_income: 7_000}
+      child: {age: 6}
+      single: {age: 25}
+    benunits: *fam
+    households:
+      home: {members: [pensioner, student, child, single], region: LONDON, local_authority: WESTMINSTER, tenure_type: RENT_PRIVATELY, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_benefit: [900, 0, 900]
