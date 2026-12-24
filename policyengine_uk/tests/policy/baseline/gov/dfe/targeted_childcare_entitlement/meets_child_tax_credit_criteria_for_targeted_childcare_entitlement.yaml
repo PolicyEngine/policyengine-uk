@@ -88,3 +88,73 @@
         child_tax_credit: 1
   output:
     meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true
+
+- name: Income after employee and personal pension contributions is exactly at the limit
+  # 34,190.06 of pay less 9,000.00 + 9,000.06 of contributions is 16,190.00.
+  period: 2024
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 34_190.06
+        employee_pension_contributions_reported: 9_000
+        personal_pension_contributions: 9_000.06
+    benunits:
+      benunit:
+        members: [person]
+        child_tax_credit: 1
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true
+
+- name: Income after employee and personal pension contributions is a penny over the limit
+  # 34,190.07 of pay less 9,000.00 + 9,000.06 of contributions is 16,190.01.
+  period: 2024
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 34_190.07
+        employee_pension_contributions_reported: 9_000
+        personal_pension_contributions: 9_000.06
+    benunits:
+      benunit:
+        members: [person]
+        child_tax_credit: 1
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: false
+
+- name: Statutory sick pay counts towards the income limit
+  # 16,000 of pay plus 690 of sick pay less 500 of contributions is 16,190.
+  # The partner's sick pay of 0.01 takes the second family over it.
+  period: 2024
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 16_000
+        statutory_sick_pay: 690
+        personal_pension_contributions: 500
+      second:
+        age: 40
+        is_benunit_head: true
+        employment_income: 16_000
+        statutory_sick_pay: 690
+        personal_pension_contributions: 500
+      partner:
+        age: 40
+        statutory_sick_pay: 0.01
+    benunits:
+      at_the_limit:
+        members: [first]
+        child_tax_credit: 1
+      over_the_limit:
+        members: [second, partner]
+        is_married: true
+        child_tax_credit: 1
+    households:
+      one:
+        members: [first]
+      two:
+        members: [second, partner]
+  output:
+    meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: [true, false]
