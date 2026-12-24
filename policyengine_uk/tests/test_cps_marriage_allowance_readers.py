@@ -738,3 +738,77 @@ def test_ctr_relief_facts_keep_the_debit_behind_supplied_allowances():
         "council_tax_reduction_income_tax_on_other_counted_income", year
     ) == pytest.approx([41_432, 3_486, 0], abs=0.01)
     assert simulation.branches == {}
+
+
+@pytest.mark.parametrize("supply_allowances", [False, True])
+def test_ctr_keeps_the_allowance_a_spouse_with_uncounted_interest_passes_on(
+    supply_allowances,
+):
+    """The interest uses £600 of the donor's allowance, counted or not.
+
+    The donor passes on £12,570 - £600 = £11,970. The £30,000 pension bears
+    (£30,000 - £12,570 - £11,970) x 20% = £1,092 and the interest no tax.
+    """
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            {"age": 70, "private_pension_income": 30_000},
+            {"age": 70, "savings_interest_income": 600},
+            child_age=None,
+            freeze=False,
+        ),
+        reform=changes(FULL_TRANSFER_ALL),
+    )
+    if supply_allowances:
+        simulation.set_input("allowances", year, [12_570, 12_570])
+        simulation.set_input(BASELINE_DEBIT, year, [0, 0])
+    assert simulation.calculate(
+        "cps_personal_allowance_transfer", year
+    ) == pytest.approx([11_970, -11_970])
+    for name in (
+        "income_tax_before_winter_fuel_payment_charge",
+        "council_tax_reduction_income_tax_on_other_counted_income",
+    ):
+        assert simulation.calculate(name, year) == pytest.approx([1_092, 0], abs=0.01)
+    assert simulation.calculate(
+        "council_tax_reduction_tax_deduction", year
+    ) == pytest.approx([1_092], abs=0.01)
+
+
+def test_ctr_keeps_a_couples_choice_not_to_split_their_income():
+    """Leaving out interest does not make a couple split their income.
+
+    Apart, the £40,000 pension bears £27,430 x 20% = £5,486. The £18,570 of
+    interest bears none: £12,570 is within the Personal Allowance, £5,000
+    within the starting band and £1,000 within the savings allowance. Split,
+    each spouse would pay £7,430 x 20% on £20,000 of pension and £8,285 x 20%
+    on £9,285 of interest, £6,286 in all. So they don't split, and the £5,486
+    on the pension is what they pay.
+    """
+    year = 2026
+    simulation = Simulation(
+        situation=couple(
+            year,
+            {
+                "age": 70,
+                "private_pension_income": 40_000,
+                "would_claim_marriage_allowance": False,
+            },
+            {
+                "age": 70,
+                "savings_interest_income": 18_570,
+                "would_claim_marriage_allowance": False,
+            },
+            child_age=None,
+            freeze=False,
+        ),
+        reform=changes({**NEUTRAL, "marriage_neutral_it.max_child_age": 0}),
+    )
+    assert simulation.calculate("meets_ma_neutral_tax_conditions", year).all()
+    assert not simulation.calculate("cps_elects_to_split_income", year).any()
+    for name in (
+        "income_tax_before_winter_fuel_payment_charge",
+        "council_tax_reduction_income_tax_on_other_counted_income",
+    ):
+        assert simulation.calculate(name, year) == pytest.approx([5_486, 0], abs=0.01)
