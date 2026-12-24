@@ -11,7 +11,12 @@
    ESA Regs 2008 Sch 8 para 35. UC Regs 2013 reg 66 lists the unearned income
    that counts and doesn't name it. So a colder winter raises household income
    by £25 a period for those who qualify and changes no other award.
+3. Income-related Employment and Support Allowance counts the group of the
+   person who has the award (reg 1A(3)(e)(ii)): the member of the couple who
+   reports it, or, for an award entered directly, one who can claim it.
 """
+
+from itertools import product
 
 import numpy as np
 import pytest
@@ -175,3 +180,76 @@ def test_a_held_award_goes_to_the_member_who_reports_it(with_component, expected
     assert simulation.calculate("claimant_or_partner_esa_income", 2025)[0] == 4_000
     # One cold period in the North East in 2025-26 x £25.
     assert simulation.calculate("cold_weather_payment", 2025)[0] == expected
+
+
+# Ages under and over State Pension age in 2025, in both orders.
+AGES = [(45, 42), (42, 45), (70, 45), (45, 70), (72, 70)]
+# Both sides of the 16-hour limit on a claimant's permitted work and the
+# 24-hour limit on a partner's work (ESA Regs 2008 regs 45(4) and 42(1)).
+HOURS = [0, 15, 16, 23, 24]
+
+
+def expected_holder(ages, hours, carer, head):
+    """The member (0 or 1) who has an award entered for the couple.
+
+    Work is paid £10 an hour. A claimant can work under 16 hours a week for up
+    to £195.50 (reg 45(4), April 2025), so 15 hours, £150, is permitted and 16
+    hours isn't."""
+    able = [
+        i
+        for i in (0, 1)
+        if ages[i] < 66 and hours[i] < 16 and (hours[1 - i] < 24 or carer == 1 - i)
+    ]
+    candidates = able or [0, 1]
+    if head in candidates:
+        return head
+    return max(candidates, key=lambda i: ages[i])
+
+
+@pytest.mark.parametrize("components", [(None,), (0, 1)], ids=["default", "entered"])
+@pytest.mark.parametrize(
+    "region, payment", [("NORTH_EAST", 25), ("NORTHERN_IRELAND", 4.75)]
+)
+def test_an_entered_award_goes_to_the_member_who_can_claim_it(
+    region, payment, components
+):
+    """Every couple has £4,000 entered and no report. The payment turns on the
+    holder's support component, or on a member over State Pension age, who
+    brings the pensioner premium. With no component entered for anyone, the
+    model gives it to the holder."""
+    cases = product(
+        AGES, product(HOURS, repeat=2), (None, 0, 1), (None, 0, 1), components
+    )
+    people, benunits, households = {}, {}, {}
+    holders, payments = [], []
+    for number, (ages, hours, carer, head, component) in enumerate(cases):
+        members = [f"person_{number}_{i}" for i in (0, 1)]
+        for i, name in enumerate(members):
+            people[name] = {
+                "age": {2025: ages[i]},
+                "is_claimant_or_partner": {2025: True},
+                "is_benunit_head": {2025: i == head},
+                "is_carer_for_benefits": {2025: i == carer},
+                "weekly_hours": {2025: hours[i]},
+                "employment_income": {2025: 520 * hours[i]},
+            }
+            if component is not None:
+                people[name]["esa_includes_support_component"] = {2025: i == component}
+        benunits[f"couple_{number}"] = {
+            "members": members,
+            "esa_income": {2025: 4_000},
+            "would_claim_uc": {2025: False},
+        }
+        households[f"home_{number}"] = {"members": members, "region": {2025: region}}
+        holder = expected_holder(ages, hours, carer, head)
+        holders += [i == holder for i in (0, 1)]
+        payments.append(payment * (max(ages) > 66 or component in (None, holder)))
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("has_own_esa_award", 2025), holders
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("cold_weather_payment", 2025), payments, atol=0.001
+    )

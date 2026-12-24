@@ -6,6 +6,7 @@ from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
+    holds_entered_esa_award,
     is_payee_of_couple_award,
 )
 from policyengine_uk.variables.gov.dwp.esa_income import (
@@ -150,6 +151,7 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
             # WRA 2007 s.1(3)(c): not a member who has reached pensionable age.
             can_claim=~person("is_SP_age", period),
             couple=couple,
+            entered_holder=holds_entered_esa_award(person, period, couple),
         )
         receiving_esa = (person("esa_contrib", period) > 0) | (
             receiving_income_related_esa
