@@ -18,15 +18,13 @@ by their pension contributions, up to the annual limit for relief in
 - the person's relevant UK earnings
   ([s. 189(2)](https://www.legislation.gov.uk/ukpga/2004/12/section/189)),
   which the model takes as taxable employment income: employment income
-  plus employer-paid Statutory Sick Pay and Statutory Maternity Pay
-  (`employment_benefits`, listed as relevant UK earnings in HMRC's
+  plus employer-paid Statutory Sick Pay, Statutory Maternity Pay and
+  Statutory Paternity Pay (`employment_benefits`) and taxable benefits in
+  kind (`benefits_in_kind`; see HMRC's
   [PTM044100](https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm044100)),
   less allowable employment expenses; plus trading profit after capital
   allowances and the trading allowance but before losses (a trading loss
-  counts as zero, and does not reduce employment earnings). Statutory
-  Paternity Pay is not yet counted; open pull request
-  [#2368](https://github.com/PolicyEngine/policyengine-uk/pull/2368) would
-  add it to taxable employment pay;
+  counts as zero, and does not reduce employment earnings);
 - raised towards `gov.hmrc.income_tax.reliefs.pension_contribution.basic_amount`
   (£3,600) where earnings are lower, but only by relief-at-source
   contributions ([s. 191(7)](https://www.legislation.gov.uk/ukpga/2004/12/section/191)).
