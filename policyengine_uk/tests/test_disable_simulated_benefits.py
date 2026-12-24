@@ -210,6 +210,18 @@ def test_the_reform_sets_the_awards_for_ten_years(reformed):
         assert sorted(int(str(p)[:4]) for p in periods) == expected, variable
 
 
+@pytest.mark.parametrize("key,on", [("2025", True), ("2026-04-06.2030-04-05", False)])
+def test_a_dated_switch_must_cover_the_dataset_year(key, on):
+    # The awards are set once, as the simulation is built, if the switch is on
+    # in 2025. A key for 2025 pays the reports for all ten years, and one that
+    # starts later pays none.
+    switch = "gov.contrib.policyengine.disable_simulated_benefits"
+    simulation = Simulation(situation=situation(), reform={switch: {key: True}})
+    periods = simulation.get_holder("esa_income").get_known_periods()
+    expected = range(DATASET_YEAR, DATASET_YEAR + YEARS_IN_FUTURE) if on else []
+    assert sorted(int(str(p)[:4]) for p in periods) == list(expected)
+
+
 @pytest.mark.parametrize("year", YEARS)
 def test_the_stored_awards_are_the_dataset_years_reports(reformed, year):
     # Every member's report, at its dataset-year amount in every year.

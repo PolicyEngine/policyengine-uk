@@ -1,4 +1,5 @@
-description: Disable simulated benefits.
+description: >-
+  Replaces simulated benefits with the amounts reported in the dataset year, in that year and the nine after it. The model sets those amounts once, when it builds the simulation, if this switch is on in its default input year (2025). So a dated change must cover the dataset year, and also 2025 if that is a different year. The amounts stay even if the change ends sooner. The Universal Credit rule for a qualifying young person reads this switch in each year, so keep it on for every year you calculate.
 values:
   2000-01-01: false
 metadata:
