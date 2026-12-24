@@ -54,13 +54,9 @@ class oxford_council_tax_reduction(Variable):
             / ctr.means_test.tariff_income_step
         )
 
+        # Applicable income leaves out Child Benefit, as Appendix 5 requires.
         annual_income = benunit("council_tax_reduction_applicable_income", period)
-        # Applicable income counts Child Benefit only where the applicant is
-        # the benefit unit's claimant, so only then is it taken off again.
-        child_benefit = benunit("child_benefit", period) * ~benunit(
-            "council_tax_reduction_head_applies_alone", period
-        )
-        weekly_income = max_(0, annual_income - child_benefit) / WEEKS_IN_YEAR
+        weekly_income = annual_income / WEEKS_IN_YEAR
         weekly_income += where(has_uc_award, 0, weekly_tariff_income)
         # Oxford City Council assesses an applicant without Universal Credit
         # under paragraphs 14 to 27, and one with it under Appendix 3, on

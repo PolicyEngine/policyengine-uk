@@ -381,6 +381,7 @@ def _check_raw_switches(effective_date):
     assert bool(purchase.additional.higher_rates_apply) == (
         effective_date >= HIGHER_RATES_START
     )
+    assert bool(purchase.main.first.relief_applies) == (effective_date >= RELIEF_START)
     # first.max holds 0 from 8 July 2020 to 30 June 2021, which
     # test_sdlt_dated_schedule_properties.py checks in
     # test_omitted_relief_ignores_buyer_status_under_any_rates.
