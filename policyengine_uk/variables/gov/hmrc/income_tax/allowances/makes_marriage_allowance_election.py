@@ -39,6 +39,7 @@ INDEPENDENT_OF_ELECTION = [
     "gift_aid_grossed_up",
     "gift_aid",
     "blind_persons_allowance",
+    "blind_persons_allowance_from_claim",
     "covenanted_payments",
     "charitable_investment_gifts",
     "other_deductions",
@@ -50,6 +51,7 @@ INDEPENDENT_OF_ELECTION = [
     "CB_HITC",
     "other_tax_credits",
     "married_couples_allowance",
+    "married_couples_allowance_from_claim",
 ]
 
 
@@ -289,7 +291,11 @@ class makes_marriage_allowance_election(Variable):
             # The other spouse's value, for each spouse.
             return person.benunit.sum(spouse * values) - spouse * values
 
-        married_couples_allowance_claimed = person.benunit.any(
+        # A claim for Married Couple's Allowance rules the transfer out, even if
+        # it gives nothing (s. 55B(2)(d)). An entered amount stands for a claim.
+        married_couples_allowance_claimed = person.benunit(
+            "claims_married_couples_allowance", period
+        ) | person.benunit.any(
             spouse & (person("married_couples_allowance", period) > 0)
         )
         # The couple's take-up: an election is made only where the spouse who

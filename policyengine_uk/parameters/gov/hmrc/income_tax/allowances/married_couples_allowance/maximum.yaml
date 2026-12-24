@@ -1,8 +1,8 @@
 description: Married Couple's Allowance is this amount before the reduction for income.
-# Income Tax Act 2007 s57 raises this amount by September CPI each year and
-# rounds the increase up to a multiple of £10. The model projects later years
-# from the last value below, so they can differ a little from rounding year by
-# year.
+# Income Tax Act 2007 s57 raises this by September CPI each year and rounds
+# the increase up to a multiple of £10, starting from the amount for the
+# year before. gov/hmrc/create_threshold_indexation.py projects the years after
+# the last one below in the same way.
 values:
   2015-04-06: 8_355
   2017-04-06: 8_445
@@ -20,11 +20,6 @@ metadata:
   unit: currency-GBP
   period: year
   label: Married Couple's Allowance maximum
-  uprating:
-    parameter: gov.economic_assumptions.indices.september_cpi_uprating
-    rounding:
-      type: upwards
-      interval: 10
   reference:
     - title: Income Tax Act 2007 s. 45
       href: https://www.legislation.gov.uk/ukpga/2007/3/section/45

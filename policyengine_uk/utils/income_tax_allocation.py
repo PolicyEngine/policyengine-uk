@@ -417,8 +417,9 @@ SUMS = {
 # The Personal Allowance is a whole number of pounds (``np.ceil`` in its
 # formula), which float32 holds exactly. Float32 rounding of adjusted net
 # income could move it by a pound only in the taper, above £100,000 of net
-# income, where ``_low_precision`` keeps the room anyway.
-EXACT = ("personal_allowance",)
+# income, where ``_low_precision`` keeps the room anyway. Blind Person's
+# Allowance from a claim is a whole number of pounds too.
+EXACT = ("personal_allowance", "blind_persons_allowance_from_claim")
 # The amounts the rate test reads beside net income and the allowances, which
 # hold them as parts: savings, dividends and property income in net income
 # with the trade loss relief taken off it, and pension relief in the

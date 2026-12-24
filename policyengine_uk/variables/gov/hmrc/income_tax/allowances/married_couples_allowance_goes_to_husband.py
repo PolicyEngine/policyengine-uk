@@ -8,10 +8,15 @@ class married_couples_allowance_goes_to_husband(Variable):
     documentation = (
         "Whether the couple married before 5 December 2005 and has not chosen "
         "the newer rules, so that the husband gets Married Couple's Allowance. "
-        "Otherwise the spouse or civil partner with the higher income gets "
-        "it. The default is true, because one of the couple was at least 70 "
-        "on that date. It has no effect unless exactly one of the couple is "
-        "a man."
+        "Otherwise the spouse or civil partner with the higher net income gets "
+        "it. The model does not know the date of a marriage, or a marriage "
+        "from a civil partnership. The default is true, because one of the "
+        "couple was at least 70 on that date. Enter false for a later "
+        "marriage, for a couple that has chosen the newer rules, and for a "
+        "civil partnership, also one between a man and a woman (the only "
+        "exception is a marriage from before that date converted into a civil "
+        "partnership, s. 45(2A)). It has no effect unless exactly one of the "
+        "couple is a man."
     )
     definition_period = YEAR
     default_value = True
