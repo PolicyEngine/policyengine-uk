@@ -1,0 +1,240 @@
+# A claimant's son is a member of the armed forces away on operations and
+# means to come home. The claimant keeps his bedroom (HB Regs 2006 reg
+# 13D(12), pension-age reg 13D(12); UC Regs 2013 Sch 4 para 11(4)-(5)(d)) and
+# there is no deduction for him as a non-dependant: HB reg 74(7)(g) and
+# pension-age reg 55(7)(g), from 1 April 2013 (SI 2013/665); NI regs 72(7)(g)
+# and 53(7)(g), from 20 February 2017 (SR 2016/326 as amended by SR 2016/432
+# reg 7); UC Sch 4 para 16(2)(j); SI 2012/2885 Sch 1 para 8(7)(e); SSI
+# 2021/249 reg 90(7)(e) and SSI 2012/319 reg 48(7)(e). The Welsh Council Tax
+# Reduction schemes have no such rule (WSI 2013/3029 Sch 1 para 3(7) and
+# Sch 6 para 5(7)).
+
+- name: A pension-age claimant keeps full Housing Benefit while a son is away on operations
+  # The son earns 28,080 / 52 = 540 a week, in the 2026-27 band from 485,
+  # 119.85 a week (6,232.20 a year). Rent is 190 a week. The Maidstone rates
+  # are 172.60 for one bedroom and 208.27 for two, so the whole rent is
+  # eligible only because the son's bedroom counts. Income is set to nil, as
+  # it is for a claimant on Guarantee Credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pension_age_claimant
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+      son:
+        age: 22
+        employment_income: 28_080
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        is_away_on_armed_forces_operations: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+      son_unit: &son_unit
+        members: [son]
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+        universal_credit_pre_benefit_cap: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+        child_benefit: 0
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [claimant, son]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 9_880
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    housing_benefit_non_dep_deductions: [0, 0]
+    housing_benefit: [9_880, 0]
+
+- name: The same son at home brings the deduction
+  # 9,880 - 6,232.20 = 3,647.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_age_claimant
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+      son:
+        age: 22
+        employment_income: 28_080
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        is_away_on_armed_forces_operations: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, false]
+    housing_benefit_non_dep_deductions: [6_232.20, 0]
+    housing_benefit: [3_647.80, 0]
+
+- name: Northern Ireland exempts the son in 2017-18, after the rule began
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &belfast
+    people:
+      claimant:
+        age: 45
+        is_household_head: true
+      son:
+        age: 20
+        housing_benefit_non_dep_gross_income: 18_720 # 360 a week
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        is_away_on_armed_forces_operations: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      son_unit: *son_unit
+    households:
+      home:
+        members: [claimant, son]
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+        tenure_type: RENT_PRIVATELY
+        rent: 5_000
+        savings: 0
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    household_benefits_individual_non_dep_deduction: [0, 0]
+
+- name: Northern Ireland has no exemption in 2016-17, before the rule began
+  # 360 a week is in the 2016-17 band from 338: 86.10 * 52 = 4,477.20.
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *belfast
+  output:
+    housing_benefit_non_dep_deduction_exempt: [false, false]
+    household_benefits_individual_non_dep_deduction: [0, 4_477.20]
+
+- name: Great Britain already exempts the son in 2016-17
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    <<: *belfast
+    households:
+      home:
+        members: [claimant, son]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 5_000
+        savings: 0
+  output:
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    household_benefits_individual_non_dep_deduction: [0, 0]
+
+- name: Universal Credit makes no housing cost contribution for the son
+  # 424.90 * 12 + 6,000 = 11,098.80. The contribution would be 96.55 * 12 =
+  # 1,158.60. The son's bedroom counts, so the size criteria give two.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 22
+        is_claimant_or_partner: true
+        employment_income: 28_080
+        is_away_on_armed_forces_operations: true
+    benunits:
+      renter_family:
+        members: [renter]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      son_family:
+        members: [son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, son]
+        rent: 6_000
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_WEST
+  output:
+    LHA_allowed_bedrooms: [2, 1]
+    uc_non_dep_deduction_exempt: [false, true]
+    uc_non_dep_deductions: [0, 0]
+    uc_housing_costs_element: [6_000, 0]
+    universal_credit: [11_098.80, 0]
+
+- name: England's pension-age Council Tax Reduction makes no deduction for the son
+  # At 540 a week the deduction would be 13.30 * 52 = 691.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &council_tax_claimant
+    people:
+      claimant:
+        age: 70
+      son:
+        age: 22
+        council_tax_reduction_non_dep_gross_income: 28_080
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        is_away_on_armed_forces_operations: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      son_unit: *son_unit
+    households:
+      home:
+        members: [claimant, son]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Scotland's Council Tax Reduction makes no deduction for the son
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *council_tax_claimant
+    households:
+      home:
+        members: [claimant, son]
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Wales's Council Tax Reduction still makes the deduction
+  # At 540 a week, 16.80 * 52 = 873.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *council_tax_claimant
+    households:
+      home:
+        members: [claimant, son]
+        country: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, false]
+    council_tax_reduction_non_dep_deductions: [873.60, 0]
