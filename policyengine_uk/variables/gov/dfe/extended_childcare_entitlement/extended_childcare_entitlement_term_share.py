@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day, term_starts
+from policyengine_uk.utils.childcare import working_parent_term_hours
 
 
 class extended_childcare_entitlement_term_share(Variable):
@@ -12,7 +12,10 @@ class extended_childcare_entitlement_term_share(Variable):
         "The share of the year's three terms, beginning on 1 April and 1 "
         "September of the year and 1 January of the next, that begin after "
         "the day the child attains the minimum age for the working parent "
-        "entitlement, each term a third of the year. A child is eligible "
+        "entitlement and in which the law gives hours at the child's age, "
+        "each term a third of the year. The minimum age and the hours are "
+        "those in force in each term: none before 1 September 2017, and "
+        "nine months in place of two years from 1 September 2024. A child is eligible "
         "from the first 1 January, 1 April or 1 September after the day its "
         "declaration has effect (SI 2022/1134 reg 27(1)(a)), which for a "
         "declaration made in advance is the day the child attains the "
@@ -32,12 +35,10 @@ class extended_childcare_entitlement_term_share(Variable):
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/25",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/27",
         "https://www.legislation.gov.uk/uksi/2016/1257/regulation/35/made",
+        "https://www.legislation.gov.uk/uksi/2017/785/made",
+        "https://www.legislation.gov.uk/uksi/2023/1330/regulation/2/made",
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.dfe.extended_childcare_entitlement
-        attains_minimum_age = add_months_to_yyyymmdd(
-            birth_day(person, period), 12 * p.young_child_minimum_age
-        )
-        starts = term_starts(period.start.year)
-        return sum(attains_minimum_age < start for start in starts) / len(starts)
+        hours = working_parent_term_hours(person, period, parameters)
+        return sum(term_hours > 0 for term_hours in hours) / len(hours)

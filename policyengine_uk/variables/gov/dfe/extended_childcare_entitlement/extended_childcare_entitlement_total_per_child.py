@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
+    term_parameter_instants,
     uses_legacy_childcare_inputs,
 )
 
@@ -16,8 +17,8 @@ class extended_childcare_entitlement_total_per_child(Variable):
         "schedule, the child's usage and the family's usage cap, over the "
         "terms the child is old enough for and not yet at school. Native "
         "awards intersect those terms and use the same qualifying-age "
-        "funding proxy as base hours in each common term, with the existing "
-        "annual hours and funding-year schedules. Supplied legacy annual "
+        "funding proxy as base hours in each common term, with the hours in "
+        "force in that term and the annual funding-year schedule. Supplied legacy annual "
         "shares or amounts retain their original annual calculation."
     )
     definition_period = YEAR
@@ -39,12 +40,15 @@ class extended_childcare_entitlement_total_per_child(Variable):
         qualifying_child = person(
             "extended_childcare_entitlement_qualifying_child", period
         )
+        # A supplied annual share names no terms, so it takes the hours and the
+        # minimum age of 30 April for the whole year.
+        annual = parameters(
+            term_parameter_instants(period.start.year)[0]
+        ).gov.dfe.extended_childcare_entitlement
         # A child below the minimum age in the middle of the year gets the
         # hours for that age in the terms after it reaches it.
-        hours_age = max_(age, p.extended_childcare_entitlement.young_child_minimum_age)
-        weekly_hours = (
-            p.extended_childcare_entitlement.hours.calc(hours_age) * qualifying_child
-        )
+        hours_age = max_(age, annual.young_child_minimum_age)
+        weekly_hours = annual.hours.calc(hours_age) * qualifying_child
         child_usage = person("max_free_entitlement_hours_used", period)
         family_usage = person.benunit("maximum_extended_childcare_hours_usage", period)
         hours_used = min_(min_(weekly_hours, child_usage), family_usage)
