@@ -1,3 +1,11 @@
+## [3.19.2] - 2026-12-24
+
+### Fixed
+
+- The `baseline` of a `Microsimulation` built with a reform is now a `Microsimulation` too, so its results are weighted and sum to population totals. It was a plain `Simulation`, whose results added up the sample. Code that weights those results itself must stop, or it counts the weights twice.
+- The weekly `uv.lock` refresh keeps policyengine-core at the version the tests qualify and upgrades every other dependency. It used to move core to its newest release, so its pull request failed whenever core had released since.
+
+
 ## [3.19.1] - 2026-12-24
 
 ### Fixed
