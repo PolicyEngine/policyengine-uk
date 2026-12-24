@@ -1,3 +1,10 @@
+## [3.19.1] - 2026-12-24
+
+### Fixed
+
+- Charge ordinary residential SDLT before 4 December 2014 on the whole price at the rates then in force, charge SDLT rather than LBTT on Scottish purchases before 1 April 2015, return zero for each LBTT component when the household is not liable for LBTT, and give first-time buyers' relief only from its start on 22 November 2017 when a reform raises its price limit.
+
+
 ## [3.19.0] - 2026-12-24
 
 ### Added
