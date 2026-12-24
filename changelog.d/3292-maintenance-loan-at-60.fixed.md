@@ -1,0 +1,1 @@
+The maintenance loan for students aged 60 or over now falls by £1 for each complete step of household income and stops where it would be under £50, as regulation 80C says, instead of at £43,835. The parameter gov.dfe.maintenance_loans.over_60.maximum_income is removed.

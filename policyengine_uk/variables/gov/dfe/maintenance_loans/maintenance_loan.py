@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.variables.gov.dfe.maintenance_loans.maintenance_loan_living_arrangement import (
     MaintenanceLoanLivingArrangement,
 )
@@ -13,12 +14,15 @@ class maintenance_loan(Variable):
     documentation = (
         "Approximate full-time England maintenance loan. "
         "This models the 2025/26 and 2026/27 full-year schedules, including the special-support schedule "
-        "and the separate loan-for-living-costs schedule for students aged 60 or over. "
+        "and the separate loan for living costs for students aged 60 or over, which falls by £1 for each complete "
+        "step of household income over the threshold and is nil below £50 (Education (Student Support) Regulations "
+        "2011 reg 80C). "
         "It relies on proxy variables for eligibility, living arrangement, and assessed household income "
         "when those are not provided explicitly."
     )
     definition_period = YEAR
     unit = GBP
+    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C"
 
     def formula(person, period, parameters):
         age = person("age", period)
@@ -130,12 +134,15 @@ class maintenance_loan(Variable):
         )
 
         over_60 = p.over_60
-        over_60_reduction = max_(0, income - threshold) / over_60.reduction_per_pound
-        over_60_amount = where(
-            income > over_60.maximum_income,
-            0,
-            max_(over_60.minimum_amount, over_60.max_amount - over_60_reduction),
+        # Reg 80C(2) takes off £1 for every complete £4.16 (2026/27) above the
+        # threshold, so count whole steps in pence. Reg 80C(3) pays nothing
+        # where that leaves less than £50. There is no upper income figure.
+        over_60_excess = max_(0, whole_pence(income) - whole_pence(threshold))
+        over_60_reduction = np.floor(
+            over_60_excess / whole_pence(over_60.reduction_per_pound)
         )
+        over_60_loan = over_60.max_amount - over_60_reduction
+        over_60_amount = where(over_60_loan < over_60.minimum_amount, 0, over_60_loan)
 
         amount = where(age >= 60, over_60_amount, standard_amount)
         return eligible * np.round(amount, 0)
