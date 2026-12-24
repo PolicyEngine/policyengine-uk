@@ -14,7 +14,9 @@ class support_for_mortgage_interest_loan_capital(Variable):
         "loan, enter the family's share. For a finance arrangement without "
         "interest, enter the price the provider paid less what the family has "
         "paid off. Leave out arrears, and most loans taken out while already on "
-        "one of the older benefits or Pension Credit. Nil unless entered: "
+        "one of the older benefits or Pension Credit. The debt is taken at the "
+        "date the loan started and brought up to date only on each anniversary. "
+        "Nil unless entered: "
         "mortgage_debt also holds debt on other property, so it does not fill "
         "this."
     )

@@ -305,9 +305,8 @@
     support_for_mortgage_interest_loan: [3_660, 0]
 
 - name: Income Support has a wait of 39 weeks
-  # The rate was 3.16% for 156 days and 3.66% for 209 of the 365 from 6
-  # April 2024: 3.44630% x 120,000 = 4,135.56. 39 weeks is 9 months, so 3/12
-  # of it.
+  # 39 weeks is 9 months, so the loan is for the last 3 of 12, when the rate was
+  # 3.66%: it had changed on 9 September 2024. 3/12 x 3.66% x 120,000.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -326,11 +325,12 @@
         members: [claimant]
         tenure_type: OWNED_WITH_MORTGAGE
   output:
-    support_for_mortgage_interest_loan: 1_033.89
+    support_for_mortgage_interest_loan: 1_098
     support_for_mortgage_interest_eligible: true
 
 - name: The lower limit applies to an Income Support claim from before 2009
-  # 3.44630% x 100,000.
+  # The rate was 3.16% for 156 days and 3.66% for 209 of the 365 from 6 April
+  # 2024: 3.44630% x 100,000.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -454,3 +454,185 @@
   output:
     support_for_mortgage_interest_loan: 0
     support_for_mortgage_interest_eligible: false
+
+- name: A wait that ends after a change of rate uses only the new rate
+  # The rate fell from 2.61% to 2.09% on 12 April 2021. The wait on Universal
+  # Credit was nine months, so 3/12 x 2.09% x 120,000.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 120_000
+        support_for_mortgage_interest_months_on_benefit: 0
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 627
+    support_for_mortgage_interest_eligible: true
+
+- name: A change of rate after the wait counts from its date
+  # The wait covers the first quarter. The rate was 2.65% up to day 249 of 366,
+  # and 3.16% for the last 117: (249 / 366 - 0.25) x 2,650 + 117 / 366 x 3,160.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+        support_for_mortgage_interest_months_on_benefit: 0
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 2_150.53
+    support_for_mortgage_interest_eligible: true
+
+- name: Income above the Pension Credit guarantee is set against each rate in turn
+  # Income is 3,400 above the guarantee. At 3.16% the interest is 3,160, so
+  # there is no loan for 156 days. At 3.66% it is 3,660: 209 / 365 x 260.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 75
+    benunits:
+      claimant_family:
+        members: [claimant]
+        pension_credit_income: 13_400
+        minimum_guarantee: 10_000
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    pension_credit: 0
+    support_for_mortgage_interest_loan: 148.88
+    support_for_mortgage_interest_eligible: true
+
+- name: A couple who move from Pension Credit to Universal Credit do not wait again
+  # Reg. 8(1)(ba) and (bb): one of them had the loan on Pension Credit, so the
+  # months on the benefit keep their default. 3.66% x 100,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_partner:
+        age: 68
+      younger_partner:
+        age: 55
+    benunits:
+      claimant_family:
+        members: [older_partner, younger_partner]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [older_partner, younger_partner]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_660
+    support_for_mortgage_interest_eligible: true
+
+- name: Insurance for one month takes only that month's loan
+  # Reg. 14A(2): the loan is 305 a month, and 1,000 of insurance in one month
+  # takes that month's 305. 11 x 305.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+        support_for_mortgage_interest_insurance_payments: 305
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_355
+    support_for_mortgage_interest_eligible: true
+
+- name: No loan in a year before the model's rates start
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: Insurance equal to the loan leaves none
+  # Reg. 14A(2). 9/12 x 3.66% x 87,654.32 = 2,406.11.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 87_654.32
+        support_for_mortgage_interest_months_on_benefit: 0
+        support_for_mortgage_interest_insurance_payments: 2_406.11
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: A homeowner whose claim starts with the year
+  # 9 of 12 months x 3.66% x 120,000 = 3,294.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 120_000
+        support_for_mortgage_interest_months_on_benefit: 0
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_294
+    support_for_mortgage_interest_eligible: true
