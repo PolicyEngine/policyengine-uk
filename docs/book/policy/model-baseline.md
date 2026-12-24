@@ -24,7 +24,7 @@ Parliament passed legislation to implement Universal Credit rebalancing reforms,
 
 ### Benefit uprating
 
-Annual benefit uprating applied 4.1% increases to state pensions and 1.7% to working-age benefits. The parameter files hold the published 2025-26 rates. The [benefit uprating index](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/benefit_uprating_cpi.yaml) projects working-age benefits after their last published rates, and the triple lock projects state pensions.
+Annual benefit uprating applied 4.1% increases to state pensions and 1.7% to working-age benefits. The parameter files hold the published 2025-26 rates. The [benefit uprating index](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/benefit_uprating_cpi.yaml) projects most working-age benefits after their last published rates. The Universal Credit standard allowance and health element have their own indices. The triple lock projects state pensions.
 
 ## 2024 reforms
 
@@ -54,7 +54,7 @@ The government reduced the [additional rate income tax threshold from £150,000 
 
 ### Spring Statement 2022
 
-The government announced an increase in the [National Insurance primary threshold from £9,880 to £12,570](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/thresholds/primary_threshold.yaml), aligning it with the personal allowance from 6 July 2022. The model reads the threshold at 30 April, so 2022-23 keeps £9,880 and £12,570 applies from 2023-24.
+The government announced an increase in the [National Insurance primary threshold from £9,880 to £12,570](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/thresholds/primary_threshold.yaml), aligning it with the personal allowance from 6 July 2022. The model reads the threshold at 30 April, so 2022-23 keeps £9,880 (£11,908 for people marked as full-year category A directors) and £12,570 applies from 2023-24.
 
 ### Autumn Budget 2021 (Health and Social Care Levy)
 
