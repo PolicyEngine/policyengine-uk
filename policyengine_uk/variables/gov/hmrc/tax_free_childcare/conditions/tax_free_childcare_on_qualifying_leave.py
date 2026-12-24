@@ -14,7 +14,9 @@ class tax_free_childcare_on_qualifying_leave(Variable):
         "leave uses the person's factual in_work and expected income. For a "
         "regulation 12 temporary absence, use "
         "tax_free_childcare_qualifying_temporary_absence only when its "
-        "prior-work and applicable child/account conditions are satisfied."
+        "prior-work and applicable child/account conditions are satisfied. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False

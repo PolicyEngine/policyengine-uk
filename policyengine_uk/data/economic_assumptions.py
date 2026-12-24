@@ -227,7 +227,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912). A pregnancy
 # and a Lifetime ISA withdrawal happen once, so their inputs pay or charge only
-# in the year they are given for. An input here that has no formula reads as its
+# in the year they are given for. A start-up period, an adopter's first year, a
+# foster child under 1 and leave from work last about a year at most. An input here that has no formula reads as its
 # default in any other year (Simulation._run_formula).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
@@ -238,7 +239,16 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "employment_income_tax_paid",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
+        "tax_free_childcare_on_adoption_leave",
+        "tax_free_childcare_on_carers_leave",
+        "tax_free_childcare_on_qualifying_leave",
+        "tax_free_childcare_on_shared_parental_leave",
+        "tax_free_childcare_qualifying_temporary_absence",
+        "tax_free_childcare_self_employment_start_up_period",
+        "uc_is_adopter_in_first_year",
         "uc_is_in_pregnancy_or_post_confinement_period",
+        "uc_is_in_startup_period",
+        "uc_is_responsible_foster_parent_of_child_under_one",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",

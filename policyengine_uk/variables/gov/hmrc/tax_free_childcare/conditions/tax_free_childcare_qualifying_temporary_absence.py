@@ -22,7 +22,9 @@ class tax_free_childcare_qualifying_temporary_absence(Variable):
         "birth or adoption dates, or account-specific windows. Annual or "
         "sick leave under regulation 14 alone, or a statutory-pay amount "
         "alone, does not establish this status. Other eligibility conditions, "
-        "including the adjusted net income limit, still apply."
+        "including the adjusted net income limit, still apply. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False

@@ -12,7 +12,9 @@ class uc_is_adopter_in_first_year(Variable):
         "matched with a child for adoption who is, or is intended to be, the "
         "responsible carer, other than a foster parent or close relative of "
         "the child. Such a claimant is subject to no work-related "
-        "requirements. An input: the model has no adoption data."
+        "requirements. An input: the model has no adoption data. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "the next year if the 12 months run into it."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/89"
     definition_period = YEAR

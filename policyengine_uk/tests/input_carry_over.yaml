@@ -18,7 +18,16 @@ stops:
   - best_start_pregnancy_weeks
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
+  - tax_free_childcare_on_adoption_leave
+  - tax_free_childcare_on_carers_leave
+  - tax_free_childcare_on_qualifying_leave
+  - tax_free_childcare_on_shared_parental_leave
+  - tax_free_childcare_qualifying_temporary_absence
+  - tax_free_childcare_self_employment_start_up_period
+  - uc_is_adopter_in_first_year
   - uc_is_in_pregnancy_or_post_confinement_period
+  - uc_is_in_startup_period
+  - uc_is_responsible_foster_parent_of_child_under_one
 
 carries:
   # A state, choice, right or stock that lasts until something changes it.
@@ -509,20 +518,11 @@ known_faults:
     - statutory_maternity_pay
     - statutory_paternity_pay
     - statutory_sick_pay
-    - tax_free_childcare_on_adoption_leave
-    - tax_free_childcare_on_carers_leave
-    - tax_free_childcare_on_qualifying_leave
-    - tax_free_childcare_on_shared_parental_leave
-    - tax_free_childcare_qualifying_temporary_absence
-    - tax_free_childcare_self_employment_start_up_period
     - travel_grant_abroad_placement
     - travel_grant_clinical_placement
     - travel_grant_eligible_expenses
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
-    - uc_is_adopter_in_first_year
     - uc_is_foster_parent_or_new_friend_or_family_carer
-    - uc_is_in_startup_period
-    - uc_is_responsible_foster_parent_of_child_under_one
     - uc_is_temporarily_absent_from_claimant_household
     - working_tax_credit_run_on
   3268:
