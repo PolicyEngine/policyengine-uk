@@ -2,6 +2,14 @@ import numpy as np
 
 from policyengine_uk.model_api import *
 
+# A 2026 value can reach the charge year in more than one step: a dataset grows
+# it to its last projected year, and Core grows it from there. The product of the
+# steps can then differ from the single ratio that moves the bands in its last
+# binary digits. This share of a band's threshold covers that and is under a
+# thousandth of a penny on the £5 million band, so a home worth a penny less
+# than a threshold stays below it.
+GROWTH_ROUNDING = 1e-12
+
 
 def surcharge_on_home(property_value, country, period, parameters):
     """The year's charge on one home per household, nil outside England.
@@ -21,6 +29,7 @@ def surcharge_on_home(property_value, country, period, parameters):
     charge_scale.thresholds = (
         np.array(charge_scale.thresholds, dtype=property_value.dtype)
         * (current_index / baseline_index)
+        * (1 - GROWTH_ROUNDING)
     ).tolist()
     in_england = country == country.possible_values.ENGLAND
     return where(in_england, charge_scale.calc(property_value), 0)
