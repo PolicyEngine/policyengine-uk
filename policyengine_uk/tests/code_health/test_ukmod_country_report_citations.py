@@ -9,7 +9,18 @@ the list.
 
 from pathlib import Path
 
+import pytest
+import yaml
+
 PARAMETERS_ROOT = Path(__file__).resolve().parents[2] / "parameters"
+
+# The report's names, and the addresses of the institute that published it:
+# one edition's link, .../working-papers/cempa/cempa7-20.pdf, names neither
+# model.
+MARKS_OF_THE_REPORT = ("ukmod", "euromod", "cempa", "iser.essex.ac.uk")
+
+# PolicyEngine Core loads both extensions as parameters.
+PARAMETER_EXTENSIONS = (".yaml", ".yml")
 
 STILL_CITE_THE_REPORT = {
     "gov/dwp/ESA/income/earn_disregard.yaml",
@@ -24,12 +35,48 @@ STILL_CITE_THE_REPORT = {
 }
 
 
+def files_citing_the_report(root):
+    """The parameter files under root that mention the report.
+
+    Reads the whole text, comments included. A file with a backslash is also
+    read as YAML, because a quoted string can spell a letter as an escape.
+    """
+    citing = set()
+    for path in sorted(root.rglob("*")):
+        if path.suffix not in PARAMETER_EXTENSIONS:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "\\" in text:
+            text += str(yaml.load(text, Loader=yaml.BaseLoader))
+        if any(mark in text.lower() for mark in MARKS_OF_THE_REPORT):
+            citing.add(path.relative_to(root).as_posix())
+    return citing
+
+
 def test_no_other_parameter_cites_the_ukmod_country_report():
-    paths = sorted(PARAMETERS_ROOT.rglob("*.yaml"))
-    assert paths
-    citing = {
-        path.relative_to(PARAMETERS_ROOT).as_posix()
-        for path in paths
-        if "ukmod" in path.read_text(encoding="utf-8").lower()
-    }
+    assert PARAMETERS_ROOT.is_dir()
+    citing = files_citing_the_report(PARAMETERS_ROOT)
     assert not citing - STILL_CITE_THE_REPORT
+
+
+@pytest.mark.parametrize(
+    "name, reference",
+    [
+        ("name.yaml", "UKMOD country report (EUROMOD), page 38"),
+        ("other_extension.yml", "UKMOD country report"),
+        (
+            "link_without_the_name.yaml",
+            "https://www.iser.essex.ac.uk/research/publications/working-papers/"
+            "cempa/cempa7-20.pdf#page=54",
+        ),
+        ("escaped_letter.yaml", '"UK\\u004dOD country report"'),
+    ],
+)
+def test_each_way_of_citing_the_report_is_found(tmp_path, name, reference):
+    folder = tmp_path / "gov"
+    folder.mkdir()
+    body = "values:\n  2015-04-01: 5\nmetadata:\n  reference: {}\n"
+    (folder / name).write_text(body.format(reference), encoding="utf-8")
+    official = "https://www.legislation.gov.uk/uksi/1996/207/schedule/6"
+    (folder / "official.yaml").write_text(body.format(official), encoding="utf-8")
+    assert files_citing_the_report(tmp_path) == {f"gov/{name}"}
