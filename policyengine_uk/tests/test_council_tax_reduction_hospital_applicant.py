@@ -33,6 +33,7 @@ def draw_couples(year, liability_entered):
                 country=str(rng.choice(["SCOTLAND", "WALES"])),
                 ages=(first, second),
                 stopped=rng.choice([None, AA_OR_DLA, PIP_OR_SCOTTISH], 2),
+                first_awarded=rng.random(2) < 0.3,
                 esa=rng.random(2) < 0.4,
                 earnings=rng.choice([0, 6_000, 12_000], 2),
                 pension=rng.choice([0, 6_000], 2),
@@ -59,6 +60,9 @@ def simulate(couples, year, named=None):
                 private_pension_income={year: int(couple["pension"][k])},
                 uc_is_ineligible_partner={year: couple["outside_award"] == k},
                 is_council_tax_reduction_applicant={year: named == k},
+                disability_benefit_first_awarded_during_hospital_stay={
+                    year: bool(couple["first_awarded"][k])
+                },
             )
             if couple["stopped"][k] is not None:
                 person[couple["stopped"][k]] = {year: True}
@@ -93,6 +97,16 @@ def premium_due(applicant, partner, scotland, universal_credit, year):
     2013/3029 Sch 7 paras 9 and 10, for a couple in the working-age scheme."""
     if not applicant["liable"] or applicant["esa"]:
         return False
+
+    def counts(person):
+        # "Was in receipt of", except that Scotland's own payments need only be
+        # what the person "would be in receipt of".
+        scottish_payment = scotland and year >= 2022
+        return person["stopped"] and (
+            not person["first_awarded"]
+            or (scottish_payment and person["stopped"] == PIP_OR_SCOTTISH)
+        )
+
     if universal_credit:
         # Scotland, para 12(8) and (9): a patient with a part in the award, or who
         # applies, is treated as having limited capability for work.
@@ -101,12 +115,12 @@ def premium_due(applicant, partner, scotland, universal_credit, year):
             and year >= 2022
             and applicant["award"]
             and not applicant["stopped"]
-            and partner["stopped"]
+            and counts(partner)
             and not partner["award"]
             and (year >= 2023 or partner["under_pension_age"])
         )
-    own_stay = applicant["stopped"] and applicant["under_pension_age"]
-    partners_stay = partner["stopped"] and partner["under_pension_age"]
+    own_stay = counts(applicant) and applicant["under_pension_age"]
+    partners_stay = counts(partner) and partner["under_pension_age"]
     if not scotland and partner["stopped"] == PIP_OR_SCOTTISH:
         partners_stay = False
     return bool(own_stay or partners_stay)
@@ -170,6 +184,7 @@ def test_unnamed_couple_gets_the_better_of_the_two_applications(
                 liable=liable[i, k],
                 esa=couple["esa"][k],
                 stopped=couple["stopped"][k],
+                first_awarded=couple["first_awarded"][k],
                 under_pension_age=not pension_age[i, k],
                 award=award[i, k],
             )

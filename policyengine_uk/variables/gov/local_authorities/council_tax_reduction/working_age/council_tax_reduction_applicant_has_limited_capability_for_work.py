@@ -41,7 +41,7 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
     )
 
     def formula(benunit, period, parameters):
-        with_premium = applicants_with_hospital_premium(benunit, period)
+        with_premium = applicants_with_hospital_premium(benunit, period, parameters)
         applicant = where(
             benunit.project(benunit.any(with_premium)),
             with_premium,
