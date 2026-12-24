@@ -15,7 +15,10 @@ class simulated_council_tax_less_discounts(Variable):
         "council_tax_discount_rate for the citations and for how the "
         "no-resident case differs between the three. Northern Ireland levies "
         "domestic rates rather than council tax and is zero throughout.\n\n"
-        "This figure is before exemptions, the section 11A and Welsh "
+        "It is zero where is_council_tax_exempt_dwelling is true, because no "
+        "tax is due on an exempt dwelling (section 4 of the Act, and section "
+        "72 in Scotland). Exemptions outside that test are not modelled. "
+        "This figure is before the section 11A and Welsh "
         "equivalent billing-authority determinations, the section 11B and 11C "
         "long-term-empty and second-home premiums and their Welsh "
         "counterparts in sections 12A and 12B, and Council Tax Reduction.\n\n"
@@ -36,4 +39,5 @@ class simulated_council_tax_less_discounts(Variable):
     def formula(household, period, parameters):
         gross = household("simulated_council_tax", period)
         discount_rate = household("council_tax_discount_rate", period)
-        return gross * (1 - discount_rate)
+        exempt = household("is_council_tax_exempt_dwelling", period)
+        return where(exempt, 0, gross * (1 - discount_rate))

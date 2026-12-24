@@ -1,0 +1,65 @@
+from policyengine_uk.model_api import *
+
+
+class is_council_tax_exempt_dwelling(Variable):
+    value_type = bool
+    entity = Household
+    label = "Home is exempt from council tax because of who lives there"
+    documentation = (
+        "Whether no council tax is due because of who lives in the home.\n"
+        "- England and Wales (SI 1992/558 article 3; in Wales from 1 April "
+        "2026, regulation 29 of WSI 2026/8): every resident aged 18 or over "
+        "is a student or similar (Class N, or Class X for Welsh care "
+        "leavers); everyone is under 18 (Class S); or everyone is severely "
+        "mentally impaired, alone or with students or similar (Class U). "
+        "Class U says 'occupied only', so a child under 18 who is neither "
+        "ends it.\n"
+        "- Scotland (SI 1997/728 Schedule 1 paragraphs 10, 18 and 23): "
+        "everyone is in one of those groups, in any mix.\n\n"
+        "Ages come from age, a verified severe mental impairment from "
+        "council_tax_liability_disregard_category, and students and similar "
+        "people from is_relevant_person_for_council_tax_exemption. "
+        "Northern Ireland has no council tax, so this is false there.\n\n"
+        "Not modelled: classes that turn on something else, such as armed "
+        "forces accommodation, annexes for dependent relatives, halls of "
+        "residence, visiting forces, diplomats and homes for Ukrainian "
+        "guests; a Welsh care leaver who lives with both a severely mentally "
+        "impaired person and a child; and whether the landlord rather than a "
+        "resident is liable, which can rule out Class U."
+    )
+    definition_period = YEAR
+    reference = (
+        "https://www.legislation.gov.uk/uksi/1992/558/article/3",
+        "https://www.legislation.gov.uk/wsi/2026/8/regulation/29/made",
+        "https://www.legislation.gov.uk/uksi/1997/728/schedule/1",
+    )
+
+    def formula(household, period, parameters):
+        people = household.members
+        minimum_age = parameters(
+            period
+        ).gov.local_authorities.council_tax.discounts.resident_minimum_age
+        under_18 = people("age", period) < minimum_age
+        category = people("council_tax_liability_disregard_category", period)
+        impaired = category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED
+        relevant = people("is_relevant_person_for_council_tax_exemption", period)
+
+        occupied = household.nb_persons() > 0
+        all_under_18 = ~household.any(~under_18)
+        # Class N looks at residents, who are 18 or over (LGFA 1992 s.6(5)).
+        residents_all_relevant = ~all_under_18 & ~household.any(~under_18 & ~relevant)
+        # Class U looks at every occupant.
+        all_impaired_or_relevant = household.any(impaired) & ~household.any(
+            ~impaired & ~relevant
+        )
+        england_and_wales = (
+            all_under_18 | residents_all_relevant | all_impaired_or_relevant
+        )
+        scotland = ~household.any(~under_18 & ~impaired & ~relevant)
+
+        country = household("country", period).decode_to_str()
+        return occupied & select(
+            [np.isin(country, ["ENGLAND", "WALES"]), country == "SCOTLAND"],
+            [england_and_wales, scotland],
+            default=False,
+        )
