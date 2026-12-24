@@ -393,22 +393,18 @@ def _detached_from(
 
 
 def _separate_copy(dataset):
-    """A copy of a UK dataset that shares nothing either holder can change:
-    its year objects, tables and metadata are its own.
+    """A copy of a UK dataset with year objects, tables, columns and metadata
+    of its own.
 
-    From pandas 3, a shallow copy of a table shares each column's memory only
-    until either table writes to it, so copying a large dataset costs little.
-    Earlier versions also share the writes, so they need a full copy.
+    Each column is copied in full. A shallow copy would share its memory, and
+    a write through ``Series.array`` reaches shared memory in pandas 3 too.
     """
     if isinstance(dataset, UKMultiYearDataset):
         years = dataset.datasets.values()
     else:
         years = [dataset] if isinstance(dataset, UKSingleYearDataset) else []
-    full = int(pd.__version__.split(".")[0]) < 3
     # deepcopy takes what this holds for an object in place of copying it.
-    tables = {
-        id(table): table.copy(deep=full) for year in years for table in year.tables
-    }
+    tables = {id(table): table.copy() for year in years for table in year.tables}
     return copy.deepcopy(dataset, tables)
 
 
@@ -902,9 +898,23 @@ class Simulation(CoreSimulation):
             ValueError: If the other simulation is a household subset
                 (``utils.household_subset``), whose dataset holds households
                 its populations leave out, or a branch with inputs of its own
-                that this simulation would not read. This simulation is left
-                as it was.
+                that this simulation would not read.
+
+        If it raises any error, this simulation is left as it was.
         """
+        before = self.__dict__.copy()
+        try:
+            self._install_populations(populations)
+        except BaseException:
+            # The steps below give this simulation new records and leave the
+            # old ones unchanged, so putting the old ones back undoes them.
+            self.__dict__.clear()
+            self.__dict__.update(before)
+            raise
+
+    def _install_populations(self, populations) -> None:
+        """The steps of ``build_from_populations``. They replace what this
+        simulation holds and never edit it in place."""
         donor = populations[self.tax_benefit_system.person_entity.key].simulation
         if donor is self:
             donor = None
@@ -966,7 +976,7 @@ class Simulation(CoreSimulation):
         if adopted or any(
             previous.get(key) is not pop for key, pop in populations.items()
         ):
-            self._cgt_operation_inputs.clear()
+            self._cgt_operation_inputs = set()
             self._cgt_warned_unused = False
         if isinstance(donor, Simulation):
             self._adopt_data_records(donor)
@@ -978,15 +988,22 @@ class Simulation(CoreSimulation):
 
         Core stores an input under the name of the branch it was set on, and a
         simulation reads its own branch's inputs before those of the branches
-        it was made from. So the branches that hold the copied inputs must be
-        ones both simulations read, in the same order.
+        it was made from. So for each variable and period with an input, both
+        simulations must read the same branch's.
         """
-        holding = {branch for _, keys, *_ in adopted for _, branch, _ in keys}
-        read, donors = (
-            [name for name in _visible_branch_names(simulation) if name in holding]
-            for simulation in (self, donor)
-        )
-        if read != donors:
+        holding = {}
+        for _, keys, *_ in adopted:
+            for name, branch, period in keys:
+                holding.setdefault((name, period), set()).add(branch)
+
+        def branches_read(simulation):
+            order = _visible_branch_names(simulation)
+            return [
+                next((branch for branch in order if branch in branches), None)
+                for branches in holding.values()
+            ]
+
+        if branches_read(self) != branches_read(donor):
             raise ValueError(
                 f"Cannot take the populations of branch {donor.branch_name!r} on "
                 f"branch {self.branch_name!r}, which would not read the inputs "
@@ -1016,7 +1033,18 @@ class Simulation(CoreSimulation):
             **self._cgt_input_provenance,
         }
         if getattr(self, "input_variables", None) is not None:
-            self.input_variables = self.get_known_variables()
+            # The populations look variables up in the donor's tax-benefit
+            # system, which need not have all of this one's. So list the inputs
+            # from what they hold, in the order get_known_variables gives.
+            held = {
+                name
+                for population in self.populations.values()
+                for name, holder in population._holders.items()
+                if holder.get_known_periods()
+            }
+            self.input_variables = [
+                name for name in self.tax_benefit_system.variables if name in held
+            ]
         # Whether the dataset leaves out a State Pension split depends on this
         # simulation's rules, not the donor's.
         self._update_split_exports()
