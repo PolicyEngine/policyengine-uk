@@ -5,7 +5,7 @@ values:
 metadata:
   unit: currency-GBP
   period: year
-  label: Parents' Learning Allowance household-income limit
+  label: Parents' Learning Allowance income limit
   reference:
     - title: Education (Student Support) Regulations 2011, regulation 47(3B), 2025/26
       href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01

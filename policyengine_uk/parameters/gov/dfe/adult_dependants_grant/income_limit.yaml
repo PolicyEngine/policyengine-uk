@@ -1,6 +1,6 @@
 description: Dependants' income above which no Adult Dependants' Grant is payable.
 metadata:
-  label: Adult Dependants' Grant household income limit
+  label: Adult Dependants' Grant income limit
   unit: currency-GBP
   period: year
   reference:

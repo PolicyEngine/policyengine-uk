@@ -191,6 +191,33 @@ def test_an_unmarried_partner_counts_from_25():
     np.testing.assert_allclose(learning, [2_024, 979, 979], atol=0.002)
 
 
+def test_what_comes_off_a_dependants_income():
+    # Reg. 42(2) and (5). A partner's £17,000 less £2,090 of pension
+    # contributions is £14,910. A child of 17 paid £15,000 pays 20% tax and 8%
+    # National Insurance over £12,570, £680.40, which leaves £14,319.60:
+    # £3,545 - £5,573.60 / 2 = £758.20.
+    negative = {
+        "adult_dependants_grant_has_other_adult_dependant": True,
+        "adult_dependants_grant_other_adult_income": -5_000,
+    }
+    families = [
+        family({"employment_income": 17_000, "employee_pension_contributions": 2_090}),
+        family({"employment_income": 17_000, "personal_pension_contributions": 2_090}),
+        family(
+            {"employment_income": 0},
+            child={
+                "age": 17,
+                "current_education": "UPPER_SECONDARY",
+                "employment_income": 15_000,
+            },
+        ),
+        family({"employment_income": 17_000}, negative),
+    ]
+    learning, adult = awards(families)
+    np.testing.assert_allclose(learning, [2_024, 2_024, 2_024, 979], atol=0.01)
+    np.testing.assert_allclose(adult, [463, 463, 758.20, 0], atol=0.01)
+
+
 def test_the_grants_are_paid_in_england_only():
     regions = ("LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
     families = [family({"employment_income": 12_746}, region=r) for r in regions]
