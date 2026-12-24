@@ -284,3 +284,40 @@ def test_a_neighbours_pension_split_leaves_another_pension_alone():
             alone.calculate(name, 2026)[0], abs=1e-4
         ), name
     assert beside.calculate("state_pension_flat_share", 2026)[1] == 0.5
+
+
+def test_neighbours_benefit_cap_totals_leave_housing_benefit_alone():
+    # A council tenant of 82 whose Pension Credit passports the whole rent.
+    def dated(**inputs):
+        return {name: {2026: value} for name, value in inputs.items()}
+
+    situation = {
+        "people": {
+            "old": dated(age=82, state_pension_reported=9_000),
+            "other": dated(
+                age=40, housing_benefit_individual_non_dep_deduction_eligible=True
+            ),
+        },
+        "benunits": {
+            "old": {"members": ["old"]},
+            "other": {
+                "members": ["other"],
+                **dated(
+                    benefit_cap_welfare_benefits=1_000,
+                    housing_benefit_pre_benefit_cap=400,
+                ),
+            },
+        },
+        "households": {
+            "old": {
+                "members": ["old"],
+                **dated(region="WALES", tenure_type="RENT_FROM_COUNCIL", rent=5_200),
+            },
+            "other": {"members": ["other"]},
+        },
+    }
+    simulation = Simulation(situation=situation)
+    # Council Tax Reduction first: it reads Universal Credit before the cap.
+    simulation.calculate("council_tax_benefit", 2026)
+    assert simulation.calculate("housing_benefit", 2026)[0] == pytest.approx(5_200)
+    assert simulation.calculate("uc_benefit_cap_welfare_benefits", 2026)[1] == 600
