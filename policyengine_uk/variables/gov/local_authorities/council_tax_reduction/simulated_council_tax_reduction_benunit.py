@@ -4,6 +4,10 @@ from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
 )
+from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    universal_credit_award,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_england_pensioner_scheme,
     is_newham_working_age,
@@ -74,23 +78,28 @@ def _scottish_bands_e_to_h_reduction(
 
     # Both reductions use the same income (SSI 2021/249 regs 38(2) and 42(2);
     # SSI 2012/319 reg 28(1)). Before April 2022 a claim with Universal Credit
-    # counted the Secretary of State's income figure plus the whole award (SSI
-    # 2012/303 reg 26). applicable_income follows the 2021 rules for those
-    # claims (#2937), which leave most of the award out.
-    whole_award = (
+    # counted the Secretary of State's income figure plus the award, including
+    # what is deducted from it to pay a third party (SSI 2012/303 reg 26).
+    # applicable_income follows the 2021 rules for those claims (#2937), which
+    # leave most of the award out. A supplied payment comes before the modelled
+    # award.
+    with_award = (
         pre_2022
         & ~pensioner
-        & benunit("council_tax_reduction_working_age_has_universal_credit", period)
+        & benunit("council_tax_reduction_universal_credit_award", period)
     )
     income = applicable_income
-    if whole_award.any():
+    if with_award.any():
+        award = where(
+            benunit("universal_credit", period) > 0,
+            universal_credit_award(benunit, period),
+            benunit("council_tax_reduction_working_age_universal_credit_award", period),
+        )
         income = where(
-            whole_award,
+            with_award,
             benunit("uc_earned_income_before_work_allowance", period)
             + benunit("uc_unearned_income", period)
-            + benunit(
-                "council_tax_reduction_working_age_universal_credit_award", period
-            ),
+            + award,
             income,
         )
     excess_income = max_(0, income - threshold * WEEKS_IN_YEAR)
@@ -116,8 +125,18 @@ class simulated_council_tax_reduction_benunit(Variable):
         "the rise in those bands' multipliers on 1 April 2017. The separate "
         "reduction is paid in full up to a weekly income threshold and then "
         "withdrawn at the same rate as the ordinary one. The model reads the "
-        "band from council_tax_band, which is band D unless entered. It "
-        "doesn't simulate second adult rebate."
+        "band from council_tax_band, which is band D unless entered. "
+        "Before April 2022 the separate reduction for a claim with Universal "
+        "Credit counts the income figure for the award plus the award (SSI "
+        "2012/303 reg 26). The model has no input for the two amounts that "
+        "regulation leaves out: transitional severe disability premium "
+        "payments from 26 November 2019, and the £500 payment to NHS and "
+        "social care workers from 25 February 2021. "
+        "Every scheme works by the week or day. The model multiplies weekly "
+        "amounts by 52, so it withdraws 364 days of a reduction from a bill "
+        "for 365 or 366, and just above the income where a reduction ends it "
+        "can still give a small award. "
+        "The model doesn't simulate second adult rebate."
     )
     definition_period = YEAR
     unit = GBP
@@ -222,6 +241,12 @@ class simulated_council_tax_reduction_benunit(Variable):
                 applicable_income,
                 non_dep_deductions,
             ),
+        )
+        # At the income where the withdrawal uses up a reduction, 32-bit inputs
+        # can leave a small fraction of a penny. An award that rounds to nothing
+        # is nothing, because other payments ask whether there is an award.
+        preliminary_award = where(
+            whole_pence(preliminary_award) > 0, preliminary_award, 0
         )
         capital = benunit("council_tax_reduction_assessable_capital", period)
         # Scottish councils count Part 2 capital for the reg 40 limit
