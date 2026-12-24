@@ -57,8 +57,17 @@ Eligibility is treated as binary and read straight from the dataset
 input `sda_reported`:
 
 ```python
-sda = (sda_reported > 0) * gov.dwp.sda.maximum * WEEKS_IN_YEAR
+sda_pre_overlap = (sda_reported > 0) * gov.dwp.sda.maximum * WEEKS_IN_YEAR
+sda = max(sda_pre_overlap - overlapping benefits, 0)
 ```
+
+The overlapping benefits (`gov.dwp.sda.overlapping_benefits`) are the State
+Pension without its additional pension, contributory ESA and JSA, Incapacity
+Benefit, Maternity Allowance and Widowed Parent's Allowance. The
+[Overlapping Benefits Regulations 1979](https://www.legislation.gov.uk/uksi/1979/597/contents)
+regulations 4 and 12 deduct them. Rules that turn on entitlement rather than
+payment, such as those for a partner in Tax-Free Childcare, read
+`sda_pre_overlap`.
 
 The model assumes recipients are entitled to the **maximum** age-related
 addition. This is a deliberate simplification: SDA was closed to new

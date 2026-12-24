@@ -1,0 +1,180 @@
+"""Severe Disablement Allowance after the overlapping benefits rules (#3409).
+
+SI 1979/597 reg 4(5)(a) deducts a contributory benefit from a non-contributory
+one, and reg 12 deducts the whole of it, except additional pension and
+graduated retirement benefit, from Severe Disablement Allowance.
+
+The rates are the basic rate plus the highest age-related addition in SSCBA
+1992 Schedule 4 Part III, typed in here from each April's text. The model
+gives every recipient that addition.
+"""
+
+import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from policyengine_uk import Simulation
+
+WEEKLY_RATE = {
+    2015: 74.65 + 11.15,
+    2016: 74.65 + 11.15,
+    2017: 75.40 + 11.25,
+    2018: 77.65 + 11.60,
+    2019: 79.50 + 11.90,
+    2020: 80.85 + 12.10,
+    2021: 81.25 + 12.15,
+    2022: 83.75 + 12.55,
+    2023: 92.20 + 13.80,
+    2024: 98.40 + 14.70,
+    2025: 100.05 + 14.95,
+    2026: 103.85 + 15.50,
+}
+OVERLAPPING = [
+    "state_pension",
+    "incapacity_benefit",
+    "maternity_allowance",
+    "jsa_contrib",
+    "esa_contrib",
+    "widowed_parents_allowance",
+]
+NOT_OVERLAPPING = ["iidb", "afcs", "war_widows_pension", "private_pension_income"]
+REGIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
+
+
+def simulate(people, year, reform=None, together=False):
+    """One simulation of people who each live alone, or all in one household
+    as separate benefit units."""
+    names = [f"p{i}" for i in range(len(people))]
+    groups = [names] if together else [[name] for name in names]
+    return Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in person.items()}
+                for name, person in zip(names, people)
+            },
+            "benunits": {f"b{name}": {"members": [name]} for name in names},
+            "households": {
+                f"h{i}": {
+                    "members": group,
+                    "region": {year: REGIONS[i % len(REGIONS)]},
+                }
+                for i, group in enumerate(groups)
+            },
+        },
+        reform=reform,
+    )
+
+
+@pytest.mark.parametrize("year", sorted(WEEKLY_RATE))
+def test_contributory_benefits_reduce_the_allowance_in_every_year_and_nation(year):
+    full = WEEKLY_RATE[year] * 52
+    people = []
+    expected = []
+    for name in OVERLAPPING:
+        # One nation for each amount: nothing, part of the award, and more
+        # than the award.
+        for amount, left in [(0, full), (1_000, full - 1_000), (full + 1, 0)]:
+            people.append({"age": 50, "sda_reported": 1, name: amount})
+            expected.append(left)
+    result = simulate(people, year).calculate("sda", year)
+    assert list(result) == pytest.approx(expected, abs=0.02)
+
+
+def test_a_pensioner_gets_the_pension_and_pension_credit_instead():
+    # Issue #3409: £9,000 of State Pension exceeds £119.35 x 52 = £6,206.20.
+    person = {"age": 75, "state_pension_reported": 9_000}
+    simulation = simulate([person, {**person, "sda_reported": 100}], 2026)
+    assert list(simulation.calculate("sda", 2026)) == [0, 0]
+    without, with_report = simulation.calculate("pension_credit", 2026)
+    assert without > 0
+    assert with_report == pytest.approx(without, abs=0.01)
+
+
+def test_the_exact_limit_leaves_nothing_and_a_pound_less_leaves_a_pound():
+    full = 119.35 * 52
+    people = [
+        {"age": 50, "sda_reported": 1, "incapacity_benefit": amount}
+        for amount in (full, full - 1, full + 1)
+    ]
+    result = simulate(people, 2026).calculate("sda", 2026)
+    assert list(result) == pytest.approx([0, 1, 0], abs=0.01)
+
+
+def test_additional_pension_does_not_reduce_the_allowance():
+    person = {
+        "age": 85,
+        "sda_reported": 1,
+        "basic_state_pension": 2_000,
+        "additional_state_pension": 3_000,
+    }
+    result = simulate([person], 2026).calculate("sda", 2026)
+    assert list(result) == pytest.approx([119.35 * 52 - 2_000], abs=0.02)
+
+
+def test_another_persons_benefit_does_not_reduce_the_allowance():
+    # A second family in the same household holds the pension.
+    people = [
+        {"age": 50, "sda_reported": 1},
+        {"age": 75, "state_pension": 12_000},
+    ]
+    result = simulate(people, 2026, together=True).calculate("sda", 2026)
+    assert list(result) == pytest.approx([119.35 * 52, 0], abs=0.02)
+
+
+def test_no_report_and_a_negative_report_pay_nothing():
+    people = [
+        {"age": 50, "sda_reported": 0},
+        {"age": 50, "sda_reported": -5},
+        {"age": 50, "sda_reported": 0, "incapacity_benefit": 3_000},
+    ]
+    assert list(simulate(people, 2026).calculate("sda", 2026)) == [0, 0, 0]
+
+
+def test_entitlement_survives_a_payment_reduced_to_nil():
+    person = {"age": 50, "sda_reported": 1, "incapacity_benefit": 8_000}
+    simulation = simulate([person], 2026)
+    assert simulation.calculate("sda", 2026)[0] == 0
+    assert simulation.calculate("sda_pre_overlap", 2026)[0] == pytest.approx(
+        119.35 * 52, abs=0.02
+    )
+
+
+def test_a_reform_to_the_rate_moves_the_balance():
+    reform = {"gov.dwp.sda.maximum": {"2026": 200}}
+    person = {"age": 50, "sda_reported": 1, "incapacity_benefit": 1_400}
+    result = simulate([person], 2026, reform=reform).calculate("sda", 2026)
+    assert list(result) == pytest.approx([200 * 52 - 1_400], abs=0.02)
+
+
+amounts = st.one_of(
+    st.just(0),
+    st.floats(0, 9_000, allow_nan=False).map(lambda amount: round(amount, 2)),
+)
+
+
+@settings(
+    max_examples=6,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
+)
+@given(
+    year=st.sampled_from(sorted(WEEKLY_RATE)),
+    people=st.lists(
+        st.fixed_dictionaries(
+            {
+                "age": st.integers(40, 90),
+                "sda_reported": st.sampled_from([0, 1, 4_000]),
+                **{name: amounts for name in OVERLAPPING + NOT_OVERLAPPING},
+            }
+        ),
+        min_size=8,
+        max_size=30,
+    ),
+)
+def test_the_balance_is_the_award_less_only_the_overlapping_benefits(year, people):
+    result = simulate(people, year).calculate("sda", year)
+    for person, paid in zip(people, result):
+        award = WEEKLY_RATE[year] * 52 if person["sda_reported"] > 0 else 0
+        overlap = sum(person[name] for name in OVERLAPPING)
+        assert paid == pytest.approx(max(award - overlap, 0), abs=0.03)
