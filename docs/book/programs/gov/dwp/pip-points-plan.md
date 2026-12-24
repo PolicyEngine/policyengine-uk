@@ -54,22 +54,31 @@ are parameters in `gov.dwp.pip.{daily_living,mobility}.descriptor_points`:
 
 - An activity with no descriptor scores nothing. A person with no descriptor
   for any activity of a component has -1 there: not assessed.
-- Total points given for the same year take precedence, and so does a
-  category of standard or enhanced given for the year. Descriptors for a later
-  year replace an earlier year's total or category.
+- You can also enter these points yourself. They then stand in place of the
+  person's descriptors for that and earlier years.
+- For a person with descriptors or activity points, the latest year with an
+  entry of any kind decides. Within a year, a category of standard or enhanced
+  comes first, then total points, then activity points entered, then
+  descriptors.
+- Each of these entries carries forward to later years until the person has one
+  for a later year.
 - A category given for one person in a year is stored for everyone in the
   simulation, with NONE for anyone not given one. The model can't tell that
-  NONE from one the user entered. So for a person who has a descriptor for
-  that or an earlier year, NONE counts as not given, and their own latest
-  evidence decides the award. To say that a person with descriptors has no
-  award, enter total points of 0 for the year. This goes component by
+  NONE from one the user entered. So for a person who has a descriptor or
+  activity points for that or an earlier year, NONE counts as not given, and
+  their own latest evidence decides the award. To say that such a person has no
+  award, enter total points of 0 for the year, and no standard or enhanced
+  category for the same year, which would come first. This goes component by
   component: mobility descriptors do nothing for daily living.
 - `pip_dl_category` and `pip_m_category` still read back as NONE for that
-  person in a year with a category input. `pip_dl`, `pip_m`,
-  `adp_daily_living` and `adp_mobility` hold the award.
-- A person with total points and no descriptors for a component gets no award
-  of it in a year when someone else has a category for it. Give everyone a
-  category for that year, or enter points or descriptors for everyone instead.
+  person in a year with a category input. In the same way
+  `pip_dl_activity_points` and `pip_m_activity_points` read back as -1 for a
+  person left out in a year when they are entered for someone else. `pip_dl`,
+  `pip_m`, `adp_daily_living` and `adp_mobility` hold the award.
+- A person with total points, but no descriptors or activity points for a
+  component, gets no award of it in a year when someone else has a category for
+  it. Give everyone a category for that year, or enter points or descriptors for
+  everyone instead.
 - A descriptor carries forward to later years until the person has a new one
   for that activity.
 
@@ -88,9 +97,9 @@ A person whose award uses the Scottish schedule (`uses_adp`) is scored on
 `gov.social_security_scotland.adult_disability_payment.{daily_living,mobility}.descriptor_points`,
 so a reform to PIP's points leaves their award alone. The inputs
 `adp_daily_living_category` and `adp_mobility_category` follow the rules above
-for a person with descriptors, and come before a PIP category for the same
-year. For a person without descriptors they come before all PIP inputs,
-whatever the year.
+for a person with descriptors or activity points, and come before a PIP category
+for the same year. For anyone else they come before all PIP inputs, whatever
+the year.
 
 ```{admonition} Status, December 2026
 A first step merged on 21 October 2026 as
@@ -106,8 +115,9 @@ a category given for an earlier year carries forward unless those points are
 for a later year than it; with neither, the category is NONE
 (`policyengine_uk/utils/pip.py`). In December 2026 the descriptor inputs above
 were added. They follow the same rule: a person's latest points decide,
-whether from a total or from descriptors. A NONE category hides the total
-points of a person who has no descriptors for that component.
+whether from a total, from descriptors or from activity points. A NONE category
+hides the total points of a person who has no descriptors or activity points
+for that component.
 
 Since [microcosm #1550](https://github.com/PolicyEngine/microcosm/pull/1550)
 (merged 10 November 2026), a late stage of Microcosm UK's build draws each
