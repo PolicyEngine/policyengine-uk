@@ -264,9 +264,13 @@ def test_population_outputs_still_depend_on_the_population():
     assert changed_outputs(rich, values=rich) == DEPEND_ON_THE_POPULATION
 
 
-@pytest.mark.parametrize("name", sorted(KNOWN_FAILURES))
-def test_known_failure_still_fails(name):
-    assert changed_outputs([name]) - DEPEND_ON_THE_POPULATION
+def test_known_failures_still_fail():
+    fixed = {
+        name
+        for name in KNOWN_FAILURES
+        if changed_outputs([name]) <= DEPEND_ON_THE_POPULATION
+    }
+    assert not fixed, "Remove these from KNOWN_FAILURES"
 
 
 def test_the_lists_name_real_variables():
