@@ -165,3 +165,99 @@
     uc_non_dep_deductions: [0, 0]
     uc_housing_costs_element: [6_000, 0]
     universal_credit: [11_098.80, 0]
+
+- name: A shared home gives the shared accommodation rate in Housing Benefit too
+  # Reg 13D(2)(a)(ii).
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        is_household_head: true
+      sister:
+        age: 33
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        has_normal_home_elsewhere: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      sister_unit:
+        members: [sister]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, sister]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        is_shared_accommodation: true
+        rent: 5_000
+  output:
+    housing_benefit_LHA_category: [A, A]
+    LHA_category: [A, A]
+
+- name: A visitor and her child entered as their own family have no bedroom
+  period: 2026
+  input:
+    people:
+      renter: &visited_renter
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      daughter:
+        age: 40
+        is_claimant_or_partner: true
+        has_normal_home_elsewhere: true
+      grandchild:
+        age: 8
+        is_claimant_or_partner: false
+        has_normal_home_elsewhere: true
+    benunits:
+      renter_family:
+        members: [renter]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      daughter_family:
+        members: [daughter, grandchild]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home: &visited_home
+        members: [renter, daughter, grandchild]
+        rent: 15_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    benunits:
+      renter_family:
+        housing_benefit_LHA_allowed_bedrooms: 1
+        LHA_allowed_bedrooms: 1
+
+- name: The input does nothing for a child entered in the renter's own family
+  # The model takes the child to be the renter's own, so both benefits give the
+  # child a bedroom, as they do without the input. The daughter has none.
+  period: 2026
+  input:
+    people:
+      renter: *visited_renter
+      daughter:
+        age: 40
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        has_normal_home_elsewhere: true
+      grandchild:
+        age: 8
+        is_claimant_or_partner: false
+        has_normal_home_elsewhere: true
+    benunits:
+      family:
+        members: [renter, daughter, grandchild]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+    households:
+      home: *visited_home
+  output:
+    housing_benefit_LHA_allowed_bedrooms: 2
+    LHA_allowed_bedrooms: 2
