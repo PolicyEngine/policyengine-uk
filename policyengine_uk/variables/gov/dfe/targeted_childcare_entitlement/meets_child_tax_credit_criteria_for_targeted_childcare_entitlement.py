@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class meets_child_tax_credit_criteria_for_targeted_childcare_entitlement(Variable):
@@ -19,9 +20,9 @@ class meets_child_tax_credit_criteria_for_targeted_childcare_entitlement(Variabl
         # 1(2), "eligible child"): the income before TCA 2002 s.7(2) lifts the
         # tax credit income test, not the nil income the test then applies to.
         gross_income = benunit("tax_credits_current_year_income", period)
-
-        return (
-            child_tax_credit
-            & ~working_tax_credit
-            & (gross_income <= p.income_limit.tax_credits)
+        # A calculated income can be stored slightly off its whole pennies.
+        within_limit = whole_pence(gross_income) <= whole_pence(
+            p.income_limit.tax_credits
         )
+
+        return child_tax_credit & ~working_tax_credit & within_limit

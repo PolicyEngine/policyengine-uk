@@ -1,0 +1,10 @@
+#!/bin/bash
+set -u
+( uv run --no-sync policyengine-core test policyengine_uk/tests/policy/baseline/gov/dwp/tax_credits policyengine_uk/tests/policy/baseline/gov/dfe/targeted_childcare_entitlement policyengine_uk/tests/policy/baseline/finance/benefit/family/tax_credits.yaml policyengine_uk/tests/policy/baseline/finance/benefit/family/esa_income/esa_income_means_test.yaml policyengine_uk/tests/policy/baseline/finance/benefit/family/legacy_award_readers/passports.yaml policyengine_uk/tests/policy/baseline/finance/benefit/means_tests_young_person_income.yaml policyengine_uk/tests/policy/baseline/gov/dwp/tax_credits_pension_credit_passport.yaml policyengine_uk/tests/policy/baseline/gov/dwp/tax_credits_state_pension_step_one.yaml policyengine_uk/tests/policy/baseline/gov/dwp/means_test_income_members.yaml policyengine_uk/tests/policy/baseline/gov/dwp/jsa_contrib/assessed_awards.yaml policyengine_uk/tests/policy/baseline/gov/hmrc/income_tax/deductions/payroll_giving.yaml policyengine_uk/tests/policy/baseline/gov/hmrc/income_tax/rent_a_room/rent_a_room_relief.yaml policyengine_uk/tests/policy/baseline/gov/hmrc/isa/isa_income.yaml policyengine_uk/tests/policy/baseline/household/income/property_income_after_finance_costs.yaml policyengine_uk/tests/policy/baseline/gov/dwp/pension_credit/guarantee_credit/child_amount_tax_credit_award.yaml -c policyengine_uk ) > out0.txt 2>&1 & p0=$!
+( uv run --no-sync python -m pytest -q --maxfail=30 -n 4 --dist worksteal policyengine_uk/tests/test_tax_credits_state_pension_step_one_properties.py policyengine_uk/tests/test_targeted_childcare_guarantee_credit_properties.py policyengine_uk/tests/test_single_precision.py policyengine_uk/tests/test_tax_credits_pension_credit_passport_properties.py ) > out1.txt 2>&1 & p1=$!
+rc=0
+wait $p0 || rc=1
+wait $p1 || rc=1
+echo "@@@@ 0"; grep -v "Warning\|^$" out0.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out0.txt | head -60
+echo "@@@@ 1"; grep -v "Warning\|^$" out1.txt | tail -90; echo "-- failures"; grep -a "^FAILED\|^E  \|Error: " out1.txt | head -60
+echo "@@@@ end"; exit $rc
