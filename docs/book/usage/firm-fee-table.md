@@ -2651,122 +2651,7 @@ What the rows leave out:
 | `care_inspectorate_wales.penalty_notice_notifications` | Welsh Ministers (Care Inspectorate Wales) | flat | input: cIW penalty notices to the provider, notification requirements | Wales | 2019-07-01 | Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 5 and Sch 1, in force 1 July 2019; level 4 on the standard scale is £2,500 (Sentencing Act 2020 s.122) |
 | `care_inspectorate_wales.penalty_notice_annual_return_or_information` | Welsh Ministers (Care Inspectorate Wales) | flat | input: cIW penalty notices to the provider, annual return or information | Wales | 2019-07-01 | Regulated Services (Penalty Notices) (Wales) Regulations 2019 (WSI 2019/887) reg 4, in force 1 July 2019 |
 
-## The industry checks of 24 December 2026
-
-Four checks (by industry, by payee, by penalty regime, and of Welsh and Northern
-Irish penalties) found rules and fee lines the list did not have. Most of the fixed fees and fixed penalties in the
-first batch, eleven of the twelve items ruled for the second, some in part, and
-most of the items ruled for later in the second and fourth checks are now rows above. A penalty is a
-row only where the law states the sum or a formula and a business is liable;
-where the law gives only a maximum or range, a court, regulator or council
-chooses, or a person is liable, it is documented. These parts are not coded:
-
-- **Blocked until a person reads the source**, because the sites refused automated
-  reading: Gas Safe Register registration fees, the Law Society of Scotland Client
-  Protection Fund contribution and accounts fee, and the ICO's fixed penalties for
-  not paying the data protection fee (Data Protection Act 2018 s.158).
-- **No current amount read**: the Scottish Letting Agent Register fee (no fee
-  provision found in SSI 2016/432) and the Scottish property factor registration
-  fee (£200 or £750 under SSI 2024/274, uprated by CPI each 1 April from 2025; the
-  uprated sums are not on legislation.gov.uk); waste carrier registration in
-  Scotland and Wales (the SEPA page was not found and the NRW site refused); the
-  Welsh mineral site monitoring fee (a sum the Welsh Ministers publish); Scottish
-  seed potato fees (only the 2015 text is published) and the other lines of the
-  Scottish seed fee schedules in SSI 2026/13 (three lines are coded); Scottish
-  licensed premises gaming machine permits, prize gaming permits and the £50
-  gaming machine notification fee; Clean Air Zone penalties other than Bristol's. Family entertainment centre permit fees apply in England and Wales
-  only (SI 2007/454 reg 3). The ULEZ and Bristol pages state no increased amount,
-  so no increased row is coded for them.
-- **Fixed but not coded**: the energy certificate penalties for other breaches
-  (£1,000, £500, £300 and £200 under SI 2012/3118 reg 38(1)(b) to (e) and SR
-  2008/170 reg 35(1)(b) to (e)), which turn on the breach found.
-- **Parts that need each case's own figures**: the CIS penalties at 6 and 12 months
-  (the greater of £300 and 5% of the deductions on each return, or more where
-  information is withheld) and the £3,000 cap on the first two penalties; the energy
-  certificate penalty of 12.5% of rateable or net annual value with its £500
-  minimum and £5,000 maximum; the lesser amount an authority may accept for an early waste fixed penalty.
-- **Owed by a person, not the firm**, so documented as for other professional
-  registers: IPReg fees of individual attorneys, approved driving instructor
-  registration and trainee licences, and the yearly registration fees of dentists,
-  nurses, health professionals, doctors and architects.
-- **Not a charge or payment set by rule**: the single source defence contract
-  profit rate (a price term), nuclear third-party liability cover (an amount of
-  cover; the premium is a market price), FSCS deposit compensation paid to a company
-  (a capped refund of its own money), and Electoral Commission party registration
-  fees (paid by a political party). Water company automatic penalties wait for the
-  instrument to be made. The minimum energy efficiency penalties on business
-  premises are maxima set case by case.
-- **Second check, built later or waiting for a read**: 26 further items were
-  ruled for later. The Northern Ireland pass below covers nine of them (seven built,
-  two documented), the fourth check two more (the waste carrier penalty and CBT
-  certificate books), and the later-items pass below 11 more. The other four still
-  wait for a person to read the source: the HGV road user levy penalty, the Scottish
-  road works inspection fee, CILEx Regulation fees and the Law Society of Northern
-  Ireland Compensation Fund.
-- **Northern Ireland pass (second check)**: NIEA UK ETS charges, HSENI asbestos and
-  explosives storage fees, petroleum-spirit, dog breeding and society lottery fees,
-  firearms dealer certificates, the fish dealer's licence and the taxi operator
-  application fee are rows above. Not coded: NIEA WEEE and batteries charges (only
-  the 2014 and 2009 texts are published, and later changes were not checked),
-  explosives manufacture and larger storage licences (an hourly charge), taxi
-  operator grant fees (in a fee guide that was not read), and Street Works Register
-  notice fees (£21.68 per notice, but nil when sent electronically, as notices now
-  are).
-- **Fourth check (Wales and Northern Ireland penalties)**: the Welsh environmental,
-  marine licensing, workplace recycling, food waste to sewer, single-use plastics and
-  vapes fixed penalties, the Welsh food promotion penalty, and the Northern Ireland
-  waste duty of care and carrier penalties are rows above, with the England and Wales
-  waste carrier penalty and DVSA CBT certificate books. Of the 28 items in that
-  check, 9 were built in that pass and Northern Ireland HMO penalties are documented
-  (the council sets the sum); the later-items pass below covers the other 18.
-- **Later-items pass (second and fourth checks)**: 25 items are rows above. From the
-  second check: smoke-free sign penalties (England, Wales and Northern Ireland),
-  carrier bag penalties in England, LBTT and Land Transaction Tax late return
-  penalties, rates information penalties (England and Wales, and Scotland), the
-  London HGV Safety Permit, Lorry Control Scheme (operator) and Blackwall and
-  Silvertown tunnel penalties, single-use plastic penalties in England, the Scottish
-  fly-tipping penalty, drink-drive rehabilitation course fees and Company Names
-  Adjudicator fees. From the fourth check: Welsh Revenue Authority penalties on land
-  transaction tax, landfill disposals tax and information notices, visitor
-  accommodation register penalties (from 1 April 2027), the Welsh rates change of
-  circumstances penalty, Northern Ireland marine penalties, carrier bag penalties in
-  Wales and Northern Ireland, Welsh street works penalties, Care Inspectorate Wales
-  penalty notices to providers, and the Northern Ireland commercial waste receptacle,
-  planning, sunbed, vehicles on a road and abandoned vehicle penalties. Not coded:
-  employment intermediary report penalties (the law sets only maxima; HMRC's £250,
-  £500 and £1,000 scale is practice), the Welsh minimum unit price penalty and the
-  night noise penalty for licensed premises (both go to a person, not the business),
-  and Natural Resources Wales WEEE, batteries, shipment, UK ETS and species charges
-  (the sums are in a PDF that was not opened, and the NRW site refused). Also not
-  coded within built items: the penalties at 6 and 12 months for a late LBTT, LTT or
-  LDT return and the Scottish assessor penalties for property on the roll (each the
-  greater of a sum and a share of the tax or rateable value), the driver's £130
-  Lorry Control penalty, individuals' sums in the marine penalties, daily penalties
-  that are maxima, the cap on the rating information daily penalty (the firm
-  enters days within it), Scottish LBTT late payment penalties (not read), and Care
-  Inspectorate Wales offences in Schedules 2 to 6 and 5A of WSI 2019/887 (not read).
-- **Second check, not coded within built items**: the P11D(b) and employment-related
-  securities late return penalties (the provisions were not read); Pillar Two
-  penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
-  clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
-  only as made, with lower sums); the Scottish single-use vapes penalties (the
-  regulations were not read); the charge certificate stage of London LEZ and Scottish
-  LEZ penalties; the 2007 street works sums before 5 January 2026.
-- **Second check, documented only**: Civil Nuclear Constabulary charges are agreed
-  for each nuclear operator, so they are an amount for the firm to supply; no row
-  is added yet. Self
-  Assessment, partnership return and Making Tax Digital penalties fall on the owner
-  (household side). DVSA graduated fixed penalties for drivers' hours and
-  overloading are given to the driver. Companies House penalties for Companies Act
-  offences are chosen by the registrar. Platform reporting, ESOS and single source
-  contract penalties set only maxima; such regimes are not searched further.
-
-The list will be called checked only when the closed tasks are done (the fixed-sum
-penalty regimes left to read, and a nation pass over every row that is not UK-wide)
-and two further searches on new cuts each find fewer than three new rules to build.
-Even then it will be described as checked that many ways, never as complete.
-
-## Scotland and Northern Ireland penalties of the fifth check
+### Scotland and Northern Ireland penalties of the fifth check
 
 Rows built from batches 4 (Scotland) and 5 (Northern Ireland) of the fifth check of
 24 December 2026. Each sum was read in the law; early-payment sums the law gives as a
@@ -2897,7 +2782,122 @@ seizure charge tables,
 Farm Sustainability Payment reductions, and the Northern Ireland four-week floor on the
 unfair dismissal basic award, which needs each employee's award.
 | `offender_levy_ni.fine` | Department of Justice (Northern Ireland) | flat | input: sentences in Northern Ireland courts that are or include a fine and no custodial or community sentence | UK | 2012-06-06 | Justice Act (Northern Ireland) 2011 s.6(1)(d), revised text read 24 December 2026; in operation 6 June 2012 (SR 2012/214) |
-| `district_councils.street_trading_fixed_penalty` | District councils (Northern Ireland) | flat | input: street trading fixed penalty notices in Northern Ireland (licence condition or failing to show the licence) | Northern Ireland | 2026-12-24 | Street Trading Act (Northern Ireland) 2001 Sch 1 para 4, revised text read 24 December 2026; Fines and Penalties (Northern Ireland) Order 1984 art 5 |
+| `district_councils.street_trading_fixed_penalty` | Clerk of petty sessions (Northern Ireland courts) | flat | input: street trading fixed penalty notices in Northern Ireland (licence condition or failing to show the licence) | Northern Ireland | 2001-10-01 | Street Trading Act (Northern Ireland) 2001 Sch 1 para 4, revised text read 24 December 2026; in operation 1 October 2001 (SR 2001/164); Fines and Penalties (Northern Ireland) Order 1984 art 5 |
+
+## The industry checks of 24 December 2026
+
+Four checks (by industry, by payee, by penalty regime, and of Welsh and Northern
+Irish penalties) found rules and fee lines the list did not have. Most of the fixed fees and fixed penalties in the
+first batch, eleven of the twelve items ruled for the second, some in part, and
+most of the items ruled for later in the second and fourth checks are now rows above. A penalty is a
+row only where the law states the sum or a formula and a business is liable;
+where the law gives only a maximum or range, a court, regulator or council
+chooses, or a person is liable, it is documented. These parts are not coded:
+
+- **Blocked until a person reads the source**, because the sites refused automated
+  reading: Gas Safe Register registration fees, the Law Society of Scotland Client
+  Protection Fund contribution and accounts fee, and the ICO's fixed penalties for
+  not paying the data protection fee (Data Protection Act 2018 s.158).
+- **No current amount read**: the Scottish Letting Agent Register fee (no fee
+  provision found in SSI 2016/432) and the Scottish property factor registration
+  fee (£200 or £750 under SSI 2024/274, uprated by CPI each 1 April from 2025; the
+  uprated sums are not on legislation.gov.uk); waste carrier registration in
+  Scotland and Wales (the SEPA page was not found and the NRW site refused); the
+  Welsh mineral site monitoring fee (a sum the Welsh Ministers publish); Scottish
+  seed potato fees (only the 2015 text is published) and the other lines of the
+  Scottish seed fee schedules in SSI 2026/13 (three lines are coded); Scottish
+  licensed premises gaming machine permits, prize gaming permits and the £50
+  gaming machine notification fee; Clean Air Zone penalties other than Bristol's. Family entertainment centre permit fees apply in England and Wales
+  only (SI 2007/454 reg 3). The ULEZ and Bristol pages state no increased amount,
+  so no increased row is coded for them.
+- **Fixed but not coded**: the energy certificate penalties for other breaches
+  (£1,000, £500, £300 and £200 under SI 2012/3118 reg 38(1)(b) to (e) and SR
+  2008/170 reg 35(1)(b) to (e)), which turn on the breach found.
+- **Parts that need each case's own figures**: the CIS penalties at 6 and 12 months
+  (the greater of £300 and 5% of the deductions on each return, or more where
+  information is withheld) and the £3,000 cap on the first two penalties; the energy
+  certificate penalty of 12.5% of rateable or net annual value with its £500
+  minimum and £5,000 maximum; the lesser amount an authority may accept for an early waste fixed penalty.
+- **Owed by a person, not the firm**, so documented as for other professional
+  registers: IPReg fees of individual attorneys, approved driving instructor
+  registration and trainee licences, and the yearly registration fees of dentists,
+  nurses, health professionals, doctors and architects.
+- **Not a charge or payment set by rule**: the single source defence contract
+  profit rate (a price term), nuclear third-party liability cover (an amount of
+  cover; the premium is a market price), FSCS deposit compensation paid to a company
+  (a capped refund of its own money), and Electoral Commission party registration
+  fees (paid by a political party). Water company automatic penalties wait for the
+  instrument to be made. The minimum energy efficiency penalties on business
+  premises are maxima set case by case.
+- **Second check, built later or waiting for a read**: 26 further items were
+  ruled for later. The Northern Ireland pass below covers nine of them (seven built,
+  two documented), the fourth check two more (the waste carrier penalty and CBT
+  certificate books), and the later-items pass below 11 more. The other four still
+  wait for a person to read the source: the HGV road user levy penalty, the Scottish
+  road works inspection fee, CILEx Regulation fees and the Law Society of Northern
+  Ireland Compensation Fund.
+- **Northern Ireland pass (second check)**: NIEA UK ETS charges, HSENI asbestos and
+  explosives storage fees, petroleum-spirit, dog breeding and society lottery fees,
+  firearms dealer certificates, the fish dealer's licence and the taxi operator
+  application fee are rows above. Not coded: NIEA WEEE and batteries charges (only
+  the 2014 and 2009 texts are published, and later changes were not checked),
+  explosives manufacture and larger storage licences (an hourly charge), taxi
+  operator grant fees (in a fee guide that was not read), and Street Works Register
+  notice fees (£21.68 per notice, but nil when sent electronically, as notices now
+  are).
+- **Fourth check (Wales and Northern Ireland penalties)**: the Welsh environmental,
+  marine licensing, workplace recycling, food waste to sewer, single-use plastics and
+  vapes fixed penalties, the Welsh food promotion penalty, and the Northern Ireland
+  waste duty of care and carrier penalties are rows above, with the England and Wales
+  waste carrier penalty and DVSA CBT certificate books. Of the 28 items in that
+  check, 9 were built in that pass and Northern Ireland HMO penalties are documented
+  (the council sets the sum); the later-items pass below covers the other 18.
+- **Later-items pass (second and fourth checks)**: 25 items are rows above. From the
+  second check: smoke-free sign penalties (England, Wales and Northern Ireland),
+  carrier bag penalties in England, LBTT and Land Transaction Tax late return
+  penalties, rates information penalties (England and Wales, and Scotland), the
+  London HGV Safety Permit, Lorry Control Scheme (operator) and Blackwall and
+  Silvertown tunnel penalties, single-use plastic penalties in England, the Scottish
+  fly-tipping penalty, drink-drive rehabilitation course fees and Company Names
+  Adjudicator fees. From the fourth check: Welsh Revenue Authority penalties on land
+  transaction tax, landfill disposals tax and information notices, visitor
+  accommodation register penalties (from 1 April 2027), the Welsh rates change of
+  circumstances penalty, Northern Ireland marine penalties, carrier bag penalties in
+  Wales and Northern Ireland, Welsh street works penalties, Care Inspectorate Wales
+  penalty notices to providers, and the Northern Ireland commercial waste receptacle,
+  planning, sunbed, vehicles on a road and abandoned vehicle penalties. Not coded:
+  employment intermediary report penalties (the law sets only maxima; HMRC's £250,
+  £500 and £1,000 scale is practice), the Welsh minimum unit price penalty and the
+  night noise penalty for licensed premises (both go to a person, not the business),
+  and Natural Resources Wales WEEE, batteries, shipment, UK ETS and species charges
+  (the sums are in a PDF that was not opened, and the NRW site refused). Also not
+  coded within built items: the penalties at 6 and 12 months for a late LBTT, LTT or
+  LDT return and the Scottish assessor penalties for property on the roll (each the
+  greater of a sum and a share of the tax or rateable value), the driver's £130
+  Lorry Control penalty, individuals' sums in the marine penalties, daily penalties
+  that are maxima, the cap on the rating information daily penalty (the firm
+  enters days within it), Scottish LBTT late payment penalties (not read), and Care
+  Inspectorate Wales offences in Schedules 2 to 6 and 5A of WSI 2019/887 (not read).
+- **Second check, not coded within built items**: the P11D(b) and employment-related
+  securities late return penalties (the provisions were not read); Pillar Two
+  penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
+  clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
+  only as made, with lower sums); the Scottish single-use vapes penalties (the
+  regulations were not read); the charge certificate stage of London LEZ and Scottish
+  LEZ penalties; the 2007 street works sums before 5 January 2026.
+- **Second check, documented only**: Civil Nuclear Constabulary charges are agreed
+  for each nuclear operator, so they are an amount for the firm to supply; no row
+  is added yet. Self
+  Assessment, partnership return and Making Tax Digital penalties fall on the owner
+  (household side). DVSA graduated fixed penalties for drivers' hours and
+  overloading are given to the driver. Companies House penalties for Companies Act
+  offences are chosen by the registrar. Platform reporting, ESOS and single source
+  contract penalties set only maxima; such regimes are not searched further.
+
+The list will be called checked only when the closed tasks are done (the fixed-sum
+penalty regimes left to read, and a nation pass over every row that is not UK-wide)
+and two further searches on new cuts each find fewer than three new rules to build.
+Even then it will be described as checked that many ways, never as complete.
 
 ## Adding a row
 

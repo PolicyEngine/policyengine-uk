@@ -3,7 +3,7 @@ metadata:
   label: "Courts in Northern Ireland (offender levy)"
 # Rows cover an offender based anywhere in the UK and fined by a court in Northern Ireland.
 fine:
-  description: "Offender levy where the sentence is or includes a fine (and no sentence under s.6(1)(a) to (c)): £15 (Justice Act (Northern Ireland) 2011 s.6(1)(d)), in operation from 6 June 2012 (SR 2012/214). Only an individual under 18 is left out (s.1(3)), so a fined company is covered by the plain words; no text naming companies was found. The court may reduce it where the offender cannot also pay compensation. Carried forward, not a forecast."
+  description: "Offender levy where the sentence is or includes a fine (and no sentence under s.6(1)(a) to (c)): £15 (Justice Act (Northern Ireland) 2011 s.6(1)(d)), in operation from 6 June 2012 (SR 2012/214). Only an individual under 18 is left out (s.1(3)), so a fined company is covered by the plain words; no text naming companies was found. The court must reduce it where the offender cannot also pay compensation (s.1(5)). Carried forward, not a forecast."
   metadata:
     label: "Offender levy on a fine, Northern Ireland"
     fee:

@@ -210,7 +210,7 @@ taxi_operator_licence_application:
       unit: currency-GBP
       label: "Taxi operator licence application, Northern Ireland"
 street_works_inspection_fee:
-  description: "Fee for each chargeable inspection of street works in Northern Ireland: £32 (SR 2005/259 reg 3(1), as amended by SR 2010/415 from 1 April 2011). Paid by the undertaker, a utility or telecoms firm. The earlier £21 is not coded. Carried forward, not a forecast."
+  description: "Fee for each chargeable inspection of street works in Northern Ireland: £32 (SR 2005/259 reg 3(1), as amended by SR 2010/415 from 1 April 2011). Paid by the undertaker, a utility or telecoms firm. The earlier sums (£21 as made in 2005, £30 before April 2011) are not coded. Carried forward, not a forecast."
   metadata:
     label: "Street works inspection fee, Northern Ireland"
     fee:

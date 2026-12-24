@@ -315,7 +315,7 @@ horse_identification_fixed_penalty:
       unit: currency-GBP
       label: "Horse identification fixed penalty, Scotland"
 home_report_penalty_charge:
-  description: "Penalty charge for breaching a home report duty: £500 (SSI 2007/575 reg 2, under the Housing (Scotland) Act 2006 s.111 and Sch 3 para 2). It falls on the person responsible for marketing the house (s.98) or the seller's agent (s.101), so an estate agent or a developer selling its own houses; a private seller is a household and is not counted. The regulations state 1 October 2008; the charging power (s.111 and Sch 3 para 2) was brought into force on 1 December 2008 (SSI 2008/308), the date coded. Carried forward, not a forecast."
+  description: "Penalty charge for breaching a home report duty: £500 (SSI 2007/575 reg 2, under the Housing (Scotland) Act 2006 s.111 and Sch 3 para 2). It falls on whoever breached a home report duty (ss.98, 99(1), 101(2) and 103(2)): the person responsible for marketing the house or the seller's agent, so an estate agent or a developer selling its own houses; a private seller is a household and is not counted. The regulations state 1 October 2008; the charging power (s.111 and Sch 3 para 2) was brought into force on 1 December 2008 (SSI 2008/308), the date coded. Carried forward, not a forecast."
   metadata:
     label: "Home report penalty charge, Scotland"
     fee:
