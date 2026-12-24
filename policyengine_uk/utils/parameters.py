@@ -58,6 +58,9 @@ def fiscal_year_average(param, year: int):
 
     changes = []
     for value_at_instant in param.values_list:
+        # A start in year zero can supply the opening value but never a change.
+        if value_at_instant.instant_str.startswith("0000"):
+            continue
         try:
             instant = datetime.date.fromisoformat(value_at_instant.instant_str)
         except ValueError:
@@ -253,6 +256,15 @@ REMOVED_PARAMETERS = {
         "gov.dwp.ESA.exempt_work.higher_earnings_limit_minimum_wage_hours "
         "(the 16), or gov.dwp.ESA.exempt_work.fixed_higher_earnings_limit "
         "for dates before 11 April 2011.",
+    ),
+    "gov.hmrc.income_tax.allowances.marriage_allowance.eligible_bands": RemovedParameter(
+        "removed Marriage Allowance eligible tax bands",
+        "The model no longer reads tax_band for the Marriage Allowance income "
+        "conditions. It applies the rate conditions of ITA 2007 s. 55B(2)(b) "
+        "and (ba) to the person's income directly, so change "
+        "gov.hmrc.income_tax.rates.uk[1].threshold (the basic rate limit) or "
+        "gov.hmrc.income_tax.rates.scotland.rates[3].threshold (the start of "
+        "the Scottish higher rate).",
     ),
 }
 

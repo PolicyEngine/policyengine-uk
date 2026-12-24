@@ -13,4 +13,5 @@ class armed_forces_independence_payment(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    uprating = "gov.economic_assumptions.indices.obr.consumer_price_index"
     reference = "https://www.legislation.gov.uk/uksi/2011/517/article/24A"

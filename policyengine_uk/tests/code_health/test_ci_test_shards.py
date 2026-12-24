@@ -40,6 +40,9 @@ the pieces to the invariants the Test job relies on:
     the least loaded shard, whatever order the table lists them in, so no
     shard's listed load exceeds another's by more than the longest test; the
     table parses and each entry names a test function that exists.
+13. With two or more shards, the last runs exactly the tests that need the
+    dataset, and ``shard_of`` over one shard fewer places the others. The
+    workflow numbers its shards from 1 to N and gives the last one one worker.
 """
 
 import ast
@@ -135,7 +138,7 @@ def test_shard_does_not_depend_on_the_process(conftest):
 
 
 @PROPERTY_SETTINGS
-@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 8))
+@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 16))
 def test_shards_partition_any_collection(conftest, ids, shards):
     members = {
         shard: [nodeid for nodeid in ids if conftest.shard_of(nodeid, shards) == shard]
@@ -181,7 +184,7 @@ _durations = st.dictionaries(nodeids, st.floats(0, 3_000, allow_nan=False), max_
 
 
 @PROPERTY_SETTINGS
-@given(durations=_durations, shards=st.integers(1, 8), data=st.data())
+@given(durations=_durations, shards=st.integers(1, 16), data=st.data())
 def test_balanced_shards_bound_the_gap_by_the_longest_test(
     conftest, durations, shards, data
 ):
@@ -198,7 +201,7 @@ def test_balanced_shards_bound_the_gap_by_the_longest_test(
 
 
 @PROPERTY_SETTINGS
-@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 8))
+@given(ids=st.lists(nodeids, max_size=40, unique=True), shards=st.integers(1, 16))
 def test_shards_partition_a_collection_with_listed_tests(conftest, ids, shards):
     listed = list(conftest.read_shard_durations())[:20]
     collection = sorted(set(ids) | set(listed))
@@ -243,6 +246,56 @@ def test_the_checked_in_shard_durations_name_tests_that_exist(conftest):
 
 def test_a_missing_table_leaves_every_test_to_the_hash(conftest, tmp_path):
     assert conftest.read_shard_durations(tmp_path / "absent.toml") == {}
+
+
+# Invariant 13: the last shard runs the tests that need the dataset.
+
+
+class _CollectedTest:
+    """What item_shard reads from a pytest item."""
+
+    def __init__(self, nodeid, needs_data):
+        self.nodeid = nodeid
+        self.needs_data = needs_data
+
+    def get_closest_marker(self, name):
+        return object() if self.needs_data and name == "microsimulation" else None
+
+
+@PROPERTY_SETTINGS
+@given(
+    collection=st.dictionaries(nodeids, st.booleans(), max_size=40),
+    shards=st.integers(2, 16),
+)
+def test_the_last_shard_runs_exactly_the_tests_that_need_the_dataset(
+    conftest, collection, shards
+):
+    for nodeid, needs_data in collection.items():
+        shard = conftest.item_shard(_CollectedTest(nodeid, needs_data), shards)
+        if needs_data:
+            assert shard == shards
+        else:
+            assert shard == conftest.shard_of(nodeid, shards - 1) < shards
+
+
+@PROPERTY_SETTINGS
+@given(nodeid=nodeids, needs_data=st.booleans())
+def test_one_shard_runs_every_test(conftest, nodeid, needs_data):
+    assert conftest.item_shard(_CollectedTest(nodeid, needs_data), 1) == 1
+
+
+def test_the_workflow_gives_the_last_shard_one_worker():
+    import yaml
+
+    workflow = GITHUB_DIR / "workflows" / "test-suite.yaml"
+    job = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]["Python"]
+    shards = job["strategy"]["matrix"]["shard"]
+    assert shards == list(range(1, len(shards) + 1))
+    [step] = [step for step in job["steps"] if step.get("name") == "Run the tests"]
+    assert step["env"]["WORKERS"] == (
+        "${{ matrix.shard == strategy.job-total && 1 || 4 }}"
+    )
+    assert '-n "$WORKERS"' in step["run"]
 
 
 # Invariant 4: the collection listing.
@@ -545,6 +598,15 @@ def test_never_runs():
     raise AssertionError
 """
 
+SAMPLE_DATA_TEST = """
+import pytest
+
+
+@pytest.mark.microsimulation
+def test_needs_the_dataset():
+    pass
+"""
+
 FAILING_SUITE = """
 import pytest
 
@@ -607,6 +669,11 @@ why = "sample"
 [[allow]]
 nodeid = "suite/test_skipped_module.py"
 outcome = "collect-skipped"
+why = "sample"
+
+[[allow]]
+nodeid = "suite/test_latest_data_smoke.py::test_needs_the_dataset"
+outcome = "skipped"
 why = "sample"
 """
 
@@ -728,19 +795,32 @@ def test_a_skipped_subtest_is_not_hidden_by_its_tests_pass(tmp_path):
 
 @pytest.mark.parametrize("xdist", [(), ("-n", "2", "--dist", "worksteal")])
 def test_real_pytest_shards_pass_the_check_only_when_allowed(tmp_path, xdist):
-    _suite(tmp_path, test_sample=SAMPLE_SUITE, test_skipped_module=SKIPPED_MODULE)
+    # conftest.py verifies no dataset for a test in this file (UNPINNED_BY_DESIGN),
+    # so the run downloads nothing.
+    _suite(
+        tmp_path,
+        test_sample=SAMPLE_SUITE,
+        test_skipped_module=SKIPPED_MODULE,
+        test_latest_data_smoke=SAMPLE_DATA_TEST,
+    )
     listing = _pytest(tmp_path, "suite", "--collect-only", "-q")
     assert listing.returncode == 0, listing.stdout + listing.stderr
     collected = tmp_path / "collected.txt"
     collected.write_text(listing.stdout, encoding="utf-8")
-    assert len(checker.read_collected(listing.stdout)) == 43
+    assert len(checker.read_collected(listing.stdout)) == 44
 
     logs = _run_shards(tmp_path, 3, *xdist)
     sizes = [
         sum(not r.is_collector for r in checker.read_outcomes(log.read_text()))
         for log in logs
     ]
-    assert sum(sizes) == 43 and all(sizes)
+    assert sum(sizes) == 44 and all(sizes)
+    # The last shard runs the test that needs the dataset and nothing else.
+    assert [
+        r.nodeid
+        for r in checker.read_outcomes(logs[-1].read_text())
+        if not r.is_collector
+    ] == ["suite/test_latest_data_smoke.py::test_needs_the_dataset"]
     allowlist = tmp_path / "allow.toml"
     allowlist.write_text(SAMPLE_ALLOWLIST, encoding="utf-8")
 
@@ -931,9 +1011,8 @@ def test_changed_code_reads_nul_separated_unquoted_paths(tmp_path, monkeypatch, 
     assert changed_code.main([str(listing)]) == 2
 
 
-def test_the_release_tells_policyengine_py_only_after_pypi_has_it():
-    # The dispatch to policyengine.py comes after PyPI serves exactly the
-    # tested files, names the version, and can never fail the release.
+def test_the_release_tags_verified_files_without_dispatching_to_policyengine_py():
+    # Tag only after PyPI serves the tested files, without notifying another repo.
     import yaml
 
     workflow = yaml.safe_load(
@@ -943,25 +1022,48 @@ def test_the_release_tells_policyengine_py_only_after_pypi_has_it():
     assert publish["environment"] == "pypi"
     names = [step["name"] for step in publish["steps"]]
     confirm = names.index("Check PyPI serves exactly these files")
-    token = names.index("Generate a token for policyengine.py")
-    dispatch = names.index("Tell policyengine.py the release is on PyPI")
     tag = names.index("Tag the version commit")
-    assert confirm < token < dispatch < tag
-    # The tag step runs whatever happened to the dispatch: no condition of its
-    # own, so only the implicit success(), which continue-on-error keeps true.
+    assert confirm < tag
     assert "if" not in publish["steps"][tag]
     assert "continue-on-error" not in publish["steps"][tag]
-    for index in (token, dispatch):
-        assert publish["steps"][index]["continue-on-error"] is True
-        # A hung step must not use up the job before the tag step runs.
-        assert publish["steps"][index]["timeout-minutes"] <= 5
-    token_inputs = publish["steps"][token]["with"]
-    assert token_inputs["repositories"] == "policyengine.py"
-    assert token_inputs["permission-contents"] == "write"
-    assert publish["steps"][dispatch]["if"] == (
-        "steps.dispatch-token.outcome == 'success'"
+    for step in publish["steps"]:
+        assert "policyengine.py" not in step.get("with", {}).get("repositories", "")
+        run = step.get("run", "")
+        assert "repos/PolicyEngine/policyengine.py/dispatches" not in run
+        assert "event_type=policyengine-uk-release" not in run
+
+
+@pytest.mark.parametrize("dist_artifact", ["", "release-dist"])
+def test_configured_source_and_wheel_shards_account_for_every_node(
+    conftest, dist_artifact
+):
+    """The two configured runner budgets retain the same strict coverage audit."""
+    import yaml
+
+    workflow = yaml.safe_load(
+        (GITHUB_DIR / "workflows" / "test-suite.yaml").read_text()
     )
-    run = publish["steps"][dispatch]["run"]
-    assert "repos/PolicyEngine/policyengine.py/dispatches" in run
-    assert "event_type=policyengine-uk-release" in run
-    assert "client_payload[version]=$VERSION" in run
+    matrix = workflow["jobs"]["Python"]["strategy"]["matrix"]["shard"]
+
+    # The shared matrix is the runner set for both source and wheel; N is
+    # derived from the actual configured jobs, never a second fixed count.
+    selected = matrix
+    assert isinstance(selected, list) and selected
+    assert selected == list(range(1, len(selected) + 1))
+    collected = [f"tests/public_synthetic.py::test_case[{i}]" for i in range(200)]
+    shards = [
+        [
+            checker.Record(nodeid, "passed")
+            for nodeid in collected
+            if conftest.shard_of(nodeid, len(selected)) == number
+        ]
+        for number in selected
+    ]
+    mode = "wheel" if dist_artifact else "source"
+    assert checker.check(collected, shards, mode=mode, data="present").problems == []
+    populated = next(cases for cases in shards if cases)
+    missing = [cases for cases in shards if cases is not populated]
+    assert checker.check(collected, missing, mode=mode, data="present").problems
+    assert checker.check(
+        collected, [*shards, populated], mode=mode, data="present"
+    ).problems

@@ -57,6 +57,8 @@ TRIPLE_LOCK = f"{GROWTH}.triple_lock"
 LAGGED_CPI = f"{GROWTH}.obr.lagged_cpi"
 INDICES = "gov.economic_assumptions.indices"
 ENERGY_PRICES = "gov.economic_assumptions.energy_prices"
+# The calendar-year series on the gov tree (invariant 2).
+CALENDAR_YEAR_SERIES = (f"{GROWTH}.", f"{INDICES}.", f"{ENERGY_PRICES}.")
 CPI_INDEX = f"{INDICES}.obr.consumer_price_index"
 INPUTS = "gov.economic_assumptions.statutory_uprating_inputs"
 AWE = f"{INPUTS}.awe_total_pay_may_july"
@@ -324,9 +326,7 @@ def test_calendar_year_series_are_the_growth_rates_indices_and_household_tree():
     for path in paths:
         if path.startswith("baseline."):
             continue
-        expected = path.startswith(
-            (f"{GROWTH}.", f"{INDICES}.", f"{ENERGY_PRICES}.", "household.")
-        )
+        expected = path.startswith(CALENDAR_YEAR_SERIES + ("household.",))
         assert reads(path) is expected, path
     assert not reads("gov.not.a.parameter")
 
@@ -600,8 +600,7 @@ def statutory_leaves():
 ORDINARY = [
     path
     for path in statutory_leaves()
-    if path.startswith("gov.")
-    and not path.startswith(("gov.economic_assumptions.yoy_growth.",))
+    if path.startswith("gov.") and not path.startswith(CALENDAR_YEAR_SERIES)
 ]
 KEYS = st.one_of(
     st.integers(2016, 2040),
@@ -611,6 +610,12 @@ KEYS = st.one_of(
     st.integers(2016, 2040).map(lambda y: f"year:{y}-01-01:1"),
     st.integers(2016, 2040).map(lambda y: f"{y}-04-06.{y + 1}-04-05"),
 )
+
+
+def test_no_ordinary_parameter_reads_calendar_years():
+    reads = tbs_module.parameter_reads_calendar_years()
+    assert ORDINARY
+    assert [path for path in ORDINARY if reads(path)] == []
 
 
 @settings(max_examples=200, deadline=None, derandomize=True)
@@ -676,3 +681,56 @@ def test_scenario_apply_changes_the_parameter_an_alias_path_copies(summed):
     simulation = Simulation(situation=PENSIONER)
     scenario.apply(simulation)
     assert value(simulation, LSR, "2028-01-01") == pytest.approx(0.3)
+
+
+def period_assignments(reader, path, key, value):
+    change = {path: {key: value}}
+    reads = tbs_module.parameter_reads_calendar_years()
+    if reader == "reform-dict":
+        assignments, legacy = read_reform_dict(
+            change, tbs_module.reform_parameter_defines(), calendar_years=reads
+        )
+        assert legacy == []
+        return assignments
+    return read_parameter_changes(change, calendar_years=reads)
+
+
+@pytest.mark.parametrize("reader", ["reform-dict", "parameter-changes"])
+@pytest.mark.parametrize(
+    "key",
+    [2016, "2016", "2016-01-01"],
+    ids=["integer-year", "string-year", "january-day"],
+)
+def test_energy_quarter_share_year_keys_are_calendar_years(reader, key):
+    path = f"{ENERGY_PRICES}.consumption_shares.electricity.q1"
+    assert tbs_module.parameter_reads_calendar_years()(path)
+    assignments = period_assignments(reader, path, key, 1)
+    assert len(assignments) == 1
+    entry = assignments[0]
+    assert entry.path == path
+    assert str(entry.start) == "2016-01-01"
+    assert str(entry.stop) == "2016-12-31"
+    assert entry.value == 1
+
+
+@pytest.mark.parametrize("reader", ["reform-dict", "parameter-changes"])
+@pytest.mark.parametrize(
+    "name", ["purchase_in_effect", "purchase_charged_on_whole_price"]
+)
+@pytest.mark.parametrize(
+    "year, start, stop",
+    [(2014, "2014-04-06", "2015-04-05"), (2016, "2016-04-06", "2017-04-05")],
+)
+def test_historical_sdlt_bare_year_reforms_keep_ordinary_fiscal_bounds(
+    reader, name, year, start, stop
+):
+    path = f"gov.hmrc.stamp_duty.residential.{name}"
+    assert path in ORDINARY
+    assert not tbs_module.parameter_reads_calendar_years()(path)
+    assignments = period_assignments(reader, path, year, True)
+    assert len(assignments) == 1
+    entry = assignments[0]
+    assert entry.path == path
+    assert str(entry.start) == start
+    assert str(entry.stop) == stop
+    assert entry.value is True

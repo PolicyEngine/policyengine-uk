@@ -51,8 +51,8 @@ def _vat_change(sim):
 def test_every_reform_route_scores_vat_against_the_unreformed_baseline(kwargs):
     sim = Simulation(situation=SITUATION, **kwargs)
     # All spending here is standard-rated, so raising the rate from 20% to
-    # 22% raises VAT by a tenth, whatever the grossing factor (526.32 at the
-    # current factor).
+    # 22% raises VAT by a tenth, whatever the grossing factor (about 411 at
+    # the shipped factors).
     unreformed_vat = float(Simulation(situation=SITUATION).calculate("vat", 2026)[0])
     assert _vat_change(sim) == pytest.approx(0.1 * unreformed_vat, abs=0.01)
     assert _vat_change(sim) > 0
@@ -200,7 +200,7 @@ def test_before_load_spending_scenario_constructs_on_the_dataset():
     budget_change = 150 - parameters.baseline.gov.dfe.education_spending(year)
     weights = np.asarray(sim.calculate("household_weight", year, unweighted=True))
     reformed = np.asarray(sim.calculate("dfe_education_spending", year))
-    # ``sim.baseline`` is a plain Simulation, so weight its values here.
+    # As for the reform above, take the values alone and weight them below.
     baseline = np.asarray(sim.baseline.calculate("dfe_education_spending", year))
     reformed_total = (reformed * weights).sum() / 1e9
     baseline_total = (baseline * weights).sum() / 1e9

@@ -207,34 +207,36 @@ obr:
 
   national_living_wage:
     description: National living wage year-on-year growth, for the rate from April of each year.
-    # The OBR forecasts the national living wage itself (EFO detailed economy
-    # tables, Table 1.13): rates set to 2027, then "OBR estimates consistent
-    # with the rest of our economy forecast". Each value here is one year's
-    # rate over the year before's, to six decimals, so compounding them from
-    # £13.21 reproduces the table to the penny: £13.51 (2028), £13.85 (2029),
-    # £14.23 (2030) and £14.62 (2031). HM Treasury costed the Budget 2026
-    # Carer's Allowance taper on these "OBR projections for increases in the
-    # National Living Wage" (policy costings, October 2026). After the EFO
-    # horizon the series takes average_earnings' long-run growth: the Low Pay
-    # Commission's reference point for the rate is two-thirds of median
-    # hourly earnings (remit 2026). Refresh 2028 onwards with each EFO.
+    # The OBR forecasts the national living wage itself, in £ an hour, in the
+    # EFO detailed economy tables (Table 1.13 in October 2026): the rates the
+    # Government has set, then "OBR estimates consistent with the rest of our
+    # economy forecast". utils/import_obr_forecasts.py reads the table and
+    # writes each year's rate over the year before's, to six decimals, so
+    # compounding them reproduces the table to the penny. It writes the years
+    # the Government has set and the OBR's estimates under separate comments
+    # below; gov.hmrc.minimum_wage cites the regulations or Budget behind
+    # each rate set. HM Treasury costed the Budget 2026 Carer's Allowance
+    # taper on these "OBR projections for increases in the National Living
+    # Wage" (policy costings, October 2026). After the EFO horizon the
+    # importer copies average_earnings' long-run growth: in its 2026 remit to
+    # the Low Pay Commission, the government says two-thirds of median hourly
+    # earnings "should continue to be the key reference point for future
+    # rates".
     values:
-      # Rates set: S.I. 2021/329 to 2026/357, and £13.21 for 2027 (Budget
-      # 2026, paragraph 6.128), from £8.72 in 2020.
+      # The government set the rates for 2021-2027: £8.72 in 2020 to £13.21 in 2027 (OBR EFO October 2026, economy Table 1.13 "National Living Wage (NLW)")
       2021-01-01: 0.021789
       2022-01-01: 0.066218
       2023-01-01: 0.096842
       2024-01-01: 0.097889
       2025-01-01: 0.067308
-      2026-01-01: 0.040950
+      2026-01-01: 0.04095
       2027-01-01: 0.039339
-      # OBR estimates (2028-2031), EFO October 2026 Table 1.13
+      # The OBR estimates the rates for 2028-2031: £13.21 in 2027 to £14.62 in 2031 (OBR EFO October 2026, economy Table 1.13 "National Living Wage (NLW)")
       2028-01-01: 0.022984
       2029-01-01: 0.025251
       2030-01-01: 0.027289
       2031-01-01: 0.026986
-      # Long run (2032+): average_earnings growth, as refreshed by the
-      # October 2026 EFO (#2717)
+      # After the OBR forecast, the importer copies average_earnings year for year
       2032-01-01: 0.0285
       2033-01-01: 0.0309
       2034-01-01: 0.0334
@@ -281,7 +283,7 @@ obr:
       unit: /1
       label: National living wage growth
       reference:
-        - title: OBR EFO October 2026, detailed forecast tables (economy), Table 1.13
+        - title: OBR EFO October 2026 (detailed forecast tables, economy, Table 1.13)
           href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
         - title: HM Treasury, Budget 2026 policy costings, Carer's Allowance taper (cost base)
           href: https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf
@@ -755,19 +757,20 @@ obr:
         - title: OBR, Economic and fiscal outlook October 2024, detailed forecast tables, receipts, Table 3.5 (sha256 16d69c0981f45e5b7fe3fa35d08bfe09e6170440231d546f374a9f4d48191991)
           href: https://obr.uk/docs/dlm_uploads/Receipts_Detailed_forecast_tables_October_2024.xlsx
 
-  # Growth in each country's council tax receipts, net of council tax
+  # Council tax uprating generally follows receipts growth, net of council tax
   # reduction. Receipts are the Band D level times the tax base (Band D
   # equivalent dwellings), so they grow with the number of homes as well as
   # with bills. Dataset projection grows household weights separately, so it
   # grows each household's bill by this series net of the weights' growth
   # (uprate_council_tax, #2067). The fiscal year starting in year t is stored
-  # at t-01-01, as growth over the year before, rounded to 4 decimals.
+  # at t-01-01 as growth over the year before. Receipts growth is rounded to
+  # four decimals, and the two Scottish Band D inputs use six decimals.
   #
   # 2025 is the October 2026 EFO's 2025-26 receipts outturn over the March
   # 2026 EFO's 2024-25 outturn, and 2026-2031 are its receipts forecasts
-  # (Expenditure Table 5.1). 2023 and 2024 are outturns of the
-  # liability behind each country's OBR line, net of council tax reduction,
-  # from the official statistics named below
+  # (Expenditure Table 5.1), with the Scottish Band D inputs noted below.
+  # 2023 and 2024 are outturns of the liability behind each country's OBR
+  # line, net of council tax reduction, from the official statistics below
   # (policyengine_uk/tests/test_council_tax_uprating.py recomputes them). They
   # are amounts due, not cash collected, so changes in in-year collection
   # rates do not move them. Before #2067 these two years held Band D level
@@ -801,7 +804,7 @@ obr:
           - title: OBR EFO March 2026 (detailed forecast tables, expenditure, Table 4.1; 2024-25 outturn)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
     scotland:
-      description: Growth in council tax receipts in Scotland.
+      description: Growth in council tax receipts in Scotland, with weight-adjusted Band D bill growth in 2025-26 and 2026-27.
       values:
         # Outturn (2023-2024): growth in the net amount of council tax billed,
         # after council tax reduction and excluding water and sewerage charges
@@ -811,9 +814,13 @@ obr:
         # year's bills received by 31 March 2025.
         2023-01-01: 0.0638
         2024-01-01: 0.0236
-        # 2025 (outturn) and 2026-2031 (forecast) from OBR EFO October 2026, Expenditure Table 5.1
-        2025-01-01: 0.0386
-        2026-01-01: 0.0386
+        # The average Band D charge, rounded to the penny, rose from £1,418.11
+        # in 2024-25 to £1,543.30 and £1,653.44. Store (1 + bill growth) ×
+        # (1 + household weight growth) − 1, rounded to six decimals, so
+        # the uprater's weight adjustment gives the published bill growth.
+        2025-01-01: 0.091871
+        2026-01-01: 0.073509
+        # 2027-2031 forecast from OBR EFO October 2026, Expenditure Table 5.1.
         2027-01-01: 0.0386
         2028-01-01: 0.0386
         2029-01-01: 0.0386
@@ -824,6 +831,8 @@ obr:
         reference:
           - title: Scottish Government, Council Tax Collection Statistics 2024-25, Figure 1 (2023 and 2024)
             href: https://www.gov.scot/publications/council-tax-collection-statistics-2024-25/pages/3/
+          - title: Scottish Government, Band D council tax 1996-97 to 2026-27, Scotland average (2025 and 2026)
+            href: https://www.gov.scot/publications/council-tax-datasets/#band-d
           - title: OBR EFO October 2026 (detailed forecast tables, expenditure, Table 5.1)
             href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
           - title: OBR EFO March 2026 (detailed forecast tables, expenditure, Table 4.1; 2024-25 outturn)
@@ -1474,6 +1483,327 @@ obr:
           - title: OBR, Economic and fiscal outlook October 2026, detailed forecast tables, receipts, Table 4.5, divided by ons.population growth
             href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
 
+    # Alcohol and tobacco clearances per person (#2596), which project the
+    # household quantity inputs (data/uprating_indices.yaml). Each is the
+    # growth in the OBR's clearances of a product group over one plus
+    # ons.population growth, to six decimals: (1 + clearance growth) /
+    # (1 + population growth) - 1. Dataset projection grows household
+    # weights by ons.population, so the weighted quantity grows with the
+    # clearances. The outturn year's growth divides this EFO's outturn by the
+    # previous EFO's outturn for the year before. After the OBR's forecast
+    # the clearances hold flat, as road fuel volume does.
+    # policyengine_uk/utils/import_obr_forecasts.py rewrites these series
+    # from a new EFO's receipts tables and the ons.population growth below,
+    # and keeps the 2024 base year.
+    tobacco_clearances:
+      cigarettes:
+        description: Growth per person in the OBR's cigarette clearances, which projects each household's cigarettes_per_week.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.11 (March 2026: Table 3.11) "Cigarette clearances (million sticks)"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.102653
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.11; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.105009
+          2027-01-01: -0.102347
+          2028-01-01: -0.083831
+          2029-01-01: -0.092617
+          2030-01-01: -0.068657
+          2031-01-01: -0.06894
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Cigarette clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.11)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.11; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      hand_rolling_tobacco:
+        description: Growth per person in the OBR's hand-rolled tobacco clearances, which projects each household's hand_rolling_tobacco_grams_per_week.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.11 (March 2026: Table 3.11) "Hand rolled tobacco clearances"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.17412
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.11; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.069369
+          2027-01-01: -0.073763
+          2028-01-01: -0.083858
+          2029-01-01: -0.064999
+          2030-01-01: -0.041711
+          2031-01-01: -0.048922
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Hand-rolled tobacco clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.11)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.11; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      other_tobacco_products:
+        description: Growth per person in the OBR's clearances of other tobacco products, which projects each household's cigars_grams_per_week, other_tobacco_grams_per_week and heated_tobacco_grams_per_week.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.11 (March 2026: Table 3.11) "Other tobacco products"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.13903
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.11; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.053308
+          2027-01-01: -0.042058
+          2028-01-01: -0.083858
+          2029-01-01: -0.050588
+          2030-01-01: -0.039029
+          2031-01-01: -0.058055
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Other tobacco products clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.11)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.11; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+    alcohol_clearances:
+      beer_and_cider:
+        description: Growth per person in the OBR's beer and cider clearances, which projects each household's beer_litres, cider_litres and sparkling_cider_litres.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.12 (March 2026: Table 3.12) "Beer and cider"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.030668
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.12; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.020398
+          2027-01-01: -0.021805
+          2028-01-01: -0.008938
+          2029-01-01: -0.007436
+          2030-01-01: -0.011936
+          2031-01-01: -0.012643
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Beer and cider clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.12)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.12; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      wine:
+        description: Growth per person in the OBR's wine clearances, including other fermented products, which projects each household's wine_litres and other_fermented_litres.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.12 (March 2026: Table 3.12) "Wine"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.034606
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.12; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.002797
+          2027-01-01: -0.018867
+          2028-01-01: -0.008149
+          2029-01-01: -0.008291
+          2030-01-01: -0.012466
+          2031-01-01: -0.011764
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Wine clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.12)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.12; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+      spirits:
+        description: Growth per person in the OBR's spirits clearances, including spirit-based ready-to-drinks, which projects each household's spirits_litres.
+        values:
+          # Base year (2024-25): the alcohol and tobacco duties start in model year 2024
+          2024-01-01: 0.0000
+          # Outturn (2025-26 over 2024-25) from OBR EFO October 2026 over March 2026, receipts Table 4.12 (March 2026: Table 3.12) "Spirits"; per head: clearance growth over one plus ons.population growth
+          2025-01-01: -0.016504
+          # Forecast (2026-2031) from OBR EFO October 2026, receipts Table 4.12; per head: clearance growth over one plus ons.population growth
+          2026-01-01: -0.009907
+          2027-01-01: -0.0181
+          2028-01-01: -0.005966
+          2029-01-01: -0.006394
+          2030-01-01: -0.012237
+          2031-01-01: -0.009692
+          # Beyond the OBR forecast: clearances held flat: 1 / (1 + ons.population growth) - 1
+          2032-01-01: -0.002195
+          2033-01-01: -0.002096
+          2034-01-01: -0.001896
+          2035-01-01: -0.001797
+          2036-01-01: -0.001697
+          2037-01-01: -0.001597
+          2038-01-01: -0.001498
+          2040-01-01: -0.001398
+          2042-01-01: -0.001298
+          2044-01-01: -0.001199
+          2045-01-01: -0.001099
+          2047-01-01: -0.000999
+          2048-01-01: -0.000899
+          2049-01-01: -0.000799
+          2050-01-01: -0.0006
+          2051-01-01: -0.0005
+          2052-01-01: -0.0003
+          2053-01-01: -0.0002
+          2054-01-01: 0.0000
+          2055-01-01: 0.0001
+          2056-01-01: 0.0003
+          2057-01-01: 0.0004
+          2058-01-01: 0.0005
+          2059-01-01: 0.0006
+          2060-01-01: 0.0007
+          2061-01-01: 0.000801
+          2064-01-01: 0.000901
+          2071-01-01: 0.001001
+        metadata:
+          unit: /1
+          label: Spirits clearances growth per person
+          reference:
+            - title: OBR EFO October 2026 (detailed forecast tables, receipts, Table 4.12)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/
+            - title: OBR EFO March 2026 (detailed forecast tables, receipts, Table 3.12; 2024-25 outturn)
+              href: https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/
+
   house_prices:
     description: House prices year-on-year growth.
     values:
@@ -1620,7 +1950,8 @@ ons:
     #   published.
     # The per_capita series under obr and orr are derived from this series;
     # re-derive them, and the petrol and diesel spending proxies, whenever it
-    # changes.
+    # changes. import_obr_forecasts.py rewrites the alcohol and tobacco
+    # clearance series from it.
     values:
       2021-01-01: 0.0036
       2022-01-01: 0.0105
@@ -2067,22 +2398,32 @@ scottish_water:
     #   announced and WICS approved for each year. Every council tax band's
     #   charge is a fixed fraction of Band D, so each band rises by the same
     #   percentage.
-    # - 2027-2029: the core cap in WICS's Draft Determination for 2027-33
-    #   (consultation 30 June to 1 September 2026), CPI + 2% in each of the
-    #   first three years (para. 9.1.3), with CPI from WICS's forecast of
-    #   October CPI in the previous year, 1.9%, 1.9% and 2.1% (Table 68, from
-    #   OBR's March 2026 forecast). WICS publishes the Final Determination on
-    #   29 October 2026; replace these with it.
-    # Later years hold the 2029-30 rate.
+    # - 2027-2032: a projection using WICS's Final Determination for 2027-33
+    #   (12 November 2026), Tables 163-164 and section 9.6.1/Table 171.
+    #   WICS uses the Bank of England's July 2026 Monetary Policy Report
+    #   inflation forecasts, with the Bank's 2% long-term inflation target
+    #   where MPR forecasts are unavailable (paragraph 9.5.11).
+    #   The central forecast adds 2.5 percentage points to charge inflation
+    #   of 3.2%, 2.1%, 1.9%, 2.0%, 2.0% and 2.0%. It assumes that Scottish
+    #   Water meets the West Central Bioresources conditions: in 2030-2032,
+    #   the unconditional real cap is 0.5%, plus a conditional 2.0% for WCB.
+    #   The additional conditional 0.3% for uncertain costs is excluded.
+    #   Charge inflation uses the previous October for 2027-28, then the
+    #   previous September from 2028-29. These are projected cap-profile
+    #   increases, not announced annual charges; replace them with outturns
+    #   when available. The core cap applies cumulatively over the period.
     values:
       2022-01-01: 0.042
       2023-01-01: 0.05
       2024-01-01: 0.088
       2025-01-01: 0.099
       2026-01-01: 0.0867
-      2027-01-01: 0.039
-      2028-01-01: 0.039
-      2029-01-01: 0.041
+      2027-01-01: 0.057
+      2028-01-01: 0.046
+      2029-01-01: 0.044
+      2030-01-01: 0.045
+      2031-01-01: 0.045
+      2032-01-01: 0.045
     metadata:
       unit: /1
       label: Scottish Water household charges growth
@@ -2097,10 +2438,8 @@ scottish_water:
           href: https://www.scottishwater.co.uk/About-Us/News-and-Views/2025/01/Charges-2025-to-2026-Announcement
         - title: Scottish Water, "Average water bills to rise £42 in 2026" (22 January 2026; 8.67%)
           href: https://www.scottishwater.co.uk/about-us/news-and-views/2026/01/230126-charges-2026
-        - title: WICS, Strategic Review of Charges 2027-33 Draft Determination (June 2026), para. 9.1.3 (CPI + 2% core cap) and Table 68 (CPI forecast, p. 258)
-          href: https://wics.scot/system/files/2026-06/Draft-Determination-2027-33.pdf
-        - title: WICS, "WICS publishes 2027-33 Draft Determination" (Final Determination 29 October 2026)
-          href: https://wics.scot/latest/wics-publishes-2027-33-draft-determination
+        - title: "WICS, Strategic Review of Charges 2027-33 Final Determination (12 November 2026), Tables 163-164 and section 9.6.1/Table 171 (printed pp. 388-389 and 393)"
+          href: https://www.wics.scot/system/files/2026-11/Final-Determination-2027-33-main-document.pdf#page=389
 finance_ni:
   domestic_rates:
     description: Growth in the average Northern Ireland domestic rates bill (regional rate plus district rate), used to project the domestic_rates dataset input.

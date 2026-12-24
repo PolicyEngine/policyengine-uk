@@ -7,7 +7,8 @@ the invariants reviewers rely on:
    or a bug/bug-fix label, classifies a PR as a fix.
 2. Deleted tests never count as changed executable tests or reproducers.
 3. Formatting reproducer ids with supported separators and quoting round
-   trips through the body parser.
+   trips through the body parser, including a sentence's period after a
+   closing backtick.
 4. A pytest reproducer requires a changed file and a directly defined test
    function or class method that pytest collects, checked against real pytest
    collection, ignoring parametrisation suffixes. A collected test marked to
@@ -21,7 +22,7 @@ the invariants reviewers rely on:
 8. NUL-delimited git diffs preserve literal paths, and git-object reads
    validate committed content without following symlinks or executing PR code.
    The standalone checker entry point obeys the same passing and failing rules.
-9. The workflow runs the trusted base checker on pull_request_target events,
+9. The pull_request workflow executes the checker from an explicit base SHA,
    isolates artifacts under RUNNER_TEMP and reports on merge queue groups.
 10. YAML reproducers require parsed list entries with a string name and a
     non-empty output mapping; missing PyYAML fails closed.
@@ -205,12 +206,15 @@ def test_deleted_tests_never_count_as_executable_or_reproducers(tmp_path, paths)
 @given(ids=st.lists(_valid_id, max_size=8), data=st.data())
 def test_reproducer_line_round_trips_supported_formatting(ids, data):
     pieces = []
+    quoted = False
     for index, nodeid in enumerate(ids):
         if index:
             pieces.append(data.draw(st.sampled_from([",", ";", ", ", " ; ", "\t;\t"])))
         spaces = data.draw(st.sampled_from(["", " ", "\t", "  "]))
         quoted = data.draw(st.booleans())
         pieces.append(spaces + (f"`{nodeid}`" if quoted else nodeid) + spaces)
+    if quoted and data.draw(st.booleans()):
+        pieces[-1] = pieces[-1].rstrip() + "."
     key = data.draw(
         st.sampled_from(["Reproducer", "reproducer", "REPRODUCER", "RePrOdUcEr"])
     )
@@ -473,6 +477,33 @@ def test_yaml_reproducer_fails_closed_without_pyyaml(tmp_path, monkeypatch):
 
 def test_backticked_na_reason_can_include_commas_and_semicolons(tmp_path):
     assert _report(tmp_path, "Reproducer: `n/a: CI, docs; no model source`", []).passed
+
+
+def test_a_period_after_a_closing_backtick_ends_the_sentence(tmp_path):
+    python_path = "policyengine_uk/tests/test_regression.py"
+    yaml_path = "policyengine_uk/tests/policy/regression.yaml"
+    _write(tmp_path, python_path, "def test_regression():\n    pass\n")
+    _write(
+        tmp_path,
+        yaml_path,
+        '- name: "A case, with a comma"\n  output: {x: 1}\n'
+        "- name: Ends with a period.\n  output: {x: 1}\n",
+    )
+    changes = [("A", python_path), ("A", yaml_path)]
+    for body in (
+        f"Reproducer: `{python_path}::test_regression`, "
+        f"`{yaml_path}::A case, with a comma`.",
+        f"Reproducer: `{yaml_path}::Ends with a period.`.",
+        # Unquoted, the period belongs to the id.
+        f"Reproducer: {yaml_path}::Ends with a period.",
+    ):
+        assert _report(tmp_path, body, changes).passed, body
+    # Unquoted, a comma splits the name, and the message says to quote it.
+    report = _report(
+        tmp_path, f"Reproducer: {yaml_path}::A case, with a comma", changes
+    )
+    assert not report.passed
+    assert "in backticks when its name contains" in " ".join(report.messages)
 
 
 @pytest.mark.parametrize(
@@ -1226,8 +1257,23 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
     )
     # PyYAML reads the key "on" as True.
     triggers = workflow.get("on", workflow.get(True))
-    assert set(triggers) == {"pull_request_target", "merge_group"}
-    assert "paths" not in triggers["pull_request_target"]
+    assert set(triggers) == {"pull_request", "merge_group"}
+    assert triggers["pull_request"]["branches"] == ["main"]
+    assert triggers["pull_request"]["types"] == [
+        "opened",
+        "edited",
+        "synchronize",
+        "reopened",
+        "labeled",
+        "unlabeled",
+        "ready_for_review",
+    ]
+    assert "paths" not in triggers["pull_request"]
+    assert "paths-ignore" not in triggers["pull_request"]
+    assert workflow["concurrency"]["cancel-in-progress"] == (
+        "${{ github.event_name == 'pull_request' }}"
+    )
+    assert "secrets." not in repr(workflow)
     assert workflow["permissions"] == {"contents": "read"}
     [job] = workflow["jobs"].values()
     assert job["name"] == "Fix evidence"
@@ -1238,9 +1284,12 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
     [checkout] = [
         step for step in steps if step.get("uses", "").startswith("actions/checkout@")
     ]
-    assert checkout["if"] == "github.event_name == 'pull_request_target'"
-    # The event's default checkout supplies the trusted base workflow and checker.
-    assert "ref" not in checkout.get("with", {})
+    assert checkout["if"] == "github.event_name == 'pull_request'"
+    # The PR merge configuration selects this workflow; execute only the base checker.
+    assert checkout["with"]["ref"] == ("${{ github.event.pull_request.base.sha }}")
+    assert checkout["with"]["fetch-depth"] == 0
+    assert "repository" not in checkout["with"]
+    assert "allow-unsafe-pr-checkout" not in checkout["with"]
     # No token stays in .git/config while PR objects are fetched and read.
     assert checkout["with"]["persist-credentials"] is False
     for step in steps:
@@ -1256,10 +1305,10 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
         step for step in steps if step.get("uses", "").startswith("astral-sh/setup-uv@")
     ]
     assert setup_uv["uses"] == "astral-sh/setup-uv@v8.1.0"
-    assert setup_uv["if"] == "github.event_name == 'pull_request_target'"
+    assert setup_uv["if"] == "github.event_name == 'pull_request'"
 
     [collect] = [step for step in steps if step.get("id") == "evidence"]
-    assert collect["if"] == "github.event_name == 'pull_request_target'"
+    assert collect["if"] == "github.event_name == 'pull_request'"
     assert collect["env"]["PR_NUMBER"] == "${{ github.event.pull_request.number }}"
     collect_run = collect["run"]
     assert 'mktemp -d "$RUNNER_TEMP/fix-evidence.XXXXXX"' in collect_run
@@ -1277,7 +1326,7 @@ def test_the_workflow_reports_on_pull_requests_and_merge_groups():
     [check] = [
         step for step in steps if ".github/check_fix_pr.py" in step.get("run", "")
     ]
-    assert check["if"] == "github.event_name == 'pull_request_target'"
+    assert check["if"] == "github.event_name == 'pull_request'"
     assert check.get("working-directory", ".") == "."
     assert check["env"]["EVIDENCE_DIR"] == "${{ steps.evidence.outputs.directory }}"
     check_run = check["run"]

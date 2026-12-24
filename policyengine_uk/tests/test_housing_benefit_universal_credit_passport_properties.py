@@ -11,9 +11,11 @@ and deductions. Housing Benefit is then the appropriate maximum: the eligible
 rent, capped at the LHA rate for LHA tenants, less non-dependant deductions
 (SSCBA 1992 s.130(3)(a); reg 70).
 
-The model has no route yet to Housing Benefit alongside Universal Credit
-(specified or temporary accommodation, UC (Transitional Provisions) Regs 2014
-reg 5(2)(a)), so each claimant benefit unit supplies housing_benefit_eligible.
+The model pays Housing Benefit alongside Universal Credit for specified or
+temporary accommodation (UC (Transitional Provisions) Regs 2014 reg 5(2)(a))
+through in_specified_or_temporary_accommodation. Each claimant benefit unit
+here supplies housing_benefit_eligible instead, so the test checks the
+passport without the Universal Credit housing costs element changing.
 
 Invariants, for any generated population of renting families (some with a
 non-dependant in the household), each on Universal Credit (a supplied amount
@@ -24,7 +26,7 @@ before the cap, or one the model computes), not on it, or on a legacy benefit:
    family claims Universal Credit and its amount before the cap is positive.
 2. Passport: a passported family has nil applicable income, assessable capital
    and tariff income; its earnings disregard is its net earnings; and its
-   entitlement is exactly the maximum Housing Benefit. Every family's
+   entitlement is the maximum subject to the 50p weekly minimum. Every family's
    entitlement is at most that maximum.
 3. Metamorphic: for a family on Universal Credit, raising its earnings,
    pensions and savings changes neither the passport nor its entitlement.
@@ -53,6 +55,7 @@ from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
 from policyengine_uk.system import system
+from policyengine_uk.tests.hb_oracles import exact_pounds, payable_hb
 
 YEAR = 2025
 PROPERTY_SETTINGS = settings(
@@ -265,7 +268,10 @@ def maximum_housing_benefit(values):
     rent = values["benunit_rent"]
     lha = values["LHA_eligible"].astype(bool)
     capped_rent = np.where(lha, np.minimum(rent, values["LHA_cap"]), rent)
-    return np.maximum(0, capped_rent - values["housing_benefit_non_dep_deductions"])
+    return payable_hb(
+        exact_pounds(capped_rent)
+        - exact_pounds(values["housing_benefit_non_dep_deductions"])
+    )
 
 
 def passported(values):
