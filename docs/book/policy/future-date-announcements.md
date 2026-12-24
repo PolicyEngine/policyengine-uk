@@ -29,7 +29,12 @@ the fiscal year 6 April 2026 to 5 April 2027:
 - parameters with `preserve_calendar_dates: true` keep their statutory
   dates, and the code that reads them handles the dates itself (the
   alcohol and tobacco duty formulas, for example, split each fiscal year
-  into dated segments with `policyengine_uk/utils/excise.py`).
+  into dated segments with `policyengine_uk/utils/excise.py`);
+- parameters with `read_on_6_october: true` (the minimum wage rates) take
+  the 30 April value, and from 6 October to 31 December also hold the value
+  in force on 6 October. Annual formulas see only the first. The Universal
+  Credit earnings thresholds, which are read halfway through the year, use
+  the second.
 
 Example from
 [`gov/hmrc/income_tax/allowances/personal_allowance/amount.yaml`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/hmrc/income_tax/allowances/personal_allowance/amount.yaml):
