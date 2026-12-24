@@ -105,6 +105,140 @@
     council_tax_reduction_working_age_childcare_deduction: [0, 9_000]
     council_tax_reduction_applicable_income: [11_980, 2_460]
 
+- name: A partner with credits only counts as incapacitated after 196 days
+  # Merton para 58(10)(g), Newham 58B(11)(g) and Kingston 58(11)(g). Neither the
+  # credits nor an assessment says how long it has lasted, so only the second
+  # family in each council gets the deduction. The partners never claimed
+  # Employment and Support Allowance, so no component is due (Sch 3 para 18).
+  # Pay of 12,000 and a pension of 6,000 bear no tax or National Insurance. The
+  # applicable amount is 52 x (150.15 + 87.88) = 12,377.56.
+  # Merton and Kingston: 12,000 - 520 + 6,000 = 17,480, or 14,880 less 2,600 of
+  # care. 1,500 - 20% x (17,480 - 12,377.56) = 479.51, or 999.51.
+  # Newham disregards 52 x 27.10 = 1,409.20, which leaves 16,590.80, or
+  # 13,990.80. It pays up to 70% and withdraws 25%: 1,050 - 25% x (16,590.80 -
+  # 12,377.56) is below nil, and the second family gets 646.69.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      maw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      map: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true}
+      mac: {age: 12, childcare_expenses: 2_600}
+      mbw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      mbp: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true, limited_capability_for_work_for_196_days: true}
+      mbc: {age: 12, childcare_expenses: 2_600}
+      kaw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      kap: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true}
+      kac: {age: 12, childcare_expenses: 2_600}
+      kbw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      kbp: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true, limited_capability_for_work_for_196_days: true}
+      kbc: {age: 12, childcare_expenses: 2_600}
+      naw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      nap: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true}
+      nac: {age: 12, childcare_expenses: 2_600}
+      nbw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      nbp: {age: 41, private_pension_income: 6_000, receives_limited_capability_for_work_credits: true, uc_limited_capability_for_work: true, limited_capability_for_work_for_196_days: true}
+      nbc: {age: 12, childcare_expenses: 2_600}
+    benunits:
+      ma: {members: [maw, map, mac], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      mb: {members: [mbw, mbp, mbc], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      ka: {members: [kaw, kap, kac], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      kb: {members: [kbw, kbp, kbc], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      na: {members: [naw, nap, nac], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      nb: {members: [nbw, nbp, nbc], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      ma: {members: [maw, map, mac], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      mb: {members: [mbw, mbp, mbc], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      ka: {members: [kaw, kap, kac], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 1_500}
+      kb: {members: [kbw, kbp, kbc], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 1_500}
+      na: {members: [naw, nap, nac], region: LONDON, local_authority: NEWHAM, council_tax: 1_500}
+      nb: {members: [nbw, nbp, nbc], region: LONDON, local_authority: NEWHAM, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 2_600, 0, 2_600, 0, 2_600]
+    council_tax_reduction_applicable_income: [17_480, 14_880, 17_480, 14_880, 16_590.80, 13_990.80]
+    council_tax_reduction: [479.51, 999.51, 479.51, 999.51, 0, 646.69]
+
+- name: The 196 days count only for the partner of someone who works
+  # Para 58(1)(c) needs one partner in work for 16 hours and the other
+  # incapacitated. In turn: the 196 days are entered for the worker, for the
+  # child, for both of a couple who do not work, for a partner who works 10
+  # hours, for one who works 16, and for one with Universal Credit (para 58(18)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aw: {age: 40, employment_income: 12_000, weekly_hours: 16, limited_capability_for_work_for_196_days: true}
+      ap: {age: 41}
+      ac: {age: 12, childcare_expenses: 2_600}
+      bw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      bp: {age: 41}
+      bc: {age: 12, childcare_expenses: 2_600, limited_capability_for_work_for_196_days: true}
+      cw: {age: 40, limited_capability_for_work_for_196_days: true}
+      cp: {age: 41, limited_capability_for_work_for_196_days: true}
+      cc: {age: 12, childcare_expenses: 2_600}
+      dw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      dp: {age: 41, employment_income: 7_000, weekly_hours: 10, limited_capability_for_work_for_196_days: true}
+      dc: {age: 12, childcare_expenses: 2_600}
+      ew: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      ep: {age: 41, employment_income: 12_000, weekly_hours: 16, limited_capability_for_work_for_196_days: true}
+      ec: {age: 12, childcare_expenses: 2_600}
+      fw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      fp: {age: 41, limited_capability_for_work_for_196_days: true}
+      fc: {age: 12, childcare_expenses: 2_600}
+    benunits:
+      a: {members: [aw, ap, ac], would_claim_uc: false}
+      b: {members: [bw, bp, bc], would_claim_uc: false}
+      c: {members: [cw, cp, cc], would_claim_uc: false}
+      d: {members: [dw, dp, dc], would_claim_uc: false}
+      e: {members: [ew, ep, ec], would_claim_uc: false}
+      f: {members: [fw, fp, fc], would_claim_uc: false, council_tax_reduction_working_age_has_universal_credit: true}
+    households:
+      a: {members: [aw, ap, ac], region: LONDON, local_authority: MERTON}
+      b: {members: [bw, bp, bc], region: LONDON, local_authority: MERTON}
+      c: {members: [cw, cp, cc], region: LONDON, local_authority: MERTON}
+      d: {members: [dw, dp, dc], region: LONDON, local_authority: MERTON}
+      e: {members: [ew, ep, ec], region: LONDON, local_authority: MERTON}
+      f: {members: [fw, fp, fc], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 0, 0, 2_600, 2_600, 0]
+
+- name: The 196 days count in 2025-26 in the three councils and nowhere else
+  # Wales has a similar rule (WSI 2013/3029 Sch 6 para 21), which the model
+  # leaves out. It has no childcare rule for Westminster.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      mp: {age: 41, limited_capability_for_work_for_196_days: true}
+      mc: {age: 12, childcare_expenses: 2_600}
+      nw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      np: {age: 41, limited_capability_for_work_for_196_days: true}
+      nc: {age: 12, childcare_expenses: 2_600}
+      kw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      kp: {age: 41, limited_capability_for_work_for_196_days: true}
+      kc: {age: 12, childcare_expenses: 2_600}
+      qw: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      qp: {age: 41, limited_capability_for_work_for_196_days: true}
+      qc: {age: 12, childcare_expenses: 2_600}
+      ww: {age: 40, employment_income: 12_000, weekly_hours: 16}
+      wp: {age: 41, limited_capability_for_work_for_196_days: true}
+      wc: {age: 12, childcare_expenses: 2_600}
+    benunits:
+      m: {members: [mw, mp, mc], would_claim_uc: false}
+      n: {members: [nw, np, nc], would_claim_uc: false}
+      k: {members: [kw, kp, kc], would_claim_uc: false}
+      q: {members: [qw, qp, qc], would_claim_uc: false}
+      w: {members: [ww, wp, wc], would_claim_uc: false}
+    households:
+      m: {members: [mw, mp, mc], region: LONDON, local_authority: MERTON}
+      n: {members: [nw, np, nc], region: LONDON, local_authority: NEWHAM}
+      k: {members: [kw, kp, kc], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      q: {members: [qw, qp, qc], region: LONDON, local_authority: WESTMINSTER}
+      w: {members: [ww, wp, wc], region: WALES}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [2_600, 2_600, 2_600, 0, 0]
+
 - name: Charges count for a child aged 15 and not for one aged 16
   # Para 58(6)(a) counts care up to the first Monday in September after the
   # fifteenth birthday. The model has one age a year, on 6 October, and counts
