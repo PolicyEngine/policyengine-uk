@@ -309,3 +309,139 @@
   output:
     childcare_grant_estimated_dependants_income: [10_500, 10_500, 0]
     childcare_grant: [9_607.24, 0, 0]
+
+- name: Case 14, a disregarded benefit and the tax it adds leave a working child's income as it was.
+  # Wages of 12,000 are below the 12,570 at which Income Tax and National
+  # Insurance start. With 2,000 of Employment and Support Allowance the child
+  # pays 20% of 1,430 = 286 of tax, and with 1,000 of statutory sick pay 28% of
+  # 430 = 120.40, none of it on the wages. Reg 42(2)(a) leaves both benefits
+  # out. All four: 10,380.24 - (12,000 - 9,727) = 8,107.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student_plain: *student
+      child_plain: &costly_child_in_work_family
+        age: 5
+        childcare_expenses: 15_000
+      worker_plain: &worker
+        age: 17
+        current_education: UPPER_SECONDARY
+        employment_income: 12_000
+      student_esa: *student
+      child_esa: *costly_child_in_work_family
+      worker_esa:
+        <<: *worker
+        esa_contrib_reported: 2_000
+      student_ib: *student
+      child_ib: *costly_child_in_work_family
+      worker_ib:
+        <<: *worker
+        incapacity_benefit_reported: 2_000
+      student_ssp: *student
+      child_ssp: *costly_child_in_work_family
+      worker_ssp:
+        <<: *worker
+        statutory_sick_pay: 1_000
+    benunits:
+      plain:
+        members: [student_plain, child_plain, worker_plain]
+      esa:
+        members: [student_esa, child_esa, worker_esa]
+      ib:
+        members: [student_ib, child_ib, worker_ib]
+      ssp:
+        members: [student_ssp, child_ssp, worker_ssp]
+    households:
+      home_plain:
+        members: [student_plain, child_plain, worker_plain]
+        country: ENGLAND
+      home_esa:
+        members: [student_esa, child_esa, worker_esa]
+        country: ENGLAND
+      home_ib:
+        members: [student_ib, child_ib, worker_ib]
+        country: ENGLAND
+      home_ssp:
+        members: [student_ssp, child_ssp, worker_ssp]
+        country: ENGLAND
+  output:
+    student_support_child_net_income:
+      [0, 0, 12_000, 0, 0, 12_000, 0, 0, 12_000, 0, 0, 12_000]
+    childcare_grant: [8_107.24, 0, 0, 8_107.24, 0, 0, 8_107.24, 0, 0, 8_107.24, 0, 0]
+
+- name: Case 15, tax on a child's wages still comes off beside a disregarded benefit.
+  # Wages of 15,000: tax of 20% and National Insurance of 8% on 2,430 are
+  # 680.40, which leaves 14,319.60, with or without the 2,000 of Employment and
+  # Support Allowance. 10,380.24 - (14,319.60 - 9,727) = 5,787.64.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: *student
+      child_1:
+        age: 5
+        childcare_expenses: 15_000
+      child_2:
+        age: 17
+        current_education: UPPER_SECONDARY
+        employment_income: 15_000
+        esa_contrib_reported: 2_000
+    benunits:
+      family:
+        members: [student, child_1, child_2]
+    households:
+      home:
+        members: [student, child_1, child_2]
+        country: ENGLAND
+  output:
+    student_support_child_net_income: [0, 0, 14_319.60]
+    childcare_grant: [5_787.64, 0, 0]
+
+- name: Case 16, a child's lump-sum income counts.
+  # Reg 42(2): income from all sources. 9,700 + 900 = 10,600.
+  # 10,380.24 - (10,600 - 9,727) = 9,507.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        maintenance_income: 9_700
+      child:
+        age: 4
+        childcare_expenses: 15_000
+        lump_sum_income: 900
+    benunits: *lone_parent_benunit
+    households: *lone_parent_household
+  output:
+    childcare_grant_estimated_dependants_income: [10_600, 0]
+    childcare_grant: [9_507.24, 0]
+
+- name: Case 17, a taxable benefit counts for a partner, whose taxable income is assessed before tax.
+  # Reg 42(1)(gd) and (ge): 12,000 + 2,000 = 14,000, with no tax taken off.
+  # 10,380.24 - (14,000 - 9,727) = 6,107.24. The student's own lump sum of
+  # 5,000 does not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        lump_sum_income: 5_000
+      partner:
+        <<: *partner
+        employment_income: 12_000
+        esa_contrib_reported: 2_000
+      child:
+        age: 4
+        childcare_expenses: 15_000
+    benunits:
+      family:
+        members: [student, partner, child]
+    households:
+      home:
+        members: [student, partner, child]
+        country: ENGLAND
+  output:
+    childcare_grant: [6_107.24, 0, 0]
