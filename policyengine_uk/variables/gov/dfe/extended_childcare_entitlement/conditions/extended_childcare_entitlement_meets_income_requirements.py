@@ -35,4 +35,4 @@ class extended_childcare_entitlement_meets_income_requirements(Variable):
         # net income to exceed the limit.
         ani = person("adjusted_net_income", period)
 
-        return (quarterly_income >= required_threshold) & (ani <= p.income.limit)
+        return (quarterly_income > required_threshold) & (ani < p.income.limit)

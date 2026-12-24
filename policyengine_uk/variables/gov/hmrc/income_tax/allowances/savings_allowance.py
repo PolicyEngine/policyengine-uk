@@ -41,7 +41,7 @@ class savings_allowance(Variable):
         # above it at the higher one (ITA 2007 s. 10(2)-(3)), so taxable
         # income exactly at a limit has none in the band above.
         return select(
-            [taxable_income > higher_rate_limit, taxable_income > basic_rate_limit],
+            [taxable_income >= higher_rate_limit, taxable_income >= basic_rate_limit],
             [amounts.additional, amounts.higher],
             default=amounts.basic,
         )

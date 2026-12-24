@@ -44,7 +44,7 @@ class winter_fuel_payment_charge(Variable):
         # income: it is after employment expenses, capital allowances and the
         # trading and property allowances, and before trade loss relief.
         total_income = person("total_income", period)
-        over_threshold = total_income > p.income_threshold
+        over_threshold = total_income >= p.income_threshold
         relevant_benefits = add_with_statutory_marriage_allowance(
             person, period, p.relevant_benefits, "winter_fuel_payment.relevant_benefits"
         )

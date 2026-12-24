@@ -25,6 +25,6 @@ class WTC_worker_element(Variable):
                 period,
             )
             & benunit.any(claimant & (hours >= WTC.min_hours.lower))
-            & (benunit.sum(hours * claimant) >= WTC.min_hours.default)
+            & (benunit.sum(hours * claimant) > WTC.min_hours.default)
         )
         return (individually_qualifies | jointly_qualifies) * WTC.elements.worker

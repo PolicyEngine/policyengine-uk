@@ -173,7 +173,7 @@ def annual_allowance_for_year(adjusted_income, threshold_income, allowance, year
         rate = allowance.reduction_rate
     # s.228ZA(3)(b) derives the threshold limit from the standard allowance.
     high_income = (adjusted_income > allowance.taper) & (
-        np.asarray(threshold_income) > allowance.taper - allowance.default
+        np.asarray(threshold_income) >= allowance.taper - allowance.default
     )
     reduction = np.floor(np.maximum(0, adjusted_income - allowance.taper) * rate)
     return np.where(

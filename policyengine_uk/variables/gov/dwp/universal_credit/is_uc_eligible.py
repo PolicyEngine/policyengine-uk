@@ -138,4 +138,4 @@ class is_uc_eligible(Variable):
         route = (has_qualifying_claimant & ~pension_credit_route) | (
             closure_claim & (has_qualifying_claimant | reg_60a)
         )
-        return route & (capital <= limit)
+        return route & (capital < limit)

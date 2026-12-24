@@ -61,4 +61,4 @@ class jsa_income_eligible(Variable):
             (benunit.project(benunit.sum(works_as_partner)) - works_as_partner) > 0
         )
         claimant = candidate & ~works_as_claimant & ~other_member_works
-        return benunit.any(claimant) & (capital <= JSA.income.capital.limit)
+        return benunit.any(claimant) & (capital < JSA.income.capital.limit)

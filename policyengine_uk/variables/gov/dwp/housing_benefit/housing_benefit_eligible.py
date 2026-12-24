@@ -158,7 +158,7 @@ class housing_benefit_eligible(Variable):
             (pension_age | continuing_award | accommodation)
             & (social | renting)
             & liable
-            & (capital <= limit)
+            & (capital < limit)
             & householder_housing_claim_allowed(
                 benunit, period, "housing_benefit_eligible_rent"
             )

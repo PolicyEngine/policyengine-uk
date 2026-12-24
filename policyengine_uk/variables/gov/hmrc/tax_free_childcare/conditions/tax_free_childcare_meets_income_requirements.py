@@ -27,7 +27,7 @@ class tax_free_childcare_meets_income_requirements(Variable):
         required_threshold = (
             min_wage_rate * p.minimum_weekly_hours * p.income.declaration_period_weeks
         )
-        meets_minimum_income = expected_income >= required_threshold
+        meets_minimum_income = expected_income > required_threshold
         in_start_up_period = person(
             "tax_free_childcare_self_employment_start_up_period",
             period,
@@ -53,4 +53,4 @@ class tax_free_childcare_meets_income_requirements(Variable):
             | in_start_up_period
             | regarded_as_in_paid_work
             | qualifying_temporary_absence
-        ) & (ani <= p.income.income_limit)
+        ) & (ani < p.income.income_limit)

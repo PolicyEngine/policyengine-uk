@@ -294,7 +294,7 @@ def legacy_council_tax_reduction(
         0,
         benunit("council_tax_reduction_assessable_capital", period),
     )
-    capital_eligible = capital <= ctr.means_test.capital_limit
+    capital_eligible = capital < ctr.means_test.capital_limit
     return (
         working_age
         * is_household_head_benunit

@@ -82,7 +82,7 @@ class is_WTC_eligible(Variable):
         )
         joint_parents = benunit("is_couple", period) & responsible_for_child
         meets_joint_hours = (
-            benunit.sum(hours * claimant) >= WTC.min_hours.couple_with_children
+            benunit.sum(hours * claimant) > WTC.min_hours.couple_with_children
         ) & benunit.any(working_at_minimum_age)
         # Preserve the existing other-disabled-partner exception proxy. This
         # generic flag does not encode every reg 13 exception or disability test.

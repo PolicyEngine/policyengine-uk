@@ -152,7 +152,7 @@ class simulated_council_tax_reduction_benunit(Variable):
             part_2_capital,
             0,
         )
-        capital_eligible = exact_total(capital) <= capital_limit
+        capital_eligible = exact_total(capital) < capital_limit
         national_ctr = (
             national_scheme
             * is_household_head_benunit

@@ -190,5 +190,5 @@ class income_support_eligible(Variable):
             & ~on_pension_credit
             & ~income_related_esa
             & ~income_based_jsa
-            & (capital <= IS.means_test.capital.limit)
+            & (capital < IS.means_test.capital.limit)
         )

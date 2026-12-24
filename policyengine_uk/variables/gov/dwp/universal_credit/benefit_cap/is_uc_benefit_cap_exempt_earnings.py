@@ -49,6 +49,6 @@ class is_uc_benefit_cap_exempt_earnings(Variable):
         uc_earned = benunit.sum(
             person("uc_individual_earned_income_before_mif", period) * claimant
         )
-        return uc_earned >= benunit(
+        return uc_earned > benunit(
             "uc_benefit_cap_earnings_exception_threshold", period
         )

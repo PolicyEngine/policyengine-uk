@@ -44,6 +44,6 @@ def class_2_liable(relevant_profits, class_2):
     """
     return np.where(
         class_2.lower_profits_threshold_applies,
-        relevant_profits > class_2.lower_profits_threshold,
-        relevant_profits >= class_2.small_profits_threshold,
+        relevant_profits >= class_2.lower_profits_threshold,
+        relevant_profits > class_2.small_profits_threshold,
     )

@@ -48,7 +48,7 @@ class oxford_council_tax_reduction(Variable):
             0,
             benunit("council_tax_reduction_assessable_capital", period),
         )
-        capital_eligible = capital <= ctr.means_test.capital_limit
+        capital_eligible = capital < ctr.means_test.capital_limit
         weekly_tariff_income = np.ceil(
             max_(0, capital - ctr.means_test.tariff_income_threshold)
             / ctr.means_test.tariff_income_step

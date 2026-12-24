@@ -252,7 +252,7 @@ class esa_income_eligible(Variable):
             (benunit.project(benunit.sum(works_as_partner)) - works_as_partner) > 0
         )
         passes = candidate & ~pensionable_age & ~claimant_works & ~other_member_works
-        within_capital = whole_pence(capital) <= whole_pence(ESA.capital.limit)
+        within_capital = whole_pence(capital) < whole_pence(ESA.capital.limit)
         couple_passes = benunit.any(passes & claimant_or_partner) & within_capital
         if not couple_passes.any():
             return benunit.any(passes) & within_capital

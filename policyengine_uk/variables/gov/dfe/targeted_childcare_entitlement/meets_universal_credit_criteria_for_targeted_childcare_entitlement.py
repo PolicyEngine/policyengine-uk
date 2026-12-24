@@ -34,4 +34,4 @@ class meets_universal_credit_criteria_for_targeted_childcare_entitlement(Variabl
         # it is not deducted here.
         earned_income = benunit("uc_earned_income_before_work_allowance", period)
 
-        return (uc > 0) & (earned_income <= p.income_limit.universal_credit)
+        return (uc > 0) & (earned_income < p.income_limit.universal_credit)
