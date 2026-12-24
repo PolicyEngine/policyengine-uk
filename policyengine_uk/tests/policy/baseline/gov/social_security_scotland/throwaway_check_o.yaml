@@ -1,0 +1,270 @@
+- name: finding 1 dla 3_988.40
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 30
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    dla: 3_988.40
+  output:
+    meets_lha_overnight_care_condition: false
+    is_lha_shared_accommodation_rate_specified_renter: true
+
+- name: finding 1 dla_sc 3_988.40
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 30
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    dla_sc: 3_988.40
+  output:
+    meets_lha_overnight_care_condition: false
+    is_lha_shared_accommodation_rate_specified_renter: true
+
+- name: finding 1 dla_sc_category MIDDLE
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 30
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    dla_sc_category: MIDDLE
+  output:
+    meets_lha_overnight_care_condition: true
+    is_lha_shared_accommodation_rate_specified_renter: false
+
+- name: finding 1 dla_sc_category HIGHER
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 30
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    dla_sc_category: HIGHER
+  output:
+    meets_lha_overnight_care_condition: true
+    is_lha_shared_accommodation_rate_specified_renter: false
+
+- name: finding 1 dla_sc_category LOWER
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 30
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    dla_sc_category: LOWER
+  output:
+    meets_lha_overnight_care_condition: false
+    is_lha_shared_accommodation_rate_specified_renter: true
+
+- name: pension age payment attendance_allowance 4_000
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 70
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    attendance_allowance: 4_000
+  output:
+    meets_lha_overnight_care_condition: true
+
+- name: pension age payment aa_category LOWER
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 70
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    aa_category: LOWER
+  output:
+    meets_lha_overnight_care_condition: true
+
+- name: pension age payment aa_category HIGHER
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 70
+    has_non_resident_overnight_carer: true
+    is_uc_single_or_joint_claimant: true
+    aa_category: HIGHER
+  output:
+    meets_lha_overnight_care_condition: true
+
+- name: finding 2 amount in cdp_care, ENGLAND
+  period: 2026
+  input:
+    people:
+      a: {age: 70, is_claimant_or_partner: true, is_parent: true}
+      b: {age: 18, is_claimant_or_partner: true, cdp_care: 1_575.60}
+    benunits:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], country: ENGLAND}
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: true
+- name: finding 2 category, ENGLAND
+  period: 2026
+  input:
+    people:
+      a: {age: 70, is_claimant_or_partner: true, is_parent: true}
+      b: {age: 18, is_claimant_or_partner: true, cdp_care_category: LOWER, has_transferred_to_cdp: true}
+    benunits:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], country: ENGLAND}
+  output:
+    cdp_care: [0, 0]
+    council_tax_reduction_applicant_has_non_dep_exemption: false
+
+- name: finding 2 amount in cdp_care, WALES
+  period: 2026
+  input:
+    people:
+      a: {age: 70, is_claimant_or_partner: true, is_parent: true}
+      b: {age: 18, is_claimant_or_partner: true, cdp_care: 1_575.60}
+    benunits:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], country: WALES}
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: true
+- name: finding 2 category, WALES
+  period: 2026
+  input:
+    people:
+      a: {age: 70, is_claimant_or_partner: true, is_parent: true}
+      b: {age: 18, is_claimant_or_partner: true, cdp_care_category: LOWER, has_transferred_to_cdp: true}
+    benunits:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], country: WALES}
+  output:
+    cdp_care: [0, 0]
+    council_tax_reduction_applicant_has_non_dep_exemption: false
+
+- name: finding 2 amount in cdp_care, SCOTLAND
+  period: 2026
+  input:
+    people:
+      a: {age: 70, is_claimant_or_partner: true, is_parent: true}
+      b: {age: 18, is_claimant_or_partner: true, cdp_care: 1_575.60}
+    benunits:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], country: SCOTLAND}
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: true
+- name: finding 2 category, SCOTLAND
+  period: 2026
+  input:
+    people:
+      a: {age: 70, is_claimant_or_partner: true, is_parent: true}
+      b: {age: 18, is_claimant_or_partner: true, cdp_care_category: LOWER, has_transferred_to_cdp: true}
+    benunits:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], country: SCOTLAND}
+  output:
+    cdp_care: [0, 1575.6]
+    council_tax_reduction_applicant_has_non_dep_exemption: true
+
+- name: finding 3 the couple list without CDP
+  period: 2026
+  input:
+    gov.dwp.LHA.cannot_share_bedroom.couple_member.benefits: [attendance_allowance, armed_forces_independence_payment, dla_sc_middle_plus, pip_dl, adp_daily_living]
+    people:
+      a: {age: 18, has_transferred_to_cdp: true, cdp_care_category: MIDDLE, cannot_reasonably_share_bedroom_due_to_disability: true}
+      b: {age: 18, has_transferred_to_cdp: true, cdp_care_category: LOWER, cannot_reasonably_share_bedroom_due_to_disability: true}
+    benunits:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], country: SCOTLAND}
+  output:
+    is_member_of_couple_who_cannot_share_bedroom: [false, false]
+
+- name: finding 4 hospital
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 40
+    adp_daily_living_category: STANDARD
+    adp_daily_living: 0
+    would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    is_uc_single_or_joint_claimant: true
+  output:
+    uc_non_dep_deductions_renter_exempt: false
+    council_tax_reduction_applicant_has_non_dep_exemption: true
+
+- name: finding 5 half a year of CDP
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 10
+    cdp_care: 1_994.20
+    cdp_care_category: MIDDLE
+    has_non_resident_overnight_carer: true
+  output:
+    meets_lha_overnight_care_condition: false
+
+- name: finding 5 half a year of ADP
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 40
+    adp_daily_living: 2_979.60
+    adp_daily_living_category: ENHANCED
+  output:
+    has_enhanced_adp_daily_living_award: false
+    receives_enhanced_disability_premium_qualifying_benefit: false
+
+- name: finding 5 amount beats category
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    country: SCOTLAND
+    age: 10
+    cdp_care: 5_959.20
+    cdp_care_category: LOWER
+  output:
+    has_highest_cdp_care_award: true
+    has_middle_or_higher_cdp_care_award: true
+
+- name: a child's bedroom in 2021
+  period: 2021
+  input:
+    people:
+      p: {age: 40}
+      k: {age: 10, has_transferred_to_cdp: true, cdp_care_category: MIDDLE, has_non_resident_overnight_carer: true, cannot_reasonably_share_bedroom_due_to_disability: true}
+    benunits:
+      u: {members: [p, k]}
+    households:
+      h: {members: [p, k], country: SCOTLAND}
+  output:
+    meets_lha_overnight_care_condition: [false, true]
+    is_child_who_cannot_share_bedroom: [false, false]
+
+- name: a child's bedroom in 2022
+  period: 2022
+  input:
+    people:
+      p: {age: 40}
+      k: {age: 10, has_transferred_to_cdp: true, cdp_care_category: MIDDLE, has_non_resident_overnight_carer: true, cannot_reasonably_share_bedroom_due_to_disability: true}
+    benunits:
+      u: {members: [p, k]}
+    households:
+      h: {members: [p, k], country: SCOTLAND}
+  output:
+    meets_lha_overnight_care_condition: [false, true]
+    is_child_who_cannot_share_bedroom: [false, true]

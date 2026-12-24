@@ -1,4 +1,4 @@
-description: Disability benefits whose recipients, if non-resident carers regularly stay overnight to care for them, give an additional bedroom in the LHA size criteria. The law also lists pension age disability payment and Scottish adult disability living allowance. The model has no variables for those two, so enter them as attendance allowance and disability living allowance.
+description: Disability benefits whose recipients, if non-resident carers regularly stay overnight to care for them, give an additional bedroom in the LHA size criteria. The law also lists pension age disability payment and Scottish adult disability living allowance. The model has no variables for those two. Enter pension age disability payment as attendance_allowance or aa_category, and a middle or highest rate care award of Scottish adult disability living allowance as dla_sc_category MIDDLE or HIGHER. An amount in dla or dla_sc does not count here, because it does not say which rate the person gets.
 values:
   2011-04-01:
     - attendance_allowance
