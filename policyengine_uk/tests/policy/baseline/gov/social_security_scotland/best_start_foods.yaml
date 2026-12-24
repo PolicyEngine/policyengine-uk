@@ -71,3 +71,86 @@
     # One month at £11.20 per week and eleven at £5.60 per week.
     best_start_foods: [0, 315.47]
   absolute_error_margin: 0.01
+
+- name: Case 6, a baby and a one-year-old on Universal Credit in 2020-21.
+  period: 2020
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 1}
+    benunits:
+      benunit: {members: [person1, person2, person3], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    # 52 x £8.50 and 52 x £4.25.
+    best_start_foods: [0, 442, 221]
+  absolute_error_margin: 0.01
+
+- name: Case 7, the same family in 2022-23.
+  period: 2022
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 1}
+    benunits:
+      benunit: {members: [person1, person2, person3], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    # 52 x £9 and 52 x £4.50.
+    best_start_foods: [0, 468, 234]
+  absolute_error_margin: 0.01
+
+- name: Case 8, the same family in 2023-24.
+  period: 2023
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 0}
+      person3: {age: 1}
+    benunits:
+      benunit: {members: [person1, person2, person3], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2, person3], region: SCOTLAND}
+  output:
+    # 52 x £9.90 and 52 x £4.95.
+    best_start_foods: [0, 514.80, 257.40]
+  absolute_error_margin: 0.01
+
+- name: Case 9, the first year runs from 12 August 2019.
+  period: 2019
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 1}
+      person3: {age: 30}
+      person4: {age: 1, healthy_start_vouchers: 100}
+    benunits:
+      benunit1: {members: [person1, person2], universal_credit: 1_000}
+      benunit2: {members: [person3, person4], universal_credit: 1_000}
+    households:
+      household1: {members: [person1, person2], region: SCOTLAND}
+      household2: {members: [person3, person4], region: SCOTLAND}
+  output:
+    # 12 August falls 6 of 31 days into the fifth month from 6 April, which leaves
+    # 7 months and 25/31: 7.80645 x 52/12 x £4.25 = £143.77. The second family
+    # keeps its Healthy Start vouchers.
+    best_start_foods: [0, 143.77, 0, 0]
+    healthy_start_vouchers_in_income: [0, 0, 0, 100]
+  absolute_error_margin: 0.01
+
+- name: Case 10, no Best Start Foods before the scheme began.
+  period: 2018
+  input:
+    people:
+      person1: {age: 30, best_start_foods_pregnancy_paid_weeks: 12}
+      person2: {age: 0}
+    benunits:
+      benunit: {members: [person1, person2], universal_credit: 1_000}
+    households:
+      household: {members: [person1, person2], region: SCOTLAND}
+  output:
+    best_start_foods: [0, 0]

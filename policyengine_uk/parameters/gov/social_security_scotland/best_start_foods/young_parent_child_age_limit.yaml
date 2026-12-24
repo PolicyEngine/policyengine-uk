@@ -1,0 +1,13 @@
+description: Social Security Scotland credits Best Start Foods for a child of a parent aged under 18 who has no qualifying benefit until the child reaches this age. Until 26 February 2024 the first anniversary of an estimated delivery date counted if it was later.
+values:
+  2019-08-12: 1
+  2024-02-26: 3
+metadata:
+  unit: year
+  preserve_calendar_dates: true
+  label: Best Start Foods young parent child age limit
+  reference:
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Regulations 2019, regulation 8(1)(b), as first in force on 12 August 2019
+      href: https://www.legislation.gov.uk/ssi/2019/193/regulation/8/2019-08-12
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Regulations 2019, regulation 8(1)(b), as in force on 26 February 2024
+      href: https://www.legislation.gov.uk/ssi/2019/193/regulation/8/2024-02-26

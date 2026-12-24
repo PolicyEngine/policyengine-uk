@@ -963,8 +963,8 @@ programs:
     variable: best_start_foods
     budget: benefit
     parameter_prefix: gov.social_security_scotland.best_start_foods
-    verified_start_year: 2024
-    notes: Annual value of restricted food support under the rules from February 2024.
+    verified_start_year: 2019
+    notes: Annual value of restricted food support from 12 August 2019, with the income limits by benefit that applied until 26 February 2024. Leaves out the children aged three who moved from Healthy Start by March 2020, and the weeks an award runs on after a benefit ends.
 
   - id: child_winter_heating_payment
     name: Child Winter Heating Payment
