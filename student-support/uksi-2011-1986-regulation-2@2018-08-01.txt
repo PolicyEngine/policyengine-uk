@@ -1,0 +1,425 @@
+https://www.legislation.gov.uk/uksi/2011/1986/regulation/2/2018-08-01
+PART 1
+GENERAL
+Interpretation
+(2)
+(1)
+In these Regulations—
+“the 1962 Act” means the Education Act 1962 ;
+“the 1998 Act” means the Teaching and Higher Education Act 1998;
+“the 1998 Regulations” means the Education (Student Support) Regulations 1998 ;
+“the 1999 Regulations” means the Education (Student Support) Regulations 1999 ;
+“the 2000 Regulations” means the Education (Student Support) Regulations 2000 ;
+“the 2001 Regulations” means the Education (Student Support) Regulations 2001 ;
+“the 2002 Regulations” means the Education (Student Support) Regulations 2002 ;
+“the 2003 Regulations” means the Education (Student Support) (No. 2) Regulations 2002 as amended only by the Education (Student Support) (No. 2) Regulations 2002 (Amendment) Regulations 2003 and the Education (Student Fees and Support) (Switzerland) Regulations 2003 ;
+“the 2004 Regulations” means the 2003 Regulations as amended by the Education (Student Support) (No. 2) Regulations 2002 (Amendment) Regulations 2004 , the Education (Student Support) (No. 2) Regulations 2002 (Amendment) (No. 2) Regulations 2004 , the Education (Student Support) (No. 2) Regulations 2002 (Amendment) (No. 3) Regulations 2004 , the Education (Student Support) (No. 2) Regulations 2002 (Amendment) (No. 4) Regulations 2004 , the Education (Student Support) (No. 2) Regulations 2002 (Amendment) Regulations 2005 , the Education (Student Support) (Amendment) Regulations 2005 and the Education (Student Support) (Amendment) (No. 2) Regulations 2005 ;
+“the 2005 Regulations” means the Education (Student Support) Regulations 2005 ;
+“the 2006 Regulations” means the Education (Student Support) Regulations 2006 ;
+“the 2007 Regulations” means the Education (Student Support) Regulations 2007 ;
+“the 2008 Regulations” means the Education (Student Support) Regulations 2008 ;
+“the 2008 (No.2) Regulations” means the Education (Student Support) (No.2) Regulations 2008 ;
+“the 2009 Regulations” means the Education (Student Support) Regulations 2009 ;
+“2008 cohort student” means a current system student who—
+begins the current course on or after 1st September 2008 and before 1st September 2009;
+transfers to the current course pursuant to regulation 7 on or after 1st September 2009 from a course beginning on or after 1st September 2008 and before 1st September 2009; or
+begins an end-on course on or after 1st September 2009 immediately after ceasing to attend a preliminary course that began on or after 1st September 2008 and before 1st September 2009,
+and to whom one of the following sub-paragraphs applies—
+the student has not previously undertaken any course designated for the purposes of section 22 of the 1998 Act which began before 1st September 2008; or
+...
+the course leads to qualification as a social worker, medical doctor, dentist, veterinary surgeon or architect, landscape architect, landscape designer, landscape manager, town planner or town and country planner;
+“2009 cohort student” means a current system student who—
+begins the current course on or after 1st September 2009 and before 1st September 2012 and is not a 2008 cohort student;
+transfers to the current course pursuant to regulation 7 on or after 1st September 2012 from a course beginning on or after 1st September 2009 and before 1st September 2012; or
+begins an end-on course on or after 1st September 2012 immediately after ceasing to attend a course that begins on or after 1st September 2009 and before 1st September 2012,
+and to whom one of the following sub-paragraphs applies—
+the student has not previously undertaken any course which began before 1st September 2008 and which is a previous course; or
+...
+the course leads to qualification as a social worker, medical doctor, dentist, veterinary surgeon or architect;
+“2012 cohort student” means a current system student who—
+begins the current course on or after 1st September 2012 and before 1st August 2016 and is not a 2008, 2009 or 2016 cohort student;
+transfers to the current course pursuant to regulation 7 on or after 1st August 2016 from a course that—
+is not a distance learning course; and
+begins on or after 1st September 2012 and before 1st August 2016; or
+begins an end-on course on or after 1st August 2016 immediately after ceasing to attend a course that begins on or after 1st September 2012 and before 1st August 2016;
+“2016 cohort student” means a current system student who—
+begins the current course on or after 1st August 2016;
+is not a 2008, 2009 or 2012 cohort student;
+has not transferred to the current course pursuant to regulation 7 from a course that—
+is not a distance learning course; and
+began before 1st August 2016; and
+is not beginning an end-on course on or after 1st August 2016;
+“academic authority” means, in relation to an institution, the governing body or other body having the functions of a governing body and includes a person acting with the authority of that body;
+“academic year” means the period of twelve months beginning on 1st January, 1st April, 1st July or 1st September of the calendar year in which the academic year of the course in question begins according to whether that academic year begins on or after 1st January and before 1st April, on or after 1st April and before 1st July, on or after 1st July and before 1st August or on or after 1st August and on or before 31st December, respectively;
+“Academy” means a school to which Academy arrangements under section 1 of the Academies Act 2010 relate;
+“accelerated course” means a course which persons undertaking it are normally required by the institution providing it to attend (whether at premises of the institution or elsewhere) for a period of at least 40 weeks in the final year, being a course of two academic years' duration;
+“allied health profession subject” means chiropody, dental profession subject, dietetics, dietetics and nutrition, occupational therapy, orthoptics, orthotics and prosthetics, physiotherapy, podiatry, radiography, radiotherapy, and speech and language therapy;
+“authority-funded” means—
+in relation to educational institutions in England, maintained or assisted by recurrent grants from the Higher Education Funding Council for England;
+in relation to educational institutions in Wales, maintained or assisted by recurrent grants from the Higher Education Funding Council for Wales;
+in relation to educational institutions in Scotland, maintained or assisted by recurrent grants from the Scottish Funding Council; and
+in relation to educational institutions in Northern Ireland, maintained or assisted by recurrent grants from the Department for Employment and Learning in Northern Ireland or the Department for Agriculture and Rural Development in Northern Ireland.
+“borrower” means a person to whom a loan has been made;
+“bursary year” means an academic year of a course in relation to which the student is—
+eligible to apply for a healthcare bursary the amount of which is calculated by reference to income whether or not the calculation results in a nil amount;
+eligible to apply for a Scottish healthcare allowance the amount of which is calculated by reference to income whether or not the calculation results in a nil amount; or
+eligible for a healthcare tuition payment;
+...
+“compressed degree course” means a course determined in accordance with paragraph (2) to be a compressed degree course;
+“compressed degree student” means an eligible student who—
+is undertaking a compressed degree course in the United Kingdom (the “course”);
+either—
+began the course on or after 1st September 2006 and is continuing on that course after 31st August 2012; or
+begins the course on or after 1st September 2012; and
+either—
+is required to be in attendance on the course for part of the academic year for which the student is applying for support; or
+is a disabled student who is not required to be in attendance on the course because the student is unable to attend for a reason which relates to that student's disability;
+“contribution” means an eligible student's contribution calculated pursuant to regulation 99 and Schedule 4;
+“course for the initial training of teachers” includes such a course leading to a first degree unless otherwise indicated but excludes an employment-based teacher training scheme;
+“current course” means the designated course in respect of which a person is applying for support;
+...
+“current part-time course” means the designated part-time course in respect of which a person is applying for support;
+“current postgraduate course” means the designated postgraduate course in respect of which a person is applying for support;
+“current system student” means an eligible student who—
+is not an old system student; and
+either—
+began attending the current course on or after 1st September 2006 and is continuing on that course after 31st August 2012; or
+begins attending the current course on or after 1st September 2012; or
+begins undertaking the current course on or after 1st September 2012;
+“dental profession subject” means dental hygiene, dental therapy and dental hygiene and dental therapy;
+“designated course” means a course designated by regulation 5 or by the Secretary of State under regulation 5;
+...
+“designated part-time course” means a course designated by regulation 139 or by the Secretary of State under regulation 139;
+“designated postgraduate course” means a course designated by regulation 161 or by the Secretary of State under regulation 161;
+“Directive 2004/38” means Directive 2004/38 of the European Parliament and of the Council of 29th April 2004 on the rights of citizens of the Union and their family members to move and reside freely in the territory of the Member States;
+“disability” has the meaning given in section 6 of the Equality Act 2010;
+“disabled distance learning students' allowance” means the grant payable under regulation 127;
+“disabled part-time students' allowance” means the grant payable under regulation 147;
+“disabled students' allowance” means the grant payable under regulation 40;
+“distance learning course” means a course on which a student undertaking the course is not required to be in attendance by the institution providing the course, where “required to be in attendance” is not satisfied by a requirement imposed by the institution to attend any institution—
+for the purposes of registration or enrolment or any examination;
+on a weekend or during any vacation; or
+on an occasional basis during the week;
+“electronic signature” is so much of anything in electronic form as—
+is incorporated into or otherwise logically associated with any electronic communication or electronic data; and
+purports to be so incorporated or associated for the purpose of being used in establishing the authenticity of the communication or data, the integrity of the communication or data, or both;
+...
+“eligible part-time student” has the meaning given in regulation 137;
+“eligible postgraduate student” has the meaning given in regulation 159;
+“eligible prisoner” means a prisoner—
+who begins the current course or current part-time course on or after 1st September 2012;
+who is serving a sentence of imprisonment in the United Kingdom;
+has been authorised by the prison Governor or Director or other appropriate authority to study the current course or current part-time course;
+whose earliest release date is within 6 years of the first day of the first academic year of the current course or current part-time course;
+who has not transferred to the current course or current part-time course under regulation 7 or 139A from a course beginning before 1st September 2012; and
+is not beginning an end-on course on or after 1st September 2012;
+“eligible student” has the meaning given in paragraph (3);
+“employment-based teacher training scheme” means—
+a scheme established by the Secretary of State whereby a person may undertake initial teacher training in order to obtain qualified teacher status while being employed to teach at a school or other educational institution except a pupil referral unit; or
+a scheme established by the National Assembly for Wales or the Welsh Ministers whereby persons who are or who have been employed in a school or other educational institution except a pupil referral unit may become qualified teachers;
+“end-on course” means—
+a full-time first degree course (other than a first degree course for the initial training of teachers) beginning before 1st September 2009 which, disregarding any intervening vacation, a student begins immediately after ceasing to attend a full-time course mentioned in paragraph 2 or 3 of Schedule 2 for which the student received or was entitled to receive a transitional award, a loan under the 1998 Regulations or support under the 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008 or 2008 (No.2) Regulations;
+a full-time honours degree course beginning on or after 1st September 2006 but before 1st September 2009 which, disregarding any intervening vacation, a student begins immediately after ceasing to attend a full-time foundation degree course and for which the student received or was entitled to receive a transitional award, a loan under the 1998 Regulations or support under the 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008 or 2008 (No.2) Regulations;
+...
+a full-time first degree course beginning on or after 1st September 2009, but before 1st September 2012 (other than a first degree course for the initial training of teachers) which, disregarding any intervening vacation, a student begins immediately after ceasing to attend a full-time higher education course or to undertake a part-time higher education course ... mentioned in paragraph 2, 3 or 4 of Schedule 2 or a foundation degree course having achieved a qualification;
+a full-time honours degree course beginning on or after 1st September 2012 , but before 1st August 2016 which, disregarding any intervening vacation, a student begins to attend immediately after ceasing to attend a full-time course mentioned in paragraph 2, 3 or 4 of Schedule 2 or a full-time foundation or ordinary degree course, which started before 1st September 2012, having achieved a qualification;
+a full-time distance learning honours degree course beginning on or after 1st September 2012 which, disregarding any intervening vacation, a student begins immediately after ceasing to undertake ... a distance learning foundation or ordinary degree course, which started before 1st September 2012, having achieved a qualification;
+a part-time honours degree course beginning on or after 1st September 2012 which, disregarding any intervening vacation, a student begins immediately after ceasing to attend or undertake a part-time higher education course mentioned in paragraph 2, 3 or 4 of Schedule 2 or a part-time foundation or ordinary degree course, which started before 1st September 2012, having achieved a qualification;
+a full-time honours degree course beginning on or after 1st August 2016 which, disregarding any intervening vacation, a student begins to attend immediately after ceasing to attend a full-time course mentioned in paragraph 2, 3 or 4 of Schedule 2 that is not a distance learning course or a full-time foundation or ordinary degree course that is not a distance learning course, which started before 1st August 2016, having achieved a qualification;
+“equivalent or lower qualification” means a qualification determined in accordance with paragraph (5) to be an equivalent or lower qualification;
+“Erasmus year” means an academic year of a course where a student is participating in the action scheme of the EU for the mobility of university students known as ERASMUS and the student’s course is a course referred to in regulation 5(1)(d) or 139(1)(d) and―
+where the course began before 1st September 2012, all the periods of study or work placement during the academic year are attended at an institution or workplace outside the United Kingdom (as the case may be);
+where the course began on or after 1st September 2012 and is provided by an institution in Northern Ireland ..., all the periods of study or work placement during the academic year are attended at an institution or workplace outside the United Kingdom (as the case may be); or
+where the course began on or after 1st September 2012 and is provided by an institution in England , Scotland or Wales―
+at least one period of study or work placement is attended at an institution or workplace outside the United Kingdom (as the case may be); and
+either—
+in respect of that academic year the aggregate of any one or more periods of full-time study at the institution in the United Kingdom is less than 10 weeks; or
+in respect of that academic year and any previous academic years of the course the aggregate of any one or more periods of attendance which are not periods of full-time study at the institution in the United Kingdom (disregarding intervening vacations) exceeds 30 weeks.
+“EU national” means a national of a Member State of the EU;
+“fee contribution loan” means a loan for fees made to an old system student pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act;
+“fee loan” means a loan for fees made to a current system student pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act;
+“fees” has the meaning given in section 41(1) of the Higher Education Act 2004 ...;
+“fee support” means a grant for fees pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act, a fee contribution loan or a fee loan;
+...
+“former Metropolitan Police District” means—
+Greater London, excluding the City of London, the Inner Temple and the Middle Temple;
+in the county of Essex, in the district of Epping Forest— the area of the former urban district of Chigwell, the parish of Waltham Abbey;
+in the county of Hertfordshire— in the borough of Broxbourne, the area of the former urban district of Cheshunt, the district of Hertsmere, in the district of Welwyn Hatfield, the parish of Northaw; and
+in the county of Surrey— in the borough of Elmbridge, the area of the former urban district of Esher, the boroughs of Epsom and Ewell and Spelthorne, in the district of Reigate and Banstead, the area of the former urban district of Banstead;
+“full-time equivalent” means a full-time course leading to the same qualification as the part-time course in question;
+“gap year student” has the meaning given in paragraph (6);
+“graduate entry accelerated programme” means a course—
+the standard of which is not higher than a first degree which leads to a qualification as a medical doctor or dentist;
+where a first degree or equivalent qualification would normally be required for entry to the course;
+which begins on or after 1st September 2012; and
+the duration of the course does not exceed 4 years;
+“grant for living and other costs” means a grant payable under Part 5;
+“healthcare bursary” means a bursary or award of similar description under—
+section 63 of the Health Services and Public Health Act 1968 made in respect of—
+a course provided by an institution in England beginning before 1st August 2017;
+a course provided by an institution in England beginning on or after 1st August 2017, where that course leads to qualification as a paramedic, medical doctor or dentist;
+a course provided by an institution in Scotland or Northern Ireland, where that course leads to qualification as a medical doctor or dentist;
+a course provided by an institution in Wales; or
+article 44 of the Health and Personal Social Services (Northern Ireland) Order 1972;
+“healthcare tuition payment” means a payment for tuition in connection with the NHS Bursary Scheme in England, established pursuant to section 63 of the Health Services and Public Health Act 1968, in respect of a course beginning on or after 1st August 2017, except where that course leads to qualification as a medical doctor or dentist;
+“higher education bursary” means an amount paid by a local authority in England under section 23C(5A) of the Children Act 1989 ;
+“higher education course” means a course referred to in Schedule 2 or a postgraduate or other course the standard of which is higher than the standard of a first degree course;
+“household income” has the meaning given in Schedule 4 , and, for the purposes of Part 11B, has the meaning given in Schedule 6;
+“information” includes documents;
+“Institute” means the University of London Institute in Paris;
+“intensive course” means an accelerated course or a compressed degree course;
+“Islands” means the Channel Islands and the Isle of Man;
+“loan”, except where otherwise indicated, means a loan pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act, including the interest accrued on the loan and any penalties or charges incurred in connection with it;
+“loan for living costs” means a loan for living costs pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act;
+“long courses loan” means a long courses loan pursuant to regulation 81;
+“maintained school” means a community, foundation or voluntary school, a community or foundation special school or a maintained nursery school;
+“non-regulated institution” means an institution in Wales that does not have a fee and access plan in force approved by the Higher Education Funding Council for Wales under section 7 of the Higher Education (Wales) Act 2015;
+“old award” is an award within the meaning of the Education (Mandatory Awards) Regulations 2003 ;
+...
+“old system student” means an eligible student who—
+began the current course before 1st September 2006 and is continuing on that course after 31st August 2012;
+is a gap year student in relation to the current course;
+began the current course on or after 1st September 2006 where that course is an end-on course (other than one of the kind referred to in paragraph (c) of the definition of “end-on course” in this regulation) following on from—
+a course that the student began before 1st September 2006; or
+a course that the student began before 1st September 2007 and in relation to which the student was a gap year student; or
+began the current course on or after 1st September 2006 having had their status as an eligible student transferred to that course as a result of one or more transfers of that status by the Secretary of State pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act from a designated course in connection with which the Secretary of State determined the student to be an eligible student and which the student began—
+before 1st September 2006; or
+before 1st September 2007 and in relation to which the student was a gap year student;
+“ordinary duration” means ... the number of academic years that a standard student would take to complete the ... course excluding any academic years of the course that are —
+bursary years;
+Erasmus years of a course provided by an institution in Northern Ireland ...; or
+Erasmus years of a course provided by an institution in England , Scotland or Wales where the course began before 1st September 2012;
+Erasmus years of a course provided by an institution in Scotland where the course began on or after 1st September 2012 and where the Erasmus year begins before 1st August 2017;
+“period of eligibility” has the meaning given respectively in regulation 6 in relation to an eligible student, ... in regulation 140 in relation to an eligible part-time student and in regulation 162 in relation to an eligible postgraduate student;
+“periods of work experience” means—
+periods of industrial, professional or commercial experience associated with full-time study at an institution, but at a place outside that institution;
+periods during which a student is employed and residing in a country whose language is one that the student is studying for that student's course (provided that the period of residence in that country is a requirement of that student's course and the study of one or more modern languages accounts for not less than one half of the total time spent studying on the course);
+“person granted humanitarian protection” means a person—
+who, on the grounds of humanitarian protection, has been granted leave to remain under the immigration rules as defined in section 33(1) of the Immigration Act 1971 ;
+whose leave to remain is extant, or in respect of whose leave to remain an appeal is pending (within section 104 of the Nationality, Immigration and Asylum Act 2002 ); and
+who has been ordinarily resident in the United Kingdom and Islands throughout the period since the person was granted such leave to remain
+“person granted stateless leave” means a person who—
+has extant leave to remain as a stateless person under the immigration rules (within the meaning given in section 33(1) of the Immigration Act 1971); and
+has been ordinarily resident in the United Kingdom and Islands throughout the period since the person was granted such leave;
+“postgraduate pre-registration course” means an education and training programme leading to a graduate master’s degree or a postgraduate diploma which is a condition of inclusion in the register (or, as the case may be, the relevant part or parts of the register) maintained by—
+the Health and Care Professions Council, for allied health profession subjects other than dental profession subjects; or
+the Nursing and Midwifery Council, for midwifery or nursing;
+“preliminary course” means a course mentioned in paragraph 2 to 4 of Schedule 2, or overseas equivalent, that is taken before a full-time degree course (other than a first degree course for the initial training of teachers) or a foundation degree course, or overseas equivalent, taken before a full-time honours degree course, as the case may be;
+“pre-registration course” means an education and training programme leading to a qualification, the standard of which is not higher than a first degree course, which is a condition of inclusion in the register (or, as the case may be, the relevant part or parts of the register) maintained by—
+the Health and Care Professions Council, for operating department practice and allied health profession subjects, other than dental profession subjects;
+the Nursing and Midwifery Council, for midwifery or nursing;
+the General Dental Council, for dental profession subjects;
+the Health and Care Professions Council and the Nursing and Midwifery Council, for nursing and social work;
+“previous course” has the meaning given in regulation 12;
+“prisoner” includes a person detained in a young offender institution;
+“private institution” means an institution which is not publicly funded;
+“public funds” means moneys provided by Parliament or by a government authority outside the United Kingdom;
+“publicly funded”, unless otherwise indicated, means maintained or assisted by recurrent grants out of public funds and related expressions are to be interpreted accordingly;
+“qualified teacher” has the meaning given in section 132(1) of the Education Act 2002 but for courses beginning on or after 1st September 2012 does not include a person who—
+is a qualified teacher by virtue of paragraph 13B of Schedule 2 to the Education (School Teachers’ Qualifications) (England) (Regulations) 2003; and
+has not been assessed by an accredited institution (within the meaning of regulation 11 of those regulations) as meeting the specified standards (within the meaning of paragraph 1 of Schedule 2 to those regulations);
+“qualifying course” means a full-time designated course which is provided by the University of Oxford or the University of Cambridge and—
+leads to qualification as a social worker, medical doctor, dentist, veterinary surgeon or architect;
+where it began before 1st September 2009, leads to qualification as a landscape architect, landscape designer, landscape manager, town planner or town and country planner; or
+any academic year of which is a bursary year;
+“qualifying student” means a person who satisfies the criteria in regulation 92;
+“qualifying year of study” means an academic year of a designated course—
+in respect of which the student qualified for fee support (even if the amount was nil);
+that was a bursary year; or
+in respect of which the student would have qualified for fee support (even if the amount would have been nil) if the student had been an eligible student or the current course had been designated at the beginning of that year;
+“quarter” in relation to an academic year means a period in that year—
+beginning on 1st January and ending on 31st March;
+beginning on 1st April and ending on 30th June;
+beginning on 1st July and ending on 31st August; or
+beginning on 1st September and ending on 31st December;
+“refugee” means a person who is recognised by Her Majesty's government as a refugee within the meaning of the United Nations Convention relating to the Status of Refugees done at Geneva on 28th July 1951 as extended by the Protocol thereto which entered into force on 4th October 1967 ;
+“regulated institution” means an institution that has a fee and access plan in force approved by the Higher Education Funding Council for Wales under section 7 of the Higher Education (Wales) Act 2015;
+...
+“right of permanent residence” means a right arising under Directive 2004/38 to reside in the United Kingdom permanently without restriction;
+“sandwich course” has the meaning given in paragraph (10);
+“Scottish healthcare allowance” means any allowance (including a young students’ bursary or an independent students’ bursary) under sections 73(f) and 74(1) of the Education (Scotland) Act 1980 granted in respect of a person on a course leading to a qualification in a healthcare profession other than as a medical doctor or dentist;
+“specified designated course” has the meaning given in paragraph (11);
+“standard academic year”, unless otherwise indicated, means an academic year of a designated course ... that would be taken (in whole or in part) by a person who does not repeat any part of the course after 1st September 2006 and who enters the course at the same point as the eligible student but does not include an academic year that is—
+a bursary year;
+an Erasmus year of a course provided by an institution in Northern Ireland ...; or
+an Erasmus year of a course provided by an institution in England , Scotland or Wales where the course began before 1st September 2012;
+an Erasmus year of a course provided by an institution in Scotland where the course began on or after 1st September 2012 and where the Erasmus year begins before 1st August 2017;
+“standard student” is a student who is to be taken—
+to have begun the ... course on the same date as the eligible student in question;
+not to be excused any part of the course;
+not to repeat any part of the course; and
+not to be absent from the course other than during vacations;
+“statutory award” means any award bestowed, grant paid or other support provided by virtue of the 1998 Act or the 1962 Act, or any comparable award, grant or other support in respect of undertaking a course which is paid out of public funds;
+“student loans legislation” means the Education (Student Loans) Act 1990 , the Education (Student Loans) (Northern Ireland) Order 1990 , the Education (Scotland) Act 1980 and regulations made under those Acts or that Order, the Education (Student Support) (Northern Ireland) Order 1998 and regulations made under that Order or the 1998 Act and regulations made under that Act;
+“support” means financial support by way of grant or loan made by the Secretary of State pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act;
+“transitional award” means an award made under the Education (Mandatory Awards) Regulations 1998 other than an old award;
+“Turkish worker” means a Turkish national who—
+is ordinarily resident in the United Kingdom and Islands; and
+is, or has been, lawfully employed in the United Kingdom;
+“UKRI” means United Kingdom Research and Innovation;
+...
+...
+...
+“universal credit” means universal credit under Part 1 of the Welfare Reform Act 2012;
+(2)
+The Secretary of State may determine that a course is a compressed degree course if, in the opinion of the Secretary of State, that course is—
+(a)
+a course for a first degree (other than a foundation degree);
+(b)
+a full-time course designated under regulation 5(1); and
+(c)
+of two academic years' duration.
+(3)
+... “eligible student” has the meaning given in regulation 4.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(5)
+The Secretary of State may determine that a qualification is an equivalent or lower qualification if—
+(a)
+an eligible student holds a higher education qualification from any institution whether or not in the United Kingdom; and
+(b)
+the qualification referred to in sub-paragraph (a) is an honours degree from an institution in the United Kingdom or is of an academic level which, in the opinion of the Secretary of State, is equivalent to or higher than a qualification to which the current course leads.
+(6)
+In these Regulations, a person is a “gap year student” in relation to a course provided by or on behalf of an institution that was publicly funded as at 1st August 2005 if the person meets the conditions in paragraph (7) or (9).
+(7)
+The conditions are—
+(a)
+the person had on or before 1st August 2005 received an offer, whether conditional on obtaining specified qualifications or not, of a place on the current course or a similar course; and
+(b)
+the first academic year of the current course began on or after 1st September 2006 but before 1st September 2007.
+(8)
+In paragraph (7), a course (the “original course”) is similar to the current course if—
+(a)
+it appears to the academic authority of the institution providing the current course that the subject-matter of the course is in whole or in part the same as the subject-matter of the original course; and
+(b)
+except where the original course is no longer being provided, the current course is provided by the institution which was to have provided the original course.
+(9)
+The conditions are—
+(a)
+the person had received an offer of a place on a designated course (whether or not at the same institution as the current course) the first academic year of which began before 1st September 2006;
+(b)
+the person was unable to take up the offer because a specified qualification or grade was not awarded to them;
+(c)
+the person appealed against the decision not to award them the qualification or grade;
+(d)
+the appeal was allowed after the last date on which they could have taken up the offer;
+(e)
+as a result, the person was offered a place on the current course; and
+(f)
+the first academic year of the current course began on or after 1st September 2006 but before 1st September 2007.
+(10)
+In these Regulations—
+(a)
+a course is a “sandwich course” if—
+(i)
+it is not a course for the initial training of teachers or an academic year of a designated course that is an Erasmus year.
+(ii)
+it consists of alternate periods of full-time study in an institution and periods of work experience; and
+(iii)
+taking the course as a whole, the student attends or undertakes the periods of full-time study for an average of not less than 18 weeks in each year;
+(b)
+in calculating the student's periods of full-time study for the purposes of sub-paragraph (a), the course is to be treated as beginning with the first period of full-time study and ending with the last such period; and
+(c)
+for the purposes of sub-paragraph (a), where periods of full-time study and work experience alternate within any week of the course, the days of full-time study are aggregated with each other and with any weeks of full-time study in determining the number of weeks of full-time study in each year.
+(11)
+In these Regulations, the “specified designated course” means the current course subject to paragraphs (12) and (13).
+(12)
+Where the student's status as an eligible student has been transferred to the current course as a result of one or more transfers of that status by the Secretary of State from a course (the “initial course”) in connection with which the Secretary of State determined the student to be an eligible student pursuant to regulations made by the Secretary of State under section 22 of the 1998 Act, the specified designated course is the initial course.
+(13)
+Where the current course is an end-on course, the specified designated course is the course in relation to which the current course is an end-on course (the “preceding course”). Where the preceding course is itself an end-on course, the specified designated course is the course in relation to which the preceding course is an end-on course.
+1962 c.12; sections 1 to 4 and Schedule 1 were substituted by the provisions set out in Schedule 5 to the Education Act 1980 (c.20). Section 1(3)(d) was amended by the Education (Grants and Awards) Act 1984 (c.11), section 4. Section 4 was amended by the Education Act 1994 (c.30), Schedule 2, paragraph 2. The entire Act was repealed by the Teaching and Higher Education Act 1998 (c.30), section 44(2) and Schedule 4, subject to the transitional provisions and savings set out in the Teaching and Higher Education Act 1998 (Commencement No.4 and Transitional Provisions) Order 1998 (S.I. 1998/3237), article 3.
+S.I. 1998/2003.
+S.I. 1999/496, amended by S.I. 1999/2266 and S.I. 2000/1120.
+S.I. 2000/1121, amended by S.I. 2000/1490, S.I. 2000/2142 and S.I. 2000/2912.
+S.I. 2001/951, amended by S.I. 2001/1730, S.I. 2001/2355 and S.I. 2002/174.
+S.I. 2002/195, amended by S.I. 2002/1318, S.I. 2002/2088 and S.I. 2002/3059.
+S.I. 2002/3200.
+S.I. 2003/1065.
+S.I. 2003/3280.
+S.I. 2004/161.
+S.I. 2004/1602.
+S.I. 2004/2041.
+S.I. 2004/2598.
+S.I. 2005/5.
+S.I. 2005/1341.
+S.I. 2005/2084.
+S.I. 2005/52, as amended by S.I. 2005/1341, S.I. 2005/2084, S.I. 2005/3482, S.I. 2006/955 and S.I.2009/862.
+S.I. 2006/119, as amended by S.I. 2006/955, S.I. 2006/1745 and S.I. 2007/1336.
+S.I. 2007/176, as amended by S.I. 2007/1336, S.I. 2007/2263 and S.I. 2008/235.
+S.I. 2008/529 as amended by S.I. 2008/1582, S.I. 2008/2094, S.I. 2008/2939 and S.I.2009/862.
+S.I.2008/1582 as amended by S.I. 2008/2094 and S.I. 2008 2008/2939.
+S.I. 2009/1555 as amended by S.I. 2010/2546 and S.I. 2011/87.
+2010 c.32.
+OJ L158, 30.4.2004, p77-123.
+2004 c.8, to which there have been amendments not relevant to these Regulations.
+1989 c.41; Section 23C(5A) of the Children Act 1989 was inserted by section 21(2) of the Children and Young Persons Act 2008 (c.23).
+S.I. 2003/1994, amended by S.I.s 2004/1038, 2004/1792, 2005/2083, 2005/3137, 2006/930 and 2007/1629.
+1971 c.77.
+2001 c.41; section 104 was amended by the Asylum and Immigration (Treatment of Claimants, etc) Act 2004 (c.19), section 26 and Schedule 2 and the Immigration, Asylum and Nationality Act 2006 (c.13), section 9.
+Cmnd. 9171.
+Cmnd. 3906 (out of print; photocopies are available, free of charge, from the Student Finance Policy Division, Department for Innovation, Universities and Skills, Mowden Hall, Staindrop Road, Darlington DL3 9BG).
+1980 c.44; section 73(f) was amended by the Teaching and Higher Education Act 1998 (c.30), section 29(1) and the Education (Graduate Endowment and Student Support) (Scotland) Act 2001 (asp 6), section 3(2). Section 74 was amended by the Self Governing Schools etc. (Scotland) Act 1989 (c.39), Schedule 10, paragraph 8(17). The functions of the Secretary of State were transferred to the Scottish Ministers by virtue of section 53 of the Scotland Act 1998 (c.46).
+1990 c.6; repealed by the Teaching and Higher Education Act 1998 (c.30), Schedule 4.
+S.I. 1990/1506 (N.I. 11), amended by S.I. 1996/274 (N.I. 1), Article 43 and Schedule 5 Part II, S.I. 1996/1918 (N.I. 15), Article 3 and the Schedule and S.I. 1998/258 (N.I. 1), Articles 3 to 6 and revoked, with savings, by SR (NI) 1998 No 306.
+S.I. 1998/1760 (N.I. 14), to which there have been amendments not relevant to these Regulations.
+S.I. 1998/1166, amended by S.I. 1998/1972 and revoked with savings by S.I. 1999/1494.
+Word in reg. 2(1) substituted (1.8.2012) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2012 (S.I. 2012/1653), regs. 1(3), 9(a)
+Words in reg. 2(1) substituted (1.8.2012) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2012 (S.I. 2012/1653), regs. 1(3), 9(c)
+Words in reg. 2(1) inserted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 54(2)
+Words in reg. 2(1) substituted (1.8.2013) by The Education (Student Support and European University Institute) (Amendment) Regulations 2013 (S.I. 2013/1728), regs. 1(3), 4(d)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by The Education (Student Support and European University Institute) (Amendment) Regulations 2013 (S.I. 2013/1728), regs. 1(2)(a), 4(a)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by The Education (Student Support and European University Institute) (Amendment) Regulations 2013 (S.I. 2013/1728), regs. 1(2)(a), 4(b)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by The Education (Student Support and European University Institute) (Amendment) Regulations 2013 (S.I. 2013/1728), regs. 1(2)(a), 4(c)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by virtue of The Education (Student Support and European University Institute) (Amendment) Regulations 2013 (S.I. 2013/1728), regs. 1(2)(a), 4(e)(i)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by The Education (Student Support and European University Institute) (Amendment) Regulations 2013 (S.I. 2013/1728), regs. 1(2)(a), 4(e)(ii)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2014 (S.I. 2014/2765), regs. 1(2), 3(a)
+Words in reg. 2(1) omitted (7.11.2014) by virtue of The Education (Student Support) (Amendment) Regulations 2014 (S.I. 2014/2765), regs. 1(2), 3(b)(i)
+Word in reg. 2(1) omitted (7.11.2014) by virtue of The Education (Student Support) (Amendment) Regulations 2014 (S.I. 2014/2765), regs. 1(2), 3(b)(ii)
+Word in reg. 2(1) omitted (7.11.2014) by virtue of The Education (Student Support) (Amendment) Regulations 2014 (S.I. 2014/2765), regs. 1(2), 3(c)
+Word in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(i)(aa)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(i)(bb)
+Word in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(ii)(aa)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(ii)(bb)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(iii)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(iv)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(v)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(vi)(aa)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(vi)(bb)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(vii)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(ix)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(x)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(viii)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(a)(xi)
+Words in reg. 2(3) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(b)
+Reg. 2(4) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Support) (Amendment) Regulations 2015 (S.I. 2015/1951), regs. 1(3)(a), 4(c)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(a)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(b)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b)(4) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(c)(i)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(3)(b)(4) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(c)(ii)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(d)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(e)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(f)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(g)(i)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(g)(ii)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(g)(iii)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(i)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(j)(i)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(j)(ii)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(3)(b) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2017 (S.I. 2017/114), regs. 1(3), 3(j)(iii)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 6(1)(a)(i)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 6(1)(a)(ii)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 6(1)(a)(iii)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 6(1)(b)(i)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 6(1)(b)(ii)
+Words in reg. 2(1) omitted (with application in accordance with reg. 1(3)(5) of the amending S.I.) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 6(1)(c)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(4) of the amending S.I.) by The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 7(1)
+Words in reg. 2(1) omitted (27.2.2018) by virtue of The Education (Student Fees, Awards and Support) (Amendment) Regulations 2018 (S.I. 2018/137), regs. 1(2), 9
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(2)(b)(3) of the amending S.I.) by The Education (Student Support) (Amendment) (No. 2) Regulations 2018 (S.I. 2018/443), regs. 1(2)(a), 3(2)(a)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(2)(b)(3) of the amending S.I.) by The Education (Student Support) (Amendment) (No. 2) Regulations 2018 (S.I. 2018/443), regs. 1(2)(a), 3(2)(b)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(2)(b)(3) of the amending S.I.) by The Education (Student Support) (Amendment) (No. 2) Regulations 2018 (S.I. 2018/443), regs. 1(2)(a), 3(2)(c)
+Words in reg. 2(1) substituted (with application in accordance with reg. 1(2)(b)(3) of the amending S.I.) by The Education (Student Support) (Amendment) (No. 2) Regulations 2018 (S.I. 2018/443), regs. 1(2)(a), 3(2)(d)
+Word in reg. 2(1) substituted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by The Education (Student Support) (Amendment) (No. 3) Regulations 2018 (S.I. 2018/472), regs. 1(2)(a), 3(a)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by The Education (Student Support) (Amendment) (No. 3) Regulations 2018 (S.I. 2018/472), regs. 1(2)(a), 3(b)
+Words in reg. 2(1) inserted (with application in accordance with reg. 1(2)(b) of the amending S.I.) by The Education (Student Support) (Amendment) (No. 3) Regulations 2018 (S.I. 2018/472), regs. 1(2)(a), 3(c)
+Words in reg. 2(1) omitted (11.6.2018) by virtue of The Education (Postgraduate Doctoral Degree Loans and the Education (Student Loans) (Repayment) (Amendment) (No. 2) etc.) Regulations 2018 (S.I. 2018/599), regs. 1(1), 54(2)
+Words in reg. 2(1) inserted (11.6.2018) by The Education (Postgraduate Doctoral Degree Loans and the Education (Student Loans) (Repayment) (Amendment) (No. 2) etc.) Regulations 2018 (S.I. 2018/599), regs. 1(1), 54(3)

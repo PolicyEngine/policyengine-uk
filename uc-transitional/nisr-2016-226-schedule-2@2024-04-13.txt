@@ -1,0 +1,57 @@
+https://www.legislation.gov.uk/nisr/2016/226/schedule/2/2024-04-13
+SCHEDULE 2
+Claimants previously entitled to a severe disability premium
+Regulation 64
+1)
+This Schedule applies to an award of universal credit where the following conditions are met in respect of the claimant, or each of joint claimants.
+2)
+The first condition is that the award was not made as a consequence of the claimant becoming a member of a couple where the other member was already entitled to an award of universal credit.
+3)
+The second condition is that the claimant—
+a)
+was entitled (or was a member of a couple the other member of which was entitled) to an award of income support, income-based jobseeker’s allowance or income-related employment and support allowance that included a severe disability premium within the month immediately preceding the first day of the award of universal credit; and
+b)
+continued to satisfy the conditions for eligibility for a severe disability premium up to and including the first day of that award.
+4)
+Where this Schedule applies (subject to paragraphs 6 and 7), a transitional SDP element is to be included in the calculation of the award and the amount of that element is to be treated, for the purposes of Article 13 of the Order, as if it were an additional amount to be included in the maximum amount under Article 13(2) before the deduction of income under Article 13(3).
+5)
+The amount of the transitional SDP element in the first assessment period is—
+a)
+in the case of a single claimant—
+i)
+£140.97, if the LCWRA element is included in the award, or
+ii)
+£334.81, if the LCWRA element is not included in the award;
+b)
+in the case of joint claimants—
+i)
+£475.79, if the higher severe disability premium rate is payable on the first day of the award and no person becomes a carer for either of them in the first assessment period,
+ii)
+£140.97, if paragraph (i) does not apply and the LCWRA element is included in the award in respect of either of them, or
+iii)
+£334.81, if paragraph (i) does not apply and the LCWRA element is not included in the award in respect of either of them.
+6)
+In respect of the second and each subsequent assessment period, regulation 56(2) (adjustment where other elements increase), regulation 57 (circumstances in which transitional protection ceases) and regulation 58 (application of transitional protection to a subsequent award) are to apply in relation to the transitional SDP element as if it were a transitional element in respect of which the amount calculated in accordance with paragraph 5 was the initial amount.
+7)
+The award is not to include a transitional SDP element where the claim was a qualifying claim and the award is to include a transitional element.
+8)
+1)
+In this Schedule—
+“LCWRA element” has the meaning in the Universal Credit Regulations;
+“the higher SDP rate” is the rate specified in paragraph 11(2)(b)(ii) of Schedule 4 to the Employment and Support Allowance Regulations (Northern Ireland) 2008 or, as the case may be, the corresponding rate of a severe disability premium in relation to income support or income-based jobseeker’s allowance.
+2)
+In paragraph 5(b)(i) the reference to a person being a carer for another person is to the person being entitled to, and in receipt of, a carer’s allowance or carer support payment or having an award of universal credit which includes the carer element in respect of caring for that other person.
+3)
+In sub-paragraph (2) “carer support payment” means carer’s assistance given in accordance with the Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023.
+9)
+For the purposes of paragraph 3(b) and 5(b)(i), paragraph 6(6) of Schedule 4 to the ESA Regulations 2008 or, as the case may be, the corresponding provision in relation to income support or income-based jobseeker’s allowance, is to be disregarded.
+Sch. 2 substituted (27.1.2021) by The Universal Credit (Transitional Provisions) (Claimants previously entitled to a severe disability premium) (Amendment) Regulations (Northern Ireland) 2021 (S.R. 2021/2), regs. 1, 2 (with reg. 3)
+Sch. 2 para. 9 inserted (29.6.2023) by The Social Security, Universal Credit and State Pension (Miscellaneous Amendments) Regulations (Northern Ireland) 2023 (S.R. 2023/93), regs. 1, 4(7)(c)
+Words in Sch. 2 para. 5(b)(i) substituted (29.6.2023) by virtue of The Social Security, Universal Credit and State Pension (Miscellaneous Amendments) Regulations (Northern Ireland) 2023 (S.R. 2023/93), regs. 1, 4(7)(a)
+Sch. 2 para. 8 renumbered as Sch. 2 para. 8(1) (29.6.2023) by The Social Security, Universal Credit and State Pension (Miscellaneous Amendments) Regulations (Northern Ireland) 2023 (S.R. 2023/93), regs. 1, 4(7)(b)
+Sch. 2 para. 8(2) inserted (29.6.2023) by The Social Security, Universal Credit and State Pension (Miscellaneous Amendments) Regulations (Northern Ireland) 2023 (S.R. 2023/93), regs. 1, 4(7)(b)
+Words in Sch. 2 para. 8(2) inserted (19.11.2023) by The Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023 (Consequential Amendments) Order 2023 (S.I. 2023/1218), arts. 1(2), 52(a)
+Sch. 2 para. 8(3) inserted (19.11.2023) by The Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023 (Consequential Amendments) Order 2023 (S.I. 2023/1218), arts. 1(2), 52(b)
+Sum in Sch. 2 para. 5 substituted (coming into operation in accordance with art. 1(1)(n) of the amending Rule) by The Social Security Benefits Up-rating Order (Northern Ireland) 2024 (S.R. 2024/73), art. 33(a)(i)
+Sum in Sch. 2 para. 5 substituted (coming into operation in accordance with art. 1(1)(n) of the amending Rule) by The Social Security Benefits Up-rating Order (Northern Ireland) 2024 (S.R. 2024/73), art. 33(a)(ii)
+Sum in Sch. 2 para. 5 substituted (coming into operation in accordance with art. 1(1)(n) of the amending Rule) by The Social Security Benefits Up-rating Order (Northern Ireland) 2024 (S.R. 2024/73), art. 33(a)(iii)

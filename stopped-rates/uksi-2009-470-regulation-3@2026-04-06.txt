@@ -1,0 +1,129 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/3/2026-04-06
+PART 1
+General
+Interpretation
+3)
+1)
+In these Regulations—
+“the 1970 Act” means the Taxes Management Act 1970 as amended from time to time;
+...
+“the 1998 Act” means the Teaching and Higher Education Act 1998 as amended from time to time;
+“the 2003 Act” means the Income Tax (Earnings and Pensions) Act 2003 as amended from time to time;
+...
+...
+...
+“the 2000 (Scotland) Regulations” means the Repayment of Student Loans (Scotland) Regulations 2000;
+“the 2011 Support Regulations” means the Education (Student Support) Regulations 2011;
+...
+...
+...
+...
+...
+“academic year” means the period from 1 September in any year to 31 August of the following year, regardless of whether this is, in fact, the period over which a borrower’s course runs;
+...
+“the Authority” means—
+in relation to a plan 1, 2 or 3 loan and subject to regulation 7—
+the Welsh Ministers in the case of a loan made or deemed made by them, or
+the Secretary of State in any other case;
+in relation to a plan 4 loan—
+the Scottish Ministers, or
+a person exercising functions in accordance with arrangements made under section 73A(3) of the Education (Scotland) Act 1980;
+in relation to a plan 5 loan and subject to regulation 7, the Secretary of State;
+“borrower” means a person—
+in respect of whom a student loan has been paid, and
+who has not received a notice from the Authority or the loan purchaser (as the case may be) that the loan has been repaid in full or cancelled;
+“country” includes territory;
+“country-specific multiplier” means the country-specific multiplier calculated in accordance with regulation 8A;
+...
+...
+“eligible course” means any of the following—
+a course for the Certificate of Higher Education;
+a course for the Diploma of Higher Education;
+a course for the Higher National Certificate or Higher National Diploma of—
+the Business and Technician Education Council, or
+the Scottish Qualifications Authority or Qualifications Scotland;
+a foundation degree course;
+an ordinary degree course;
+...
+...
+“HMRC” means His Majesty’s Revenue and Customs;
+“loan purchaser” includes any person who has entered into transfer arrangements with the Authority or another loan purchaser or both and who presently owns a plan 1 loan;
+“National Insurance number” means the National Insurance number allocated within the meaning of the Social Security (Contributions) Regulations 2001;
+...
+“overseas borrowers” means borrowers making or due to make repayments in accordance with Part 5;
+...
+“plan 1 loan” has the meaning given in regulation 3A;
+“plan 2 loan” has the meaning given in regulation 3B;
+“plan 3 loan” has the meaning given in regulation 3C;
+“plan 4 loan” has the meaning given in regulation 3D;
+“plan 5 loan” has the meaning given in regulation 3E;
+...
+...
+...
+“principal” has the meaning given in regulation 4(3);
+...
+“repayment” has the meaning given in regulation 4(2);
+...
+“repayment threshold” means the repayment threshold set out in, or calculated in accordance with, Schedule 1A;
+“repayment threshold variable” means the repayment threshold variable calculated in accordance with regulation 8B;
+“repayment threshold year” means the period from 6 April to 5 April of the following year;
+“residence” has the same meaning as in the Taxes Acts (whether in relation to the United Kingdom or any other country);
+“retail price index” means the RPI All Items Index published by the Office for National Statistics;
+...
+“Secretary of State” includes any person exercising functions on behalf of a Secretary of State pursuant to section 23(4) of the 1998 Act;
+“standard interest rate” means, in relation to a loan, the greater of—
+zero, or
+the percentage increase in the retail price index between the two Marches immediately before the commencement of the academic year in which the loan bears interest;
+“student loan” means any of the following—
+a plan 1 loan;
+a plan 2 loan;
+a plan 3 loan;
+a plan 4 loan;
+a plan 5 loan;
+...
+“the Taxes Acts” has the same meaning as it has in the 1970 Act;
+“tax year” –
+for the purposes of Part 4 and any provision of Part 2 relating to Part 4 means the period from 6 April to 5 April of the following year;
+subject to sub-paragraph (c), for the purposes of Part 3 and any provision of Part 2 relating to Part 3 means any year of assessment for the purposes of the 1970 Act;
+for the purposes of regulations 36 and 40(1) and (2) means the period from 6 April to 5 April of the following year
+...
+...
+“transfer arrangements” means—
+transfer arrangements made under section 1(1) or 9(1) of the Sale of Student Loans Act 2008, and
+further transfer arrangements made under section 3(1) of that Act (if any);
+“transferred loan” means a plan 1 loan in respect of which transfer arrangements are made;
+“the tribunal” means the First-tier Tribunal or, where determined by or under the Tribunal Procedure (Upper Tribunal) Rules 2008, the Upper Tribunal; and
+“Welsh Ministers” includes any person exercising functions on their behalf pursuant to section 23(4) of the 1998 Act.
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1970 c.9
+1998 c.30
+2003 c.1
+SI 2001/1004
+SI 2008/2698
+Reg. 3 in force at 6.4.2009, see reg. 1(1)
+Words in reg. 3 inserted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 3(b)(i)
+Words in reg. 3 inserted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 3(b)(ii)
+Reg. 3 renumbered as reg. 3(1) (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(a)
+Words in reg. 3(1) inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(b)
+Words in reg. 3(1) deleted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(d)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(a)
+Words in reg. 3(1) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(b)
+Words in reg. 3(1) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(c)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(d)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(e)
+Words in reg. 3(1) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(f)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(g)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(h)
+Words in reg. 3(1) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(i)
+Words in reg. 3(1) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(j)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(k)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(l)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(m)
+Words in reg. 3(1) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(n)
+Words in reg. 3(1) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(o)
+Words in reg. 3(1) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(p)
+Words in reg. 3(1) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(1)(q)
+Reg. 3(2) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 5(2)
+Words in reg. 3(1) inserted (1.2.2026) by The Education (Scotland) Act 2025 (Consequential Provisions and Modifications) Order 2025 (S.I. 2025/1350), art. 1(4), Sch. para. 8(2); S.S.I. 2026/2, sch. Pt. 1
+Words in reg. 3(1) substituted (1.4.2026) by The Education (Student Fees, Awards, Support and Loan Repayments) (Amendment) Regulations 2026 (S.I. 2026/130), regs. 1(4), 33(1)

@@ -1,0 +1,53 @@
+https://www.gov.uk/government/publications/low-earners-pension-payment-tax-relief-for-net-pay-arrangements/low-earners-pension-payment-screening-equality-impact-assessment--4
+Public updated: 2026-11-23T09:30:00+00:00
+Project objectives
+Individuals can get different pension benefits depending on the type of pension scheme they are in. In a Relief at Source (RAS) scheme, the government adds 20% to their pension contributions, even if they do not pay tax. In a Net Pay Arrangement (NPA) scheme, low earners get no tax relief. This means low earners in NPA schemes can end up worse off than those in RAS schemes.
+This project allows HM Revenue and Customs (HMRC) to identify low earners in NPA schemes from the 2024 to 2025 tax year onwards. HMRC will calculate the top-up amount and pay this to eligible individuals.
+Customer groups affected
+The affected customer group is:
+individuals
+What customers need to do
+What customers need to do as a result of the change
+If a customer receives a letter or digital communication from HMRC confirming they are eligible for a payment, they will need to provide HMRC with their bank details.
+How customers will access this service
+If required, customers will need to either log onto their Personal Tax Account (PTA) using One Login or Government Gateway or use the phone number provided on the letter or digital communication. Customers can also write to us to provide their bank details.
+When customers need to do this
+HMRC expect to begin contacting customers from December 2026. Customers will be contacted each year they are eligible for a payment.
+Assessing the impact
+Before the scheme started, we assessed the equality impacts on all the protected characteristic groups in line with the Equality Act and Public Sector Equality Duty; and Section 75 of the Northern Ireland Act:
+racial groups
+sex
+gender reassignment
+sexual orientation
+pregnancy and maternity
+marriage and civil partnership
+people with dependants and those without (carers)
+political opinion (for Northern Ireland only)
+people who use different languages (including British Sign Language)
+There is no evidence to suggest any specific impacts on those customers within any of the groups (listed above). Extra support will be provided as required.
+For all other groups (listed below), our assessment identified minor impacts:
+Disability
+Impact on customers
+Some customers may be using assistive technology as a result of a disability. Some customers may be unable to use our online service as a result of their disability.
+Proposed mitigation
+The online service has been accessibility tested to ensure it meets user needs, however customers will be able to receive paper outputs and can provide bank details to HMRC by telephone or by writing to HMRC. Outputs can also be provided to customers in accessible formats such as braille, large print or audio.
+Age
+Impact on customers
+Customers in certain age groups may find they are not able to use our online service.
+Proposed mitigation
+The online service has been accessibility tested to ensure it meets user needs, however customers will be able to receive paper outputs and can provide bank details to HMRC by telephone or by writing to HMRC.
+Religion or belief
+Impact on customers
+Customers who do not use certain technology for religious, philosophical or similar reasons may be unable to use our service.
+Proposed mitigation
+Customers will be able to receive paper outputs and can provide bank details to HMRC by telephone or by writing to HMRC.
+Welsh language
+Impact on customers
+Customers who can only speak or read in Welsh may not be able to understand communications sent from HMRC in English.
+Proposed mitigation
+The online Low Earner’s Pension Payment service will be available in Welsh and HMRC will issue letters to customer in Welsh where this is the customer’s preference. A helpline will be available for Welsh speaking customers.
+Opportunities to promote Equalities
+We have considered opportunities to promote equalities and good relations between people in each of the protected characteristic groups and those outside of that group.
+No such opportunities have been identified with this change.
+A full Equality Impact Assessment is not recommended.
+Low Earner’s Pension Payment — Screening Equality Impact Assessment

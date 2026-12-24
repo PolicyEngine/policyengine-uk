@@ -1,0 +1,197 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/21A/2018-04-06
+PART 2
+Provisions Applicable to all Repayments
+Interest rate on post-2012 student loans
+21A)
+1)
+This regulation applies in relation to post-2012 student loans.
+2)
+Subject to paragraphs (2A), (2B), (2C), (3), (4) and (5), during any academic year, if the Authority determines that post-2012 student loans will bear interest, loans bear interest at the rate which will result in an annual percentage rate of charge determined in accordance with total charge for credit rules equal to—
+a)
+the standard interest rate plus 3%, until the earlier of the end of the tax year in which—
+i)
+the borrower completes the course;
+ii)
+the borrower leaves the course; or
+iii)
+the fourth anniversary of the course start date occurs, in the case of loans in relation to part-time courses;
+b)
+after the period in sub-paragraph (a) for a borrower to whom Part 3 or 4 applies—
+i)
+in a tax year in which the borrower’s interest income is the lower interest threshold or less, the standard interest rate;
+ii)
+in a tax year in which the borrower’s interest income is more than the lower interest threshold but not more than the higher interest threshold, the standard interest rate plus the additional interest rate; or
+iii)
+in a tax year in which the borrower’s interest income is more than the higher interest threshold, the standard interest rate plus 3%;
+c)
+after the period in sub-paragraph (a) for a borrower to whom Part 5 applies, where the Authority has determined under regulation 75(1) that the borrower may repay a loan by income-related instalments and the Authority considers that the interest income the borrower is likely to receive in the next 12 month period is—
+i)
+the lower interest threshold or less, the standard interest rate;
+ii)
+more than the lower interest threshold but not more than the higher interest threshold, the standard interest rate plus the additional interest rate;
+iii)
+more than the higher interest threshold, the standard interest rate plus 3%;
+d)
+after the period in sub-paragraph (a) for a borrower to whom Part 5 applies, in any period during which a borrower is required to pay to the Authority a fixed instalment in accordance with a notice served under regulation 73, the standard interest rate plus 3%;
+e)
+for any period where sub-paragraphs (a), (b), (c) and (d) do not apply to a borrower, the standard interest rate.
+2ZA)
+The interest rate in relation to a student loan during the period described in regulation 16(3) is the standard rate of interest.
+2A)
+Subject to paragraphs (2B) and (2C), during any academic year or part of any academic year, where a borrower makes repayments in accordance with regulation 18 or repays all of the outstanding balance of the student loan under regulation 15(1), post-2012 student loans bear interest at the rate which will result in an annual percentage rate of charge determined in accordance with total charge for credit rules equal to—
+a)
+for a borrower to whom Part 3 or 4 applies and also applied for the whole or part of the previous tax year —
+i)
+where the interest income the borrower received in the previous tax year is the lower interest threshold or less, the standard interest rate;
+ii)
+where the interest income the borrower received in the previous tax year is more than the lower interest threshold but not more than the higher interest threshold, the standard interest rate plus the additional interest rate;
+iii)
+where the interest income the borrower received in the previous tax year is more than the higher interest threshold, the standard interest rate plus 3%;
+b)
+for a borrower to whom Part 5 applies, where the Authority has determined under regulation 75(1) that the borrower may repay a loan by income-related instalments and the Authority considers that the interest income the borrower is likely to receive in the next 12 month period is—
+i)
+the lower interest threshold or less, the standard interest rate;
+ii)
+more than the lower interest threshold but not more than the higher interest threshold, the standard interest rate plus the additional interest rate;
+iii)
+more than the higher interest threshold, the standard interest rate plus 3%;
+c)
+for a borrower to whom Part 5 applies, in any period during which a borrower is required to pay to the Authority a fixed instalment in accordance with a notice served under regulation 73, the standard interest rate plus 3%;
+d)
+where sub-paragraphs (a), (b) and (c) do not apply to a borrower, the standard interest rate.
+2B)
+The interest income applied in paragraph (2A) will be from the tax year in which—
+a)
+repayments are made under regulation 18 where—
+i)
+a borrower makes repayments under regulation 18 during a tax year;
+ii)
+the borrower requests, after the end of the tax year in sub-paragraph (i), that their interest rate is recalculated; and
+iii)
+the borrower’s interest income in that tax year is less than the interest income the borrower received in the previous tax year;
+b)
+a borrower repays all of the outstanding balance of the student loan under regulation 15(1) where—
+i)
+the borrower requests that their interest rate is recalculated after the end of the tax year; and
+ii)
+the borrower’s interest income in that tax year is less than the interest income the borrower received in the previous tax year.
+2C)
+Where a borrower repays all of the outstanding balance of the student loan under regulation 15(1) in the tax year specified by regulation 15(2), the post-2012 student loans bear interest at the rate which will result in an annual percentage rate of charge determined in accordance with total charge for credit rules equal to the standard interest rate.
+3)
+During any academic year, which starts on or after 1 September 2012 but ends on or before 31 August 2015 and for the period from 1 September 2015 to 5 April 2016, if the Authority determines that post-2012 student loans will bear interest, loans bear interest at the rate which will result in an annual percentage rate of charge determined in accordance with total charge for credit rules equal to—
+a)
+the standard interest rate plus 3%, until the end of the tax year in which the borrower—
+i)
+completes the course; or
+ii)
+leaves the course,
+b)
+after the period in sub-paragraph (a) the standard interest rate.
+4)
+During any academic year or part of any academic year beginning on or after 6 April 2016, where a borrower fails to comply with one or more of regulations 22, 23(4) and 72, post-2012 student loans bear interest at the rate which will result in an annual percentage rate of charge determined in accordance with total charge for credit rules equal to the standard interest rate plus 3% for the period from the date the borrower fails to comply with one or more of regulations 22, 23(4) and 72, until the borrower complies with those regulations.
+5)
+Where a borrower changes their mode of study between full-time and part-time study the interest under paragraph (2)(a) is to be calculated as if the course is a—
+a)
+full-time course, where there is a change from a part-time course to a full-time course but before the requirement to repay under regulation 15(2A) applies;
+b)
+part-time course, where there is a change from a part-time course to a full-time course and the requirement to repay under paragraph 15(2A) applies;
+c)
+part-time course, where there is a change from a full-time course to a part-time course.
+6)
+Interest is calculated on the principal outstanding daily and is added to the principal monthly.
+7)
+The Authority must publish, at least once a year, by whatever means and in whatever media the Authority thinks fit, the interest rate determined in accordance with paragraphs (2) and (4) or where relevant paragraph (3), for any forthcoming academic year or part of that year.
+8)
+If, for any academic year, the Authority publishes more than one rate of interest to apply to post-2012 student loans, any subsequent rate so published will replace any previously published rate as the rate to apply from the date specified in the notice published in accordance with paragraph (7).
+9)
+The standard interest rate is the greater of—
+a)
+0%; or
+b)
+an amount equal to the percentage increase between the retail prices all items index published by the Office for National Statistics for the two Marches immediately before the commencement of the academic year.
+10)
+The additional interest rate is a percentage equal to 3 x (I - L)/(H - L) where—
+I is the borrower’s interest income,
+L is the lower interest threshold,
+H is the higher interest threshold.
+11)
+The borrower’s interest income is—
+a)
+for a borrower to whom regulation 28 (but not regulation 42) applies, total income as calculated in accordance with regulation 29(4) but without excluding the repayment threshold in regulation 29(4)(a);
+b)
+for a borrower to whom regulation 42 (but not regulation 28) applies, earnings as defined in regulation 41;
+c)
+for a borrower where the Authority makes a determination that the borrower may repay a loan by income-related instalments under regulation 75, gross income as defined in regulation 71;
+d)
+for a borrower to whom both regulations 28 and 42 apply in the same tax year, total income as calculated in accordance with regulation 29(4) but without excluding the repayment threshold in regulation 29(4)(a).
+12)
+For a borrower to whom Part 3 or 4 applies, the lower interest threshold is—
+a)
+for the repayment threshold year ending on 5 April 2019, an amount of £25,000;
+b)
+for each subsequent repayment threshold year, an amount equal to A + (A x B) and rounded up to the nearest £5 where—
+A is the lower interest threshold in the previous repayment threshold year, and
+B is the relevant percentage difference in average earnings.
+12A)
+For a borrower to whom Part 5 applies, the lower interest threshold is—
+a)
+for the repayment threshold year ending on 5 April 2019, an amount to be determined by reference to the most recent price level index for the borrower’s country of residence and in accordance with the following table—
+Band | Price level index | Lower interest threshold |
+A | 0<30 | £5,000 |
+B | 30<50 | £10,000 |
+C | 50<70 | £15,000 |
+D | 70<90 | £20,000 |
+E | 90<110 | £25,000 |
+F | 110<130 | £30,000 |
+G | 130+ | £35,000 |
+b)
+for each subsequent repayment threshold year, an amount equal to A + (A x B) and rounded up to the nearest £5 where—
+A is the lower interest threshold in the previous repayment threshold year for the band now applicable to the borrower’s country of residence, and
+B is the relevant percentage difference in average earnings.
+13)
+For a borrower to whom Part 3 or 4 applies, the higher interest threshold is—
+a)
+for the repayment threshold year ending on 5 April 2019, an amount of £45,000;
+b)
+for each subsequent repayment threshold year, an amount equal to A + (A x B) and rounded up to the nearest £5 where—
+A is the higher interest threshold in the previous repayment threshold year, and
+B is the relevant percentage difference in average earnings.
+13A)
+For a borrower to whom Part 5 applies, the higher interest threshold is—
+a)
+for the repayment threshold year ending on 5 April 2019, an amount to be determined by reference to the most recent price level index for the borrower’s country of residence and in accordance with the following table—
+Band | Price level index | Higher interest threshold |
+A | 0<30 | £9,000 |
+B | 30<50 | £18,000 |
+C | 50<70 | £27,000 |
+D | 70<90 | £36,000 |
+E | 90<110 | £45,000 |
+F | 110<130 | £54,000 |
+G | 130+ | £63,000 |
+b)
+for each subsequent repayment threshold year, an amount equal to A + (A x B) and rounded up to the nearest £5 where—
+A is the higher interest threshold in the previous repayment threshold year for the band now applicable to the borrower’s country of residence, and
+B is the relevant percentage difference in average earnings.
+14)
+In relation to paragraphs (12A) and (13A) the following conditions apply—
+a)
+the price level index for the United Kingdom is 100;
+b)
+price level indices are to be calculated using the most recent provisional comparative price level indices measured in gross domestic product produced by the World Bank’s Development Indicators ;
+c)
+the band applicable to a country is determined by reference to the price level indices calculated under sub-paragraph (b);
+d)
+where a price level index cannot be calculated under sub-paragraph (b the Authority may determine that the applicable threshold for a borrower is to be that for a country other than the borrower’s present country of residence.
+15)
+In this regulation, “total charge for credit rules” means rules made by the Financial Conduct Authority under article 60M of the Financial Services and Markets Act 2000 (Regulated Activities) Order 2001 for the purposes of Chapter 14A of Part 2 of that Order.
+Reg. 21A inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 10
+Words in reg. 21A(2) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 7(a)(i)
+Reg. 21A(2)(e) and semicolon substituted for full-stop (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 7(a)(ii)
+Reg. 21A(2A)-(2C) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 7(b)
+Reg. 21A(15) inserted (26.7.2013 for specified purposes, 1.4.2014 in so far as not already in force) by The Financial Services and Markets Act 2000 (Regulated Activities) (Amendment) (No.2) Order 2013 (S.I. 2013/1881), art. 1(2)(6), Sch. para. 41(3)(b)
+Words in reg. 21A substituted (26.7.2013 for specified purposes, 1.4.2014 in so far as not already in force) by The Financial Services and Markets Act 2000 (Regulated Activities) (Amendment) (No.2) Order 2013 (S.I. 2013/1881), art. 1(2)(6), Sch. para. 41(3)(a)
+Reg. 21A(2ZA) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 14
+Reg. 21A(12)(13) omitted and reg. 21A(12)-(13A) inserted (6.4.2018) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2018 (S.I. 2018/284), regs. 1(1), 4
+Words in reg. 21A(14) substituted (6.4.2018) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2018 (S.I. 2018/284), regs. 1(1), 5(a)
+Reg. 21A(14)(c) substituted (6.4.2018) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2018 (S.I. 2018/284), regs. 1(1), 5(b)
+Words in reg. 21A(14)(d) inserted (6.4.2018) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2018 (S.I. 2018/284), regs. 1(1), 5(c)

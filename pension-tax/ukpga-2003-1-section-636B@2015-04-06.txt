@@ -1,0 +1,35 @@
+https://www.legislation.gov.uk/ukpga/2003/1/section/636B/2015-04-06
+Part 9
+Pension income
+CHAPTER 15A
+LUMP SUMS UNDER REGISTERED PENSION SCHEMES
+Trivial commutation and winding-up lump sums
+636B)
+1)
+This section applies if—
+a)
+a trivial commutation lump sum, or
+b)
+a winding-up lump sum,
+is paid to a member of a registered pension scheme under the pension scheme.
+2)
+The member is to be treated as having taxable pension income for the tax year in which the payment is made equal to the amount of the lump sum.
+3)
+But if, immediately before the lump sum is paid, the member has uncrystallised rights (within the meaning of section 212 of FA 2004) under any one or more arrangements under the pension scheme, the amount of the taxable pension income—
+a)
+if all his rights under the pension scheme are uncrystallised rights, is 75% of the lump sum, and
+b)
+otherwise, is reduced by 25% of the value of the uncrystallised rights calculated in accordance with that section.
+4)
+In this section—
+“trivial commutation lump sum”, and
+“winding-up lump sum”,
+have the same meaning as in section 166 of FA 2004 (see Part 1 of Schedule 29 to that Act).
+Pt. 9 Ch. 15A inserted (6.4.2006) by Finance Act 2004 (c. 12), s. 284(1), Sch. 31 para. 11 (with Sch. 36)
+Words in s. 636B(3) substituted (6.4.2006) by Finance Act 2005 (c. 7), Sch. 10 paras. 59, 64(1)
+S. 636B modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 37
+S. 636B applied (with modifications) (6.4.2006) by Finance Act 2004 (c. 12), Sch. 36 para. 35(4) (with s. 283(5), Sch. 36)
+S. 636B applied (with modifications) by 2004 c. 12, Sch. 29 para. 11A(5)(6) (as inserted (19.3.2014) by Finance Act 2014 (c. 26), Sch. 5 paras. 5(2), 15)
+S. 636B applied (with modifications) by S.I. 2009/1171, reg. 3A(4)(5) (as inserted (19.3.2014) by Finance Act 2014 (c. 26), Sch. 5 paras. 6, 15)
+Pt. 9: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+Pt. 9 excluded by 2004 c. 12, Sch. 36 para. 45A(1) (as inserted (26.3.2015) by Finance Act 2015 (c. 11), Sch. 4 para. 19)

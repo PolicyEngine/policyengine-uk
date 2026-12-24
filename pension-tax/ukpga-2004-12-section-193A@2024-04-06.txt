@@ -1,0 +1,68 @@
+https://www.legislation.gov.uk/ukpga/2004/12/section/193A/2024-04-06
+Part 4
+Pension schemes etc
+Chapter 4
+Registered pension schemes: tax reliefs and exemptions
+Members' contributions
+Net pay arrangements: relief where no income tax liability
+193A)
+1)
+This section applies where—
+a)
+an individual is entitled to be given relief in accordance with section 193 in respect of the payment of a contribution under a pension scheme,
+b)
+the individual is entitled to a personal allowance, in accordance with section 35(1) of ITA 2007 (personal allowance), for the tax year in which the payment is made (“the relevant tax year”), and
+c)
+the amount of the individual’s total income for the relevant tax year does not exceed the personal allowance specified in section 35(1) of ITA 2007 for the relevant tax year.
+2)
+The Commissioners for His Majesty’s Revenue and Customs must make arrangements to secure that, so far as reasonably practicable and subject to provision made under subsection (5), they pay to the individual the appropriate amount in relation to the contribution.
+3)
+The appropriate amount is—
+a)
+where the individual’s total income for the relevant tax year plus the contribution does not exceed the personal allowance specified in section 35(1) of ITA 2007 for the relevant tax year, an amount equal to income tax at the relevant rate on the whole of the contribution, and
+b)
+where the individual’s total income for the relevant tax year plus the contribution does exceed the personal allowance specified in section 35(1) of ITA 2007 for the relevant tax year, an amount equal to income tax at the relevant rate on an amount calculated in accordance with this formula—
+C-E
+where—
+C equals the whole of the contribution, and
+E equals the amount by which the personal allowance is exceeded by the individual’s total income for the relevant tax year plus the contribution.
+4)
+The arrangements must secure that an amount which the Commissioners are required to pay in relation to a contribution is paid as soon as reasonably practicable after the tax year in which the contribution is paid.
+5)
+The arrangements must include a procedure for the purposes of allowing an individual to whom an amount would otherwise have to be paid under subsection (2) to decline to receive that amount.
+6)
+For the purposes of income tax, apart from determining whether this section applies or calculating the appropriate amount in accordance with subsection (3), an amount paid to an individual in accordance with the arrangements is to be treated as if it were earnings within Chapter 1 of Part 3 of ITEPA 2003—
+a)
+from an employment in the relevant tax year, and
+b)
+in respect of duties performed in the United Kingdom.
+7)
+In subsection (3), “the relevant rate” is—
+a)
+where the individual is a Scottish taxpayer for the relevant tax year, the Scottish basic rate for that year,
+b)
+where the individual is a Welsh taxpayer for the relevant tax year, the Welsh basic rate for that year, and
+c)
+in all other cases, the basic rate for that tax year.
+8)
+In this section, “total income” has the meaning given by section 23 of ITA 2007 (the calculation of income tax liability).
+9)
+The Treasury may by regulations amend or otherwise modify this section.
+10)
+Regulations under subsection (9) may make different provision for different purposes.
+Pt. 4: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+Pt. 4 modified (31.12.2007) by Police and Justice Act 2006 (c. 48), s. 53(1), Sch. 3 para. 7; S.I. 2007/3203, art. 3(b)
+Pt. 4 applied (with modifications) (with application in accordance with Sch. 22 para. 1 of the amending Act) by Finance Act 2013 (c. 29), Sch. 22 para. 1(2)
+Pt. 4 applied (21.7.2009) by Finance Act 2009 (c. 10), Sch. 35 para. 18
+Pt. 4 modified (15.9.2016) by Finance Act 2016 (c. 24), Sch. 4 para. 1
+Pt. 4 modified (N.I.) (1.4.2006) by The Firemens Pension Scheme Order (Northern Ireland) 2006 (S.R. 2006/210), arts. 1(2), 103
+Pt. 4 modified by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), reg. 5A (as inserted (6.4.2006) by S.I. 2008/2990, arts. 1(1), 3)
+Pt. 4 modified (1.7.2008) (N.I.) (with effect in accordance with reg. 1 of the amending Rule) by The Health and Social Care (Pension Scheme) Regulations (Northern Ireland) 2008 (S.R. 2008/256), regs. 1, 124(1) (with regs. 134, 258)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 26
+Pt. 4 modified (15.9.2016) by Finance Act 2016 (c. 24), Sch. 4 para. 9(2)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 13(5)
+Pt. 4 modified (19.7.2011) by Finance Act 2011 (c. 11), Sch. 18 para. 14(3)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 9, 10
+Pt. 4 modified (17.7.2014) by Finance Act 2014 (c. 26), Sch. 6 para. 1(2)(3)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 12
+S. 193A inserted (11.7.2023) by Finance (No. 2) Act 2023 (c. 30), s. 25

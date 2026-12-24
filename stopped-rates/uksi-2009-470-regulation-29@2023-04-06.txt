@@ -1,0 +1,99 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/29/2023-04-06
+PART 3
+Repayments by Assessment to Income Tax
+Time for and amount of repayments
+29)
+(1)
+Every borrower who has received a notice from the Authority of a requirement to make repayments of a student loan ... under regulation 15(3)(a) must make repayment in respect of any tax year—
+(a)
+which is specified in a notice under regulation 15(3)(a) or which, subject to paragraph (2), is any subsequent year up to and including any year specified in a notice under regulation 15(3)(d); and
+(b)
+for which the borrower has been required to make and deliver a return under section 8 of the 1970 Act.
+(2)
+A borrower will not be required to make repayments in respect of any tax year specified in a notice under regulation 15(3)(c) or any subsequent year falling before a year specified in a subsequent notice under regulation 15(3)(a).
+3)
+The repayment must be an amount equal to—
+a)
+in the case of a plan 1, 2, 4 or 5 loan, 9% of the borrower’s total income for that year,
+b)
+in the case of a plan 3 loan, 6% of the borrower’s total income for that year,
+calculated in accordance with paragraph (4).
+3A)
+The repayment under paragraph (3)(b) is additional to, and concurrent with, any repayment under paragraph (3)(a).
+(4)
+A borrower’s total income for the purposes of paragraph (3) will be calculated by identifying the borrower’s total income in accordance with step 1 of section 23 of the 2007 Act and from that total income:
+(a)
+excluding the repayment threshold;
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(c)
+excluding unearned income unless the amount of such income for that year exceeds £2,000;
+(d)
+excluding incapacity benefit payable under the Social Security Contributions and Benefits Act 1992;
+(e)
+excluding amounts chargeable to tax under Chapters 5, 6, 7 or 10 of Part 3 of the 2003 Act (benefits in kind);
+f)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(g)
+excluding Employment and Support Allowance paid under the Welfare Reform Act 2007;
+h)
+deducting the amount of any loss in respect of which relief is given under any of the following—
+i)
+section 64 of the 2007 Act (trade loss relief against general income);
+ii)
+section 83 of the 2007 Act (carry-forward trade loss relief);
+iii)
+section 118 of the 2007 Act (carry-forward property loss relief);
+iv)
+section 120 of the 2007 Act (property loss relief against general income);
+v)
+section 128 of the 2007 Act (in respect of losses in an employment); and
+(i)
+deducting the amount of any payment in respect of which relief is given under section 96 of the 2007 Act (relief for post-cessation expenditure);
+(j)
+deducting any amounts in respect of which relief is given under Part 4 Chapter 4 of the Finance Act 2004 (pension schemes etc) and that have not been included in the calculation of total income at step 1 of section 23 of the 2007 Act.
+(5)
+For the purposes of this regulation, unearned income is income other than—
+(a)
+income charged under the provisions of either the 2003 Act or Part 2 of the Income Tax (Trading and Other Income) Act 2005 except jobseeker’s allowance to which Chapter 3 of Part 10 of the 2003 Act applies; and
+(b)
+the profits of a UK furnished holiday lettings business within the meaning of section 127(2) of the 2007 Act.
+5A)
+If a borrower is required to repay a combination of plan 1, 2, 4 or 5 loans, the repayment threshold for the loan with the lowest repayment threshold applies.
+5B)
+In this regulation—
+“the 2007 Act” means the Income Tax Act 2007;
+“jobseeker’s allowance” has the meaning given in section 1(1) of the Jobseekers Act 1995.
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1992 c.4
+2007 c.5
+2004 c.12
+The requirements to ‘exclude’ certain income and to ‘deduct’ other sources of income from a borrower’s total income for the purposes of student loan repayments reflects the structure of section 23 of the 2007 Act.
+Reg. 29 in force at 6.4.2009, see reg. 1(1)
+Reg. 29(4)(h) substituted (6.4.2010) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2010 (S.I. 2010/661), regs. 1(1), 3
+Words in reg. 29(4)(a) substituted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 6(a)
+Reg. 29(3) substituted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 20(3)
+Reg. 29(3A) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 20(4)
+Words in reg. 29(1) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(1)
+Words in reg. 29(3)(a) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(2)(a)
+Words in reg. 29(3)(b) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(2)(b)
+Word in reg. 29(3A) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(3)(a)
+Words in reg. 29(3A) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(3)(b)
+Reg. 29(4)(b) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(4)
+Reg. 29(4)(f) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(4)
+Words in reg. 29(5) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(5)
+Reg. 29(5A)(5B) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(6)
+Reg. 29(6)-(10) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 33(7)

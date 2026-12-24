@@ -1,0 +1,52 @@
+https://www.legislation.gov.uk/ukpga/2004/12/section/220/2016-04-06
+Part 4
+Pension schemes etc
+Chapter 5
+Registered pension schemes: tax charges
+Lifetime allowance charge
+Pension credits from previously crystallised rights
+220)
+(1)
+This section makes provision for the operation of a lifetime allowance enhancement factor with respect to a benefit crystallisation event occurring in relation to an individual where—
+(a)
+the individual has (at any time after 5th April 2006 but before the benefit crystallisation event) acquired rights under a registered pension scheme by reason of having become entitled to a pension credit,
+(b)
+the pension credit derived from the same or another registered pension scheme, and
+(c)
+the rights under that registered pension scheme which became subject to the corresponding pension debit consisted of or included rights to a post-commencement pension in payment.
+(2)
+“Post-commencement pension in payment” means a pension to which a person became (actually) entitled on or after 6th April 2006.
+(3)
+The lifetime allowance enhancement factor is the pension credit factor.
+(4)
+The pension credit factor is—
+APCSLA
+where—
+APC is the post-commencement pension in payment portion of the amount which is the appropriate amount for the purposes of section 29(1) of WRPA 1999 or Article 26(1) of WRP(NI)O 1999 in relation to the pension credit, and
+SLA is the standard lifetime allowance at the time when the rights were acquired.
+4A)
+The post-commencement pension in payment portion of the appropriate amount referred to in the definition of APC—
+a)
+in a case where the appropriate amount is arrived at under section 29(2) or (3)(b) of WRPA 1999 or Article 26(2) or (3)(b) of WRP(NI)O 1999, is so much of that amount as is attributable to rights to a post-commencement pension in payment, and
+b)
+in a case where the appropriate amount is arrived at under section 29(3)(a) of WRPA 1999 or Article 26(3)(a) of WRP(NI)O 1999, is so much of that amount as is just and reasonable.
+(5)
+This section only applies if notice of intention to rely on it is given to the Inland Revenue in accordance with regulations made by the Board of Inland Revenue.
+Pt. 4: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+Pt. 4 modified (31.12.2007) by Police and Justice Act 2006 (c. 48), s. 53(1), Sch. 3 para. 7; S.I. 2007/3203, art. 3(b)
+Ss. 160-274, 281, Schs. 30-35 in force at 6.4.2006 but any power to make an order or regulations under those provisions may be exercised at any time after Royal Assent, see s. 284
+Pt. 4 applied (with modifications) (with application in accordance with Sch. 22 para. 1 of the amending Act) by Finance Act 2013 (c. 29), Sch. 22 para. 1(2)
+Pt. 4 applied (21.7.2009) by Finance Act 2009 (c. 10), Sch. 35 para. 18
+Ss. 214-226 applied (with modifications) (1.5.2010) by The Financial Assistance Scheme (Tax) Regulations 2010 (S.I. 2010/1187), regs. 1(1), 5-11
+Pt. 4 modified (N.I.) (1.4.2006) by The Firemens Pension Scheme Order (Northern Ireland) 2006 (S.R. 2006/210), arts. 1(2), 103
+Pt. 4 modified by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), reg. 5A (as inserted (6.4.2006) by S.I. 2008/2990, arts. 1(1), 3)
+Pt. 4 modified (1.7.2008) (N.I.) (with effect in accordance with reg. 1 of the amending Rule) by The Health and Social Care (Pension Scheme) Regulations (Northern Ireland) 2008 (S.R. 2008/256), regs. 1, 124(1) (with regs. 134, 258)
+Ss. 214-226 applied by 2003 c. 1, s. 636A(5) (as inserted (6.4.2006) by Finance Act 2004 (c. 12), s. 284(1), Sch. 31 para. 11 (with Sch. 36))
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 26
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 13(5)
+Words in s. 220(4) inserted (6.4.2006) by Finance Act 2005 (c. 7), Sch. 10 paras. 45(2), 64(1)
+S. 220(4A) inserted (6.4.2006) by Finance Act 2005 (c. 7), Sch. 10 paras. 45(3), 64(1)
+Pt. 4 modified (19.7.2011) by Finance Act 2011 (c. 11), Sch. 18 para. 14(3)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 9, 10
+Pt. 4 modified (17.7.2014) by Finance Act 2014 (c. 26), Sch. 6 para. 1(2)(3)
+Pt. 4 modified (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 12

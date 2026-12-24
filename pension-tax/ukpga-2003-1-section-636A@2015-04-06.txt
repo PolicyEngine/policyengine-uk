@@ -1,0 +1,123 @@
+https://www.legislation.gov.uk/ukpga/2003/1/section/636A/2015-04-06
+Part 9
+Pension income
+CHAPTER 15A
+LUMP SUMS UNDER REGISTERED PENSION SCHEMES
+Exemption for certain lump sums under registered pension schemes
+636A)
+1)
+No liability to income tax arises on a lump sum paid under a registered pension scheme if the lump sum is—
+a)
+a pension commencement lump sum,
+b)
+a serious ill-health lump sum paid to a member who has not reached the age of 75,
+c)
+a refund of excess contributions lump sum,
+ca)
+a transitional 2013/14 lump sum, or
+d)
+a defined benefits lump sum death benefit paid in respect of a member who had not reached the age of 75 at the date of the member’s death , ...
+e)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+f)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1A)
+In the case of an uncrystallised funds pension lump sum paid under a registered pension scheme when the member has not reached the age of 75—
+a)
+no liability to income tax arises on 25% of the sum, and
+b)
+section 579A applies in relation to the other 75% of the sum as it applies to any pension under a registered pension scheme.
+1B)
+In the case of an uncrystallised funds pension lump sum paid under a registered pension scheme when the member has reached the age of 75—
+a)
+if the member's available lifetime allowance when the sum is paid is equal to or greater than the sum—
+i)
+no liability to income tax arises on 25% of the sum, and
+ii)
+section 579A applies in relation to the other 75% of the sum as it applies to any pension under a registered pension scheme, and
+b)
+if the member's available lifetime allowance when the sum is paid is less than the sum—
+i)
+no liability to income tax arises on the part of the sum that is equal to 25% of the member's available lifetime allowance when the sum is paid, and
+ii)
+section 579A applies in relation to the rest of the sum as it applies in relation to any pension under a registered pension scheme.
+1C)
+For the purposes of subsection (1B), the amount of the member's available lifetime allowance when the sum is paid is what it is for the purposes of Part 4 of FA 2004 (see section 219 of FA 2004), but adjusted in accordance with the rules in paragraphs (a) and (b) of paragraph 12(1A) of Schedule 29 to FA 2004.
+2)
+But subsections (1) to (1B) do not limit the operation of sections 214 to 226 of FA 2004 (lifetime allowance charge).
+3)
+A short service refund lump sum under a registered pension scheme is subject to income tax in accordance with section 205 of FA 2004 (charge to tax on scheme administrator in respect of such a lump sum) but not otherwise.
+3A)
+A serious ill-health lump sum which is paid under a registered pension scheme to a member who has reached the age of 75 is subject to income tax in accordance with section 205A of FA 2004 (charge to tax on scheme administrator in respect of such a lump sum) but not otherwise.
+4)
+A lump sum under a registered pension scheme which is—
+za)
+a defined benefits lump sum death benefit paid in respect of a member who had reached the age of 75 at the date of the member’s death,
+a)
+a pension protection lump sum death benefit,
+aa)
+an uncrystallised funds lump sum death benefit ...,
+b)
+an annuity protection lump sum death benefit, ...
+c)
+a drawdown pension fund lump sum death benefit,or
+d)
+a flexi-access drawdown fund lump sum death benefit,
+is subject to income tax in accordance with section 206 of FA 2004 (charge to tax on scheme administrator in respect of such lump sum death benefits) but not otherwise.
+4A)
+In the case of a registered pension scheme which is a split scheme for the purposes of the Registered Pensions Schemes (Splitting of Schemes) Regulations 2006, subsections (3) and (4) shall have effect as if the references to the scheme administrator were to the sub-scheme administrator (within the meaning of those Regulations).
+5)
+A lifetime allowance excess lump sum is chargeable to income tax in accordance with sections 214 to 226 of FA 2004 (lifetime allowance charge) but not otherwise.
+6)
+In this section—
+“lifetime allowance excess lump sum”,
+“pension commencement lump sum”,
+“refund of excess contributions lump sum”,
+“serious ill-health lump sum”, ...
+“uncrystallised funds pension lump sum”,
+“short service refund lump sum”, and
+“transitional 2013/14 lump sum”
+have the same meaning as in section 166 of FA 2004 (see Part 1 of Schedule 29 to that Act).
+7)
+In this section—
+“annuity protection lump sum death benefit”,
+“defined benefits lump sum death benefit”,
+“drawdown pension fund lump sum death benefit”,
+“flexi-access drawdown fund lump sum death benefit”,
+“pension protection lump sum death benefit”, and
+...
+“uncrystallised funds lump sum death benefit”, ...
+...
+have the same meaning as in section 168 of FA 2004 (see Part 2 of Schedule 29 to that Act).
+Pt. 9 Ch. 15A inserted (6.4.2006) by Finance Act 2004 (c. 12), s. 284(1), Sch. 31 para. 11 (with Sch. 36)
+S. 636A(4A) inserted by 2004 c. 12, Sch. 31 para. 11 (as amended (6.4.2006) by The Registered Pension Schemes (Splitting of Schemes) Regulations 2006 (S.I. 2006/569), regs. 1(1), 5(1)(2))
+S. 636A(1) modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 6, 7(1)(2)
+S. 636A(7) modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 6, 7(1)(3)
+S. 636A(1)(f) and word repealed (with effect in accordance with Sch. 19 para. 29(3) of the amending Act) by Finance Act 2007 (c. 11), Sch. 19 para. 28(2)(b), Sch. 27 Pt. 3(1)
+Words in s. 636A(7) repealed (with effect in accordance with Sch. 19 para. 29(3) of the amending Act) by Finance Act 2007 (c. 11), Sch. 19 para. 28(3), Sch. 27 Pt. 3(1)
+S. 636A(1)(2) applied (1.5.2010) by The Financial Assistance Scheme (Tax) Regulations 2010 (S.I. 2010/1187), regs. 1(1), 4
+S. 636A(3A) inserted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(3)
+Words in s. 636A(7) inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(5)(a)
+Word in s. 636A(7) inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(5)(b)
+Words in s. 636A(7) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 42(5)(c)
+Words in s. 636A(1)(d) inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(2)(b)
+Words in s. 636A(1)(b) inserted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(2)(a)
+S. 636A(4)(za) inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(4)(a)
+S. 636A(4)(aa) inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(4)(b)
+S. 636A(4)(c) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 42(4)(c)
+S. 636A applied by S.I. 2009/1171, reg. 3A(2)(6) (as inserted (19.3.2014) by Finance Act 2014 (c. 26), Sch. 5 paras. 6, 15)
+S. 636A(1)(ca) inserted (19.3.2014) by Finance Act 2014 (c. 26), Sch. 5 paras. 5(3)(a), 15
+Word in s. 636A(6) omitted (19.3.2014) by virtue of Finance Act 2014 (c. 26), Sch. 5 paras. 5(3)(b), 15
+Words in s. 636A(6) inserted (19.3.2014) by Finance Act 2014 (c. 26), Sch. 5 paras. 5(3)(b), 15
+Pt. 9: power to amend conferred (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), s. 4(3)
+S. 636A(1A)-(1C) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 62(2)
+Word in s. 636A(1) inserted (with application in accordance with Sch. 2 para. 20 of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 19(3)(a)(i)
+Words in s. 636A(7) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 31(b)
+Words in s. 636A(2) substituted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 62(3)
+S. 636A(1)(e) and word omitted (with application in accordance with Sch. 2 para. 20 of the amending Act) by virtue of Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 19(3)(a)(ii)
+S. 636A(4)(d) and word inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 31(a)
+Words in s. 636A(4)(aa) omitted (with application in accordance with Sch. 2 para. 20 of the amending Act) by virtue of Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 19(3)(b)
+Words in s. 636A(6) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 62(4)
+Word in s. 636A(4)(b) omitted (17.12.2014) by virtue of Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 31(a)
+S. 636A(1B) modified by S.I. 2006/207, reg. 18 (as inserted (with effect in accordance with Sch. 1 para. 96(16)(a) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 96(15) (with Sch. 1 para. 96(16)(b)))
+Pt. 9 excluded by 2004 c. 12, Sch. 36 para. 45A(1) (as inserted (26.3.2015) by Finance Act 2015 (c. 11), Sch. 4 para. 19)

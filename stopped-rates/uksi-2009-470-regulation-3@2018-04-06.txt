@@ -1,0 +1,122 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/3/2018-04-06
+PART 1
+General
+Interpretation
+3)
+1)
+In these Regulations—
+“the 1970 Act” means the Taxes Management Act 1970 as amended from time to time;
+“the 1988 Act” means the Income and Corporation Taxes Act 1988 as amended from time to time;
+“the 1998 Act” means the Teaching and Higher Education Act 1998 as amended from time to time;
+“the 2003 Act” means the Income Tax (Earnings and Pensions) Act 2003 as amended from time to time;
+“the 2005 Act” means The Income Tax (Trading and Other Income) Act 2005 as amended from time to time;
+“the 2007 Act” means the Income Tax Act 2007 as amended from time to time;
+“the 2008 Act” means the Sale of Student Loans Act 2008 as amended from time to time;
+“the 2011 Support Regulations” means the Education (Student Support) Regulations 2011;
+“the 2011 Welsh Regulations” means the Assembly Learning Grants and Loans (Higher Education) (Wales) (No.2) Regulations 2011;
+“the 2016 Postgraduate Regulations” means the Education (Postgraduate Master’s Degree Loans) Regulations 2016;
+“the 2017 Postgraduate Wales Regulations” means the Education (Postgraduate Master’s Degree Loans) (Wales) Regulations 2017;
+“academic year” means the period from 1 September in any year to 31 August of the following year, regardless of whether this is, in fact, the period over which a borrower’s course runs;
+“Access to HE Diploma” means a qualification which is specifically designed to prepare persons for study at university;
+“the Authority”–
+in relation to a student loan or a postgraduate master’s degree loan made by the Secretary of State ..., means the Secretary of State;
+in relation to a student loan or a postgraduate master’s degree loan made or deemed made by the Welsh Ministers ..., means the Welsh Ministers; and
+also has the meanings given to it in regulations 6 and 7;
+“borrower” means—
+a student loan borrower; or
+a postgraduate master’s degree loan borrower;
+“designated course” means a course designated by or under the 2011 Support Regulations;
+“eligible borrower” means an eligible student under regulation 4 of the 2011 Support Regulations;
+“eligible employment” has the same meaning as in the Teachers’ Regulations;
+“eligible teacher” means a teacher with a student loan made when that person was resident in England or Wales who was eligible for a reduction in respect of that loan under the Teachers’ Regulations;
+“HMRC” means Her Majesty’s Revenue and Customs;
+“loan purchaser” includes any person who has entered into transfer arrangements with the Authority or another loan purchaser or both and who presently owns one or more student loans or postgraduate master’s degree loans made pursuant to Regulations made under section 22 of the 1998 Act;
+“National Insurance number” means the National Insurance number allocated within the meaning of the Social Security (Contributions) Regulations 2001;
+“overseas provisions” means the requirements of these Regulations in Part 5;
+“overseas borrowers” means borrowers making or due to make repayments in accordance with Part 5;
+“part-time” employment means employment where the contract of employment requires the employee to work for less than the whole working week;
+“post-2012 student loan” has the meaning given in paragraph (2)
+“postgraduate master’s degree loan” means the total outstanding—
+principal owed by a person to the Authority pursuant to—
+Part 1 of the 2016 Postgraduate Regulations, or
+Part 4 of the 2017 Postgraduate Wales Regulations, and
+interest, penalties and charges owed by a person to the Authority pursuant to these Regulations in connection with the 2016 Postgraduate Regulations or the 2017 Postgraduate Wales Regulations,
+excluding any interest, penalties or charges payable under Part 3 or 4, and also has the meaning given to it in regulation 7;
+“postgraduate master’s degree loan borrower” means a person—
+to whom the Authority has lent money in respect of a postgraduate master’s degree loan; and
+who has not received a notice from the Authority or the loan purchaser (as the case may be) that the loan has been repaid in full or cancelled;
+“relevant percentage difference in average earnings” means the percentage difference between the average earnings in periods 1 and 2, as published on the website of the Office for National Statistics on the last day of June that follows period 2, where—
+period 1 is the three month period consisting of January to March in the calendar year prior to period 2; and
+period 2 is the three month period consisting of January to March ending a calendar year and six days before the beginning of the repayment threshold year;
+“repayment” means repayment of a student loan or a postgraduate master’s degree loan;
+...
+“repayment threshold”—
+in relation to a student loan which is not a post-2012 student loan, has the meaning given to it in regulation 29(7);
+in relation to a post-2012 student loan, has the meaning given to it in regulation 29(8);
+in relation to a postgraduate master’s degree loan, has the meaning given to it in regulation 29(8A);
+“repayment threshold year” means the period from 6 April to 5 April of the following year;
+“Secretary of State” includes any person exercising functions on behalf of a Secretary of State pursuant to section 23(4) of the 1998 Act;
+“student loan” means the total outstanding principal, interest, penalties and charges owed by a person—
+to the Secretary of State, pursuant to—
+these Regulations, other than any interest, penalties and charges owed in connection with the 2016 Postgraduate Regulations, and
+any other Regulations made under section 22 of the 1998 Act, other than the 2016 Postgraduate Regulations,
+to the Welsh Ministers, pursuant to—
+these Regulations, other than any interest, penalties and charges owed in connection with the 2017 Postgraduate Wales Regulations, and
+any other Regulations made under section 22 of the 1998 Act, other than the 2017 Postgraduate Wales Regulations,
+excluding any interest, penalties or charges payable under Part 3 or 4, and also has the meanings given to it in regulations 6 and 7;
+“student loan borrower” means a person—
+to whom the Authority has lent money in respect of a student loan, and
+who has not received a notice from the Authority or the loan purchaser (as the case may be) that the loan has been repaid in full or cancelled,
+and also has the meaning given to it in regulation 6;
+“the Taxes Acts” has the same meaning as it has in the 1970 Act;
+“tax year” –
+for the purposes of Part 4 and any provision of Part 2 relating to Part 4 means the period from 6 April to 5 April of the following year;
+subject to sub-paragraph (c), for the purposes of Part 3 and any provision of Part 2 relating to Part 3 means any year of assessment for the purposes of the 1970 Act;
+for the purposes of regulations 36 and 40(1) and (2) means the period from 6 April to 5 April of the following year
+“tax year 2009–10” for the purpose of Part 3 means the tax year beginning on 6 April 2009 (and any corresponding expression in which two years are similarly mentioned is to be read in the same way);
+“Teachers’ Regulations” means the Education (Teacher Student Loans) (Repayment etc) Regulations 2003;
+“transferred loan” includes loans subject to further transfer arrangements;
+“the tribunal” means the First-tier Tribunal or, where determined by or under the Tribunal Procedure (Upper Tribunal) Rules 2008, the Upper Tribunal; and
+“Welsh Ministers” includes any person exercising functions on their behalf pursuant to section 23(4) of the 1998 Act.
+2)
+In these Regulations a “post-2012 student loan” means any student loan paid under the 2011 Support Regulations, the 2011 Welsh Regulations or the Further Education Loans Regulations 2012 or any subsequent Regulations made by the Secretary of State or the Welsh Ministers (as the case may be) under section 22 of the 1998 Act , other than the 2016 Postgraduate Regulations or the 2017 Postgraduate Wales Regulations and taken out by a borrower in respect of a course which that borrower begins on or after 1 September 2012 and which is not—
+a)
+a full-time honours degree course beginning on or after 1 September 2012 which, disregarding any intervening vacation, a student begins to attend immediately after ceasing to attend a full-time course mentioned in paragraph 2, 3 or 4 of Schedule 2 to the 2011 Support Regulations or a full-time foundation or ordinary degree course, which started before 1 September 2012, having achieved a qualification; or
+b)
+one to which the borrower’s status as a student eligible for support under Regulations made under section 22 of the 1998 Act has been transferred from another course which the borrower began before 1 September 2012 and where the transfer takes place on or after 1 September 2012 and it is from a full-time course to a full-time course.
+1970 c.9
+1988 c.1
+1998 c.30
+2003 c.1
+2005 c.5
+2007 c.3
+2008 c. 10
+SI 2001/1004
+SI 2003/1917
+SI 2008/2698
+Reg. 3 in force at 6.4.2009, see reg. 1(1)
+Words in reg. 3 inserted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 3(b)(i)
+Words in reg. 3 inserted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 3(b)(ii)
+Words in reg. 3 inserted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 3(c)
+Reg. 3 renumbered as reg. 3(1) (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(a)
+Words in reg. 3(1) inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(b)
+Words in reg. 3(1) inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(c)
+Words in reg. 3(1) deleted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(d)
+Words in reg. 3(1) inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(d)
+Reg. 3(2) inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 3(e)
+Words in reg. 3(1) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 3(a)(i)
+Words in reg. 3(1) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 3(a)(ii)
+Words in reg. 3(2) substituted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 3(b)
+Words in reg. 3(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(a)
+Words in reg. 3(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(b)(i)
+Words in reg. 3(1) omitted (5.9.2017) by virtue of The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(b)(ii)
+Words in reg. 3(1) substituted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(c)
+Words in reg. 3(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(d)
+Words in reg. 3(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(e)
+Words in reg. 3(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(f)
+Words in reg. 3(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(g)
+Words in reg. 3(1) substituted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(h)
+Words in reg. 3(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(2)(i)
+Words in reg. 3(2) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 3(3)
+Words in reg. 3(1) inserted (6.4.2018) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2018 (S.I. 2018/284), regs. 1(1), 3(a)
+Word in reg. 3(1) substituted (6.4.2018) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2018 (S.I. 2018/284), regs. 1(1), 3(b)

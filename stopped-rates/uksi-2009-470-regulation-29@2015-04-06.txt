@@ -1,0 +1,86 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/29/2015-04-06
+PART 3
+Repayments by Assessment to Income Tax
+Time for and amount of repayments
+29)
+(1)
+Every borrower who has received a notice from the Authority of a requirement to make repayments of a student loan under regulation 15(3)(a) must make repayment in respect of any tax year—
+(a)
+which is specified in a notice under regulation 15(3)(a) or which, subject to paragraph (2), is any subsequent year up to and including any year specified in a notice under regulation 15(3)(d); and
+(b)
+for which the borrower has been required to make and deliver a return under section 8 of the 1970 Act.
+(2)
+A borrower will not be required to make repayments in respect of any tax year specified in a notice under regulation 15(3)(c) or any subsequent year falling before a year specified in a subsequent notice under regulation 15(3)(a).
+(3)
+The repayment must be an amount equal to 9% of the borrower’s total income for that year calculated in accordance with paragraph (4).
+(4)
+A borrower’s total income for the purposes of paragraph (3) will be calculated by identifying the borrower’s total income in accordance with step 1 of section 23 of the 2007 Act and from that total income:
+(a)
+excluding the repayment threshold;
+(b)
+where a borrower is an eligible teacher in part-time eligible employment, excluding any amount of income from that employment in excess of the repayment threshold;
+(c)
+excluding unearned income unless the amount of such income for that year exceeds £2,000;
+(d)
+excluding incapacity benefit payable under the Social Security Contributions and Benefits Act 1992;
+(e)
+excluding amounts chargeable to tax under Chapters 5, 6, 7 or 10 of Part 3 of the 2003 Act (benefits in kind);
+(f)
+excluding amounts of any reduction or repayment made under the Teachers’ Regulations;
+(g)
+excluding Employment and Support Allowance paid under the Welfare Reform Act 2007;
+h)
+deducting the amount of any loss in respect of which relief is given under any of the following—
+i)
+section 64 of the 2007 Act (trade loss relief against general income);
+ii)
+section 83 of the 2007 Act (carry-forward trade loss relief);
+iii)
+section 118 of the 2007 Act (carry-forward property loss relief);
+iv)
+section 120 of the 2007 Act (property loss relief against general income);
+v)
+section 128 of the 2007 Act (in respect of losses in an employment); and
+(i)
+deducting the amount of any payment in respect of which relief is given under section 96 of the 2007 Act (relief for post-cessation expenditure);
+(j)
+deducting any amounts in respect of which relief is given under Part 4 Chapter 4 of the Finance Act 2004 (pension schemes etc) and that have not been included in the calculation of total income at step 1 of section 23 of the 2007 Act.
+(5)
+For the purposes of this regulation, unearned income is income other than—
+(a)
+income charged under the provisions of either the 2003 Act or Part 2 of the 2005 Act except jobseeker’s allowance to which Chapter 3 of Part 10 of the 2003 Act applies; and
+(b)
+the profits of a UK furnished holiday lettings business within the meaning of section 127(2) of the 2007 Act.
+(6)
+For the purposes of this regulation, “jobseeker’s allowance” means an allowance within the meaning of Part 1 of the Jobseekers Act 1995.
+7)
+Subject to paragraphs (8) and (9) the repayment threshold is—
+a)
+for any repayment threshold year ending on or before 5 April 2012, an amount of £15,000;
+b)
+for any repayment threshold year ending after 6 April 2012 ..., an amount equal to X + (X x Y%) and rounded up to the nearest £5 where—
+X is the repayment threshold for the previous repayment threshold year,
+Y is the percentage increase between the retail prices all items index published by the Office for National Statistics for the two Marches immediately before the commencement of the previous repayment threshold year; and
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8)
+The repayment threshold for a borrower with a post-2012 student loan is an amount of £21,000.
+9)
+The repayment threshold where a borrower has a post-2012 student loan and a student loan which is not a post-2012 student loan is that set out in paragraph (7)(a), (b) or (c) (as the case may be).
+1992 c.4
+2007 c.5
+2004 c.12
+The requirements to ‘exclude’ certain income and to ‘deduct’ other sources of income from a borrower’s total income for the purposes of student loan repayments reflects the structure of section 23 of the 2007 Act.
+1995 c.18
+Reg. 29 in force at 6.4.2009, see reg. 1(1)
+Reg. 29(4)(h) substituted (6.4.2010) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2010 (S.I. 2010/661), regs. 1(1), 3
+Words in reg. 29(4)(a) substituted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 6(a)
+Words in reg. 29(4)(b) substituted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 6(b)
+Reg. 29(7) inserted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 6(c)
+Words in reg. 29(7) inserted (18.6.2012 with application in accordance with reg. 1(3)) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 11(a)
+Words in reg. 29(7)(b) substituted (18.6.2012 with application in accordance with reg. 1(3)) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 11(b)
+Reg. 29(8) inserted (18.6.2012 with application in accordance with reg. 1(3)) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 11(c)
+Words in reg. 29(7) substituted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 8(a)
+Reg. 29(9) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 8(b)
+Words in reg. 29(7)(b) repealed (6.4.2014) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2014 (S.I. 2014/651), regs. 1(1), 4(a)
+Reg. 29(7)(c) repealed (6.4.2014) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2014 (S.I. 2014/651), regs. 1(1), 4(b)

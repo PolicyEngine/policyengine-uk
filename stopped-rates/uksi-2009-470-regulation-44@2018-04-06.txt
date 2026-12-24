@@ -1,0 +1,53 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/44/2018-04-06
+PART 4
+Deduction of Repayments by Employers
+Amount of repayments
+44)
+1)
+The repayment deducted must be—
+a)
+in relation to a student loan, 9%, and
+b)
+in relation to a postgraduate master’s degree loan, 6%,
+of any earnings paid to, or provided to or for the benefit of, the borrower in respect of the employment, which exceed the threshold specified in paragraph (2).
+(2)
+The threshold is—
+(a)
+the repayment threshold or default threshold, where the earnings period specified in respect of those earnings is a tax year; or
+(b)
+in any other case, the amount which bears the same relation to the repayment threshold or default threshold as the number of days, weeks or months of the earnings period specified in respect of those earnings bears to the number of days, weeks or months in the tax year respectively.
+2A)
+The repayment calculated under paragraph (1) is additional to, and concurrent with, any repayment due—
+a)
+by the student loan borrower in respect of a postgraduate master’s degree loan; or
+b)
+by the postgraduate master’s degree loan borrower in respect of a student loan.
+(3)
+Where a repayment calculated under paragraph (1) includes pence as well as pounds the pence are to be ignored.
+(4)
+Alternatively, the repayment calculated under paragraph (1) may be calculated in accordance with the appropriate table prepared by the Authority.
+(5)
+Where a table would otherwise be appropriate, but the earnings period is a multiple of the period in the table, then the table may be applied by—
+(a)
+dividing the actual earnings by such figure (X) as will give the earnings earned for the period shown in the table;
+(b)
+taking the appropriate repayment specified in the table; and
+(c)
+multiplying the table repayment sum by figure X,
+to produce the appropriate payment sum for the actual earnings period.
+6)
+The default threshold is applicable until a date specified by HMRC in a notice given under regulation 49(1) to the employer where a borrower has only liability to repay a post-2012 student loan and has—
+a)
+failed to declare whether or not liability solely relates to a post-2012 student loan under regulation 43(2); or
+b)
+failed to inform their employer whether or not liability solely relates to a post-2012 student loan under regulation 43A.
+7)
+The default threshold is the repayment threshold for a student loan which is not a post-2012 student loan as set out in regulation 29(7)(b) or (c) (as the case may be).
+Reg. 44 in force at 6.4.2009, see reg. 1(1)
+Words in reg. 44(2)(a) substituted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 10(a)
+Words in reg. 44(2)(b) substituted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 10(b)
+Words in reg. 44(2)(a) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 13(a)
+Words in reg. 44(2)(b) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 13(b)
+Reg. 44(6)(7) inserted (6.4.2013) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2013 (S.I. 2013/607), regs. 1(1), 13(c)
+Reg. 44(1) substituted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 26(2)
+Reg. 44(2A) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 26(3)

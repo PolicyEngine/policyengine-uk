@@ -1,0 +1,10 @@
+https://www.legislation.gov.uk/uksi/2013/376/regulation/6/2015-04-06
+PART 1
+INTRODUCTION
+General
+Rounding
+(6)
+(1)
+Where the calculation of an amount for the purposes of these Regulations results in a fraction of a penny, that fraction is to be disregarded if it is less than half a penny and otherwise it is to be treated as a penny.
+(2)
+This regulation does not apply to the calculation in regulation 111 (daily rate for a reduction under section 26 or 27 of the Act).

@@ -1,0 +1,41 @@
+https://www.legislation.gov.uk/ukpga/2008/30/section/26/2026-04-06
+Part 1
+Pension scheme membership for jobholders
+Chapter 1
+Employers' duties
+Quality requirements
+Quality requirement: UK personal pension schemes
+26)
+(1)
+This section applies to a personal pension scheme if the operation of the scheme—
+(a)
+is carried on in such a way as to be a regulated activity for the purposes of the Financial Services and Markets Act 2000 (c. 8), and
+(b)
+is carried on in the United Kingdom by a person who is in relation to that activity an authorised person or an exempt person under section 19 of that Act.
+(2)
+The scheme satisfies the quality requirement in relation to a jobholder if the following conditions are satisfied.
+(3)
+The first condition is that all of the benefits that may be provided to the jobholder under the scheme are money purchase benefits.
+(4)
+The second condition is that, in relation to the jobholder, there is an agreement between the provider of the scheme and the employer under which—
+(a)
+the employer must pay contributions in respect of the jobholder;
+(b)
+the employer's contribution, however calculated, must be equal to or more than 3% of the amount of the jobholder's qualifying earnings in the relevant pay reference period.
+(5)
+In subsection (6), “shortfall” means the difference (if any) between—
+(a)
+the employer's contribution in respect of the jobholder under the agreement referred to in subsection (4), and
+(b)
+8% of the amount of the jobholder's qualifying earnings in the relevant pay reference period.
+(6)
+The third condition is that if there is a shortfall there is an agreement between the provider of the scheme and the jobholder under which the jobholder must pay contributions which, however calculated, are equal to or more than the shortfall.
+(7)
+The fourth condition is that, in relation to the jobholder, there are direct payment arrangements (within the meaning of section 111A of the Pension Schemes Act 1993 (c. 48)) between the jobholder and the employer.
+(8)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(9)
+A scheme does not fail to satisfy the quality requirement under this section merely because the provider of the scheme may on any occasion refuse to accept a contribution below an amount prescribed for the purposes of this section on the grounds that it is below that amount.
+S. 26 wholly in force at 30.6.2012; s. 26 in force for certain purposes at Royal Assent see s. 149(2)(k); s. 26 in force so far as not already in force at 30.6.2012 by S.I. 2012/1682, art. 2(1)(2)(a), Sch. 1
+S. 26(8) omitted (6.4.2012) by virtue of The Pensions Act 2007 (Abolition of Contracting-out for Defined Contribution Pension Schemes) (Consequential Amendments) (No. 2) Regulations 2011 (S.I. 2011/1724), art. 3
+Pt. 1 applied (with modifications) (temp. 1.7.2012 to 30.6.2020) by The Automatic Enrolment (Offshore Employment) Order 2012 (S.I. 2012/1388), art. 2 (with saving in art. 5)

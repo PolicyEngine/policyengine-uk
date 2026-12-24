@@ -1,0 +1,70 @@
+https://www.legislation.gov.uk/ukpga/1992/12/section/1H/2025-03-21
+Part 1
+Capital gains tax and corporation tax on chargeable gains
+Chapter 1
+Capital gains tax
+Rates of CGT
+The main rates of CGT
+1H)
+1)
+This section makes provision about the rates at which capital gains tax is charged but has effect subject to—
+a)
+section 169N (business asset disposal relief: rate of 14%), and
+b)
+section 169VC (investors' relief: rate of 14%).
+1A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+Chargeable gains other than carried interest gains (see subsections (4B) and (9) to (11)) accruing in a tax year to an individual are charged to capital gains tax at a rate of 18% or 24%.
+4)
+The question as to which of the rates applies to the gains concerned is determined by section 1I (income taxed at higher rates or gains exceeding unused basic rate band).
+4A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4B)
+Chargeable gains accruing in a tax year to an individual that are carried interest gains are charged to capital gains tax at a rate of 32%.
+5)
+Chargeable gains accruing in a tax year to the personal representatives of a deceased individual that are—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+b)
+carried interest gains,
+are charged to capital gains tax at a rate of 32%.
+6)
+Other chargeable gains accruing in a tax year to the personal representatives of a deceased individual are charged to capital gains tax at a rate of 24%.
+7)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8)
+... Chargeable gains accruing in a tax year to the trustees of a settlement are charged to capital gains tax at a rate of 24%.
+9)
+For the purposes of this section chargeable gains are “carried interest gains” if they accrue to an individual (“X”)—
+a)
+under section 103KA(2) or (3) (investment management services), ...
+aa)
+under section 103KFA(3) (gains on deemed carried interest where election made), or
+b)
+as a result of carried interest arising to X under arrangements not involving a partnership under which X performs investment management services directly or indirectly in respect of an investment scheme.
+10)
+A gain is not a carried interest gain under subsection (9)(b) if the carried interest constitutes a co-investment repayment or return.
+11)
+Expressions used in subsection (9) or (10) have the same meaning as they have in Chapter 5 of Part 3.
+Word in s. 1H(8) omitted (with effect in accordance with s. 7(3) of the amending Act) by virtue of Finance Act 2025 (c. 8), s. 7(1)(f)(i)(3) (with Sch. 2 Pts. 1, 2)
+Words in s. 1H(3) substituted (with effect in accordance with s. 12(3) of the amending Act) by Finance Act 2025 (c. 8), s. 12(1)(b)(3)
+Word in s. 1H(5) substituted (with effect in accordance with s. 12(3) of the amending Act) by Finance Act 2025 (c. 8), s. 12(1)(d)(3)
+Word in s. 1H(8) substituted (with effect in accordance with s. 7(3) of the amending Act) by Finance Act 2025 (c. 8), s. 7(1)(f)(ii)(3) (with Sch. 2 Pts. 1, 2)
+S. 1H(9)(aa) inserted (with effect for the tax year 2022-23 and subsequent tax years) by Finance (No. 2) Act 2023 (c. 30), s. 42(3)(b)(4)
+Words in Act substituted (with effect for the tax year 2020-21 and subsequent tax years) by Finance Act 2020 (c. 14), Sch. 3 paras. 7(2)(a), 8 (with Sch. 3 para. 7(3))
+S. 1H(4A) omitted (with effect in accordance with s. 7(3) of the amending Act) by virtue of Finance Act 2025 (c. 8), s. 7(1)(c)(3) (with Sch. 2 Pts. 1, 2)
+Word in s. 1H(1)(b) substituted (with effect in accordance with s. 9(4) of the amending Act) by Finance Act 2025 (c. 8), s. 9(2)(4) (with Sch. 2 Pt. 3)
+Pt. 1 substituted (with effect in accordance with Sch. 1 paras. 120, 123 of the amending Act) by Finance Act 2019 (c. 1), Sch. 1 para. 2
+S. 1H(4B) inserted (with effect in accordance with s. 12(3) of the amending Act) by Finance Act 2025 (c. 8), s. 12(1)(c)(3)
+Word in s. 1H(1)(a) substituted (with effect in accordance with s. 8(3) of the amending Act) by Finance Act 2025 (c. 8), s. 8(2)(3) (with Sch. 2 Pt. 3)
+Word in s. 1H(9)(a) omitted (11.7.2023) (with effect for the tax year 2022-23 and subsequent tax years) by virtue of Finance (No. 2) Act 2023 (c. 30), s. 42(3)(a)(4)
+S. 1H(7) omitted (with effect in accordance with s. 7(3) of the amending Act) by virtue of Finance Act 2025 (c. 8), s. 7(1)(e)(3) (with Sch. 2 Pts. 1, 2)
+S. 1H(1A) omitted (with effect in accordance with s. 7(3) of the amending Act) by virtue of Finance Act 2025 (c. 8), s. 7(1)(a)(3) (with Sch. 2 Pts. 1, 2)
+Word in s. 1H(6) substituted (with effect in accordance with s. 7(3) of the amending Act) by Finance Act 2025 (c. 8), s. 7(1)(d)(3) (with Sch. 2 Pts. 1, 2)
+S. 1H(5)(a) omitted (with effect in relation to disposals made on or after 6.4.2024) by virtue of Finance (No. 2) Act 2024 (c. 12), s. 6(1)(d) (with s. 6(3))
+S. 1H(2) omitted (with effect in accordance with s. 12(3) of the amending Act) by virtue of Finance Act 2025 (c. 8), s. 12(1)(a)(3)
+Word in s. 1H(3) substituted (with effect in accordance with s. 7(3) of the amending Act) by Finance Act 2025 (c. 8), s. 7(1)(b)(i)(3) (with Sch. 2 Pts. 1, 2)
+Word in s. 1H(3) substituted (with effect in accordance with s. 7(3) of the amending Act) by Finance Act 2025 (c. 8), s. 7(1)(b)(ii)(3) (with Sch. 2 Pts. 1, 2)

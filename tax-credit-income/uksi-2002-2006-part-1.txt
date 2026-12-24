@@ -1,0 +1,126 @@
+https://www.legislation.gov.uk/uksi/2002/2006/part/1
+PART 1
+General Provisions
+Citation, commencement and effect
+(1)
+These Regulations may be cited as the Tax Credits (Definition and Calculation of Income) Regulations 2002 and shall come into force—
+(a)
+for the purpose of enabling claims to be made, on 1st August 2002;
+(b)
+for the purpose of enabling awards to be made, on 1st January 2003; and
+(c)
+for all other purposes, on 6th April 2003;
+and shall have effect for the tax year beginning on 6th April 2003 and subsequent tax years.
+Interpretation
+(2)
+(1)
+In these Regulations, unless the context otherwise requires—
+“the Act” means the Tax Credits Act 2002;
+“the Contributions and Benefits Act” means the Social Security Contributions and Benefits Act 1992 ; ...
+“the Employment Act” means the Employment and Training Act 1973 ; and
+“the Northern Ireland Contributions and Benefits Act” means the Social Security Contributions and Benefits (Northern Ireland) Act 1992.
+2)
+In these Regulations except where the context otherwise requires—
+“the 1992 Fund” means moneys made available from time to time by the Secretary of State for Social Security for the benefit of persons eligible for payment in accordance with the provisions of a scheme established by him on 24th April 1992 as respects England and Wales and Northern Ireland and on 10th April 1992 as respects Scotland;
+“the Board” means the Commissioners for Her Majesty’s Revenue and Customs;
+“child” has the meaning given in the Child Tax Credit Regulations 2002 ;
+“claim” means a claim for child tax credit or working tax credit and “joint claim” and “single claim” shall be construed in accordance with section 3(8) of the Act and “claimant” shall be construed accordingly;
+“coronavirus” means severe acute respiratory syndrome coronavirus 2;
+“coronavirus support scheme” means—
+any scheme in relation to which HMRC have functions by virtue of a direction made under section 76 of the Coronavirus Act 2020 (HMRC functions);
+the scheme known as the Small Business Grant Fund established in response to coronavirus;
+any scheme established in the tax year 2020-2021 in response to coronavirus to support the fishing industry;
+the scheme known as the Retail, Hospitality and Leisure Grant Fund established in response to coronavirus;
+the scheme known as the Newly Self-Employed Hardship Fund established by the Scottish Ministers in the tax year 2020-2021 in response to coronavirus;” and
+any other support scheme established in the tax year 2020-2021 or 2021-2022 in response to coronavirus;
+“couple” has the meaning given by section 3(5A) of the Act;
+“earnings” shall be construed in accordance with section 62 of the ITEPA;
+“the Eileen Trust” means the charitable trust of that name established on 29th March 1993 out of funds provided by the Secretary of State for Social Security for the benefit of persons eligible in accordance with its provisions;
+...
+“employment zone” means an area within Great Britain—
+subject to a designation for the purposes of the Employment Zones Regulations 2003 by the Secretary of State, or
+listed in the Schedule to the Employment Zones (Allocation to Contractors) Pilot Regulations 2006,
+pursuant to section 60 of the Welfare Reform and Pensions Act 1999;
+“employment zone programme” means a programme which is—
+established for one or more employment zones, and
+designed to assist claimants for a jobseeker’s allowance to obtain sustainable employment;
+“family” means—
+in the case of a joint claim, the ... couple by whom the claim is made and any child or qualifying young person for whom at least one of them is responsible, in accordance with regulation 3 of the Child Tax Credit Regulations 2002 ; and
+in the case of a single claim, the claimant and any child or qualifying young person for whom he is responsible in accordance with regulation 3 of the Child Tax Credit Regulations 2002;
+“the Independent Living Fund” means the charitable trust of that name established out of funds provided by the Secretary of State for Social Services for the purpose of providing financial assistance to those persons incapacitated by or otherwise suffering from very severe disablement who are in need of such assistance to enable them to live independently;
+“the Independent Living Fund (2006)” means the Trust of that name established by a deed dated 10th April 2006 and made between the Secretary of State for Work and Pensions of the one part and Margaret Rosemary Cooper, Michael Beresford Boyall and Marie Theresa Martin of the other part;
+“the Independent Living Funds” means the Independent Living Fund, the Independent Living (Extension) Fund, the Independent Living (1993) Fund and the Independent Living Fund (2006);
+“the Independent Living (Extension) Fund” means the trust of that name established on 25th February 1993 by the Secretary of State for Social Security and Robin Glover Wendt and John Fletcher Shepherd;
+“the Independent Living (1993) Fund” means the trust of that name established on 25th February 1993 by the Secretary of State for Social Security and Robin Glover Wendt and John Fletcher Shepherd;
+“ITA” means the Income Tax Act 2007;
+“ITEPA” means the Income Tax (Earnings and Pensions) Act 2003;
+“ITTOIA” means the Income Tax (Trading and Other Income) Act 2005;
+“the Macfarlane (Special Payments) Trust” means the trust of that name established on 29th January 1990 partly out of funds provided by the Secretary of State for Health for the benefit of certain persons suffering from haemophilia;
+“the Macfarlane (Special Payments) (No. 2) Trust” means the trust of that name established on 3rd May 1991 partly out of funds provided by the Secretary of State for Health for the benefit of certain persons suffering from haemophilia and other beneficiaries;
+“the Macfarlane Trust” means the charitable trust established partly out of funds provided by the Secretary of State for Health to the Haemophilia Society for the relief of poverty or distress among those suffering from haemophilia;
+“the Macfarlane Trusts” means the Macfarlane Trust, the Macfarlane (Special Payments) Trust and the Macfarlane (Special Payments) (No. 2) Trust;
+“pensionable age” has the meaning given by the rules in paragraph 1 of Schedule 4 to the Pensions Act 1995 ;
+“pension fund holder”, in relation to a registered pension scheme, means the trustees, managers or scheme administrators of the scheme ...;
+...
+“qualifying care receipts” has the meaning given to that expression by section 805 of the Income Tax (Trading and Other Income) Act 2005;
+“qualifying young person” has the meaning given in the Child Tax Credit Regulations 2002;
+registered pension scheme“ has the meaning given by section 150(2) of the Finance Act 2004;
+“Scottish Ministers” has the meaning given by section 44(2) of the Scotland Act 1998.
+...
+...
+...
+...
+...
+...
+“tax year” means a period beginning with the 6th April in one year and ending with 5th April in the next;
+“the Taxes Act” means the Income and Corporation Taxes Act 1988;
+“voluntary organisation” means a body, other than a public or local authority, the activities of which are carried on otherwise than for profit;
+“war pension” has the meaning given in section 25(4) of the Social Security Act 1989 .
+(3)
+For the purposes of these Regulations, whether a person is responsible for a child or a qualifying young person is determined in accordance with regulation 3 of the Child Tax Credit Regulations 2002.
+(4)
+In these Regulations—
+(a)
+a reference to a claimant’s partner is a reference to a claimant’s spouse or civil partner or a person with whom the claimant lives as a spouse or civil partner; and
+(b)
+a reference to a claimant’s former partner is a reference to a claimant’s former spouse or civil partner or a person with whom the claimant has lived as a spouse or civil partner; and
+(c)
+a reference in these Regulations to an Extra Statutory Concession is a reference to that Concession as published by the Inland Revenue on 1st July 2002 .
+1992 c.4.
+1973 c.50.
+S.I. 2002/2007.
+S.I. 2002/2007.
+1995 c.26.
+1988 c.1.
+1989 c.24.
+Copies of Inland Revenue Extra-Statutory Concessions may be obtained from the Inland Revenue Leaflets and booklets Orderline, PO Box 37, Saint Austell, Cornwall, PL25 5YN. They are also available on the Inland Revenue's website (http://www.inlandrevenue.gov.uk).
+Words in reg. 2(2) omitted (6.4.2018) by virtue of The Tax Credits and Childcare (Miscellaneous Amendments) Regulations 2018 (S.I. 2018/365), regs. 1, 2(2)
+Words in reg. 2(2) substituted (1.10.2007) by The Independent Living Fund (2006) Order 2007 (S.I. 2007/2538), arts. 1, 7(3)
+Words in reg. 2(2) substituted (6.4.2006) by The Tax Credits (Miscellaneous Amendments) Regulations 2006 (S.I. 2006/766), regs. 1, 7(1)(a)
+Words in reg. 2(2) omitted (6.4.2003) by virtue of The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 4(b)
+Words in reg. 2(1) added (6.4.2004) by The Tax Credits (Miscellaneous Amendments) Regulations 2004 (S.I. 2004/762), regs. 1(1), 13(b)
+Words in reg. 2(2) inserted (14.1.2021) by The Tax Credits, Childcare Payments and Childcare (Extended Entitlement) (Coronavirus and Miscellaneous Amendments) Regulations 2020 (S.I. 2020/1515), regs. 1(2), 3(2)
+Words in reg. 2(2) inserted (1.10.2007) by The Independent Living Fund (2006) Order 2007 (S.I. 2007/2538), arts. 1, 7(2)
+Words in reg. 2(2) omitted (6.4.2006) by virtue of The Taxation of Pension Schemes (Consequential Amendments) Order 2006 (S.I. 2006/745), arts. 1, 26(2)(b)
+Words in reg. 2(2) inserted (23.5.2020) by The Tax Credits (Coronavirus, Miscellaneous Amendments) Regulations 2020 (S.I. 2020/534), regs. 1, 3(2)
+Words in reg. 2(2) substituted (26.11.2003) by The Tax Credits (Miscellaneous Amendments No.2) Regulations 2003 (S.I. 2003/2815), regs. 1, 3
+Words in reg. 2(4)(b) inserted (5.12.2005) by The Civil Partnership Act 2004 (Tax Credits, etc.) (Consequential Amendments) Order 2005 (S.I. 2005/2919), arts. 1, 3(2)(c)
+Words in reg. 2(2) inserted (6.4.2006) by The Taxation of Pension Schemes (Consequential Amendments) Order 2006 (S.I. 2006/745), arts. 1, 26(2)(c)
+Words in reg. 2(2) inserted (16.5.2007) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2007 (S.I. 2007/1305), regs. 1, 3
+Reg. 2(2) modified (E.W.S.) (29.4.2013) by The Universal Credit (Transitional Provisions) Regulations 2013 (S.I. 2013/386), regs. 1(2), 17, Sch. para. 16
+Words in reg. 2(2) omitted (6.4.2006) by virtue of The Taxation of Pension Schemes (Consequential Amendments) Order 2006 (S.I. 2006/745), arts. 1, 26(2)(d)
+Words in reg. 2(2) substituted (6.4.2007) by The Tax Credits (Miscellaneous Amendments) Regulations 2007 (S.I. 2007/824), regs. 1, 8(2)
+Words in reg. 2(2) inserted (6.4.2006) by The Tax Credits (Miscellaneous Amendments) Regulations 2006 (S.I. 2006/766), regs. 1, 7(1)(c)
+Words in reg. 2(2) omitted (6.4.2003) by virtue of The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 4(d)
+Words in reg. 2(2) inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 4(c)
+Words in reg. 2(2) substituted (6.4.2006) by The Taxation of Pension Schemes (Consequential Amendments) Order 2006 (S.I. 2006/745), arts. 1, 26(2)(a)(i)
+Words in reg. 2(2) omitted (5.12.2005) by virtue of The Civil Partnership Act 2004 (Tax Credits, etc.) (Consequential Amendments) Order 2005 (S.I. 2005/2919), arts. 1, 3(2)(b)
+Words in reg. 2(2) omitted (6.4.2006) by virtue of The Taxation of Pension Schemes (Consequential Amendments) Order 2006 (S.I. 2006/745), arts. 1, 26(2)(a)(ii)
+Word in reg. 2(1) omitted (6.4.2004) by virtue of The Tax Credits (Miscellaneous Amendments) Regulations 2004 (S.I. 2004/762), regs. 1(1), 13(a)
+Words in reg. 2 inserted (5.12.2005) by The Civil Partnership Act 2004 (Tax Credits, etc.) (Consequential Amendments) Order 2005 (S.I. 2005/2919), arts. 1, 3(2)(a)
+Words in reg. 2(2) omitted (31.12.2010) by virtue of The Tax Credits (Miscellaneous Amendments) (No. 3) Regulations 2010 (S.I. 2010/2914), regs. 1(2), 3
+Words in reg. 2(4)(a) inserted (5.12.2005) by The Civil Partnership Act 2004 (Tax Credits, etc.) (Consequential Amendments) Order 2005 (S.I. 2005/2919), arts. 1, 3(2)(c)
+Words in reg. 2(2) inserted (6.4.2011) by The Tax Credits (Miscellaneous Amendments) Regulations 2011 (S.I. 2011/721), regs. 1, 2(2)
+Words in reg. 2(2) substituted (6.4.2006) by The Tax Credits (Miscellaneous Amendments) Regulations 2006 (S.I. 2006/766), regs. 1, 7(1)(b)
+Words in reg. 2(2) omitted (6.4.2006) by virtue of The Tax Credits (Miscellaneous Amendments) Regulations 2006 (S.I. 2006/766), regs. 1, 7(1)(d)
+Words in reg. 2(2) inserted (6.4.2003) by The Tax Credits (Definition and Calculation of Income) (Amendment) Regulations 2003 (S.I. 2003/732), regs. 1, 4(a)

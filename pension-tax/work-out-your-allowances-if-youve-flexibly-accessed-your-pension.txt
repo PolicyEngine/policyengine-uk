@@ -1,0 +1,78 @@
+https://www.gov.uk/guidance/work-out-your-allowances-if-youve-flexibly-accessed-your-pension
+Public updated: 2023-04-06T00:15:17+01:00
+Work out what your allowances are and if you need to pay tax on your pension savings if you flexibly access your pension.
+If you flexibly access your pension, you’ll need to work out what your alternative annual allowance is and if you’ve gone above your other allowances.
+You might have flexibly accessed your pension if you’ve taken money out of a:
+defined contribution pension
+qualifying overseas pension that has had UK tax relief
+Your pension provider will send you a flexible access statement within 31 days of flexibly accessing your pension for the first time. If it’s an overseas pension, you’ll get the statement within 91 days.
+You do not need to work out your allowances if you have not gone above the money purchase annual allowance (MPAA).
+What you’ll need
+You’ll need to know your total pension savings for each of your pension schemes in the tax year you’re checking. If you do not know, ask your pension providers.
+Your pension savings are:
+for defined benefit pensions — the increase in value of your benefits in a tax year (if the value decreased your pension savings will be nil)
+for defined contribution pensions — the total contributions, including any tax relief, made by you or a third party (like your employer) in a tax year
+Use the calculator
+Use the calculator to check if you need to pay tax on your pension savings.
+You cannot use the calculator if your:
+pension scheme has aspects of both defined benefit and defined contribution schemes (known as a ‘hybrid scheme’)
+pension provider accepted a declaration for flexible drawdown before 6 April 2015
+If you cannot use the calculator
+You’ll need to work out if you’ve gone above the money purchase annual allowance.
+Your calculations might be different if you’re carrying forward unused allowance from the 2015 to 2016 tax year, but the rules are complicated — speak to a tax or pensions professional to check.
+Work out if you’ve gone above the money purchase annual allowance
+You’ve gone above the money purchase annual allowance in the current year if you’ve paid over £10,000 into all of your defined contribution pensions from either the:
+day after you first flexibly accessed your pension to the end of the tax year
+whole of the tax year if you flexibly accessed in a previous tax year
+The money purchase annual allowance limits were different for earlier tax years.
+You cannot use unused allowances from previous tax years to reduce the amount you’ve gone above the money purchase annual allowance by.
+If you’ve not gone above the money purchase annual allowance, you’ll pay tax on all pension savings that go above your annual allowance.
+If you have gone over the money purchase annual allowance, work out:
+What your alternative annual allowance is.
+If you’ve gone above the alternative annual allowance.
+The alternative chargeable amount.
+The default chargeable amount.
+Work out what your alternative annual allowance is
+The alternative annual allowance applies to all pension savings in your defined:
+benefit pension
+contribution pension before you flexibly accessed
+The alternative annual allowance is £50,000, but it may be different if your adjusted income is over £260,000 in the current tax year.
+The alternative annual allowance limits were different for earlier tax years.
+If your adjusted income is over £260,000
+If your adjusted income for the current tax year is over £260,000 (including bonuses, investments and other sources), your alternative annual allowance may be reduced.
+The threshold income and adjusted income limits were different for earlier tax years.
+To work out what your alternative annual allowance is:
+Work out your reduced (tapered) annual allowance.
+Deduct £10,000.
+Work out if you’ve gone above your alternative annual allowance
+The way you work out if you’ve gone above your alternative annual allowance is different depending on when you first flexibly accessed your pension.
+If the first time you flexibly accessed your pension was in this tax year
+Start with the total amount of your defined benefit pension savings for the tax year you’re checking.
+Add the amount of pension savings made to your defined contribution pensions from the start of the tax year to the date you first flexibly accessed your pension.
+Deduct your alternative annual allowance.
+If the first time you flexibly accessed your pension was in a previous tax year
+Start with the total amount of your defined benefit pension savings for the tax year you’re checking.
+Deduct your alternative annual allowance.
+Check if you need to pay tax
+The amount of pension savings you’ll pay tax on is the higher of the alternative chargeable amount and the default chargeable amount. If they’re the same, that’s the amount you’ll pay tax on.
+Work out the alternative chargeable amount
+Start with how much your Defined Contribution pension savings are over the MPAA.
+Check all your other pension savings against your alternative annual allowance. If those pension savings are more than your alternative annual allowance, then unused allowances from the 3 previous tax years are carried forward and used. Add any remaining pension savings to the amount you worked out in step 1.
+If you have not used all your alternative annual allowance and unused allowances, the amount you add to step 1 is nil.
+Work out the default chargeable amount
+Start with the total amount of pension savings in all of your pensions for the year you’re checking.
+Deduct your annual allowance.
+Carry forward any unused annual allowances from the previous 3 tax years.
+Check if you have unused allowances to carry forward at the end of the year
+The amount you can carry forward depends if the alternative chargeable amount or default chargeable amount is higher.
+The amount of unused allowance you can carry forward is:
+the amount left after you worked out the:
+alternative chargeable amount, if the alternative chargeable amount is higher
+default chargeable amount, if the default chargeable amount is higher
+the figure you get when you worked out the default chargeable amount, if the default chargeable amount and the alternative chargeable amount are the same
+You cannot carry forward:
+the amount of unused allowance from the earliest of the 3 previous tax years included in the calculation — this is lost under the 3-year carry-forward rules
+unused MPAA
+Pay tax if you go above your allowance
+If you’ve gone above your allowance, you’ll need to declare it on a Self Assessment tax return and pay tax.
+Check if you’ve gone above the money purchase annual allowance

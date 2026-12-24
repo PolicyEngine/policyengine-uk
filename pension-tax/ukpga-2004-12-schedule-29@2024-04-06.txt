@@ -1,0 +1,880 @@
+https://www.legislation.gov.uk/ukpga/2004/12/schedule/29/2024-04-06
+SCHEDULES
+SCHEDULE 29
+Registered pension schemes: authorised lump sums—supplementary
+Sections 166 and 168
+Part 1
+Lump sum rule
+Pension commencement lump sum
+1)
+1)
+For the purposes of this Part a lump sum is a pension commencement lump sum if—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+aa)
+the member becomes entitled to it in connection with becoming entitled to a relevant pension (or dies after becoming entitled to it but before becoming entitled to the relevant pension in connection with which it was anticipated that the member would become entitled to it),
+(b)
+it is paid when all or part of the member’s lump sum allowance is available, and all or part or the member’s lump sum and death benefit allowance is available (see paragraph 12A),
+(c)
+it is paid within the period beginning six months before, and ending one year after, the day on which the member becomes entitled to it,
+(d)
+it is paid when the member has reached normal minimum pension age (or the ill-health condition is satisfied),
+e)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . and
+(f)
+it is not an excluded lump sum (see sub-paragraph (4A)).
+(2)
+But if a lump sum falling within sub-paragraph (1) exceeds the permitted maximum, the excess is not a pension commencement lump sum.
+(3)
+A pension is a relevant pension if—
+(a)
+it is income withdrawal, a lifetime annuity or a scheme pension, and
+(b)
+the member becomes entitled to it ... under the pension scheme under which the member becomes entitled to the lump sum.
+3A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4A)
+A lump sum is an excluded lump sum if the pension in connection with which the member becomes entitled to it is a CMP-derived drawdown pension.
+(5)
+Paragraph 2 defines the permitted maximum.
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2)
+In paragraph 1 “the permitted maximum”, in relation to a lump sum, means the lowest of the following amounts—
+a)
+the applicable amount in relation to the relevant pension (see paragraphs 2A to 2D);
+b)
+so much of the member’s lump sum allowance as is available on the individual becoming entitled to the lump sum (see paragraph 12A);
+c)
+so much of the member’s lump sum and death benefit allowance as is available on the individual becoming entitled to the lump sum (see paragraph 12A).
+2A)
+1)
+This paragraph defines “the applicable amount” in relation to a relevant pension in a case in which the relevant pension is income withdrawal.
+2)
+The applicable amount is one third of the scheme pension capital value.
+3)
+The scheme pension capital value is (subject to sub-paragraph (4)) the aggregate of—
+a)
+the sums designated as available for the payment of drawdown pension on that occasion, and
+b)
+the market value of the assets so designated.
+4)
+There is to be deducted from the amount determined under sub-paragraph (3) so much (if any) of the sums and assets designated as mentioned in sub-paragraph (3)(a) or (b) as represent rights attributable to a disqualifying pension credit.
+2B)
+1)
+This paragraph defines “the applicable amount” in relation to a relevant pension in a case in which the relevant pension is a lifetime annuity.
+2)
+The applicable amount is one third of the annuity purchase price.
+3)
+The annuity purchase price is (subject to sub-paragraph (4)) the aggregate of—
+a)
+such of the sums held for the purposes of the pension scheme, and
+b)
+the market value of such of the assets held for the purposes of the pension scheme,
+as are applied in (or in connection with) the purchase of the lifetime annuity and any related dependants’ annuity and any related nominees’ annuity.
+4)
+There is to be deducted from the amount determined under sub-paragraph (3)—
+a)
+if the sums or assets applied in (or in connection with) the purchase of the annuity or any related dependants’ annuity or any related nominees’ annuity consist of, or include, sums or assets representing the whole or part of the member’s drawdown pension fund or of the member's flexi-access drawdown fund, the aggregate of those sums and the market value of those assets, and
+b)
+in any case, so much (if any) of the sums or assets applied in (or in connection with) the purchase of the annuity or any related dependants’ annuity or any related nominees’ annuity as represents rights which are attributable to a disqualifying pension credit.
+2C)
+1)
+This paragraph defines “the applicable amount” in relation to a relevant pension in a case in which the relevant pension is—
+a)
+a scheme pension under a defined benefits arrangement, or
+b)
+a collective money purchase arrangement.
+2)
+The applicable amount is (subject to sub-paragraph (3))—
+A+(B×C)-D4
+where—
+A is the amount of the lump sum;
+B is the relevant revaluation factor (see section 276);
+C is the amount of the pension which will be payable to the member in the period of 12 months beginning with the day on which the member becomes entitled to the pension (assuming that it remains payable throughout that period at the rate at which it is payable on that day);
+D is so much (if any) of A or C as represents rights which are attributable to a disqualifying pension credit.
+3)
+In determining C for the purposes of subsection (2) in a case in which the pension is under a public service pension scheme, any abatement of the pension is to be left out of account.
+2D)
+1)
+This paragraph defines “the applicable amount” in relation to a relevant pension in a case in which the relevant pension is a scheme pension under a money purchase arrangement that is not a collective money purchase arrangement.
+2)
+The applicable amount is one third of the scheme pension purchase price.
+3)
+The scheme pension purchase price is (subject to sub-paragraph (4)) the aggregate of—
+a)
+such of the sums held for the purposes of the pension scheme, and
+b)
+the market value of such of the assets held for the purposes of the pension scheme,
+as are applied in (or in connection with) the purchase or provision of the scheme pension and any related dependants’ scheme pension.
+4)
+There is to be deducted from the amount determined under sub-paragraph (3)—
+a)
+if the scheme pension is funded (in whole or in part) by the application of sums or assets representing the whole or part of the member’s drawdown pension fund or of the member’s flexi-access drawdown fund, the aggregate of those sums and the market value of those assets, and
+b)
+in any case, so much (if any) of the sums and assets referred to in sub-paragraph (3)(a) and (b) as represent rights which are attributable to a disqualifying pension credit.
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Pension commencement lump sums: anti-avoidance
+3A)
+1)
+Where this paragraph applies in relation to a pension commencement lump sum paid to the member, the pension scheme is to be treated as making to the member an unauthorised payment of the appropriate amount.
+2)
+Subject to sub-paragraphs (3) to (4A), this paragraph applies in relation to a pension commencement lump sum if—
+a)
+because of the lump sum, the amount of the contributions paid by or on behalf of, or in respect of, the member to the pension scheme, or to any other registered pension scheme, is significantly greater than it otherwise would be, and
+b)
+the member envisaged at the relevant time that that would be so.
+3)
+This paragraph does not apply in relation to any lump sum paid to the member on any day if the amount of the lump sum, when added to any other pension commencement lump sum paid to the member within the period of 12 months ending with that day, does not exceed £7,500.
+4)
+This paragraph does not apply if the amount by which the contributions paid as mentioned in sub-paragraph (2)(a) is greater than it otherwise would be because of the lump sum does not exceed 30% of the amount of the lump sum.
+4A)
+This paragraph does not apply if—
+a)
+the member has reached the age of 75 when the contributions are paid as mentioned in sub-paragraph (2)(a), and
+b)
+the contributions are not paid by an employer of the member.
+5)
+“The appropriate amount” is the amount of the lump sum.
+6)
+“The relevant time” is—
+a)
+if paragraph (a) of sub-paragraph (2) is satisfied before the lump sum is paid, the time when that paragraph is first satisfied, and
+b)
+otherwise, the time when the lump sum is paid.
+3B)
+1)
+Sub-paragraph (2) applies if—
+a)
+sums or assets held for the purposes of, or representing accrued rights under, a money purchase arrangement relating to the member under a registered pension scheme (“member money purchase funds”) are subject to a relevant surrender or a relevant transfer,
+b)
+the sole or main purpose of the relevant surrender or relevant transfer is to increase the applicable amount for the purposes of paragraph 2 on the member becoming entitled to a scheme pension, and
+c)
+the member becomes entitled to a scheme pension under a relevant defined benefits arrangement.
+2)
+The pension scheme under which the relevant defined benefits arrangement is an arrangement is to be treated as making an unauthorised payment to the member of the amount by which—
+a)
+the applicable amount in relation to the relevant defined benefits arrangement (as determined under paragraph 2C), exceeds
+b)
+what would be the applicable amount (as determined under paragraph 2D) if the arrangement were a money purchase arrangement.
+3)
+For the purposes of sub-paragraph (1)—
+a)
+member money purchase funds are subject to a “relevant surrender” if they are surrendered and, in consequence of the surrender, there is a corresponding increase in the sums or assets held for the purposes of, or representing rights under, a defined benefits arrangement relating to the member under the pension scheme (or such an arrangement is established), and
+b)
+member money purchase funds are subject to a “relevant transfer” if they are transferred so as to become held for the purposes of, or to represent rights under, a defined benefits arrangement relating to the member under any other registered pension scheme.
+4)
+In this paragraph “relevant defined benefits arrangement” means—
+a)
+the defined benefits arrangement mentioned in paragraph (a) or (b) of sub-paragraph (3), or
+b)
+any other defined benefits arrangement relating to the member (under the pension scheme or any other registered pension scheme) in the case of which any of the sums or assets held for the purposes of, or representing accrued rights under, the arrangement directly or indirectly represent sums or assets previously held for the purposes of, or representing accrued rights under, the defined benefits arrangement so mentioned.
+Pension commencement excess lump sum
+3C)
+1)
+For the purposes of this Part a lump sum is a pension commencement excess lump sum if—
+a)
+the member becomes entitled to it in connection with becoming entitled to a relevant pension (or dies after becoming entitled to it but before becoming entitled to the relevant pension in connection with which it was anticipated that the member would become entitled to it);
+b)
+it is paid when none of the member’s lump sum allowance , or when none of the individual’s lump sum and death benefit allowance, is available (see paragraph 12A);
+c)
+it is paid within the period beginning six months before, and ending one year after, the day on which the member becomes entitled to it;
+d)
+it does not reduce the rate of payment of any pension to which the member has become (actually) entitled, or extinguish the member’s entitlement to payment of any such pension;
+e)
+it is paid when the member has reached normal minimum pension age (or the ill-health condition is met); and
+f)
+it is not an excluded lump sum (see sub-paragraph (4)).
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4)
+A lump sum is an “excluded lump sum” if—
+a)
+it would, apart from this paragraph, be permitted to be paid under the lump sum rule in section 166, or
+b)
+the pension in connection with which the member becomes entitled to it is a CMP-derived drawdown pension.
+5)
+In determining for the purposes of this paragraph—
+a)
+whether any of a member’s lump sum allowance or lump sum and death benefit allowance is available on the payment of a lump sum, ...
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+the member is treated as having already become entitled to any pension commencement lump sum that is paid to the member in connection with becoming entitled to the relevant pension.
+Serious ill-health lump sum
+(4)
+1)
+For the purposes of this Part a lump sum is a serious ill-health lump sum if—
+(a)
+before it is paid the scheme administrator has received evidence from a registered medical practitioner that the member is expected to live for less than one year, and
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+ca)
+either—
+i)
+it is paid in respect of an uncrystallised arrangement, and it extinguishes the member's entitlement to benefits under the arrangement, or
+ii)
+it is paid in respect of uncrystallised rights of the member under an arrangement other than an uncrystallised arrangement, and it extinguishes the member's uncrystallised rights under the arrangement.
+e)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2)
+An uncrystallised arrangement is an arrangement under which the member has not previously become entitled to any pension or lump sum.
+2A)
+In subsection (1)(ca)(ii) “uncrystallised rights”, in relation to the member, means rights of the member that are uncrystallised rights as defined by section 212(1) and (2).
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Uncrystallised funds pension lump sum
+4A)
+1)
+For the purposes of this Part a lump sum is an uncrystallised funds pension lump sum if—
+a)
+it is paid on or after 6 April 2015 in respect of a money purchase arrangement that is not a collective money purchase arrangement,
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+c)
+it is paid when the member has reached normal minimum pension age (or the ill-health condition is met),
+d)
+it is not a pension commencement lump sum,
+e)
+it is not a lump sum that, for the purposes of Part 9 of ITEPA 2003 (pension income), is treated by regulations under section 164(1)(f) and (2) as a trivial commutation lump sum paid to the member, and
+f)
+immediately before the member becomes entitled to it, the sums or assets that are to be used to provide it—
+i)
+represent rights of the member under the scheme that are uncrystallised rights as defined by section 212(1) and (2), but
+ii)
+do not to any extent represent rights attributable to a disqualifying pension credit, ...
+g)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8)
+For further provision about circumstances in which a lump sum is not an uncrystallised funds pension lump sum, see the following provisions of Part 2 of Schedule 36 (transitional provision and saving: pre-commencement rights: enhancement of allowances)—
+a)
+paragraph 7(8) (enhancement of allowances: primary protection);
+b)
+paragraph 12(3H) (enhancement of allowances: enhanced protection);
+c)
+paragraph 18(7) (enhancement of allowances: pre-commencement pension credits);
+d)
+paragraph 20A(8) (pension credits from previously crystallised rights);
+e)
+paragraph 20B(8) (individuals who are not always relevant UK individuals);
+f)
+paragraph 20E(9) (transfers from recognised overseas pension schemes).
+Short service refund lump sum
+(5)
+(1)
+For the purposes of this Part a lump sum is a short service refund lump sum if—
+(a)
+the pension scheme is an occupational pension scheme,
+(b)
+the member’s pensionable service was terminated before normal pension age but the member is not entitled to short service benefit by virtue of section 71 of the Pension Schemes Act 1993 (c. 48) (basic principle as to short service benefit),
+c)
+the member has not previously become entitled to any pension or lump sum under the pension scheme,
+(d)
+it extinguishes the member’s entitlement to benefits under the pension scheme (except to the extent that it is prohibited from being extinguished by the payment of a lump sum by reason of the operation of provision made by or under any enactment), and
+(e)
+it is paid when the member has not reached the age of 75.
+(2)
+But if a lump sum falling within sub-paragraph (1) exceeds an amount equal to the aggregate of the member’s contributions under the pension scheme, the excess is not a short service refund lump sum.
+2A)
+In sub-paragraph (2) the reference to the member's contributions includes—
+a)
+any amount paid under section 7 of the Social Security Act 1986 (incentive payments to schemes becoming contracted-out between 1986 and 1993),
+b)
+any amount paid by the Commissioners for Her Majesty's Revenue and Customs under section 42A(3) of the Pension Schemes Act 1993 or section 38A(3) of the Pension Schemes (Northern Ireland) Act 1993 (rebates), and
+c)
+any amount recovered by the member's employer under regulations falling within sub-paragraph (2B) in respect of minimum payments made to the scheme in relation to any period before 6 April 2012.
+2B)
+Those regulations are regulations which were made under—
+a)
+section 8(3) of the Pension Schemes Act 1993 (recovery of minimum payments), or
+b)
+section 4(3) of the Pension Schemes (Northern Ireland) Act 1993 (corresponding provision for Northern Ireland).
+(3)
+“Pensionable service”, “normal pension age” and “short service benefit” have the same meaning as in the Pension Schemes Act 1993 (see section 181 (1) of that Act).
+Refund of excess contributions lump sum
+(6)
+(1)
+A lump sum is a refund of excess contributions lump sum if—
+(a)
+it is paid in respect of a tax year in which the excess contributions condition is met in respect of the member, and
+(b)
+it is paid before the end of the period of six years beginning with the last day of the tax year in respect of which it is paid.
+(2)
+But if a lump sum falling within sub-paragraph (1) exceeds the member’s available excess contributions allowance for the tax year in respect of which it is paid, the excess is not a refund of excess contributions lump sum.
+(3)
+The excess contributions condition is met in respect of a member and a tax year if the amount of relievable pension contributions (see section 188(2) and (3)) paid in respect of the member in the tax year exceeds the maximum amount of relief to which the member is entitled for the tax year under section 190 (annual limit for relief).
+(4)
+If no refund of excess contributions lump sum has been paid to the member in respect of a tax year (by any registered pension scheme), the available excess contributions allowance for that tax year is (subject to sub-paragraph (7))—
+RPC-MAR
+(5)
+If one or more refund of excess contributions lump sums have been paid to the member in respect of a tax year, the available excess contributions allowance for that tax year is (subject to sub-paragraph (7))—
+RPC-MAR-ALS
+or, if the amount resulting from that calculation is negative, is nil.
+(6)
+In this paragraph—
+RPC is the amount of the relievable pension contributions paid in respect of the member in the tax year,
+MAR is the maximum amount of relief to which the member is entitled for the tax year under section 190, and
+ALS is the aggregate of the refund of excess contributions lump sums previously paid to the member in respect of the tax year.
+7)
+If any relief given in accordance with section 192(1) in relation to any contribution included in RPC is in excess of the maximum amount of relief to which the member is entitled under section 190, RPC is to be taken to be reduced by the amount of that excess.
+Trivial commutation lump sum
+(7)
+(1)
+For the purposes of this Part a lump sum is a trivial commutation lump sum if—
+a)
+it is paid when no trivial commutation lump sum has previously been paid to the member (by any registered pension scheme) or, if such a lump sum has previously been paid, before the end of the commutation period,
+aa)
+it is paid in respect of a defined benefits arrangement, or in respect of a collective money purchase arrangement, or in respect of a scheme pension payable by the scheme administrator to which the member has become entitled under a money purchase arrangement that is not a collective money purchase arrangement (an “in-payment money-purchase in-house scheme pension”), or in respect of any combination of such arrangements and scheme pensions,
+b)
+on the nominated date, the value of the member’s pension rights does not exceed the commutation limit,
+(c)
+it is paid when all or part of the member’s lump sum allowance is available (see paragraph 12A),
+(d)
+it extinguishes any entitlement to defined benefits , and any entitlement to collective money purchase benefits, , and any entitlement to payments of in-payment money-purchase in-house scheme pensions, that the member has under the pension scheme, and
+(e)
+it is paid when the member has reached normal minimum pension age (or the ill-health condition is met) ....
+(2)
+The commutation period is the period beginning with the day on which a trivial commutation lump sum is first paid to the member and ending 12 months after that day.
+(3)
+The nominated date is the day within the period of three months ending with the first day of the commutation period nominated by the member (or, if no date is nominated, is the first day of the commutation period).
+(4)
+The commutation limit is £30,000.
+4A)
+The Treasury may by order substitute for the amount for the time being specified in sub-paragraph (4) such larger amount as is specified in the order.
+(5)
+The value of the member’s pension rights on the nominated date is the aggregate of—
+(a)
+the value of the member’s relevant crystallised pension rights on that date (calculated in accordance with paragraph 8), and
+(b)
+the value of the member’s uncrystallised rights on that date (calculated in accordance with paragraph 9).
+(8)
+(1)
+The value of the member’s relevant crystallised pension rights on the nominated date is ...—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+b)
+the amount given by the formula—
+((A-B)×4)+C
+where—
+“A” is the member’s lump sum allowance;
+“B” is the amount of the member’s lump sum allowance that is available (see paragraph 12A) on the payment of the lump sum in question;
+“C” is the amount of any serious ill health lump sum already paid to the member so far as it was not chargeable to income tax.
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(9)
+(1)
+The value of the member’s uncrystallised rights on the nominated date is the aggregate value of the member’s uncrystallised rights on that date under each arrangement relating to the member under a registered pension scheme.
+(2)
+The value on the nominated date of the member’s uncrystallised rights under such an arrangement is to be calculated in accordance with section 212 (valuation of uncrystallised rights for purposes of section 210).
+Winding-up lump sum
+(10)
+(1)
+For the purposes of this Part a lump sum is a winding-up lump sum if—
+(a)
+the pension scheme is an occupational pension scheme,
+(b)
+the pension scheme is being wound-up,
+(c)
+any person by whom the member is employed at the time when the lump sum is paid, and who has made contributions under the pension scheme in respect of the member within the period of five years ending with the day on which it is paid, meets the conditions in sub-paragraph (3),
+(d)
+it is paid when all or part of the member’s lump sum allowance is available (see paragraph 12A), and
+(e)
+it extinguishes the member’s entitlement to benefits under the pension scheme, ...
+f)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(2)
+But if a lump sum falling within sub-paragraph (1) exceeds £18,000, the excess is not a winding-up lump sum.
+2A)
+The Treasury may by order substitute for the amount for the time being specified in sub-paragraph (2) such larger amount as is specified in the order.
+(3)
+The conditions referred to in paragraph (c) of sub-paragraph (1) are that the person mentioned in that paragraph—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+is not making contributions under any other registered pension scheme in respect of the member, and
+(c)
+undertakes to the Inland Revenue not to make such contributions during the period of one year beginning with the day on which the lump sum is paid.
+...
+11)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+...
+11A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Interpretation ...
+(12)
+(1)
+Expressions used in this Part of this Schedule and in Schedule 28 have the same meaning in this Part of this Schedule as in Schedule 28.
+1A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(5)
+Where by virtue of paragraph 1(2), 3C(2), 5(2), 6(2) or 10(2) an excess is not an authorised lump sum of one description, that does not prevent the excess being an authorised lump sum of another description.
+(6)
+“Authorised lump sum” means a lump sum authorised to be paid by the lump sum rule.
+12A)
+1)
+In this Part of this Schedule, a reference to the amount of an individual’s lump sum allowance that is available on the individual becoming entitled to a lump sum, or being paid a lump sum, is to the amount of that allowance that would be so available on the following assumption.
+2)
+The assumption is that the individual becoming entitled to or (as the case may be) being paid the lump sum was a relevant benefit crystallisation event within the meaning of section 637Q of ITEPA 2003 (availability of individual’s lump sum allowance).
+3)
+In this Part of this Schedule, a reference to the amount of an individual’s lump sum and death benefit allowance that is available on the individual becoming entitled to a lump sum, or being paid a lump sum, is to the amount of that allowance that would be so available on the following assumption.
+4)
+The assumption is that the individual becoming entitled to or (as the case may be) being paid the lump sum was a relevant benefit crystallisation event within the meaning of section 637S of ITEPA 2003 (availability of individual’s lump sum and death benefit allowance).
+Part 2
+Lump sum death benefit rule
+Defined benefits arrangements
+Defined benefits lump sum death benefit
+(13)
+1)
+For the purposes of this Part a lump sum death benefit is a defined benefits lump sum death benefit if—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+it is paid in respect of a defined benefits arrangement,
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . and
+(d)
+it is not a pension protection lump sum death benefit, or trivial commutation lump sum death benefit ....
+...
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Pension protection lump sum death benefit
+(14)
+(1)
+For the purposes of this Part a lump sum death benefit is a pension protection lump sum death benefit if—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+it is paid in respect of a defined benefits arrangement,
+(c)
+it is paid in respect of a scheme pension to which the member was entitled at the date of the member’s death, and
+(d)
+the member has specified that it is to be treated as a pension protection lump sum death benefit (instead of a defined benefits lump sum death benefit).
+(2)
+But if the amount of a lump sum falling within sub-paragraph (1) exceeds the pension protection limit, the excess is not a pension protection lump sum death benefit.
+3)
+The pension protection limit is—
+AC-AP-TPLS
+where—
+AC is—
+in a case where the member became entitled to the pension before reaching the age of 75, the amount crystallised by reason of the member becoming entitled to the pension, and
+in a case where the member became entitled to the pension after having reached that age, the amount that would have been so crystallised but for paragraph 2 of Schedule 32,
+AP is the amount of the pension paid in respect of the period between the member becoming entitled to the pension and the member’s death, and
+TPLS is the total amount of pension protection lump sum death benefit previously paid in respect of the pension under this paragraph.
+Money purchase arrangements
+Uncrystallised funds lump sum death benefit
+(15)
+(1)
+For the purposes of this Part a lump sum death benefit is an uncrystallised funds lump sum death benefit if—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+it is paid in respect of a money purchase arrangement,
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(d)
+it is paid in respect of relevant uncrystallised funds, and
+e)
+it is not a charity lump sum death benefit.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(2)
+“Relevant uncrystallised funds” means such of the sums and assets held for the purposes of the arrangement at the member’s death as—
+(a)
+had not been applied for purchasing a scheme pension, a lifetime annuity, a nominees' annuity, a dependants' scheme pension or a dependants' annuity, and
+(b)
+had not been designated under the arrangement as available for the payment of drawdown pension.
+2A)
+Where—
+a)
+the arrangement is a cash balance arrangement,
+b)
+under the arrangement, a dependant of the member is entitled to be paid after the member's death an amount by way of a lump sum,
+c)
+the dependant's entitlement to a lump sum of that amount under the arrangement comes into being at a time no later than the member's death,
+d)
+such of the sums and assets held for the purposes of the arrangement immediately after the member's death as are held for the purpose of meeting the liability to pay the lump sum are insufficient for that purpose (including where that is because none are held for that purpose), and
+e)
+a person who was an employer in relation to the member pays a contribution to the scheme—
+i)
+for or towards making good that insufficiency, and
+ii)
+of no more than is needed for making good the insufficiency,
+the sums and assets held for the purposes of the arrangement that represent the contribution are to be treated as “relevant uncrystallised funds” for the purposes of this paragraph.
+(3)
+But if an amount falling within sub-paragraph (1) exceeds the permitted maximum, the excess is not an uncrystallised funds lump sum death benefit.
+(4)
+The permitted maximum is the aggregate of—
+(a)
+the amount of the sums, and
+(b)
+the market value of the assets,
+which constitute the relevant uncrystallised funds immediately before the payment is made.
+Annuity protection lump sum death benefit
+(16)
+(1)
+For the purposes of this Part a lump sum death benefit is an annuity protection lump sum death benefit if—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+it is paid in respect of a money purchase arrangement, and
+(c)
+it is paid in respect of a scheme pension or lifetime annuity to which the member was entitled at the date of the member’s death.
+(2)
+But if the amount of a lump sum falling within sub-paragraph (1) exceeds the annuity protection limit, the excess is not an annuity protection lump sum death benefit.
+3)
+The annuity protection limit is—
+AC-AP-TPLS
+where—
+AC is—
+in a case where the member became entitled to the pension or annuity before reaching the age of 75, the amount crystallised by reason of the member becoming entitled to the pension or annuity, disregarding paragraphs 3 and 4 of Schedule 32, and
+in a case where the member became entitled to the pension or annuity after having reached that age, the amount that would have been so crystallised (disregarding those paragraphs) but for paragraph 2 of that Schedule,
+AP is the amount of the pension paid in respect of the period between the member becoming entitled to the pension or annuity and the member’s death, and
+TPLS is the total amount of annuity protection lump sum death benefit previously paid in respect of the pension or annuity under this paragraph.
+Drawdown pension fund lump sum death benefit
+17)
+1)
+For the purposes of this Part a lump sum death benefit is a drawdown pension fund lump sum death benefit if—
+a)
+it is paid in respect of income withdrawal to which the member was entitled to be paid from the member's drawdown pension fund in respect of an arrangement at the date of the member's death, and
+b)
+it is not a charity lump sum death benefit.
+(2)
+A lump sum death benefit is also a drawdown pension fund lump sum death benefit if—
+(a)
+it is paid on the death of a dependant of the member,
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(c)
+it is paid in respect of dependants' income withdrawal to which the dependant was entitled at the date of the dependant’s death to be paid from the dependant's drawdown pension fund in respect of an arrangement relating to the member, and
+d)
+it is not a charity lump sum death benefit.
+(3)
+But if the amount of a lump sum falling within sub-paragraph (1) or (2) exceeds the permitted maximum, the excess is not a drawdown pension fund lump sum death benefit.
+(4)
+The permitted maximum is the aggregate of—
+(a)
+the amount of the sums, and
+(b)
+the market value of the assets,
+representing the member’s or dependant’s drawdown pension fund in respect of the arrangement immediately before the payment is made.
+Flexi-access drawdown fund lump sum death benefit
+17A)
+1)
+For the purposes of this Part a lump sum death benefit is a flexi-access drawdown fund lump sum death benefit if—
+a)
+it is paid in respect of income withdrawal to which the member was entitled to be paid from the member's flexi-access drawdown fund in respect of an arrangement at the date of the member's death, and
+b)
+it is not a charity lump sum death benefit.
+2)
+A lump sum death benefit is also a flexi-access drawdown fund lump sum death benefit if—
+a)
+it is paid on the death of a dependant of the member,
+b)
+it is paid in respect of dependants' income withdrawal to which the dependant was at the date of the dependant's death entitled to be paid from the dependant's flexi-access drawdown fund in respect of an arrangement relating to the member, and
+c)
+it is not a charity lump sum death benefit.
+3)
+A lump sum death benefit is also a flexi-access drawdown fund lump sum death benefit if—
+a)
+it is paid on the death of a nominee of the member,
+b)
+it is paid in respect of nominees' income withdrawal to which the nominee was at the date of the nominee's death entitled to be paid from the nominee's flexi-access drawdown fund in respect of an arrangement relating to the member, and
+c)
+it is not a charity lump sum death benefit.
+4)
+A lump sum death benefit is also a flexi-access drawdown fund lump sum death benefit if—
+a)
+it is paid on the death of a successor of the member,
+b)
+it is paid in respect of successors' income withdrawal to which the successor was at the date of the successor's death entitled to be paid from the successor's flexi-access drawdown fund in respect of an arrangement relating to the member, and
+c)
+it is not a charity lump sum death benefit.
+5)
+But if the amount of a lump sum falling within sub-paragraph (1), (2), (3) or (4) exceeds the permitted maximum, the excess is not a flexi-access drawdown fund lump sum death benefit.
+6)
+The permitted maximum is the aggregate of—
+a)
+the amount of the sums, and
+b)
+the market value of the assets,
+representing the member's, dependant's, nominee's or successor's flexi-access drawdown fund in respect of the arrangement immediately before the payment is made.
+Charity lump sum death benefit
+(18)
+(1)
+A lump sum death benefit is a charity lump sum death benefit if—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(b)
+there are no dependants of the member,
+(c)
+it is paid in respect of the member's drawdown pension fund in respect of an arrangement, or in respect of the member's flexi-access drawdown fund in respect of an arrangement, at the date of the member’s death, and
+(d)
+it is paid to a charity nominated by the member ...
+1A)
+A lump sum death benefit is also a charity lump sum death benefit if—
+a)
+the member had reached the age of 75 at the date of the member's death,
+b)
+there are no dependants of the member,
+c)
+it is paid in respect of relevant uncrystallised funds in respect of a money purchase arrangement at the date of the member's death, and
+d)
+it is paid to a charity nominated by the member.
+1B)
+“Relevant uncrystallised funds” has the meaning given by paragraph 15(2).
+(2)
+A lump sum death benefit is also a charity lump sum death benefit if—
+(a)
+it is paid on the death of a dependant of the member,
+b)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(c)
+there are no other dependants of the member,
+(d)
+it is paid in respect of the dependant's drawdown pension fund, or the dependant's flexi-access drawdown fund, at the date of the dependant’s death in respect of an arrangement relating to the member, and
+(e)
+it is paid to a charity nominated by the member or, if the member made no nomination, by the dependant ... .
+2A)
+A lump sum death benefit is also a charity lump sum death benefit if—
+a)
+it is paid on the death of an individual who is—
+i)
+a nominee of the member, or
+ii)
+a successor of the member,
+b)
+there are no dependants of the member,
+c)
+it is paid in respect of the individual's nominee's flexi-access drawdown fund or successor's flexi-access drawdown fund at the date of the individual's death in respect of an arrangement relating to the individual in the capacity of a nominee or successor of the member, and
+d)
+it is paid to a charity nominated by the member or, if the member made no nomination, by the individual.
+(3)
+But if the amount of a lump sum falling within sub-paragraph (1), (2) or (2A) exceeds the permitted maximum, the amount of the excess is not a charity lump sum death benefit.
+(4)
+The permitted maximum is the aggregate of—
+(a)
+the amount of the sums, and
+(b)
+the market value of the assets,
+representing what is the member's or dependant's drawdown pension fund, or flexi-access drawdown fund, in respect of the arrangement, or the nominee's or successor's flexi-access drawdown fund in respect of the arrangement, immediately before the payment is made.
+Transfer lump sum death benefit
+19)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Defined benefits and money purchase arrangements
+Trivial commutation lump sum death benefit
+(20)
+(1)
+A lump sum death benefit is a trivial commutation lump sum death benefit if condition A or B is met.
+1A)
+Condition A is that the lump sum—
+a)
+is paid to a dependant entitled under the pension scheme to pension death benefit in respect of the member, and
+b)
+extinguishes the dependant's entitlement under the pension scheme to pension death benefit and lump sum death benefit in respect of the member.
+1B)
+Condition B is that—
+a)
+the lump sum is paid after the member's death to an individual entitled to be paid a pension under the scheme—
+i)
+which the member was entitled to be paid immediately before the member's death, and
+ii)
+which is payable to the individual under pension rule 2 (see section 165),
+b)
+if the pension is an annuity or scheme pension payable by an insurance company, the lump sum extinguishes all entitlements in respect of the member under the contract concerned, and
+c)
+if the pension is a scheme pension payable by the scheme administrator, the lump sum extinguishes all entitlements to receive a scheme pension in respect of the member from the scheme administrator under pension rule 2.
+(2)
+But if the amount of a lump sum falling within sub-paragraph (1) exceeds £30,000, the excess is not a trivial commutation lump sum death benefit.
+3)
+The Treasury may by order substitute for the amount for the time being specified in sub-paragraph (2) such larger amount as is specified in the order.
+21)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Interpretation
+Interpretation of Part 2
+(22)
+(1)
+Expressions used in this Part of this Schedule and in Schedule 28 have the same meaning in this Part of this Schedule as in Schedule 28.
+(2)
+Where by virtue of paragraph 14(2), 20(2) or 21(2) an excess is not an authorised lump sum death benefit of one description, that does not prevent the excess being an authorised lump sum death benefit of another description.
+(3)
+“Authorised lump sum death benefit” means a lump sum death benefit authorised to be paid by the lump sum death benefit rule.
+Sch. 29 para. 1(1)(a)(aa) substituted (retrospective to 6.4.2006) for Sch. 29 para. 1(1)(a) by Finance Act 2007 (c. 11), Sch. 20 paras. 11(2)(a), 24(3)
+Words in Sch. 29 para. 1(1)(c) substituted (retrospective to 6.4.2006) by Finance Act 2007 (c. 11), Sch. 20 paras. 11(2)(b), 24(3)
+Words in Sch. 29 para. 1(1)(e) omitted (retrospective to 6.4.2006) by virtue of Finance Act 2007 (c. 11), Sch. 20 paras. 11(2)(c), 24(3)
+Sch. 29 para. 19 repealed (19.7.2007) (with effect in accordance with Sch. 19 para. 29(3) of the amending Act) by Finance Act 2007 (c. 11), Sch. 19 para. 9, Sch. 27 Pt. 3(1)
+Sch. 29 para. 11 and cross-heading omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 32, 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 1B omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 26(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 3C(5)(b) and word omitted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by virtue of The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs. 1, 3(10)(c)(ii)
+Sch. 29 modified (6.4.2006) by The Pensions Schemes (Application of UK Provisions to Relevant Non-UK Schemes) Regulations 2006 (S.I. 2006/207), regs. 1(1), 15 (as amended: (13/8/2009) by S.I. 2009/2047, regs. 1(1), 2-10; (with effect in accordance with reg. 1(3) of the amending S.I.) by S.I. 2012/1795, regs. 1(1), 6; (with effect in accordance with Sch. 1 para. 96(16)(a) of the amending Act) by 2014 c. 30, Sch. 1 para. 96(3)-(14) (with Sch. 1 para. 96(16)(b)); and (for the tax year 2024-25 and subsequent tax years) by 2024 c. 3, Sch. 9 paras. 62(6), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4))
+Sch. 29 Pt. 1 modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 25(1)(2)(4)
+Words in Sch. 29 para. 17(2) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 37(3)(a)
+Words in Sch. 29 para. 1(3)(b) omitted (with effect in accordance with Sch. 16 paras. 85, 101 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 79(2)
+Sch. 29 para. 15(1)(a) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 35(2)(a)
+Words in Sch. 29 para. 7(1)(e) omitted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 29
+Word in Sch. 29 para. 13(1)(d) inserted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 37(2), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 1(1)(f) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(2)(a)(ii), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 4(2) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 27(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 20(3) inserted (with effect in accordance with Sch. 18 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 18 para. 6(3)
+Sch. 29 para. 4A(1)(g) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 63(2)(c), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 18(2)(d) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 38(4)(b)
+Words in Sch. 29 para. 7(1)(e) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 71(2) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 71(1)(c)
+Sch. 29 para. 3B inserted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(8), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Word in Sch. 29 para. 10(2) substituted (with effect in accordance with Sch. 18 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 18 para. 5(2)
+Sch. 29 para. 3C and cross-heading inserted ( for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(9), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 7(1)(c) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 30(1), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 8(1)(b) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 30(2), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 4(1) modified (6.4.2006) by The Registered Pension Schemes (Splitting of Schemes) Regulations 2006 (S.I. 2006/569), regs. 1(1), 3(1)(2), Sch. 3 Pt. 1
+Words in Sch. 29 para. 18(2)(d) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 25(b)
+Sch. 29 para. 13(1)(c) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 33(3)(b)
+Words in Sch. 29 para. 13(1) omitted (with effect in accordance with s. 21(10) of the amending Act) by virtue of Finance (No. 2) Act 2015 (c. 33), s. 21(8)(a)
+Sch. 29 para. 6(7) inserted (retrospective to 6.4.2006) by Finance Act 2006 (c. 25), s. 161(2), Sch. 23 para. 28(3)
+Sch. 29 para. 4A(7) omitted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by virtue of The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs. 1, 3(11)
+Sch. 29 para. 16(1)(a) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 36(2)
+Words in Sch. 29 para. 18(3) substituted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 15(3)
+Words in Sch. 29 para. 20(1) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 74(6) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 74(2)
+Words in Sch. 29 para. 7(1)(aa) substituted (1.8.2022) by Finance Act 2021 (c. 26), Sch. 5 paras. 21(6)(a)(iii), 25(1); S.I. 2022/874, reg. 2
+Words in Sch. 29 para. 17(3) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 37(4)
+Words in Sch. 29 para. 16(3) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 36(3)
+Sch. 29 para. 3C(3) omitted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by virtue of The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs.1, 3(10)(b)
+Sch. 29 para. 17(2)(b) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 37(3)(b)
+Sch. 29 para. 18(1A)(1B) inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 38(3)
+Words in Sch. 29 para. 18(4) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 15(4)
+Sch. 29 para. 17(1) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 37(2)
+Sch. 29 para. 10(1)(f) and word omitted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 30(b)
+Sch. 29 para. 17A and cross-heading inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 24
+Words in Sch. 29 para. 7(1)(d) inserted (with effect in accordance with Sch. 5 para. 9 of the amending Act) by Finance Act 2016 (c. 24), Sch. 5 para. 7(3)
+Words in Sch. 29 para. 10(1)(c) substituted (19.7.2007) (with effect in accordance with Sch. 20 para. 24(6) of the amending Act) by Finance Act 2007 (c. 11), Sch. 20 para. 12(2)
+Sch. 29 para. 15(1A) omitted (17.12.2014) (with application in accordance with Sch. 2 para. 20 of the amending Act) by virtue of Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 19(1)(b)
+Words in Sch. 29 para. 18(2)(e) substituted (19.7.2007 (with effect in accordance with Sch. 19 para. 29(6) of the amending Act) by Finance Act 2007 (c. 11), Sch. 19 para. 16(5)
+Words in Sch. 29 para. 10(3) substituted (19.7.2007) (with effect in accordance with Sch. 20 para. 24(6) of the amending Act) by Finance Act 2007 (c. 11), Sch. 20 para. 12(3)(a)
+Words in Sch. 29 para. 15(2)(a) inserted (26.3.2015) by Finance Act 2015 (c. 11), Sch. 4 para. 15
+Words in Sch. 29 para. 17(2)(c) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 23(b)
+Sch. 29 para. 4(2A) inserted (with effect in accordance with Sch. 5 para. 4 of the amending Act) by Finance Act 2016 (c. 24), Sch. 5 para. 1(5)
+Sch. 29 para. 15(1)(c) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 35(2)(a)
+Sch. 29 para. 4(3) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 27(4), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 7(1)(d) inserted (1.8.2022) by Finance Act 2021 (c. 26), Sch. 5 paras. 21(6)(b), 25(1); S.I. 2022/874, reg. 2
+Sch. 29 para. 3A inserted (retrospective to 6.4.2006) by Finance Act 2006 (c. 25), s. 159(1)(2)
+Words in Sch. 29 para. 15(2)(b) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 79(4)
+Words in Sch. 29 para. 7(1)(d) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 71(2) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 71(1)(b)
+Words in Sch. 29 para. 12 cross-heading omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 34, 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4; and (for the tax year 2024-25 and subsequent tax years) by S.I. 2024/1012, regs. 1(2)(3), 17)
+Words in Sch. 29 para. 18(1)(c) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 38(2)(b)
+Sch. 29 para. 14(3) modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 33(1)(2)(4); (as amended (18.11.2024 for the tax year 2024-25 and subsequent tax years) by S.I. 2024/1012, regs. 1(2)(3), 25(21)(b))
+Sch. 29 para. 8(1)(a) and word omitted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by virtue of The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs. 1, 3(12)(b)
+Sch. 29 para. 14(1)(a) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 34(2)
+Sch. 29 para. 21 omitted (17.12.2014) by virtue of Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 75(1)
+Sch. 29 para. 13(2) omitted (with effect in accordance with s. 21(10) of the amending Act) by virtue of Finance (No. 2) Act 2015 (c. 33), s. 21(8)(b)
+Sch. 29 para. 17(2)(d) and word inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 37(3)(c)
+Sch. 29 para. 4(1)(ca) substituted for Sch. 29 para. 4(1)(c)(d) (with effect in accordance with Sch. 5 para. 4 of the amending Act) by Finance Act 2016 (c. 24), Sch. 5 para. 1(4)(b)
+Sch. 29 para. 1 modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 28; (as amended (18.11.2024 for the tax year 2024-25 and subsequent tax years) by S.I. 2024/1012, regs. 1(2)(3), 25(18))
+Words in Sch. 29 para. 3A(5) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(7), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 modified by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), art. 23C (as inserted (1.6.2009) by S.I. 2009/1172, arts. 1, 3 (as amended (with effect in accordance with s. 42(9) of the amending Act) by Finance Act 2014 (c. 26), s. 42(5); and as amended by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 72(1) (with Sch. 1 para. 72(2)(b)))
+Sum in Sch. 29 para. 20(2) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 74(6) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 74(4)
+Words in Sch. 29 para. 6(4) inserted (retrospective to 6.4.2006) by Finance Act 2006 (c. 25), s. 161(2), Sch. 23 para. 28(2)
+Words in Sch. 29 para. 13(1)(d) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 37(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 15(1) omitted (17.12.2014) (with application in accordance with Sch. 2 para. 20 of the amending Act) by virtue of Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 19(1)(a)
+Sch. 29 para. 4A(1)(b) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 28(2), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sum in Sch. 29 para. 7(4) substituted (with effect in accordance with s. 42(8) of the amending Act) by Finance Act 2014 (c. 26), s. 42(1)
+Words in Sch. 29 para. 4A(1)(a) inserted (1.8.2022) by Finance Act 2021 (c. 26), Sch. 5 paras. 21(5), 25(1); S.I. 2022/874, reg. 2
+Sch. 29 para. 3C(2) omitted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by virtue of The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs. 1, 3(10)(b)
+Words in Sch. 29 para. 10(1)(d) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 31, 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 7(1)(aa) inserted (17.12.2014) (with effect in accordance with Sch. 1 para. 71(2) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 71(1)(a)
+Words in Sch. 29 para. 6(5) inserted (retrospective to 6.4.2006) by Finance Act 2006 (c. 25), s. 161(2), Sch. 23 para. 28(2)
+Sch. 29 para. 15(2A) inserted (with effect in accordance with Sch. 5 para. 10(2) of the amending Act) by Finance Act 2016 (c. 24), Sch. 5 para. 10(1)
+Sch. 29 para. 4A and cross-heading inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 57
+Sch. 29 para. 4(2) modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 33(1)-(3); (as amended (18.11.2024 for the tax year 2024-25 and subsequent tax years) by S.I. 2024/1012, regs. 1(2)(3), 25(21)(a))
+Words in Sch. 29 para. 3C(5)(a) inserted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs. 1, 3(10)(c)(i)
+Sch. 29 para. 3A(5) substituted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 27(4)
+Sch. 29 para. 1(1)(a) omitted (with effect in accordance with Sch. 16 paras. 85, 101 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 24(2)(a)
+Sch. 29 para. 7(4A) inserted (with effect in accordance with Sch. 18 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 18 para. 4(3)
+Words in Sch. 29 para. 7(1)(aa) inserted (1.8.2022) by Finance Act 2021 (c. 26), Sch. 5 paras. 21(6)(a)(i), 25(1); S.I. 2022/874, reg. 2
+Sch. 29 para. 5(2A)(2B) inserted (retrospective to 6.4.2013) by Finance Act 2013 (c. 29), s. 52(8)(10)
+Words in Sch. 29 para. 18(1)(c) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 25(a)
+Sch. 29 para. 1 modified (27.7.2010) by Finance (No. 2) Act 2010 (c. 31), Sch. 3 para. 7
+Sch. 29 para. 2 substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(4), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Word in Sch. 29 para. 4A(1)(e) inserted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 63(2)(a), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 11A and cross-heading omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 33, 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 17 cross-heading substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 37(6)
+Sch. 29 para. 20(1A)(1B) inserted (17.12.2014) (with effect in accordance with Sch. 1 para. 74(6) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 74(3)
+Sch. 29 para. 3A cross-heading inserted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(6), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 10(3)(a) repealed (19.7.2007) (with effect in accordance with Sch. 20 para. 24(6) of the amending Act) by Finance Act 2007 (c. 11), Sch. 20 para. 12(3)(b), Sch. 27 Pt. 3(2)
+Sch. 29 para. 12(1A)-(4) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 35(2), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Word in Sch. 29 para. 4(1)(a) inserted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 27(2)(a), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 17(4) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 37(5)
+Sch. 29 para. 1(4) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 26(2)(b), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 5(1)(d) inserted (retrospective to 6.4.2006) by Finance Act 2006 (c. 25), s. 161(2), Sch. 23 para. 27
+Words in Sch. 29 para. 1(1)(b) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(2)(a)(i), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 18(2)(b) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 38(4)(a)
+Sch. 29 para. 1A omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 26(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 paras. 2A-2D substituted for Sch. 29 para. 3 (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 26(5), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 4A(8) inserted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 63(4), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Word in Sch. 29 para. 10(1)(d) inserted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 30(a)
+Sch. 29 para. 4A(3)-(6) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 63(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 1(6) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 26(2)(b), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 8(1) omitted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by virtue of The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs. 1, 3(12)(a)
+Words in Sch. 29 para. 7(1)(aa) inserted (1.8.2022) by Finance Act 2021 (c. 26), Sch. 5 paras. 21(6)(a)(ii), 25(1); S.I. 2022/874, reg. 2
+Sch. 29 para. 12A inserted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 36, 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 3C(1)(b) inserted (6.4.2024 for the tax year 2024-25 and subsequent tax years) by The Pensions (Abolition of Lifetime Allowance Charge etc) Regulations 2024 (S.I. 2024/356), regs. 1, 3(10)(a)
+Words in Sch. 29 para. 1(3)(b) substituted (6.4.2006) by Finance Act 2005 (c. 7), Sch. 10 paras. 34(2), 64(1)
+Sch. 29 Pt. 2 applied (with modifications) (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 14
+Sch. 29 para. 15(1)(e) and word inserted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 35(2)(b)
+Sch. 29 para. 7(1)(a)(b) excluded (6.4.2023) by The Public Service Pension Schemes (Rectification of Unlawful Discrimination) (Tax) Regulations 2023 (S.I. 2023/113), regs. 1(2), 25(2) (with reg. 1(3))
+Sch. 29 para. 4(1)(e) and word omitted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 28(2)(b)
+Sch. 29 para. 13(1)(a) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 33(3)(a)
+Sch. 29 para. 16(3) modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 33(1)(2)(5); (as amended (18.11.2024 for the tax year 2024-25 and subsequent tax years) by S.I. 2024/1012, regs. 1(2)(3), 25(21)(b))
+Sum in Sch. 29 para. 3A(3) substituted (17.12.2014) (with effect in accordance with Sch. 1 para. 70(2) of the amending Act) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 70(1)
+Words in Sch. 29 para. 14(3) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 34(3)
+Sch. 29 para. 18(1)(a) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 38(2)(a)
+Word in Sch. 29 para. 4A(1)(f) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 63(2)(b), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 Pt. 1 applied (with modifications) (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 11
+Sch. 29 para. 18(2A) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 2 para. 15(2)
+Words in Sch. 29 para. 17(1)(a) substituted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 23(a)
+Words in Sch. 29 para. 18(4) inserted (17.12.2014) by Taxation of Pensions Act 2014 (c. 30), Sch. 1 para. 25(c)
+Sch. 29 para. 1(3A) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 26(2)(b), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Words in Sch. 29 para. 7(1)(aa) inserted (with effect in accordance with Sch. 5 para. 9 of the amending Act) by Finance Act 2016 (c. 24), Sch. 5 para. 7(2)
+Sch. 29 para. 1(1) modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 18
+Words in Sch. 29 para. 18(2)(e) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 38(4)(c)
+Words in Sch. 29 para. 18(4) substituted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 38(5)
+Sch. 29 para. 3A(4A) inserted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 27(3)
+Sch. 29 para. 4A(2) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 28(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 13 renumbered as Sch. 29 para. 13(1) (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 33(2)
+Sch. 29 para. 5(1)(c) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 29(2), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 4(1)(b) omitted (for the tax year 2024-25 and subsequent tax years) by virtue of Finance Act 2024 (c. 3), Sch. 9 paras. 27(2)(b), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 10(2A) inserted (with effect in accordance with Sch. 18 Pt. 2 of the amending Act) by Finance Act 2011 (c. 11), Sch. 18 para. 5(3)
+Sch. 29 para. 8(2)(3) omitted (with effect in accordance with s. 42(8) of the amending Act) by virtue of Finance Act 2014 (c. 26), s. 42(2)(c)
+Words in Sch. 29 para. 3A(2) substituted (with effect in accordance with Sch. 16 paras. 85, 102 of the amending Act) by Finance Act 2011 (c. 11), Sch. 16 para. 27(2)
+Word in Sch. 29 para. 12(5) substituted (for the tax year 2024-25 and subsequent tax years) by Finance Act 2024 (c. 3), Sch. 9 paras. 35(3), 124 (with Sch. 9 paras. 125-132A) (as amended by S.I. 2024/356, regs. 1, 4)
+Sch. 29 para. 3A excluded (N.I.) (1.4.2015) by The Teachers Pension Scheme Regulations (Northern Ireland) 2014 (S.R. 2014/310), regs. 1, 167(1)
+Words in Sch. 29 para. 18(1)(d) omitted (with effect in accordance with Sch. 16 paras. 85, 103 of the amending Act) by virtue of Finance Act 2011 (c. 11), Sch. 16 para. 38(2)(c)
+Sch. 29 para. 17 modified (27.7.2010) by Finance (No. 2) Act 2010 (c. 31), Sch. 3 para. 2(1)(2)(e) (with Sch. 2 para. 2(1)
+Sch. 29 para. 3A excluded (E.W.) (1.4.2015) by The Teachers' Pension Scheme Regulations 2014 (S.I. 2014/512), reg. 167(1) (with reg. 183)
+Sch. 29 Pt. 2 modified (6.4.2006) by The Taxation of Pension Schemes (Transitional Provisions) Order 2006 (S.I. 2006/572), arts. 1(1), 6, 8(1)(3)
+Sch. 29 para. 1(4A) substituted (11.7.2023) by Finance (No. 2) Act 2023 (c. 30), s. 24(7)
