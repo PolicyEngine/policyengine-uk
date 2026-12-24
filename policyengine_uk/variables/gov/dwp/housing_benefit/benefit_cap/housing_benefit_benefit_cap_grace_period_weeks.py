@@ -27,3 +27,7 @@ class housing_benefit_benefit_cap_grace_period_weeks(Variable):
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75E",
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/73E",
     )
+
+    def formula(benunit, period, parameters):
+        # A count entered for another year is not this year's.
+        return benunit.empty_array()
