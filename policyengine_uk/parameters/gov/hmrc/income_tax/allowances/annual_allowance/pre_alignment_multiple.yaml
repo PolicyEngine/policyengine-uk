@@ -1,0 +1,9 @@
+description: Annual allowance for pension input from 6 April to 8 July 2015, the first of the two parts into which Finance Act 2004 s. 228C splits 2015-16, as a multiple of the standard annual allowance. The law sets £80,000, twice the standard £40,000. Up to one standard allowance of what is left on 8 July 2015 covers the rest of that tax year. It applies to 2015-16 only.
+values:
+  2015-04-06: 2
+metadata:
+  unit: /1
+  label: Annual allowance multiple to 8 July 2015
+  reference:
+  - title: Finance Act 2004 s. 228C(4) to (6), inserted by Finance (No. 2) Act 2015 Sch. 4 para. 6
+    href: https://www.legislation.gov.uk/ukpga/2015/33/schedule/4/paragraph/6

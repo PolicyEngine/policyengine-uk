@@ -92,14 +92,22 @@ def test_the_two_parts_at_their_limits(first, second, unused, chargeable):
     np.testing.assert_allclose(result, [chargeable], atol=0.05)
 
 
-def test_a_reform_can_change_the_carry_over():
-    path = (
-        "gov.hmrc.income_tax.allowances.annual_allowance"
-        ".pre_alignment.carry_forward_limit"
-    )
-    simulation = simulate([saver(70_000)], reform={path: {"2015": 50_000}})
+@pytest.mark.parametrize(
+    "standard, chargeable",
+    [
+        # £50,000 carries over: £52,021.86 - £50,000.
+        (50_000, 2_021.86),
+        (1_000_000, 0),
+        # £17,978.14 of the £40,000 is used, and £20,000 carries over.
+        (20_000, 32_021.86),
+        (0, 70_000),
+    ],
+)
+def test_a_reform_to_the_standard_allowance_moves_both_parts(standard, chargeable):
+    path = "gov.hmrc.income_tax.allowances.annual_allowance.default"
+    simulation = simulate([saver(70_000)], reform={path: {"2015": standard}})
     np.testing.assert_allclose(
-        simulation.calculate(CHARGEABLE, YEAR), [2_021.86], atol=0.02
+        simulation.calculate(CHARGEABLE, YEAR), [chargeable], atol=0.02
     )
 
 

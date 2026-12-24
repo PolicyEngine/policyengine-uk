@@ -1,9 +1,0 @@
-description: Annual allowance for pension input from 6 April to 8 July 2015, the first of the two parts into which Finance Act 2004 s. 228C splits 2015-16. It applies to that tax year only.
-values:
-  2015-04-06: 80_000
-metadata:
-  unit: currency-GBP
-  label: Annual allowance to 8 July 2015
-  reference:
-  - title: Finance Act 2004 s. 228C(4)(a), inserted by Finance (No. 2) Act 2015 Sch. 4 para. 6
-    href: https://www.legislation.gov.uk/ukpga/2015/33/schedule/4/paragraph/6

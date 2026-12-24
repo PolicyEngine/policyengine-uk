@@ -2,20 +2,24 @@ from policyengine_uk.model_api import *
 
 
 def split_year_chargeable_amount(
-    pension_input_amount, first_share, brought_forward, pre_alignment
+    pension_input_amount, first_share, brought_forward, allowance, multiple
 ):
     """The 2015-16 chargeable amount (FA 2004 s. 228C(2)-(6)).
 
+    ``allowance`` is the standard annual allowance, £40,000 in law. The law
+    allows twice that (``multiple``) in the first part, and lets at most one
+    standard allowance carry over from it.
     Someone who joined a scheme after 8 July 2015 keeps the standard £40,000
     for the second part, which equals the most that others can carry over.
     """
     first_input = pension_input_amount * first_share
     second_input = pension_input_amount - first_input
-    first_excess = max_(0, first_input - pre_alignment.amount)
+    first_allowance = allowance * multiple
+    first_excess = max_(0, first_input - first_allowance)
     brought_forward_used = min_(first_excess, brought_forward)
     carried_over = min_(
-        max_(0, pre_alignment.amount - max_(0, first_input)),
-        pre_alignment.carry_forward_limit,
+        max_(0, first_allowance - max_(0, first_input)),
+        allowance,
     )
     second_excess = max_(
         0, second_input - carried_over - (brought_forward - brought_forward_used)
@@ -65,9 +69,10 @@ class pension_annual_allowance_chargeable_amount(Variable):
                 pension_input_amount,
                 clip(person("pension_input_share_before_9_july_2015", period), 0, 1),
                 brought_forward,
+                person("pension_annual_allowance", period),
                 parameters(
                     period
-                ).gov.hmrc.income_tax.allowances.annual_allowance.pre_alignment,
+                ).gov.hmrc.income_tax.allowances.annual_allowance.pre_alignment_multiple,
             )
         annual_allowance = person("pension_annual_allowance", period) + brought_forward
         return max_(0, pension_input_amount - annual_allowance)
