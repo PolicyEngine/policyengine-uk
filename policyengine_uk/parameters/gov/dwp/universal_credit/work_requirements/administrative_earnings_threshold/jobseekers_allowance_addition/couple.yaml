@@ -1,0 +1,16 @@
+description: >-
+  Weekly amount added to the Jobseeker's Allowance personal allowance for a
+  couple both aged 18 or over to give the Universal Credit administrative
+  earnings threshold for a couple, before 26 September 2022. From that date
+  the threshold is a number of hours at the national living wage.
+values:
+  2015-02-19: 10
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Universal Credit administrative earnings threshold addition to Jobseeker's Allowance (couple)
+  reference:
+    - title: The Universal Credit Regulations 2013 reg. 99(6)(b), as in force on 5 April 2022
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/99/2022-04-05
+    - title: The Universal Credit (Work-Related Requirements) In Work Pilot Scheme and Amendment Regulations 2015 reg. 3
+      href: https://www.legislation.gov.uk/uksi/2015/89/regulation/3/made

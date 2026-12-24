@@ -1,0 +1,802 @@
+# The work-related group of a Universal Credit claimant after the earnings
+# thresholds (Welfare Reform Act 2012 ss. 19 to 22, UC Regs 2013 regs. 90 and
+# 99(6)).
+#
+# Monthly thresholds, with fractions of a pound disregarded (reg. 6(1A)), for
+# a claimant aged 21 or over in 2026-27, national living wage 12.71:
+#   individual, 35 hours: 12.71 x 35 x 52 / 12 = 1,927.68, so 1,927
+#   individual, 16 hours: 12.71 x 16 x 52 / 12 = 881.23, so 881
+#   administrative, one claimant, 18 hours: 991.38, so 991
+#   administrative, couple, 29 hours: 1,597.22, so 1,597
+# Earnings below are twelve times a threshold, or one pound a year less.
+#
+# Most cases state is_uc_entitled, because rent or children, which would give
+# a family with these earnings an award, play no part in the rule. The first
+# three cases work the award out.
+
+- name: A tenant earning between the two thresholds has an award and is not asked to search for work
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 15_000
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+  output:
+    # Award: 424.90 x 12 + 7,800 = 12,898.80, less 55% of earnings after
+    # tax and National Insurance: 15,000 - 486 - 194.40 = 14,319.60, and
+    # 55% of it is 7,875.78. So about 5,023 is left.
+    # 1,250 a month is at least 991 and below 1,927.
+    is_uc_entitled: true
+    uc_meets_administrative_earnings_threshold: true
+    uc_meets_earnings_threshold: false
+    uc_work_related_group: [LIGHT_TOUCH]
+
+- name: A high earner with no award has no work-related group
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 50_000
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+  output:
+    is_uc_entitled: false
+    uc_meets_earnings_threshold: true
+    uc_work_related_group: [NO_AWARD]
+
+- name: A claimant with no earnings is subject to all work-related requirements
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+  output:
+    is_uc_entitled: true
+    uc_work_related_group: [ALL_REQUIREMENTS]
+
+- name: Just below the administrative threshold for one claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 11_891
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_work_related_group: [ALL_REQUIREMENTS]
+
+- name: At the administrative threshold for one claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 11_892
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 991 x 12 = 11,892.
+    uc_work_related_group: [LIGHT_TOUCH]
+
+- name: Just below the individual threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 23_123
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_work_related_group: [LIGHT_TOUCH]
+
+- name: At the individual threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 23_124
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 1,927 x 12 = 23,124. The apart-from-earnings group stays as it was.
+    uc_work_related_group: [NO_REQUIREMENTS]
+    uc_work_related_group_apart_from_earnings: [ALL_REQUIREMENTS]
+
+- name: A claimant under 21 has a lower individual threshold and the same administrative threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 20
+        employment_income: 19_740
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 10.85 x 35 x 52 / 12 = 1,645.58, so 1,645 a month, 19,740 a year.
+    uc_work_related_group: [NO_REQUIREMENTS]
+
+- name: A claimant under 21 just below the administrative threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 20
+        employment_income: 11_891
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Reg. 99(6) uses the regulation 4 rate whatever the claimant's age. At
+    # 10.85 an hour the threshold would be 846.
+    uc_work_related_group: [ALL_REQUIREMENTS]
+
+- name: In a couple, one member's own earnings lift work search for that member only
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 19_163
+      second:
+        age: 32
+        employment_income: 0
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 19,163 / 12 = 1,596.92: over 991 for the earner (reg. 99(6)(a)), and
+    # under 1,597 for the couple (reg. 99(6)(b)).
+    uc_work_related_group: [LIGHT_TOUCH, ALL_REQUIREMENTS]
+
+- name: A couple's combined earnings lift work search for both members
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 11_000
+      second:
+        age: 32
+        employment_income: 8_164
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 916.67 and 680.33 a month are each under 991. Together they are
+    # 19,164 / 12 = 1,597.
+    uc_work_related_group: [LIGHT_TOUCH, LIGHT_TOUCH]
+
+- name: One member at their individual threshold leaves the other in light touch
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 46_247
+      second:
+        age: 32
+        employment_income: 0
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The couple threshold is 1,927 + 1,927 = 3,854 a month, 46,248 a year.
+    uc_work_related_group: [NO_REQUIREMENTS, LIGHT_TOUCH]
+
+- name: A couple at the sum of their thresholds is subject to no requirements
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 46_248
+      second:
+        age: 32
+        employment_income: 0
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    uc_work_related_group: [NO_REQUIREMENTS, NO_REQUIREMENTS]
+
+- name: The carer of a child aged 1 keeps the interview requirement below the couple threshold
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 33_695
+        uc_is_responsible_carer: false
+      second:
+        age: 32
+        uc_is_responsible_carer: true
+      child:
+        age: 1
+        uc_is_responsible_carer: false
+    benunits:
+      benunit:
+        members: [first, second, child]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second, child]
+  output:
+    # The carer's threshold is 16 hours (reg. 90(2)(a)), so the couple's is
+    # 1,927 + 881 = 2,808 a month, 33,696 a year. A child is not a claimant.
+    uc_work_related_group: [NO_REQUIREMENTS, INTERVIEW_ONLY, NO_AWARD]
+
+- name: The carer of a child aged 1 loses the interview requirement at the couple threshold
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 33_696
+        uc_is_responsible_carer: false
+      second:
+        age: 32
+        uc_is_responsible_carer: true
+      child:
+        age: 1
+        uc_is_responsible_carer: false
+    benunits:
+      benunit:
+        members: [first, second, child]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second, child]
+  output:
+    uc_work_related_group: [NO_REQUIREMENTS, NO_REQUIREMENTS, NO_AWARD]
+
+- name: Limited capability for work, just below the 16-hour threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_limited_capability_for_work: true
+        employment_income: 10_571
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 881 x 12 = 10,572.
+    uc_work_related_group: [WORK_PREPARATION]
+
+- name: Limited capability for work, at the 16-hour threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_limited_capability_for_work: true
+        employment_income: 10_572
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_work_related_group: [NO_REQUIREMENTS]
+
+- name: A full-time carer is subject to no requirements without any earnings
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        care_hours: 35
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_meets_earnings_threshold: false
+    uc_work_related_group: [NO_REQUIREMENTS]
+
+- name: Self-employed profit does not count towards the administrative threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        self_employment_income: 15_000
+        uc_is_in_startup_period: true
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Reg. 99(6) leaves out earnings "that are not employed earnings". In the
+    # start-up period the minimum income floor does not apply.
+    uc_gross_employed_earnings: [0]
+    uc_gross_earned_income: [15_000]
+    uc_work_related_group: [ALL_REQUIREMENTS]
+
+- name: Self-employed profit counts towards the individual threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        self_employment_income: 23_124
+        uc_is_in_startup_period: true
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_work_related_group: [NO_REQUIREMENTS]
+
+- name: A claimant the minimum income floor applies to is subject to no requirements
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        self_employment_income: 6_000
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Reg. 90(5).
+    uc_mif_applies: [true]
+    uc_work_related_group: [NO_REQUIREMENTS]
+
+- name: Pension contributions do not reduce earnings, and allowable expenses do
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 11_892
+        pension_contributions: 1_000
+      second:
+        age: 32
+        employment_income: 11_892
+        employment_expenses: 12
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    uc_gross_employed_earnings: [11_892, 11_880]
+
+- name: An apprentice at the apprentice threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 20
+        is_apprentice: true
+        employment_income: 12_480
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Reg. 90(4): 8.00 x 30 x 52 / 12 = 1,040 a month, 12,480 a year.
+    uc_work_related_group: [NO_REQUIREMENTS]
+
+- name: An apprentice just below the apprentice threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 20
+        is_apprentice: true
+        employment_income: 12_479
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_work_related_group: [LIGHT_TOUCH]
+
+- name: An apprentice with fewer expected hours than 30
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 20
+        is_apprentice: true
+        uc_expected_hours: 25
+        employment_income: 10_392
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 8.00 x 25 x 52 / 12 = 866.67, so 866 a month, 10,392 a year.
+    uc_work_related_group: [NO_REQUIREMENTS]
+
+- name: The earnings of a partner who cannot claim count for the couple's administrative threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_is_ineligible_partner: false
+      partner:
+        age: 32
+        employment_income: 19_164
+        uc_is_ineligible_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant, partner]
+  output:
+    uc_work_related_group: [LIGHT_TOUCH, NO_AWARD]
+
+- name: A partner who cannot claim adds 35 hours to the couple threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_is_ineligible_partner: false
+      partner:
+        age: 32
+        employment_income: 46_248
+        uc_is_ineligible_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant, partner]
+  output:
+    # Reg. 90(3)(b): 1,927 + 1,927 = 3,854 a month.
+    uc_work_related_group: [NO_REQUIREMENTS, NO_AWARD]
+
+- name: Administrative threshold for one claimant in 2024, just below
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 10_703
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Set on 13 May 2024: 11.44 x 18 x 52 / 12 = 892.32, so 892. The 15 hours
+    # that applied until then would give 743.
+    uc_meets_administrative_earnings_threshold: [false]
+
+- name: Administrative threshold for one claimant in 2024, reached
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 10_704
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_meets_administrative_earnings_threshold: [true]
+
+- name: Administrative threshold for one claimant in 2023, just below
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 8_123
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 10.42 x 15 x 52 / 12 = 677.30, so 677.
+    uc_meets_administrative_earnings_threshold: [false]
+
+- name: Administrative threshold for one claimant in 2023, reached
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 8_124
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_meets_administrative_earnings_threshold: [true]
+
+- name: Administrative threshold for one claimant in 2022, just below
+  period: 2022
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 5_927
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # From 26 September 2022: 9.50 x 12 x 52 / 12 = 494.
+    uc_meets_administrative_earnings_threshold: [false]
+
+- name: Administrative threshold for one claimant in 2022, reached
+  period: 2022
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 5_928
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_meets_administrative_earnings_threshold: [true]
+
+- name: Administrative threshold for one claimant in 2021, just below
+  period: 2021
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 4_139
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # Jobseeker's Allowance of 74.70 plus 5, x 52 / 12 = 345.37, so 345.
+    uc_meets_administrative_earnings_threshold: [false]
+
+- name: Administrative threshold for one claimant in 2021, reached
+  period: 2021
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 4_140
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    uc_meets_administrative_earnings_threshold: [true]
+
+- name: Couple threshold in 2022
+  period: 2022
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 5_000
+      second:
+        age: 32
+        employment_income: 4_384
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 9.50 x 19 x 52 / 12 = 782.17, so 782 a month, 9,384 a year.
+    uc_meets_administrative_earnings_threshold: [true, true]
+
+- name: Couple threshold in 2023
+  period: 2023
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 7_000
+      second:
+        age: 32
+        employment_income: 5_995
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 10.42 x 24 x 52 / 12 = 1,083.68, so 1,083 a month, 12,996 a year.
+    uc_meets_administrative_earnings_threshold: [false, false]
+
+- name: From November 2015 to September 2022 a couple member's own earnings were not enough
+  period: 2021
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 6_000
+      second:
+        age: 32
+        employment_income: 0
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 500 a month is over 345, but only for a single claimant. The couple's
+    # amount is (117.40 + 10) x 52 / 12 = 552.07, so 552.
+    uc_meets_administrative_earnings_threshold: [false, false]
+
+- name: Couple threshold in 2021
+  period: 2021
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 6_624
+      second:
+        age: 32
+        employment_income: 0
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 552 x 12 = 6,624.
+    uc_meets_administrative_earnings_threshold: [true, true]
+
+- name: In 2015-16 a couple member's own earnings were enough for that member
+  period: 2015
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 5_000
+      second:
+        age: 32
+        employment_income: 0
+    benunits:
+      benunit:
+        members: [first, second]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 416.67 a month: over (73.10 + 5) x 52 / 12 = 338.43, and under
+    # (114.85 + 10) x 52 / 12 = 541.02.
+    uc_meets_administrative_earnings_threshold: [true, false]
