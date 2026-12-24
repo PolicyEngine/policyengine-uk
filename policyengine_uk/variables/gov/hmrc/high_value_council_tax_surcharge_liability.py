@@ -9,7 +9,8 @@ class high_value_council_tax_surcharge_liability(Variable):
     label = "High Value Council Tax Surcharge owed for the year"
     documentation = (
         "The surcharge the household owes for the year, whether it pays now "
-        "or defers. "
+        "or defers, before any reform that abolishes council tax: the tax "
+        "totals leave the surcharge out then. "
         "Additional annual surcharge on owners of residential property in England "
         "worth at least £2 million in 2026 prices. Owners, not occupiers, are "
         "liable, so the household is charged on its main residence only where it "

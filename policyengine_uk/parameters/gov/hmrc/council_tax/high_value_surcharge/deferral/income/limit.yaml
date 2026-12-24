@@ -2,8 +2,9 @@ description: >
   Annual household income at or below which an owner passes the income test for
   deferring the High Value Council Tax Surcharge. The government's response of
   28 October 2026 confirms £35,000 or less. Regulations planned for 2027 will
-  set the criteria in law. The OBR's costing of 2 April 2026 instead assumed
-  net income under £30,000.
+  set the criteria in law. The model compares whole pence. The OBR's costing of
+  2 April 2026 instead assumed net income under £30,000: set 29,999.99 for
+  that, because an income equal to the limit passes.
 values:
   2028-01-01: 35_000
 metadata:

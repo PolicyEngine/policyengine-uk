@@ -12,6 +12,11 @@ description: >
   because it is the home being charged. The consultation's evidence list also
   names pensions, but private_pension_wealth is left out because Schedule 6
   paragraph 24 disregards the right to receive income from a pension scheme.
+  Each source is a household total. overseas_property_value and
+  other_property_value have no input for debt secured on them, so they count
+  before any such debt. Datasets built before private pension wealth was split
+  out of corporate_wealth still count some pension wealth in the share-like
+  parts.
 values:
   2028-01-01:
     - savings

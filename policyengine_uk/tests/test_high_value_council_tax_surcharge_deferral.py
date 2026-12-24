@@ -3,16 +3,21 @@
 The deferral's income test can read net income, as the OBR's costing did (2
 April 2026, para. 1.13). Net income there is hbai_household_net_income, which
 does not deduct the surcharge, so the test does not depend on its own result.
+
+A reform that removes the surcharge itself leaves nothing to defer.
 """
 
 import pytest
+from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
 
 YEAR = 2028
 DEFERRAL = "gov.hmrc.council_tax.high_value_surcharge.deferral"
 OBR_COSTING = {
-    "income.limit": 30_000,
+    # Net income under £30,000: the limit is the highest income that passes.
+    "income.limit": 29_999.99,
     "income.sources": ["hbai_household_net_income"],
     "capital.limit": 1_000_000_000_000,
     "require_both_tests": True,
@@ -21,28 +26,58 @@ OBR_COSTING = {
 }
 
 
+def situation(earnings, **home):
+    return {
+        "people": {"owner": {"age": {YEAR: 50}, "employment_income": {YEAR: earnings}}},
+        "benunits": {"benunit": {"members": ["owner"]}},
+        "households": {
+            "home": {
+                "members": ["owner"],
+                "region": {YEAR: "LONDON"},
+                "tenure_type": {YEAR: "OWNED_OUTRIGHT"},
+                "main_residence_value": {YEAR: 2_300_000},
+                "savings": {YEAR: 100_000},
+                **{name: {YEAR: amount} for name, amount in home.items()},
+            }
+        },
+    }
+
+
 def simulation(earnings, changes):
     return Simulation(
-        situation={
-            "people": {
-                "owner": {"age": {YEAR: 50}, "employment_income": {YEAR: earnings}}
-            },
-            "benunits": {"benunit": {"members": ["owner"]}},
-            "households": {
-                "home": {
-                    "members": ["owner"],
-                    "region": {YEAR: "LONDON"},
-                    "tenure_type": {YEAR: "OWNED_OUTRIGHT"},
-                    "main_residence_value": {YEAR: 2_300_000},
-                    "savings": {YEAR: 100_000},
-                    "council_tax": {YEAR: 0},
-                }
-            },
-        },
+        situation=situation(earnings, council_tax=0),
         reform={
             f"{DEFERRAL}.{name}": {str(YEAR): value} for name, value in changes.items()
         },
     )
+
+
+def neutralise(name):
+    class Neutralise(Reform):
+        def apply(self):
+            self.neutralize_variable(name)
+
+    return Neutralise
+
+
+def abolish(name):
+    """A reform that abolishes a variable through gov.abolitions, which the
+    baseline does not hold."""
+
+    class Abolish(Reform):
+        def apply(self):
+            gov = self.parameters.gov
+            if "abolitions" not in gov.children:
+                gov.add_child("abolitions", ParameterNode("gov.abolitions", data={}))
+            gov.abolitions.add_child(
+                name,
+                Parameter(
+                    f"gov.abolitions.{name}",
+                    data={"values": {f"{YEAR}-01-01": True}},
+                ),
+            )
+
+    return Abolish
 
 
 def value(sim, variable):
@@ -79,3 +114,27 @@ def test_the_obr_costing_assumption_tests_net_income(earnings, deferred):
     sim = simulation(earnings, {**OBR_COSTING, "deduct_from_tax": True})
     assert value(sim, "high_value_council_tax_surcharge_deferred") == deferred
     assert value(sim, "high_value_council_tax_surcharge") == 2_500 - deferred
+
+
+@pytest.mark.parametrize(
+    "reform, entered, deferred",
+    [
+        (neutralise("high_value_council_tax_surcharge"), {}, 0),
+        (
+            neutralise("high_value_council_tax_surcharge"),
+            {"high_value_council_tax_surcharge_deferral_eligible": True},
+            0,
+        ),
+        (abolish("high_value_council_tax_surcharge"), {}, 0),
+        # Without ordinary council tax the surcharge is still charged.
+        (neutralise("council_tax"), {}, 2_500),
+    ],
+)
+def test_removing_the_surcharge_leaves_nothing_to_defer(reform, entered, deferred):
+    # Earnings of £20,000 pass the income test.
+    sim = Simulation(situation=situation(20_000, **entered), reform=reform)
+    assert value(sim, "high_value_council_tax_surcharge") == deferred
+    assert value(sim, "high_value_council_tax_surcharge_deferred") == deferred
+    if not entered:
+        eligible = value(sim, "high_value_council_tax_surcharge_deferral_eligible")
+        assert eligible == (deferred > 0)

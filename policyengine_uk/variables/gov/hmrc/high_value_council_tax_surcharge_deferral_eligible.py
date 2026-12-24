@@ -1,9 +1,34 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
-    SECURED_DEBT,
     exact_amount,
-    exact_total,
+    precise_share_split,
+    valued_household_sources,
 )
+from policyengine_uk.utils.single_precision import whole_pence
+
+SURCHARGE = "high_value_council_tax_surcharge"
+
+
+def surcharge_abolished(household, period, parameters):
+    """Whether a reform takes the whole surcharge out of the tax totals.
+
+    Abolishing council tax does, although the surcharge and the liability
+    still report the charge before abolition. So does neutralising or
+    abolishing the surcharge variable itself. Removing only council_tax does
+    not: the surcharge is then still charged.
+    """
+    gov = parameters(period).gov
+    if gov.contrib.abolish_council_tax:
+        return True
+    system = household.simulation.tax_benefit_system
+    if system.get_variable(SURCHARGE).is_neutralized:
+        return True
+    # Only a reform supplies gov.abolitions, and it need not name every
+    # variable.
+    try:
+        return bool(gov.abolitions[SURCHARGE])
+    except (AttributeError, KeyError):
+        return False
 
 
 class high_value_council_tax_surcharge_deferral_eligible(Variable):
@@ -20,8 +45,9 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         "with a qualifying benefit, or a home with a room or space a disabled "
         "resident needs. The data hold neither, so "
         "is_severely_disabled_for_benefits stands in for them. The check that "
-        "the home has enough equity to secure the debt is not modelled. Set "
-        "this variable directly where the household's eligibility is known."
+        "the home has enough equity to secure the debt is not modelled. Nobody "
+        "is eligible where a reform abolishes the surcharge. Set this variable "
+        "directly where the household's eligibility is known."
     )
     definition_period = YEAR
     reference = [
@@ -35,27 +61,35 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
     def formula(household, period, parameters):
         if period.start.year < 2028:
             return False
+        if surcharge_abolished(household, period, parameters):
+            return False
         gov = parameters(period).gov
         p = gov.hmrc.council_tax.high_value_surcharge.deferral
 
+        # Both tests compare whole pence. Amounts are stored in 32 bits, so
+        # pennies that add up to a limit can come out just above it.
         income = add(household, period, p.income.sources)
-        meets_income_test = income <= p.income.limit
+        meets_income_test = whole_pence(income) <= whole_pence(p.income.limit)
 
         # Pension-age Housing Benefit and Council Tax Support value capital in
         # the same words: less 10% where a sale would have expenses, then less
         # any debt secured on it (SI 2006/214 reg. 45; SI 2012/2885 Sch. 1
-        # para. 32).
-        sale_expenses = gov.dwp.housing_benefit.means_test.capital.sale_expenses
-        capital = 0
-        for source in p.capital.sources:
-            value = max_(0, exact_amount(add(household, period, [source])))
-            if source in sale_expenses.sources:
-                value = value * (1 - sale_expenses.rate)
-            if source in SECURED_DEBT:
-                debt = max_(0, exact_amount(household(SECURED_DEBT[source], period)))
-                value = max_(0, value - debt)
-            capital = capital + value
-        meets_capital_test = exact_total(capital) <= p.capital.limit
+        # para. 32). So this uses Housing Benefit's valuation, which works
+        # out the two share parts again from the holdings entered.
+        shares = precise_share_split(household, period, parameters)
+        amounts = {
+            source: max_(
+                0,
+                shares[source]
+                if source in shares
+                else exact_amount(add(household, period, [source])),
+            )
+            for source in p.capital.sources
+        }
+        capital = valued_household_sources(
+            household, period, gov.dwp.housing_benefit.means_test.capital, amounts
+        )
+        meets_capital_test = whole_pence(capital) <= whole_pence(p.capital.limit)
 
         if p.require_both_tests:
             meets_means_test = meets_income_test & meets_capital_test

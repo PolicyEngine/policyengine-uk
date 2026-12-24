@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.hmrc.high_value_council_tax_surcharge_deferral_eligible import (
+    surcharge_abolished,
+)
 
 
 class high_value_council_tax_surcharge_deferred(Variable):
@@ -7,12 +10,16 @@ class high_value_council_tax_surcharge_deferred(Variable):
     label = "High Value Council Tax Surcharge deferred in the year"
     documentation = (
         "The part of this year's High Value Council Tax Surcharge that the "
-        "household defers until it sells or otherwise passes on the home: the "
-        "amount owed, where the household is eligible, times the take-up share. "
+        "household defers until it sells or otherwise passes on the home, or "
+        "chooses to pay sooner: the amount owed, where the household is "
+        "eligible, times the take-up share. "
         "With a take-up share below 1 this is an average over eligible "
-        "households, not what any one of them defers. It is not in the tax "
-        "totals. It leaves out earlier years' deferred charges, and interest, "
-        "whose rate regulations will set."
+        "households, not what any one of them defers. By default the "
+        "high_value_council_tax_surcharge in the tax totals includes this "
+        "amount; where gov.hmrc.council_tax.high_value_surcharge.deferral."
+        "deduct_from_tax is true, it does not. The deferred amount is nil "
+        "where a reform abolishes the surcharge. It leaves out earlier years' "
+        "deferred charges, and interest, whose rate regulations will set."
     )
     definition_period = YEAR
     unit = GBP
@@ -20,6 +27,8 @@ class high_value_council_tax_surcharge_deferred(Variable):
 
     def formula(household, period, parameters):
         if period.start.year < 2028:
+            return 0
+        if surcharge_abolished(household, period, parameters):
             return 0
         p = parameters(period).gov.hmrc.council_tax.high_value_surcharge.deferral
         liability = household("high_value_council_tax_surcharge_liability", period)
