@@ -10,6 +10,9 @@ The Student Loans Company publishes each plan's past rates by date:
 The model's rate for a tax year is the average of the twelve months from April.
 """
 
+from fractions import Fraction
+
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -168,6 +171,7 @@ def test_interest_is_zero_when_rpi_falls():
         # Reg. 20BA(2) caps a rate at least 0.1 points above the cap.
         (2024, 0.0785, 0.0785),
         (2024, 0.0789, 0.0789),
+        (2024, 0.0789995, 0.0789995),
         # Exactly 0.1 points above in April and May.
         (2024, 0.079, (2 * 0.078 + 10 * 0.079) / 12),
         (2024, 0.0795, (2 * 0.078 + 10 * 0.0795) / 12),
@@ -188,6 +192,95 @@ def test_the_market_rate_cap_applies_from_its_trigger(year, rpi, expected):
     ) == pytest.approx(expected, abs=1e-6)
     assert rate("postgraduate_interest_rate", year, reform=highest) == pytest.approx(
         expected, abs=1e-6
+    )
+
+
+@pytest.mark.parametrize(
+    "pay, rpi, april_and_may",
+    [
+        # 3 x (pay - 27,295) / (49,130 - 27,295) points are added to RPI. In April
+        # and May the cap is 7.8%, so it applies to a rate of at least 7.9%.
+        # £28,750: 0.1999 points, so 7.8999%.
+        (28_750, 0.077, None),
+        # £28,751: 0.2000 points, a little over.
+        (28_751, 0.077, 0.078),
+        # £28,386.75: 0.15 points, exactly at the trigger. Then a penny less.
+        (28_386.75, 0.0775, 0.078),
+        (28_386.74, 0.0775, None),
+    ],
+)
+def test_the_trigger_is_exact_for_an_income_between_the_thresholds(
+    pay, rpi, april_and_may
+):
+    reform = {
+        "gov.hmrc.student_loans.interest_rates.rpi_to_march": {"2024": rpi},
+    }
+    charged = rpi + 0.03 * (pay - 27_295) / (49_130 - 27_295)
+    first_two = charged if april_and_may is None else april_and_may
+    assert rate("plan_2_interest_rate", 2024, pay=pay, reform=reform) == pytest.approx(
+        (2 * first_two + 10 * charged) / 12, abs=1e-8
+    )
+
+
+@pytest.mark.parametrize("rpi", ["0.05", "0.0755", "0.077", "0.0789"])
+def test_the_trigger_is_exact_for_every_whole_pound(rpi):
+    # Caps of April to August 2024, and none from September. Each rate is worked
+    # out in fractions, so no expected rate falls on the wrong side of a limit.
+    caps = [Fraction(cap) for cap in ("0.078", "0.078", "0.079", "0.079", "0.08")]
+    trigger = Fraction("0.001")
+    lowest, highest = 25_000, 55_000
+    situation = {
+        "people": {"adult": {"age": {2024: 30}}},
+        "benunits": {"benunit": {"members": ["adult"]}},
+        "households": {"household": {"members": ["adult"]}},
+        "axes": [
+            [
+                {
+                    "name": "employment_income",
+                    "period": 2024,
+                    "min": lowest,
+                    "max": highest,
+                    "count": highest - lowest + 1,
+                }
+            ]
+        ],
+    }
+    reform = {
+        "gov.hmrc.student_loans.interest_rates.rpi_to_march": {"2024": float(rpi)},
+    }
+    rates = Simulation(situation=situation, reform=reform).calculate(
+        "plan_2_interest_rate", 2024
+    )
+    expected = []
+    for pay in range(lowest, highest + 1):
+        share = Fraction(pay - 27_295, 49_130 - 27_295)
+        charged = Fraction(rpi) + Fraction("0.03") * min(max(share, 0), 1)
+        months = [cap if charged - cap >= trigger else charged for cap in caps]
+        expected.append(float((sum(months) + 7 * charged) / 12))
+    np.testing.assert_allclose(rates, expected, rtol=0, atol=1e-8)
+
+
+@pytest.mark.parametrize(
+    "pay, additional_rate, expected",
+    [
+        # Reg. 21A(4A) covers a borrower by income, so one above the threshold of
+        # £29,385 is covered even if a reform adds nothing to RPI.
+        (40_000, 0, (5 * 0.07 + 7 * 0.06) / 12),
+        (100_000, 0, (5 * 0.07 + 7 * 0.06) / 12),
+        (29_385.01, 0, (5 * 0.07 + 7 * 0.06) / 12),
+        # At the threshold the rate is RPI alone, with no cap.
+        (29_385, 0, 0.07),
+        (29_385, 0.03, 0.07),
+    ],
+)
+def test_the_6_per_cent_cap_covers_borrowers_by_income(pay, additional_rate, expected):
+    rates = "gov.hmrc.student_loans.interest_rates"
+    reform = {
+        f"{rates}.rpi_to_march": {"2026": 0.07},
+        f"{rates}.plan_2.additional_rate": {"2026": additional_rate},
+    }
+    assert rate("plan_2_interest_rate", 2026, pay=pay, reform=reform) == pytest.approx(
+        expected, abs=1e-8
     )
 
 
