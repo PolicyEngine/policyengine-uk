@@ -202,6 +202,20 @@ def test_an_input_moved_to_another_keeps_what_the_first_home_gave_it(given, move
     assert simulation.calculate(moved_to, 2026).tolist() == [30_000, 20_000]
 
 
+@pytest.mark.parametrize("year", [2021, 2022, 2024, 2026])
+def test_a_reported_pension_survives_beside_someone_with_none(year):
+    # state_pension_reported reads its own previous year from 2022, back to
+    # no input at all for the neighbour.
+    pensioner = neighbour(state_pension_reported=7_000)
+    pensioner["people"]["neighbour"]["age"] = 70
+    simulation = simulate(year, pensioner, family(year))
+    for _ in range(2):
+        for name in ("state_pension", "state_pension_reported"):
+            assert simulation.calculate(name, year).tolist() == pytest.approx(
+                [7_000, 0, 0, 0, 0], abs=0.01
+            )
+
+
 def test_two_neighbours_given_different_inputs():
     home = family(2026)
     second = neighbour(personal_allowance=0)

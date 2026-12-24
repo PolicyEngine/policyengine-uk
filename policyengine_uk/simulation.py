@@ -2722,6 +2722,11 @@ class Simulation(CoreSimulation):
             value = value_without_input(self, variable, holder, period)
         finally:
             filling.discard((variable_name, period))
+            # A formula that reads its own earlier years ends in a spiral when
+            # none holds an input. Core then deletes what every calculation on
+            # the stack stored, which must not take the entered input.
+            if stored is not None and self.invalidated_caches:
+                self.invalidated_caches.discard((variable_name, period))
         if stored is None:
             if value is None:
                 return None
