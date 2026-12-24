@@ -132,6 +132,7 @@ carries:
     - gross_financial_wealth
     - has_education_maintenance_funding
     - has_non_resident_overnight_carer
+    - has_other_council_tax_discount_disregard
     - has_transferred_to_adp
     - has_transferred_to_cdp
     - highest_education
