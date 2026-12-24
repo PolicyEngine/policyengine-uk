@@ -192,13 +192,13 @@
     bus_pass_eligible: false
   output:
     # 100 * 1.252853758464 * GBP 2.550929922065 * 1.0337 (OBR CPI, 2025 over
-    # 2024, as the engine's index rounds it: 1.59777 / 1.54568).
+    # 2024, as the engine's index rounds it: 1.61012 / 1.55763).
     person_bus_fare_spending: 330.36
 
 # Cap changes use the table of uncapped single fares in
 # gov.dft.bus.uncapped_single_fares: 56% of singles at GBP 1.70, 31% at
 # GBP 2.21 and 13% at GBP 3.95 at FY2024-25 prices, uprated with OBR CPI
-# (FY2025-26 x 1.59777 / 1.54568 = 1.0337). Case 10's passenger has 100 trips
+# (FY2025-26 x 1.61012 / 1.55763 = 1.0337). Case 10's passenger has 100 trips
 # * 1.12466920264 boardings * 0.7 single share = 78.7268 single boardings, at
 # a GBP 181.06 baseline.
 - name: Case 14, without a cap in 2025-26 the singles above GBP 3 pay in full.
