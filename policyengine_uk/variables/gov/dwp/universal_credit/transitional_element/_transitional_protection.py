@@ -116,8 +116,8 @@ def _health_and_carer_increase(
     return lcw_increase + lcwra_increase + continuing + added
 
 
-def _national_living_wage(benunit, day, parameters):
-    """The rate of reg 4 of the Minimum Wage Regulations on a day.
+def _national_living_wage(benunit, opens, month, parameters):
+    """The rate of reg 4 of the Minimum Wage Regulations on each opening day.
 
     The parameter holds one rate for each year, taken on 30 April, so January
     to March would have the next rate. Read the dates it was set for instead.
@@ -126,20 +126,30 @@ def _national_living_wage(benunit, day, parameters):
     """
     from policyengine_uk.tax_benefit_system import projected_timelines
 
-    annual_scale = parameters(day).gov.hmrc.minimum_wage.non_apprentice
-    annual = float(annual_scale.calc(np.array([66]))[0])
+    scale = parameters(month).gov.hmrc.minimum_wage.non_apprentice
+    annual = float(scale.calc(np.array([66]))[0])
     system = benunit.simulation.tax_benefit_system
     timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
+    # The oldest age group's rate is in the last bracket.
+    bracket = f"gov.hmrc.minimum_wage.non_apprentice[{len(scale.amounts) - 1}]"
+    dated = timelines[f"{bracket}.amount"]
+    year = month.start.year
+    # Projected rates are dated 1 January, but new rates start on 1 April.
+    january, april = f"{year}-01-01", f"{year}-04-01"
+    projected = all(entry.instant_str != april for entry in dated)
 
-    def on(instant):
-        # The oldest age group's rate is in the last bracket.
-        name = f"gov.hmrc.minimum_wage.non_apprentice[{len(annual_scale.amounts) - 1}]"
-        dated = timelines[f"{name}.amount"]
-        return next(entry.value for entry in dated if entry.instant_str <= instant)
+    def on(day):
+        early = projected and january <= day < april
+        return next(
+            entry.value
+            for entry in dated
+            if entry.instant_str <= day and not (early and entry.instant_str == january)
+        )
 
-    if not np.isclose(annual, on(f"{day.start.year}-04-30")):
-        return annual
-    return on(str(day.start))
+    if not np.isclose(annual, on(f"{year}-04-30")):
+        return np.full(opens.shape, annual)
+    days, position = np.unique(opens, return_inverse=True)
+    return np.array([on(str(day)) for day in days])[position]
 
 
 def transitional_protection(benunit, period, parameters):
@@ -351,7 +361,7 @@ def transitional_protection(benunit, period, parameters):
         first_reached = where(first, reaches(own_threshold), first_reached)
         # Reg 56(3A) has its own threshold and ignores the income floor.
         waived_threshold = _pennies(
-            _national_living_wage(benunit, label, parameters)
+            _national_living_wage(benunit, opens, label, parameters)
             * earnings_test.upper_age_waived.weekly_hours
             * WEEKS_IN_YEAR
             / MONTHS_IN_YEAR

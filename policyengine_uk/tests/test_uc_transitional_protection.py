@@ -461,6 +461,31 @@ def test_january_to_march_use_the_minimum_wage_then_in_force(country):
     assert follow(spec) == [200] * 13
 
 
+def test_projected_rates_also_start_in_april():
+    # April 2027's £13.21 gives £915.89 until March 2028, so £925 is not low
+    # until April, whatever later rate the model projects from then.
+    spec = family(
+        "2027-03-10",
+        15,
+        migration={"upper_age_waived": True},
+        earned_income=[2_000] * 9 + [925] * 6,
+    )
+    assert follow(spec) == [200] * 15
+
+
+def test_a_minimum_wage_reform_applies_from_its_own_day():
+    # A reform for "2026" starts on 6 April. At £15 the threshold is £1,040,
+    # so £1,000 is low from 10 April and protection ends on 10 July, period 16.
+    spec = family(
+        "2025-04-10",
+        17,
+        migration={"upper_age_waived": True},
+        earned_income=1_000,
+    )
+    reform = {"gov.hmrc.minimum_wage.non_apprentice[4].amount": {"2026": 15}}
+    assert follow(spec, reform=reform) == [200] * 15 + [0, 0]
+
+
 def test_a_reform_of_the_minimum_wage_moves_the_upper_age_test():
     # At £5 an hour the threshold is 16 x 5 x 52 / 12 = £346.67.
     spec = family(
