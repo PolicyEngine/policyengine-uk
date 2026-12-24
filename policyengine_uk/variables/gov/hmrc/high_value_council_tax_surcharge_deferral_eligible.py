@@ -1,12 +1,18 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import (
+    CALCULATED_PERSON_SOURCES,
+    calculated_person_value,
     exact_amount,
+    precise_isa_total,
     precise_share_split,
+    round_to_penny,
     valued_household_sources,
 )
+from policyengine_uk.utils.exact_income import exact_total_income
 from policyengine_uk.utils.single_precision import whole_pence
 
 SURCHARGE = "high_value_council_tax_surcharge"
+TOTAL = "total_income"
 
 
 def surcharge_abolished(household, period, parameters):
@@ -45,9 +51,11 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         "with a qualifying benefit, or a home with a room or space a disabled "
         "resident needs. The data hold neither, so "
         "is_severely_disabled_for_benefits stands in for them. The check that "
-        "the home has enough equity to secure the debt is not modelled. Nobody "
-        "is eligible where a reform abolishes the surcharge. Set this variable "
-        "directly where the household's eligibility is known."
+        "the home has enough equity to secure the debt is not modelled. The "
+        "formula makes nobody eligible where a reform abolishes the "
+        "surcharge. Set this variable directly where the household's "
+        "eligibility is known. An entered value stands even where a reform "
+        "abolishes the surcharge, but nothing is deferred then."
     )
     definition_period = YEAR
     reference = [
@@ -67,28 +75,45 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         p = gov.hmrc.council_tax.high_value_surcharge.deferral
 
         # Both tests compare whole pence. Amounts are stored in 32 bits, so
-        # pennies that add up to a limit can come out just above it.
-        income = add(household, period, p.income.sources)
+        # pennies that add up to a limit can come out just above it. The model
+        # adds up total_income in several steps, so its parts are added again.
+        income = add(household, period, [s for s in p.income.sources if s != TOTAL])
+        if TOTAL in p.income.sources:
+            income = income + household.sum(
+                exact_total_income(household.members, period, parameters)
+            )
         meets_income_test = whole_pence(income) <= whole_pence(p.income.limit)
 
         # Pension-age Housing Benefit and Council Tax Support value capital in
         # the same words: less 10% where a sale would have expenses, then less
         # any debt secured on it (SI 2006/214 reg. 45; SI 2012/2885 Sch. 1
-        # para. 32). So this uses Housing Benefit's valuation, which works
-        # out the two share parts again from the holdings entered.
+        # para. 32). So this uses Housing Benefit's valuation. It works out the
+        # two share parts, the cash ISA total and each Lifetime ISA's surrender
+        # value again from the holdings entered, as Housing Benefit does.
+        rules = gov.dwp.housing_benefit.means_test.capital
+        people = household.members
         shares = precise_share_split(household, period, parameters)
-        amounts = {
-            source: max_(
-                0,
-                shares[source]
-                if source in shares
-                else exact_amount(add(household, period, [source])),
-            )
-            for source in p.capital.sources
-        }
-        capital = valued_household_sources(
-            household, period, gov.dwp.housing_benefit.means_test.capital, amounts
-        )
+        amounts = {}
+        for source in p.capital.sources:
+            if source in shares:
+                amount = shares[source]
+            elif source in CALCULATED_PERSON_SOURCES:
+                value = calculated_person_value(
+                    people,
+                    source,
+                    period,
+                    parameters,
+                    exact_amount(people(source, period)),
+                )
+                amount = household.sum(round_to_penny(value, rules.round_down))
+            elif source == "cash_isa":
+                amount = precise_isa_total(
+                    household, period, source, household(source, period)
+                )
+            else:
+                amount = exact_amount(add(household, period, [source]))
+            amounts[source] = max_(0, amount)
+        capital = valued_household_sources(household, period, rules, amounts)
         meets_capital_test = whole_pence(capital) <= whole_pence(p.capital.limit)
 
         if p.require_both_tests:
