@@ -33,7 +33,8 @@ def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit)
         add(person, period, ["esa_contrib", "incapacity_benefit", "sda"]) > 0
     ) | person("receives_limited_capability_for_work_credits", period)
     worker = working_age_applicant_or_partner(person, period) & qualifies
-    # ESA regulation 45 tests the worker's own weekly net earnings.
+    # ESA regulation 45 tests the worker's own weekly net earnings, worked out
+    # under ESA regulations 88 and 96, which take off the same amounts.
     exempt = worker & (earnings > 0) & (earnings <= limit)
     # The family earnings cap limits this to the partner's actual earnings.
     worker_pay = benunit.sum(exempt * earnings)
@@ -184,7 +185,32 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "without the £17.10. Wales and the London schemes use the Secretary "
         "of State's Universal Credit income figure without further disregards. "
         "The London schemes also allow exempt work and disregard all earnings "
-        "on passporting benefits. The model omits supervised work and special "
+        "on passporting benefits. Exempt work is work of the kind described "
+        "in regulation 45(2) to (4) of the ESA Regulations 2008, regulation "
+        "39(1)(a) to (c) of the ESA Regulations 2013 (named only by Newham) "
+        "or regulation 17(2) to (4) of the Incapacity for Work Regulations "
+        "1995, so each benefit's own rules decide which earnings the limit "
+        "tests. For ESA, "
+        "regulation 88 of the 2008 Regulations applies regulations 91(2) and "
+        "92 to 99, and regulation 39(5) of the 2013 Regulations applies Part "
+        "10. They take off the same income tax, Class 1 and half of pension "
+        "contributions as paragraph 52(3), so the model tests the scheme's "
+        "net earnings. Unlike the scheme, they leave out pay for time off "
+        "sick or on parental leave (regulations 95(2)(b) and 80(2)(b)). The "
+        "model counts statutory pay in the test. It assumes that nobody has "
+        "both, since section 20 of the Welfare Reform Act 2007 stops ESA for "
+        "days of statutory sick pay and, in general, statutory maternity "
+        "pay. Regulation 17 does not define earnings. "
+        "For incapacity benefit and severe disablement allowance the model "
+        "assumes the scheme's net earnings, which match regulations 9 and 10 "
+        "of the Computation of Earnings Regulations 1996 apart from their "
+        "childcare deduction and Schedule 1 disregards. The model has no record "
+        "of the Secretary of State's decision that work is exempt. It "
+        "assumes that a claimant with one of the listed benefits or "
+        "credits who earns up to the limit is in exempt work. It tests "
+        "annual earnings divided by 52 and the usual weekly hours, not each "
+        "week. It uses the higher limit only below 16 hours, so it omits "
+        "supervised work, which may take longer. It also omits special "
         "occupations. The disregard cannot exceed net earnings."
     )
     definition_period = YEAR
@@ -199,8 +225,13 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
         "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
         "https://www.legislation.gov.uk/uksi/2008/794/regulation/45",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/88",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/95",
+        "https://www.legislation.gov.uk/uksi/2008/794/regulation/96",
         "https://www.legislation.gov.uk/uksi/1995/311/regulation/17",
         "https://www.legislation.gov.uk/uksi/2013/379/regulation/39",
+        "https://www.legislation.gov.uk/uksi/2013/379/regulation/81",
+        "https://www.legislation.gov.uk/uksi/1996/2745/regulation/10",
     )
 
     def formula(benunit, period, parameters):
