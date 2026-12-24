@@ -4,8 +4,9 @@ DWP's HBAI deflates after-housing-costs incomes by CPI excluding rents,
 maintenance and repairs, and water charges. The OBR does not forecast that
 index, so this script derives it:
 
-- Outturn years are calendar-year averages of the monthly index in ONS ad hoc
-  3582, growth taken on the previous calendar year.
+- Outturn years are calendar-year averages of the monthly index, growth taken
+  on the previous calendar year. The index is ONS ad hoc 2863 (sheet 1a) to
+  April 2025 and ad hoc 3582 (Table 1) from May 2025.
 - Forecast years remove rents (OBR actual rents), water (Ofwat bills) and
   maintenance and repair (assumed to grow with CPI) from OBR CPI growth,
   using ONS CPI item weights rolled forward each year by relative prices.
@@ -21,15 +22,57 @@ import numpy as np
 
 from policyengine_uk.system import system
 
-# Source: ONS ad hoc 3582, Consumer Price Indices series excluding rents,
-# maintenance repairs and water charges: February 2007 to June 2026 (Table 1,
-# 2015=100). Calendar-year averages of the monthly index; growth is on the
-# previous calendar-year average (2021 average: 111.1167).
+# Source: ONS, Consumer Price Indices series excluding rents, maintenance
+# repairs and water charges (2015=100): ad hoc 2863 (January 1996 to April
+# 2025, sheet 1a), the release DWP's HBAI methodology links to, then ad hoc
+# 3582 (February 2007 to June 2026, Table 1) from May 2025. Both give 138.8 for
+# April 2025. Do not use ad hoc 3582 for earlier months: to March 2025 the
+# index column in its Table 1 repeats Table 2, the series that includes
+# mortgage interest payments and rents, and it disagrees with Table 1's own
+# 12-month rates.
+# Calendar-year averages of the monthly index; growth is on the previous
+# calendar-year average (2008 average: 84.8667).
 historical_modified_cpi = pd.DataFrame(
     {
-        "period": ["2022-01-01", "2023-01-01", "2024-01-01", "2025-01-01"],
-        "modified_cpi_index": [121.4167, 131.4417, 135.7417, 139.3417],
-        "modified_cpi_yoy": [0.0927, 0.0826, 0.0327, 0.0265],
+        "period": [f"{year}-01-01" for year in range(2009, 2026)],
+        "modified_cpi_index": [
+            86.65,
+            89.625,
+            93.7333,
+            96.2917,
+            98.8,
+            100.1667,
+            100.0083,
+            100.575,
+            103.4333,
+            106.1583,
+            108.175,
+            109.0667,
+            112.025,
+            122.9,
+            132.075,
+            134.9583,
+            138.9917,
+        ],
+        "modified_cpi_yoy": [
+            0.021,
+            0.0343,
+            0.0458,
+            0.0273,
+            0.026,
+            0.0138,
+            -0.0016,
+            0.0057,
+            0.0284,
+            0.0263,
+            0.019,
+            0.0082,
+            0.0271,
+            0.0971,
+            0.0747,
+            0.0218,
+            0.0299,
+        ],
     }
 )
 
