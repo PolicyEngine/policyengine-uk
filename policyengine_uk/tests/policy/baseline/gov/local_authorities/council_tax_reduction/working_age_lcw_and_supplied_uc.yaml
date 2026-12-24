@@ -700,7 +700,10 @@
     council_tax_reduction_working_age_applicable_income: 8480
     council_tax_reduction: 562.92
 
-- name: A supplied 2021 Scottish UC payment retains the historical model result
+- name: A supplied 2021 Scottish UC payment counts under the 2012 regulations
+  # SSI 2012/303 regs 23 and 26. The award fits the pay: 4,938.12 - 63% x 6,000 =
+  # 1,158.12. Income is 6,000 + 1,158.12 = 7,158.12, which is 2,220 above the
+  # maximum amount: 1,000 - 20% x 2,220 = 556.
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -725,11 +728,11 @@
         council_tax: 1000
   output:
     council_tax_reduction_universal_credit_award: true
-    council_tax_reduction_working_age_has_universal_credit: false
-    council_tax_reduction_working_age_universal_credit_award: 0
-    council_tax_reduction_working_age_applicable_amount: 3884.4
-    council_tax_reduction_working_age_applicable_income: 4850.8
-    council_tax_reduction: 806.72
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_universal_credit_award: 1158.12
+    council_tax_reduction_working_age_applicable_amount: 4938.12
+    council_tax_reduction_working_age_applicable_income: 7158.12
+    council_tax_reduction: 556
 
 - name: Welsh CTR restores recovery to a supplied UC payment
   period: 2026

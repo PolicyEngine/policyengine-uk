@@ -1,0 +1,526 @@
+# Scotland's working-age scheme to 31 March 2022: the Council Tax Reduction
+# (Scotland) Regulations 2012, SSI 2012/303. Its text on that day is at
+# https://www.legislation.gov.uk/ssi/2012/303/contents/2022-03-31
+# The scheme from 1 April 2022 is SSI 2021/249, which the 2022 cases check.
+#
+# Weekly sums in 2021-22 (SSI 2021/51 reg 7): 74.70 for a single person of 25 or
+# over or a lone parent, and 85.75 for each child. The taper is 20% of the
+# year's excess income (reg 14(5)(b) and (8)(b)).
+# A £975 bill is about a band D bill of £1,300 less 25% for one adult.
+# Universal Credit at 30 April 2021, a month: standard allowance 411.51 for a
+# single person of 25 or over, 282.50 for a first child born before 6 April
+# 2017, 237.08 for a second child, a £515 work allowance for a parent with no
+# housing element, and a 63% taper.
+
+- name: Scotland 2021-22, a pension taken off Universal Credit leaves the maximum reduction
+  # Regs 23(1) and 26(3). The award's maximum is 4,938.12 + 6,000 rent =
+  # 10,938.12, and the 9,000 pension leaves an award of 1,938.12. Income is
+  # 9,000 + 1,938.12, the same as the applicable amount, so there is no excess.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 58
+        private_pension_income: 9_000
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 975
+        rent: 6_000
+        savings: 0
+  output:
+    universal_credit: 1_938.12
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_applicable_amount: 10_938.12
+    council_tax_reduction_working_age_applicable_income: 10_938.12
+    council_tax_reduction: 975
+
+- name: Scotland 2021-22, earnings and the whole Universal Credit award count
+  # 11 hours at £9.79. No disregard applies: reg 26 adds only the award. Award
+  # 4,938.12 - 63% x 5,600 = 1,410.12. Income 7,010.12 less the applicable amount
+  # of 4,938.12 is 2,072. Reduction 975 - 414.40.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &worker
+        age: 40
+        employment_income: 5_600
+        weekly_hours: 11
+    benunits:
+      benunit: &worker_claim
+        members: [claimant]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      household: &worker_home
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 975
+        rent: 0
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earned_income: 5_600
+    council_tax_reduction_working_age_earnings_disregard: 0
+    council_tax_reduction_working_age_applicable_amount: 4_938.12
+    council_tax_reduction_working_age_applicable_income: 7_010.12
+    council_tax_reduction: 560.60
+
+- name: Scotland 2022-23, the same earnings follow the 2021 scheme
+  # SSI 2021/249 regs 35, 42 and 57. Applicable amount 77 x 52 = 4,004. The award
+  # has no child element, so none of it counts. Income 5,600 - 5 x 52 = 5,340.
+  # Reduction 975 - 20% x 1,336.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *worker
+    benunits:
+      benunit: *worker_claim
+    households:
+      household: *worker_home
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_applicable_amount: 4_004
+    council_tax_reduction_working_age_applicable_income: 5_340
+    council_tax_reduction: 707.80
+
+- name: Scotland 2021-22, Universal Credit with a child adds £17.15 a week
+  # Reg 23(2A)(b). 10 hours at £9. Pay is under the 6,180 work allowance, so the
+  # award is the maximum: 4,938.12 + 3,390 = 8,328.12. Applicable amount
+  # 8,328.12 + 17.15 x 52 = 9,219.92. Income 4,680 + 8,328.12 = 13,008.12.
+  # Reduction 975 - 20% x 3,788.20.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: 30
+        employment_income: 4_680
+        weekly_hours: 10
+      child:
+        age: 5
+    benunits:
+      benunit: &parent_claim
+        members: [parent, child]
+        would_claim_uc: true
+        would_claim_uc_childcare: true
+        would_claim_tfc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household: &parent_home
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 975
+        rent: 0
+        savings: 0
+  output:
+    council_tax_reduction_working_age_applicable_amount: 9_219.92
+    council_tax_reduction_working_age_applicable_income: 13_008.12
+    council_tax_reduction: 217.36
+
+- name: Scotland 2021-22, no childcare charges come off a Universal Credit claim
+  # Reg 28(1A). The same family pays £50 a week for childcare. The 85% element,
+  # 2,210, raises the applicable amount and the award alike: 11,429.92 and
+  # 4,680 + 10,538.12 = 15,218.12. The excess is still 3,788.20.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        age: 5
+        childcare_expenses: 2_600
+    benunits:
+      benunit: *parent_claim
+    households:
+      household: *parent_home
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 0
+    council_tax_reduction_working_age_applicable_amount: 11_429.92
+    council_tax_reduction_working_age_applicable_income: 15_218.12
+    council_tax_reduction: 217.36
+
+- name: Scotland 2021-22, Universal Credit with a third child adds £54.60 a week
+  # Reg 23(2A)(c). 12 hours at £9. The two-child limit leaves out the child born
+  # in 2019. Maximum 4,938.12 + (282.50 + 237.08) x 12 = 11,173.08, all payable.
+  # Applicable amount 11,173.08 + (3 x 17.15 + 54.60) x 52 = 16,687.68. Income
+  # 5,616 + 11,173.08 = 16,789.08. Reduction 975 - 20% x 101.40.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 5_616
+        weekly_hours: 12
+      eldest:
+        age: 10
+      second:
+        age: 8
+      youngest:
+        age: 2
+    benunits:
+      benunit:
+        members: [parent, eldest, second, youngest]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [parent, eldest, second, youngest]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 975
+        rent: 0
+        savings: 0
+  output:
+    council_tax_reduction_working_age_applicable_amount: 16_687.68
+    council_tax_reduction_working_age_applicable_income: 16_789.08
+    council_tax_reduction: 954.72
+
+- name: Scotland 2016-17, nothing is added to the Universal Credit maximum for children
+  # Reg 23(2A) before SSI 2017/41 only converts the maximum to a weekly amount.
+  period: 2016
+  absolute_error_margin: 0.01
+  input: &three_children
+    people:
+      parent:
+        age: 35
+      eldest:
+        age: 10
+      second:
+        age: 8
+      youngest:
+        age: 1
+    benunits:
+      benunit:
+        members: [parent, eldest, second, youngest]
+        council_tax_reduction_working_age_has_universal_credit: true
+        uc_maximum_amount: 10_000
+    households:
+      household:
+        members: [parent, eldest, second, youngest]
+        region: SCOTLAND
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_applicable_amount: 10_000
+
+- name: Scotland 2019-20, £16.73 a week is added for each child
+  # SSI 2017/41 reg 4. The sum for a child over the limit began on 26 November
+  # 2019, after the model reads the year's rates: 10,000 + 3 x 16.73 x 52.
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *three_children
+  output:
+    council_tax_reduction_working_age_applicable_amount: 12_609.88
+
+- name: Scotland 2020-21, £17.07 for each child and £54.32 for the third
+  # SSI 2020/25 reg 6: 10,000 + (3 x 17.07 + 54.32) x 52.
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *three_children
+  output:
+    council_tax_reduction_working_age_applicable_amount: 15_487.56
+
+- name: Scotland 2021-22, earnings are the figure Universal Credit used, after the minimum income floor
+  # Reg 26(1)(a). The two earnings figures are inputs.
+  period: 2021
+  absolute_error_margin: 0.01
+  input: &floor
+    people:
+      trader:
+        age: 40
+        self_employment_income: 5_000
+        uc_individual_earned_income_before_mif: 5_000
+        uc_individual_earned_income: 9_000
+    benunits:
+      benunit:
+        members: [trader]
+        council_tax_reduction_working_age_has_universal_credit: true
+    households:
+      household:
+        members: [trader]
+        region: SCOTLAND
+        country: SCOTLAND
+  output:
+    council_tax_reduction_working_age_earned_income: 9_000
+    council_tax_reduction_working_age_earnings_disregard: 0
+
+- name: Scotland 2022-23, earnings leave out the minimum income floor and £5 a week is disregarded
+  # SSI 2021/249 regs 49 and 51(2) and Sch 3.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *floor
+  output:
+    council_tax_reduction_working_age_earned_income: 5_000
+    council_tax_reduction_working_age_earnings_disregard: 260
+
+- name: Scotland 2021-22, income tax comes off a pension without Universal Credit
+  # Sch 4 para 3. Tax on 2,430 over the 12,570 allowance: 19% x 2,097 + 20% x 333
+  # = 465.03. Applicable amount (74.70 + 2 x 85.75) x 52 = 12,802.40. Excess
+  # 15,000 - 465.03 - 12,802.40 = 1,732.57. Reduction 975 - 346.51. The family
+  # claims no tax credits.
+  period: 2021
+  absolute_error_margin: 0.01
+  input: &pension_family
+    people:
+      parent:
+        age: 58
+        private_pension_income: 15_000
+      elder:
+        age: 14
+      younger:
+        age: 12
+    benunits:
+      benunit:
+        members: [parent, elder, younger]
+        would_claim_uc: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [parent, elder, younger]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 975
+        rent: 0
+        savings: 0
+  output:
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_unearned_income: 15_000
+    council_tax_reduction_working_age_unearned_income_tax: 465.03
+    council_tax_reduction_working_age_applicable_amount: 12_802.40
+    council_tax_reduction_working_age_applicable_income: 14_534.97
+    council_tax_reduction: 628.49
+
+- name: Scotland 2022-23, the pension counts before tax
+  # SSI 2021/249 reg 57 has no tax disregard. Applicable amount
+  # (77 + 2 x 88.50) x 52 = 13,208. Reduction 975 - 20% x 1,792.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *pension_family
+  output:
+    council_tax_reduction_working_age_applicable_amount: 13_208
+    council_tax_reduction_working_age_applicable_income: 15_000
+    council_tax_reduction: 616.60
+
+- name: Scotland 2021-22, income tax comes off a lodger's rent without Universal Credit
+  # Sch 4 paras 3 and 25. Rent of £175 a week less £20 is 8,060. The pension uses
+  # up the personal allowance, so tax falls on 9,100 - 7,500 = 1,600, at 19%: 304.
+  # Income 12,570 + 8,060 - 304 = 20,326. Applicable amount
+  # (74.70 + 3 x 85.75) x 52 = 17,261.40. Reduction 1,300 - 20% x 3,064.60. Two
+  # adults, so no discount.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 58
+        is_household_head: true
+        private_pension_income: 12_570
+      eldest:
+        age: 14
+      second:
+        age: 12
+      youngest:
+        age: 10
+      lodger:
+        age: 35
+        rent_paid_as_lodger: 9_100
+        householder_relationship: NOT_CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      family:
+        members: [parent, eldest, second, youngest]
+        would_claim_uc: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        would_claim_council_tax_reduction: true
+      lodger_family:
+        members: [lodger]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, eldest, second, youngest, lodger]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_300
+        rent: 0
+        savings: 0
+  output:
+    benunits:
+      family:
+        council_tax_reduction_home_letting_income: 8_060
+        council_tax_reduction_non_dep_deductions: 0
+        council_tax_reduction_working_age_applicable_amount: 17_261.40
+        council_tax_reduction_working_age_applicable_income: 20_326
+    council_tax_reduction: 687.08
+
+- name: Scotland 2021-22, childcare charges never come off maintenance
+  # Reg 27(1)(c). 16 hours at £9.62: 8,000 less the 25 x 52 lone parent disregard
+  # is 6,700. Charges are 9,000, or £173.08 a week, under the £175 limit. They use
+  # up the earnings and stop there. Maintenance counts less £15 a week (Sch 4 para
+  # 48): 9,720. Applicable amount (74.70 + 85.75) x 52 = 8,343.40. Reduction
+  # 975 - 20% x 1,376.60. The family claims no tax credits.
+  period: 2021
+  absolute_error_margin: 0.01
+  input: &childcare_family
+    people:
+      parent: &nursery_parent
+        age: 35
+        employment_income: 8_000
+        weekly_hours: 16
+        spousal_maintenance_income: 10_500
+      child: &nursery_child
+        age: 2
+        childcare_expenses: 9_000
+    benunits:
+      benunit: &nursery_claim
+        members: [parent, child]
+        would_claim_uc: false
+        would_claim_tfc: false
+        working_tax_credit: 0
+        child_tax_credit: 0
+        would_claim_council_tax_reduction: true
+    households:
+      household: &nursery_home
+        members: [parent, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 975
+        rent: 0
+        savings: 0
+  output:
+    council_tax_reduction_working_age_childcare_deduction: 9_000
+    council_tax_reduction_working_age_unearned_income: 9_720
+    council_tax_reduction_working_age_applicable_amount: 8_343.40
+    council_tax_reduction_working_age_applicable_income: 9_720
+    council_tax_reduction: 699.68
+
+- name: Scotland 2021-22, charges that earnings can't cover come off Child Tax Credit
+  # Reg 27(1)(c) and (2). The 2,300 left over comes off 3,000 of Child Tax Credit,
+  # so 700 of it counts: 9,720 + 700. Reduction 975 - 20% x 2,076.60. The credit is
+  # an input, to test this rule, and not what the family would be awarded.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *nursery_parent
+      child: *nursery_child
+    benunits:
+      benunit:
+        <<: *nursery_claim
+        child_tax_credit: 3_000
+    households:
+      household: *nursery_home
+  output:
+    council_tax_reduction_working_age_applicable_income: 10_420
+    council_tax_reduction: 559.68
+
+- name: Scotland 2022-23, charges come off all income
+  # SSI 2021/249 reg 38(2): 6,700 + 9,720 - 9,000 = 7,420, under the applicable
+  # amount of (77 + 88.50) x 52 = 8,606.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *childcare_family
+  output:
+    council_tax_reduction_working_age_applicable_amount: 8_606
+    council_tax_reduction_working_age_applicable_income: 7_420
+    council_tax_reduction: 975
+
+- name: Scotland 2021-22, the award's own earnings figure counts where it is entered
+  # Reg 26(1)(a) takes the calculation made for the award. That figure is 23,000,
+  # though the pay entered would give less. The award is 16,790 - 63% x 23,000 =
+  # 2,300, and income is 25,300. Ordinary reduction: 20% of the 8,510 above 16,790
+  # is over the £1,640 bill, so nil. Band E: 1,640 - 1,640 / 1.075 - 20% x (25,300 -
+  # 24,908) = 36.02.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 20_000
+        weekly_hours: 35
+      partner:
+        age: 40
+    benunits:
+      benunit:
+        members: [worker, partner]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+        uc_maximum_amount: 16_790
+        uc_earned_income_before_work_allowance: 23_000
+        uc_unearned_income: 0
+    households:
+      household:
+        members: [worker, partner]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax_band: E
+        council_tax: 1_640
+        savings: 0
+  output:
+    universal_credit: 2_300
+    council_tax_reduction_working_age_applicable_income: 25_300
+    council_tax_reduction: 36.02
+
+- name: Scotland 2021-22, an award entered for one family leaves the other families' rules alone
+  # Both people earn 6,000. The first has an award of 858.12 paid and 300 taken from
+  # it: 1,158.12 in all, so income of 7,158.12 against 4,938.12, and 1,000 - 444 =
+  # 556. The second has no award: 6,000 - 5 x 52 = 5,740 against 74.70 x 52 =
+  # 3,884.40, and 1,000 - 371.12 = 628.88.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_award:
+        age: 40
+        employment_income: 6_000
+        weekly_hours: 12
+      without:
+        age: 40
+        employment_income: 6_000
+        weekly_hours: 12
+    benunits:
+      with_award:
+        members: [with_award]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        universal_credit: 858.12
+        uc_deductions: 300
+      without:
+        members: [without]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      with_award:
+        members: [with_award]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_000
+        rent: 0
+        savings: 0
+      without:
+        members: [without]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_000
+        rent: 0
+        savings: 0
+  output:
+    council_tax_reduction_working_age_has_universal_credit: [true, false]
+    council_tax_reduction_working_age_applicable_amount: [4_938.12, 3_884.40]
+    council_tax_reduction_working_age_applicable_income: [7_158.12, 5_740]
+    council_tax_reduction: [556, 628.88]
