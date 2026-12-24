@@ -550,3 +550,142 @@
   output:
     student_support_child_net_income: [0, 2_600, 14_194]
     childcare_grant: [3_313.24, 0, 0]
+
+- name: Case 22, entered National Insurance on a child's sick pay does not come off the wages.
+  # Wages of 12,000 are below the 12,570 at which National Insurance starts.
+  # With 1,000 of sick pay it is 8% of 430 = 34.40, all because of the sick
+  # pay. Entered or worked out, the wages of 12,000 count in full:
+  # 10,380.24 - (12,000 - 9,727) = 8,107.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: *student
+      child_1:
+        age: 5
+        childcare_expenses: 15_000
+      child_2:
+        age: 17
+        current_education: UPPER_SECONDARY
+        employment_income: 12_000
+        statutory_sick_pay: 1_000
+        national_insurance: 34.40
+    benunits: &working_child_benunit
+      family:
+        members: [student, child_1, child_2]
+    households: &working_child_household
+      home:
+        members: [student, child_1, child_2]
+        country: ENGLAND
+  output:
+    student_support_child_net_income: [0, 0, 12_000]
+    childcare_grant: [8_107.24, 0, 0]
+
+- name: Case 23, entered Income Tax comes off less the tax on a disregarded benefit, and never below nil.
+  # The 2,000 of Employment and Support Allowance adds 20% of 1,430 = 286 to
+  # the tax of a child with wages of 12,000. Only 100 is entered, so nothing
+  # comes off: 12,000. Beside wages of 15,000 it adds 400. Of the 1,000 entered,
+  # 600 comes off, with National Insurance of 8% of 2,430 = 194.40: 14,205.60.
+  # Without the allowance, all of an entered 300 comes off 12,000: 11,700.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student_small: *student
+      worker_small:
+        <<: *worker
+        esa_contrib_reported: 2_000
+        income_tax: 100
+      student_large: *student
+      worker_large:
+        <<: *worker
+        employment_income: 15_000
+        esa_contrib_reported: 2_000
+        income_tax: 1_000
+      student_plain: *student
+      worker_plain:
+        <<: *worker
+        income_tax: 300
+    benunits:
+      small:
+        members: [student_small, worker_small]
+      large:
+        members: [student_large, worker_large]
+      plain:
+        members: [student_plain, worker_plain]
+    households:
+      home_small:
+        members: [student_small, worker_small]
+        country: ENGLAND
+      home_large:
+        members: [student_large, worker_large]
+        country: ENGLAND
+      home_plain:
+        members: [student_plain, worker_plain]
+        country: ENGLAND
+  output:
+    student_support_child_net_income: [0, 12_000, 0, 14_205.60, 0, 11_700]
+
+- name: Case 24, maintenance that a child pays and a trading loss do not come off the child's income.
+  # Reg 42(2) takes only tax and social security contributions off. No tax is
+  # due on 12,000. 10,380.24 - (12,000 - 9,727) = 8,107.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: *student
+      child_1:
+        age: 5
+        childcare_expenses: 15_000
+      child_2:
+        age: 17
+        current_education: UPPER_SECONDARY
+        employment_income: 12_000
+        maintenance_expenses: 1_000
+        trading_loss: 700
+    benunits: *working_child_benunit
+    households: *working_child_household
+  output:
+    student_support_child_net_income: [0, 0, 12_000]
+    childcare_grant: [8_107.24, 0, 0]
+
+- name: Case 25, a child's voluntary National Insurance does not come off.
+  # Class 3 contributions are not payable on the 12,000 of wages.
+  # 10,380.24 - (12,000 - 9,727) = 8,107.24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student: *student
+      child_1:
+        age: 5
+        childcare_expenses: 15_000
+      child_2:
+        age: 19
+        current_education: UPPER_SECONDARY
+        employment_income: 12_000
+        ni_class_3: 500
+    benunits: *working_child_benunit
+    households: *working_child_household
+  output:
+    national_insurance: [0, 0, 500]
+    student_support_child_net_income: [0, 0, 12_000]
+    childcare_grant: [8_107.24, 0, 0]
+
+- name: Case 26, income entered for another adult dependant counts only with the input that says there is one.
+  # Case 10 enters both. Here 12,000 is entered alone, so the full 10,380.24 is
+  # payable, below 85% of 15,000 (12,750).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        <<: *student
+        adult_dependants_grant_other_adult_income: 12_000
+      child:
+        age: 5
+        childcare_expenses: 15_000
+    benunits: *lone_parent_benunit
+    households: *lone_parent_household
+  output:
+    childcare_grant: [10_380.24, 0]
