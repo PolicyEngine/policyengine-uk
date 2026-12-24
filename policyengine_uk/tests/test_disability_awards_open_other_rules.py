@@ -285,3 +285,14 @@ def test_only_a_member_under_pension_age_brings_the_premium():
     ]
     result = simulate(families, 2026).calculate("disability_premium", 2026)
     assert list(result) == pytest.approx([0, 64.00 * 52, 64.00 * 52, 0], abs=0.02)
+
+
+def test_scottish_children_keep_tax_free_childcare_terms_after_transfer():
+    # GOV.UK lists Child and Adult Disability Payment for Scotland.
+    for year in (2024, 2026):
+        families = [([PARENT, child(age=14, dla_sc_category="MIDDLE")], "SCOTLAND")]
+        simulation = simulate(families, year)
+        if year == 2026:
+            assert simulation.calculate("child_disability_payment", year)[1] > 0
+        eligible = simulation.calculate("tax_free_childcare_child_age_eligible", year)
+        assert eligible[1]

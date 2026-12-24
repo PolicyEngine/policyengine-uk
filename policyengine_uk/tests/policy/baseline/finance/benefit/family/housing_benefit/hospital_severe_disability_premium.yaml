@@ -1755,7 +1755,8 @@
     housing_benefit_special_earnings_disregard: 520
 - name: Working-age couple who receive PIP keep the £20 disregard when patient-attributed carers remove the premium
   # Receipt of PIP gives the disability premium (SR 2006/405 Sch 4 para
-  # 13(1)(a)), which supplies the £20: 64.00 * 52 = 3,328.
+  # 13(1)(a)), which supplies the £20: 64.00 * 52 = 3,328. Para 13(9) rules it out
+  # for a claimant with limited capability for work, which nobody here has.
   period: 2026
   absolute_error_margin: 0.01
   input:

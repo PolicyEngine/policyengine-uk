@@ -1,4 +1,4 @@
-description: Claimants and partners under the qualifying age for State Pension Credit qualify for the legacy disability premium by receiving any of these benefits, or by being blind. The model has no variable for two others on the government's list, constant attendance allowance and the war pensioners' mobility supplement.
+description: Claimants and partners under the qualifying age for State Pension Credit qualify for the legacy disability premium by receiving any of these benefits, or by being blind. Three others on the government's list are left out. The model has no variable for constant attendance allowance or the war pensioners' mobility supplement, and its Working Tax Credit disability element already needs the generic disability input, which gives the premium by itself.
 metadata:
   economy: false
   label: Legacy benefit disability premium qualifying benefits

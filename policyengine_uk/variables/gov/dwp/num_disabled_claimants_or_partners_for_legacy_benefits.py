@@ -6,9 +6,11 @@ def meets_legacy_disability_premium_condition(person, period, parameters):
 
     A person under the qualifying age for State Pension Credit qualifies with
     a listed benefit or blindness, whether or not the generic disability input
-    is set. The generic input and the two Scottish payments count at any age,
-    because Scotland's Council Tax Reduction has had no age limit since June
-    2022 (S.S.I. 2022/161)."""
+    is set. The generic input and the two Scottish payments still count at any
+    age, in every scheme. Housing Benefit has an age limit for them too, but
+    Scotland's Council Tax Reduction, which shares this test, dropped its age
+    limit for the enhanced premium in June 2022 (S.S.I. 2022/161), so a limit
+    here needs a separate test for each scheme."""
     premia = parameters(period).gov.dwp.disability_premia
     qualifying_award = (
         add(person, period, premia.disability_qualifying_benefits) > 0
