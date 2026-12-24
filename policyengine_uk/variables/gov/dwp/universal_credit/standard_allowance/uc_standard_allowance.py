@@ -2,16 +2,12 @@ from policyengine_uk.model_api import *
 
 
 def annual_standard_allowance(standard_allowance, claimant_type):
-    """Twelve monthly amounts, less a temporary increase in the months that
-    did not have it.
-
-    ``standard_allowance`` is the parameter node. Its amounts are those in
-    force at the start of the tax year."""
+    """Twelve monthly amounts, plus a temporary increase in the months that
+    have it. ``standard_allowance`` is the parameter node."""
     increase = standard_allowance.temporary_increase
-    months_without = MONTHS_IN_YEAR - increase.months
     return (
         standard_allowance.amount[claimant_type] * MONTHS_IN_YEAR
-        - increase.amount * months_without
+        + increase.amount * increase.months
     )
 
 

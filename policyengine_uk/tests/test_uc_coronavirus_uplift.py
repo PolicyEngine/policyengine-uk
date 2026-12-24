@@ -1,6 +1,8 @@
 """The £20-a-week Universal Credit uplift, 2020 to 2021 (#3412).
 
-SI 2020/371 reg 3 replaced the standard allowance for the whole of 2020-21.
+SI 2020/371 reg 3, with SI 2020/397 reg 2(1), replaced the standard allowance
+from the first assessment period ending on or after 6 April 2020 to the end of
+that tax year.
 SI 2021/313 reg 2(1) added £86.67 for each assessment period ending from 6
 April to 5 October 2021: six of the twelve that end in 2021-22.
 """
@@ -90,14 +92,30 @@ def test_a_reform_to_its_length(months, gain):
     assert list(result) == pytest.approx(expected, abs=0.01)
 
 
-def test_a_reform_to_another_years_amount_is_used_as_given():
-    reform = {
-        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": {"2024": 500}
-    }
-    result = simulate([[40]], 2024, reform=reform).calculate(
-        "uc_standard_allowance", 2024
+@pytest.mark.parametrize(
+    "year, amount, expected",
+    [
+        (2024, 500, 6_000),
+        # In 2021-22 the increase comes on top of the reformed amount.
+        (2021, 500, 6_000 + 520.02),
+        (2021, 324.84, 4_418.10),
+        (2021, 0, 520.02),
+    ],
+)
+def test_a_reform_to_the_amount(year, amount, expected):
+    path = "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD"
+    simulation = simulate([[40]], year, reform={path: {str(year): amount}})
+    result = simulation.calculate("uc_standard_allowance", year)
+    assert list(result) == pytest.approx([expected], abs=0.01)
+
+
+@pytest.mark.parametrize("increase", [0, 100])
+def test_a_reform_to_the_increase_moves_the_allowance_the_same_way(increase):
+    reform = {f"{INCREASE}.amount": {"2021": increase}}
+    result = simulate([[40]], 2021, reform=reform).calculate(
+        "uc_standard_allowance", 2021
     )
-    assert list(result) == pytest.approx([6_000])
+    assert list(result) == pytest.approx([324.84 * 12 + 6 * increase], abs=0.01)
 
 
 @settings(
