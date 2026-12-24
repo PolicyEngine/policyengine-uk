@@ -13,10 +13,12 @@ class uc_carer_element_included_for_claimant(Variable):
         "respect of this person. Only a claimant (`is_uc_assessed_claimant`, "
         "less the other member of a single claim under reg. 3(3)) "
         "who has regular and substantial caring responsibilities for a "
-        "severely disabled person (`is_carer_for_benefits`) qualifies, so a "
-        "child or qualifying young person who cares does not. A claimant in "
-        "respect of whom the award's LCWRA element is included has only that "
-        "element. The LCWRA element is one per award; where it is included "
+        "severely disabled person "
+        "(`uc_has_regular_and_substantial_caring_responsibilities`) "
+        "qualifies, so a child or qualifying young person who cares does "
+        "not. A claimant in respect of whom the award's LCWRA element is "
+        "included has only that element. The LCWRA element is one per award; "
+        "where it is included "
         "(`uc_LCWRA_element` positive) and more than one claimant has limited "
         "capability for work and work-related activity, the model takes it "
         "to be included in respect of one who is not a carer if there is "
@@ -57,7 +59,9 @@ class uc_carer_element_included_for_claimant(Variable):
         claimant = person(
             "is_uc_assessed_claimant", period
         ) & ~other_member_of_single_claim(person, period)
-        carer = claimant & person("is_carer_for_benefits", period)
+        carer = claimant & person(
+            "uc_has_regular_and_substantial_caring_responsibilities", period
+        )
         limited_capability = claimant & person("uc_limited_capability_for_WRA", period)
         # Reg. 29(4): a carer with limited capability "(and, in the case of
         # joint claimants, the LCWRA element has not been included in respect
