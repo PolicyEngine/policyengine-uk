@@ -92,15 +92,16 @@ def test_income_of_exactly_100_000_does_not_exceed_the_childcare_limit(year, reg
 
 
 def test_gift_aid_brings_income_down_to_exactly_100_000():
-    # A gift of £x is £1.25x gross, so pay of £100,000 plus that is exactly
-    # £100,000 of adjusted net income.
+    # A gift of £x is £1.25x gross, so income of £100,000 plus that is exactly
+    # £100,000 of adjusted net income. Income stays below £131,072, above which
+    # a 32-bit number can't hold each penny.
     families, expected = [], []
-    for gift_pence in range(40_004, 6_000_000, 99_996):
+    for gift_pence in (100_004, 1_000_040, 2_479_996):
         for pence, within in ((-1, True), (0, True), (1, False)):
-            pay = 10_000_000 + gift_pence * 5 // 4 + pence
-            member = {"employment_income": pay / 100, "gift_aid": gift_pence / 100}
-            families.append(([member, CHILD], {}))
-            expected.append(within)
+            for incomes in three_incomes(10_000_000 + gift_pence * 5 // 4 + pence):
+                member = {**incomes, "gift_aid": gift_pence / 100}
+                families.append(([member, CHILD], {}))
+                expected.append(within and incomes["employment_income"] >= 10_574.72)
     simulation = simulate(2026, families)
     result = of_first_members(
         simulation, "tax_free_childcare_meets_income_requirements", 2026, families

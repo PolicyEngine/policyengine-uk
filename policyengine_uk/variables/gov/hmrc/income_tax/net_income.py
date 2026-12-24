@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import net_income_from_adjusted_net_income
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount_if_unique
 from policyengine_uk.utils.supplied_inputs import supplied_input
 
 
@@ -34,6 +34,10 @@ class net_income(Variable):
         # personal allowances, Gift Aid's ANI adjustment and tax rate limits.
         return max_(
             0,
-            exact_amount(person("net_income_before_trade_loss_relief", period))
-            - exact_amount(person("trade_loss_relief_against_general_income", period)),
+            exact_amount_if_unique(
+                person("net_income_before_trade_loss_relief", period)
+            )
+            - exact_amount_if_unique(
+                person("trade_loss_relief_against_general_income", period)
+            ),
         )

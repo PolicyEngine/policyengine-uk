@@ -6,7 +6,7 @@ from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
 )
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount_if_unique
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     cps_baseline_marriage_allowance_debit as baseline_debit_input,
@@ -260,7 +260,7 @@ def add_exact_with_statutory_marriage_allowance(person, period, names, list_name
     """The same sum, added in 64 bits from the amounts the stored 32-bit
     numbers stand for, so that whole pennies add up to whole pennies."""
     return sum(
-        exact_amount(
+        exact_amount_if_unique(
             add_with_statutory_marriage_allowance(person, period, [name], list_name)
         )
         for name in names

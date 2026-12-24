@@ -7,6 +7,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from policyengine_uk.utils.single_precision import (
+    exact_amount_if_unique,
     exact_pence,
     exact_weekly_pence,
     lower_bound,
@@ -70,3 +71,14 @@ def test_zero_raises_no_underflow_warning():
         assert exact_pence(np.float32(0), 0) == 0
     assert low < 0 < high
     assert np.float32(low) == 0 and np.float32(high) == 0
+
+
+def test_pennies_are_recovered_only_where_one_amount_fits():
+    # £178,700.01 and £178,700.02 are the same 32-bit number, 178,700.015625,
+    # so it stays as stored. Below £131,072 each penny has its own number.
+    assert np.float32(178_700.01) == np.float32(178_700.02)
+    stored = np.array([178_700.01, -178_700.01, 131_071.99, -75_516.70, 0])
+    np.testing.assert_array_equal(
+        exact_amount_if_unique(stored),
+        [178_700.015625, -178_700.015625, 131_071.99, -75_516.70, 0],
+    )

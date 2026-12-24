@@ -2,7 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     add_exact_with_statutory_marriage_allowance,
 )
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount_if_unique
 
 
 class net_income_before_trade_loss_relief(Variable):
@@ -33,5 +33,5 @@ class net_income_before_trade_loss_relief(Variable):
             "adjusted_net_income_components",
         )
         if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-            income = income + exact_amount(person("basic_income", period))
+            income = income + exact_amount_if_unique(person("basic_income", period))
         return income

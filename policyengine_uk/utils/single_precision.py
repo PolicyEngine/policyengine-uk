@@ -44,6 +44,22 @@ def exact_amount(stored):
     return exact_pence(stored) / 100
 
 
+def exact_amount_if_unique(stored):
+    """The whole-penny amount that a stored amount stands for, where only one
+    does, in 64 bits.
+
+    From £131,072 the 32-bit steps are wider than a penny, so a stored amount
+    can stand for two whole-penny amounts. It then stays as stored, which is
+    within half a step of either. Use this for amounts that are added or
+    subtracted before a limit is tested.
+    """
+    stored = np.asarray(stored, dtype=np.float32)
+    # The step at zero is subnormal, which numpy reports as an underflow.
+    with np.errstate(invalid="ignore", under="ignore"):
+        unique = np.spacing(np.abs(stored)) < 0.01
+    return np.where(unique, exact_amount(stored), stored.astype(np.float64))
+
+
 def exact_weekly_pence(stored):
     """The pence that a stored annual amount stands for, where the rules set
     it in whole pence a week."""

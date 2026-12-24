@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount_if_unique
 
 
 class total_income_charged_to_tax(Variable):
@@ -63,7 +63,9 @@ class total_income_charged_to_tax(Variable):
         # Employment income is held gross of pension contributions, and the
         # relief for net pay contributions is given through allowances.
         return (
-            exact_amount(person("net_income_before_trade_loss_relief", period))
+            exact_amount_if_unique(
+                person("net_income_before_trade_loss_relief", period)
+            )
             + losses_brought_forward_deducted
-            - exact_amount(person("net_pay_pension_relief", period))
+            - exact_amount_if_unique(person("net_pay_pension_relief", period))
         )
