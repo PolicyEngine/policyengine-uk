@@ -73,6 +73,7 @@ GOV_SPENDING_VARIABLES = [
     "tax_credit_covid_support_payment",
     "education_maintenance_allowance",
     "armed_forces_independence_payment",
+    "northern_ireland_benefit_cap_payment",
 ]
 
 

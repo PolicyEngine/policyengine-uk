@@ -1,0 +1,76 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_unit import has_sixteen_year_old_dependant
+
+
+class northern_ireland_benefit_cap_payment(Variable):
+    value_type = float
+    entity = BenUnit
+    label = "Northern Ireland benefit cap payment"
+    documentation = (
+        "The Welfare Supplementary Payment that pays Northern Ireland "
+        "families with children back what the benefit cap takes off. It "
+        "equals the reduction actually made to the award. For Housing "
+        "Benefit (SR 2016/178 regulations 4 and 4A) every such family gets "
+        "it from 2022-23. In 2016-17 to 2019-20 only continuing claimants "
+        "do "
+        "(meets_northern_ireland_benefit_cap_payment_continuing_claimant_condition), "
+        "and the regulations pay nothing in 2020-21 or 2021-22, apart from "
+        "the last weeks of that year. For Universal "
+        "Credit (SR 2025/60 regulations 18 and 19) it runs from 2025-26. "
+        "Both end with 2027-28. The Department for Communities also made "
+        "payments outside the regulations before they covered these cases; "
+        "the model leaves those out. In the years to 2019-20 the payment "
+        "couldn't rise above the first reduction, which the model doesn't "
+        "hold. The Housing Benefit payment also needs the person to have "
+        "lived in Northern Ireland on 6 November 2016 (regulation 13(c)), "
+        "which the model assumes."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/nisr/2016/178/regulation/4",
+        "https://www.legislation.gov.uk/nisr/2016/178/regulation/4A",
+        "https://www.legislation.gov.uk/nisr/2025/60/regulation/18/made",
+        "https://www.legislation.gov.uk/nisr/2025/60/regulation/19/made",
+    )
+
+    def formula(benunit, period, parameters):
+        p = parameters(period).gov.dfc.welfare_supplementary_payment.benefit_cap
+        country = benunit.household("country", period)
+        in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
+        # The two caps already count a 16-year-old dependant for the whole
+        # year, so the payments do too.
+        has_sixteen_year_old = has_sixteen_year_old_dependant(benunit, period)
+        has_housing_benefit_child = (
+            benunit.any(
+                benunit.members("is_child_or_young_person_for_legacy_benefits", period)
+            )
+            | has_sixteen_year_old
+        )
+        has_universal_credit_child = (
+            benunit(
+                "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+                period,
+            )
+            | has_sixteen_year_old
+        )
+        meets_entry_condition = (
+            not p.housing_benefit_continuing_claimants_only
+        ) | benunit(
+            "meets_northern_ireland_benefit_cap_payment_continuing_claimant_condition",
+            period,
+        )
+        housing_benefit_payment = (
+            benunit("housing_benefit_benefit_cap_reduction", period)
+            * has_housing_benefit_child
+            * meets_entry_condition
+            * p.housing_benefit
+        )
+        universal_credit_payment = (
+            benunit("uc_benefit_cap_reduction_after_floor", period)
+            * has_universal_credit_child
+            * p.universal_credit
+        )
+        return where(
+            in_northern_ireland, housing_benefit_payment + universal_credit_payment, 0
+        )

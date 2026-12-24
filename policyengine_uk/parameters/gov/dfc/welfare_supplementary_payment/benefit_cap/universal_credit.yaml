@@ -1,0 +1,12 @@
+description: Whether Northern Ireland's regulations pay families with children back what the benefit cap takes from their Universal Credit. SR 2025/60 pays it from 20 March 2025 until it ceases to have effect on 31 March 2028. Payments made before that rested on other powers, not on regulations.
+values:
+  2015-01-01: false
+  2025-03-20: true
+  2028-03-31: false
+metadata:
+  label: Northern Ireland benefit cap payment for Universal Credit in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Welfare Supplementary Payment (Universal Credit) Regulations (Northern Ireland) 2025, regulations 1 and 18 to 20
+      href: https://www.legislation.gov.uk/nisr/2025/60/made

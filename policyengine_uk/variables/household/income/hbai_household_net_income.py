@@ -99,6 +99,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
     # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
     "armed_forces_independence_payment",
+    "northern_ireland_benefit_cap_payment",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [

@@ -1394,6 +1394,13 @@ spending_heads:
     report_group: cost_of_living_support
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: northern_ireland_benefit_cap_payment
+    label: Northern Ireland benefit cap payment
+    variable: northern_ireland_benefit_cap_payment
+    entity: benunit
+    report_group: working_age_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: scottish_benefit_cap_mitigation
     label: Scottish benefit cap mitigation
     variable: scottish_benefit_cap_mitigation
