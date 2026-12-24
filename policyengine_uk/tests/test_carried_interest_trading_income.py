@@ -245,6 +245,65 @@ def test_means_tests_ignore_carried_interest_and_the_tax_on_it(region):
         )
 
 
+def test_universal_credit_ignores_the_lost_allowances():
+    # £300,000 of carried interest takes the Personal Allowance, and £60,000
+    # the couple's Marriage Allowance. Neither changes the award.
+    def award(single, couple):
+        people = [
+            manager(9_000, single, age=30),
+            manager(14_000, couple, age=30),
+            manager(3_000, 0, age=30),
+            {"age": 6},
+        ]
+        units = [["person_0"], ["person_1", "person_2", "person_3"]]
+        simulation = simulate(2026, people, benunits=units)
+        return [
+            simulation.calculate(name, 2026)
+            for name in ("universal_credit", "uc_income_tax_on_earnings")
+        ]
+
+    without, received = award(0, 0), award(300_000, 60_000)
+    assert without[0][1] > 0
+    for expected, actual in zip(without, received):
+        np.testing.assert_allclose(actual, expected, atol=0.05)
+
+
+def test_housing_benefit_split_at_october_2026_ignores_carried_interest():
+    # Housing Benefit works 2026-27 out in two parts for a home in specified
+    # accommodation, from the income before its annual deductions.
+    def award(carried):
+        claimant = manager(12_000, carried, age=45)
+        simulation = Simulation(
+            situation={
+                "people": {
+                    "person": {key: {2026: value} for key, value in claimant.items()}
+                },
+                "benunits": {
+                    "benunit": {
+                        "members": ["person"],
+                        "would_claim_housing_benefit": {2026: True},
+                        "would_claim_uc": {2026: False},
+                        "in_specified_or_temporary_accommodation": {2026: True},
+                    }
+                },
+                "households": {
+                    "household": {
+                        "members": ["person"],
+                        "region": {2026: "NORTH_EAST"},
+                        "rent": {2026: 7_000},
+                        "tenure_type": {2026: "RENT_FROM_COUNCIL"},
+                    }
+                },
+            }
+        )
+        return simulation.calculate("housing_benefit", 2026)[0]
+
+    without = award(0)
+    assert without > 0
+    assert award(20_000) == pytest.approx(without, abs=0.05)
+    assert award(50_000) == pytest.approx(without, abs=0.05)
+
+
 def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():
     """Income Tax and Class 4 match those on the same profits entered as
     self-employment above the trading allowance's reach."""
