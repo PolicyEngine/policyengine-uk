@@ -801,24 +801,30 @@ programs:
     category: Benefits
     agency: Treasury
     status: partial
-    coverage: England and Wales
+    coverage: England, Wales and Scotland
     variable: household_energy_payment
     budget: benefit
     parameter_prefix: gov.treasury.household_energy_payment
     verified_start_year: 2026
     verified_end_year: 2026
     notes: >-
-      One-off £100 paid by local authorities from January 2027 to households in
+      One-off £100 paid by local authorities in 2026-27 to households in
       council tax bands A to D in England (Budget 2026) and to households in
       bands A to D or receiving Council Tax Reduction in any band in Wales
-      (Welsh Government Household Energy Payment Scheme). The model has no
-      input for disabled band reduction (Wales Condition C) or council tax
-      exemptions (England covers most exempt households, while Wales excludes
-      exempt dwellings from its main scheme, so the model overstates Welsh
-      recipients slightly). It also omits local-authority discretionary funds
-      (£100 million in England and £8 million in Wales), Northern Ireland's
-      Home Heating Oil Support Scheme (no heating-fuel input) and Scotland's
-      optional reform at baseline.
+      (Welsh Government Household Energy Payment Scheme) and Scotland
+      (Scottish Government Local government finance circular 11/2026). The
+      model has no input for disabled band reduction (Wales Condition C, and
+      Scottish homes it brings down to band D) or council tax
+      exemptions (England covers most exempt households, Scotland covers some
+      exempt groups, and Wales excludes exempt dwellings from its main scheme,
+      so the model overstates recipients slightly in bands A to D and misses
+      Scottish exempt groups in bands E to H). It reads Council Tax Reduction
+      for the whole year, where Scotland tests it on 30 November 2026, and
+      does not simulate second adult rebate or Scotland's separate reduction
+      for bands E to H. It also omits local-authority
+      discretionary funds (£100 million in England and £8 million in Wales)
+      and Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
+      input).
 
   # --- Ofgem programs ---
   - id: energy_price_guarantee
