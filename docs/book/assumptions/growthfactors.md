@@ -155,12 +155,12 @@ A Northern Ireland household's rates bill equals its home's capital value times 
 
 ## Water and sewerage
 
-We project `water_and_sewerage_charges` by country. Households in England and Wales follow the average household bill from Ofwat. Households in Scotland follow Scottish Water's charges, which Scottish Water sets within limits from the Water Industry Commission for Scotland. Both series end at 2029-30 and keep that rate in later years. Northern Ireland has no domestic water charges, so any a dataset gives its households stay flat. These country routes run to the end of the dataset projection in 2032. From 2033 policyengine-core grows every household's charges by the Ofwat index the variable declares, in Scotland and Northern Ireland too. That index grows to 2074, the last year any growth series covers, so charges hold from 2075.
+We project `water_and_sewerage_charges` by country. Households in England and Wales follow the average household bill from Ofwat. Households in Scotland follow Scottish Water's charges, which Scottish Water sets within limits from the Water Industry Commission for Scotland. The England and Wales series ends at 2029-30 and keeps that rate in later years. The Scottish series runs to 2032-33. Northern Ireland has no domestic water charges, so any a dataset gives its households stay flat. These country routes run to the end of the dataset projection in 2032. From 2033 policyengine-core grows every household's charges by the Ofwat index the variable declares, in Scotland and Northern Ireland too. That index grows to 2074, the last year any growth series covers, so charges hold from 2075.
 
-| Fiscal year | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 |
-|-------------------|------|------|------|------|------|------|------|------|
-| England and Wales | 5.2% | 9.2% | 4.4% | 27.0% | 5.4% | 6.2% | 6.2% | 5.0% |
-| Scotland | 4.2% | 5.0% | 8.8% | 9.9% | 8.7% | 3.9% | 3.9% | 4.1% |
+| Fiscal year | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 |
+|-------------------|------|------|------|------|------|------|------|------|------|------|------|
+| England and Wales | 5.2% | 9.2% | 4.4% | 27.0% | 5.4% | 6.2% | 6.2% | 5.0% | 5.0% | 5.0% | 5.0% |
+| Scotland | 4.2% | 5.0% | 8.8% | 9.9% | 8.7% | 5.7% | 4.6% | 4.4% | 4.5% | 4.5% | 4.5% |
 
 ## House prices
 
