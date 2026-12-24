@@ -163,8 +163,9 @@ def test_another_persons_company_car_leaves_a_response_unchanged():
     # cap. With no company car, the second person's own employer NI schedule
     # and Class 1A stay the same, so their pay does not respond, as it would
     # not if they were the only person in the simulation. Their sacrifice above
-    # the 2,000 cap stops bearing employer NI (15% of 3,000 = 450), which a
-    # response worked out for everyone would return to them as pay.
+    # the 2,000 cap stops bearing employer NI (15% of 3,000 = 450). The model
+    # assumes that employers spread the cap's cost over everyone's pay
+    # (salary_sacrifice_broad_base_haircut), so it isn't returned to them.
     year = 2030
     case = situation(year, 80_000, price=50_000, emissions=0)
     case["people"]["no_car"] = {
@@ -343,3 +344,67 @@ def test_class_1a_change_preserves_zero_pay_and_the_cash_pay_floor(pay):
         values(simulation, "adjusted_employer_cost", 2030)[0]
         > values(simulation, "baseline_employer_cost", 2030)[0]
     )
+
+
+def test_another_persons_threshold_leaves_a_response_unchanged():
+    # The reform raises the salary sacrifice cap and the under-21 threshold. The
+    # adult's own rate, threshold and Class 1A stay the same, so their response
+    # is the same alone as beside an unrelated 20-year-old.
+    year = 2030
+    reform = {
+        "gov.hmrc.national_insurance.salary_sacrifice_pension_cap": {
+            "2030-04-06.2100-12-31": 10_000
+        },
+        "gov.hmrc.national_insurance.class_1.thresholds.upper_secondary_threshold": {
+            "2030-04-06.2100-12-31": 1_000
+        },
+    }
+    adult = {
+        "age": {year: 40},
+        "employment_income": {year: 60_000},
+        "pension_contributions_via_salary_sacrifice": {year: 5_000},
+    }
+    young = {"age": {year: 20}, "employment_income": {year: 30_000}}
+    changes = []
+    for people in ({"adult": adult}, {"adult": adult, "young": young}):
+        simulation = Simulation(
+            situation={
+                "people": people,
+                "benunits": {f"{name}_unit": {"members": [name]} for name in people},
+                "households": {f"{name}_home": {"members": [name]} for name in people},
+            },
+            reform=reform,
+        )
+        change = values(simulation, "employer_ni_fixed_employer_cost_change", year)
+        changes.append(change[0])
+    assert changes == [0, 0]
+
+
+def test_an_earner_under_16_bears_class_1a_without_class_1():
+    # SSCBA 1992 s. 6(1)(b): no secondary Class 1 on an earner under 16. The
+    # £50,000 car's benefit rises by £500, and 15% of that is £75. No Class 1
+    # is saved as pay falls, so pay falls by the whole £75.
+    simulation = Simulation(
+        situation=situation(2030, 60_000, age=15, price=50_000, emissions=0),
+        scenario=company_car_tax_rise_2030,
+    )
+    assert values(simulation, "ni_class_1_employer", 2030) == pytest.approx([0])
+    assert values(
+        simulation, "employer_ni_fixed_employer_cost_change", 2030
+    ) == pytest.approx([-75], abs=0.02)
+    assert_cost_agreement(simulation, 2030)
+    np.testing.assert_allclose(
+        values(simulation, "adjusted_employer_cost", 2030),
+        values(simulation, "baseline_employer_cost", 2030),
+        atol=0.02,
+        rtol=0,
+    )
+
+
+def test_an_employer_rate_change_leaves_pay_under_16_alone():
+    simulation = Simulation(
+        situation=situation(2026, 60_000, age=15, price=0, emissions=0),
+        reform={EMPLOYER_RATE: {"2026-04-06.2100-12-31": 0.16}},
+    )
+    assert values(simulation, "employer_ni_fixed_employer_cost_change", 2026) == [0]
+    assert_cost_agreement(simulation, 2026)
