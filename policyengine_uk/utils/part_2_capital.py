@@ -22,9 +22,7 @@ PART_2_OTHER_SOURCES = (
 )
 
 
-def part_2_capital_income_components(
-    person, period, *, council_disregard=None, use_pc_fallback=True
-):
+def part_2_capital_income_components(person, period, *, council_disregard=None):
     """Match the gross tag to its sources once, before any means test filters them."""
     income = max_(0, person("part_2_capital_income", period))
     if not income.any():
@@ -53,9 +51,7 @@ def part_2_capital_income_components(
     if council_disregard is not None:
         reported = person(council_disregard, period)
         disregard = where(
-            person(f"{council_disregard}_supplied", period),
-            reported,
-            where(use_pc_fallback, disregard, 0),
+            person(f"{council_disregard}_supplied", period), reported, disregard
         )
     return matched, pension, min_(max_(0, disregard), sum(matched.values()) + pension)
 
@@ -86,15 +82,10 @@ def allocate_part_2_disregard(matched, disregard):
     return counted, disregard
 
 
-def council_part_2_income(
-    benunit, period, members, applies, value, council_disregard, *, use_pc_fallback=True
-):
+def council_part_2_income(benunit, period, members, applies, value, council_disregard):
     """Return retained receipts and exclusions from pension and miscellaneous income."""
     matched, pension, disregard = part_2_capital_income_components(
-        benunit.members,
-        period,
-        council_disregard=council_disregard,
-        use_pc_fallback=use_pc_fallback,
+        benunit.members, period, council_disregard=council_disregard
     )
     if not matched:
         return {}, pension, pension

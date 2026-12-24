@@ -21,7 +21,7 @@ class part_2_capital_income_disregarded(Variable):
         "interest, discretionary trustee payments and personal-injury "
         "payments. Enter the annual amount. The input defaults to nil, "
         "and the formula caps it at the matched share of gross receipts. "
-        "On the general routes for Great Britain pension-age Housing Benefit "
+        "On the general routes for pension-age Housing Benefit "
         "and national pensioner Council Tax Reduction, supply the amounts "
         "under the relevant schedules in "
         "part_2_capital_income_disregarded_for_housing_benefit and "
@@ -61,11 +61,13 @@ class part_2_capital_income_disregarded_for_housing_benefit(Variable):
         "https://www.legislation.gov.uk/nisr/2006/406/schedule/6",
     )
     documentation = (
-        "Annual payment disregard on the general route (GB Schedule 5 or NI Schedule 6) "
-        "above £10,000 of Part 2 capital, capped at matched receipts. Set "
+        "Annual payment disregard on the general route, under Schedule 5 "
+        "paragraphs 11, 12, 14 and 15, or Schedule 6 paragraphs 12, 13, 15 "
+        "and 16 in Northern Ireland. It applies above £10,000 of Part 2 "
+        "capital, capped at matched receipts. Set "
         "part_2_capital_income_disregarded_for_housing_benefit_supplied "
         "to true to use this amount, including zero. Otherwise the Pension "
-        "Credit amount applies in Great Britain and zero in Northern Ireland."
+        "Credit amount applies."
     )
 
 
@@ -100,8 +102,7 @@ class part_2_capital_income_disregarded_for_housing_benefit_supplied(Variable):
     label = "Separate Part 2 disregard supplied for Housing Benefit"
     documentation = (
         "Use this person's part_2_capital_income_disregarded_for_housing_benefit, "
-        "including zero. If false, use part_2_capital_income_disregarded "
-        "in Great Britain and zero in Northern Ireland."
+        "including zero. If false, use part_2_capital_income_disregarded."
     )
 
 
