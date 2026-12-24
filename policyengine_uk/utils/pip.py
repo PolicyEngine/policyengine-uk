@@ -1,10 +1,12 @@
-"""Shared logic for the PIP component categories."""
+"""Shared logic for the PIP component points and categories."""
 
 import numpy as np
 from policyengine_core.periods import Period
 
 from policyengine_uk.model_api import select
 from policyengine_uk.utils.supplied_inputs import (
+    reads_nonderived_value,
+    redefines,
     supplied_input,
     supplied_input_periods,
 )
@@ -13,6 +15,143 @@ from policyengine_uk.variables.gov.dwp.pip.pip import PIPCategory
 # The default of the points inputs: the person was not assessed. Zero is an
 # assessment that scored no points.
 NOT_ASSESSED = -1
+
+# The activities in SI 2013/377 Schedule 1, Part 2 (daily living, "dl") and
+# Part 3 (mobility, "m"), in the order of the Schedule. The input
+# ``pip_{component}_{activity}`` holds the descriptor that applies to a person,
+# and ``descriptor_points.{activity}`` holds what each descriptor scores.
+ACTIVITIES = {
+    "dl": (
+        "preparing_food",
+        "taking_nutrition",
+        "managing_therapy",
+        "washing_and_bathing",
+        "managing_toilet_needs",
+        "dressing_and_undressing",
+        "communicating_verbally",
+        "reading_and_understanding",
+        "engaging_with_people",
+        "making_budgeting_decisions",
+    ),
+    "m": (
+        "planning_and_following_journeys",
+        "moving_around",
+    ),
+}
+# The first member of each descriptor Enum, NOT_GIVEN, and its default.
+NOT_GIVEN = 0
+
+
+def entries(person, variable: str, period: Period, missing) -> dict:
+    """What was entered for ``variable`` for ``period`` and earlier years.
+
+    Returns the array entered for the start of each year, earliest first. An
+    entry for one person is stored for everyone, with the variable's default,
+    ``missing``, for the others. So ``missing`` never counts as an entry, and
+    a year in which everyone has it is left out.
+    """
+    by_start = {}
+    for entry_period in supplied_input_periods(person, variable):
+        start = entry_period.start
+        if start > period.start:
+            break
+        values = supplied_input(person, variable, entry_period)
+        if values is None:
+            continue
+        values = np.asarray(values)
+        given = values != missing
+        if given.any():
+            by_start[start] = np.where(given, values, by_start.get(start, missing))
+    return by_start
+
+
+def latest_descriptors(person, period: Period, component: str):
+    """Each person's descriptors for ``component`` ("dl" or "m") in ``period``.
+
+    Returns two dictionaries. The first gives, for each activity, the index of
+    each person's latest descriptor for ``period`` or an earlier year. One
+    activity's descriptor carries forward when another activity gets a new
+    one, as inputs do. The second gives, for the start of each year with
+    descriptors, who has one for that year. An activity that nobody has a
+    descriptor for up to ``period`` is left out of the first; with none at
+    all, both are empty.
+    """
+    descriptors = {}
+    given_by_start = {}
+    for activity in ACTIVITIES[component]:
+        entered = entries(person, f"pip_{component}_{activity}", period, NOT_GIVEN)
+        if not entered:
+            continue
+        latest = np.full(person.count, NOT_GIVEN)
+        for start, values in entered.items():
+            given = values != NOT_GIVEN
+            latest = np.where(given, values, latest)
+            given_by_start[start] = given_by_start.get(start, False) | given
+        descriptors[activity] = latest
+    return descriptors, given_by_start
+
+
+def descriptor_points(person, descriptors, component: str, schedule):
+    """The points that ``descriptors`` (see ``latest_descriptors``) score.
+
+    ``schedule`` is the ``descriptor_points`` parameter node of a component.
+    Each activity adds the points of its one descriptor (SI 2013/377 regs 5(2)
+    and 6(2)). An activity with no descriptor adds nothing.
+    """
+    system = person.simulation.tax_benefit_system
+    total = np.zeros(person.count)
+    for activity, chosen in descriptors.items():
+        variable = system.get_variable(f"pip_{component}_{activity}")
+        scores = [
+            0 if item.index == NOT_GIVEN else schedule[activity][item.name]
+            for item in variable.possible_values
+        ]
+        total = total + np.array(scores, dtype=float)[chosen]
+    return total
+
+
+def activity_points(person, period: Period, parameters, component: str):
+    """Each person's points for the activities, or ``NOT_ASSESSED``.
+
+    They come from the person's descriptors, or from the
+    ``pip_{component}_activity_points`` entered for them, whichever is for
+    the later year. Points entered for a year replace the descriptors of that
+    year.
+
+    A person whose award uses the Adult Disability Payment schedule is scored
+    on it: SSI 2022/54 schedule 1 has the same activities and descriptors.
+    """
+    points = np.full(person.count, float(NOT_ASSESSED))
+    descriptors, given_by_start = latest_descriptors(person, period, component)
+    entered = entries(person, f"pip_{component}_activity_points", period, NOT_ASSESSED)
+    if given_by_start:
+        gov = parameters(period).gov
+        name = {"dl": "daily_living", "m": "mobility"}[component]
+        scored = descriptor_points(
+            person, descriptors, component, gov.dwp.pip[name].descriptor_points
+        )
+        uses_adp = person("uses_adp", period)
+        if uses_adp.any():
+            adp = gov.social_security_scotland.adult_disability_payment[name]
+            adp_scored = descriptor_points(
+                person, descriptors, component, adp.descriptor_points
+            )
+            scored = np.where(uses_adp, adp_scored, scored)
+    for start in sorted({*given_by_start, *entered}):
+        if start in given_by_start:
+            points = np.where(given_by_start[start], scored, points)
+        if start in entered:
+            points = np.where(entered[start] != NOT_ASSESSED, entered[start], points)
+    return points
+
+
+def category_from_points(points, thresholds):
+    """The index of the category that ``points`` reach."""
+    return select(
+        [points >= thresholds.enhanced, points >= thresholds.standard],
+        [PIPCategory.ENHANCED.index, PIPCategory.STANDARD.index],
+        default=PIPCategory.NONE.index,
+    )
 
 
 def pip_category(
@@ -41,6 +180,9 @@ def pip_category(
     another person's carried category alone. A category supplied for a year
     is stored for the whole population, so it applies to everyone that year,
     with NONE for anyone not given one, as before the points existed.
+
+    This leaves out the activity points: ``with_descriptors`` puts in the
+    category of each person who has any.
     """
     category_variable = f"pip_{component}_category"
     points_variable = f"pip_{component}_points"
@@ -74,12 +216,181 @@ def pip_category(
             points_are_newer,
         )
 
-    from_points = select(
-        [points >= thresholds.enhanced, points >= thresholds.standard],
-        [PIPCategory.ENHANCED.index, PIPCategory.STANDARD.index],
-        default=PIPCategory.NONE.index,
-    )
+    from_points = category_from_points(points, thresholds)
     if category_period is None:
         return from_points
     carried = np.asarray(supplied_input(person, category_variable, category_period))
     return np.where(points_are_newer, from_points, carried)
+
+
+def _switched_off(person, name: str, period: Period) -> bool:
+    """Whether a reform neutralizes or abolishes ``name``, so that everyone
+    has its default."""
+    simulation = person.simulation
+    return simulation.tax_benefit_system.get_variable(
+        name
+    ).is_neutralized or simulation._abolished(name, period)
+
+
+def _formula_result(person, name: str, period: Period):
+    """What the formula of ``name`` gives, or None if it has none. The engine
+    doesn't run a formula for a year that has an input, so this does."""
+    simulation = person.simulation
+    variable = simulation.tax_benefit_system.get_variable(name)
+    result = simulation._run_formula(variable, person, period)
+    if result is None:
+        return None
+    return np.asarray(simulation._cast_formula_result(result, variable))
+
+
+def activity_evidence(person, period: Period, component: str):
+    """Each person's activity points for ``period``, and who has evidence of
+    them from which year.
+
+    The points are ``pip_{component}_activity_points``. Where those were
+    entered for ``period`` for some people, the others are worked out here.
+    The years are a dictionary from the start of each year to the people with
+    a descriptor, or activity points, entered for it.
+
+    Returns None if there is nothing to work out: nobody has a descriptor or
+    activity points for ``period`` or an earlier year, and neither a reform
+    nor a scenario sets the points another way.
+    """
+    # Imported when called, since these modules import this one.
+    from policyengine_uk.variables.gov.dwp.pip.pip_dl_activity_points import (
+        pip_dl_activity_points,
+    )
+    from policyengine_uk.variables.gov.dwp.pip.pip_m_activity_points import (
+        pip_m_activity_points,
+    )
+
+    name = f"pip_{component}_activity_points"
+    simulation = person.simulation
+    names = {f"pip_{component}_{activity}" for activity in ACTIVITIES[component]}
+    names.add(name)
+    years = {}
+    # Look at the names on record first: most simulations have none of these.
+    if any(
+        recorded in names
+        for recorded, _, _ in getattr(simulation, "_user_input_keys", None) or ()
+    ):
+        _, years = latest_descriptors(person, period, component)
+        for start, values in entries(person, name, period, NOT_ASSESSED).items():
+            years[start] = years.get(start, False) | (values != NOT_ASSESSED)
+    variable = {"dl": pip_dl_activity_points, "m": pip_m_activity_points}[component]
+    if (
+        not years
+        and not reads_nonderived_value(
+            person.get_holder(name), period, simulation.branch_name
+        )
+        and not redefines(person, variable, period)
+    ):
+        return None
+    if _switched_off(person, name, period):
+        return None
+
+    points = np.asarray(person(name, period))
+    if supplied_input(person, name, period) is not None:
+        worked_out = _formula_result(person, name, period)
+        if worked_out is not None:
+            points = np.where(points != NOT_ASSESSED, points, worked_out)
+    # Points with no entry behind them, which a reform or a scenario sets, are
+    # for the period itself.
+    undated = points != NOT_ASSESSED
+    for given in years.values():
+        undated &= ~given
+    if undated.any():
+        years[period.start] = years.get(period.start, False) | undated
+    return points, years
+
+
+def with_descriptors(
+    person,
+    period: Period,
+    thresholds,
+    component: str,
+    category,
+    *,
+    adp_category=None,
+):
+    """``category``, but worked out again for each person with activity points.
+
+    Those are the people who have a descriptor of ``component``, or
+    ``pip_{component}_activity_points``, for ``period`` or an earlier year
+    (``activity_evidence``). Each one's category comes from their own
+    entries. The latest year with an entry decides. Within a year, a category
+    other than NONE comes first, then total points, then activity points,
+    then descriptors.
+
+    An entry for one person is stored for the whole population, with the
+    default for everyone else, so a default is never evidence: not -1 points,
+    and not a category of NONE, in any year. Total points of zero say that
+    the person has no award.
+
+    ``adp_category`` names the Adult Disability Payment category input, which
+    comes before the PIP category for the same year. Everyone else keeps
+    ``category``. Returns the index of each category.
+    """
+    category = np.asarray(category)
+    evidence = activity_evidence(person, period, component)
+    if evidence is None:
+        return category
+    points, years = evidence
+
+    none = PIPCategory.NONE.index
+    # In the order they are applied within a year, the last one winning.
+    kinds = [
+        {
+            start: np.where(given, category_from_points(points, thresholds), -1)
+            for start, given in years.items()
+        },
+        {
+            start: np.where(
+                total != NOT_ASSESSED, category_from_points(total, thresholds), -1
+            )
+            for start, total in entries(
+                person, f"pip_{component}_points", period, NOT_ASSESSED
+            ).items()
+        },
+    ]
+    for variable in (f"pip_{component}_category", adp_category):
+        if variable is not None:
+            kinds.append(
+                {
+                    start: np.where(entered != none, entered, -1)
+                    for start, entered in entries(
+                        person, variable, period, none
+                    ).items()
+                }
+            )
+
+    own = np.full(person.count, none)
+    for start in sorted(set().union(*kinds)):
+        for by_start in kinds:
+            if start in by_start:
+                own = np.where(by_start[start] >= 0, by_start[start], own)
+    return np.where(points != NOT_ASSESSED, own, category)
+
+
+def award_category(person, period: Period, component: str):
+    """The index of the PIP category that each person's award is paid at.
+
+    This is ``pip_{component}_category``, except where that was given as an
+    input for ``period`` and a person with activity points has NONE there:
+    then it is what the variable's formula gives them.
+    """
+    name = f"pip_{component}_category"
+    category = np.asarray(person(name, period))
+    if supplied_input(person, name, period) is None or _switched_off(
+        person, name, period
+    ):
+        return category
+    evidence = activity_evidence(person, period, component)
+    if evidence is None:
+        return category
+    points, _ = evidence
+    left_out = (points != NOT_ASSESSED) & (category == PIPCategory.NONE.index)
+    if not left_out.any():
+        return category
+    own = _formula_result(person, name, period)
+    return category if own is None else np.where(left_out, own, category)
