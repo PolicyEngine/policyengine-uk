@@ -1,0 +1,332 @@
+https://www.legislation.gov.uk/uksi/2013/382/schedule/1/2015-04-15
+SCHEDULE 1
+Local housing allowance determinations
+Article 4
+Categories of accommodation
+(1)
+The categories of accommodation for which a rent officer is required to determine a local housing allowance in accordance with article 4 are—
+(a)
+accommodation where the tenant has the exclusive use of only one bedroom and where the tenancy provides for the tenant to share the use of one or more of—
+(i)
+a kitchen;
+(ii)
+a bathroom;
+(iii)
+a toilet; or
+(iv)
+a room suitable for living in;
+(b)
+accommodation where the tenant has the exclusive use of only one bedroom and exclusive use of a kitchen, a bathroom, a toilet and a room suitable for living in;
+(c)
+accommodation where the tenant has the use of only two bedrooms;
+(d)
+accommodation where the tenant has the use of only three bedrooms;
+(e)
+accommodation where the tenant has the use of only four bedrooms.
+Local housing allowance for category of accommodation in paragraph 1
+2)
+1)
+Subject to paragraph 5 (anomalous local housing allowances) the rent officer must determine a local housing allowance for each category of accommodation in paragraph 1 as follows.
+2)
+For the broad rental market areas listed in column 1 of the table in paragraph 6 the local housing allowance is—
+a)
+for a category of accommodation listed in column 2 in relation to that broad rental market area, either—
+i)
+the rate last determined increased by 4 per cent; or
+ii)
+the maximum local housing allowance for that category of accommodation listed in column (2) of the table in paragraph 4 (Maximum local housing allowance) where that is lower than or equal to the rate last determined increased by 4 per cent;
+b)
+for any category of accommodation not listed in column 2 of the table in paragraph 6 in relation to that broad rental market area, either—
+i)
+the rent at the 30th percentile determined in accordance with paragraph 3 (Rent at the 30th percentile); or
+ii)
+the rate last determined for that category of accommodation increased by 1 per cent. where that is lower than or equal to the rent at the 30th percentile determined in accordance with paragraph 3.
+3)
+For all other broad rental market areas the local housing allowance for a category of accommodation is, either—
+a)
+the rent at the 30th percentile determined in accordance with paragraph 3; or
+b)
+the rate last determined for that category of accommodation increased by 1 per cent. where that is lower than or equal to the rent at the 30th percentile determined in accordance with paragraph 3.
+4)
+Where the local housing allowance would otherwise not be a whole number of pence, it must be rounded to the nearest whole penny by disregarding any amount less than half a penny and treating any amount of half a penny or more as a whole penny.
+Rent at the 30th percentile
+(3)
+(1)
+The rent officer must determine the rent at the 30th percentile in accordance with the following sub-paragraphs.
+(2)
+The rent officer must compile a list of rents.
+3)
+The rent officer must compile a list of rents in ascending order of the monthly rents which, in the rent officer’s opinion, are payable—
+a)
+for accommodation let under an assured tenancy for each category of accommodation specified in paragraph 1; and
+b)
+in the 12 month period ending on the 30th day of the September preceding the date of the determination.
+(4)
+The list must include any rents which are of the same amount.
+(5)
+The criteria for including an assured tenancy on the list of rents in relation to each category of accommodation specified in paragraph 1 are that—
+(a)
+the accommodation let under the assured tenancy is in the broad rental market area for which the local housing allowance for that category of accommodation is being determined;
+(b)
+the accommodation is in a reasonable state of repair; and
+(c)
+the assured tenancy permits the tenant to use exclusively or share the use of, as the case may be, the same number and type of rooms as the category of accommodation in relation to which the list of rents is being compiled.
+6)
+Sub-paragraph (7) applies where the rent officer is not satisfied that the list of rents in respect of any category of accommodation would contain sufficient rents, payable in the 12 month period ending on the 30th day of the September preceding the date of the determination for accommodation in the broad rental market area, to enable a local housing allowance to be determined which is representative of the rents that a landlord might reasonably be expected to obtain in that area.
+(7)
+In a case where this sub-paragraph applies, the rent officer may add to the list rents for accommodation in the same category in other areas in which a comparable market exists.
+(8)
+Where rent is payable other than monthly the rent officer must use the figure which would be payable if the rent were to be payable monthly by calculating the rent for a year and dividing the total by 12.
+(9)
+When compiling the list of rents for each category of accommodation, the rent officer must—
+(a)
+assume that no-one had sought or is seeking the tenancy who would have been entitled to housing benefit under Part 7 of the Social Security Contributions and Benefits Act 1992 or universal credit under Part 1 of the Welfare Reform Act; and
+(b)
+exclude the amount of any rent which, in the rent officer's opinion, is fairly attributable to the provision of services performed or facilities (including the use of furniture) provided for, or rights made available to, the tenant and which would not be classed as service charge payments.
+(10)
+The rent at the 30th percentile in the list of rents (“R”) is determined as follows—
+(a)
+where the number of rents on the list is a multiple of 10, the formula is—
+R
+=
+the amount of the rent at P
++
+​
+the amount of the rent at P1
+2
+where—
+P is the position on the list found by multiplying the number of rents on the list by 3 and dividing by 10; and
+P1 is the following position on the list;
+(b)
+where the number of rents on the list is not a multiple of 10, the formula is—
+R
+=
+the amount of the rent at P2
+where P2 is the position on the list found by multiplying the number of rents on the list by 3 and dividing by 10 and rounding the result upwards to the nearest whole number.
+Maximum local housing allowance
+4)
+The maximum local housing allowance for each category of accommodation specified in the paragraph of this Schedule listed in column (1) is the amount specified for that category of accommodation in column (2).
+(1) Paragraph of this Schedule defining the category of accommodation
+|
+(2) Maximum local housing allowance for that category of accommodation
+|
+paragraph 1(a) (one bedroom, shared accommodation) | £1129.42 |
+paragraph 1(b) (one bedroom, exclusive use) | £1129.42 |
+paragraph 1(c) (two bedrooms) | £1310.13 |
+paragraph 1(d) (three bedrooms) | £1536.01 |
+paragraph 1(e) (four bedrooms) | £1807.07. |
+Anomalous local housing allowances
+(5)
+Where—
+(a)
+the rent officer has determined the local housing allowance for each of the categories of accommodation in paragraph 1 in accordance with the preceding paragraphs of this Schedule; and
+(b)
+the local housing allowance for a category of accommodation in paragraph 1(b) to (e) is lower than the local housing allowance for any of the categories of accommodation which precede it,
+that local housing allowance is to be the same as the highest local housing allowance which precedes it.
+(6)
+The table referred to in paragraph 2(2) of this Schedule is below.
+(1) Broad rental market area
+|
+(2) Paragraph of this Schedule defining the category of accommodation
+|
+Aberdeen and Shire | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+|
+Paragraph 1(1)(b)(one bedroom, exclusive use)
+Paragraph 1(1)(c)(two bedrooms)
+Paragraph 1(1)(d)(three bedrooms)
+Paragraph 1(1)(e)(four bedrooms)
+|
+Argyll and Bute | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Ashford | Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Aylesbury | Paragraph 1(1)(d)(three bedrooms) |
+Barnsley | Paragraph 1(1)(d)(three bedrooms) |
+Barrow-in-Furness | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Basingstoke | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Bedford | Paragraph 1(1)(c)(two bedrooms) |
+Birmingham | Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Blackwater Valley | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Blaenau Gwent | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Bolton and Bury | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Brighton and Hove | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Bristol | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Bury St Edmunds | Paragraph 1(1)(e)(four bedrooms) |
+Canterbury | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Central Greater Manchester | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Central London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Central Norfolk & Norwich | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Ceredigion | Paragraph 1(1)(c)(two bedrooms) |
+Chelmsford | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Cherwell Valley | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Chichester | Paragraph 1(1)(c)(two bedrooms) |
+Chilterns | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Crawley & Reigate | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+Darlington | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Doncaster | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Dover-Shepway | Paragraph 1(1)(e)(four bedrooms) |
+Dundee and Angus | Paragraph 1(1)(e)(four bedrooms) |
+East Cheshire | Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+East Lancs | Paragraph 1(1)(e)(four bedrooms) |
+East Thames Valley | Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Eastbourne | Paragraph 1(1)(e)(four bedrooms) |
+Eastern Staffordshire | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Fife | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Fylde Coast | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Grantham & Newark | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Greater Glasgow | Paragraph 1(1)(e)(four bedrooms) |
+Greater Liverpool | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Guildford | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(c)(two bedrooms) |
+Harlow & Stortford | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Herefordshire | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+High Weald | Paragraph 1(1)(d)(three bedrooms) |
+Hull & East Riding | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Huntingdon | Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Inner East London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Inner North London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Inner South East London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Inner South West London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Inner West London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Kings Lynn | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Lancaster | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Lothian | Paragraph 1(1)(c)(two bedrooms) |
+Luton | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Maidstone | Paragraph 1(1)(c)(two bedrooms) |
+Medway & Swale | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Merthyr Cynon | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Milton Keynes | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+Monmouthshire | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Neath Port Talbot | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Newbury | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Newport | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+North Clwyd | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+North Cornwall & Devon Borders | Paragraph 1(1)(e)(four bedrooms) |
+North Devon | Paragraph 1(1)(e)(four bedrooms) |
+North Nottingham | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+North West Kent | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+North West London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Northampton | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Outer East London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Outer North East London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Outer North London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Outer South East London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Outer South London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Outer South West London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Outer West London | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Peaks & Dales | Paragraph 1(1)(e)(four bedrooms) |
+Plymouth | Paragraph 1(1)(d)(three bedrooms) |
+Portsmouth | Paragraph 1(1)(e)(four bedrooms) |
+Reading | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Renfrewshire/ Inverclyde | Paragraph 1(1)(e)(four bedrooms) |
+Scarborough | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Scottish Borders | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Sheffield | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(e)(four bedrooms) |
+South Cheshire | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+South East Herts | Paragraph 1(1)(d)(three bedrooms) |
+South Lanarkshire | Paragraph 1(1)(e)(four bedrooms) |
+South West Essex | Paragraph 1(1)(e)(four bedrooms) |
+South West Herts | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(d)(three bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Southampton | Paragraph 1(1)(e)(four bedrooms) |
+Southend | Paragraph 1(1)(e)(four bedrooms) |
+Southern Greater Manchester | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Southport | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Staffordshire North | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Stevenage & North Herts | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Sussex East | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Swindon | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(d)(three bedrooms) |
+Taff Rhondda | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Teesside | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+Thanet | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Torfaen | Paragraph 1(1)(e)(four bedrooms) |
+Walton | Paragraph 1(1)(b)(one bedroom, exclusive use) |
+| Paragraph 1(1)(c)(two bedrooms) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Warwickshire South | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+West Cheshire | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+West Dunbartonshire | Paragraph 1(1)(e)(four bedrooms) |
+West Pennine | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(b)(one bedroom, exclusive use) |
+West Wiltshire | Paragraph 1(1)(d)(three bedrooms) |
+Winchester | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+Wolds and Coast | Paragraph 1(1)(a)(one bedroom, shared accommodation) |
+| Paragraph 1(1)(e)(four bedrooms) |
+Worcester North | Paragraph 1(1)(d)(three bedrooms) |
+Worthing | Paragraph 1(1)(e)(four bedrooms). |
+1992 c.4.
+Sch. 1 para. 6 inserted (13.1.2014) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2013 (S.I. 2013/2978), arts. 1, 4(3)(d)
+Sch. 1 para. 2 substituted (13.1.2014) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2013 (S.I. 2013/2978), arts. 1, 4(3)(a)
+Sch. 1 para. 3(3) substituted (13.1.2014) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2013 (S.I. 2013/2978), arts. 1, 4(3)(b)(i)
+Sch. 1 para. 3(6) substituted (13.1.2014) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2013 (S.I. 2013/2978), arts. 1, 4(3)(b)(ii)
+Sch. 1 para. 4 substituted (13.1.2014) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2013 (S.I. 2013/2978), arts. 1, 4(3)(c)
+Sch. 1 para. 4 substituted (8.1.2015) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2014 (S.I. 2014/3126), arts. 1, 4(5)(a)
+Sch. 1 para. 6 substituted (8.1.2015) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2014 (S.I. 2014/3126), arts. 1, 4(6), Schs. 3

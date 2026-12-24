@@ -1,0 +1,231 @@
+https://www.legislation.gov.uk/uksi/2006/214/regulation/31/2015-04-15
+PART 6
+Assessment of income and capital
+SECTION 2
+Income
+Treatment of child care charges
+(31)
+(1)
+This regulation applies where a claimant is incurring relevant child care charges and—
+(a)
+is a lone parent and is engaged in remunerative work;
+(b)
+is a member of a couple both of whom are engaged in remunerative work; or
+(c)
+is a member of a couple where one member is engaged in remunerative work and the other—
+(i)
+is incapacitated;
+(ii)
+is an in-patient in hospital; or
+(iii)
+is in prison (whether serving a custodial sentence or remanded in custody awaiting trial or sentence).
+(2)
+For the purposes of paragraph (1) and subject to paragraph (4), a person to whom paragraph (3) applies shall be treated as engaged in remunerative work for a period not exceeding 28 weeks during which he—
+(a)
+is paid statutory sick pay;
+(b)
+is paid short-term incapacity benefit at the lower rate under sections 30A to 30E of the Act;
+ba)
+is paid an employment and support allowance;
+(c)
+is paid income support on the grounds of incapacity for work under regulation 4ZA of, and paragraph 7 or 14 of Schedule 1B to, the Income Support Regulations; or
+(d)
+is credited with earnings on the grounds of incapacity for work or limited capability for work under regulation 8B of the Social Security (Credits) Regulations 1975.
+(3)
+This paragraph applies to a person who was engaged in remunerative work immediately before—
+(a)
+the first day of the period in respect of which he was first paid statutory sick pay, short-term incapacity benefit, an employment and support allowance or income support on the grounds of incapacity for work; or
+(b)
+the first day of the period in respect of which earnings are credited,
+as the case may be.
+(4)
+In a case to which paragraph (2)(c) or (d) applies, the period of 28 weeks begins on the day on which the person is first paid income support or on the first day of the period in respect of which earnings are credited, as the case may be.
+(5)
+Relevant child care charges are those charges for care to which paragraphs (6) and (7) apply, and shall be estimated on a weekly basis in accordance with paragraph (10).
+(6)
+The charges are paid by the claimant for care which is provided—
+(a)
+in the case of any child of the claimant's family who is not disabled, in respect of the period beginning on that child's date of birth and ending on the day preceding the first Monday in September following that child's fifteenth birthday; or
+(b)
+in the case of any child of the claimant's family who is disabled, in respect of the period beginning on that person's date of birth and ending on the day preceding the first Monday in September following that person's sixteenth birthday.
+(7)
+The charges are paid for care which is provided by one or more of the care providers listed in paragraph (8) and are not paid—
+(a)
+in respect of the child's compulsory education;
+(b)
+by a claimant to a partner or by a partner to a claimant in respect of any child for whom either or any of them is responsible in accordance with regulation 20 (circumstances in which a person is treated as responsible or not responsible for another); or
+(c)
+in respect of care provided by a relative of a child wholly or mainly in the child's home.
+(8)
+The care to which paragraph (7) refers may be provided—
+(a)
+out of school hours, by a school on school premises or by a local authority—
+(i)
+for children who are not disabled in respect of the period beginning on their eighth birthday and ending on the day preceding the first Monday in September following their fifteenth birthday; or
+(ii)
+for children who are disabled in respect of the period beginning on their eighth birthday and ending on the day preceding the first Monday in September following their sixteenth birthday;
+(b)
+by a child care provider approved by an organisation accredited by the Secretary of State under the scheme established by the Tax Credit (New Category of Child Care Provider) Regulations 1999;
+(c)
+by persons registered under Part 10A of the Children Act 1989 Part 2 of the Children and Families (Wales) Measure 2010 ;
+d)
+in schools or establishments which are exempted from registration under Part 10A of the Children Act 1989 by virtue of paragraph 1 or 2 of Schedule 9A to that Act;
+by a person who is excepted from registration under Part 2 of the Children and Families (Wales) Measure 2010 because the child care that person provides is in a school or establishment referred to in article 11, 12 or 14 of the Child Minding and Day Care Exceptions (Wales) Order 2010;
+e)
+by—
+i)
+persons registered under section 59(1) of the Public Services Reform (Scotland) Act 2010; or
+ii)
+local authorities registered under section 83(1),
+where the care provided is child minding or day care of children within the meaning of that Act; or
+(f)
+by a person prescribed in regulations made pursuant to section 12(4) of the Tax Credits Act; or
+g)
+by a person who is registered under Chapter 2 or 3 of Part 3 of the Childcare Act 2006; or
+h)
+by any of the schools mentioned in section 34(2) of the Childcare Act 2006 in circumstances where the requirement to register under Chapter 2 of Part 3 of that Act does not apply by virtue of section 34(2) of that Act; or
+i)
+by any of the schools mentioned in section 53(2) of the Childcare Act 2006 in circumstances where the requirement to register under Chapter 3 of Part 3 of that Act does not apply by virtue of section 53(2) of that Act; or
+j)
+by any of the establishments mentioned in section 18(5) of the Childcare Act 2006 in circumstances where the care is not included in the meaning of “childcare” for the purposes of Part 1 and Part 3 of that Act by virtue of that subsection; or
+k)
+by a foster parent or kinship carer under the Fostering Services Regulations 2002, the Fostering Services (Wales) Regulations 2003 or the Looked After Children (Scotland) Regulations 2009 in relation to a child other than one whom the foster parent is fostering or kinship carer is looking after; or
+l)
+by a domiciliary care worker under the Domiciliary Care Agencies Regulations 2002 or the Domiciliary Care Agencies (Wales) Regulations 2004; or
+m)
+by a person who is not a relative of the child wholly or mainly in the child’s home.
+(9)
+In paragraphs (6) and (8)(a), “the first Monday in September” means the Monday which first occurs in the month of September in any year.
+(10)
+Relevant child care charges shall be estimated over such period, not exceeding a year, as is appropriate in order that the average weekly charge may be estimated accurately having regard to information as to the amount of that charge provided by the child minder or person providing the care.
+(11)
+For the purposes of paragraph (1)(c) the other member of a couple is to be treated as incapacitated where—
+(a)
+he is aged not less than 80;
+(b)
+he is aged less than 80 and—
+(i)
+the additional conditions specified in paragraph 13 of Schedule 3 to the Housing Benefit Regulations 2006 are treated as applying in his case; and
+(ii)
+he satisfies those conditions or would satisfy them but for his being treated as capable of work by virtue of a determination made in accordance with regulations made under section 171E of the Act;
+ba)
+the claimant’s applicable amount would include the support component or the work-related activity component on account of the other member having limited capability for work but for that other member being treated as not having limited capability for work by virtue of a determination made in accordance with the Employment and Support Allowance Regulations or the Employment and Support Allowance Regulations 2013;
+(c)
+the claimant is, or is treated as, incapable of work and has been so incapable, or has been so treated as incapable, of work in accordance with the provisions of, and regulations made under, Part 12A of the Act (incapacity for work) for a continuous period of not less than 196 days; and for this purpose any two or more separate periods separated by a break of not more than 56 days shall be treated as one continuous period;
+ca)
+the claimant (within the meaning of regulation 2(1)) has, or is treated as having, limited capability for work and has had, or been treated as having, limited capability for work in accordance with the Employment and Support Allowance Regulations or the Employment and Support Allowance Regulations 2013 for a continuous period of not less than 196 days and for this purpose any two or more separate periods separated by a break of not more than 84 days must be treated as one continuous period;
+(d)
+there is payable in respect of him one or more of the following—
+(i)
+long-term incapacity benefit or short-term incapacity benefit at the higher rate specified in paragraph 2 of Part 1 of Schedule 4 to the Act;
+(ii)
+attendance allowance under section 64 of the Act;
+(iii)
+severe disablement allowance under section 68 of the Act;
+(iv)
+disability living allowance under section 71 of the Act;
+(v)
+increase of disablement pension under section 104 of the Act;
+(vi)
+a pension increase paid as part of a war disablement pension or under an industrial injuries scheme which is analogous to an allowance or increase of disablement pension under head (ii), (iv) or (v) above;
+vii)
+main phase employment and support allowance;
+viii)
+personal independence payment;
+ix)
+armed forces independence payment;
+(e)
+a pension,allowance or payment to which head (ii), (iv), (v), (vi) or (viii) of sub-paragraph (d) above refers was payable on account of his incapacity but has ceased to be payable in consequence of his becoming a patient within the meaning of regulation 22(5)
+(applicable amounts);
+(f)
+sub-paragraph (d) or (e) would apply to him if the legislative provisions referred to in those sub-paragraphs were provisions under any corresponding enactment having effect in Northern Ireland; or
+(g)
+he has an invalid carriage or other vehicle provided to him by the Secretary of State under section 5(2)(a) of and Schedule 2 to the National Health Service Act 1977 or by Scottish Ministers under section 46 of the National Health Service (Scotland) Act 1978 or provided by the Department of Health and Social Services for Northern Ireland under Article 30(1) of the Health and Personal Social Services (Northern Ireland) Order 1972.
+(12)
+For the purposes of paragraph (11), once paragraph (11)(c) applies to the claimant, if he then ceases, for a period of 56 days or less, to be incapable, or to be treated as incapable, of work, that paragraph shall, on his again becoming so incapable, or so treated as incapable, of work at the end of that period, immediately thereafter apply to him for so long as he remains incapable, or is treated as remaining incapable, of work.
+12A)
+For the purposes of paragraph (11), once paragraph (11)(ca) applies to the claimant, if he then ceases, for a period of 84 days or less, to have, or to be treated as having, limited capability for work, that paragraph is, on his again having, or being treated as having, limited capability for work at the end of that period, immediately thereafter to apply to him for so long as he has, or is treated as having, limited capability for work.
+(13)
+For the purposes of paragraphs (6) and (8)(a), a person is disabled if he is a person—
+(a)
+in respect of whom disability living allowance is payable, or has ceased to be payable solely because he is a patient;
+b)
+who is certified as severely sight impaired or blind by a consultant ophthalmologist;
+(c)
+who ceased to be certified as severely sight impaired or blind within the period beginning 28 weeks before the first Monday in September following that person's fifteenth birthday and ending on the day preceding the first Monday in September following that person's sixteenth birthday; or
+d)
+in respect of whom personal independence payment is payable, or has ceased to be payable solely by virtue of regulations made under section 86(1) (hospital in-patients) of the 2012 Act; or
+e)
+in respect of whom armed forces independence payment is payable.
+(14)
+For the purposes of paragraph (1) a person on maternity leave, paternity leave, adoption leave or shared parental leave shall be treated as if he is engaged in remunerative work for the period specified in paragraph (15)
+(“the relevant period”) provided that—
+(a)
+in the week before the period of maternity leave, paternity leave, adoption leave or shared parental leave began he was in remunerative work;
+(b)
+the claimant is incurring relevant child care charges within the meaning of paragraph (5); and
+(c)
+he is entitled to statutory maternity pay under section 164 of the Act, ... statutory paternity pay by virtue of section 171ZA or 171ZB of the Act,... , statutory adoption pay by virtue of section 171ZL of the Act, statutory shared parental pay by virtue of section 171ZU or 171ZV of the Act or maternity allowance under section 35 of the Act.
+(15)
+The relevant period shall begin on the day on which the person's maternity leave, paternity leave or adoption leave commences and shall end on—
+(a)
+the date that leave ends;
+(b)
+if no child care element of working tax credit is in payment on the date that entitlement to maternity allowance, statutory maternity pay, ... statutory paternity pay, statutory adoption pay or statutory shared parental pay ends, the date that entitlement ends; or
+(c)
+if a child care element of working tax credit is in payment on the date that entitlement to maternity allowance, statutory maternity pay, ... statutory paternity pay, statutory adoption pay or statutory shared parental pay ends, the date that entitlement to that award of the child care element of working tax credit ends,
+whichever shall occur first.
+(16)
+In paragraph (15), “child care element” of working tax credit means the element of working tax credit prescribed under section 12 of the Tax Credits Act
+(child care element).
+Sections 30A to 30E were inserted by the Social Security (Incapacity for Work) Act 1994 (c. 18). Section 30A(1) was substituted by, and section 30A(2) was amended by, the Welfare Reform and Pensions Act 1999 (c. 30). Section 30B(3) was amended by the Pensions Act 1995 (c. 26) and the Tax Credits Act 2002 (c. 21). Section 30C(5) was amended by the Tax Credits Act 1999 (c. 10) and substituted by the Tax Credits Act 2002.
+S.I. 1987/1967. Regulation 4ZA was inserted by S.I. 1996/206. Schedule 1B was inserted by S.I. 1996/1517. The relevant amending instruments are S.I. 1997/2197, S.I. 2000/636, S.I. 2000/1981, S.I. 2001/3070 and S.I. 2002/2689.
+S.I. 1975/ 556.
+S.I. 1999/3110.
+1989 c. 41; Part XA (comprising sections 79A to 79X) was inserted by section 79 of the Care Standards Act 2000 (c. 14).
+Schedule 9A was inserted by section 79 of and Schedule 3 to the Care Standards Act 2000.
+Section 171E was inserted by section 6 of the Social Security (Incapacity for Work) Act 1994 (c. 18).
+Paragraph 2 was amended by the Social Security (Incapacity for Work) Act 1994.
+1977 c. 49.
+1978 c. 29.
+S.I. 1972/1265(N.I.14).
+Sections 171ZA and 171ZB were inserted into the Social Security Contributions and Benefits Act 1992 by section 2 of the Employment Act 2002 (c. 22).
+Section 171ZL was inserted by section 4 of the Employment Act 2002.
+2002 c. 21.
+Words in reg. 31(11)(f) substituted (19.5.2008) by Social Security (Miscellaneous Amendments) (No.2) Regulations 2008 (S.I. 2008/1042), regs. 1(2), 4(5)
+Reg. 31(12A) inserted (27.10.2008) by Employment and Support Allowance (Consequential Provisions) Regulations 2008 (S.I. 2008/1082), regs. 1, 34(d)
+Reg. 31(2)(ba) inserted (27.10.2008) by Employment and Support Allowance (Consequential Provisions) Regulations 2008 (S.I. 2008/1082), regs. 1, 34(a)(i)
+Words in reg. 31(2)(d) inserted (27.10.2008) by Employment and Support Allowance (Consequential Provisions) Regulations 2008 (S.I. 2008/1082), regs. 1, 34(a)(ii)
+Words in reg. 31(3)(a) inserted (27.10.2008) by Employment and Support Allowance (Consequential Provisions) Regulations 2008 (S.I. 2008/1082), regs. 1, 34(b)
+Reg. 31(11)(ba) inserted (27.10.2008) by Employment and Support Allowance (Consequential Provisions) Regulations 2008 (S.I. 2008/1082), regs. 1, 34(c)(i)
+Reg. 31(11)(ca) inserted (27.10.2008) by Employment and Support Allowance (Consequential Provisions) Regulations 2008 (S.I. 2008/1082), regs. 1, 34(c)(ii)
+Reg. 31(11)(d)(vii) added (27.10.2008) by Employment and Support Allowance (Consequential Provisions) Regulations 2008 (S.I. 2008/1082), regs. 1, 34(c)(iii)
+Words in reg. 31(11)(d)(vi) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments) (No. 7) Regulations 2008 (S.I. 2008/3157), regs. 1(1), 6(5)
+Reg. 31(8)(g)-(m) and word inserted (5.8.2009) by The Housing Benefit and Council Tax Benefit (Child Benefit Disregard and Child Care Charges) Regulations 2009 (S.I. 2009/1848), regs. 1(2)(a), 2(1)(b)
+Words in reg. 31(8)(k) inserted (1.11.2010) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2010 (S.I. 2010/2429), regs. 1(2), 8(2)(a)
+Words in reg. 31(8)(k) substituted (1.11.2010) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2010 (S.I. 2010/2429), regs. 1(2), 8(2)(b)
+Words in reg. 31(8)(k) inserted (1.11.2010) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2010 (S.I. 2010/2429), regs. 1(2), 8(2)(c)
+Words in reg. 31(8)(c) substituted by SI 2010/2582 Sch. 4 para. 11(2)(a) (as inserted) (W.) (1.4.2011) by The Children and Families (Wales) Measure 2010 (Commencement No.2, Savings and Transitional Provisions) (Amendment) and (Consequential Amendments) Order 2011 (S.I. 2011/577), art. 2(3), Sch.
+Reg. 31(8)(d) substituted by SI 2010/2582 Sch. 4 para. 11(2)(b) (as inserted) (W.) (1.4.2011) by The Children and Families (Wales) Measure 2010 (Commencement No.2, Savings and Transitional Provisions) (Amendment) and (Consequential Amendments) Order 2011 (S.I. 2011/577), art. 2(3), Sch.
+Reg. 31(8)(e) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 52(b)
+Words in reg. 31(14)(c) substituted (1.4.2012 for specified purposes, 2.4.2012 in so far as not already in force) by The Social Security (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/757), regs. 1(2), 8(4)(a)
+Words in reg. 31(15)(b)(c) substituted (1.4.2012 for specified purposes, 2.4.2012 in so far as not already in force) by The Social Security (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/757), regs. 1(2), 8(4)(b)
+Reg. 31(11)(d)(viii) inserted (8.4.2013) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations 2013 (S.I. 2013/388), reg. 2, Sch. para. 37(4)(a)
+Reg. 31(11)(d)(ix) inserted (8.4.2013) by The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) Order 2013 (S.I. 2013/591), art. 2(2), Sch. para. 35(4)(a)
+Reg. 31(13)(d) and word inserted (8.4.2013) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations 2013 (S.I. 2013/388), reg. 2, Sch. para. 37(4)(c)
+Reg. 31(13)(e) and word inserted (8.4.2013) by The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) Order 2013 (S.I. 2013/591), art. 2(2), Sch. para. 35(4)(b)
+Words in reg. 31(11)(ba) inserted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 36(4)
+Words in reg. 31(11)(ca) inserted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 36(4)
+Words in reg. 31(11)(e) substituted (1.4.2014 for specified purposes, 7.4.2014 in so far as not already in force) by The Housing Benefit (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/213), regs. 1(3), 4(2)(a)
+Words in reg. 31(13)(d) substituted (1.4.2014 for specified purposes, 7.4.2014 in so far as not already in force) by The Housing Benefit (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/213), regs. 1(3), 4(2)(b)
+Reg. 31(13)(b) substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments (No.2) Regulations 2014 (S.I. 2014/2888), regs. 1(1), 3(6)(a)(i)
+Words in reg. 31(13)(c) substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments (No.2) Regulations 2014 (S.I. 2014/2888), regs. 1(1), 3(6)(a)(ii)
+Words in reg. 31(14)(c) inserted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 18(5)(c)(iii)
+Words in reg. 31(14) substituted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 18(5)(a)
+Words in reg. 31(15)(b) substituted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 18(5)(d)(ii)
+Words in reg. 31(15)(c) substituted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 18(5)(e)(ii)
+Words in reg. 31(14)(a) substituted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 18(5)(b)
+Word in reg. 31(14)(c) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 18(5)(c)(i) (with art. 35(1))
+Words in reg. 31(14)(c) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 18(5)(c)(ii) (with art. 35(1))
+Words in reg. 31(15)(b) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 18(5)(d)(i) (with art. 35(1))
+Words in reg. 31(15)(c) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 18(5)(e)(i) (with art. 35(1))

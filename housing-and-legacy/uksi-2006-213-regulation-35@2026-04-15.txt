@@ -1,0 +1,60 @@
+https://www.legislation.gov.uk/uksi/2006/213/regulation/35/2026-04-15
+PART 6
+Income and capital
+SECTION 3
+Employed earners
+Earnings of employed earners
+(35)
+(1)
+Subject to paragraph (2), “earnings” means in the case of employment as an employed earner, any remuneration or profit derived from that employment and includes—
+(a)
+any bonus or commission;
+(b)
+any payment in lieu of remuneration except any periodic sum paid to a claimant on account of the termination of his employment by reason of redundancy;
+(c)
+any payment in lieu of notice or any lump sum payment intended as compensation for the loss of employment but only in so far as it represents loss of income;
+(d)
+any holiday pay except any payable more than 4 weeks after termination or interruption of the employment;
+(e)
+any payment by way of a retainer;
+(f)
+any payment made by the claimant's employer in respect of expenses not wholly, exclusively and necessarily incurred in the performance of the duties of the employment, including any payment made by the claimant's employer in respect of—
+(i)
+travelling expenses incurred by the claimant between his home and place of employment;
+(ii)
+expenses incurred by the claimant under arrangements made for the care of a member of his family owing to the claimant's absence from home;
+(g)
+any award of compensation made under section 112(4) or 117(3)(a) of the Employment Rights Act 1996 (remedies and compensation for unfair dismissal);
+gg)
+any payment or remuneration made under section 28, 34, 64, 68 or 70 of the Employment Rights Act 1996 (right to guarantee payments, remuneration on suspension on medical or maternity grounds, complaints to employment tribunals);
+(h)
+any such sum as is referred to in section 112 of the Act (certain sums to be earnings for social security purposes);
+(i)
+any statutory sick pay, statutory maternity pay, statutory paternity pay, statutory adoption pay, statutory shared parental pay, statutory parental bereavement pay , statutory neonatal care pay or a corresponding payment under any enactment having effect in Northern Ireland;
+(j)
+any remuneration paid by or on behalf of an employer to the claimant who for the time being is on maternity leave, paternity leave or adoption leave or shared parental leave, shared parental leave or parental bereavement leave or is absent from work because he is ill;
+(k)
+the amount of any payment by way of a non-cash voucher which has been taken into account in the computation of a person's earnings in accordance with Part 5 of Schedule 3 to the Social Security (Contributions) Regulations 2001 .
+(2)
+Earnings shall not include—
+(a)
+subject to paragraph (3), any payment in kind;
+(b)
+any payment in respect of expenses wholly, exclusively and necessarily incurred in the performance of the duties of the employment;
+(c)
+any occupational pension.
+d)
+any payment in respect of expenses arising out of the claimant participating as a service user.
+(3)
+Paragraph (2)(a) shall not apply in respect of any non-cash voucher referred to in paragraph (1)(k).
+1996 c. 18; Section 117 was amended by the Employment Rights (Dispute Resolution) Act 1998 (c. 23), section 17(3) and Schedule 1, paragraph 20; and by the Employment Relations Act 1999 (c. 26), section 33 and Schedule 9 and by the Employment Act 2002 (c. 22), sections 34(1) and (4) and 53, and Schedule 7, paragraphs 24 and 37.
+S.I .2001/1004.
+Reg. 35(1)(gg) inserted (1.10.2007) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2007 (S.I. 2007/2618), regs. 1(1), 11(4)
+Reg. 35(2)(d) inserted (2.11.2009) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2009 (S.I. 2009/2655), regs. 1(3)(a), 6(3)
+Words in reg. 35(2)(d) substituted (28.4.2014) by The Social Security (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/591), regs. 1, 8(3)
+Words in reg. 35(1)(i) inserted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 17(5)(a)(ii)
+Words in reg. 35(1)(j) inserted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 17(5)(b)
+Words in reg. 35(1)(i) substituted (5.4.2015) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 17(5)(a)(i) (with art. 35(1))
+Words in reg. 35(1)(i) inserted (6.4.2020) by The Parental Bereavement Leave and Pay (Consequential Amendments to Subordinate Legislation) Regulations 2020 (S.I. 2020/354), regs. 1, 14(5)(a)
+Words in reg. 35(1)(j) inserted (6.4.2020) by The Parental Bereavement Leave and Pay (Consequential Amendments to Subordinate Legislation) Regulations 2020 (S.I. 2020/354), regs. 1, 14(5)(b)
+Words in reg. 35(1)(i) inserted (6.4.2025) by The Neonatal Care Leave and Pay (Consequential Amendments to Subordinate Legislation) Regulations 2025 (S.I. 2025/201), regs. 1(2), 12(5)

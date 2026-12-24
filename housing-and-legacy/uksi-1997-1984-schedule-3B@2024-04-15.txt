@@ -1,0 +1,249 @@
+https://www.legislation.gov.uk/uksi/1997/1984/schedule/3B/2024-04-15
+SCHEDULE
+3B
+Broad rental market area determinations and local housing allowance determinations
+Article 4B
+Categories of dwelling
+1)
+1)
+The categories of dwelling for which a rent officer is required to determine a local housing allowance in accordance with article 4B(2A)(a) are—
+a)
+a dwelling where the tenant has the exclusive use of only one bedroom and where the tenancy provides for him to share the use of one or more of—
+i)
+a kitchen;
+ii)
+a bathroom;
+iii)
+a toilet; or
+iv)
+a room suitable for living in;
+b)
+a dwelling where the tenant (together with his partner where he has one) has the exclusive use of only one bedroom and exclusive use of a kitchen, a bathroom, a toilet and a room suitable for living in;
+c)
+a dwelling where the tenant has the use of only two bedrooms;
+d)
+a dwelling where the tenant has the use of only three bedrooms;
+e)
+a dwelling where the tenant has the use of only four bedrooms;
+(
+f
+)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2)
+In—
+a)
+sub-paragraph (1)(b) “partner” has the same meaning as in regulation 2 of the
+Housing Benefit Regulations
+or, as the case may be, regulation 2 of the
+Housing Benefit (State Pension Credit) Regulations
+;
+b)
+sub-paragraph (1)(c) to (e) “bedroom” means a bedroom, except for a bedroom which the tenant shares with any person other than—
+i)
+a member of his household;
+ii)
+a non-dependant of the tenant (within the meaning of regulation 3 of the
+Housing Benefit Regulations
+or, as the case may be, regulation 3 of the
+Housing Benefit (State Pension Credit) Regulations
+); or
+iii)
+a person who pays rent to the tenant.
+Local housing allowance for category of dwelling in paragraph 1
+2)
+1)
+Subject to paragraphs 3 (anomalous local housing allowances and 3A (minimum local housing allowance)), the rent officer must determine a local housing allowance for each category of dwelling in paragraph 1 as follows.
+2)
+The local housing allowance for any category of dwelling is the lower of—
+a)
+the rent at the 30th percentile determined in accordance with sub-paragraphs (4) to (8); and
+b)
+for a category of dwelling listed in column 1 of the following table, the amount listed in column 2 of that table (maximum local housing allowance)—
+1. Category of dwelling as specified in paragraph 1 | 2. Maximum local housing allowance for that category of dwelling |
+paragraph 1(1)(a) (one bedroom, shared accommodation) | £331.39 |
+paragraph 1(1)(b) (one bedroom, exclusive use) | £331.39 |
+paragraph 1(1)(c) (two bedrooms) | £412.86 |
+paragraph 1(1)(d) (three bedrooms) | £497.10 |
+paragraph 1(1)(e) (four bedrooms) | £704.22 |
+2A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4)
+The rent officer must compile a list of rents in ascending order of the rents which, in the rent officer’s opinion, are payable—
+a)
+for a dwelling let under an assured tenancy for each category of dwelling specified in paragraph 1; and
+b)
+in the 12 month period ending on the 30th day of the September preceding the date of the determination.
+The rent officer must compile a list of rents in ascending order of the rents which, in the rent officer’s opinion, are payable—
+a)
+for each category of dwelling specified in paragraph 1—
+i)
+in England, let under an assured tenancy, or
+ii)
+in Wales—
+aa)
+before the day on which section 239 of the Renting Homes (Wales) Act 2016 comes into force, let under an assured tenancy, or
+bb)
+on or after that day, let under a relevant occupation contract; and
+b)
+in the 12 month period ending on the 30th day of the September preceding the date of the determination.
+5)
+In compiling the list of rents, the rent officer must—
+a)
+include within it the rent of an assured tenancy or a relevant occupation contract, as the case may be, in relation to each category of dwelling if—
+i)
+the dwelling let under the assured tenancy or relevant occupation contract is in the broad rental market area for which the local housing allowance for that category of dwelling is being determined;
+ii)
+the dwelling is in a reasonable state of repair; and
+iii)
+the assured tenancy or relevant occupation contract permits the tenant to use exclusively or share the use of, as the case may be, the same number and type of rooms as the category of dwelling in relation to which the list is being compiled;
+b)
+include within it any rents which are of the same amount;
+c)
+where rent is payable other than weekly, use the figure which would be payable if the rent were to be payable weekly by—
+i)
+multiplying the rent by an appropriate figure to obtain the rent for a year;
+ii)
+dividing the total in (i) by 365; and
+iii)
+multiplying the total in (ii) by 7;
+d)
+assume that no one who would have been entitled to housing benefit had sought or is seeking the tenancy; and
+e)
+exclude the amount of any rent which, in the rent officer’s opinion, is fairly attributable to the provision of services performed for, or facilities (including the use of furniture) provided for, or rights made available to, the tenant which are ineligible to be met by housing benefit.
+6)
+Sub-paragraph (7) applies where the rent officer is not satisfied that the list of rents in respect of any category of dwelling would contain sufficient rents, payable in the 12 month period ending on the 30th day of the September preceding the date of the determination for dwellings in the broad rental market area, to enable a local housing allowance to be determined which is representative of the rents that a landlord might reasonably be expected to obtain in that area.
+7)
+In a case where this sub-paragraph applies the rent officer may add to the list rents for dwellings in the same category in other areas in which a comparable market exists.
+8)
+The rent officer must use the list of rents to determine the rent at the 30th percentile in the list (“R”) by—
+a)
+where the number of rents on the list is a multiple of 10, applying the formula—
+R = the amount of the rent at P +​ the amount of the rent at P12
+Where—
+P is the position on the list found by multiplying the number of rents on the list by 3 and dividing by 10; and
+P1 is the following position on the list;
+b)
+where the number of rents on the list is not a multiple of 10, applying the formula—
+R = the amount of the rent at P2
+Where—
+P2 is the position on the list found by multiplying the number of rents on the list by 3 and dividing by 10 and rounding the result upwards to the nearest whole number.
+9)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10)
+Where the local housing allowance would otherwise not be a whole number of pence, it must be rounded to the nearest whole penny by disregarding any amount less than half a penny and treating any amount of half a penny or more as a whole penny.
+11)
+In this paragraph, “relevant occupation contract” means—
+a)
+a secure contract in relation to which the landlord is a registered social landlord, a private registered provider of social housing, or a private landlord,
+b)
+a standard contract, or
+c)
+an introductory standard contract in relation to which the landlord is a registered social landlord or a provider of social housing.
+Anomalous local housing allowances
+3)
+1)
+Subject to paragraph 3A, where—
+a)
+the rent officer has determined the local housing allowance for each of the categories of dwelling in paragraph 1(1) in accordance with the preceding paragraphs of this Schedule; and
+b)
+the local housing allowance for a category of dwelling in paragraph 1(1)(b) to (e) is lower than the local housing allowance for any of the categories of dwelling which precede it,
+that local housing allowance is to be the same as the highest local housing allowance which precedes it.
+(
+2
+)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Minimum local housing allowance
+3A)
+Where—
+a)
+the rent officer has determined the local housing allowance for each of the categories of dwelling in paragraph 1(1) in accordance with paragraph 2 and, where relevant, paragraph 3 (anomalous local housing allowances); and
+b)
+the local housing allowance as so determined for a category of dwelling is lower than the local housing allowance determined for that category of dwelling on 31st March 2020,
+that local housing allowance is to be the same as the local housing allowance determined for that category of dwelling on 31st March 2020.
+Broad rental market area
+4)
+In this Schedule “broad rental market area” means an area within which a person could reasonably be expected to live having regard to facilities and services for the purposes of health, education, recreation, personal banking and shopping, taking account of the distance of travel, by public and private transport, to and from those facilities and services.
+5)
+A broad rental market area must contain—
+a)
+residential premises of a variety of types, including such premises held on a variety of tenures; and
+b)
+sufficient privately rented residential premises to ensure that, in the rent officer’s opinion, the local housing allowance for the categories of dwelling in the area for which the rent officer is required to determine a local housing allowance is representative of the rents that a landlord might reasonably be expected to obtain in that area.
+5A)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Sch. 3B inserted (20.3.2008) by
+Rent Officers (Housing Benefit Functions) Amendment Order 2007 (S.I. 2007/2871),
+arts. 1(3),
+4(4)
+(with
+art. 2)
+Sch. 3B para. 004 and 5 substituted (5.1.2009) by
+Rent Officers (Housing Benefit Functions) Amendment (No.2) Order 2008 (S.I. 2008/3156)
+,
+arts. 1
+,
+2(4)(b)
+Sch. 3B para. 1(1)(f) omitted (18.3.2011) by virtue of
+The Rent Officers (Housing Benefit Functions) Amendment Order 2010 (S.I. 2010/2836)
+,
+arts. 1(2)
+,
+2(3)(a)(i)
+Words in Sch. 3B para. 1(2)(b) substituted (18.3.2011) by
+The Rent Officers (Housing Benefit Functions) Amendment Order 2010 (S.I. 2010/2836)
+,
+arts. 1(2)
+,
+2(3)(a)(ii)
+Words in Sch. 3B para. 3(1)(b) substituted (18.3.2011) by
+The Rent Officers (Housing Benefit Functions) Amendment Order 2010 (S.I. 2010/2836)
+,
+arts. 1(2)
+,
+2(3)(c)(i)
+Sch. 3B para. 3(2) omitted (18.3.2011) by virtue of
+The Rent Officers (Housing Benefit Functions) Amendment Order 2010 (S.I. 2010/2836)
+,
+arts. 1(2)
+,
+2(3)(c)(ii)
+Words in
+Sch. 3B para. 1(1)
+substituted (E.W.) (2.4.2012) by
+The Rent Officers (Housing Benefit Functions) (Amendment) Order 2012 (S.I. 2012/646)
+,
+arts. 1
+,
+2(4)(a)
+Sch. 3B para. 2 substituted (13.1.2014) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2013 (S.I. 2013/2978), art. 2(2), reg. 1
+Sch. 3B para. 2(9) omitted (2.11.2015) by virtue of The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2015 (S.I. 2015/1753), art. 2(2)(a), reg. 1
+Sch. 3B para. 6 omitted (2.11.2015) by virtue of The Rent Officers (Housing Benefit and Universal Credit Functions) (Local Housing Allowance Amendments) Order 2015 (S.I. 2015/1753), art. 2(2)(c), reg. 1
+Sch. 3B para. 2(2) substituted for Sch. 3B para. 2(2A) - (3A) (30.1.2020) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2020 (S.I. 2020/27), arts. 1, 2(3)(a)
+Sch. 3B para. 5A omitted (30.1.2020) by virtue of The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2020 (S.I. 2020/27), arts. 1, 2(3)(b)
+Sch. 3B para. 2(2) substituted (30.3.2020) by The Social Security (Coronavirus) (Further Measures) Regulations 2020 (S.I. 2020/371), regs. 1(1), 4(1)(b)
+Sch. 3B modified (28.1.2021) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2020 (S.I. 2020/1519), arts. 1, 2
+Sch. 3B modified (31.1.2022) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment and Modification) Order 2021 (S.I. 2021/1380), arts. 1(1), 5
+Sch. 3B para. 2(11) inserted (W.) (1.12.2022) by The Renting Homes (Wales) Act 2016 (Consequential Amendments to Secondary Legislation) Regulations 2022 (S.I. 2022/907), reg. 1(2), Sch. 1 para. 17(c)(v)
+Sch. 3B para. 2(4) substituted (W.) (1.12.2022) by The Renting Homes (Wales) Act 2016 (Consequential Amendments to Secondary Legislation) Regulations 2022 (S.I. 2022/907), reg. 1(2), Sch. 1 para. 17(c)(i)
+Words in Sch. 3B para. 2(5)(a) inserted (W.) (1.12.2022) by The Renting Homes (Wales) Act 2016 (Consequential Amendments to Secondary Legislation) Regulations 2022 (S.I. 2022/907), reg. 1(2), Sch. 1 para. 17(c)(ii)
+Words in Sch. 3B para. 2(5)(a)(i) inserted (W.) (1.12.2022) by The Renting Homes (Wales) Act 2016 (Consequential Amendments to Secondary Legislation) Regulations 2022 (S.I. 2022/907), reg. 1(2), Sch. 1 para. 17(c)(iii)
+Words in Sch. 3B para. 2(5)(a)(iii) inserted (W.) (1.12.2022) by The Renting Homes (Wales) Act 2016 (Consequential Amendments to Secondary Legislation) Regulations 2022 (S.I. 2022/907), reg. 1(2), Sch. 1 para. 17(c)(iv)
+Sch. 3B modified (31.1.2023) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Modification) Order 2023 (S.I. 2023/6), arts. 1(1), 2
+Sch. 3B para. 3A and cross-heading inserted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(4)
+Word in Sch. 3B para. 2(1) substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(2)(a)(i)
+Words in Sch. 3B para. 2(1) inserted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(2)(a)(ii)
+Sum in Sch. 3B para. 2(2)(b) table substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(2)(b)(i)
+Sum in Sch. 3B para. 2(2)(b) table substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(2)(b)(ii)
+Sum in Sch. 3B para. 2(2)(b) table substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(2)(b)(iii)
+Sum in Sch. 3B para. 2(2)(b) table substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(2)(b)(iv)
+Sum in Sch. 3B para. 2(2)(b) table substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(2)(b)(v)
+Words in Sch. 3B para. 3(1) substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(3)(a)
+Words in Sch. 3B para. 3(1) substituted (31.1.2024) by The Rent Officers (Housing Benefit and Universal Credit Functions) (Amendment) Order 2024 (S.I. 2024/11), arts. 1(1), 2(3)(b)
