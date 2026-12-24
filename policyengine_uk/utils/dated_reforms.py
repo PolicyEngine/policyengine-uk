@@ -644,12 +644,16 @@ def read_override_reform(changes, reading, defines, calendar_years=None, warn=Fa
         errors = []
         for path, spec in changes.items():
             path = canonicalize_ni_parameter_path(path)
-            entries = spec.items() if isinstance(spec, Mapping) else [(None, spec)]
+            # An empty mapping has no key to name, but its path can still fail.
+            keyed = isinstance(spec, Mapping) and bool(spec)
+            entries = spec.items() if keyed else [(None, spec)]
             for key, value in entries:
                 try:
-                    read({path: {key: value} if isinstance(spec, Mapping) else value})
+                    read({path: {key: value} if keyed else value})
                 except (ValueError, TypeError, KeyError) as error:
                     errors.append(f"{path} (key {key!r}): {error}")
+        if not errors:
+            raise
         raise ValueError(
             "Cannot read reform overrides: " + "; ".join(errors)
         ) from original
