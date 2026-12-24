@@ -1,4 +1,7 @@
-from .cps.marriage_tax_reforms import create_period_aware_marriage_tax_reform
+from .cps.marriage_tax_reforms import (
+    create_period_aware_expanded_ma_reform,
+    create_period_aware_marriage_neutral_reform,
+)
 from .conservatives.household_based_hitc import (
     create_period_aware_household_hitc_reform,
 )
@@ -12,22 +15,67 @@ from .scotland.scottish_child_payment_reform import (
 from policyengine_core.model_api import *
 from policyengine_core import periods
 
+from policyengine_uk.utils.dated_reforms import apply_legacy_overrides
 
-def create_structural_reforms_from_parameters(parameters, period):
+
+# The reforms that choose their formula in each year, by the parameter that
+# switches each one on, in the order they apply. The expanded Marriage
+# Allowance has two switches.
+PERIOD_AWARE_REFORMS = {
+    "gov.contrib.cps.marriage_tax_reforms.expanded_ma.remove_income_condition": (
+        create_period_aware_expanded_ma_reform
+    ),
+    "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax": (
+        create_period_aware_marriage_neutral_reform
+    ),
+    "gov.contrib.conservatives.cb_hitc_household": (
+        create_period_aware_household_hitc_reform
+    ),
+    "gov.contrib.scotland.scottish_child_payment.in_effect": (
+        create_period_aware_scottish_child_payment_reform
+    ),
+}
+SWITCHES = (
+    *PERIOD_AWARE_REFORMS,
+    "gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate",
+)
+
+
+def switched_on_reforms(parameters, period, pending=()):
+    """The ``PERIOD_AWARE_REFORMS`` the parameters switch on at any date.
+
+    ``pending`` holds the overrides a scenario has still to make to these
+    parameters, such as a reform dictionary's ``"2027-01-01"`` key. They count
+    as made, and ``parameters`` itself is not changed.
+    """
+    pending = [override for override in pending if override.path in SWITCHES]
+    if pending:
+        parameters = parameters.clone()
+        apply_legacy_overrides(parameters, pending)
+    reforms = {
+        switch: create(parameters, period)
+        for switch, create in PERIOD_AWARE_REFORMS.items()
+    }
+    return {switch: reform for switch, reform in reforms.items() if reform is not None}
+
+
+def create_structural_reforms_from_parameters(parameters, period, pending=()):
     period = periods.period(period)
-    reforms = [
-        create_period_aware_marriage_tax_reform(parameters, period),
-        create_period_aware_household_hitc_reform(parameters, period),
-        # disable_simulated_benefits and adjust_budgets set inputs as the
-        # simulation is built. The other reforms choose their formula in each
-        # year.
+    period_aware = switched_on_reforms(parameters, period, pending)
+    # These two set inputs as the simulation is built, from the parameters as
+    # they are then.
+    input_setting = (
         disable_simulated_benefits(parameters, period),
         adjust_budgets(parameters, period),
-        create_period_aware_scottish_child_payment_reform(parameters, period),
+    )
+    reforms = [
+        *period_aware.values(),
+        *(reform for reform in input_setting if reform is not None),
     ]
-    reforms = tuple(filter(lambda x: x is not None, reforms))
 
     class combined_reform(Reform):
+        installed = frozenset(period_aware)
+
         def apply(self):
             for reform in reforms:
                 reform.apply(self)
