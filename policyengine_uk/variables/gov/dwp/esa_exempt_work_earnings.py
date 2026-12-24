@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.employee_ni import average_employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 from policyengine_uk.utils.single_precision import whole_pence
@@ -73,6 +74,11 @@ class esa_exempt_work_earnings(Variable):
     )
 
     def formula(person, period, parameters):
+        without = assessed_without_carried_interest(
+            person, period, "esa_exempt_work_earnings"
+        )
+        if without is not None:
+            return without
         p = parameters(period)
         income_tax = p.gov.hmrc.income_tax
         rates = income_tax.rates
