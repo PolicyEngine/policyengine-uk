@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.country import Country
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 
 
 def ema_parameters(parameters, period):
@@ -83,7 +84,10 @@ def exact_ema_allocation(person, period, name):
     holder = person.get_holder(name)
     if period not in holder.get_input_periods(person.simulation.branch_name):
         return person.empty_array()
-    return max_(0, person(name, period))
+    # A household given none for this period reads its own earlier one.
+    others = people_not_given(person.simulation, name, period)
+    amount = max_(0, person(name, period))
+    return amount if others is None else where(others, 0, amount)
 
 
 class ema_weekly_award(Variable):

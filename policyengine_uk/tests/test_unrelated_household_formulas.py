@@ -218,3 +218,69 @@ def test_a_neighbour_enrolled_every_year_leaves_an_early_enrolment():
         "PRIMARY",
         "NOT_IN_EDUCATION",
     ]
+
+
+@pytest.mark.parametrize("allowances", [0, 20_000])
+@pytest.mark.parametrize("relinquished", [None, 1_260])
+def test_neighbours_allowances_leave_a_full_transfer_alone(allowances, relinquished):
+    prefix = "gov.contrib.cps.marriage_tax_reforms.expanded_ma."
+    reform = {
+        prefix + "remove_income_condition": {"2026-01-01.2026-12-31": True},
+        prefix + "ma_rate": {"2026-01-01.2026-12-31": 1},
+    }
+    lower = dict(age=38, employment_income=4_000)
+    if relinquished is not None:
+        lower["marriage_allowance_relinquished"] = relinquished
+    couple = ([adult(employment_income=60_000), lower], {})
+    other = ([adult(employment_income=25_000, allowances=allowances)], {})
+    alone = simulate(2026, couple, reform=reform)
+    beside = simulate(2026, couple, other, reform=reform)
+    for name in ("income_tax", "household_net_income"):
+        assert beside.calculate(name, 2026)[:2].tolist() == pytest.approx(
+            alone.calculate(name, 2026).tolist(), abs=0.01
+        )
+
+
+def test_each_bereaved_persons_own_initial_payment():
+    def bereaved(year, rate):
+        return (
+            [
+                adult(
+                    bsp_initial_payment_year={year: 2026},
+                    bsp_initial_payment_rate={year: rate},
+                    bsp_add_calculated_award=True,
+                )
+            ],
+            {},
+        )
+
+    simulation = simulate(2026, bereaved(2025, "HIGHER"), bereaved(2026, "STANDARD"))
+    assert simulation.calculate("bsp", 2026).tolist() == [3_500, 2_500]
+
+
+def test_each_household_keeps_the_rental_area_of_its_own_region():
+    renting = {"rent": 9_000, "tenure_type": "RENT_PRIVATELY"}
+    wales = ([adult()], {"region": {2024: "WALES"}, **renting})
+    simulation = simulate(2026, wales, ([adult()], {"region": "LONDON"}))
+    alone = simulate(2026, wales)
+    assert simulation.calculate("brma", 2026)[0] == "CARDIFF"
+    assert simulation.calculate("LHA_cap", 2026)[0] == pytest.approx(
+        alone.calculate("LHA_cap", 2026)[0]
+    )
+
+
+def test_a_neighbours_pension_split_leaves_another_pension_alone():
+    pensioner = ([dict(age=75, state_pension_reported=9_000)], {})
+    split = dict(state_pension_flat_share=0.5, state_pension_addon_weekly_base=20)
+    other = ([dict(age=75, state_pension_reported=8_000, **split)], {})
+    alone, beside = simulate(2026, pensioner), simulate(2026, pensioner, other)
+    for name in (
+        "state_pension",
+        "state_pension_flat_share",
+        "additional_state_pension",
+        "household_net_income",
+    ):
+        assert beside.calculate(name, 2026)[0] == pytest.approx(
+            alone.calculate(name, 2026)[0], abs=1e-4
+        ), name
+    assert beside.calculate("state_pension_flat_share", 2026)[1] == 0.5

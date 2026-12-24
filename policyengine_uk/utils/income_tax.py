@@ -7,6 +7,7 @@ from policyengine_uk.utils.pensions import (
     relevant_uk_earnings,
 )
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     cps_baseline_marriage_allowance_debit as baseline_debit_input,
     marriage_allowance_transferable_amount as statutory_transfer,
@@ -73,8 +74,17 @@ def supplied_tax_input(person, name, period):
 
 def _covered_supplied_allowances(person, period):
     if supplied_tax_input(person, "allowances", period) is not None:
-        return cps_full_transfer_mask(person, period)
+        return _given_allowances(person, period, cps_full_transfer_mask(person, period))
     return None
+
+
+def _given_allowances(person, period, covered):
+    """The covered people whose household was given ``allowances``. The others'
+    own transfer is worked out apart, so it is not checked against a total."""
+    others = people_not_given(person.simulation, "allowances", period)
+    if covered is None or others is None:
+        return covered
+    return covered & ~others
 
 
 def cps_debit_for_comparison(person, period):
@@ -176,7 +186,7 @@ def effective_income_tax_allowances(person, period, *, split=False):
     if CPS_FULL_TRANSFER in variables and is_supplied_input(
         person, "allowances", period, base
     ):
-        covered = person(CPS_FULL_TRANSFER, period)
+        covered = _given_allowances(person, period, person(CPS_FULL_TRANSFER, period))
         if covered.any():
             cut = person(CPS_RESTORED_STATUTORY_DEBIT, period)
             transfer = person("cps_personal_allowance_transfer", period)
