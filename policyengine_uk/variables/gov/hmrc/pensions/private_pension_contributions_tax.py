@@ -161,7 +161,7 @@ class personal_pension_contributions_tax(Variable):
         # Section 227(4A) as at 6 April 2016 did the same for the Scottish rates.
         scottish_on_uk_limits = uses_scottish_rates_on_uk_limits(person, period)
         if scottish_on_uk_limits.any():
-            scale = scottish_rates_on_uk_limits(rates)
+            scale = scottish_rates_on_uk_limits(person, period, rates)
             non_scottish_charge = where(
                 scottish_on_uk_limits,
                 _top_slice_charge(

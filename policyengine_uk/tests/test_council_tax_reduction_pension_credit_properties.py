@@ -318,10 +318,11 @@ BENUNIT_VARIABLES = [
 ]
 # council_tax_reduction_applicable_income outside the Pension Credit routes:
 # these incomes and benefits, less the income tax on them, National Insurance,
-# half of pension contributions and, for pensioner families, Child Benefit and
-# the pensioner earnings disregard (since #2033), floored at zero. Rent from property,
-# interest and dividends are income from capital and do not count, and nor
-# does the tax on them; rent for part of the home counts less £20 a week.
+# half of pension contributions and, for pensioner families, the pensioner
+# earnings disregard (since #2033), floored at zero. Child Benefit does not
+# count. Rent from property, interest and dividends are income from capital
+# and do not count, and nor does the tax on them; rent for part of the home
+# counts less £20 a week.
 MAIN_INCOME_COMPONENTS = [
     "employment_income",
     "self_employment_income",
@@ -336,7 +337,6 @@ MAIN_INCOME_COMPONENTS = [
     "statutory_maternity_pay",
     "ssmg",
     "tax_credits",
-    "child_benefit",
     "income_support",
     "jsa_income",
     "esa_income",
@@ -429,11 +429,6 @@ def calculate(units, guarantee=None, **kwargs):
     values["income_under_main_definition"] = np.maximum(
         0,
         benunit_total(MAIN_INCOME_COMPONENTS)
-        - np.where(
-            values["council_tax_reduction_pensioner"],
-            benunit_total(["child_benefit"]),
-            0,
-        )
         - sum(np.asarray(sim.calculate(v, YEAR))[claimants] for v in MAIN_DEDUCTIONS)
         - 0.5 * benunit_total(["pension_contributions"])
         - pensioner_earnings_disregard(sim, claimants),
