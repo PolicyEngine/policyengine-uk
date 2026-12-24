@@ -1,5 +1,5 @@
 industry:
-  description: Carbon dioxide emission from industry (combustion,process,off road construction and energy supply with respect to industry)
+  description: Carbon dioxide emission from industry (combustion,process,off road construction and energy supply with respect to industry).
   values:
     2010-01-01: 101_000_000
     2011-01-01: 95_000_000
@@ -22,7 +22,7 @@ industry:
       - title: "Energy and emissions projections: 2023 to 2050"
         href: https://www.gov.uk/government/publications/energy-and-emissions-projections-2023-to-2050
 land_use:
-  description: Carbon dioxide emission from LULUCF
+  description: Carbon dioxide emission from LULUCF.
   values:
     2010-01-01: -11_000_000
     2011-01-01: -11_000_000
@@ -45,7 +45,7 @@ land_use:
       - title: "Energy and emissions projections: 2023 to 2050"
         href: https://www.gov.uk/government/publications/energy-and-emissions-projections-2023-to-2050
 refineries:
-  description: Carbon dioxide emission from refineries
+  description: Carbon dioxide emission from refineries.
   values:
     2010-01-01: 17_000_000
     2011-01-01: 17_000_000
@@ -68,7 +68,7 @@ refineries:
       - title: "Energy and emissions projections: 2023 to 2050"
         href: https://www.gov.uk/government/publications/energy-and-emissions-projections-2023-to-2050
 residential:
-  description: Carbon dioxide emission from residential usage
+  description: Carbon dioxide emission from residential usage.
   values:
     2010-01-01: 84_000_000
     2011-01-01: 67_000_000
@@ -91,7 +91,7 @@ residential:
       - title: "Energy and emissions projections: 2023 to 2050"
         href: https://www.gov.uk/government/publications/energy-and-emissions-projections-2023-to-2050
 services:
-  description: Carbon dioxide emission from services
+  description: Carbon dioxide emission from services.
   values:
     2010-01-01: 26_000_000
     2011-01-01: 24_000_000
@@ -114,7 +114,7 @@ services:
       - title: "Energy and emissions projections: 2023 to 2050"
         href: https://www.gov.uk/government/publications/energy-and-emissions-projections-2023-to-2050
 roads:
-  description: Carbon dioxide emission from road transport
+  description: Carbon dioxide emission from road transport.
   values:
     2010-01-01: 110_000_000
     2011-01-01: 108_000_000
@@ -137,7 +137,7 @@ roads:
       - title: "Energy and emissions projections: 2023 to 2050"
         href: https://www.gov.uk/government/publications/energy-and-emissions-projections-2023-to-2050
 other_transport:
-  description: Carbon dioxide emission from other transport (civil aviation,domestic cruise and landing,military aviation & shipping,railway)
+  description: Carbon dioxide emission from other transport (civil aviation,domestic cruise and landing,military aviation & shipping,railway).
   values:
     2010-01-01: 14_000_000
     2011-01-01: 13_000_000

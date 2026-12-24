@@ -1,7 +1,7 @@
 brackets:
 - rate:
     description: The basic rate is the first of three tax brackets on all income,
-      after allowances are deducted
+      after allowances are deducted.
     metadata:
       label: Basic rate
       reference:
@@ -30,7 +30,7 @@ brackets:
       2015-04-05: 0.4
   threshold:
     description: The lower threshold for the higher rate of income tax (and therefore
-      the upper threshold of the basic rate)
+      the upper threshold of the basic rate).
     # The basic rate limit. Income Tax Act 2007 s21 indexes it by September CPI,
     # rounding the result up to a multiple of £100. Finance Act 2021 s5(1) and
     # (3)(a), as amended by Finance Act 2023 s5 and Finance Act 2026 s10, fixes
@@ -83,7 +83,7 @@ brackets:
             - title: Finance Act 2021 s. 5 (1), as amended by Finance Act 2026 s. 10 (2)
               href: https://www.legislation.gov.uk/ukpga/2026/11/section/10
 - rate:
-    description: The additional rate is the highest tax bracket, with no upper bound
+    description: The additional rate is the highest tax bracket, with no upper bound.
     metadata:
       label: Additional rate
       reference:
@@ -96,7 +96,7 @@ brackets:
     values:
       2015-04-05: 0.45
   threshold:
-    description: The lower threshold for the additional rate
+    description: The lower threshold for the additional rate.
     metadata:
       label: Additional rate threshold
       period: year

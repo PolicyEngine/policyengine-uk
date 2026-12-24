@@ -1,5 +1,6 @@
 """Structural tests for parameter metadata."""
 
+import re
 from pathlib import Path
 from datetime import date
 
@@ -74,6 +75,88 @@ def test_parameter_descriptions_end_with_period():
         "Parameter descriptions should end with a period for consistency. "
         f"{len(offenders)} file(s) do not:\n" + "\n".join(f"  - {p}" for p in offenders)
     )
+
+
+def _nested_descriptions(node, keys=()):
+    """Yield (path, description) for each description below the top level."""
+    if isinstance(node, dict):
+        children = node.items()
+    elif isinstance(node, list):
+        children = enumerate(node)
+    else:
+        return
+    for key, child in children:
+        path = (*keys, str(key))
+        if key == "description" and keys:
+            yield ".".join(path), child
+        else:
+            yield from _nested_descriptions(child, path)
+
+
+def test_nested_parameter_descriptions_end_with_period():
+    """A description in a table, a bracket or index metadata does too: see #339."""
+    offenders = [
+        f"{path.relative_to(PARAMETERS_ROOT)}: {keys}"
+        for path in _yaml_files()
+        for keys, description in _nested_descriptions(
+            yaml.load(path.read_text(), Loader=_DescriptionLoader)
+        )
+        if not isinstance(description, str) or not description.strip().endswith(".")
+    ]
+    assert not offenders, (
+        "Nested parameter descriptions should be text that ends with a period. "
+        f"{len(offenders)} do not:\n" + "\n".join(f"  - {o}" for o in offenders)
+    )
+
+
+@pytest.mark.parametrize(
+    "contents,keys",
+    [
+        (
+            "description: A table.\nCHILD:\n  description: No period\n"
+            "  values: {0000-01-01: 1}\n",
+            "CHILD.description",
+        ),
+        (
+            "description: A scale.\nbrackets:\n"
+            "  - rate: {description: A rate., values: {2026-01-01: 0}}\n"
+            "  - rate: {description: No period, values: {2026-01-01: 1}}\n",
+            "brackets.1.rate.description",
+        ),
+        ("metadata: {description: No period}\n", "metadata.description"),
+        ("A:\n  B:\n    description: No period\n", "A.B.description"),
+        ("CHILD:\n  description: null\n", "CHILD.description"),
+        ("CHILD:\n  description: '  '\n", "CHILD.description"),
+    ],
+    ids=["table", "bracket", "index-metadata", "two-levels", "null", "blank"],
+)
+def test_nested_description_checker_reports_file_and_key(
+    tmp_path, monkeypatch, contents, keys
+):
+    parameter = tmp_path / "invalid.yaml"
+    parameter.write_text(contents)
+    monkeypatch.setitem(globals(), "PARAMETERS_ROOT", tmp_path)
+
+    only_offender = re.escape(f"1 do not:\n  - invalid.yaml: {keys}")
+    with pytest.raises(AssertionError, match=only_offender):
+        test_nested_parameter_descriptions_end_with_period()
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        "description: A table.\nCHILD:\n  description: A child.\n",
+        "CHILD:\n  values: {0000-01-01: 1}\n",
+        "description: A top-level description is checked by the other test\n",
+        "",
+    ],
+    ids=["with-period", "no-description", "top-level-only", "empty-file"],
+)
+def test_nested_description_checker_accepts(tmp_path, monkeypatch, contents):
+    (tmp_path / "valid.yaml").write_text(contents)
+    monkeypatch.setitem(globals(), "PARAMETERS_ROOT", tmp_path)
+
+    test_nested_parameter_descriptions_end_with_period()
 
 
 @pytest.mark.parametrize(

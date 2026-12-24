@@ -1,6 +1,6 @@
 description: Universal Credit standard allowance.
 SINGLE_YOUNG:
-  description: Standard allowance for single claimants under 25
+  description: Standard allowance for single claimants under 25.
   values:
     # 2020-21 to 2026-27: DWP Benefit and pension rates (gov.uk), each
     # year's rate as listed in that year's publication.
