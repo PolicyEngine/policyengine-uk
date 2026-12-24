@@ -325,11 +325,23 @@ print(sim.calculate("council_tax", 2025))  # One value per household
 
 By default, `to_input_dataframe()` exports supplied inputs. Pass
 `include_computed_variables=True` to include stored calculated values as well.
-`to_input_dict()` takes the same option. For annual State Pension, both calculate
-all three components of a year before exporting a partly calculated pension, and
-the simulation keeps the values this calculates. Reloading exported values treats
-them as supplied overrides, so a reform to the basic State Pension rate, say, no
-longer changes them. Use the default export to recalculate from the supplied data.
+`to_input_dict()` takes the same option. If either export holds one of the three
+annual State Pension components (basic, new or additional) for a year, it gives
+the other two as well, even if the simulation has not calculated them or is set
+not to store them. Where a State Pension split was supplied, it also gives the
+amounts that overlap with Carer's Allowance and Carer Support Payment. The model
+works these out on a copy, so the simulation itself does not keep them. For years
+before 2010 the model lacks some State Pension parameters, and an export leaves
+out an amount that it can't work out.
+
+Reloading exported values treats them as supplied overrides, so a reform to the
+basic State Pension rate, say, no longer changes a pension exported with
+calculated values. To recalculate from the supplied data, use the default
+`to_input_dataframe()`. It keeps each supplied value, including the State Pension
+report and its split. The default `to_input_dict()` does not: it leaves out every
+variable that has a formula, such as `state_pension_reported`, even where a value
+was supplied for it. A simulation reloaded from it can therefore lose the whole
+pension.
 
 - `benunit_id__<year>` and `household_id__<year>` name each person's benefit
   unit and household. Without them, `person_benunit_id__<year>` and
@@ -367,6 +379,12 @@ even when it also holds inputs for earlier years. Those earlier facts remain
 supplied inputs; they do not move the source year used by calculations such as
 the State Pension. Exports from situations do not invent a source-year
 declaration.
+
+A dictionary from `to_input_dict()` has no place for the source year. A frame made
+from it takes its earliest year with values as the source year. That is too early
+if the simulation has calculated a year before its data, and the State Pension is
+then zero. To avoid this, set `frame.attrs["policyengine_uk.data_year"]` on that
+frame before loading it.
 
 pandas keeps the attribute when you select, drop or rename columns. If the
 frame then gives whole-year inputs for later years but none for its declared
