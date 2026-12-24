@@ -1,8 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.school_travel import SchoolTravelContext
+from policyengine_uk.utils.school_travel import SchoolTravelChoice, SchoolTravelContext
 
 
-class school_travel_assessment_context(Variable):
+class school_travel_assessment_context(SchoolTravelChoice):
     value_type = Enum
     possible_values = SchoolTravelContext
     default_value = SchoolTravelContext.UNKNOWN
