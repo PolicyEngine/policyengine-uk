@@ -8,16 +8,23 @@ the list.
 """
 
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 import yaml
 
 PARAMETERS_ROOT = Path(__file__).resolve().parents[2] / "parameters"
 
-# The report's names, and the addresses of the institute that published it:
-# one edition's link, .../working-papers/cempa/cempa7-20.pdf, names neither
-# model.
-MARKS_OF_THE_REPORT = ("ukmod", "euromod", "cempa", "iser.essex.ac.uk")
+# The report's names, its series, and the addresses of the institute that
+# published it and of that institute's microsimulation centre: one edition's
+# link, .../working-papers/cempa/cempa7-20.pdf, names neither model.
+MARKS_OF_THE_REPORT = (
+    "ukmod",
+    "euromod",
+    "cempa",
+    "iser.essex.ac.uk",
+    "microsimulation.ac.uk",
+)
 
 # PolicyEngine Core loads both extensions as parameters.
 PARAMETER_EXTENSIONS = (".yaml", ".yml")
@@ -39,7 +46,10 @@ def files_citing_the_report(root):
     """The parameter files under root that mention the report.
 
     Reads the whole text, comments included. A file with a backslash is also
-    read as YAML, because a quoted string can spell a letter as an escape.
+    read as YAML, because a quoted string can spell a letter as an escape. Both
+    are then read again with percent escapes decoded, as a link's reader does:
+    %69ser is iser. A shortened link, or one that redirects to the report from
+    another address, is not found, because nothing in the file shows it.
     """
     citing = set()
     for path in sorted(root.rglob("*")):
@@ -48,6 +58,7 @@ def files_citing_the_report(root):
         text = path.read_text(encoding="utf-8")
         if "\\" in text:
             text += str(yaml.load(text, Loader=yaml.BaseLoader))
+        text += unquote(text)
         if any(mark in text.lower() for mark in MARKS_OF_THE_REPORT):
             citing.add(path.relative_to(root).as_posix())
     return citing
@@ -69,7 +80,21 @@ def test_no_other_parameter_cites_the_ukmod_country_report():
             "https://www.iser.essex.ac.uk/research/publications/working-papers/"
             "cempa/cempa7-20.pdf#page=54",
         ),
+        ("centre.yaml", "https://www.microsimulation.ac.uk/publications/"),
         ("escaped_letter.yaml", '"UK\\u004dOD country report"'),
+        (
+            "percent_escapes.yaml",
+            "https://www.%69ser.essex.ac.uk/research/publications/working-papers/"
+            "%63empa/%63empa7-20.pdf#page=54",
+        ),
+        (
+            "capital_percent_escapes.yaml",
+            "https://www.%49SER.essex.ac.uk/files/projects/%55KMOD/report.pdf",
+        ),
+        (
+            "yaml_and_percent_escapes.yaml",
+            '"https://www.\\x2569ser.essex.ac.uk/files/projects/report.pdf"',
+        ),
     ],
 )
 def test_each_way_of_citing_the_report_is_found(tmp_path, name, reference):
@@ -77,6 +102,6 @@ def test_each_way_of_citing_the_report_is_found(tmp_path, name, reference):
     folder.mkdir()
     body = "values:\n  2015-04-01: 5\nmetadata:\n  reference: {}\n"
     (folder / name).write_text(body.format(reference), encoding="utf-8")
-    official = "https://www.legislation.gov.uk/uksi/1996/207/schedule/6"
+    official = "https://www.legislation.gov.uk/uksi/1996/207/%73chedule/6"
     (folder / "official.yaml").write_text(body.format(official), encoding="utf-8")
     assert files_citing_the_report(tmp_path) == {f"gov/{name}"}
