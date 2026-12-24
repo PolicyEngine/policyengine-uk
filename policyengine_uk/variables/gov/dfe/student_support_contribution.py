@@ -38,11 +38,14 @@ class student_support_contribution(Variable):
         )
         partner_income = exact_amount(person("student_support_partner_income", period))
         claimant_or_partner = person("is_claimant_or_partner", period)
+        over_independent_age = (
+            person("age", period) >= dfe.maintenance_loans.independent_student_age
+        )
         # Para 2: a student under 25 who has no partner or child depends on
         # their parents.
         depends_on_parents = ~(
-            (person("age", period) >= dfe.maintenance_loans.independent_student_age)
-            | person.benunit("is_couple", period)
+            over_independent_age
+            | (claimant_or_partner & person.benunit("is_couple", period))
             | person("is_parent", period)
         )
         parents_income = where(
@@ -66,7 +69,8 @@ class student_support_contribution(Variable):
         student = claimant_or_partner & person(
             "maintenance_loan_in_higher_education", period
         )
+        partner_counts = person.benunit("is_married", period) | over_independent_age
         shares = where(
-            student & (partner_income > 0), max_(1, person.benunit.sum(student)), 1
+            student & partner_counts, max_(1, person.benunit.sum(student)), 1
         )
         return min_(steps, p.maximum) / shares

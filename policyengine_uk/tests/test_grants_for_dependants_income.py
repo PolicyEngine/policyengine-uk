@@ -216,6 +216,30 @@ def test_an_unmarried_partner_counts_from_25():
     np.testing.assert_allclose(learning, [2_024, 979, 979], atol=0.002)
 
 
+def test_a_student_in_their_parents_benefit_unit():
+    # The couple are the parents. A student of 26 has no partner or adult
+    # dependant, so no grant (reg. 44(2)). One of 19 with an adult dependant
+    # depends on the parents: £60,000 is 2,314 steps over £39,796, and
+    # £3,545 - £2,314 = £1,231.
+    course = {"maintenance_loan_in_higher_education": True}
+    dependant = {"adult_dependants_grant_has_other_adult_dependant": True}
+    father, mother = {"age": 55, "employment_income": 60_000}, {"age": 53}
+    families = [
+        ([{"age": 26, **course}, father, mother], {}, {}),
+        ([{"age": 19, **course, **dependant}, father, mother], {}, {}),
+    ]
+    _, adult = awards(families)
+    np.testing.assert_allclose(adult, [0, 1_231], atol=0.002)
+
+
+def test_two_students_share_a_contribution_from_one_income():
+    # £45,000 - £1,130 is 466 steps over £39,796: £2,024 - £233 = £1,791.
+    student = {"maintenance_loan_in_higher_education": True}
+    families = [family(student, {"savings_interest_income": 45_000})]
+    learning, _ = awards(families)
+    np.testing.assert_allclose(learning, [1_791], atol=0.002)
+
+
 def test_what_comes_off_a_dependants_income():
     # Reg. 42(2) and (5). A partner's £17,000 less £2,090 of pension
     # contributions is £14,910. A child of 17 paid £15,000 pays 20% tax and 8%
