@@ -1159,39 +1159,49 @@ class Simulation(CoreSimulation):
         # its own nor one a reform gives it.
         return (
             variable.name in YEAR_SPECIFIC_INPUTS
+            and variable.definition_period == "year"
             and variable.get_formula(period) is None
             and not variable.adds
             and not variable.subtracts
         )
 
     def _one_year_input(self, variable, period):
-        # The input entered for this period's year, or the default. An input
-        # belongs to the year it starts in, so one entered by months doesn't
-        # reach the next. One entered for several years belongs to each. Where
-        # two cover the year, the one that starts last applies, as in Core.
-        self._record_derived(variable.name)
+        # The input entered for this period's year, or the default once an
+        # earlier one has ended. With none entered by this year, None leaves the
+        # default to Core, which doesn't cache it: a cached one would be
+        # exported, and read back as an entry. An input belongs to the year it
+        # starts in, so one entered by months doesn't reach the next. One
+        # entered for several years belongs to each. Where two cover the year,
+        # the one that starts last applies.
         holder = self.get_holder(variable.name)
         year = period.start.year
+        entered = [
+            source
+            for source in holder.get_input_periods(self.branch_name)
+            if source.start.year <= year
+            and holder.get_array(source, self.branch_name) is not None
+        ]
+        if not entered:
+            return None
+        self._record_derived(variable.name)
 
         def covers(source):
             if source.unit == "eternity":
                 return True
             years = source.size if source.unit == "year" else source.size / 12
-            return source.start.year <= year < source.start.year + years
+            return year < source.start.year + years
 
-        sources = [
-            source
-            for source in holder.get_input_periods(self.branch_name)
-            if covers(source) and holder.get_array(source, self.branch_name) is not None
-        ]
+        sources = [source for source in entered if covers(source)]
         if not sources:
             return holder.default_array()
-        source = max(sources, key=lambda s: (s.start, s.stop))
+        source = max(sources, key=lambda source: (source.start, source.stop))
         return holder.get_array(source, self.branch_name)
 
     def _run_formula(self, variable, population, period):
         if self._is_one_year_input(variable, period):
-            return self._one_year_input(variable, period)
+            entered = self._one_year_input(variable, period)
+            if entered is not None:
+                return entered
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:
