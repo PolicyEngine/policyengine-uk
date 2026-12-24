@@ -6,10 +6,11 @@ come from those sources. Software support is explicitly limited to 2026.
 """
 
 import ast
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 import yaml
 from policyengine_core.errors import SituationParsingError
@@ -298,6 +299,159 @@ def test_a_number_off_the_list_is_invalid(field, position):
     simulation = Simulation(situation=_situation(DECISIVE[field]))
     simulation.set_input(PREFIX + field, 2026, np.array([position]))
     _assert_status(simulation, "INVALID_FACTS")
+
+
+@pytest.fixture(scope="module")
+def system():
+    return CountryTaxBenefitSystem()
+
+
+def _refused(field, value):
+    """The error that a household with this value stops with."""
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(situation=_situation(_facts() | {field: value}))
+    return str(error.value)
+
+
+@pytest.mark.parametrize("field", list(DECISIVE))
+def test_a_choice_that_is_neither_a_name_nor_a_whole_number_is_refused(system, field):
+    # Cut down to a whole number, 0.5 would be the first value on the list.
+    for value in (0.5, True):
+        assert PREFIX + field in _refused(PREFIX + field, value)
+    for value in (
+        *(-0.5, 1.9, 2.9, False, np.True_, float("nan"), float("inf")),
+        *([0], [0.5], ["YES"], "0", "yes", " YES", "YES ", "", date(2026, 6, 15)),
+    ):
+        with pytest.raises(ValueError, match="is not a known value"):
+            system.variables[PREFIX + field].check_set_value(value)
+
+
+@pytest.mark.parametrize("field", list(DECISIVE))
+def test_a_whole_number_off_the_list_is_invalid_in_a_household(system, field):
+    facts = DECISIVE[field] | {PREFIX + field: 65_536}
+    _assert_status(Simulation(situation=_situation(facts)), INVALID)
+    for value in (-1, 99, -65_536, 10**30, 1e30):
+        assert system.variables[PREFIX + field].check_set_value(value) == -1
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("TARGETED_FSM_512ZB4", YES),
+        (0, YES),
+        (0.0, YES),
+        (np.int64(0), YES),
+        (1, NO),
+        (None, "MISSING_FACTS"),
+    ],
+)
+def test_a_choice_can_be_a_name_or_a_position(value, expected):
+    simulation = Simulation(situation=_situation(_facts() | {FINANCIAL: value}))
+    _assert_status(simulation, expected)
+
+
+@pytest.mark.parametrize("field", [ASSESSMENT, BIRTH])
+def test_a_date_without_a_full_day_is_refused(system, field):
+    # numpy takes 2026-06 as 1 June and 2026 as a day in 1975.
+    for value in ("2026-06", 2026):
+        assert field in _refused(field, value)
+    for value in (
+        *("2026", "2026-W10", "20260615", "15/06/2026", "today", "now"),
+        *("2026-02-29", "0000-06-15", "2026-06-15T10:00", "2026-06-15T00:00Z"),
+        *(" 2026-06-15", 20260615, 2026.5, True, float("inf"), ["2026-06-15"]),
+        np.datetime64("2026-06"),
+        np.datetime64("2026"),
+        np.datetime64("2026-06-15", "W"),
+        datetime(2026, 6, 15, 10),
+        pd.Timestamp("2026-06-15", tz="Asia/Tokyo"),
+        pd.Period("2026-06", "M"),
+    ):
+        with pytest.raises(ValueError, match="Give the year, month and day"):
+            system.variables[field].check_set_value(value)
+
+
+@pytest.mark.parametrize(
+    "field, day", [(ASSESSMENT, "2026-06-15"), (BIRTH, "2014-01-15")]
+)
+def test_a_full_date_can_be_text_or_a_date(system, field, day):
+    facts = _facts() | {field: date.fromisoformat(day)}
+    _assert_status(Simulation(situation=_situation(facts)), YES)
+    for value in (
+        day,
+        f"{day} 00:00:00",
+        datetime.fromisoformat(day),
+        np.datetime64(day),
+        np.datetime64(day, "h"),
+        pd.Timestamp(day),
+    ):
+        assert system.variables[field].check_set_value(value) == np.datetime64(day)
+
+
+@pytest.mark.parametrize("field", [ASSESSMENT, BIRTH])
+def test_a_missing_date_is_a_missing_fact_in_a_household(system, field):
+    for value in (None, "0001-01-01", "NaT"):
+        simulation = Simulation(situation=_situation(_facts() | {field: value}))
+        _assert_status(simulation, "MISSING_FACTS")
+    for value in ("", float("nan"), pd.NaT, np.datetime64("NaT", "D")):
+        assert np.isnat(system.variables[field].check_set_value(value))
+
+
+@pytest.mark.parametrize(
+    "changes, expected",
+    [
+        ({BIRTH: "1899-12-31"}, INVALID),  # 126, with a YES for school age
+        ({BIRTH: "1899-12-31", CSA: "NO"}, NO),
+        ({BIRTH: "0001-01-02"}, INVALID),
+        ({BIRTH: "2026-06-16"}, INVALID),  # Born the day after
+        ({ASSESSMENT: "1899-12-31"}, "UNSUPPORTED_DATE"),
+        ({ASSESSMENT: "2028-02-29"}, "UNSUPPORTED_DATE"),
+        ({BIRTH: "2012-02-29"}, YES),
+    ],
+)
+def test_an_old_date_or_a_leap_day_is_read_as_written(changes, expected):
+    _assert_status(Simulation(situation=_situation(_facts() | changes)), expected)
+
+
+@pytest.mark.parametrize("field", [WALK, PREFIX + "road_distance", COUNT])
+def test_a_measurement_that_is_not_a_number_is_refused(system, field):
+    assert field in _refused(field, True)
+    for value in (
+        *(False, np.True_, [2], [2, 3], "two", "True", "2026-6-15", ""),
+        *(date(2026, 6, 15), np.datetime64("2026-06-15"), np.timedelta64(2, "D")),
+    ):
+        with pytest.raises(ValueError, match="Give one number"):
+            system.variables[field].check_set_value(value)
+
+
+@pytest.mark.parametrize("field", [WALK, PREFIX + "road_distance", COUNT])
+def test_a_measurement_can_be_text_or_missing(field):
+    for value, expected in (
+        (str(_facts()[field]), YES),
+        (None, "MISSING_FACTS"),
+        ("inf", INVALID),
+    ):
+        simulation = Simulation(situation=_situation(_facts() | {field: value}))
+        _assert_status(simulation, expected)
+
+
+def _along_an_axis(*axes):
+    situation = _situation()
+    situation["axes"] = [[{"period": 2026, "min": 0} | axis] for axis in axes]
+    return Simulation(situation=situation)
+
+
+def test_the_steps_of_an_axis_must_be_whole_positions():
+    basis = {"name": FINANCIAL, "max": 3}
+    walk = {"name": WALK, "max": 2.5, "count": 2}
+    statuses = [YES, NO, "UNSUPPORTED_CONTEXT", "MISSING_FACTS"]
+    simulation = _along_an_axis(basis | {"count": 4})
+    assert list(simulation.calculate(STATUS, 2026)) == statuses
+    simulation = _along_an_axis(basis | {"count": 4}, walk)
+    assert sorted(simulation.calculate(STATUS, 2026)) == sorted([NO] * 4 + statuses)
+    # Seven steps from 0 to 3 are half a position apart.
+    for axes in ([basis | {"count": 7}], [basis | {"count": 7}, walk]):
+        with pytest.raises(ValueError, match="'0.5' is not a known value"):
+            _along_an_axis(*axes)
 
 
 @pytest.mark.parametrize(
