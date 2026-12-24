@@ -22,7 +22,8 @@ age-eleven boundaries refer to the birthday attained at assessment.
 All inputs and outputs use Person YEAR/STOCK storage. The label 2026 is a
 container for the assessment, not an annual average or an inferred fiscal date.
 Monthly requests preserve native values without division by twelve. Unsupplied
-facts reset to missing in a later year; eligibility is not projected.
+facts reset to missing in a later year, and a projected dataset drops them from
+the years it adds; eligibility is not projected.
 
 Read school_travel_eligibility_status first:
 
@@ -37,28 +38,39 @@ Read school_travel_eligibility_status first:
 
 school_travel_eligibility_available is true for either determined result.
 school_travel_statutory_eligible is a positive indicator; read a false value
-with availability and status. Certified compulsory-school-age NO gives a
-negative result within this component, without determining post-16 or
-discretionary duties.
+with availability and status. A compulsory-school-age NO that fits the birth
+date gives a negative result within this component, without determining post-16
+or discretionary duties.
 
 YES/NO/UNKNOWN inputs distinguish certified negatives from absent facts.
 Distances and the nearer-school count use -1 for missing; zero is known.
 Other negative values, nonfinite values and fractional school counts are
 invalid when relevant, and so is a number that isn't on an input's list of
-values. Malformed dates are input errors; null, NaT and 0001-01-01 are missing.
+values. A saved dataset that holds such a number is refused when it is loaded.
+Malformed dates are input errors; null, NaT and 0001-01-01 are missing.
 A verified birth date after assessment is invalid.
 
-The certificate for compulsory school age must fit the verified birth date.
-[Section 8](https://www.legislation.gov.uk/ukpga/1996/56/section/8) starts it
-at five or on the next 31 August, 31 December or 31 March, and ends it on the
-last Friday in June, at 15 for a child who turns 16 that summer and otherwise at
-16. So YES is invalid below five and from 17, and NO is invalid from six to 14.
-At five, 15 and 16 the answer depends on the date, and the certificate stands,
-even if the exact dates rule it out.
+The certificate for compulsory school age must fit the verified birth date on the
+assessment date, and is invalid if it doesn't.
+[Section 8](https://www.legislation.gov.uk/ukpga/1996/56/section/8) starts it on
+the fifth birthday if that is 31 March, 31 August or 31 December
+([S.I. 1998/1607](https://www.legislation.gov.uk/uksi/1998/1607/article/2/made)),
+and otherwise on the next of those days. It ends with the last Friday in June
+([S.I. 1997/1970](https://www.legislation.gov.uk/uksi/1997/1970/made)): the one
+before the sixteenth birthday if the child turns 16 before the next school year
+begins, and otherwise the first one on or after the birthday. A school year
+begins with the school's first term after July
+([section 579](https://www.legislation.gov.uk/ukpga/1996/56/section/579)). The
+model doesn't know the school's term dates, so for a child who turns 16 in August
+or September it accepts either answer between the two dates.
 
 A proven category can establish eligibility despite missing, invalid or
 unsupported facts needed only by another category. Negative determinations
 require other categories to be ruled out; missing facts are not assumed false.
+Walking distance isn't needed where every distance gives the same positive
+answer. For example, a child whose mobility needs qualify within the walking
+limit, and who has no nearer place and no boarding arranged, is eligible beyond
+it too.
 
 ## Statutory categories and distances
 
