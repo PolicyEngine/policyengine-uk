@@ -1,0 +1,1 @@
+The firm fee table adds HMRC penalties for an unpublished tax strategy and an unnotified uncertain tax treatment, excise and Insurance Premium Tax flat and daily civil penalties, tobacco track and trace penalties, and Scotland's smoke-free premises fixed penalties.

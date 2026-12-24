@@ -593,3 +593,465 @@ smoke_free_sign_northern_ireland_discounted:
     metadata:
       unit: currency-GBP
       label: "Smoke-free sign fixed penalty, Northern Ireland, paid within 15 days"
+track_and_trace_first_category_a:
+  description: "The penalty HMRC may impose for a first contravention of the tobacco track and trace rules (reg 6(1)), category A: £2,500 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, first contravention, category A"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, first contravention, category A"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, first contravention, category A in force"
+  amount:
+    description: "Tobacco track and trace penalty, first contravention, category A."
+    values:
+      2023-07-20:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, first contravention, category A"
+track_and_trace_first_category_b:
+  description: "The penalty HMRC may impose for a first contravention of the tobacco track and trace rules (reg 6(1)), category B: £5,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, first contravention, category B"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, first contravention, category B"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, first contravention, category B in force"
+  amount:
+    description: "Tobacco track and trace penalty, first contravention, category B."
+    values:
+      2023-07-20:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, first contravention, category B"
+track_and_trace_first_category_c:
+  description: "The penalty HMRC may impose for a first contravention of the tobacco track and trace rules (reg 6(1)), category C: £7,500 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, first contravention, category C"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, first contravention, category C"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, first contravention, category C in force"
+  amount:
+    description: "Tobacco track and trace penalty, first contravention, category C."
+    values:
+      2023-07-20:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, first contravention, category C"
+track_and_trace_first_category_d:
+  description: "The penalty HMRC may impose for a first contravention of the tobacco track and trace rules (reg 6(1)), category D: £10,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, first contravention, category D"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, first contravention, category D"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, first contravention, category D in force"
+  amount:
+    description: "Tobacco track and trace penalty, first contravention, category D."
+    values:
+      2023-07-20:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, first contravention, category D"
+track_and_trace_second_category_a:
+  description: "The penalty HMRC may impose for a second contravention of the tobacco track and trace rules (reg 6(1)), category A: £5,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, second contravention, category A"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, second contravention, category A"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, second contravention, category A in force"
+  amount:
+    description: "Tobacco track and trace penalty, second contravention, category A."
+    values:
+      2023-07-20:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, second contravention, category A"
+track_and_trace_second_category_b:
+  description: "The penalty HMRC may impose for a second contravention of the tobacco track and trace rules (reg 6(1)), category B: £7,500 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, second contravention, category B"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, second contravention, category B"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, second contravention, category B in force"
+  amount:
+    description: "Tobacco track and trace penalty, second contravention, category B."
+    values:
+      2023-07-20:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, second contravention, category B"
+track_and_trace_second_category_c:
+  description: "The penalty HMRC may impose for a second contravention of the tobacco track and trace rules (reg 6(1)), category C: £10,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, second contravention, category C"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, second contravention, category C"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, second contravention, category C in force"
+  amount:
+    description: "Tobacco track and trace penalty, second contravention, category C."
+    values:
+      2023-07-20:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, second contravention, category C"
+track_and_trace_second_category_d:
+  description: "The penalty HMRC may impose for a second contravention of the tobacco track and trace rules (reg 6(1)), category D: £10,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, second contravention, category D"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, second contravention, category D"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, second contravention, category D in force"
+  amount:
+    description: "Tobacco track and trace penalty, second contravention, category D."
+    values:
+      2023-07-20:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, second contravention, category D"
+track_and_trace_third_or_later_category_a:
+  description: "The penalty HMRC may impose for a third or later contravention of the tobacco track and trace rules (reg 6(1)), category A: £7,500 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, third or later contravention, category A"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, third or later contravention, category A"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, third or later contravention, category A in force"
+  amount:
+    description: "Tobacco track and trace penalty, third or later contravention, category A."
+    values:
+      2023-07-20:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, third or later contravention, category A"
+track_and_trace_third_or_later_category_b:
+  description: "The penalty HMRC may impose for a third or later contravention of the tobacco track and trace rules (reg 6(1)), category B: £10,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, third or later contravention, category B"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, third or later contravention, category B"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, third or later contravention, category B in force"
+  amount:
+    description: "Tobacco track and trace penalty, third or later contravention, category B."
+    values:
+      2023-07-20:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, third or later contravention, category B"
+track_and_trace_third_or_later_category_c:
+  description: "The penalty HMRC may impose for a third or later contravention of the tobacco track and trace rules (reg 6(1)), category C: £10,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, third or later contravention, category C"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, third or later contravention, category C"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, third or later contravention, category C in force"
+  amount:
+    description: "Tobacco track and trace penalty, third or later contravention, category C."
+    values:
+      2023-07-20:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, third or later contravention, category C"
+track_and_trace_third_or_later_category_d:
+  description: "The penalty HMRC may impose for a third or later contravention of the tobacco track and trace rules (reg 6(1)), category D: £10,000 (SI 2019/594 reg 20B(2) to (4), inserted 20 July 2023). On the person liable under reg 6(1); no power to reduce is given in regs 20B or 20C. The categories are set by the regulations and are not modelled here: enter each notice in its category."
+  metadata:
+    label: "Tobacco track and trace penalty, third or later contravention, category D"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tobacco track and trace penalty notices, third or later contravention, category D"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2023-07-20: true
+    metadata:
+      unit: bool
+      label: "Tobacco track and trace penalty, third or later contravention, category D in force"
+  amount:
+    description: "Tobacco track and trace penalty, third or later contravention, category D."
+    values:
+      2023-07-20:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Tobacco Products (Traceability and Security Features) Regulations 2019 (SI 2019/594) reg 20B(2) to (4), inserted by SI 2023/606 from 20 July 2023"
+              href: https://www.legislation.gov.uk/uksi/2019/594/regulation/20B
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco track and trace penalty, third or later contravention, category D"
+smoke_free_premises_scotland_full:
+  description: "Fixed penalty, Scotland, for permitting others to smoke in no-smoking premises or for not displaying no-smoking notices (Smoking, Health and Social Care (Scotland) Act 2005 ss.1 and 3): £200 (SSI 2006/90 reg 4(2)(a) and (c)), on the person having the management or control of the premises. Payable within 29 days (Act Sch 1 para 4(2)). Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free premises fixed penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (enforcement authority)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Smoke-free premises fixed penalty notices in Scotland paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-03-26: true
+    metadata:
+      unit: bool
+      label: "Smoke-free premises fixed penalty, Scotland in force"
+  amount:
+    description: "Smoke-free premises fixed penalty, Scotland."
+    values:
+      2006-03-26:
+        value: 200
+        metadata:
+          reference:
+            - title: "Prohibition of Smoking in Certain Premises (Scotland) Regulations 2006 (SSI 2006/90) reg 4(2), in force 26 March 2006; Smoking, Health and Social Care (Scotland) Act 2005 Sch 1 para 4"
+              href: https://www.legislation.gov.uk/ssi/2006/90/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free premises fixed penalty, Scotland"
+smoke_free_premises_scotland_discounted:
+  description: "Fixed penalty, Scotland, for the same offences paid within 15 days: £150 (SSI 2006/90 reg 4(3)(a) and (c); Act Sch 1 para 5(1)). Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  metadata:
+    label: "Smoke-free premises fixed penalty, Scotland, paid within 15 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Local authority (enforcement authority)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Smoke-free premises fixed penalty notices in Scotland paid within 15 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2006-03-26: true
+    metadata:
+      unit: bool
+      label: "Smoke-free premises fixed penalty, Scotland, paid within 15 days in force"
+  amount:
+    description: "Smoke-free premises fixed penalty, Scotland, paid within 15 days."
+    values:
+      2006-03-26:
+        value: 150
+        metadata:
+          reference:
+            - title: "Prohibition of Smoking in Certain Premises (Scotland) Regulations 2006 (SSI 2006/90) reg 4(3), in force 26 March 2006; Smoking, Health and Social Care (Scotland) Act 2005 Sch 1 para 5"
+              href: https://www.legislation.gov.uk/ssi/2006/90/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Smoke-free premises fixed penalty, Scotland, paid within 15 days"

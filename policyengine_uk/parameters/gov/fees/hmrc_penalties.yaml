@@ -1242,3 +1242,399 @@ pillar_two_self_assessment_return_late_6_months:
     metadata:
       unit: currency-GBP
       label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, three to six months"
+tax_strategy_not_published:
+  description: "The penalty for the failure to publish a qualifying group's, sub-group's, company's or partnership's tax strategy for a financial year, or to keep it accessible: £7,500 (FA 2016 Sch 19 paras 18(2), 21(2), 24(2) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Tax strategy not published penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tax strategy failures penalised (first penalty)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Tax strategy not published penalty in force"
+  amount:
+    description: "Tax strategy not published penalty."
+    values:
+      2026-12-24:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Finance Act 2016 Schedule 19 paras 18(2), 21(2), 24(2) and 25, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/19
+    metadata:
+      unit: currency-GBP
+      label: "Tax strategy not published penalty"
+tax_strategy_not_published_6_months:
+  description: "The penalty for a tax strategy still not published at the end of the 6 months after the last day it could have been: £7,500 (FA 2016 Sch 19 paras 18(5)(a), 21(5)(a), 24(5)(a) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Tax strategy not published penalty, 6 months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tax strategies still unpublished after 6 months"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Tax strategy not published penalty, 6 months in force"
+  amount:
+    description: "Tax strategy not published penalty, 6 months."
+    values:
+      2026-12-24:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Finance Act 2016 Schedule 19 paras 18(5)(a), 21(5)(a), 24(5)(a) and 25, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/19
+    metadata:
+      unit: currency-GBP
+      label: "Tax strategy not published penalty, 6 months"
+tax_strategy_not_published_monthly:
+  description: "The penalty for each further month at the end of which a tax strategy is still not published, after the 6-month penalty: £7,500 (FA 2016 Sch 19 paras 18(5)(b), 21(5)(b), 24(5)(b) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Tax strategy not published penalty, each further month"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Further months with a tax strategy unpublished"
+          unit: month
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Tax strategy not published penalty, each further month in force"
+  amount:
+    description: "Tax strategy not published penalty, each further month."
+    values:
+      2026-12-24:
+        value: 7500
+        metadata:
+          reference:
+            - title: "Finance Act 2016 Schedule 19 paras 18(5)(b), 21(5)(b), 24(5)(b) and 25, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/19
+    metadata:
+      unit: currency-GBP
+      label: "Tax strategy not published penalty, each further month"
+uncertain_tax_treatment_first:
+  description: "The penalty on a company or partnership that fails to notify HMRC of an uncertain tax treatment in a return: £5,000 (FA 2022 Sch 17 para 20(2)(a)). First, second and further failures count over the three preceding financial years (para 21). Only a reasonable excuse (para 22) removes it. Applies to returns required on or after 1 April 2022 (para 33)."
+  metadata:
+    label: "Uncertain tax treatment not notified penalty, first failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "First failures to notify an uncertain tax treatment"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Uncertain tax treatment not notified penalty, first failure in force"
+  amount:
+    description: "Uncertain tax treatment not notified penalty, first failure."
+    values:
+      2022-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2022 Schedule 17 para 20(2)(a), paras 21, 22 and 33, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2022/3/schedule/17
+    metadata:
+      unit: currency-GBP
+      label: "Uncertain tax treatment not notified penalty, first failure"
+uncertain_tax_treatment_second:
+  description: "The penalty on a company or partnership that fails to notify HMRC of an uncertain tax treatment in a return: £25,000 (FA 2022 Sch 17 para 20(2)(b)). First, second and further failures count over the three preceding financial years (para 21). Only a reasonable excuse (para 22) removes it. Applies to returns required on or after 1 April 2022 (para 33)."
+  metadata:
+    label: "Uncertain tax treatment not notified penalty, second failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Second failures to notify an uncertain tax treatment within three years"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Uncertain tax treatment not notified penalty, second failure in force"
+  amount:
+    description: "Uncertain tax treatment not notified penalty, second failure."
+    values:
+      2022-04-01:
+        value: 25000
+        metadata:
+          reference:
+            - title: "Finance Act 2022 Schedule 17 para 20(2)(b), paras 21, 22 and 33, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2022/3/schedule/17
+    metadata:
+      unit: currency-GBP
+      label: "Uncertain tax treatment not notified penalty, second failure"
+uncertain_tax_treatment_further:
+  description: "The penalty on a company or partnership that fails to notify HMRC of an uncertain tax treatment in a return: £50,000 (FA 2022 Sch 17 para 20(2)(c)). First, second and further failures count over the three preceding financial years (para 21). Only a reasonable excuse (para 22) removes it. Applies to returns required on or after 1 April 2022 (para 33)."
+  metadata:
+    label: "Uncertain tax treatment not notified penalty, further failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Further failures to notify an uncertain tax treatment within three years"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Uncertain tax treatment not notified penalty, further failure in force"
+  amount:
+    description: "Uncertain tax treatment not notified penalty, further failure."
+    values:
+      2022-04-01:
+        value: 50000
+        metadata:
+          reference:
+            - title: "Finance Act 2022 Schedule 17 para 20(2)(c), paras 21, 22 and 33, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2022/3/schedule/17
+    metadata:
+      unit: currency-GBP
+      label: "Uncertain tax treatment not notified penalty, further failure"
+uncertain_tax_treatment_accounting:
+  description: "The penalty on a company or partnership that fails to notify HMRC of an uncertain tax treatment in a return: £5,000 (FA 2022 Sch 17 para 20(4)). First, second and further failures count over the three preceding financial years (para 21). Only a reasonable excuse (para 22) removes it. Applies to returns required on or after 1 April 2022 (para 33)."
+  metadata:
+    label: "Uncertain tax treatment not notified penalty, accounting provision"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Failures to notify an uncertain treatment shown by an accounting provision"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Uncertain tax treatment not notified penalty, accounting provision in force"
+  amount:
+    description: "Uncertain tax treatment not notified penalty, accounting provision."
+    values:
+      2022-04-01:
+        value: 5000
+        metadata:
+          reference:
+            - title: "Finance Act 2022 Schedule 17 para 20(4), paras 21, 22 and 33, revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2022/3/schedule/17
+    metadata:
+      unit: currency-GBP
+      label: "Uncertain tax treatment not notified penalty, accounting provision"
+excise_civil_penalty:
+  description: "The excise civil penalty for conduct that does not involve an amount of duty, such as breaching an excise rule: £250 (FA 1994 s.9(2)(b)). Where duty is involved the penalty is the greater of 5% of the duty and £250 (s.9(2)(a)), which is not coded. Vaping duty uses this section too. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Excise civil penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Excise civil penalties for conduct not involving duty"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Excise civil penalty in force"
+  amount:
+    description: "Excise civil penalty."
+    values:
+      2026-12-24:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 s.9(2)(b), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
+    metadata:
+      unit: currency-GBP
+      label: "Excise civil penalty"
+excise_civil_penalty_daily:
+  description: "The daily excise civil penalty for each day after the first on which the conduct continues: £20 (FA 1994 s.9(3)(a)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Excise civil penalty, each further day"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Further days of continuing excise conduct"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Excise civil penalty, each further day in force"
+  amount:
+    description: "Excise civil penalty, each further day."
+    values:
+      2026-12-24:
+        value: 20
+        metadata:
+          reference:
+            - title: "Finance Act 1994 s.9(3)(a), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
+    metadata:
+      unit: currency-GBP
+      label: "Excise civil penalty, each further day"
+ipt_breach_of_regulations:
+  description: "The Insurance Premium Tax penalty for breaching a requirement of regulations not covered by paras 15 and 16: £250 (FA 1994 Sch 7 para 17(1)), on the insurer. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Insurance Premium Tax breach of regulations penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Insurance Premium Tax breaches of regulations"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax breach of regulations penalty in force"
+  amount:
+    description: "Insurance Premium Tax breach of regulations penalty."
+    values:
+      2026-12-24:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 17(1), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Insurance Premium Tax breach of regulations penalty"
+ipt_tax_representative:
+  description: "The Insurance Premium Tax penalty for failing to take the action required by s.57(4) of FA 1994 (tax representatives): £10,000 (Sch 7 para 18(1)). Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Insurance Premium Tax tax representative penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Failures to act under FA 1994 s.57(4)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax tax representative penalty in force"
+  amount:
+    description: "Insurance Premium Tax tax representative penalty."
+    values:
+      2026-12-24:
+        value: 10000
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 18(1), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Insurance Premium Tax tax representative penalty"
+ipt_late_daily:
+  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is not coded. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Insurance Premium Tax late return or payment penalty, each day"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Relevant days of a continuing Insurance Premium Tax failure"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax late return or payment penalty, each day in force"
+  amount:
+    description: "Insurance Premium Tax late return or payment penalty, each day."
+    values:
+      2026-12-24:
+        value: 20
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 paras 15(3)(a) and 16(3)(a), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7
+    metadata:
+      unit: currency-GBP
+      label: "Insurance Premium Tax late return or payment penalty, each day"
