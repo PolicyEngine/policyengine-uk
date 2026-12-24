@@ -12,7 +12,7 @@ class new_non_residential_lease_term(Variable):
         "each tax first treats it as a lease for one year. The model takes this "
         "year's non_residential_rent as a whole year's rent under the lease. If "
         "it covers less, as with a lease for under a year or one granted part "
-        "way through the year, enter "
+        "way through the year, or if the rent changes during the term, enter "
         "new_non_residential_lease_rent_net_present_value_reported instead. "
         "The term belongs to "
         "the year it is entered for and doesn't carry into later years, so "
