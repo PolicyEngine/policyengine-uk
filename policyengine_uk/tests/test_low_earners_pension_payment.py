@@ -160,6 +160,61 @@ def test_large_contributions_by_a_higher_rate_taxpayer(region, expected):
     np.testing.assert_allclose(payment, expected, atol=0.05)
 
 
+def test_charges_and_reductions_count_in_the_tax_saved():
+    people = [
+        # Taxed on £52,430, £13,432, and nothing with the contributions.
+        # Relief at source: £12,000 + £14,730 x 20% = £14,946, less £13,432
+        # and, with two children, the Child Benefit charge also saved.
+        worker(65_000, 60_000),
+        {"age": 5},
+        {"age": 3},
+        # A reduction of £11,000 leaves £432 of the £11,432 to save. Step 3
+        # saves no more than that: £2,000 + £432 - £432.
+        worker(60_000, 10_000, other_tax_credits=11_000),
+    ]
+    simulation = simulate(
+        2025, people, benunits=[["person_0", "person_1", "person_2"], ["person_3"]]
+    )
+    nothing_paid = simulate(
+        2025,
+        [{**people[0], CONTRIBUTIONS: 0}, *people[1:]],
+        benunits=[["person_0", "person_1", "person_2"], ["person_3"]],
+    )
+    charge = nothing_paid.calculate("CB_HITC", 2025)[0]
+    assert 500 < charge < 600
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [1_514 - charge, 0, 0, 2_000], atol=0.05
+    )
+
+
+def test_relief_at_source_still_counts_for_the_limits_and_the_taper():
+    people = [
+        # £39,430 within a limit of £40,700, all at 20%: £7,886 saved, and
+        # £48,000 x 20% = £9,600 at source. The couple make no Marriage
+        # Allowance election, since the contributions leave no tax to reduce.
+        worker(9_000, 0),
+        worker(52_000, 48_000, personal_pension_contributions=3_000),
+        # £10,000 at source brings adjusted net income to £100,000, so the
+        # allowance is whole. £97,430 with the limit at £47,700 bears £29,432.
+        # £20,000 + £49,730 x 20% = £29,946.
+        worker(110_000, 100_000, personal_pension_contributions=10_000),
+    ]
+    simulation = simulate(
+        2025, people, benunits=[["person_0", "person_1"], ["person_2"]]
+    )
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [0, 1_714, 514], atol=0.05
+    )
+
+
+def test_two_contributors_in_a_couple_are_measured_one_at_a_time():
+    # Each partner's payment is what it would be if the other's
+    # contributions were simply part of the facts: £120 and £34.
+    people = [worker(12_000), worker(13_000)]
+    together = simulate(2025, people, benunits=[["person_0", "person_1"]])
+    np.testing.assert_allclose(together.calculate(PAYMENT, 2025), [120, 34], atol=0.02)
+
+
 def test_relief_at_source_does_not_use_up_net_pay_relief():
     # Relief at source is no deduction from income in law. Wages less the
     # £600 stay over £12,570, so net pay saved the full 20%; with wages of
