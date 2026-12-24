@@ -20,7 +20,7 @@ by their pension contributions, up to the annual limit for relief in
   which the model takes as taxable employment income: employment income
   plus employer-paid Statutory Sick Pay, Statutory Maternity Pay and
   Statutory Paternity Pay (`employment_benefits`) and taxable benefits in
-  kind (`benefits_in_kind`; see HMRC's
+  kind (`benefits_in_kind`, which covers company cars and car fuel; see HMRC's
   [PTM044100](https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm044100)),
   less allowable employment expenses; plus trading profit after capital
   allowances and the trading allowance but before losses (a trading loss
