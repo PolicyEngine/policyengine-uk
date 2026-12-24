@@ -609,7 +609,7 @@ def oxford_awards(sim):
     income = amount(sim, "council_tax_reduction_applicable_income", 2025)
     return (
         amount(sim, "universal_credit", 2025),
-        income - amount(sim, "child_benefit", 2025),
+        income,
         amount(sim, "oxford_council_tax_reduction", 2025),
     )
 

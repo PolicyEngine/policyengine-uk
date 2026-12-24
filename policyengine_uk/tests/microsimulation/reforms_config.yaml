@@ -26,7 +26,7 @@ reforms:
   receipts:
   - impact: 7.8
     data: enhanced_frs_2022_23, unpinned (latest at the time)
-    model: 2.34.5 (a1832dc77, #1205, 2025-07-11)
+    model: "2.34.5 (a1832dc77, #1205, 2025-07-11)"
   - impact: 7.346
     data: 1.40.3 enhanced_frs_2023_24
     model: 2.126.8 (6d89338ab, 2026-10-11)
@@ -49,7 +49,7 @@ reforms:
   receipts:
   - impact: 4.8
     data: enhanced_frs_2022_23, unpinned (latest at the time)
-    model: 2.38.1 (fa6eb613e, #1231, 2025-07-15)
+    model: "2.38.1 (fa6eb613e, #1231, 2025-07-15)"
   - impact: 3.961
     data: 1.40.3 enhanced_frs_2023_24
     model: 2.126.8 (6d89338ab, 2026-10-11)
@@ -72,7 +72,7 @@ reforms:
   receipts:
   - impact: -4.2
     data: enhanced_frs_2023_24, unpinned (latest at the time)
-    model: 2.59.0 (53c38d229, #1396, 2025-11-27)
+    model: "2.59.0 (53c38d229, #1396, 2025-11-27)"
   - impact: -4.305
     data: 1.40.3 enhanced_frs_2023_24
     model: 2.126.8 (6d89338ab, 2026-10-11)
@@ -95,7 +95,7 @@ reforms:
   receipts:
   - impact: -1.2
     data: enhanced_frs_2022_23, unpinned (latest at the time)
-    model: 2.38.0 (bda6d2ddf, #1228, 2025-07-14)
+    model: "2.38.0 (bda6d2ddf, #1228, 2025-07-14)"
   - impact: -1.222
     data: 1.40.3 enhanced_frs_2023_24
     model: 2.126.8 (6d89338ab, 2026-10-11)
@@ -119,7 +119,7 @@ reforms:
   receipts:
   - impact: -18.1
     data: 1.40.3 enhanced_frs_2023_24
-    model: 2.78.0 (e4be118a7, #1572, 2026-04-11)
+    model: "2.78.0 (e4be118a7, #1572, 2026-04-11)"
   - impact: -18.354
     data: 1.40.3 enhanced_frs_2023_24
     model: 2.126.8 (6d89338ab, 2026-10-11)
@@ -142,7 +142,7 @@ reforms:
   receipts:
   - impact: 13.0
     data: enhanced_frs_2023_24, unpinned (latest at the time)
-    model: 2.59.0 (53c38d229, #1396, 2025-11-27)
+    model: "2.59.0 (53c38d229, #1396, 2025-11-27)"
   - impact: 13.263
     data: 1.40.3 enhanced_frs_2023_24
     model: 2.126.8 (6d89338ab, 2026-10-11)
@@ -172,7 +172,7 @@ reforms:
   receipts:
   - impact: 21.3
     data: enhanced_frs_2023_24, unpinned (latest at the time)
-    model: 2.75.3 (bc59ba950, #1540, 2026-03-29)
+    model: "2.75.3 (bc59ba950, #1540, 2026-03-29)"
   - name: Raise VAT standard rate by 2pp
     expected_impact: 17.3
     tolerance: 1.5
@@ -204,7 +204,7 @@ reforms:
   receipts:
   - impact: 4.4
     data: enhanced_frs_2022_23, unpinned (latest at the time)
-    model: 2.35.0 (88bdf190b, #1207, 2025-07-11)
+    model: "2.35.0 (88bdf190b, #1207, 2025-07-11)"
   - impact: 3.993
     data: 1.40.3 enhanced_frs_2023_24
     model: 2.126.8 (6d89338ab, 2026-10-11)
