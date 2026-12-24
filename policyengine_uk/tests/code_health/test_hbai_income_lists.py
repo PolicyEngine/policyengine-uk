@@ -27,10 +27,6 @@ HOUSEHOLD_BENEFITS = set(HOUSEHOLD_BENEFIT_VARIABLES)
 
 MISCELLANEOUS = "HBAI classifies it as miscellaneous income, not state support"
 IN_KIND = "a public service in kind, which HBAI's list of income in kind leaves out"
-SCOTTISH_CASH = (
-    "a cash payment that HBAI income does not count yet; add it to the list "
-    "and take it out of here when it does"
-)
 
 # Student grants in hbai_benefits that HBAI income leaves out: the survey
 # counts the grants paid direct to the student.
@@ -74,10 +70,6 @@ NOT_IN_HBAI_INCOME = {
         "parent never holds the money"
     ),
     **PAID_TO_OTHERS,
-    "child_winter_heating_payment": SCOTTISH_CASH,
-    "two_child_limit_payment": SCOTTISH_CASH,
-    "scottish_benefit_cap_mitigation": SCOTTISH_CASH,
-    "scottish_young_parent_top_up": SCOTTISH_CASH,
 }
 
 

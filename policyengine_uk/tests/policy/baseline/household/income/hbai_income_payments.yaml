@@ -254,3 +254,156 @@
     # Universal Credit 8,746.08 + Child Benefit 1,406.60 + 1,466.40. Before
     # 10,152.68. The £62 Winter Heating Payment is miscellaneous income.
     hbai_benefits: 11_619.08
+
+- name: 2026 the Child Winter Heating Payment counts in HBAI income
+  # Two single parents, each with a ten-year-old on the highest care rate. The
+  # Scottish child gets Child Disability Payment and the English child gets
+  # Disability Living Allowance, both £114.60 a week. Only Scotland pays the
+  # Child Winter Heating Payment (SSI 2020/352 regs 4 and 10). Council tax is
+  # entered as nil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      scottish_parent:
+        age: 40
+        employment_income: 12_000
+      scottish_child:
+        age: 10
+        cdp_care_category: HIGHER
+      english_parent:
+        age: 40
+        employment_income: 12_000
+      english_child:
+        age: 10
+        dla_sc_category: HIGHER
+    benunits:
+      scottish_family:
+        members: [scottish_parent, scottish_child]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+      english_family:
+        members: [english_parent, english_child]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      scottish_home:
+        members: [scottish_parent, scottish_child]
+        region: SCOTLAND
+        council_tax: 0
+        household_energy_payment: 0
+      english_home:
+        members: [english_parent, english_child]
+        region: NORTH_EAST
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    child_winter_heating_payment: [0, 265.50, 0, 0]
+    # 27.05 x 52.
+    child_benefit: [1_406.60, 1_406.60]
+    # 114.60 x 52 = 5,959.20, + 1,406.60, + 265.50 in Scotland.
+    hbai_benefits: [7_631.30, 7_365.80]
+    # With pay of 12,000, below the 12,570 allowance. Before, 19,365.80 for
+    # both.
+    hbai_household_net_income: [19_631.30, 19_365.80]
+
+- name: 2025 the Two Child Limit Payment counts in HBAI income when a reform pays it
+  # A single parent out of work with three children, all born after 6 April
+  # 2017, so the limit takes the child element for the third. Council tax is
+  # entered as nil, and the value of school meals, also an input, is left out.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.social_security_scotland.two_child_limit_payment.in_effect: true
+    people:
+      parent:
+        age: 30
+      child_1:
+        age: 8
+        uc_is_child_limit_affected: false
+      child_2:
+        age: 7
+        uc_is_child_limit_affected: false
+      child_3:
+        age: 6
+        uc_is_child_limit_affected: true
+    benunits:
+      benunit:
+        members: [parent, child_1, child_2, child_3]
+        # (400.14 + 292.81 x 2) x 12, entered directly.
+        universal_credit: 11_829.12
+    households:
+      household:
+        members: [parent, child_1, child_2, child_3]
+        region: SCOTLAND
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    # 292.81 x 12.
+    two_child_limit_payment: 3_513.72
+    # (26.05 + 17.25 x 2) x 52.
+    child_benefit: 3_148.60
+    # 27.15 x 52 for each child.
+    scottish_child_payment: [0, 1_411.80, 1_411.80, 1_411.80]
+    # 11,829.12 + 3,148.60 + 4,235.40 + 3,513.72. Before 19,213.12.
+    hbai_benefits: 22_726.84
+    hbai_household_net_income: 22_726.84
+
+- name: 2026 benefit cap mitigation and the young-parent top-up count in HBAI income when a reform pays them
+  # Two single parents out of work. The first has three children and £600 a
+  # month of Universal Credit for rent. Universal Credit of 23,240.64 and Child
+  # Benefit of 3,268.20 exceed the 22,020 benefit cap by 4,488.84. That is less
+  # than the 7,200 of rent, so a Discretionary Housing Payment can cover it.
+  # Council tax is entered as nil, and the value of school meals is left out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.benefit_cap_mitigation.in_effect: true
+    gov.contrib.scotland.young_parent_top_up.in_effect: true
+    gov.contrib.scotland.young_parent_top_up.weekly_amount: 10
+    people:
+      capped_parent:
+        age: 30
+      child_1:
+        age: 8
+      child_2:
+        age: 7
+      child_3:
+        age: 6
+      young_parent:
+        age: 24
+      only_child:
+        age: 6
+    benunits:
+      capped_family:
+        members: [capped_parent, child_1, child_2, child_3]
+        # (424.90 + 303.94 x 3 + 600) x 12 = 23,240.64, less 4,488.84. Both
+        # entered directly.
+        universal_credit: 18_751.80
+        uc_benefit_cap_reduction_after_floor: 4_488.84
+      young_family:
+        members: [young_parent, only_child]
+        # (338.58 + 303.94) x 12, entered directly.
+        universal_credit: 7_710.24
+    households:
+      capped_home:
+        members: [capped_parent, child_1, child_2, child_3]
+        region: SCOTLAND
+        council_tax: 0
+        household_energy_payment: 0
+      young_home:
+        members: [young_parent, only_child]
+        region: SCOTLAND
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    scottish_benefit_cap_mitigation: [4_488.84, 0]
+    # 10 x 52.
+    scottish_young_parent_top_up: [0, 520]
+    # (27.05 + 17.90 x 2) x 52, and 27.05 x 52.
+    child_benefit: [3_268.20, 1_406.60]
+    # 18,751.80 + 3,268.20 + Scottish Child Payment 28.20 x 52 x 3 = 4,399.20,
+    # + 4,488.84; and 7,710.24 + 1,406.60 + 1,466.40 + 520. Before 26,419.20
+    # and 10,583.24.
+    hbai_benefits: [30_908.04, 11_103.24]
+    hbai_household_net_income: [30_908.04, 11_103.24]

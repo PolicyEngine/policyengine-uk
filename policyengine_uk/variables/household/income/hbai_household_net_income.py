@@ -115,6 +115,20 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # zero unless a reform sets their amounts.
     "basic_income",
     "disability_basic_income",
+    # The Family Resources Survey behind HBAI lists the Child Winter Heating
+    # Payment among benefits (its benefit code 63), and HBAI counts all
+    # benefits. Of the Scottish heating payments, HBAI puts only the Winter
+    # Heating Payment in miscellaneous income.
+    # https://www.gov.uk/government/statistics/family-resources-survey-financial-year-2024-to-2025/family-resources-survey-background-information-and-methodology
+    "child_winter_heating_payment",
+    # Three Scottish payments that are zero unless a reform makes them. The
+    # first and last top up Universal Credit, as the Scottish Child Payment
+    # does (Social Security (Scotland) Act 2018 s. 79). The other is a
+    # Discretionary Housing Payment (s. 88), which replaces housing support
+    # lost to the benefit cap. HBAI counts housing support as income.
+    "two_child_limit_payment",
+    "scottish_benefit_cap_mitigation",
+    "scottish_young_parent_top_up",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [
