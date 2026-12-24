@@ -1,0 +1,159 @@
+"""Shared parts of the severe disability premium's hospital rules.
+
+The Council Tax Reduction schemes treat a couple's hospital patient as still
+paid the disability benefit that the stay stopped, and the patient's carer as
+still paid the carer benefit. Each scheme has its own list of benefits. The
+shared premium uses one list for the whole of Great Britain.
+"""
+
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.demographic.is_cared_for_by_carer_benefit_recipient import (
+    attribute_carers,
+)
+
+
+def receives_only(person, period, parameters, benefits):
+    """Whether ``benefits`` hold every severe disability premium qualifying
+    benefit that this person receives, and they receive one."""
+    qualifying = parameters(period).gov.dwp.disability_premia.severe_qualifying_benefits
+    # The year's list leaves out a benefit that hadn't started.
+    named = [benefit for benefit in qualifying if benefit in benefits]
+    if not named:
+        return person("is_blind", period) & False
+    others = [benefit for benefit in qualifying if benefit not in benefits]
+    return (add(person, period, named) > 0) & (add(person, period, others) == 0)
+
+
+def stopped_benefit_counts(
+    person,
+    period,
+    *,
+    adult_payment_counts,
+    pension_age_payment_counts,
+    scottish_adult_dla_counts,
+):
+    """Whether the disability benefit that a stay stopped is one that the scheme
+    lists.
+
+    would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay covers
+    four benefits. Every scheme lists Personal Independence Payment, and the
+    arguments say where it lists the others. A benefit that isn't stated
+    (disability_benefit_stopped_by_hospital_stay) is taken to be one that it
+    lists.
+    """
+    stated = person("disability_benefit_stopped_by_hospital_stay", period)
+    benefits = stated.possible_values
+    return select(
+        [
+            stated == benefits.ADULT_DISABILITY_PAYMENT,
+            stated == benefits.PENSION_AGE_DISABILITY_PAYMENT,
+            stated == benefits.SCOTTISH_ADULT_DISABILITY_LIVING_ALLOWANCE,
+        ],
+        [adult_payment_counts, pension_age_payment_counts, scottish_adult_dla_counts],
+        default=True,
+    )
+
+
+def stated_carer_benefit_counts(
+    person, period, *, support_payment_counts, carer_element_counts
+):
+    """Whether the carer benefit stated for this person
+    (carer_benefit_for_caring_for_this_person) is one that the scheme lists. True
+    where none is stated."""
+    stated = person("carer_benefit_for_caring_for_this_person", period)
+    benefits = stated.possible_values
+    return select(
+        [
+            stated == benefits.CARER_SUPPORT_PAYMENT,
+            stated == benefits.UNIVERSAL_CREDIT_CARER_ELEMENT,
+        ],
+        [support_payment_counts, carer_element_counts],
+        default=True,
+    )
+
+
+def has_paid_carer(
+    person, period, *, award_stopped, support_payment_counts, carer_element_counts
+):
+    """Whether someone is paid, for caring for this person, a carer benefit that
+    the scheme lists.
+
+    ``support_payment_counts`` and ``carer_element_counts`` say where the scheme
+    lists Carer Support Payment and Universal Credit's carer element. All the
+    schemes list Carer's Allowance.
+
+    A supplied is_cared_for_by_carer_benefit_recipient says who is cared for, but
+    not which benefit the carer gets. carer_benefit_for_caring_for_this_person can
+    say it. Otherwise someone named doesn't count where the carers in the
+    household show that theirs gets only a benefit that the scheme doesn't list. A
+    carer who isn't in the household counts.
+
+    With nobody supplied, the model attributes each carer in the household who
+    gets a listed benefit. Only one person can be paid for caring for the same
+    disabled person (SSCBA 1992 s.70(7ZA) and (7A)), so a paid carer doesn't care
+    for a patient whose own carer's award stopped because of the stay
+    (``award_stopped``).
+    """
+    receives = person("receives_carer_benefit", period)
+    support_payment_only = person("receives_carer_support_payment", period) & ~person(
+        "receives_carers_allowance", period
+    )
+    carer_element = person("has_uc_award_with_carer_element", period)
+    listed_receives = receives & (support_payment_counts | ~support_payment_only)
+    listed_element = carer_element & carer_element_counts
+    stated_counts = stated_carer_benefit_counts(
+        person,
+        period,
+        support_payment_counts=support_payment_counts,
+        carer_element_counts=carer_element_counts,
+    )
+
+    variable = "is_cared_for_by_carer_benefit_recipient"
+    attributed = person(variable, period)
+    if not is_supplied_input(person, variable, period, attributed):
+        return attribute_carers(
+            person,
+            period,
+            receives=listed_receives,
+            has_carer_element=listed_element,
+            could_be_cared_for=person(
+                "is_severely_disabled_for_carers_allowance", period
+            )
+            & ~award_stopped
+            & stated_counts,
+        )
+
+    named = attributed & stated_counts
+    has_listed_carer = attribute_carers(
+        person,
+        period,
+        receives=listed_receives,
+        has_carer_element=listed_element,
+        could_be_cared_for=named & ~award_stopped,
+    )
+    has_unlisted_carer = attribute_carers(
+        person,
+        period,
+        receives=(receives | carer_element) & ~(listed_receives | listed_element),
+        has_carer_element=carer_element & False,
+        could_be_cared_for=named & ~award_stopped & ~has_listed_carer,
+    )
+    # A stated benefit is a listed one here, so an unlisted carer in the household
+    # is the carer of someone in the family whose carer's benefit isn't stated.
+    claimant_or_partner = person("is_claimant_or_partner", period)
+    stated = person("carer_benefit_for_caring_for_this_person", period)
+    not_stated = (
+        named
+        & claimant_or_partner
+        & ~award_stopped
+        & (stated == stated.possible_values.NOT_STATED)
+    )
+    unlisted_carers = person.benunit.sum(claimant_or_partner & has_unlisted_carer)
+    cared_for_by_unlisted = not_stated & (
+        person.get_rank(
+            person.benunit, has_listed_carer.astype(int), condition=not_stated
+        )
+        < unlisted_carers
+    )
+    return named & ~cared_for_by_unlisted
