@@ -235,7 +235,7 @@
     hbai_household_net_income: 600
     hbai_household_net_income_ahc: 500
 
-- name: Reported support is paid as reported beside the bill
+- name: Only the reported Council Tax Benefit is paid beside the bill
   period: 2025
   absolute_error_margin: 0.02
   input:
@@ -263,7 +263,7 @@
     household_net_income: 24_399.60
     gov_balance: 9_350.40
 
-- name: Abolishing domestic rates leaves reported support as it is
+- name: Abolishing domestic rates leaves the reported Council Tax Benefit as it is
   period: 2025
   absolute_error_margin: 0.02
   input:
