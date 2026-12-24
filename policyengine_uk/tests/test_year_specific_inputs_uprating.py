@@ -13,11 +13,13 @@ from policyengine_uk.data import (
 )
 from policyengine_uk.data.economic_assumptions import (
     ASSESSED_AWARD_FACTS,
+
     YEAR_SPECIFIC_INPUTS,
     apply_uprating,
     extend_single_year_dataset,
 )
 from policyengine_uk.data.entity_contract import UKDatasetContractError
+from policyengine_uk.scenarios import no_economic_assumptions
 from policyengine_uk.system import system
 
 
@@ -264,9 +266,8 @@ def test_resetting_uprating_keeps_a_later_years_assessed_award_switches():
         920.50, abs=0.01
     )
     assert simulation.calculate("bsp_calculated", 2025).item() == 1_400
-    reported = simulation.calculate("jsa_contrib_reported", 2026).item()
-    assert reported >= 600
-    assert simulation.calculate("jsa_contrib", 2026).item() == reported
+    # 2026's own report, not 2025's grown by a year.
+    assert simulation.calculate("jsa_contrib", 2026).item() == 600
     assert simulation.calculate("bsp_calculated", 2026).item() == 0
 
 
@@ -494,3 +495,236 @@ def test_a_zero_count_stops_an_exported_dataset_paying_carried_weeks():
     exported.person[JSA_WEEKS] = 0
 
     assert Simulation(dataset=exported).calculate("jsa_contrib", 2026).item() == 0
+
+
+JSA_REPORT_KEPT = "jsa_contrib_reported_kept"
+JSA_SWITCH = "jsa_contrib_use_assessed_award"
+JSA_REPORT = "jsa_contrib_reported"
+
+
+def _simulation(route, path, years):
+    """The same yearly records loaded directly, after a reset, or by Core."""
+    if route == "core":
+        first = min(years)
+        later = {
+            (name, year): values
+            for year, dataset in years.items()
+            if year != first
+            for name, values in dataset.person.items()
+            if name in {JSA_SWITCH, JSA_REPORT, JSA_WEEKS, "person_id"}
+        }
+        file = _core_file(path / "years.h5", years[first], later)
+        return Simulation(dataset=file)
+    dataset = UKMultiYearDataset(datasets=list(years.values()))
+    if route == "reset":
+        dataset.reset_uprating()
+        dataset = apply_uprating(dataset, parameters)
+    return Simulation(dataset=dataset)
+
+
+def _cpi_growth(year):
+    index = parameters.gov.economic_assumptions.indices.obr.consumer_price_index
+    return index(f"{year}-01-01") / index(f"{year - 1}-01-01")
+
+
+@pytest.mark.parametrize("route", ["direct", "reset", "core"])
+@pytest.mark.parametrize(
+    "weeks, reports, awards",
+    [
+        # Ten weeks are £92.05 x 10 = £920.50 in 2025-26 and £95.55 x 10 =
+        # £955.50 in 2026-27, here entered as a report. In 2027 a year without
+        # a report has 2026's, grown.
+        (0, (600.0, 0.0, None), (0, 0, 0)),
+        (10, (0.0, 955.50, None), (920.50, 955.50, "grown")),
+        (10, (600.0, 0.0, 955.50), (920.50, 0, 955.50)),
+        (10, (0.0, 955.50, 0.0), (920.50, 955.50, 0)),
+        (10, (None, 955.50, 0.0), (920.50, 955.50, 0)),
+    ],
+)
+def test_someone_who_goes_back_to_reports_has_their_own(
+    tmp_path, route, weeks, reports, awards
+):
+    years = {}
+    for year, report in zip((2025, 2026, 2027), reports):
+        facts = {} if report is None else {JSA_REPORT: report}
+        if year == 2025:
+            facts |= {**JSA_FACTS, JSA_WEEKS: weeks}
+        elif year == 2026:
+            facts[JSA_SWITCH] = False
+        years[year] = _with_person_facts(_observation(year, JSA_WEEKS), facts)
+    simulation = _simulation(route, tmp_path, years)
+
+    for year, award in zip(years, awards):
+        if award == "grown":
+            award = 955.50 * _cpi_growth(year)
+        assert simulation.calculate("jsa_contrib", year).item() == pytest.approx(
+            award, abs=0.01
+        )
+
+
+@pytest.mark.parametrize("route", ["reset", "core"])
+def test_one_persons_own_report_leaves_another_persons_projection(tmp_path, route):
+    # Person 2 never uses an assessed award, so their later report is projected
+    # from 2025, to the last bit, whatever person 1 does.
+    def awards(first_switch):
+        first = _two_people(
+            **{JSA_SWITCH: [first_switch, False], JSA_REPORT: [600.0, 733.37]}
+        )
+        years = {2025: first}
+        for year in (2026, 2027):
+            years[year] = _two_people(**{JSA_SWITCH: False, JSA_REPORT: [50.0, 1.0]})
+            years[year].time_period = str(year)
+        simulation = _simulation(route, tmp_path, years)
+        return [simulation.calculate("jsa_contrib", y).tolist() for y in (2026, 2027)]
+
+    for (left, other), (_, alone) in zip(awards(True), awards(False)):
+        assert left == 50
+        assert other == alone
+        assert other > 733.37
+
+
+def test_a_core_file_matches_own_reports_with_their_people(tmp_path):
+    base = _two_people(**{JSA_WEEKS: [10, 10], JSA_REPORT: [600.0, 700.0]})
+    later = {
+        (JSA_SWITCH, 2026): [False, False],
+        # Person 2 comes first in 2027, and person 1 has no record in 2028.
+        ("person_id", 2027): [2, 1],
+        (JSA_REPORT, 2027): [20.0, 10.0],
+        ("person_id", 2028): [3, 2],
+        (JSA_REPORT, 2028): [5.0, 0.0],
+        # After the last projected year.
+        (JSA_REPORT, 2040): [0.0, 40.0],
+    }
+    simulation = Simulation(dataset=_core_file(tmp_path / "own.h5", base, later))
+
+    def awards(year):
+        return pytest.approx(
+            simulation.calculate("jsa_contrib", year).tolist(), abs=0.01
+        )
+
+    # 2026 has no report, so 2025's is grown.
+    assert awards(2026) == [600 * _cpi_growth(2026), 700 * _cpi_growth(2026)]
+    assert awards(2027) == [10, 20]
+    assert awards(2028) == [10 * _cpi_growth(2028), 0]
+    assert awards(2040) == [0, 40]
+
+
+def test_own_reports_stay_after_a_second_reset_and_leave_no_mark_on_a_projection():
+    def year(period, facts):
+        return _with_person_facts(_observation(period, JSA_WEEKS), facts)
+
+    dataset = UKMultiYearDataset(
+        datasets=[
+            year(2025, {**JSA_FACTS, JSA_REPORT: 600.0}),
+            year(2026, {JSA_SWITCH: False, JSA_REPORT: 955.50}),
+            year(2027, {}),
+        ]
+    )
+    for _ in range(2):
+        dataset.reset_uprating()
+        dataset = apply_uprating(dataset, parameters)
+        assert dataset[2026].person[JSA_REPORT].tolist() == [955.50]
+        assert dataset[2027].person[JSA_REPORT].item() == pytest.approx(
+            955.50 * _cpi_growth(2027), abs=0.01
+        )
+
+    # A projection from 2026 grows the report, and marks 2026 alone.
+    projected = extend_single_year_dataset(dataset[2026], parameters, end_year=2027)
+    assert JSA_REPORT_KEPT not in projected[2027].person
+    assert projected[2027].person[JSA_REPORT].item() == pytest.approx(
+        955.50 * _cpi_growth(2027), abs=0.01
+    )
+
+
+def test_a_core_file_keeps_an_own_report_without_economic_assumptions(tmp_path):
+    base = _with_person_facts(
+        _observation(2025, JSA_WEEKS, 0), {**JSA_FACTS, JSA_REPORT: 600.0}
+    )
+    later = {(JSA_SWITCH, 2026): [False], (JSA_REPORT, 2026): [0.0]}
+    simulation = Simulation(
+        dataset=_core_file(tmp_path / "flat.h5", base, later),
+        scenario=no_economic_assumptions,
+    )
+
+    for year in (2026, 2027):
+        assert simulation.calculate("jsa_contrib", year).item() == 0
+
+
+def test_a_core_file_uses_the_first_years_age_for_a_later_award(tmp_path):
+    # A limit: the Core loader projects each person's age from the first year.
+    # The person is 25 in 2026-27, when ten weeks are £95.55 x 10. The Core file
+    # pays the rate under 25, £75.65 x 10.
+    years = {
+        year: _with_person_facts(
+            _observation(year, JSA_WEEKS, 10), {**JSA_FACTS, "age": age}
+        )
+        for year, age in ((2025, 24), (2026, 25))
+    }
+    direct = Simulation(dataset=UKMultiYearDataset(datasets=list(years.values())))
+    later = {(name, 2026): years[2026].person[name] for name in ("age", JSA_WEEKS)}
+    core = Simulation(dataset=_core_file(tmp_path / "age.h5", years[2025], later))
+
+    assert direct.calculate("jsa_contrib", 2026).item() == pytest.approx(
+        955.50, abs=0.01
+    )
+    assert core.calculate("jsa_contrib", 2026).item() == pytest.approx(756.50, abs=0.01)
+
+
+def test_resetting_uprating_drops_the_facts_of_a_changed_household():
+    # A limit: a reset matches whole records. The same person has household 7 in
+    # 2026, so that year's £200 a week is dropped and 2025's £0 holds in 2027.
+    earnings = "jsa_contrib_assessed_weekly_net_earnings"
+
+    def moved(weeks):
+        dataset = _with_person_facts(
+            _observation(2026, JSA_WEEKS, weeks), {earnings: 200.0}
+        )
+        dataset.person["person_household_id"] = 7
+        dataset.household["household_id"] = 7
+        return UKMultiYearDataset(
+            datasets=[
+                _with_person_facts(
+                    _observation(2025, JSA_WEEKS, 0), {**JSA_FACTS, earnings: 0.0}
+                ),
+                dataset,
+                _observation(2027, JSA_WEEKS, 10),
+            ]
+        )
+
+    dataset = moved(None)
+    dataset.reset_uprating()
+    simulation = Simulation(dataset=apply_uprating(dataset, parameters))
+    rate = system.parameters("2027-04-06").gov.dwp.JSA.contrib.amount_over_25
+    assert simulation.calculate(earnings, 2027).item() == 0
+    assert simulation.calculate("jsa_contrib", 2027).item() == pytest.approx(
+        round(rate, 2) * 10, abs=0.01
+    )
+
+    with pytest.raises(UKDatasetContractError):
+        moved(10).reset_uprating()
+
+
+def test_a_fact_entered_for_everyone_in_a_situation_reaches_each_person():
+    # Entering a fact for one person fills that year's default for the others,
+    # so someone changing it means entering it for all of them.
+    def person(weeks, switch):
+        return {
+            "age": {2025: 40, 2026: 40},
+            **{name: {2025: True} for name in JSA_FACTS},
+            JSA_SWITCH: {2025: True, 2026: switch},
+            JSA_WEEKS: weeks,
+        }
+
+    simulation = Simulation(
+        situation={
+            "people": {
+                "a": person({2025: 16, 2026: 10}, True),
+                "b": person({2025: 26, 2026: 0}, False),
+            },
+            "benunits": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+            "households": {"home": {"members": ["a", "b"]}},
+        }
+    )
+    assert simulation.calculate("jsa_contrib", 2026).tolist() == pytest.approx(
+        [955.50, 0], abs=0.01
+    )
