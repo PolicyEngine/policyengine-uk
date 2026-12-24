@@ -28,3 +28,5 @@ class uc_national_insurance_on_earnings(Variable):
         "ni_class_2",
         "ni_class_4",
     ]
+    # Not on carried interest, which is not counted as earnings.
+    subtracts = ["ni_class_4_on_carried_interest"]

@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_gains import income_taxed_carried_interest
 
 
 class carried_interest_profits(Variable):
@@ -33,4 +32,4 @@ class carried_interest_profits(Variable):
 
     def formula(person, period, parameters):
         share = parameters(period).gov.hmrc.income_tax.carried_interest.taxable_share
-        return share * income_taxed_carried_interest(person, period, parameters)
+        return share * person("carried_interest_taxed_as_income", period)

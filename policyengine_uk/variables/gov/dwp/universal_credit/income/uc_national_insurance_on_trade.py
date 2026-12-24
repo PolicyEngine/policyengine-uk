@@ -19,7 +19,9 @@ class uc_national_insurance_on_trade(Variable):
     )
 
     def formula(person, period, parameters):
-        trade = add(person, period, ["ni_class_2", "ni_class_4"])
+        trade = add(person, period, ["ni_class_2", "ni_class_4"]) - person(
+            "ni_class_4_on_carried_interest", period
+        )
         # Never more than the NI on earnings in use, which can be an input:
         # the rest of that figure is in respect of the employment.
         return min_(trade, person("uc_national_insurance_on_earnings", period))

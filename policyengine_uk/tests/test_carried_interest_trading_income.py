@@ -168,6 +168,31 @@ def test_a_capital_gains_reform_moves_only_the_other_gains():
         )
 
 
+def test_hbai_income_counts_what_it_deducts_the_tax_on():
+    # £100,000 less £32,625 of Income Tax and £1,198.60 of Class 4.
+    received = simulate(2026, [manager(200_000, 100_000)])
+    without = simulate(2026, [manager(200_000, 0)])
+    name = "hbai_household_net_income"
+    rise = received.calculate(name, 2026)[0] - without.calculate(name, 2026)[0]
+    assert rise == pytest.approx(66_176.4, abs=0.1)
+    # In 2025-26 it is a capital gain, which HBAI leaves out with its tax.
+    before = simulate(2025, [manager(200_000, 100_000)])
+    before_without = simulate(2025, [manager(200_000, 0)])
+    assert before.calculate(name, 2025)[0] == before_without.calculate(name, 2025)[0]
+
+
+def test_universal_credit_ignores_carried_interest_and_its_class_4():
+    def parent(carried):
+        trader = manager(0, carried, self_employment_income=20_000, age=30)
+        return simulate(2026, [trader, {"age": 5}], benunits=[["person_0", "person_1"]])
+
+    received, without = parent(20_000), parent(0)
+    for name in ("uc_national_insurance_on_trade", "universal_credit"):
+        value = without.calculate(name, 2026)[0]
+        assert value > 0
+        assert received.calculate(name, 2026)[0] == pytest.approx(value, abs=0.02)
+
+
 def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():
     """Income Tax and Class 4 match those on the same profits entered as
     self-employment above the trading allowance's reach."""
