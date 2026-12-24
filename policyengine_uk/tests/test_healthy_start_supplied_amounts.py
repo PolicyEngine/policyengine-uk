@@ -20,6 +20,8 @@ import pytest
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import extend_single_year_dataset
+from policyengine_uk.system import system
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 YEAR = 2025
@@ -132,3 +134,20 @@ def test_a_dataset_without_reported_amounts_pays_families_flagged_to_claim(
 ):
     simulation = Simulation(dataset=dataset(benunit_inputs=benunit_inputs))
     np.testing.assert_allclose(paid(simulation), [0, expected], atol=0.01)
+
+
+def test_the_claim_flag_counts_only_in_years_that_have_it():
+    flagged = dataset(benunit_inputs={"would_claim_healthy_start": [True]})
+    np.testing.assert_allclose(
+        paid(Simulation(dataset=flagged)), [0, MODELLED], atol=0.01
+    )
+    np.testing.assert_allclose(
+        paid(Simulation(dataset=flagged), YEAR + 1), [0, 0], atol=0.01
+    )
+    # A projection copies the flag. The child stays one: 52 x 4.65.
+    projected = extend_single_year_dataset(
+        flagged[YEAR], system.parameters, end_year=YEAR + 1
+    )
+    np.testing.assert_allclose(
+        paid(Simulation(dataset=projected), YEAR + 1), [0, 241.80], atol=0.01
+    )

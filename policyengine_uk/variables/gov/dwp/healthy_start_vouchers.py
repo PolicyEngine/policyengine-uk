@@ -26,8 +26,9 @@ class healthy_start_vouchers(Variable):
         "representative throughout the year. In law the doubling is a second "
         "weekly amount for the child's mother. The model does not know who the "
         "mother is, so it pays the second amount for every eligible child in "
-        "the first year, as the NHS's published amounts do, unless the benefit "
-        "unit has a parent (is_parent) under 16. "
+        "the first year, as the NHS's published amounts do. Where the benefit "
+        "unit has a parent (is_parent) under 16, it pays the second amount "
+        "only from that parent's 16th birthday. "
         "Scotland has Best Start Foods instead. The discretionary extension "
         "for families without access to public funds is not modelled, as the "
         "model does not hold immigration status."
@@ -77,13 +78,19 @@ class healthy_start_vouchers(Variable):
         child_months = max_(min_(last_child_month, end) - first_eligible_month, 0)
         # Paragraphs (d), (da) and (db) each need the mother to be 16. Paragraph
         # (5) gives her amount to the child where she lacks parental
-        # responsibility, but does not lift the age condition.
-        mother_is_too_young = person.benunit.any(
-            person("is_parent", period) & (age < p.mother_age_limit)
+        # responsibility, but does not lift the age condition. The youngest
+        # flagged parent's birthday stands for the mother's.
+        mother_reaches_age_limit = person.benunit.max(
+            where(
+                person("is_parent", period),
+                birth + p.mother_age_limit * MONTHS_IN_YEAR,
+                -np.inf,
+            )
         )
-        higher_rate_months = (
-            max_(min_(last_higher_rate_month, end) - first_eligible_month, 0)
-            * ~mother_is_too_young
+        higher_rate_months = max_(
+            min_(last_higher_rate_month, end)
+            - max_(first_eligible_month, mother_reaches_age_limit),
+            0,
         )
         child_weeks = (
             (child_months + higher_rate_months * (p.higher_rate_multiplier - 1))
