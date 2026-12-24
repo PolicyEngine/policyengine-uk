@@ -40,14 +40,37 @@
     adult_dependants_grant_eligible: [true, false]
     adult_dependants_grant: [3_545, 0]
 
-- name: Adult Dependants' Grant is nil at the household income cutoff
+# £3,545 - (£15,835.98 - £8,746) / 2 = £0.01.
+- name: Adult Dependants' Grant is a penny at exactly the income limit
   period: 2025
+  absolute_error_margin: 0.001
   input:
     people:
       student:
         age: 30
         current_education: TERTIARY
         adult_dependants_grant_household_income: 15_835.98
+      partner:
+        age: 31
+    benunits:
+      benunit:
+        members: ["student", "partner"]
+    households:
+      household:
+        members: ["student", "partner"]
+        country: ENGLAND
+  output:
+    adult_dependants_grant_eligible: [true, false]
+    adult_dependants_grant: [0.01, 0]
+
+- name: Adult Dependants' Grant is nil a penny above the income limit
+  period: 2025
+  input:
+    people:
+      student:
+        age: 30
+        current_education: TERTIARY
+        adult_dependants_grant_household_income: 15_835.99
       partner:
         age: 31
     benunits:
@@ -81,7 +104,8 @@
   output:
     adult_dependants_grant_adult_eligible: [true]
     adult_dependants_grant_eligible: [true]
-    adult_dependants_grant: [3_545]
+    # £3,545 - (£10,000 - £8,746) / 2.
+    adult_dependants_grant: [2_918]
 
 - name: Adult Dependants' Grant excludes non-partner adult dependants above the income cap
   period: 2025

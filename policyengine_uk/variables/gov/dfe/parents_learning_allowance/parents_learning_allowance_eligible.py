@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class parents_learning_allowance_eligible(Variable):
@@ -7,10 +8,11 @@ class parents_learning_allowance_eligible(Variable):
     label = "Eligible for Parents' Learning Allowance"
     documentation = (
         "Whether the person is eligible for Parents' Learning Allowance under the England student-finance scheme. "
-        "This is a first-pass model using the published household-income cutoff and an explicit course-eligibility "
+        "This is a first-pass model using the income limit for dependants and an explicit course-eligibility "
         "override, with the maintenance-loan pathway as the default proxy."
     )
     definition_period = YEAR
+    reference = "https://www.legislation.gov.uk/uksi/2011/1986/regulation/47"
     defined_for = "would_claim_parents_learning_allowance"
 
     def formula(person, period, parameters):
@@ -29,5 +31,6 @@ class parents_learning_allowance_eligible(Variable):
             & is_parent
             & (dependent_children > 0)
             & course_eligible
-            & (household_income < p.income_limit)
+            # Reg 47(3B): nil where the income exceeds the limit.
+            & (whole_pence(household_income) <= whole_pence(p.income_limit))
         )

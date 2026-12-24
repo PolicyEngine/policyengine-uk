@@ -1,0 +1,1 @@
+Parents' Learning Allowance and Adult Dependants' Grant now fall by 50p for each pound of the partner's, adult dependants' and children's income above the threshold, no longer count the student's own income, and are still paid at exactly the income limit.
