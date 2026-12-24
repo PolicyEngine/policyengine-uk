@@ -27,7 +27,9 @@ class pension_credit_income(Variable):
         "payment disregard. Regulation 17(10)(a) disregards tax on income "
         "taken into account. Within each source the model gives counted "
         "receipts the allowances first. The regulation does not prescribe "
-        "this order. Tax on separately disregarded receipts is excluded."
+        "this order. Tax on separately disregarded receipts is excluded. "
+        "Regulation 17(10)(b) disregards National Insurance deducted from "
+        "that income, which leaves out voluntary Class 3 contributions."
     )
 
     def formula(benunit, period, parameters):
@@ -101,18 +103,16 @@ class pension_credit_income(Variable):
             )
             - benunit("pension_credit_self_employment_income_tax", period),
         )
+        # Reg 17(10)(b) disregards contributions deducted from the income:
+        # Class 1. Notional amounts replace Classes 2 and 4 (reg 17(11)), and
+        # Class 3 is paid by choice and deducted from nothing.
+        class_1 = max_(
+            0,
+            person("national_insurance", period)
+            - add(person, period, ["ni_class_2", "ni_class_3", "ni_class_4"]),
+        )
         tax = income_tax + benunit.sum(
-            (
-                add(
-                    person,
-                    period,
-                    [
-                        "national_insurance",
-                        "pension_credit_self_employment_deductions",
-                    ],
-                )
-                - add(person, period, ["ni_class_2", "ni_class_4"])
-            )
+            (class_1 + person("pension_credit_self_employment_deductions", period))
             * is_claimant_or_partner
         )
         pen_con_deduction_rate = pc.income.pension_contributions_deduction

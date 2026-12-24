@@ -13,7 +13,8 @@ class income_support_applicable_income(Variable):
         "statutory sick, maternity and paternity pay, spousal maintenance, "
         "miscellaneous income outside Part 2 capital and "
         "tariff income from capital, less the income tax on that income, "
-        "National Insurance, half of pension contributions, £10 a week of "
+        "National Insurance other than voluntary Class 3, half of pension "
+        "contributions, £10 a week of "
         "widowed parent's allowance and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
         "Child maintenance is disregarded. Income derived from capital, such "
@@ -38,6 +39,7 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/8",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/38",
+        "https://www.legislation.gov.uk/uksi/1987/1967/regulation/39",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/35",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/40",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/48",
@@ -85,9 +87,12 @@ class income_support_applicable_income(Variable):
             IS.means_test.pension_contribution_deduction_rate,
             statutory_pay_is_earnings=False,
         )
-        tax = income_tax + add_for_members(
-            benunit, period, ["national_insurance"], members
+        # Reg 36(3) and Sch 9 para 4 deduct Class 1 and reg 39(2) deducts
+        # Classes 2 and 4. Nothing deducts voluntary Class 3 contributions.
+        national_insurance = max_(
+            0, person("national_insurance", period) - person("ni_class_3", period)
         )
+        tax = income_tax + benunit.sum(national_insurance * members)
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
         # allowance is disregarded; social_security_income counts it in full.

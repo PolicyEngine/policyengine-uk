@@ -181,7 +181,18 @@ def hb_income_before_deductions(benunit, period, parameters):
         statutory_pay_is_earnings=True,
         estimated_tax=estimated_tax,
     )
-    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
+    # HB Regs 2006 regs 36 and 39 and HB (SPC) Regs 2006 regs 36 and 40 deduct
+    # Classes 1, 2 and 4 (NI: SR 2006/405 regs 33 and 36, SR 2006/406 regs 34
+    # and 38). Nothing deducts voluntary Class 3 contributions.
+    national_insurance = benunit.sum(
+        max_(
+            0,
+            exact_amount(person("national_insurance", period))
+            - exact_amount(person("ni_class_3", period)),
+        )
+        * members
+    )
+    tax = exact_amount(income_tax) + national_insurance
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
@@ -229,7 +240,8 @@ class housing_benefit_applicable_income(Variable):
         "is the person's only taxable source and they have no self-employment "
         "income or charges included in the tax estimate. The deduction is "
         "limited to their earnings after Class 1 National Insurance and "
-        "the pension deduction."
+        "the pension deduction. Voluntary Class 3 contributions are not "
+        "deducted."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
