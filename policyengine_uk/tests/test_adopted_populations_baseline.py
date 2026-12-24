@@ -13,13 +13,19 @@ pay that keeps the cost C is (C + 800) / 1.16. Income tax on £30,000 is 20% of
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import HealthCheck, example, given, settings
+from hypothesis import strategies as st
+from policyengine_core.parameters import ParameterNode
 from policyengine_core.periods import YEAR as PERIOD_YEAR
 from policyengine_core.reforms import Reform
+from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.variables import Variable
 
-from policyengine_uk import Simulation
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.entities import Person
+from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.state_pension import SPLIT_INPUTS
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -32,7 +38,7 @@ COST = [22_250, 33_750, 45_250]
 PAY_AT_16_PERCENT = [19_870.69, 29_784.48, 39_698.28]
 
 
-def workers(pay, first_id=1, **kwargs):
+def workers(pay, first_id=1, columns=None, **kwargs):
     """A single person aged 40 in a household of their own for each amount."""
     ids = np.arange(first_id, first_id + len(pay))
     return Simulation(
@@ -44,6 +50,7 @@ def workers(pay, first_id=1, **kwargs):
                     "person_household_id": ids,
                     "age": 40,
                     "employment_income": np.array(pay, dtype=float),
+                    **(columns or {}),
                 }
             ),
             benunit=pd.DataFrame({"benunit_id": ids}),
@@ -73,6 +80,27 @@ def pay(simulation):
 
 def household_ids(simulation):
     return np.asarray(simulation.populations["household"].ids).tolist()
+
+
+def owners(simulation):
+    """The simulation that each population and each of its holders names."""
+    return {
+        id(owner)
+        for population in simulation.populations.values()
+        for owner in (
+            population.simulation,
+            *(holder.simulation for holder in population._holders.values()),
+        )
+    }
+
+
+def chain(simulation):
+    """A simulation, its baseline, that one's baseline, and so on."""
+    found = []
+    while simulation is not None and simulation not in found:
+        found.append(simulation)
+        simulation = simulation.baseline
+    return found
 
 
 def test_comparisons_match_the_simulation_the_populations_came_from():
@@ -220,3 +248,172 @@ def test_the_simulation_and_its_baselines_share_one_dataset():
     assert recipient.baseline.baseline.dataset is recipient.dataset
     exported = UKSingleYearDataset.from_simulation(recipient.baseline, YEAR)
     assert exported.household["household_id"].tolist() == [1, 2, 3]
+
+
+def test_a_core_baseline_is_refused_before_anything_changes():
+    # Core's own build would take the donor's populations from it.
+    donor = workers([30_000])
+    recipient = workers([25_000], first_id=11)
+    core = CoreSimulation(
+        tax_benefit_system=CountryTaxBenefitSystem(),
+        situation={
+            "people": {"person": {"age": {YEAR: 40}}},
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {"household": {"members": ["person"]}},
+        },
+    )
+    recipient.baseline = core
+    before = recipient.__dict__.copy()
+    with pytest.raises(ValueError, match="policyengine-core simulation"):
+        recipient.build_from_populations(donor.populations)
+    assert all(recipient.__dict__[name] is before[name] for name in before)
+    assert recipient.baseline is core
+    for simulation in (donor, recipient, core):
+        assert owners(simulation) == {id(simulation)}
+    assert pay(donor).tolist() == [30_000]
+    # Without that baseline the transfer works, and there is none to rebuild.
+    recipient.baseline = None
+    recipient.build_from_populations(donor.populations)
+    assert recipient.baseline is None
+    assert pay(recipient).tolist() == [30_000]
+    assert owners(donor) == {id(donor)}
+
+
+def test_a_household_subset_as_baseline_is_refused():
+    donor = workers([30_000])
+    recipient = workers([25_000], first_id=11)
+    whole = workers([25_000, 35_000], first_id=11)
+    with household_subset(whole, "first", np.array([True, False])) as subset:
+        recipient.baseline = subset.simulation
+        with pytest.raises(ValueError, match="household subset"):
+            recipient.build_from_populations(donor.populations)
+        assert recipient.baseline is subset.simulation
+    assert household_ids(recipient) == [11]
+
+
+def switched_off(name, how):
+    """A reform that removes, neutralizes or abolishes a variable."""
+
+    class SwitchOff(Reform):
+        def apply(self):
+            if how == "removed":
+                del self.variables[name]
+            elif how == "neutralized":
+                self.neutralize_variable(name)
+            else:
+                data = {name: {"values": {f"{YEAR}-01-01": True}}}
+                node = ParameterNode("gov.abolitions", data=data)
+                self.parameters.gov.add_child("abolitions", node)
+
+    return SwitchOff
+
+
+@pytest.mark.parametrize("how", ["removed", "neutralized", "abolished"])
+@pytest.mark.parametrize("name", SPLIT_INPUTS)
+def test_a_baseline_without_a_pension_split_variable_takes_the_populations(name, how):
+    # The baseline's file leaves the whole split out, and the simulation's keeps
+    # it, around the same tables.
+    donor = workers(
+        [0],
+        columns={
+            "age": 70,
+            "gender": "MALE",
+            "months_since_last_birthday": 0,
+            "state_pension_reported": 8_320.0,
+            "state_pension_flat_share": 0.5,
+            "state_pension_addon_weekly_base": 10.0,
+            "state_pension_split_type": "NEW",
+        },
+    )
+    recipient = workers([25_000, 35_000], first_id=11)
+    recipient.baseline = workers(
+        [25_000, 35_000], first_id=11, reform=switched_off(name, how)
+    )
+    recipient.build_from_populations(donor.populations)
+    assert [household_ids(each) for each in chain(recipient)] == [[1]] * 3
+    for simulation, kept in zip(chain(recipient), (True, False, True)):
+        single = simulation.dataset[YEAR]
+        assert single.tables[0] is recipient.dataset[YEAR].tables[0]
+        columns = single._person_for_export()
+        assert [split in columns for split in SPLIT_INPUTS] == [kept] * 3
+        assert values(simulation, "state_pension_reported").tolist() == [8_320]
+    assert owners(donor) == {id(donor)}
+
+
+COMPARED = (
+    "employment_income",
+    "baseline_employer_cost",
+    "income_tax",
+    "national_insurance",
+    "household_net_income",
+    "relative_income_change",
+    "relative_wage_change",
+)
+WAGES = st.lists(
+    st.sampled_from([0, 5_000, 12_570, 30_000, 60_000]), min_size=1, max_size=3
+)
+TAX_RISE = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2026": 0.25}}
+
+
+@settings(
+    max_examples=6,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.function_scoped_fixture],
+)
+@example(PAY, [25_000], RATE_RISE, TAX_RISE, 2, 45_000)
+@example([30_000], [40_000], None, RATE_RISE, 2, None)
+@example([30_000, 0], [40_000, 0], TAX_RISE, None, 0, None)
+@given(
+    taken=WAGES,
+    replaced=WAGES,
+    own=st.sampled_from([None, RATE_RISE, TAX_RISE]),
+    donors=st.sampled_from([None, RATE_RISE, TAX_RISE]),
+    baselines=st.sampled_from([0, 1, 2]),
+    later=st.sampled_from([None, 0, 45_000]),
+)
+def test_a_simulation_and_its_baselines_answer_as_when_built_on_the_same_facts(
+    taken, replaced, own, donors, baselines, later
+):
+    """For the wages and reforms drawn here, with no baseline, with the one the
+    simulation was built with, or with a reformed one: after a transfer, the
+    simulation and each of its baselines give what those of a new simulation of
+    the donor's facts give."""
+
+    def built(wages, first_id, reform):
+        simulation = workers(wages, first_id=first_id, reform=reform)
+        if baselines == 0:
+            simulation.baseline = None
+        elif baselines == 2:
+            simulation.baseline = workers(wages, first_id=first_id, reform=TAX_RISE)
+        return simulation
+
+    donor = workers(taken, reform=donors)
+    before = [pay(each).tolist() for each in chain(donor)]
+    recipient = built(replaced, 11, own)
+    for each in chain(recipient):
+        pay(each)
+    if later is None:
+        fresh = built(taken, 1, own)
+    else:
+        # Set on the donor alone, so it reaches every new baseline.
+        donor.set_input("employment_income_before_lsr", YEAR, [later] * len(taken))
+        before[0] = pay(donor).tolist()
+        fresh = built([later] * len(taken), 1, own)
+    old = chain(recipient)[1:]
+    recipient.build_from_populations(donor.populations)
+
+    assert len(chain(recipient)) == len(chain(fresh))
+    for each, expected in zip(chain(recipient), chain(fresh)):
+        assert owners(each) == {id(each)}
+        assert household_ids(each) == household_ids(donor)
+        for name in COMPARED:
+            if baselines == 0 and name.startswith("relative"):
+                continue
+            np.testing.assert_array_equal(
+                values(each, name), values(expected, name), err_msg=name
+            )
+    assert [pay(each).tolist() for each in chain(donor)] == before
+    assert owners(donor) == {id(donor)}
+    for each in old:
+        assert household_ids(each) == [11 + number for number in range(len(replaced))]
