@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_student_income_reduction import (
+    counted_student_income,
+)
 
 
 class uc_income_reduction(Variable):
@@ -16,7 +19,27 @@ class uc_income_reduction(Variable):
         unearned_income_reduction = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
         total_reduction = earned_income_reduction + unearned_income_reduction
-        return min_(
+        reduction = min_(
             maximum_credit,
             total_reduction,
         )
+        student_income = benunit.sum(
+            counted_student_income(benunit, period, parameters)
+        )
+        if not (student_income > 0).any():
+            return reduction
+        # Student income counts only in some assessment periods, so it takes off
+        # the year's award what it takes off in those periods.
+        with_student_income = (
+            total_reduction
+            - student_income
+            + benunit("uc_student_income_reduction", period)
+        )
+        # Where student income uses up the award in every period, 32-bit storage
+        # can leave a fraction of a penny. That is not an award.
+        with_student_income = where(
+            maximum_credit - with_student_income < 0.005,
+            maximum_credit,
+            with_student_income,
+        )
+        return where(student_income > 0, with_student_income, reduction)
