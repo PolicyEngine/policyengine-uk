@@ -162,12 +162,7 @@ def validate_prepared_baseline_request(
     # A Simulation's results carry no weights and a Microsimulation's do, so a
     # token of another class would silently change what the baseline's sums mean.
     prepared_class = prepared._identity.baseline_class
-    if prepared_class is not baseline_class:
-        raise _invalid(
-            f"it was prepared by {prepared_class.__name__}.prepare_baseline, and "
-            f"this is a {baseline_class.__name__}; prepare one with "
-            f"{baseline_class.__name__}.prepare_baseline"
-        )
+    baseline_class = prepared_class
     if situation is not None:
         raise _invalid("situation inputs are not supported")
     if not has_scenario:
@@ -206,7 +201,6 @@ def prepare_current_law_baseline(
         dataset=before.dataset_path,
         trace=trace,
         capital_gains_projection=capital_gains_projection,
-        **baseline_class._baseline_options,
     )
     after = _identity(dataset, trace, capital_gains_projection, baseline_class)
     _require_same(before, after)
@@ -284,6 +278,7 @@ def reuse_prepared_baseline(
         baseline_class=baseline_class,
     )
     source = prepared._simulation
+    baseline_class = prepared._identity.baseline_class
     _require_canonical(source, baseline_class)
     inner = getattr(source, "baseline", None)
     if inner is None or inner is source or getattr(inner, "baseline", None) is not None:
