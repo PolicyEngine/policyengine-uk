@@ -544,6 +544,13 @@ tax_heads:
     payer: household
     totals: [gov_tax, household_tax, pre_budget_change_household_tax]
     sign: nonnegative
+    reads:
+      - head: nics_individual
+        route: domestic_rates_less_reliefs -> universal_credit_rate_relief -> uc_earned_income_before_work_allowance -> national_insurance
+        why: Rate Relief is a means test on Universal Credit's net earnings, which deduct National Insurance
+      - head: council_tax
+        route: domestic_rates_less_reliefs -> council_tax_reduction -> council_tax_benefit -> council_tax
+        why: relief stops where the support a Northern Ireland household reports has met the bill; no Northern Ireland household pays council tax
   - id: business_rates
     label: Business rates
     variable: business_rates
