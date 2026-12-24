@@ -7,6 +7,7 @@ take the same slice of the same tax computation.
 import numpy as np
 from policyengine_core.model_api import add, max_, min_
 
+from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
     calc_main_income_tax,
@@ -89,13 +90,15 @@ def uc_payroll_report(person, period, parameters):
     ):
         if component == "taxable_miscellaneous_income":
             # Unearned miscellaneous income is outside the estimate, as a
-            # pension is, so it leaves the report usable. Both amounts are
-            # stored to about seven figures, so a difference under half a
-            # penny is rounding and not other earnings.
-            other_earnings = person(
-                component, period
-            ) - uc_taxable_unearned_miscellaneous_income(person, period)
-            eligible &= np.abs(other_earnings) < 0.005
+            # pension is, so it leaves the report usable. Count the rest in
+            # whole pence: both amounts are stored to about seven figures.
+            # With no unearned part, any stored amount counts as earnings.
+            taxable = person(component, period)
+            unearned = uc_taxable_unearned_miscellaneous_income(person, period)
+            rest_in_pence = np.round(
+                (exact_amount(taxable) - exact_amount(unearned)) * 100
+            )
+            eligible &= np.where(unearned > 0, rest_in_pence == 0, taxable == 0)
         elif component != "taxable_employment_income":
             eligible &= person(component, period) == 0
     return reported, eligible
