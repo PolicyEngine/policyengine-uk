@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class taxable_dividend_income(Variable):
@@ -8,8 +9,8 @@ class taxable_dividend_income(Variable):
     documentation = (
         "Dividends charged to income tax. Before 2016-17 this is the dividend "
         "plus its tax credit of one-ninth, which counts as income for all "
-        "income tax purposes (ITTOIA 2005 s. 398(1)); dividend_income_tax "
-        "then takes the credit off the tax. dividend_income is the dividend "
+        "income tax purposes (ITTOIA 2005 s. 398(1)); the credit then comes "
+        "off the tax, after any tax reductions. dividend_income is the dividend "
         "paid, without the credit. The model treats every dividend as one "
         "that carries the credit."
     )
@@ -27,10 +28,11 @@ class taxable_dividend_income(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
+        dividends = person("dividend_income", period)
         # Nil from 2016-17.
         credit = parameters(period).gov.hmrc.income_tax.rates.dividend_tax_credit
-        return max_(
-            0,
-            person("dividend_income", period) * (1 + credit)
-            - person("deficiency_relief", period),
-        )
+        if credit:
+            # In 64 bits from the dividend entered, so that the total is stored as
+            # the nearest number to the exact one.
+            dividends = exact_amount(dividends) * (1 + credit)
+        return max_(0, dividends - person("deficiency_relief", period))
