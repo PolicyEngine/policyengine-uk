@@ -40,7 +40,7 @@ The flat rate, the nil-rate limit and the £7 minimum after shared care were £5
 
 ## Shared care
 
-`child_maintenance_service_shared_care_nights` is the number of nights a year that each qualifying child stays with the paying parent. The default of -1 means unreported, and zero means none. One number covers every qualifying child: if children stay for numbers of nights in different bands, leave it unreported. It must be a whole number from 0 to 366, or the amount after shared care is unavailable. [Regulation 46](https://www.legislation.gov.uk/uksi/2012/2677/regulation/46) lets the assessment use a period shorter than 12 months: enter the same share of a year's nights, rounded down to a whole night. For 26 nights in 183 days, that is 26 × 365 / 183 = 51.9, so enter 51, which is below the first limit of 52. If it assumed one night a week under [regulation 47](https://www.legislation.gov.uk/uksi/2012/2677/regulation/47), enter 52.
+`child_maintenance_service_shared_care_nights` is the number of nights a year that each qualifying child stays with the paying parent. The default of -1 means unreported, and zero means none. One number covers every qualifying child: if children stay for numbers of nights in different bands, leave it unreported. It must be a whole number from 0 to 366, or the amount after shared care is unavailable ("Whole numbers" below says how the model checks this). [Regulation 46](https://www.legislation.gov.uk/uksi/2012/2677/regulation/46) lets the assessment use a period shorter than 12 months: enter the same share of a year's nights, rounded down to a whole night. For 26 nights in 183 days, that is 26 × 365 / 183 = 51.9, so enter 51, which is below the first limit of 52. If it assumed one night a week under [regulation 47](https://www.legislation.gov.uk/uksi/2012/2677/regulation/47), enter 52.
 
 [Paragraph 7](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/7) reduces the basic and reduced rates:
 
@@ -68,13 +68,15 @@ The caller supplies these person-level facts for the assessment year:
 | `child_maintenance_service_qualifying_children` | The assessed qualifying-child count for the paying parent. |
 | `child_maintenance_service_relevant_other_children` | The assessed relevant-other-child count. |
 
-The three numeric inputs default to **-1, meaning unreported**. An explicit zero is distinct: zero other children permits calculation, whereas zero income or zero qualifying children is outside this basic component's domain. The route `INCOME` does the same job as the confirmation, and a flat- or nil-rate route rules the basic rate out even if the confirmation is given. Confirmation alone does not supply missing facts. A number of children that is not whole makes the rate unavailable. Inputs apply only in the year supplied: a dataset projected to later years drops them all.
+The three numeric inputs default to **-1, meaning unreported**. An explicit zero is distinct: zero other children permits calculation, whereas zero income or zero qualifying children is outside this basic component's domain. The route `INCOME` does the same job as the confirmation, and a flat- or nil-rate route rules the basic rate out even if the confirmation is given. Confirmation alone does not supply missing facts. Inputs apply only in the year supplied: a dataset projected to later years drops them all.
+
+**Whole numbers.** The number of qualifying children must be whole on every route. The number of relevant other children must be whole where the rate depends on income: with the route `INCOME`, or with the confirmation and no route. A number that has to be whole and is not makes the rate unavailable. The model stores these numbers, like its other decimal inputs, to about seven significant digits, and checks what it has stored. A number that differs from a whole one only beyond about the seventh significant digit counts as that whole number: 51.999999 nights are stored as 52, and 366.00001 as 366.
 
 `child_maintenance_service_basic_rate_component_available` is true only for a 2026 snapshot with confirmation or the route `INCOME`, complete supported facts, gross weekly income of at least £200, and an England, Wales or Scotland household. False means unavailable, not zero maintenance liability. When unavailable, `child_maintenance_service_basic_rate_weekly_component` returns a placeholder zero; always read it together with availability.
 
 CMS income has already been assessed under [regulation 34](https://www.legislation.gov.uk/uksi/2012/2677/regulation/34). It is not reconstructed from current salary, annual income divided by 52, household children or private relationships. Qualifying children may live outside the model household.
 
-`child_maintenance_service_weekly_rate_available` needs the same country, year and qualifying children. The `INCOME` route also needs the income and the count of relevant other children; the other routes do not. The nil rate is available and zero.
+`child_maintenance_service_weekly_rate_available` needs the same country, year and qualifying children. The `INCOME` route also needs the income and the count of relevant other children. The benefit routes and the nil route use neither. With the confirmation and no route, it needs everything that the basic rate needs. The nil rate is available and zero.
 
 ## Calculation of the basic rate
 
