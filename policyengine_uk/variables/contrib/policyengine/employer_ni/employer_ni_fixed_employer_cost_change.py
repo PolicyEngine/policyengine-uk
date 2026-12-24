@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    baseline_ni_response,
     salary_sacrifice_cost_terms,
     secondary_class_1_threshold,
 )
@@ -15,7 +16,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
     documentation = (
         "The change in pay from employer NI reform. It starts from the "
         "baseline simulation's own change, which is nil unless the baseline is "
-        "itself a reform that changed employer NI."
+        "itself a reform that changed employer NI, and takes no more than this "
+        "simulation's pay."
     )
 
     def formula(person, period, parameters):
@@ -23,16 +25,32 @@ class employer_ni_fixed_employer_cost_change(Variable):
             return 0
 
         # Pay in the baseline already includes this, so it stays in pay
-        # whatever this simulation's own reform does.
+        # whatever this simulation's own reform does, as far as there is pay
+        # for it to change. Read pay only where there is such a change.
         baseline_change = person.current_law(
             "employer_ni_fixed_employer_cost_change", period
         )
+        kept_change = 0
+        if baseline_change.any():
+            kept_change = baseline_ni_response(
+                baseline_change,
+                add(
+                    person,
+                    period,
+                    [
+                        "employment_income_before_lsr",
+                        "employment_income_behavioral_response",
+                        "salary_sacrifice_returned_to_income",
+                        "salary_sacrifice_broad_base_haircut",
+                    ],
+                ),
+            )
 
         employee_incidence = parameters(
             period
         ).gov.contrib.policyengine.employer_ni.employee_incidence
         if employee_incidence == 0:
-            return baseline_change
+            return kept_change
 
         # Compare the baseline and reformed charges first: where a reform
         # leaves employer NI alone, pay stays where the baseline has it, and
@@ -70,7 +88,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
             | (baseline_class_1a != reform_class_1a)
         )
         if not charge_changes.any():
-            return baseline_change
+            return kept_change
 
         # Calculate the earnings the baseline and reformed employer NI charge.
         prior_employment_income = person("employment_income_before_lsr", period)
@@ -101,10 +119,11 @@ class employer_ni_fixed_employer_cost_change(Variable):
         pay_before_ni_responses = (
             prior_employment_income + employment_income_behavioral_response
         )
-        pay_before_sacrifice = pay_before_ni_responses + baseline_change
+        # The baseline's pay is worked out with its own salary sacrifice terms.
+        baseline_pay = pay_before_ni_responses + sacrifice_pay_b
         ni_class_1_income = (
-            pay_before_sacrifice
-            + sacrifice_pay_b
+            baseline_pay
+            + baseline_ni_response(baseline_change, baseline_pay)
             + benefits
             + employer_pension_contributions
         )
@@ -146,7 +165,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Find difference in employment income: the reformed pay before this
         # change includes the baseline's own change and the reform's own salary
         # sacrifice pay terms.
-        previous_employment_income = pay_before_sacrifice + sacrifice_pay_r
+        pay_before_changes = pay_before_ni_responses + sacrifice_pay_r
+        previous_employment_income = pay_before_changes + kept_change
         new_employment_income = (
             new_ni_class_1_income - benefits - employer_pension_contributions
         )
@@ -163,9 +183,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change. Someone whose pay the
         # baseline's own response cut to nil still has a job, so theirs can.
-        has_pay = pay_before_ni_responses + sacrifice_pay_r > 0
-        return baseline_change + where(
-            charge_changes & has_pay,
+        return kept_change + where(
+            charge_changes & (pay_before_changes > 0),
             interpolated_pay_change,
             0,
         )

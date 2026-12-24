@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    baseline_ni_response,
     salary_sacrifice_cost_terms,
     secondary_class_1_threshold,
 )
@@ -31,10 +32,6 @@ class baseline_employer_cost(Variable):
         employment_income_behavioral_response = person(
             "employment_income_behavioral_response", period
         )
-        # Nil unless the baseline is itself a reform that changed employer NI.
-        baseline_ni_response = person.current_law(
-            "employer_ni_fixed_employer_cost_change", period
-        )
         benefits = add(
             person,
             period,
@@ -53,11 +50,18 @@ class baseline_employer_cost(Variable):
         sacrifice_pay, ni_only_earnings = salary_sacrifice_cost_terms(
             person, period, current_law=True
         )
-        ni_class_1_income = (
+        pay = (
             prior_employment_income
             + employment_income_behavioral_response
-            + baseline_ni_response
             + sacrifice_pay
+        )
+        # Nil unless the baseline is itself a reform that changed employer NI.
+        baseline_change = person.current_law(
+            "employer_ni_fixed_employer_cost_change", period
+        )
+        ni_class_1_income = (
+            pay
+            + baseline_ni_response(baseline_change, pay)
             + benefits
             + employer_pension_contributions
         )

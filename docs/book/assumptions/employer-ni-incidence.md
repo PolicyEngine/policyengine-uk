@@ -59,8 +59,23 @@ Where the baseline is itself a reform of employer National Insurance, its pay ha
 already responded. The simulation's pay starts from there: the formula adds the
 baseline's own response to the simulation's, and the solver holds the baseline's
 cost after that response. A reform that leaves a person's charges as the baseline
-has them leaves their pay where the baseline has it, too. A labour supply
-response of the baseline's own is not carried into the simulation's pay or cost.
+has them leaves their pay where the baseline has it, too.
+
+The baseline's response to employer National Insurance is carried as an amount in
+pounds, worked out at the baseline's own pay. This has three consequences:
+
+- Where the two simulations are given different earnings, the amount is not worked
+  out again at the simulation's. A fall takes no more than all of the simulation's
+  pay, and a person with no pay in the simulation gets no response.
+- A labour supply response of the baseline's own is not carried into the
+  simulation's pay or cost, but it changes the pay at which the amount is worked
+  out. If it cuts pay by £2,000, all above the threshold, and the baseline raises
+  the employer rate from 15% to 16%, the amount changes by £17.24.
+- The solver holds the baseline's cost even where the baseline's pay reached zero
+  before it had absorbed the whole charge. Take £500 of pay, a baseline that adds
+  £750 of Class 1A and a reform that removes it. Pay goes from £500 to £0 in the
+  baseline, which costs the employer £250 more than current law. The reform then
+  gives £750 of pay, not £500.
 
 Where final `employment_income` is supplied to the baseline simulation,
 `baseline_employer_cost` is that simulation's own `employer_cost`. The wage
@@ -91,6 +106,11 @@ that change using household consumption or corporate wealth per person. Their
 weighted aggregate exposure must be nonzero. A simulation built from a household
 situation gets zero from both, because it cannot know the change in employer cost
 across the UK.
+
+Each compares the simulation with its baseline only. Where the baseline is itself a
+reform of employer National Insurance with employee incidence below one, its own
+price and capital responses are left out of the simulation
+([#3266](https://github.com/PolicyEngine/policyengine-uk/issues/3266)).
 
 Full fixed-cost conservation requires enough cash pay to absorb the computed
 adjustment and an earnings formula that can respond. A zero-pay or binding-floor

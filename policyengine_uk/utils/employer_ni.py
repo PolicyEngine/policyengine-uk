@@ -41,6 +41,17 @@ def secondary_class_1_threshold(person, period, class_1):
     return np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
 
 
+def baseline_ni_response(response, pay):
+    """The baseline's own pay response to employer NI, as it applies to `pay`.
+
+    `response` is an amount in pounds, worked out at the baseline's pay. This
+    simulation's `pay` before it can be lower, where the two are given
+    different earnings or labour supply responds. So a fall takes no more than
+    all of the pay, and a person with no pay has none to change.
+    """
+    return where(pay > 0, max_(response, -pay), 0)
+
+
 def salary_sacrifice_cost_terms(person, period, current_law=False):
     """The salary sacrifice terms in an employer's cost and NIC earnings.
 

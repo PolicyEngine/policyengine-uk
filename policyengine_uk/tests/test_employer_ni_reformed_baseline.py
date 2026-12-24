@@ -3,7 +3,8 @@
 A simulation starts from its baseline's pay, so a pay response the baseline has
 already made stays in the simulation's pay and in ``baseline_employer_cost``.
 
-The person earns £80,000 in 2030 and has a £50,000 zero-emission company car. The
+Unless a test says otherwise, the person earns £80,000 in 2030 and has a £50,000
+zero-emission company car. The
 salary sacrifice cap's haircut of 0.16% leaves £79,872. Employer NI is 15% above
 £5,000, and Class 1A is 15% of the car's benefit, 9% of its price (£4,500) under
 current law and 10% (£5,000) after the 2030 company car tax rise. So the
@@ -43,14 +44,22 @@ def incidence(share):
     }
 
 
-def simulate(reform=None, baseline=None):
+def income_elasticity(elasticity):
+    return {
+        "gov.simulation.labour_supply_responses.income_elasticity": {
+            FROM_2030: elasticity
+        }
+    }
+
+
+def simulate(reform=None, baseline=None, *, pay=80_000, price=50_000):
     simulation = Simulation(
         situation={
             "people": {
                 "person": {
                     "age": {YEAR: 40},
-                    "employment_income": {YEAR: 80_000},
-                    "company_car_list_price": {YEAR: 50_000},
+                    "employment_income": {YEAR: pay},
+                    "company_car_list_price": {YEAR: price},
                     "company_car_co2_emissions": {YEAR: 0},
                 }
             },
@@ -163,3 +172,94 @@ def test_the_baseline_cost_follows_pay_supplied_to_the_baseline():
     assert value(simulation.baseline, "employer_cost") == money(80_425)
     assert value(simulation, "baseline_employer_cost") == money(80_425)
     assert value(simulation, "adjusted_employer_cost") == money(80_500)
+
+
+@pytest.mark.parametrize(
+    "pay, baseline_rate, rate, share, expected",
+    [
+        # At 16% the baseline's £80,000 earner, with no car, loses £645.45:
+        # 79,872 + 0.15 x 74,872 = 91,102.80, and (91,102.80 + 800) / 1.16 is
+        # 79,226.55. Someone on £0 or £300 (£299.52 after the haircut) here has
+        # less than that to lose, whichever way the formula returns.
+        (0, 0.16, 0.16, 1, 0),
+        (0, 0.16, 0.17, 0.5, 0),
+        (0, 0.16, 0.17, 0, 0),
+        (300, 0.16, 0.16, 1, 0),
+        (300, 0.16, 0.17, 0.5, 0),
+        (300, 0.16, 0.17, 0, 0),
+        # £1,000 is £998.40 after the haircut, which covers the £645.45.
+        (1_000, 0.16, 0.16, 1, 352.95),
+        (1_000, 0.16, 0.17, 1, 352.95),
+        # At 14% the same earner gains £656.77. Someone with no pay does not.
+        (0, 0.14, 0.14, 1, 0),
+        (0, 0.14, 0.13, 1, 0),
+    ],
+)
+def test_the_baselines_response_takes_no_more_than_this_simulations_pay(
+    pay, baseline_rate, rate, share, expected
+):
+    baseline = simulate(employer_rate(baseline_rate), price=0)
+    simulation = simulate(
+        {**employer_rate(rate), **incidence(share)},
+        baseline=baseline,
+        pay=pay,
+        price=0,
+    )
+    assert value(baseline, "employer_ni_fixed_employer_cost_change") == money(
+        {0.16: -645.45, 0.14: 656.77}[baseline_rate]
+    )
+    assert value(simulation, "employment_income") == money(expected)
+    # All of this is below the threshold, so the employer pays no NI on it.
+    for cost in ("baseline_employer_cost", "adjusted_employer_cost"):
+        assert value(simulation, cost) == money(expected)
+
+
+def test_pay_that_the_baseline_cut_to_nil_can_rise_again():
+    # £60 of pay is £59.90 after the haircut, so it cannot absorb the car tax
+    # rise's £75. The baseline's pay stops at nil, and its cost rises to its
+    # Class 1A of £750. Undoing the rise takes Class 1A back to £675 at that
+    # cost, which leaves £75 of pay, not the £59.90 under current law.
+    car_rise = simulate(COMPANY_CAR_TAX_RISE_2030, pay=60)
+    simulation = simulate(employer_rate(0.15), baseline=car_rise, pay=60)
+    assert value(car_rise.baseline, "employment_income") == money(59.90)
+    assert value(car_rise, "employment_income") == money(0)
+    assert value(car_rise, "employer_cost") == money(750)
+    assert value(simulation, "employment_income") == money(75)
+    assert value(simulation, "employer_cost") == money(750)
+    assert value(simulation, "baseline_employer_cost") == money(750)
+
+
+def test_a_labour_supply_response_on_a_reformed_baseline():
+    # The response is this simulation's, so both costs include it and the
+    # baseline's 15% on it. Pay then moves to keep that cost at 16%.
+    car_rise = simulate(COMPANY_CAR_TAX_RISE_2030)
+    simulation = simulate(
+        {**RATE_RISE_ON_CAR_RISE, **income_elasticity(-0.1)}, baseline=car_rise
+    )
+    response = value(simulation, "employment_income_behavioral_response")
+    assert response > 10
+    cost = COST + 1.15 * response
+    assert value(simulation, "baseline_employer_cost") == money(cost)
+    assert value(simulation, "employment_income") == money(pay_at(cost, 0.16, 5_000))
+    assert value(simulation, "employer_cost") == money(cost)
+
+
+def test_a_labour_supply_response_of_the_baselines_own():
+    # The baseline's response to employer NI is worked out at its pay after
+    # its labour supply response, and is carried here. The labour supply
+    # response is not. At 16%, each pound of it moves the pay response by
+    # 1.15 / 1.16 - 1, or -0.86p.
+    rate_rise = simulate({**employer_rate(0.16), **income_elasticity(-0.1)})
+    simulation = simulate(employer_rate(0.16), baseline=rate_rise)
+    response = value(rate_rise, "employment_income_behavioral_response")
+    assert response > 10
+    assert value(rate_rise, "employment_income") == money(
+        pay_at(COST + 1.15 * response, 0.16, 4_500)
+    )
+    pay = pay_at(COST, 0.16, 4_500) + response * (1.15 / 1.16 - 1)
+    assert value(simulation, "employment_income_behavioral_response") == 0
+    assert value(simulation, "employment_income") == money(pay)
+    # Pay, Class 1 at 16% and Class 1A of £720.
+    assert value(simulation, "baseline_employer_cost") == money(
+        pay + 0.16 * (pay - THRESHOLD) + 720
+    )
