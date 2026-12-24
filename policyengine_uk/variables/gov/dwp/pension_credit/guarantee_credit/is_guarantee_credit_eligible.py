@@ -12,6 +12,5 @@ class is_guarantee_credit_eligible(Variable):
     )
 
     def formula(benunit, period, parameters):
-        income = benunit("pension_credit_income", period)
-        minimum_guarantee = benunit("minimum_guarantee", period)
-        return income <= minimum_guarantee
+        # Section 2(1): income does not exceed the guarantee.
+        return benunit("guarantee_credit_shortfall", period) >= 0
