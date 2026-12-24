@@ -1,0 +1,1 @@
+The postgraduate loan repayment threshold now stays at £21,000, as the regulations fix it, instead of rising with RPI from 2027-28, and the Plan 1, 4 and 5 thresholds for 2027-28 are £28,005, £35,185 and £26,025, with later rises following the regulations' RPI rule and £5 rounding.
