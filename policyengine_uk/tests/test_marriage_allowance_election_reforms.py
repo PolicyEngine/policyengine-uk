@@ -28,28 +28,29 @@ From the review at 2253efb286:
 
 4. A charge on the property allowance route a measurement branch chooses,
    for a landlord whose finance costs make the route a choice. A branch's
-   descendants must keep the route settled with the election, not choose
-   it again under the branch's own election, which no couple makes
-   (2253efb286 chose it again and made no election).
+   descendants choose the route again under the branch's own election, so
+   that must be an election the couple could make (2253efb286 weighed a
+   branch in which both spouses elect, and made no election).
 5. A charge masked in a formula's result. A branch must hold the mask with
    the amount (2253efb286 dropped it and charged a masked amount).
 
-Known limits, expected to fail:
+From #3045, which PolicyEngine/policyengine-uk#1963 left as limits:
 
 6. A charge on what a landlord giving up allowance lets beyond their net
    income in a counterfactual with earnings set to nil. The landlord's route
    settles on the property allowance with their earnings and on actual
    expenses without them. A counterfactual made from a simulation with the
-   election supplied chooses the route again; one made from an election
-   branch keeps the route the branch fixes, overstates the charge and makes
-   no election. Holding the route as calculated passes this case and fails
-   case 4, since a measurement branch then chooses the route again under the
-   branch's own election: no one rule passes both.
-7. A charge on a spouse whose partner gives up allowance. The comparison
-   counts the rise in the elector's own tax and the fall in the
-   recipient's, so a charge the election puts on the recipient is missed
-   and the model elects where no election costs less. fdaa44a9b5 has the
-   same limit.
+   election supplied chooses the route again, and so must one made from an
+   election branch. A branch that fixed the route overstated the charge and
+   made no election.
+7. A charge on a spouse whose partner gives up allowance, whether the reform
+   reads the amount given up or the election. Each branch must have one
+   elector, so the charge falls on their partner only. With both spouses
+   electing in one branch, the charge landed on the wrong side of the
+   comparison and the model elected where no election costs less.
+8. A charge on a low earner that their election lifts, beside a charge on
+   their partner of more than the £252 reduction. The election raises the
+   partner's tax but lowers the couple's, so the model must make it.
 """
 
 import numpy as np
@@ -58,7 +59,7 @@ from policyengine_core.periods import period as as_period
 from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
-from policyengine_uk.model_api import YEAR, Person, Variable
+from policyengine_uk.model_api import YEAR, Person, Variable, where
 from policyengine_uk.utils.measurement_branches import measurement_branch
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs_zeroed,
@@ -198,6 +199,51 @@ class ChargeOnAPartnersElection(Reform):
         self.update_variable(charge_on_a_partners_election())
 
 
+def charge_read_from_a_partners_election():
+    """The same £300, read from the election and not the amount given up."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            elects = person(ELECTION, period)
+            partner_elects = person.benunit.sum(elects) - elects > 0
+            earns = person("employment_income", period) > 20_000
+            return 300 * earns * partner_elects
+
+    return income_tax_charges
+
+
+class ChargeReadFromAPartnersElection(Reform):
+    def apply(self):
+        self.update_variable(charge_read_from_a_partners_election())
+
+
+def charge_an_election_moves():
+    """income_tax_charges of £400 on a spouse earning £20,000 or less who gives
+    up no allowance, and of £300 on one earning more whose partner does."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            gives_up = person(RELINQUISHED, period) > 0
+            partner_gives_up = person.benunit.sum(gives_up) - gives_up > 0
+            earns = person("employment_income", period) > 20_000
+            return where(earns, 300 * partner_gives_up, 400 * ~gives_up)
+
+    return income_tax_charges
+
+
+class ChargeAnElectionMoves(Reform):
+    def apply(self):
+        self.update_variable(charge_an_election_moves())
+
+
 def charge_on_a_measured_route():
     """income_tax_charges of £300 on each spouse giving up allowance where a
     measurement branch, without this charge, finds someone in the benefit
@@ -277,9 +323,6 @@ LANDLORD = adults(
     ),
 )
 YOUNGER = adults([40, 38])
-# The first spouse lets property with finance costs, so their route is a
-# choice. It is actual expenses, and the allowance only where both spouses'
-# allowances are cut and neither receives.
 # The first spouse would give up allowance. With their earnings their route
 # is the property allowance; without them, actual expenses.
 RELINQUISHING_LANDLORD = [
@@ -292,6 +335,10 @@ RELINQUISHING_LANDLORD = [
     ),
     dict(age=38, employment_income=30_000.0),
 ]
+# The first spouse lets property with finance costs, so their route is a
+# choice. With the election the couple makes (the second spouse's), it is actual
+# expenses. It would be the property allowance if both spouses' allowances were
+# cut and neither received anything.
 LANDLORD_ON_THE_BORDER = [
     dict(
         age=40,
@@ -385,33 +432,17 @@ CASES = {
         automatic,
         True,
     ),
-}
-LIMITS = {
-    "charge on a letting gap in a counterfactual": (
-        "An election branch fixes the route settled with the election, which a "
-        "counterfactual from it keeps (limit 6 in the module docstring)."
+    "charge read from a partner's election": (
+        ChargeReadFromAPartnersElection,
+        OLDER,
+        automatic,
+        True,
     ),
-    "charge on a partner's election": (
-        "The comparison does not count a charge the election puts on the "
-        "recipient (limit 7 in the module docstring)."
-    ),
+    "charge an election moves": (ChargeAnElectionMoves, OLDER, automatic, True),
 }
 
 
-@pytest.mark.parametrize(
-    "case",
-    [
-        pytest.param(
-            case,
-            marks=pytest.mark.xfail(
-                strict=True, raises=AssertionError, reason=LIMITS[case]
-            ),
-        )
-        if case in LIMITS
-        else case
-        for case in CASES
-    ],
-)
+@pytest.mark.parametrize("case", CASES)
 def test_the_couple_makes_the_least_tax_election(case):
     reform, people, make, compare_tax = CASES[case]
     totals = {
@@ -428,6 +459,31 @@ def test_the_couple_makes_the_least_tax_election(case):
     assert tuple(bool(x) for x in election) == least, totals
     if compare_tax:
         assert simulation.calculate("income_tax", TAX_YEAR).sum() == totals[least]
+
+
+@pytest.mark.parametrize(
+    "reform, people, election, tax",
+    [
+        # £30,000 of pay: 17,430 x 20% = 3,486. The landlord gives up 1,260 for
+        # a £252 reduction, 3,234. Their 11,000 of pay and 2,000 of rent less
+        # the 1,000 property allowance leave 690 over 11,310: 138. With no
+        # earnings they would deduct actual expenses, for net income of 1,700,
+        # so the charge is 15% x (2,000 - 1,700) = 45. No election costs 3,486.
+        (ChargeOnALettingGap, RELINQUISHING_LANDLORD, [True, False], [183, 3_234]),
+        # Electing would save £252 and cost the £300 charge.
+        (ChargeOnAPartnersElection, OLDER, [False, False], [3_486, 0]),
+        (ChargeReadFromAPartnersElection, OLDER, [False, False], [3_486, 0]),
+        # 3,486 and the £400 charge with no election; 3,486 - 252 + 300 with one.
+        (ChargeAnElectionMoves, OLDER, [False, True], [3_534, 0]),
+    ],
+    ids=["letting gap", "partner charged", "read from the election", "charge moved"],
+)
+def test_the_least_tax_election_by_hand(reform, people, election, tax):
+    simulation = couple(people, reform)
+    assert simulation.calculate(ELECTION, TAX_YEAR).tolist() == election
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", TAX_YEAR), tax, atol=0.01
+    )
 
 
 def test_the_election_works_out_what_core_does_not_keep():

@@ -21,16 +21,17 @@ generated population of couples and singles:
    under way end, and the simulation keeps its own.
 5. Branches hold what the election does not change: none of the inputs to
    income tax the election leaves alone, nor the property allowance route,
-   is worked out again in the election's branches, and the receiving branch
-   proposes no receipt to anyone but a spouse. None of the inputs they hold
+   is worked out again in the election's branches, and no branch
+   proposes a receipt to anyone but a spouse. None of the inputs they hold
    is worked out from the election, what its branches set, or the tax it is
-   weighed on. A branch fixes the route as an input, as it fixes the
-   election it represents, so nothing made from the branch chooses the
-   route again. It holds every other value as the simulation does: a copy
+   weighed on. Each branch represents an election the couple could make: none,
+   or one spouse's, with their partner's receipt. A branch fixes that election
+   as an input. It holds every value as the simulation does: a copy
    of a value the simulation calculated, mask included, stored under the
    branch's own name as one the branch calculated, or the input the
    simulation was given. So a counterfactual made from the branch works out
-   the calculated ones again, as one made from the simulation does. Where
+   the calculated ones again, the route included, as one made from the
+   simulation does. Where
    Core keeps no calculated value, the branch works it out.
 6. Branches are made only where a couple could elect: with no spouse whose
    partner would claim and no married couple's allowance, the election makes
@@ -49,12 +50,10 @@ from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.scenario import Scenario
-from policyengine_uk.utils.supplied_inputs import is_model_value
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
     BRANCH_OUTPUTS,
     COMPARED_TAX,
     INDEPENDENT_OF_ELECTION,
-    SETTLED_WITH_ELECTION,
     hold,
     holds,
     same_bits,
@@ -580,13 +579,13 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
     # ELECTING_COUPLE's property route is weighed in branches before the
     # election, so the inputs each election branch sets drop values it would
     # otherwise share with the simulation it is made from. Whatever was
-    # dropped, each branch fixes the route as a model value and holds every
-    # other value as that simulation does: a value it calculated as a copy
-    # the branch calculated, under the branch's own name, and an input as
-    # that input. A counterfactual made from the branch with earnings set to
-    # nil then works out every calculated one again. The route's branches
-    # (of a household subset) make election branches of their own, which are
-    # checked against their own parent.
+    # dropped, each branch holds every value as that simulation does: a value
+    # it calculated as a copy the branch calculated, under the branch's own
+    # name, and an input as that input. A counterfactual made from the branch
+    # with earnings set to nil then works out every calculated one again, the
+    # route included. The route's branches (of a household subset) fix the route
+    # as an input and make election branches of their own, which are checked
+    # against their own parent and keep that input.
     year = 2026
     when = as_period(year)
     simulation = Simulation(situation=situation([ELECTING_COUPLE[0], TRADER], year))
@@ -614,16 +613,7 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
                 calculated.add(variable)
                 continue
             assert holds(branch, variable, when, value), variable
-            if variable in SETTLED_WITH_ELECTION:
-                # An input: the model's own value where the simulation
-                # calculated it. In the route's branches the route is
-                # already an input, which stays as it is.
-                if direct:
-                    assert is_model_value(
-                        branch, variable, when, branch.get_array(variable, when)
-                    ), variable
-                assert not holder.is_derived(when, branch.branch_name), variable
-            elif parent.get_holder(variable).is_derived(when, parent.branch_name):
+            if parent.get_holder(variable).is_derived(when, parent.branch_name):
                 assert holder._branch_storing(when, branch.branch_name) == (
                     branch.branch_name
                 ), variable
@@ -673,10 +663,53 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
     of_the_simulation = [v for v in inspected.values() if v[1]]
     assert len(of_the_simulation) == 3, [v[0] for v in inspected.values()]
     for name, _, calculated, _, _ in of_the_simulation:
-        assert {"net_income", "adjusted_net_income"} <= calculated, name
-    for name, _, calculated, kept, route_kept in inspected.values():
+        assert {
+            "net_income",
+            "adjusted_net_income",
+            "uses_property_allowance",
+        } <= calculated, name
+    for name, direct, calculated, kept, route_kept in inspected.values():
         assert not kept, (name, sorted(kept))
-        assert route_kept, name
+        # Only the route's own branches give their election branches a route
+        # fixed as an input.
+        assert route_kept == (not direct), name
+
+
+def test_each_branch_represents_an_election_the_couple_could_make(monkeypatch):
+    # A rule that reads both spouses (a charge on one when the other elects)
+    # must see a position the couple could be in: no election, or one spouse's
+    # with the other's receipt. The older couple (the fourth and fifth people)
+    # can elect too, so each branch holds one direction for both couples.
+    year = 2026
+    units = [ELECTING_COUPLE[0], PENSIONER_COUPLE, SINGLE]
+    simulation = Simulation(situation=situation(units, year))
+    simulation.set_input("uses_property_allowance", year, np.zeros(6, bool))
+    set_input = type(simulation).set_input
+    seen = {}
+
+    def recording_set_input(self, variable_name, period, value):
+        if self.branch_name.startswith("marriage_allowance_"):
+            seen.setdefault(self.branch_name, {})[variable_name] = np.asarray(
+                value
+            ).tolist()
+        return set_input(self, variable_name, period, value)
+
+    monkeypatch.setattr(type(simulation), "set_input", recording_set_input)
+    simulation.calculate(ELECTION, year)
+    given_up = "marriage_allowance_relinquished"
+    received = "marriage_allowance_if_income_conditions_met"
+    # Two adults and a child, then two adults. The single person's household is
+    # left out of the branches.
+    nobody = [0, 0, 0, 0, 0]
+    first, second = [1_260, 0, 0, 1_260, 0], [0, 1_260, 0, 0, 1_260]
+    assert seen["marriage_allowance_without_election"][given_up] == nobody
+    assert seen["marriage_allowance_first_elects"][given_up] == first
+    assert seen["marriage_allowance_first_elects"][received] == second
+    assert seen["marriage_allowance_second_elects"][given_up] == second
+    assert seen["marriage_allowance_second_elects"][received] == first
+    for branch in seen.values():
+        assert branch[ELECTION] == [amount > 0 for amount in branch[given_up]]
+    assert len(seen) == 3
 
 
 def test_a_branch_works_out_what_core_does_not_keep():
@@ -776,7 +809,7 @@ def test_holds_compares_bits():
         assert bool(holds(branch, name, 2026, value)) == expected, name
 
 
-def test_the_receiving_branch_proposes_nothing_to_children(monkeypatch):
+def test_no_branch_proposes_a_receipt_to_children(monkeypatch):
     # Only a spouse or civil partner can gain (s. 55C(1)(a)). ELECTING_COUPLE
     # has a child, who would otherwise be proposed both spouses' amounts.
     year = 2026
