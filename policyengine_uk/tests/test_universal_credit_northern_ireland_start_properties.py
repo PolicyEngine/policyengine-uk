@@ -112,6 +112,29 @@ def test_reform_moves_the_start_for_both_the_claim_and_working_tax_credit():
     assert simulation.calculate("tax_credits", 2016)[0] == 0
 
 
+def test_mixed_age_couple_reporting_universal_credit_too_early():
+    """The report can't take them off Pension Credit where Universal Credit
+    had not started; it still does in Great Britain."""
+    couple = dict(adults=[70, 55])
+    inputs = situation(
+        2016, [couple, dict(couple, region="WALES")], region="NORTHERN_IRELAND"
+    )
+    for name in ["a0_0", "a1_0"]:
+        inputs["people"][name]["universal_credit_reported"] = {2016: 8_000}
+        inputs["people"][name]["pension_credit_reported"] = {2016: 2_000}
+    simulation = Simulation(situation=inputs)
+    np.testing.assert_array_equal(
+        simulation.calculate("meets_pension_credit_age_conditions", 2016),
+        [True, False],
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("pension_credit", 2016) > 0, [True, False]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("universal_credit", 2016) > 0, [False, True]
+    )
+
+
 UNITS = st.fixed_dictionaries(
     {
         "adults": st.lists(st.integers(18, 90), min_size=1, max_size=2),
