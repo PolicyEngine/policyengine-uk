@@ -213,11 +213,6 @@ def basic_observations():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="E15: loading an earlier whole-year input moves the frame's data year",
-)
 def test_earlier_whole_year_input_keeps_pension_data_year_on_reload():
     sim = Microsimulation(dataset=basic_observations())
     sim.set_input("hours_worked", 2023, [0, 0])

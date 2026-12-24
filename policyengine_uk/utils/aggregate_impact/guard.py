@@ -163,7 +163,8 @@ def _same_array(a, b) -> bool:
 
 
 def _capture_input_origins(sim, variables):
-    """Copy actual registered input slots before any synthetic write."""
+    """Copy the input slots of registered variables, and of any variable with a
+    value recorded as the model's, before any synthetic write."""
     from policyengine_uk.utils.supplied_inputs import SUPPLIED_INPUT_VARIABLES
 
     try:
@@ -172,12 +173,14 @@ def _capture_input_origins(sim, variables):
         # A base's package without it (see _same_array) records no such value.
         CalculatedValue = ()
 
-    names = set(variables) & SUPPLIED_INPUT_VARIABLES
+    model = getattr(sim, "_model_values", None) or {}
+    # The package answers whether a value was supplied for any variable, not
+    # only the registered ones, so any variable's record has to come back.
+    names = set(variables) & (SUPPLIED_INPUT_VARIABLES | {key[0] for key in model})
     if not names:
         return {}
     branches = set(_visible_branches(sim))
     keys = set(getattr(sim, "_user_input_keys", None) or ())
-    model = getattr(sim, "_model_values", None) or {}
     origins = {}
     for name in names:
         if name not in sim.tax_benefit_system.variables:
@@ -209,7 +212,8 @@ def _capture_input_origins(sim, variables):
 
 
 def snapshot_inputs(sim, variables) -> dict:
-    """Copy original input arrays and registered origin/branch placement.
+    """Copy original input arrays, and the origin and branch placement of those
+    ``_capture_input_origins`` covers.
 
     Formula caches are discarded first. The provenance sidecar is an attribute,
     not a mapping entry, so existing callers still receive variable/array pairs.
@@ -241,9 +245,10 @@ def _guard_snapshot(sim, snapshot, variables):
     from policyengine_uk.utils.supplied_inputs import SUPPLIED_INPUT_VARIABLES
 
     origins = _capture_input_origins(sim, variables)
-    # Plain mappings remain supported when their registered values agree with
-    # actual original storage. Never infer origin from a post-probe cache.
-    for name in set(snapshot) & SUPPLIED_INPUT_VARIABLES:
+    # Plain mappings remain supported when the values whose origin the guard
+    # restores agree with actual original storage. Never infer origin from a
+    # post-probe cache.
+    for name in set(snapshot) & (SUPPLIED_INPUT_VARIABLES | set(origins)):
         for period, value in snapshot[name]:
             if not any(
                 saved_period == period and _same_array(saved_value, value)
@@ -277,14 +282,21 @@ def _restore(sim, variable, snapshot):
         set_model_value,
     )
 
-    if variable not in SUPPLIED_INPUT_VARIABLES:
+    definition = sim.tax_benefit_system.variables.get(variable)
+    if getattr(definition, "is_neutralized", False):
+        # Core stores no input for a neutralized variable, so the synthetic value
+        # was never stored. What the holder has are the original values, which
+        # count again if the variable is restored. Leave them and their records.
+        return
+    origins = getattr(snapshot, "origins", {})
+    if variable not in SUPPLIED_INPUT_VARIABLES and variable not in origins:
         sim.delete_arrays(variable)
         for period, values in snapshot.get(variable, []):
             sim.set_input(variable, period, values)
         return
     if not isinstance(snapshot, _InputSnapshot) or snapshot.owner is not sim:
         raise ValueError("Registered restoration needs its original input snapshot")
-    if variable not in snapshot.origins:
+    if variable not in origins:
         raise ValueError("Registered variable is absent from original origin capture")
     holder = sim.get_holder(variable)
     # Simulation.delete_arrays would purge visible ancestor/default branches in
@@ -293,7 +305,7 @@ def _restore(sim, variable, snapshot):
     drop_missing_supplied_inputs(sim, variable)
     drop_missing_model_values(sim, variable)
     restored_calculated = False
-    for branch, period, value, is_model, is_calculated in snapshot.origins[variable]:
+    for branch, period, value, is_model, is_calculated in origins[variable]:
         if branch == sim.branch_name:
             if is_calculated:
                 # A value that stands for a calculation stays one. It can hold

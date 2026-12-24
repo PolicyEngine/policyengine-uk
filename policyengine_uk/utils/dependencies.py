@@ -9,6 +9,7 @@ from policyengine_uk.system import system
 from policyengine_uk.utils.supplied_inputs import (
     _stored_as_input,
     _supplied_value,
+    copy_model_values,
     record_model_value,
     same_array,
 )
@@ -54,8 +55,20 @@ def branch_chain(sim):
     return names
 
 
-def index_trace(tracer):
+def indexed_period(variable, period):
+    # The period index_trace lists a calculation of variable over period under.
+    # Core keeps one value of an eternal variable, whichever period it was
+    # calculated over, so the index lists all its calculations together.
+    if variable is not None and variable.definition_period == periods.ETERNITY:
+        return periods.period(periods.ETERNITY)
+    return periods.period(period)
+
+
+def index_trace(tracer, variables):
     """Index the trace's calculations by (variable, period, branch name).
+
+    variables gives each variable's definition: the index lists an eternal
+    variable's calculations under eternity (see indexed_period).
 
     A formula that ran shows the variables it read as the node's children and
     the parameters it read as the node's parameters. A read of a variable core
@@ -68,7 +81,8 @@ def index_trace(tracer):
     stack = list(reversed(tracer.trees))
     while stack:
         node = stack.pop()
-        key = (node.name, periods.period(node.period), node.branch_name)
+        period = indexed_period(variables.get(node.name), node.period)
+        key = (node.name, period, node.branch_name)
         keys.add(key)
         if node.children or node.parameters:
             calculations.setdefault(key, []).append(node)
@@ -117,9 +131,8 @@ def calculation_again(sim, variable_name, period, value=None):
     # - a formula that reads neither a variable nor a parameter (a constant, a
     #   variable with no formula) leaves the same node as a read of a stored
     #   value;
-    # - core keeps one value of a stock under its definition period, and of an
-    #   eternal variable under eternity, so the calculation that gave it can
-    #   sit under any period that reads that value;
+    # - core keeps one value of a stock under its definition period, so the
+    #   calculation that gave it can sit under any period that reads that value;
     # - calculate_add and calculate_divide store their result with no node of
     #   the variable over that period;
     # - the simulation can calculate values before tracing began.
@@ -156,11 +169,12 @@ def find_calculation(variable_name, period, sim, calculations, keys, value=None)
     # values read. An error if the trace shows it but nothing gives value, or
     # if the trace does not show it.
     period = periods.period(period)
-    if sim.tax_benefit_system.variables[variable_name].is_neutralized:
+    variable = sim.tax_benefit_system.variables[variable_name]
+    if variable.is_neutralized:
         return None
     shown = False
     for branch_name in branch_chain(sim):
-        key = (variable_name, period, branch_name)
+        key = (variable_name, indexed_period(variable, period), branch_name)
         nodes = calculations.get(key)
         if nodes:
             node = latest_calculation(nodes, value)
@@ -289,7 +303,7 @@ def get_direct_reads(variable_name, sim, period, value=None):
     """
     period = periods.period(period)
     check_not_input(variable_name, sim, period)
-    calculations, keys = index_trace(sim.tracer)
+    calculations, keys = index_trace(sim.tracer, sim.tax_benefit_system.variables)
     chain = branch_chain(sim)
     node = find_calculation(variable_name, period, sim, calculations, keys, value)
     reads = {}
@@ -399,13 +413,16 @@ def branch_without(sim, variable_name, period, trace=False):
     # with trace, a tracer of its own. It starts with no record of whether a
     # supplied State Pension split applied (_state_pension_split_decisions,
     # utils/state_pension.py): a zeroed dependency can change that, and the
-    # record would raise. Removes the branch from sim.branches on exit.
+    # record would raise. It has a record of model values of its own too: a
+    # plain policyengine-core clone shares sim's. Removes the branch from
+    # sim.branches on exit.
     variable = sim.tax_benefit_system.variables[variable_name]
     branch_name = unused_branch_name(sim)
     branch = sim.get_branch(branch_name, clone_system=True)
     try:
         # Setting trace gives the branch a new tracer, whichever the value.
         branch.trace = trace
+        copy_model_values(sim, branch)
         branch.__dict__.pop("_state_pension_split_decisions", None)
         for deleted in [period, *definition_periods(variable, [period])]:
             delete_and_hold_the_rest(branch, variable_name, deleted)
@@ -492,6 +509,37 @@ def how_held(sim, on, name, period, value):
     return "calculated"
 
 
+def check_reads_held(branch, variable_name, dependency, node, reads):
+    # node is the recalculation of variable_name on branch, a branch of the
+    # helper. The formula can replace what the helper stored: it can set an
+    # input, on branch or on a branch it makes, or neutralize the dependency on
+    # a branch it makes, which then reads as its default. The result then says
+    # nothing about dependency alone, so raise an error in place of returning it.
+    def superseded(name, child, wanted):
+        return ValueError(
+            f"Recalculating '{variable_name}' with '{dependency}' zero and every "
+            f"other variable it read held is not possible: its formula read "
+            f"'{name}' over {child.period} on branch '{child.branch_name}' as "
+            f"{child.value}, not {wanted}. The formula sets an input, or changes "
+            f"the variables on a branch it makes, which replaces the value held "
+            f"there."
+        )
+
+    chain = branch_chain(branch)
+    for child in get_dependency_nodes(node):
+        value = np.asarray(child.value)
+        if child.name == dependency:
+            if value.dtype.kind in "biuf" and np.any(value != 0):
+                raise superseded(child.name, child, "zero")
+        else:
+            # The branch holds what the trace shows the formula read.
+            on = None if child.branch_name in chain else child.branch_name
+            held = reads.get((on, child.name), {}).get(periods.period(child.period))
+            if held is not None and held.value is not None:
+                if not same_values(child.value, held.value):
+                    raise superseded(child.name, child, held.value)
+
+
 def calculate_with_dependency_zeroed(
     sim, variable_name, dependency, year, map_to=None, reads=None
 ):
@@ -505,10 +553,12 @@ def calculate_with_dependency_zeroed(
     had, apart from the limitations calculate_dependency_contributions lists,
     so the difference from variable_name's value is the change from
     dependency alone. The function returns the recalculated values, not that
-    difference.
+    difference. Core keeps one value of an eternal variable, whichever period
+    it was calculated over, so where variable_name is eternal the function
+    recalculates it over the period of the calculation reads came from.
 
-    Runs on a new untraced branch of sim, which it removes from sim.branches
-    before returning: what the branch stores or deletes stays in the branch,
+    Runs on a new branch of sim, with a trace of its own, which it removes from
+    sim.branches before returning: what the branch stores or deletes stays in the branch,
     so sim stays as it was. The branch has a tax-benefit system of its own, so a
     formula that takes values from the nearest ancestor with the same system
     (response_source in utils/labour_supply_responses.py) takes them from the
@@ -522,7 +572,9 @@ def calculate_with_dependency_zeroed(
     stores a read on another branch under that branch's name, so the branch
     of that name the formula of variable_name creates from the new branch
     reads it: the value variable_name read there, from the trace (or from
-    the branch of sim with that name).
+    the branch of sim with that name). A neutralized dependency reads as its
+    default, whatever a branch stores, so the function makes that default zero
+    in the branch's tax-benefit system.
 
     A formula that asks supplied_input, is_supplied_input, stored_as_input or
     reads_nonderived_value (utils/supplied_inputs.py) about a value it reads
@@ -533,14 +585,23 @@ def calculate_with_dependency_zeroed(
 
     Raises ValueError, before making the branch, if variable_name read on a
     branch of a subset of households (utils/household_subset.py): the
-    recalculation cannot hold what it read there.
+    recalculation cannot hold what it read there. Raises ValueError too if the
+    recalculation's trace shows that the formula read dependency as anything
+    but zero, or read another variable as anything but the value held. A formula
+    does so when it sets an input, or neutralizes a variable on a branch it
+    makes. marginal_tax_rate sets higher earnings on a branch, so its earnings
+    there cannot be zero.
     """
     period = periods.period(year)
     if reads is None:
         reads = get_direct_reads(variable_name, sim, period)
+    variables = sim.tax_benefit_system.variables
+    if reads and variables[variable_name].definition_period == periods.ETERNITY:
+        # A node's parent is the calculation that read it.
+        node = next(iter(next(iter(reads.values())).values()))
+        period = periods.period(node.parent.period)
     check_reads_of_itself(variable_name, period, reads)
 
-    variables = sim.tax_benefit_system.variables
     deletions, inputs = [], []
     for (on, name), read in reads.items():
         check_entities_read(sim, variable_name, on, name, read)
@@ -567,7 +628,10 @@ def calculate_with_dependency_zeroed(
                 )
             inputs.append((name, held, value, on, how_held(sim, on, name, held, value)))
 
-    with branch_without(sim, variable_name, period) as branch:
+    with branch_without(sim, variable_name, period, trace=True) as branch:
+        zeroed = branch.tax_benefit_system.variables[dependency]
+        if zeroed.is_neutralized:
+            zeroed.default_value = 0
         for name, on, deleted in deletions:
             if on is None:
                 delete_and_hold_the_rest(branch, name, deleted)
@@ -585,13 +649,16 @@ def calculate_with_dependency_zeroed(
                     calculated=status == "calculated",
                 )
         try:
-            return branch.calculate(variable_name, period, map_to=map_to)
+            result = branch.calculate(variable_name, period, map_to=map_to)
         except ValueError as error:
             raise ValueError(
                 f"Recalculating '{variable_name}' over {period} with "
                 f"'{dependency}' zero and every other variable it read held "
                 f"raised: {error}"
             ) from error
+        node = next(node for node in branch.tracer.trees if node.name == variable_name)
+        check_reads_held(branch, variable_name, dependency, node, reads)
+        return result
 
 
 def calculate_dependency_contributions(
@@ -615,10 +682,11 @@ def calculate_dependency_contributions(
     variable, has no contributions. The function returns a Series of floats,
     largest first. Where there are no contributions, it returns an empty one,
     which create_waterfall_chart and calculate_dependency_contribution_change
-    accept. Apart from what its own calculation of variable_name over year
-    stores or drops in sim, as any Simulation.calculate does, sim's values
-    stay as they were. The tax-benefit system needs parameters, as every
-    PE-UK system has: the recalculation runs on a branch with a clone of it.
+    accept. The function first calculates variable_name over year in sim. Like
+    any Simulation.calculate, that can store or drop values in sim, and it adds
+    to sim's trace. Apart from that, sim's values stay as they were. The
+    tax-benefit system needs parameters, as every PE-UK system has: the
+    recalculation runs on a branch with a clone of it.
 
     Where no calculation in the trace gave the values sim holds (a stock over
     a period of another unit, or values calculated before tracing began, say),
@@ -630,7 +698,9 @@ def calculate_dependency_contributions(
     (which reads nothing) and the system does not neutralize it, or if neither
     the trace nor the formula gives the values sim holds. Where a float
     dependency needs a recalculation, also raises if variable_name reads its
-    own value within year, or reads on a branch of a subset of households (see
+    own value within year, reads on a branch of a subset of households, or
+    replaces the zero or a held value, as marginal_tax_rate does with earnings
+    and marginal_tax_rate_on_capital_gains with gains (see
     calculate_with_dependency_zeroed).
 
     Limitations:
@@ -675,6 +745,9 @@ def calculate_dependency_contributions(
       In a simulation built from a dataset, a stored draw
       (utils/stored_draws.py) carried over from an earlier year refuses a zero
       in its place, because no one supplied it.
+    - A variable a reform abolishes through gov.abolitions reads as its default,
+      also on the recalculation's branch, so it contributes zero even where
+      that default isn't zero. PE-UK's own parameters have no such switch.
     - A formula can read a stored value with no calculation, through
       supplied_input or a holder, and the trace shows no such read. That value
       gets no contribution, and the function doesn't hold it. net_income adds

@@ -635,7 +635,13 @@ def same_array(a, b) -> bool:
 def _is_model_value(simulation, key, value) -> bool:
     model_values = getattr(simulation, "_model_values", None) or {}
     written = model_values.get(key)
-    return written is not None and same_array(written, value)
+    if written is None:
+        return False
+    if written.dtype.kind == "M" and not isinstance(written, CalculatedValue):
+        # Dates a scenario set match by ==, so one that holds a blank date (NaT)
+        # doesn't match its own record, and counts as supplied.
+        return np.array_equal(written, value)
+    return same_array(written, value)
 
 
 class CalculatedValue(np.ndarray):

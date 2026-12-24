@@ -1,9 +1,10 @@
-"""Pensioner Child Benefit exclusion and unchanged adjacent CTR contracts.
+"""Council Tax Reduction leaves out Child Benefit without Universal Credit.
 
 These tests calculate 2026 Council Tax Reduction awards from actual Child
-Benefit claims and family incomes. Where the award lies between the floor and
-the cap, they check that excluding Child Benefit raises it by 20% of the Child
-Benefit.
+Benefit claims and family incomes, for pensioners and working-age families in
+Great Britain.
+Where a pensioner's award lies between the floor and the cap, they check that
+excluding Child Benefit raises it by 20% of the Child Benefit.
 """
 
 from copy import deepcopy
@@ -20,6 +21,9 @@ COUNTRIES = {
     "SCOTLAND": ("SCOTLAND", "GLASGOW_CITY"),
     "WALES": ("WALES", "CARDIFF"),
 }
+
+
+TAPERED_COUNCILS = ("MERTON", "KINGSTON_UPON_THAMES", "NEWHAM", "WESTMINSTER")
 
 
 def family(country="ENGLAND", pension=16000, age=70, children=1, council_tax=4000):
@@ -138,7 +142,10 @@ def test_pensioner_ctr_is_invariant_to_actual_child_benefit_claim(
     )
 
 
-def test_working_age_and_northern_ireland_keep_counting_child_benefit():
+def test_working_age_ctr_is_invariant_to_actual_child_benefit_claim():
+    # SI 2012/2886 Sch 8 para 66 and the councils' schemes, WSI 2013/3029 Sch
+    # 9 para 66 and SSI 2021/249 reg 57(1). Northern Ireland has no council
+    # tax, and the income the model shows there still counts Child Benefit.
     for country, authority in [
         ("SCOTLAND", "GLASGOW_CITY"),
         ("WALES", "CARDIFF"),
@@ -159,22 +166,20 @@ def test_working_age_and_northern_ireland_keep_counting_child_benefit():
         np.testing.assert_allclose(
             paid["council_tax_reduction_applicable_income"]
             - unpaid["council_tax_reduction_applicable_income"],
-            paid["child_benefit"],
+            paid["child_benefit"] if country == "NORTHERN_IRELAND" else 0,
             atol=0.02,
             rtol=0,
         )
-        assert (
-            paid["council_tax_reduction"][0]
-            <= unpaid["council_tax_reduction"][0] + 0.01
+        np.testing.assert_allclose(
+            paid["council_tax_reduction"],
+            unpaid["council_tax_reduction"],
+            atol=0.01,
+            rtol=0,
         )
-        if authority == "OXFORD":
-            # Oxford already removes CB before its own band selection.
-            np.testing.assert_allclose(
-                paid["council_tax_reduction"],
-                unpaid["council_tax_reduction"],
-                atol=0.01,
-                rtol=0,
-            )
+        if authority in TAPERED_COUNCILS:
+            # Not vacuous: neither the floor nor the full bill binds, so
+            # counting the Child Benefit would lower the award.
+            assert 0 < paid["council_tax_reduction"][0] < 4000
 
 
 def test_own_family_pensioner_mask_and_query_order_ignore_outside_family():
@@ -199,7 +204,9 @@ def test_own_family_pensioner_mask_and_query_order_ignore_outside_family():
         paid["council_tax_reduction_applicable_income"]
         - unpaid["council_tax_reduction_applicable_income"]
     )
-    np.testing.assert_allclose(delta, [0, paid["child_benefit"][1]], atol=0.02, rtol=0)
+    # Neither the pensioner's family nor the working-age one counts it.
+    assert (paid["child_benefit"] > 0).all()
+    np.testing.assert_allclose(delta, 0, atol=0.02, rtol=0)
     reversed_data = deepcopy(data)
     reversed_data["people"] = dict(reversed(list(data["people"].items())))
     reversed_data["benunits"] = dict(reversed(list(data["benunits"].items())))

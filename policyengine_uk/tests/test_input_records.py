@@ -392,6 +392,74 @@ def test_the_aggregate_guard_restores_a_value_recorded_as_calculated(values):
     assert sim.get_holder("net_income").get_array(YEAR, sim.branch_name) is None
 
 
+@pytest.mark.parametrize("calculated", [True, False])
+def test_the_aggregate_guard_restores_a_record_outside_the_registry(calculated):
+    # is_supplied_input and reads_nonderived_value answer for any variable, so
+    # the guard has to restore any variable's record. A value recorded as
+    # calculated still reads as calculated, and one the model set still reads
+    # as an input no one supplied.
+    name = "private_pension_income"
+    assert name not in SUPPLIED_INPUT_VARIABLES
+    sim = Simulation(situation=TWO_PEOPLE)
+    sim.set_input(name, YEAR, [1_000.0, 2_000.0])
+    record_model_value(sim, name, YEAR, sim.branch_name, calculated=calculated)
+    person, holder = sim.populations["person"], sim.get_holder(name)
+    snapshot = snapshot_inputs(sim, [name])
+
+    _set_guard_value(sim, name, YEAR, [1_100.0, 2_100.0])
+    _restore(sim, name, snapshot)
+
+    stored = holder.get_array(YEAR, sim.branch_name)
+    assert stored.tolist() == [1_000, 2_000]
+    assert not is_supplied_input(person, name, YEAR, stored)
+    assert reads_nonderived_value(holder, YEAR, sim.branch_name) != calculated
+
+
+@pytest.mark.parametrize("name", [INCOME, "private_pension_income"])
+@pytest.mark.parametrize("model", [True, False])
+def test_the_aggregate_guard_leaves_the_inputs_a_neutralized_variable_hides(
+    name, model
+):
+    # A neutralized variable reads as its default, and core stores no input for
+    # it. The value supplied before still counts if the variable comes back.
+    sim = Simulation(situation=TWO_PEOPLE)
+    store = set_model_value if model else Simulation.set_input
+    store(sim, name, YEAR, [1_000.0, 2_000.0])
+    original = sim.tax_benefit_system.get_variable(name).__class__
+
+    class Neutralize(Reform):
+        def apply(self):
+            self.neutralize_variable(name)
+
+    class Restore(Reform):
+        def apply(self):
+            self.replace_variable(original)
+
+    sim.apply_reform(Neutralize)
+    snapshot = snapshot_inputs(sim, [name])
+    _set_guard_value(sim, name, YEAR, [1_100.0, 2_100.0])
+    _restore(sim, name, snapshot)
+    assert sim.calculate(name, 2026).tolist() == [0, 0]
+
+    sim.apply_reform(Restore)
+    stored = sim.get_holder(name).get_array(YEAR, sim.branch_name)
+    assert stored.tolist() == [1_000, 2_000]
+    assert is_model_value(sim, name, YEAR, stored) == model
+    person = sim.populations["person"]
+    assert is_supplied_input(person, name, YEAR, stored) != model
+
+
+def test_the_aggregate_guard_refuses_a_plain_snapshot_its_records_do_not_match():
+    # The guard restores a recorded value from the simulation, not from the
+    # mapping, so the two have to agree.
+    name = "private_pension_income"
+    sim = Simulation(situation=TWO_PEOPLE)
+    set_model_value(sim, name, YEAR, [1_000.0, 2_000.0])
+
+    with pytest.raises(ValueError, match="no matching original slot"):
+        _guard_snapshot(sim, {name: [(YEAR, np.array([5.0, 6.0]))]}, [name])
+
+
 def test_the_aggregate_guard_runs_against_a_package_without_the_newer_helpers(
     monkeypatch,
 ):
@@ -453,3 +521,23 @@ def test_model_values_of_a_variable_outside_the_registry():
     set_model_value(sim, name, YEAR, values)
     assert not is_supplied_input(person, name, YEAR, values)
     assert reads_nonderived_value(holder, YEAR, sim.branch_name)
+
+
+def test_a_blank_date_in_a_record():
+    # A blank date (NaT) doesn't equal itself. So dates a scenario sets, with
+    # one of them blank, don't match their own record: they count as supplied,
+    # and the export keeps them. Dates that stand for a calculation still match.
+    name = "car_first_registration_date"
+    column = f"{name}__{YEAR}"
+    dates = np.array(["NaT", "2022-01-02"], dtype="datetime64[D]")
+    sim = Simulation(situation=TWO_PEOPLE)
+    holder = sim.get_holder(name)
+
+    set_model_value(sim, name, YEAR, dates)
+    assert not is_model_value(sim, name, YEAR, dates)
+    assert column in sim.to_input_dataframe().columns
+
+    record_model_value(sim, name, YEAR, sim.branch_name, calculated=True)
+    assert is_model_value(sim, name, YEAR, dates)
+    assert not reads_nonderived_value(holder, YEAR, sim.branch_name)
+    assert column not in sim.to_input_dataframe().columns
