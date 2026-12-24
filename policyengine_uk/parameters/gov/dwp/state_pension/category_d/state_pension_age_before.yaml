@@ -1,0 +1,10 @@
+description: A person must have reached State Pension age before this date to receive a Category D retirement pension.
+values:
+  2016-04-06: 20160406
+metadata:
+  period: year
+  unit: date
+  label: Category D State Pension pension-age cutoff
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 78(3)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/78
