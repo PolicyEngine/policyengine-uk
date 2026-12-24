@@ -268,7 +268,7 @@ REMOVED_PARAMETERS = {
     ),
     "gov.dwp.universal_credit.rollout_rate": RemovedParameter(
         "removed Universal Credit roll-out rate",
-        "Nothing read it, so setting it never changed any output. The years in "
+        "No benefit formula used it, so changing it changed no award. The years in "
         "which tax credits, Income Support and income-based Jobseeker's "
         "Allowance still pay are set by gov.dwp.tax_credits.active, "
         "gov.dwp.income_support.active and gov.dwp.JSA.income.active, and "
