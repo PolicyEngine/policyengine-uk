@@ -236,8 +236,9 @@ def test_neighbours_allowances_leave_a_full_transfer_alone(allowances, relinquis
     alone = simulate(2026, couple, reform=reform)
     beside = simulate(2026, couple, other, reform=reform)
     for name in ("income_tax", "household_net_income"):
-        assert beside.calculate(name, 2026)[:2].tolist() == pytest.approx(
-            alone.calculate(name, 2026).tolist(), abs=0.01
+        expected = alone.calculate(name, 2026).tolist()
+        assert beside.calculate(name, 2026)[: len(expected)].tolist() == pytest.approx(
+            expected, abs=0.01
         )
 
 
