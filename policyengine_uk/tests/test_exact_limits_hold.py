@@ -471,12 +471,13 @@ LIMITS = [
         15_400_00,
         "meets_universal_credit_criteria_for_targeted_childcare_entitlement",
         (True, True, False),
+        # Nobody here earns enough to pay tax or National Insurance.
         (
             "employment_income",
-            "statutory_sick_pay",
             "partner:employment_income",
+            "partner:statutory_sick_pay",
         ),
-        (12_066_61, 411_82, 2_921_57),
+        (10_393_23, 4_438_99, 567_78),
         household={"rent": 12_000, "tenure_type": "RENT_PRIVATELY"},
         child=True,
         single=False,
