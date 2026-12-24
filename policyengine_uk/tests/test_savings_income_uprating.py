@@ -397,7 +397,8 @@ def test_each_year_grows_every_savings_input_by_the_same_rate(
     rule (GDP per head when none is declared), the same for the
     YAML-mapped inputs and the code paths for gross legacy interest and
     additive ISA interest (a differential check between them). Amounts stay
-    non-negative, and legacy ISA interest stays flat.
+    non-negative. Legacy ISA interest stays flat, and the non-cash part of it
+    grows no further than that total.
     """
     contract = ADDITIVE if additive else LEGACY
     people = [
@@ -425,7 +426,13 @@ def test_each_year_grows_every_savings_input_by_the_same_rate(
     for name in names:
         before = previous.person[name].values
         after = current.person[name].values
-        np.testing.assert_allclose(after, before * factor, rtol=1e-12, atol=1e-9)
+        expected = before * factor
+        if name == "non_cash_isa_cash_interest" and not additive:
+            expected = np.minimum(
+                expected,
+                previous.person["individual_savings_account_interest_income"].values,
+            )
+        np.testing.assert_allclose(after, expected, rtol=1e-12, atol=1e-9)
         assert (after >= 0).all()
     if not additive:
         isa = "individual_savings_account_interest_income"
@@ -601,6 +608,52 @@ def test_an_input_frame_reloads_with_its_rule(rule):
     expected = rule or GDP_PER_HEAD
     assert reloaded._savings_income_projection == expected
     assert_projects_by(reloaded.dataset[2023], expected)
+
+
+NEARLY_ALL_NON_CASH = {
+    "savings_interest_income": 2_000,
+    "non_cash_isa_cash_interest": 475,
+    "other_investment_income": 300,
+    "individual_savings_account_interest_income": 500,
+}
+
+
+@pytest.mark.parametrize("contract", [LEGACY, ADDITIVE], ids=["legacy", "additive"])
+@pytest.mark.parametrize("years", [(2026,), (2025, 2026)], ids=["one", "several"])
+def test_a_projected_isa_part_is_at_most_its_total(contract, years):
+    """Legacy data hold the ISA total flat, so its non-cash part, £475 of
+    £500 in 2026, stops at £500. Additive data grow both alike."""
+    singles = [dataset(year, contract, [NEARLY_ALL_NON_CASH]) for year in years]
+    source = singles[0] if len(years) == 1 else UKMultiYearDataset(datasets=singles)
+    simulation = Microsimulation(dataset=source)
+    for year in range(2026, 2036):
+        part = float(simulation.calculate("non_cash_isa_cash_interest", year).iloc[0])
+        total = float(
+            simulation.calculate(
+                "individual_savings_account_interest_income", year
+            ).iloc[0]
+        )
+        assert part <= total, year
+        if contract == ADDITIVE:
+            assert part == pytest.approx(0.95 * total, rel=1e-5), year
+        elif year > 2027:
+            assert (part, total) == (500, 500), year
+    assert simulation.calculate("non_cash_isa_cash_interest", 2026).iloc[0] == 475
+
+
+def test_a_missing_year_between_two_grows_from_the_earlier_one():
+    """A year a dataset leaves out grows from the year before it, not towards
+    the one after: 1.3366 into 2024-25."""
+    simulation = Microsimulation(
+        dataset=UKMultiYearDataset(
+            datasets=[dataset(year, ADDITIVE, PEOPLE[:1]) for year in (2023, 2025)]
+        )
+    )
+    for name, amount in PEOPLE[0].items():
+        assert simulation.calculate(name, 2024).iloc[0] == pytest.approx(
+            amount * 1.3366, abs=0.03
+        ), name
+        assert simulation.calculate(name, 2025).iloc[0] == amount, name
 
 
 @pytest.mark.parametrize("rule", [None, OBR_SAVINGS_INCOME_2022_2025])

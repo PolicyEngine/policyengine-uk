@@ -127,7 +127,9 @@ From 2023-24 to 2025-26 the OBR's savings income rises 35.8%, where per capita G
 
 The declaration matters because a dataset's savings income is fitted to targets its builder moved forward along some path. Growing it by a different path would miss those targets. Datasets store the declaration in the H5 root attribute `policyengine_uk.savings_income_projection`.
 
-We apply this to `non_cash_isa_cash_interest`, `other_investment_income` and `savings_interest_income`, and to ISA interest in datasets whose ISA income contract projects it additively. Datasets with the legacy gross contract grow gross interest, ISA interest included, and hold the ISA part flat. An amount given directly to a calculation for one year grows into later years by the OBR's per person savings income growth in every year from 2022-23 to 2031-32, and by per capita GDP outside those years. Years after the dataset projection follow per capita GDP too.
+We apply this to `non_cash_isa_cash_interest`, `other_investment_income` and `savings_interest_income`, and to ISA interest in datasets whose ISA income contract projects it additively. Datasets with the legacy gross contract grow gross interest, ISA interest included, and hold the ISA part flat. `non_cash_isa_cash_interest` is part of ISA interest, so in those datasets it grows no further than that flat total.
+
+An amount given directly to a calculation for one year grows into later years by the OBR's per person savings income growth in every year from 2022-23 to 2031-32, and by per capita GDP outside those years. Years after the dataset projection follow per capita GDP too. A year with no amount of its own always grows from the latest earlier year that has one. This holds between two entered years as well: the model does not fill the gap by moving towards the later amount, which applies only from its own year on. It also holds for a year that a multi-year dataset leaves out.
 
 ## Council tax
 

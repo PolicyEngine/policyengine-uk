@@ -24,6 +24,8 @@ from policyengine_uk.data.entity_contract import align_years
 ISA_INCOME_CONTRACT_KEY = "policyengine_uk.isa_income_contract"
 SAVINGS_INTEREST = "savings_interest_income"
 ISA_INTEREST = "individual_savings_account_interest_income"
+# The part of ISA interest that is paid on cash in non-cash ISAs.
+ISA_INTEREST_DETAIL = "non_cash_isa_cash_interest"
 TAX_FREE_INTEREST = "tax_free_savings_income"
 LEGACY_CONTRACT = {
     "version": 1,
@@ -58,37 +60,18 @@ def latest_input(simulation, name, period, *, earlier=False):
 
 def has_isa_interest_detail_input(simulation, period):
     """Work on generic Core simulations as well as UK dataset simulations."""
-    return latest_input(simulation, "non_cash_isa_cash_interest", period) is not None
+    return latest_input(simulation, ISA_INTEREST_DETAIL, period) is not None
 
 
-def isa_interest_income_default(simulation, period):
-    """Formula-only ISA detail/input fallback, valid on generic Core too.
-
-    Core gives a supplied total for this period priority before calling the
-    formula. A newer detail can supply a new observation, but a same-period
-    or older of-which amount cannot replace a supplied total. Earlier totals
-    carry under the legacy contract or grow by the savings income index under
-    the additive contract. Calculated caches are never sources.
-    """
-    period = period_(period)
-    source = latest_input(simulation, ISA_INTEREST, period)
-    detail = latest_input(simulation, "non_cash_isa_cash_interest", period)
-    definition_period = simulation.tax_benefit_system.variables[
-        ISA_INTEREST
-    ].definition_period
-    if detail is not None and (
-        source is None
-        or _latest_input_key(detail, definition_period)
-        > _latest_input_key(source, definition_period)
-    ):
-        return simulation.calculate("non_cash_isa_cash_interest", period)
-    if source is None:
-        return None
+def _carried_isa_total(simulation, source, period):
+    """The total entered for ``source`` as it stands in ``period``: held flat
+    under the legacy contract, grown under the additive one."""
     values = simulation.get_holder(ISA_INTEREST).get_array(
         source, simulation.branch_name
     )
     if (
-        simulation_contract(simulation, period.start.year)["projection"]
+        source.start == period.start
+        or simulation_contract(simulation, period.start.year)["projection"]
         == "legacy_gross"
     ):
         return values
@@ -103,6 +86,65 @@ def isa_interest_income_default(simulation, period):
         else 1
     )
     return values * factor
+
+
+def bounded_isa_interest_detail(simulation, period):
+    """The non-cash detail carried into a year, at most the ISA total.
+
+    An amount entered for the year itself never comes here. A detail entered
+    for a later year than the total supplies the total, so nothing bounds it.
+    Otherwise the total for the year is its own entry, or its latest earlier
+    one carried forward, and the detail is part of it. A person whom a
+    situation gives no total, where someone else has one, is not bounded.
+    None where no one's detail is above the total: Core then grows it.
+    """
+    from policyengine_uk.utils.state_pension import split_amount_rows
+
+    period = period_(period)
+    variable = simulation.tax_benefit_system.variables[ISA_INTEREST_DETAIL]
+    unit = variable.definition_period
+    detail = latest_input(simulation, ISA_INTEREST_DETAIL, period, earlier=True)
+    total = latest_input(simulation, ISA_INTEREST, period)
+    if (
+        detail is None
+        or total is None
+        or detail.unit != unit
+        or _latest_input_key(detail, unit) > _latest_input_key(total, unit)
+    ):
+        return None
+    carried = simulation.get_holder(ISA_INTEREST_DETAIL).get_array(
+        detail, simulation.branch_name
+    ) * simulation._index_growth(variable.uprating, detail, period)
+    limit = _carried_isa_total(simulation, total, period)
+    given = split_amount_rows(simulation.persons, ISA_INTEREST, total, limit)
+    above = given & (carried > limit)
+    return np.where(above, limit, carried) if above.any() else None
+
+
+def isa_interest_income_default(simulation, period):
+    """Formula-only ISA detail/input fallback, valid on generic Core too.
+
+    Core gives a supplied total for this period priority before calling the
+    formula. A newer detail can supply a new observation, but a same-period
+    or older of-which amount cannot replace a supplied total. Earlier totals
+    carry under the legacy contract or grow by the savings income index under
+    the additive contract. Calculated caches are never sources.
+    """
+    period = period_(period)
+    source = latest_input(simulation, ISA_INTEREST, period)
+    detail = latest_input(simulation, ISA_INTEREST_DETAIL, period)
+    definition_period = simulation.tax_benefit_system.variables[
+        ISA_INTEREST
+    ].definition_period
+    if detail is not None and (
+        source is None
+        or _latest_input_key(detail, definition_period)
+        > _latest_input_key(source, definition_period)
+    ):
+        return simulation.calculate(ISA_INTEREST_DETAIL, period)
+    if source is None:
+        return None
+    return _carried_isa_total(simulation, source, period)
 
 
 def _error(message):

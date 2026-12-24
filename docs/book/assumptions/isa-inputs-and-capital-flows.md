@@ -46,6 +46,13 @@ it supplies the ISA-interest total; an explicit total takes priority. A
 supplied total must include the detail. The detail is never added to market
 income a second time.
 
+A detail carried forward from an earlier year is never more than the ISA total
+of the year it is read in. That total is the amount entered for the year, or
+its own latest earlier amount carried forward. So a total entered again for a
+later year bounds a detail that was not. A detail entered for the year itself
+is kept as entered, even above the total. `tax_free_savings_income` does not
+bound the detail: it can be set to replace the exempt amount in income totals.
+
 For household inputs carried into later years, ISA dividends use the same
 nominal GDP-per-capita index as ordinary `dividend_income`.
 ISA interest, including `non_cash_isa_cash_interest`, uses the same index as
@@ -53,12 +60,15 @@ ordinary `savings_interest_income`: the OBR's savings income forecast per
 person from 2022–23 to 2031–32, and nominal GDP per capita outside those
 years. An explicit observation for a later
 year takes priority and provides the starting amount for subsequent years.
+Years between two observations grow from the earlier one.
 Dataset projections grow stored ISA dividends and non-cash ISA cash interest
 by nominal GDP per capita, matching the dataset rules for ordinary dividends
 and savings interest. This also applies before 2031. A dataset that declares
 the `obr_savings_income_2022_2025` rule is the exception: from 2022–23 to
 2025–26 both kinds of interest grow by the OBR's savings income forecast per
-person instead. The legacy and additive interest contracts retain their recorded conventions.
+person instead. The legacy and additive interest contracts retain their
+recorded conventions: the legacy one holds the ISA total flat, and the detail
+stops at that total.
 
 Current law puts no tax on that detail.
 [SI 2026/1018 regulation 15](https://www.legislation.gov.uk/uksi/2026/1018/regulation/15/made)
