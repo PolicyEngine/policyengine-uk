@@ -2,7 +2,11 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
-from policyengine_uk.utils.supplied_inputs import latest_supplied_input_period
+from policyengine_uk.utils.supplied_inputs import (
+    latest_supplied_input_period,
+    rows_given,
+    supplied_input_periods,
+)
 
 
 class current_education(Variable):
@@ -26,11 +30,17 @@ class current_education(Variable):
         # without a supplied value is it imputed from age. Values calculated
         # for earlier years are not used, so the result does not depend on
         # which years were calculated first.
-        latest = latest_supplied_input_period(person, "current_education", period)
-        if latest is not None:
-            return person("current_education", latest)
+        # A household given none keeps the enrolment its age implies this year.
+        name = "current_education"
+        given = np.zeros(person.count, dtype=bool)
+        for supplied in supplied_input_periods(person, name):
+            if supplied.start < period.start:
+                given |= rows_given(person, name, supplied)
+        latest = latest_supplied_input_period(person, name, period)
+        if given.all():
+            return person(name, latest)
         age = person("age", period)
-        return np.select(
+        by_age = np.select(
             [
                 age < 4,
                 (age >= 4) & (age < 7),
@@ -52,3 +62,6 @@ class current_education(Variable):
                 EducationType.NOT_IN_EDUCATION,
             ],
         )
+        if not given.any():
+            return by_age
+        return np.where(given, person(name, latest).decode(), by_age)
