@@ -70,7 +70,7 @@ AT_25:
     label: UC deduction share, at or above 25% of standard allowance
     unit: /1
 OVER_25:
-  description: Share of UC households with deductions above 25% of the standard allowance (last resort deductions for rent, service charge and fuel arrears, the only ones that could exceed the cap in those months).
+  description: Share of UC households with deductions above 25% of the standard allowance (DWP's statistics say that only last resort deductions can exceed the cap - in those months, those for rent, service charge and fuel arrears).
   values:
     2015-04-01: 0.020
   metadata:
