@@ -1,0 +1,166 @@
+# SSI 2023/302 reg 13(1): a person under 20 is not entitled to Carer Support
+# Payment while in full-time education that is not advanced, or in approved
+# training, unless an exception in reg 13(2) applies.
+# https://www.legislation.gov.uk/ssi/2023/302/regulation/13
+# The input says whether the regulation bars the person.
+#
+# 2026-27 rates: Carer Support Payment £86.45 a week, x 52 = £4,495.40; Scottish
+# Carer Supplement £11.70 a week, x 52 = £608.40; Universal Credit standard
+# allowance for a single person under 25 £338.58 a month, x 12 = £4,062.96, and
+# carer element £209.34 a month, x 12 = £2,512.08.
+
+- name: A 17-year-old at school gets no Carer Support Payment or supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 17
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    is_in_full_time_education_for_carers_allowance: true
+    country: SCOTLAND
+  output:
+    carer_support_payment_pre_overlap: 0
+    carer_support_payment: 0
+    scottish_carer_supplement: 0
+    is_entitled_to_carer_benefit: false
+
+- name: A 17-year-old whom the regulation does not bar gets both
+  # For example, someone with no parental support (reg 13(2)(a)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 17
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: false
+    is_in_full_time_education_for_carers_allowance: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 4_495.40
+    scottish_carer_supplement: 608.40
+    is_entitled_to_carer_benefit: true
+
+- name: A reported award does not lift the bar
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 17
+    carers_allowance_reported: 4_000
+    is_barred_from_carer_support_payment_by_education: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 0
+
+- name: The bar applies at 19
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 19
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 0
+
+- name: The bar ends at 20 even if the input is still true
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 20
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    country: SCOTLAND
+  output:
+    carer_support_payment: 4_495.40
+
+- name: The Scottish bar does not touch Carer's Allowance in England
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 19
+    care_hours: 35
+    is_barred_from_carer_support_payment_by_education: true
+    country: ENGLAND
+  output:
+    carers_allowance: 4_495.40
+    carer_support_payment: 0
+
+- name: A barred student has no Universal Credit carer element
+  # UC Regs 2013 reg 30(1)(b) needs entitlement to Carer Support Payment, and
+  # reg 30(1)(a) fails too, because the course is full-time education for
+  # Carer's Allowance (SSCBA 1992 s 70(3)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        care_hours: 35
+        is_barred_from_carer_support_payment_by_education: true
+        is_in_full_time_education_for_carers_allowance: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: SCOTLAND
+  output:
+    is_entitled_to_carer_benefit: false
+    uc_has_regular_and_substantial_caring_responsibilities: false
+    uc_carer_element: 0
+
+- name: A carer in approved training loses the payment but keeps the carer element
+  # Training that is not full-time education for Carer's Allowance leaves the
+  # conditions for that allowance met apart from living in Scotland, so reg
+  # 30(1)(a)(ii) still gives the element. The carer started the training at 19,
+  # so is not a qualifying young person (reg 5(2)), whom Universal Credit would
+  # treat as receiving education (reg 12(1A)). Award 4,062.96 + 2,512.08 =
+  # 6,575.04.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 19
+        care_hours: 35
+        is_barred_from_carer_support_payment_by_education: true
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        region: SCOTLAND
+  output:
+    carer_support_payment: 0
+    uc_has_regular_and_substantial_caring_responsibilities: true
+    uc_carer_element: 2_512.08
+    universal_credit: 6_575.04
+
+- name: A barred partner leaves the payment to the other carer
+  # Both partners are on college courses and care for the same person. No
+  # exception in reg 13(2) applies to the partner aged 25, so the couple is not
+  # excepted. Reg 13 bars only the partner aged 19.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+    benunits:
+      benunit:
+        members: [younger, elder]
+        partners_care_for_same_severely_disabled_person: true
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    carer_support_payment_pre_overlap: [0, 4_495.40]
+    carer_support_payment: [0, 4_495.40]
