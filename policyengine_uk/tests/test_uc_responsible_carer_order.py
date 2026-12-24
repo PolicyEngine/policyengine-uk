@@ -118,6 +118,11 @@ def test_the_smaller_business_is_nominated_when_both_trade(smaller, larger):
         {"uc_limited_capability_for_work": True},
         {"uc_is_in_startup_period": True},
         {"is_carer_for_benefits": True},
+        {"uc_is_in_pregnancy_or_post_confinement_period": True},
+        {"uc_is_adopter_in_first_year": True},
+        {"uc_is_student_with_no_work_related_requirements": True},
+        {"uc_is_responsible_foster_parent_of_child_under_one": True},
+        {"uc_is_foster_parent_or_new_friend_or_family_carer": True},
     ],
     ids=lambda fact: next(iter(fact)),
 )

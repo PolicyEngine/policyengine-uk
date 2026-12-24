@@ -2,6 +2,19 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.uc_work_related_requirements import claimants
 
+NO_FLOOR = [
+    "uc_is_in_startup_period",
+    "uc_limited_capability_for_WRA",
+    "uc_limited_capability_for_work",
+    "is_carer_for_benefits",
+    "has_attained_state_pension_credit_qualifying_age",
+    "uc_is_in_pregnancy_or_post_confinement_period",
+    "uc_is_adopter_in_first_year",
+    "uc_is_student_with_no_work_related_requirements",
+    "uc_is_responsible_foster_parent_of_child_under_one",
+    "uc_is_foster_parent_or_new_friend_or_family_carer",
+]
+
 
 class uc_is_responsible_carer(Variable):
     value_type = bool
@@ -48,15 +61,11 @@ class uc_is_responsible_carer(Variable):
         # then the elder. A single claimant is the only candidate. For two of
         # the same age, self-employment comes next because the nomination
         # sets the minimum income floor (reg. 62). No floor applies anyway to
-        # someone in a start-up period, or whose health or caring limits their
-        # requirements. Earnings are those before any behavioural response or
+        # someone in a start-up period, or outside the all requirements group
+        # whoever is nominated (uc_work_related_group_apart_from_earnings).
+        # Earnings are those before any behavioural response or
         # marginal rise in pay, neither of which may move the nomination.
-        no_floor = (
-            person("uc_is_in_startup_period", period)
-            | person("uc_limited_capability_for_work", period)
-            | person("uc_limited_capability_for_WRA", period)
-            | person("is_carer_for_benefits", period)
-        )
+        no_floor = np.any([person(name, period) for name in NO_FLOOR], axis=0)
         rank = rank_members(
             person,
             period,
