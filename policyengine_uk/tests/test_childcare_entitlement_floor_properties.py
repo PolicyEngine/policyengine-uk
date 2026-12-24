@@ -78,8 +78,9 @@ from policyengine_core.parameters import load_parameter_file
 
 from policyengine_uk import Simulation
 from policyengine_uk.tax_benefit_system import system
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 
-_PROPERTY_SYSTEM = system.clone()
+_PROPERTY_SYSTEM = READ_ONLY_SYSTEM
 PROPERTY_SETTINGS = settings(
     max_examples=30,
     deadline=None,

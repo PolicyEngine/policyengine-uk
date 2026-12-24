@@ -18,6 +18,29 @@ from typing import List, Optional, Tuple
 
 import yaml
 
+# The C loader parses the table's files about three times as fast as the
+# pure-Python loader that yaml.safe_load uses. policyengine-core registers a
+# date constructor on CSafeLoader that returns strings, so this subclass puts
+# back PyYAML's own, and the parsed values of every current file are those of
+# yaml.safe_load. It keeps core's check that raises on a repeated key, which
+# yaml.safe_load did not make. Without libyaml it falls back to the
+# pure-Python loader.
+try:
+
+    class TableLoader(yaml.CSafeLoader):
+        pass
+
+except AttributeError:
+
+    class TableLoader(yaml.SafeLoader):
+        pass
+
+
+TableLoader.add_constructor(
+    "tag:yaml.org,2002:timestamp",
+    yaml.constructor.SafeConstructor.construct_yaml_timestamp,
+)
+
 SHAPES = ("flat", "banded", "rate", "share", "variable")
 NODE_KEYS = ("description", "metadata", "documentation")
 # The child parameters each shape needs, besides in_force.
@@ -258,6 +281,6 @@ def read_table(table_dir: str, prefix: str) -> Tuple[Row, ...]:
         if path.stem == "index":
             continue
         with open(path) as file:
-            content = yaml.safe_load(file) or {}
+            content = yaml.load(file, Loader=TableLoader) or {}
         rows.extend(parse_body(path.stem, content, prefix))
     return tuple(rows)

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 
 COMPONENTS = (
     "directly_held_shares",
@@ -18,7 +18,8 @@ COMPONENTS = (
     "stocks_and_shares_isa",
 )
 
-system = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+system = READ_ONLY_SYSTEM
 UPRATING_INDICES = yaml.safe_load(
     (Path(__file__).parents[1] / "data" / "uprating_indices.yaml").read_text()
 )

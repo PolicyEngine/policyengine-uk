@@ -19,6 +19,7 @@ from policyengine_core.variables import Variable
 
 # PolicyEngine UK imports
 from policyengine_uk.entities import BenUnit, Firm, Household, Person
+from policyengine_uk.fee_table import drop_repeated_records
 from policyengine_uk.data.capital_gains_projection import (
     CapitalGainsProjection,
     add_capital_gains_projection,
@@ -123,6 +124,8 @@ def _install_parameters(system, parameters: ParameterNode) -> None:
 # Module constants
 COUNTRY_DIR = Path(__file__).parent
 DEFAULT_DATASET_ENV_VAR = "POLICYENGINE_UK_DEFAULT_DATASET"
+# The node under ``gov`` that holds the fee table (``parameters/gov/fees``).
+FEE_TABLE = "fees"
 
 # Cache for fully-processed parameter tree, so convert_to_fiscal_year_parameters
 # (about 66,000 param.update() calls) only runs once per process.
@@ -275,6 +278,10 @@ def process_parameter_tree(
     if not annualise:
         return parameters, projected
     parameters.gov = convert_to_fiscal_year_parameters(parameters.gov)
+    # The fee table keeps only the records where a value changes: see
+    # ``policyengine_uk.fee_table.records``.
+    if FEE_TABLE in parameters.gov.children:
+        drop_repeated_records(parameters.gov.children[FEE_TABLE])
     return parameters, projected
 
 

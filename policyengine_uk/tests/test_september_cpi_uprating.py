@@ -8,6 +8,9 @@ published value, that the State Pension triple lock reads the same September
 figure, and that scenarios on the inputs move benefit rates.
 """
 
+import math
+from fractions import Fraction
+
 import pytest
 from policyengine_core.parameters import Parameter, ParameterNode, load_parameter_file
 
@@ -165,10 +168,16 @@ def test_uc_childcare_caps_rise_by_september_cpi_in_april_2027(children, expecte
     assert cap.children[children]("2027-04-30") == pytest.approx(expected, abs=0.005)
 
 
+def exact(value) -> Fraction:
+    """The decimal ``value`` prints as, exactly, as core takes it."""
+    return Fraction(repr(float(value)))
+
+
 def test_every_parameter_on_the_index_rises_by_september_cpi_after_its_last_value():
     """After its last published value, each parameter uprated by the index
     rises by the April rise: 0% in April 2016, 3.5% in April 2027,
-    and 3.4% in April 2028, with any configured benefit-specific rounding."""
+    and 3.4% in April 2028, with any configured rounding of the increase
+    (to the nearest interval, or down to one)."""
     parameters = system.parameters
     # The processed tree, including its baseline copy, is uprated, so read
     # the YAML files for the last published dates.
@@ -186,12 +195,26 @@ def test_every_parameter_on_the_index_rises_by_september_cpi_after_its_last_valu
             rounding = uprating.get("rounding") if isinstance(uprating, dict) else None
             if rounding:
                 # Scottish benefits round each annual increase to the nearest
-                # 5p. Check the rounded amount rather than an exact growth rate.
-                assert rounding["type"] == "nearest"
+                # 5p, and ATED's annual chargeable amounts round down to a
+                # multiple of £50 (Finance Act 2013 s.101(2)). Check the
+                # rounded amount rather than an exact growth rate.
+                assert rounding["type"] in ("nearest", "downwards"), (
+                    parameter.name,
+                    rounding["type"],
+                )
                 interval = rounding["interval"]
                 index = parameters.gov.benefit_uprating_cpi
-                factor = index(f"{year}-04-30") / index(f"{year - 1}-04-30")
-                expected = round(before * factor / interval) * interval
+                start = index(f"{year - 1}-04-30")
+                end = index(f"{year}-04-30")
+                if rounding["type"] == "nearest":
+                    factor = end / start
+                    expected = round(before * factor / interval) * interval
+                else:
+                    # Exact decimals, as core rounds: a float product a hair
+                    # below a multiple of £50 would floor £50 low.
+                    growth = exact(before) * exact(end)
+                    growth /= exact(start) * exact(interval)
+                    expected = math.floor(growth) * interval
                 assert after == pytest.approx(expected, abs=PENNY_TENTH), (
                     parameter.name,
                     year,

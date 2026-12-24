@@ -62,12 +62,12 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
-from policyengine_uk.tax_benefit_system import system
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.variables.household.demographic.highest_education import (
     EducationType,
 )
 
-_PROPERTY_SYSTEM = system.clone()
+_PROPERTY_SYSTEM = READ_ONLY_SYSTEM
 EDUCATIONS = tuple(item.name for item in EducationType)
 COUNTRIES = ("ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
 # 2021-22 is the last year of SSI 2012/303; SSI 2021/249 applies from 2022-23.

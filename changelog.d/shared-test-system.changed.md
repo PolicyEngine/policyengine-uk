@@ -1,0 +1,1 @@
+Test modules that only read a tax-benefit system now share one, built in tests/shared_system.py, instead of each building or cloning its own at import; a check at the end of the session fails the run if a test writes to it.

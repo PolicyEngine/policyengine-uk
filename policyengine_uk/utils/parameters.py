@@ -174,6 +174,14 @@ def convert_to_fiscal_year_parameters(parameters):
     Dates within a calendar label therefore read the same annual value even
     beyond 2040. This annualises known values; it does not project new values.
 
+    The fee table (``gov.fees``) is the exception: ``process_parameter_tree``
+    then drops every record that repeats the one before it, so each fee leaf
+    keeps only the records where its value changes. A value read at any date
+    is the same either way, and the table's 4,480 leaves would otherwise hold
+    about 124,000 records in each copy of the tree. Do not read the list of
+    records of a fee leaf to find its annual values (as ``fiscal_year_segments``
+    reads a schedule's); read its value at a date.
+
     Domain checks and snapshot sampling finish before any live write.
     Start-only writes remove intervening raw dates and retain the original
     entries before 2015.

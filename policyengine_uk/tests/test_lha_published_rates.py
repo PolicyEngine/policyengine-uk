@@ -16,7 +16,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk.tests.shared_system import READ_ONLY_SYSTEM
 from policyengine_uk.utils.lha import (
     CATEGORIES,
     FIRST_RULES_YEAR,
@@ -30,7 +30,8 @@ from policyengine_uk.utils.lha import (
 )
 from policyengine_uk.variables.household.demographic.locations import BRMAName
 
-SYSTEM = CountryTaxBenefitSystem()
+# Shared with the other test modules that only read a system.
+SYSTEM = READ_ONLY_SYSTEM
 TABLE = pd.read_csv(PUBLISHED_RATES_PATH)
 LAST_PUBLISHED_YEAR = int(TABLE.year.max())
 
