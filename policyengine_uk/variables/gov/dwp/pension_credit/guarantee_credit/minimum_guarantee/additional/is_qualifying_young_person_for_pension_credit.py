@@ -13,7 +13,7 @@ class is_qualifying_young_person_for_pension_credit(Variable):
         "(reg. 4A(1)(b), (2) and (3)), and who is not receiving Universal "
         "Credit, Employment and Support Allowance, Jobseeker's Allowance or "
         "Income Support in their own right (reg. 4A(5)). The own-right flag "
-        "or their own reported award shows the first three; "
+        "or their own award shows the first three; "
         "is_on_income_support shows Income Support."
     )
     definition_period = YEAR
@@ -39,10 +39,10 @@ class is_qualifying_young_person_for_pension_credit(Variable):
                 period,
             )
         )
-        # Reg. 4A(5) applies to both routes. Raw person-level reports identify
-        # own awards without calculating family benefits, which depend on QYP
-        # status and could recurse. Unlike UC reg. 5(5), it lists income
-        # support, whose family follows the Child Benefit test and not this
+        # Reg. 4A(5) applies to both routes. Person-level reports and assessed
+        # contributory JSA identify own awards without calculating family
+        # benefits, which depend on QYP status and could recurse. Unlike UC
+        # reg. 5(5), it lists income support, whose family follows the Child Benefit test and not this
         # one, so is_on_income_support can read the calculated award: a
         # claimant or partner receives Income Support only while the model
         # pays their benefit unit an award.
@@ -52,7 +52,7 @@ class is_qualifying_young_person_for_pension_credit(Variable):
             | (person("esa_income_reported", period) > 0)
             | (person("esa_contrib_reported", period) > 0)
             | (person("jsa_income_reported", period) > 0)
-            | (person("jsa_contrib_reported", period) > 0)
+            | (person("jsa_contrib", period) > 0)
             | person("is_on_income_support", period)
         )
         return (

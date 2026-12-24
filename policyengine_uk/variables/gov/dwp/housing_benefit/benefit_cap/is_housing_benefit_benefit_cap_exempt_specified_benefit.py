@@ -12,18 +12,20 @@ from policyengine_uk.variables.gov.dwp.esa_income import (
 
 # "the claimant or the claimant's partner is receiving" (reg 75F(1)(b)-(d)):
 # industrial injuries benefit, attendance allowance, and a war pension, which
-# includes the Armed Forces Compensation Scheme's guaranteed income payments
-# (reg 75F(2)(a)).
+# includes widow/widower pensions (reg 75F(2)(b); NI reg 73F(2)) and the Armed Forces
+# Compensation Scheme's guaranteed income payments (reg 75F(2)(a)).
 CLAIMANT_OR_PARTNER_BENEFITS = [
     "attendance_allowance",
     "iidb",
     "afcs",
+    "war_widows_pension",
 ]
 
 # "the claimant, the claimant's partner or a child or young person for whom
 # the claimant or the claimant's partner is responsible" (reg 75F(1)(e)).
 CHILD_OR_YOUNG_PERSON_BENEFITS = [
     "dla",
+    "child_disability_payment",
 ]
 
 # "the claimant, the claimant's partner or a young person for whom the
@@ -34,6 +36,7 @@ CHILD_OR_YOUNG_PERSON_BENEFITS = [
 # if an overlapping benefit reduces the payment to nil.
 YOUNG_PERSON_BENEFITS = [
     "pip",
+    "adult_disability_payment",
     "armed_forces_independence_payment",
     "is_entitled_to_carer_benefit",
 ]
@@ -72,7 +75,9 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/2022/177/contents",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75F",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73F",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/19",
         "https://www.gov.uk/benefit-cap/when-youre-not-affected",

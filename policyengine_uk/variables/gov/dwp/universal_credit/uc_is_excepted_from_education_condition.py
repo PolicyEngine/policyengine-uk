@@ -120,6 +120,8 @@ class uc_is_excepted_from_education_condition(Variable):
             | (person("armed_forces_independence_payment", period) > 0)
             | (person("dla", period) > 0)
             | (person("pip", period) > 0)
+            | (person("adult_disability_payment", period) > 0)
+            | (person("child_disability_payment", period) > 0)
         )
         disabled_with_limited_capability_for_work = disability_benefit & person(
             "uc_limited_capability_for_work", period

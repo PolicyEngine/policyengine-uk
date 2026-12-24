@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
 class carers_allowance_earnings(Variable):
@@ -18,7 +20,7 @@ class carers_allowance_earnings(Variable):
         "actually withheld; the model approximates it as the tax PAYE would "
         "take on a standard code if the pay were the person's only income "
         "(pay less net-pay pension contributions and the personal allowance, "
-        "at rest-of-UK or Scottish rates). That also avoids a circularity, "
+        "at UK, Scottish or Welsh rates). That also avoids a circularity, "
         "since Carer's Allowance is itself taxable, and makes unearned income "
         "irrelevant here by assumption.\n\n"
         "Self-employment (regs. 13(4) and 14): trading profit less a notional "
@@ -71,22 +73,25 @@ class carers_allowance_earnings(Variable):
         scottish = person("pays_scottish_income_tax", period)
         personal_allowance = income_tax.allowances.personal_allowance.amount
 
+        # Recover pennies before subtracting in float64. Otherwise a float32
+        # subtraction can put net earnings just below a whole weekly penny.
         # Employment: PAYE on the pay alone (reg. 10(4)(a)).
-        pay = person("employment_income", period)
-        taxable_pay = max_(0, pay - person("employee_pension_contributions", period))
-        pay_tax = where(
-            scottish,
-            income_tax.rates.scotland.rates.calc(
-                max_(0, taxable_pay - personal_allowance)
-            ),
-            income_tax.rates.uk.calc(max_(0, taxable_pay - personal_allowance)),
+        pay = exact_amount(person("employment_income", period))
+        employee_pension = exact_amount(
+            person("employee_pension_contributions", period)
         )
-        primary_class_1 = person("ni_class_1_employee", period)
+        taxable_pay = max_(0, pay - employee_pension)
+        pay_tax = calc_main_income_tax(
+            person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
+        )
+        primary_class_1 = exact_amount(person("ni_class_1_employee", period))
 
         # Self-employment: notional basic-rate tax and main-rate Class 4
         # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
         # income, less the full personal allowance.
-        profit = max_(0, person("self_employment_income", period))
+        profit = max_(0, exact_amount(person("self_employment_income", period)))
+        # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
+        # exception to the UK basic rate for trading profits.
         # The basic rate is the first band of the rest-of-UK scale (ITA 2007
         # s. 6(2)). The Scottish basic rate is the second bracket of the
         # Scottish scale, after the starter rate; read it from the parameter
@@ -117,16 +122,18 @@ class carers_allowance_earnings(Variable):
         trading_class_2 = (
             person("ni_liable", period)
             * class_2_liable(profit, class_2)
-            * class_2.flat_rate
+            * np.float64(class_2.flat_rate)
             * class_2_contribution_weeks(period.start.year)
         )
 
         # Regs. 10(4)(b) and 13(1)(b)(ii), (4)(c) and (10)(b): one half of
-        # pension contributions and premiums.
+        # combined contributions and premiums (DMG 15386).
         pension_share = parameters(
             period
         ).gov.dwp.carers_allowance.pension_contribution_deduction_rate
-        pension_deduction = pension_share * person("pension_contributions", period)
+        pension_deduction = pension_share * exact_amount(
+            person("pension_contributions", period)
+        )
         return max_(
             0,
             pay
