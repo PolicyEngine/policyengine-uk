@@ -2133,3 +2133,201 @@ vat_records_not_preserved:
     metadata:
       unit: currency-GBP
       label: "VAT records not preserved penalty"
+dst_return_late_within_3_months:
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date: £100 (FA 2020 Sch 8 para 52(2)(a)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Digital Services Tax return late penalty, within 3 months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late Digital Services Tax returns filed within 3 months of the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Digital Services Tax return late penalty, within 3 months in force"
+  amount:
+    description: "Digital Services Tax return late penalty, within 3 months."
+    values:
+      2026-12-24:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(2)(a), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
+    metadata:
+      unit: currency-GBP
+      label: "Digital Services Tax return late penalty, within 3 months"
+dst_return_late_later:
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered later: £200 (FA 2020 Sch 8 para 52(2)(b)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Digital Services Tax return late penalty, later"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late Digital Services Tax returns filed more than 3 months after the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Digital Services Tax return late penalty, later in force"
+  amount:
+    description: "Digital Services Tax return late penalty, later."
+    values:
+      2026-12-24:
+        value: 200
+        metadata:
+          reference:
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(2)(b), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
+    metadata:
+      unit: currency-GBP
+      label: "Digital Services Tax return late penalty, later"
+dst_return_late_third_within_3_months:
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date, for a third successive failure: £500 (FA 2020 Sch 8 para 52(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Digital Services Tax return late penalty, third successive failure, within 3 months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Third successive late Digital Services Tax returns filed within 3 months"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Digital Services Tax return late penalty, third successive failure, within 3 months in force"
+  amount:
+    description: "Digital Services Tax return late penalty, third successive failure, within 3 months."
+    values:
+      2026-12-24:
+        value: 500
+        metadata:
+          reference:
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(3), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
+    metadata:
+      unit: currency-GBP
+      label: "Digital Services Tax return late penalty, third successive failure, within 3 months"
+dst_return_late_third_later:
+  description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered later, for a third successive failure: £1,000 (FA 2020 Sch 8 para 52(3)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Digital Services Tax return late penalty, third successive failure, later"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Third successive late Digital Services Tax returns filed later"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Digital Services Tax return late penalty, third successive failure, later in force"
+  amount:
+    description: "Digital Services Tax return late penalty, third successive failure, later."
+    values:
+      2026-12-24:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Finance Act 2020 Schedule 8 paragraph 52(3), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2020/14/schedule/8/paragraph/52
+    metadata:
+      unit: currency-GBP
+      label: "Digital Services Tax return late penalty, third successive failure, later"
+interest_restriction_return_late_within_3_months:
+  description: "The penalty on a company that fails to submit a corporate interest restriction return by the filing date, delivered within 3 months after the filing date: £500 (TIOPA 2010 Sch 7A para 29(2)(a)). Only a reasonable excuse (para 29A) removes it; para 33 does not reduce it. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Interest restriction return late penalty, within 3 months"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late interest restriction returns filed within 3 months of the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Interest restriction return late penalty, within 3 months in force"
+  amount:
+    description: "Interest restriction return late penalty, within 3 months."
+    values:
+      2026-12-24:
+        value: 500
+        metadata:
+          reference:
+            - title: "Taxation (International and Other Provisions) Act 2010 Schedule 7A paragraph 29(2)(a), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2010/8/schedule/7A/paragraph/29
+    metadata:
+      unit: currency-GBP
+      label: "Interest restriction return late penalty, within 3 months"
+interest_restriction_return_late_later:
+  description: "The penalty on a company that fails to submit a corporate interest restriction return by the filing date, delivered later: £1,000 (TIOPA 2010 Sch 7A para 29(2)(b)). Only a reasonable excuse (para 29A) removes it; para 33 does not reduce it. Dated from the day the revised text was read; earlier years read 0."
+  metadata:
+    label: "Interest restriction return late penalty, later"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late interest restriction returns filed more than 3 months after the filing date"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-12-24: true
+    metadata:
+      unit: bool
+      label: "Interest restriction return late penalty, later in force"
+  amount:
+    description: "Interest restriction return late penalty, later."
+    values:
+      2026-12-24:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Taxation (International and Other Provisions) Act 2010 Schedule 7A paragraph 29(2)(b), revised text read 24 December 2026"
+              href: https://www.legislation.gov.uk/ukpga/2010/8/schedule/7A/paragraph/29
+    metadata:
+      unit: currency-GBP
+      label: "Interest restriction return late penalty, later"
