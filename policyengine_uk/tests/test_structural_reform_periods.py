@@ -405,8 +405,9 @@ def test_expanded_ma_share_search_keeps_inactive_year_current_law(
                 money(baseline, name, year),
             )
         if year == 2025:
-            # Current law: £7,500 before the £252 tax reduction.
-            expected_recipient = (7_248, 1_260, 252, 1_260)
+            # Current law: £28,500 of pay and £8,500 of savings at 20%, £7,400,
+            # before the £252 tax reduction.
+            expected_recipient = (7_148, 1_260, 252, 1_260)
         elif year == 2026:
             # The reform's allocation of reliefs, at the 2026 dividend rates.
             expected_recipient = (7_124.025, 1_260, 0, 1_260)
