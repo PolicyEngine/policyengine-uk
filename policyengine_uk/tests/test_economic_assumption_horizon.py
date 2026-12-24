@@ -14,7 +14,8 @@ Invariants:
 2. Compounding: each index is 1 in its first year and, for every later year to
    the horizon, the previous year's value times one plus that year's growth,
    rounded to 5 decimal places (the earnings and triple lock indices keep their
-   full precision).
+   full precision). The four in ``INDEX_BASES`` have a set level in a later year
+   instead (``test_cpi_rpi_outturn.py``).
    A series that ends sooner holds its final growth rate.
 3. Uprating: every parameter uprated by an index that still moves after 2039
    moves with it, unless its value is zero.
