@@ -1,10 +1,14 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_valuation import exact_amount, exact_total
+from policyengine_uk.utils.capital_valuation import (
+    exact_amount,
+    exact_total,
+    round_to_penny,
+)
 from policyengine_uk.utils.part_2_capital import (
     part_2_capital_total,
     pension_credit_supplies_capital,
 )
-from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     universal_credit_award,
 )
@@ -26,6 +30,21 @@ LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES = [
     "westminster_council_tax_reduction",
     "oxford_council_tax_reduction",
 ]
+
+
+def _exact_share(share):
+    """One over a whole number of people, in 64 bits. Any other share that was
+    entered stays as it is."""
+    stored = np.asarray(share, dtype=np.float32)
+    people = np.maximum(np.round(1 / np.maximum(stored, 1e-6).astype(np.float64)), 1)
+    return np.where((1 / people).astype(np.float32) == stored, 1 / people, stored)
+
+
+def _exact_deductions(deductions):
+    """Deductions are whole pence, or whole pence divided between the people
+    who share the bill. Whole sixtieths of a penny cover up to six people."""
+    pence = np.asarray(deductions, dtype=np.float64) * 100
+    return exact_pence(deductions, np.round(pence * 60) / 60) / 100
 
 
 def _scottish_bands_e_to_h_reduction(
@@ -97,9 +116,9 @@ def _scottish_bands_e_to_h_reduction(
         )
         income = where(
             with_award,
-            benunit("uc_earned_income_before_work_allowance", period)
-            + benunit("uc_unearned_income", period)
-            + award,
+            exact_amount(benunit("uc_earned_income_before_work_allowance", period))
+            + exact_amount(benunit("uc_unearned_income", period))
+            + exact_amount(award),
             income,
         )
     excess_income = max_(0, income - threshold * WEEKS_IN_YEAR)
@@ -136,6 +155,8 @@ class simulated_council_tax_reduction_benunit(Variable):
         "amounts by 52, so it withdraws 364 days of a reduction from a bill "
         "for 365 or 366, and just above the income where a reduction ends it "
         "can still give a small award. "
+        "A reduction under a national scheme that comes to less than half a "
+        "penny a year is nil. "
         "The model doesn't simulate second adult rebate."
     )
     definition_period = YEAR
@@ -176,23 +197,32 @@ class simulated_council_tax_reduction_benunit(Variable):
             "council_tax_reduction_maximum_eligible_liability", period
         )
         share = benunit("council_tax_reduction_joint_liability_share", period)
-        liability = bill * share
+        # The award is worked out in 64 bits, from the pence that the stored
+        # 32-bit amounts stand for, so that an award next to half a penny falls
+        # on its own side of it.
+        liability = exact_amount(bill) * _exact_share(share)
         # Scotland's working-age scheme and the Welsh rules for persons who
         # are not pensioners have their own applicable amounts and income.
         devolved_working_age = benunit(
             "council_tax_reduction_devolved_working_age", period
         )
-        applicable_amount = where(
-            devolved_working_age,
-            benunit("council_tax_reduction_working_age_applicable_amount", period),
-            benunit("council_tax_reduction_applicable_amount", period),
+        applicable_amount = exact_amount(
+            where(
+                devolved_working_age,
+                benunit("council_tax_reduction_working_age_applicable_amount", period),
+                benunit("council_tax_reduction_applicable_amount", period),
+            )
         )
-        applicable_income = where(
-            devolved_working_age,
-            benunit("council_tax_reduction_working_age_applicable_income", period),
-            benunit("council_tax_reduction_applicable_income", period),
+        applicable_income = exact_amount(
+            where(
+                devolved_working_age,
+                benunit("council_tax_reduction_working_age_applicable_income", period),
+                benunit("council_tax_reduction_applicable_income", period),
+            )
         )
-        non_dep_deductions = benunit("council_tax_reduction_non_dep_deductions", period)
+        non_dep_deductions = _exact_deductions(
+            benunit("council_tax_reduction_non_dep_deductions", period)
+        )
 
         max_support = select(
             [england_pensioners, scotland, wales],
@@ -242,11 +272,12 @@ class simulated_council_tax_reduction_benunit(Variable):
                 non_dep_deductions,
             ),
         )
-        # At the income where the withdrawal uses up a reduction, 32-bit inputs
-        # can leave a small fraction of a penny. An award that rounds to nothing
-        # is nothing, because other payments ask whether there is an award.
+        # An award of less than half a penny is nothing, because other payments
+        # ask whether there is an award.
         preliminary_award = where(
-            whole_pence(preliminary_award) > 0, preliminary_award, 0
+            round_to_penny(preliminary_award, round_down=False) > 0,
+            preliminary_award,
+            0,
         )
         capital = benunit("council_tax_reduction_assessable_capital", period)
         # Scottish councils count Part 2 capital for the reg 40 limit
