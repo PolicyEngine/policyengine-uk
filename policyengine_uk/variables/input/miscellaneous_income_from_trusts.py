@@ -20,7 +20,11 @@ class miscellaneous_income_from_trusts(Variable):
         "trusts in discretionary_trust_payments instead. "
         "Leave out income from a trust that holds personal injury "
         "compensation or a payment from a special compensation scheme, which "
-        "Universal Credit disregards."
+        "Universal Credit disregards (regulations 75 and 76). The model has "
+        "no input for that disregard. If such income is in "
+        "miscellaneous_income, Universal Credit counts it as earnings. To "
+        "disregard it, leave it out of miscellaneous_income too, which also "
+        "takes it out of income tax and every other rule."
     )
     definition_period = YEAR
     unit = GBP

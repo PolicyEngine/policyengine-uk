@@ -24,7 +24,11 @@ class oxford_council_tax_reduction_universal_credit_income(Variable):
         "not reach these applicants. The model reads other income from "
         "oxford_council_tax_reduction_universal_credit_other_income, and the "
         "award as the amount DWP awards before it takes deductions for debts "
-        "(uc_deductions) out of the payment. From April 2026 the council also "
+        "(uc_deductions) out of the payment. The model does not hold the "
+        "council's own rules for student loans and grants (Annex 8), which "
+        "count them over the weeks of study. It adds back what student income "
+        "takes off the award (uc_award_lost_to_student_income), so student "
+        "income neither raises nor lowers this income. From April 2026 the council also "
         "ignores £48.15 a week of each carer element and £84.46 a week of each "
         "disabled child element, which the model takes off the award but not "
         "below nil. In 2025-26 it ignores neither, and ignores £46.40 a week of "
@@ -96,8 +100,14 @@ class oxford_council_tax_reduction_universal_credit_income(Variable):
         # Oxford City Council counts "the amount of Universal Credit awarded"
         # (Appendix 3). DWP takes the deductions for debts (uc_deductions) out
         # of the payment, not the award, so the model adds them back; DWP
-        # applies the benefit cap to the award itself.
-        award = benunit("universal_credit", period) + benunit("uc_deductions", period)
+        # applies the benefit cap to the award itself. Student income has taken
+        # part of the award, and Annex 8, which would count that income here, is
+        # not modelled, so the model adds that part back.
+        award = (
+            benunit("universal_credit", period)
+            + benunit("uc_deductions", period)
+            + benunit("uc_award_lost_to_student_income", period)
+        )
         award = max_(0, award - carer_disregard - disabled_child_disregard)
         owns_uc_assessment = ctr_applicant_is_uc_claimant(benunit, period)
         return max_(0, owns_uc_assessment * (earned_income + award) + other_income)
