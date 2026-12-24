@@ -826,3 +826,102 @@
   output:
     uc_non_dep_deductions: [1_158.60, 0]
     uc_housing_costs_element: [4_041.40, 0]
+
+# An owner is not a tenant, but still owes the site payment
+# (UC Regs 2013 Sch 1 para 2(d)). 424.90 x 12 + 5,200 = 10,298.80.
+- name: Case 27, an owner recorded as not a tenant keeps support for the whole site bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 42, is_liable_for_household_rent: false}
+    benunits:
+      family: {members: [owner], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200, benunit_is_rent_liable: true}
+    households:
+      home: {members: [owner], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 0}
+  output:
+    universal_credit: 10_298.80
+    uc_housing_costs_element: 5_200
+
+# Once one person has the input, everyone without it reads as false.
+- name: Case 28, another household's tenancy input does not remove an owner's support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tenant: {age: 42, is_liable_for_household_rent: true}
+      owner: {age: 42}
+    benunits:
+      tenant_family: {members: [tenant], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false}
+      owner_family: {members: [owner], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true}
+    households:
+      rented: {members: [tenant], country: NORTHERN_IRELAND, region: NORTHERN_IRELAND, brma: BELFAST, tenure_type: RENT_FROM_COUNCIL, accommodation_type: MOBILE, rent: 5200}
+      owned: {members: [owner], country: NORTHERN_IRELAND, region: NORTHERN_IRELAND, brma: BELFAST, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    is_liable_for_household_rent: [true, false]
+    uc_housing_costs_element: [5_200, 5_200]
+
+# As in case 26: 5,200 - 96.55 x 12 = 4,041.40.
+- name: Case 29, an owner recorded as not a tenant still bears an adult non-dependant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 42, is_household_head: true, is_liable_for_household_rent: false}
+      friend: {age: 30, is_household_head: false, is_liable_for_household_rent: false}
+    benunits:
+      owner_family: {members: [owner], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true}
+      friend_family: {members: [friend], is_married: false, would_claim_uc: false, would_claim_housing_benefit: false}
+    households:
+      home: {members: [owner, friend], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    uc_housing_costs_element: [4_041.40, 0]
+
+# The household owes 5,200, so two reports of 5,200 are the same bill.
+# One bill divided by the two people liable (UC Regs 2013 Sch 4 para 24(4)).
+- name: Case 30, two families that each report the home's one site bill share it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 42, is_household_head: true}
+      second: {age: 42, is_household_head: false}
+    benunits:
+      first_family: {members: [first], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+      second_family: {members: [second], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+    households:
+      home: {members: [first, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
+  output:
+    uc_housing_costs_element: [2_600, 2_600]
+
+# 5,400 x 2/3 and 5,400 x 1/3 (UC Regs 2013 Sch 4 para 35(4)).
+- name: Case 31, a couple and a single owner who report one social mooring bill share it by people.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 42, is_household_head: true}
+      partner: {age: 42, is_household_head: false}
+      second: {age: 42, is_household_head: false}
+    benunits:
+      first_family: {members: [first, partner], is_married: true, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5400, qualifying_site_or_mooring_provider_is_social: true}
+      second_family: {members: [second], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5400, qualifying_site_or_mooring_provider_is_social: true}
+    households:
+      home: {members: [first, partner, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5400}
+  output:
+    uc_housing_costs_element: [3_600, 1_800]
+
+- name: Case 32, two site bills that add up to the household amount each keep their own support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 42, is_household_head: true}
+      second: {age: 42, is_household_head: false}
+    benunits:
+      first_family: {members: [first], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true, benunit_rent: 5200}
+      second_family: {members: [second], is_married: false, would_claim_uc: true, would_claim_housing_benefit: false, has_qualifying_site_or_mooring_liability: true, benunit_rent: 2600}
+    households:
+      home: {members: [first, second], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 7800}
+  output:
+    uc_housing_costs_element: [5_200, 2_600]

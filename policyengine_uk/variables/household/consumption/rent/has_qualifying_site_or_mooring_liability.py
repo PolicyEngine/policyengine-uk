@@ -16,6 +16,13 @@ class has_qualifying_site_or_mooring_liability(Variable):
         "accommodation conditions still apply. Enter the qualifying amount "
         "in benunit_rent; benunit_is_rent_liable remains a separate liability "
         "condition. "
+        "An owner need not be a tenant: for the household head's family, a "
+        "supplied is_liable_for_household_rent of false does not remove the "
+        "payment. Put the household's whole bill in rent. If several families "
+        "in one home have this fact and their benunit_rent amounts add up to "
+        "more than rent, the model treats them as one bill and divides it "
+        "between them. If the amounts fit within rent, or rent is left out, "
+        "each family keeps its own amount. "
         "If you supply benunit_is_rent_liable for one family, supply it for "
         "every family in the simulation: a family left out reads as false, "
         "which counts as declared not liable and can remove its Housing "
@@ -25,7 +32,7 @@ class has_qualifying_site_or_mooring_liability(Variable):
         "social provider for this amount; ownership does not identify "
         "the provider. This input covers site and mooring payments only, not "
         "ordinary mortgage payments or other owner costs. It does not "
-        "determine tenancy, rent allocation or the household head's liability."
+        "make the family tenants."
     )
     definition_period = YEAR
     default_value = False
