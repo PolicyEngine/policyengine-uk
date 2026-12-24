@@ -61,10 +61,10 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     and [Sch. 9 para. 49](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49)).
     In the Scottish and Welsh schemes the model treats the whole input as
     qualifying maintenance and uses its Council Tax Reduction child flag as
-    a proxy for statutory family membership, a flag that leaves out some
-    looked-after children whom Scotland's working-age scheme has counted
-    since April 2022
-    ([#2935](https://github.com/PolicyEngine/policyengine-uk/issues/2935)).
+    a proxy for statutory family membership. Since April 2022 Scotland's
+    working-age scheme has counted some looked-after children, and the flag
+    counts them where `scottish_council_tax_reduction_child_placement` gives
+    their placement.
     For working-age applicants with Universal Credit, the model counts it
     in full in the five English council schemes it holds and in Wales:
     Wales, Merton, Kingston upon Thames, Newham and Westminster count it

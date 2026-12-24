@@ -79,6 +79,43 @@ def test_selected_research_budget_rejects_unsupported_price_year(year, variable)
     assert any(word in message for word in ("support", "available", "only"))
 
 
+def make_simulation_across_years(research_cases):
+    situation = {
+        "people": {"person1": {"age": {"2026": 35}}},
+        "benunits": {"benunit1": {"members": ["person1"]}},
+        "households": {
+            "household1": {
+                "members": ["person1"],
+                "minimum_income_standard_research_case": research_cases,
+            }
+        },
+    }
+    return Simulation(situation=situation)
+
+
+@pytest.mark.parametrize("variable", AMOUNT_VARIABLES)
+def test_error_says_a_2026_case_stays_selected_in_later_years(variable):
+    # The model carries the 2026 input forward, so nobody chose 2027 here.
+    simulation = make_simulation_across_years({"2026": "SINGLE_WORKING_AGE"})
+    assert simulation.calculate(variable, 2026)[0] > 0
+    with pytest.raises(ValueError) as error:
+        simulation.calculate(variable, 2027)
+    message = str(error.value)
+    assert "A case selected for 2026 stays selected in later years" in message
+    assert "set UNKNOWN for each of them" in message
+
+
+@pytest.mark.parametrize("variable", AMOUNT_VARIABLES)
+def test_unknown_in_later_years_keeps_the_2026_budget(variable):
+    # What the error tells the user to do.
+    simulation = make_simulation_across_years(
+        {"2026": "SINGLE_WORKING_AGE", "2027": "UNKNOWN", "2028": "UNKNOWN"}
+    )
+    assert simulation.calculate(variable, 2026)[0] > 0
+    for year in (2027, 2028):
+        np.testing.assert_array_equal(simulation.calculate(variable, year), [0])
+
+
 @pytest.mark.parametrize("year", [2025, 2027])
 def test_unselected_research_budget_remains_available_outside_price_year(year):
     simulation = make_simulation(year)
