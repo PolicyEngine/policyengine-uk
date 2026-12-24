@@ -39,6 +39,7 @@ class domestic_rates_less_reliefs(Variable):
             + rate_relief
             + household("lone_pensioner_allowance", period)
         )
-        # Every relief is zero on a bill of nothing or less, which stays as
-        # supplied.
-        return bill - min_(reliefs, max_(bill, 0))
+        # Reliefs and reported support together never exceed the bill. A bill
+        # of nothing or less stays as supplied.
+        unsupported = max_(bill - household("council_tax_reduction", period), 0)
+        return bill - min_(reliefs, unsupported)

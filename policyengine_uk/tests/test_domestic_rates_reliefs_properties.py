@@ -289,6 +289,27 @@ def test_reported_support_counts_for_its_own_family_and_first():
     )
 
 
+@pytest.mark.parametrize(
+    "first,second,left",
+    [
+        # Support already reported for the whole bill leaves nothing to relieve.
+        (dict(ages=[60], uc=False, reported=1_200), dict(ages=[35]), 1_200),
+        (dict(ages=[60], reported=1_200), dict(ages=[35]), 1_200),
+        (dict(ages=[60], uc=False, reported=900), dict(ages=[35]), 900),
+    ],
+)
+def test_relief_and_reports_never_exceed_the_bill(first, second, left):
+    """Joint tenants with half of a 1,200 bill each."""
+    inputs = on_universal_credit(2025, [first, second])
+    home = inputs["households"]["h0"]
+    home["members"] = home["members"] + inputs["households"].pop("h1")["members"]
+    home["tenure_type"] = {2025: "RENT_PRIVATELY"}
+    for benunit in inputs["benunits"].values():
+        benunit["share_of_household_rent"] = {2025: 0.5}
+    simulation = Simulation(situation=inputs)
+    assert simulation.calculate("domestic_rates_less_reliefs", 2025)[0] == left
+
+
 def test_no_rate_relief_beside_housing_benefit_and_the_cap_lowers_income():
     """Regulation 10(1)(c), and 10(6)(c): the award counts after the cap."""
     inputs = on_universal_credit(2025, [dict(ages=[35]), dict(ages=[35])])
