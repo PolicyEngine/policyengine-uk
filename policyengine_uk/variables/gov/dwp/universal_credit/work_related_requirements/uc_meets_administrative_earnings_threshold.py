@@ -1,20 +1,19 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.uc_earnings_threshold import year_at_earnings_threshold
 from policyengine_uk.utils.uc_work_related_requirements import claimants
 
 
 def meets_threshold(person, period, parameters, single, couple):
-    """Reg. 99(6), given the monthly amounts for one claimant and a couple."""
-    # Reg. 6(1A)(b) disregards fractions of a pound in the monthly amounts.
-    # The tenth of a penny keeps a whole number of pounds, worked out a little
-    # low, from losing a pound. The test compares twelve times the amount with
-    # the year's earnings.
-    single = np.floor(single + 0.001) * MONTHS_IN_YEAR
-    couple = np.floor(couple + 0.001) * MONTHS_IN_YEAR
+    """Reg. 99(6), given the weekly amounts for one claimant and a couple."""
+    single = year_at_earnings_threshold(single, period.start.year)
+    couple = year_at_earnings_threshold(couple, period.start.year)
     rules = threshold_rules(period, parameters)
     # A partner who cannot be a joint claimant is still a member of the couple.
     member = person("is_uc_assessed_claimant", period)
     in_couple = person.benunit.sum(member) == 2
-    earnings = person("uc_gross_employed_earnings", period)
+    # Whole pence, so that two partners' pay adds up exactly.
+    earnings = whole_pence(person("uc_gross_employed_earnings", period))
     own = (earnings >= single) & (~in_couple | rules.own_earnings_count_for_couples)
     combined = in_couple & (person.benunit.sum(earnings * member) >= couple)
     return claimants(person, period) & (own | combined)
@@ -44,8 +43,9 @@ class uc_meets_administrative_earnings_threshold(Variable):
         "Secretary of State must not then impose a work search requirement. "
         "The thresholds are the pay for 18 and 29 hours a week at the "
         "national living wage since 13 May 2024. Each year uses the rules in "
-        "force on 6 October, halfway through it. For 2015-16 the model uses "
-        "the monthly comparison that replaced a weekly one in November 2015."
+        "force on 6 October, halfway through it. For 2015-16 that is a "
+        "comparison of weekly earnings, which a monthly one replaced in "
+        "November 2015."
     )
     definition_period = YEAR
     reference = [
@@ -68,13 +68,12 @@ class uc_meets_administrative_earnings_threshold(Variable):
         # allowance in Jobseeker's Allowance.
         addition = threshold_rules(period, parameters).jobseekers_allowance_addition
         allowance = parameters(period).gov.dwp.JSA.income
-        weeks = WEEKS_IN_YEAR / MONTHS_IN_YEAR
         return meets_threshold(
             person,
             period,
             parameters,
-            single=(allowance.amount_over_25 + addition.single) * weeks,
-            couple=(allowance.couple + addition.couple) * weeks,
+            single=allowance.amount_over_25 + addition.single,
+            couple=allowance.couple + addition.couple,
         )
 
     def formula_2022(person, period, parameters):
@@ -84,11 +83,10 @@ class uc_meets_administrative_earnings_threshold(Variable):
         national_living_wage = parameters(
             period
         ).gov.hmrc.minimum_wage.non_apprentice.amounts[-1]
-        weeks = WEEKS_IN_YEAR / MONTHS_IN_YEAR
         return meets_threshold(
             person,
             period,
             parameters,
-            single=national_living_wage * hours.single * weeks,
-            couple=national_living_wage * hours.couple * weeks,
+            single=national_living_wage * hours.single,
+            couple=national_living_wage * hours.couple,
         )
