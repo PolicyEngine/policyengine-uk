@@ -1,0 +1,18 @@
+description: Lifetime limit on gains qualifying for Investors' Relief, separate from the limit for Business Asset Disposal Relief. The model applies it to the year's qualifying gains as if none of the limit had been used in earlier years, and charges gains above it at the main rates. Each tax year takes the limit at its start, so 2024-25 has £10 million throughout.
+values:
+  2015-01-01:
+    value: 10_000_000
+    reference:
+      - title: Taxation of Chargeable Gains Act 1992 s. 169VK
+        href: https://www.legislation.gov.uk/ukpga/1992/12/section/169VK
+  2024-10-30:
+    value: 1_000_000
+    reference:
+      - title: Finance Act 2025 s. 10
+        href: https://www.legislation.gov.uk/ukpga/2025/8/section/10
+metadata:
+  unit: currency-GBP
+  label: Investors' Relief lifetime limit
+  reference:
+    - title: Taxation of Chargeable Gains Act 1992 s. 169VK
+      href: https://www.legislation.gov.uk/ukpga/1992/12/section/169VK

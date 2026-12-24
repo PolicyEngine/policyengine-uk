@@ -19,6 +19,7 @@ from policyengine_core.parameters import Parameter, ParameterNode
 CGT_INPUTS = (
     "capital_gains_before_response",
     "capital_gains_badr",
+    "capital_gains_investors_relief",
     "capital_gains_residential_property",
     "capital_gains_carried_interest",
 )

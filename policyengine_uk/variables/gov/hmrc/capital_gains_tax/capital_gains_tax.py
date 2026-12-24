@@ -28,14 +28,16 @@ class capital_gains_tax(Variable):
     label = "capital gains tax"
     documentation = (
         "Capital gains tax on the person's gains, charged on four schedules: "
-        "gains qualifying for Business Asset Disposal Relief or Investors' "
-        "Relief (capital_gains_badr, a flat rate up to the lifetime limit), "
+        "gains qualifying for Business Asset Disposal Relief "
+        "(capital_gains_badr) or Investors' Relief "
+        "(capital_gains_investors_relief), a flat rate up to each relief's "
+        "lifetime limit, "
         "residential property gains (capital_gains_residential_property), "
         "carried interest (capital_gains_carried_interest) and the remainder of "
-        "capital_gains at the main rates. The three named inputs are components "
+        "capital_gains at the main rates. The named inputs are components "
         "of capital_gains before any realisation response: relief gains move by "
         "their own response (capital_gains_badr_behavioural_response) and the "
-        "other two in proportion with the rest of the gains. All three are "
+        "others in proportion with the rest of the gains. They are "
         "clipped so that together they never exceed capital_gains. The annual "
         "exempt amount is set "
         "against the gains where it saves most tax, pound by pound "
@@ -124,17 +126,29 @@ class capital_gains_tax(Variable):
             ),
             gains,
         )
+        # Investors' Relief has the same rate and place in the bands, and a
+        # lifetime limit of its own (TCGA 1992 ss. 169VC and 169VK).
+        investors = min_(
+            min_(
+                component(
+                    person("capital_gains_investors_relief", period) * other_scale
+                ),
+                cgt.investors_relief.lifetime_limit,
+            ),
+            gains - badr,
+        )
+        relieved = badr + investors
         residential = min_(
             component(
                 person("capital_gains_residential_property", period) * other_scale
             ),
-            gains - badr,
+            gains - relieved,
         )
         carried = min_(
             component(person("capital_gains_carried_interest", period) * other_scale),
-            gains - badr - residential,
+            gains - relieved - residential,
         )
-        main = gains - badr - residential - carried
+        main = gains - relieved - residential - carried
 
         # Band schedules in declaration order, which also breaks ties below.
         rates = {
@@ -146,7 +160,7 @@ class capital_gains_tax(Variable):
             "carried_interest": carried,
             "residential_property": residential,
             "main": main,
-            "badr": badr,
+            "badr": relieved,
         }
         # Basic rate band. Relief gains take it first, TCGA 1992 s. 1I(4)-(6).
         # The taxpayer then allocates the rest, s. 1I(7)-(9), which saves most
