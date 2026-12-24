@@ -1,0 +1,44 @@
+- name: The non-paying adult in a commercial lodger's household does not block the host
+  period: 2025
+  input:
+    people:
+      host: {age: 40, is_disabled_for_benefits: true, pip_dl_category: STANDARD}
+      lodger: {age: 35, rent_paid_as_lodger: 1040}
+      adult: {age: 19}
+    benunits:
+      family: {members: [host], housing_benefit_eligible: true}
+      room: {members: [lodger, adult]}
+    households:
+      home: {members: [host, lodger, adult], rent: 9000, tenure_type: RENT_PRIVATELY}
+  output:
+    housing_benefit_severe_disability_premium_applies: [true, false]
+
+- name: An explicit commercial payer in the host's own unit leaves the LHA exception intact
+  period: 2025
+  input:
+    people:
+      host: {age: 60, pip_dl_category: STANDARD}
+      lodger: {age: 30, pays_rent_to_householder: true}
+    benunits:
+      family: {members: [host, lodger]}
+    households:
+      home: {members: [host, lodger]}
+  output:
+    housing_benefit_severe_disability_premium_applies: true
+
+- name: The other joint tenant still counts the lodger's non-paying adult
+  period: 2025
+  input:
+    people:
+      host: {age: 50, pip_dl_category: STANDARD}
+      tenant: {age: 40, pip_dl_category: STANDARD}
+      lodger: {age: 35, rent_paid_as_lodger: 1040, is_blind: true}
+      adult: {age: 19}
+    benunits:
+      family: {members: [host]}
+      joint: {members: [tenant], liable_for_share_of_household_rent: true}
+      room: {members: [lodger, adult]}
+    households:
+      home: {members: [host, tenant, lodger, adult]}
+  output:
+    housing_benefit_severe_disability_premium_applies: [true, false, false]

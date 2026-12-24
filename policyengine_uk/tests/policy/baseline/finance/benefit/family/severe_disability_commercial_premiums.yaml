@@ -1,0 +1,444 @@
+- name: A commercial lodger leaves the lone parent's Income Support premium intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, is_disabled_for_benefits: true, pip_dl_category: STANDARD}
+      child: {age: 3}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host, child]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, child, lodger]}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 4310.80
+
+- name: A commercial lodger leaves the Housing Benefit premium intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, is_disabled_for_benefits: true, pip_dl_category: STANDARD}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host], housing_benefit_eligible: true}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, lodger]}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.80
+
+# One qualifying single claimant without a carer gets 52 x £82.90 in 2025.
+# These are components before any HB hospital adjustment, not awards.
+
+- name: A commercial lodger and partner leave the premium intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30, rent_paid_as_lodger: 1040, householder_rent_agreement_type: COMMERCIAL}
+      partner: {age: 29}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident, partner]}
+    households:
+      home: {members: [host, resident, partner], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.8
+        severe_disability_premium: 0
+
+- name: A close relative still counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30, rent_paid_as_lodger: 1040, householder_relationship: CLOSE_RELATIVE}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident]}
+    households:
+      home: {members: [host, resident], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        severe_disability_premium: 0
+
+- name: An agreement alone does not establish rent liability
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30, householder_rent_agreement_type: COMMERCIAL}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident]}
+    households:
+      home: {members: [host, resident], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        severe_disability_premium: 0
+
+- name: A non-commercial payment still leaves a non-dependant
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30, rent_paid_as_lodger: 1040, householder_rent_agreement_type: NON_COMMERCIAL}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident]}
+    households:
+      home: {members: [host, resident], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        severe_disability_premium: 0
+
+- name: Without rent facts the adult still counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident]}
+    households:
+      home: {members: [host, resident], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        severe_disability_premium: 0
+
+- name: The landlord is the child's parent so only Income Support excludes the payer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30, rent_paid_as_lodger: 1040}
+      child: {age: 5, householder_relationship: PARENT}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident, child]}
+    households:
+      home: {members: [host, resident, child], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        severe_disability_premium: 0
+
+- name: A Northern Ireland pensioner has a commercial boarder
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 72, aa_category: LOWER}
+      resident: {age: 30, rent_paid_as_boarder: 1040}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident]}
+    households:
+      home: {members: [host, resident], country: NORTHERN_IRELAND}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.8
+        severe_disability_premium: 0
+
+- name: A lodger does not remove a third family's ordinary adult
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30, rent_paid_as_lodger: 1040}
+      other: {age: 24}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident]}
+      third: {members: [other]}
+    households:
+      home: {members: [host, resident, other], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        severe_disability_premium: 0
+
+- name: A qualifying young person outside the family still counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      resident: {age: 30, rent_paid_as_lodger: 1040}
+      other: {age: 18, is_in_non_advanced_education: true}
+    benunits:
+      family: {members: [host]}
+      room: {members: [resident]}
+      third: {members: [other]}
+    households:
+      home: {members: [host, resident, other], country: ENGLAND}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        severe_disability_premium: 0
+
+- name: The lodger pays a resident landlord who lives with a partner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      landlord: {age: 60}
+      partner: {age: 59}
+      lodger: {age: 40, pip_dl_category: STANDARD, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [landlord, partner]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [landlord, partner, lodger]}
+  output:
+    income_support_severe_disability_premium: [0, 4310.80]
+    housing_benefit_severe_disability_premium_before_hospital_rules: [0, 4310.80]
+
+- name: A lodger pays the head alone and normally lives with both joint tenants
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &shared
+    people:
+      head: {age: 40, pip_dl_category: STANDARD}
+      tenant: {age: 35, pip_dl_category: STANDARD}
+      lodger: {age: 30, rent_paid_as_lodger: 1040, householder_rent_agreement_type: COMMERCIAL}
+    benunits: &units
+      family: {members: [head]}
+      joint: {members: [tenant], liable_for_share_of_household_rent: true}
+      room: {members: [lodger]}
+    households:
+      home: {members: [head, tenant, lodger]}
+  output:
+    income_support_severe_disability_premium: [4310.80, 0, 0]
+    housing_benefit_severe_disability_premium_before_hospital_rules: [4310.80, 0, 0]
+
+- name: Only the head lives with the lodger so the other tenant qualifies too
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    benunits:
+      <<: *units
+      room: {members: [lodger], non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY}
+  output:
+    income_support_severe_disability_premium: [4310.80, 4310.80, 0]
+    housing_benefit_severe_disability_premium_before_hospital_rules: [4310.80, 4310.80, 0]
+
+- name: A non-paying adult lives only with the other tenant
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      head: {age: 40, pip_dl_category: STANDARD}
+      tenant: {age: 35, pip_dl_category: STANDARD}
+      lodger: {age: 30}
+    benunits:
+      <<: *units
+      room: {members: [lodger], non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+  output:
+    income_support_severe_disability_premium: [4310.80, 0, 0]
+    housing_benefit_severe_disability_premium_before_hospital_rules: [4310.80, 0, 0]
+
+- name: A non-paying close relative in the lodger's family still counts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      payer: {age: 35, rent_paid_as_lodger: 1040}
+      adult: {age: 19, householder_relationship: CLOSE_RELATIVE}
+    benunits:
+      unit0: {members: [host]}
+      unit1: {members: [payer, adult]}
+    households:
+      home: {members: [host, payer, adult]}
+  output:
+    benunits:
+      unit0:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+- name: An explicit payer in the host's unit cannot exempt another adult
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 60, pip_dl_category: STANDARD}
+      payer: {age: 30, pays_rent_to_householder: true}
+      adult: {age: 25}
+    benunits:
+      unit0: {members: [host, payer, adult]}
+    households:
+      home: {members: [host, payer, adult]}
+  output:
+    benunits:
+      unit0:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+- name: An explicit commercial payer in the host's unit is disregarded
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 60, pip_dl_category: STANDARD}
+      payer: {age: 30, pays_rent_to_householder: true}
+    benunits:
+      unit0: {members: [host, payer]}
+    households:
+      home: {members: [host, payer]}
+  output:
+    benunits:
+      unit0:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.8
+
+- name: Without a sharer the resident lives with the head
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      payer: {age: 30}
+    benunits:
+      unit0: {members: [host]}
+      unit1: {members: [payer], non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+    households:
+      home: {members: [host, payer]}
+  output:
+    benunits:
+      unit0:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+- name: The head must be a claimant or partner to exclude the lodger
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 60, is_household_head: true, is_claimant_or_partner: false, is_blind: true}
+      payer: {age: 30, rent_paid_as_lodger: 1040, is_claimant_or_partner: true}
+      adult: {age: 40, pip_dl_category: STANDARD, is_claimant_or_partner: true}
+    benunits:
+      unit0: {members: [host, adult]}
+      unit1: {members: [payer]}
+    households:
+      home: {members: [host, payer, adult]}
+  output:
+    benunits:
+      unit0:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+- name: A joint tenant's assertion and a separate lodging exclusion both apply
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      payer: {age: 30, rent_paid_as_lodger: 1040}
+      adult: {age: 25}
+    benunits:
+      unit0: {members: [host], severe_disability_premium_joint_occupier_exclusion_applies: true}
+      unit1: {members: [payer]}
+      unit2: {members: [adult], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [host, payer, adult]}
+  output:
+    benunits:
+      unit0:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.8
+
+- name: A joint tenant paying for a room excludes the landlord and the head's own resident
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 50}
+      payer: {age: 30, pip_dl_category: STANDARD, rent_paid_as_lodger: 1040}
+      adult: {age: 25}
+    benunits:
+      unit0: {members: [host]}
+      unit1: {members: [payer], liable_for_share_of_household_rent: true}
+      unit2: {members: [adult], non_dependant_normally_resides_with: HOUSEHOLD_HEAD_FAMILY}
+    households:
+      home: {members: [host, payer, adult]}
+  output:
+    benunits:
+      unit1:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.8
+
+- name: A non-claimant's room does not exempt the landlord for the whole unit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 65}
+      payer: {age: 18, rent_paid_as_lodger: 1040, is_blind: true}
+      adult: {age: 45, pip_dl_category: STANDARD}
+    benunits:
+      unit0: {members: [host]}
+      unit1: {members: [adult, payer]}
+    households:
+      home: {members: [host, payer, adult]}
+  output:
+    benunits:
+      unit1:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+- name: A tenant's own residence selection does not remove the joint tenant
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      payer: {age: 30}
+    benunits:
+      unit0: {members: [host]}
+      unit1: {members: [payer], liable_for_share_of_household_rent: true, non_dependant_normally_resides_with: OTHER_JOINT_OCCUPIERS}
+    households:
+      home: {members: [host, payer]}
+  output:
+    benunits:
+      unit0:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0

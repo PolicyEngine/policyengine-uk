@@ -2,6 +2,12 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
     has_other_family_non_dependant,
 )
+from policyengine_uk.variables.household.demographic._severe_disability_rent import (
+    commercial_households,
+)
+from policyengine_uk.variables.household.income._householder_rent import (
+    hb_commercial_payer,
+)
 
 
 class housing_benefit_severe_disability_premium_applies(Variable):
@@ -22,9 +28,8 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
         "Not modelled: who receives Carer's Allowance, Carer Support Payment "
-        "or the UC carer element for caring for the claimant. The legacy "
-        "severe_disability_premium variable uses the tax credit definition of "
-        "severe disability, which is narrower."
+        "or the UC carer element for caring for the claimant. The receiving "
+        "claim excludes the commercial lodger’s household."
     )
     definition_period = YEAR
     reference = (
@@ -32,6 +37,8 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/schedule/3/paragraph/6",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/3",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/3",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/9",
+        "https://www.legislation.gov.uk/uksi/2006/214/regulation/9",
     )
 
     def formula(benunit, period, parameters):
@@ -64,4 +71,13 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         in_unit = person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
         within = benunit.any(adult_non_dependant & in_unit & ~young_person)
         outside = has_other_family_non_dependant(benunit, period, adult_non_dependant)
+        payer = hb_commercial_payer(person, period)
+        receives, lodgers = commercial_households(benunit, period, payer)
+        outside = where(
+            receives,
+            has_other_family_non_dependant(
+                benunit, period, adult_non_dependant & ~lodgers
+            ),
+            outside,
+        )
         return all_qualify & ~within & ~outside
