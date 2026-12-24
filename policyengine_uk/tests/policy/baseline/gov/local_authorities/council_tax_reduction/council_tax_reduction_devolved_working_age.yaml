@@ -2026,3 +2026,32 @@
     council_tax_reduction_working_age_unearned_income_tax: 400
     council_tax_reduction_working_age_applicable_income: 14_579.60
     simulated_council_tax_reduction_benunit: 543.32
+
+- name: Scotland before April 2022 counted the taxable part beside a supplied Universal Credit award
+  # SSI 2012/303 reg 39(1A) kept the gross income rule from an applicant with an
+  # award, supplied or calculated. The £1,000 allowance leaves £5,000 taxable.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        miscellaneous_income: 6_000
+        income_not_otherwise_charged: 6_000
+        council_tax_benefit_reported: 100
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        universal_credit: 1_200
+    households:
+      household:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        rent: 6_000
+        savings: 0
+  output:
+    council_tax_reduction_universal_credit_award: true
+    council_tax_reduction_working_age_unearned_income: 5_000

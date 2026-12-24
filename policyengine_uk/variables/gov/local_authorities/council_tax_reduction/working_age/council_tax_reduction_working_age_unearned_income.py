@@ -131,9 +131,11 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # for applicants with Universal Credit, which also counts income
         # "taxable under Part 5" (UC Regs 2013 reg 66(1)(m)). So the taxable
         # part counts for Scottish applicants with Universal Credit in every
-        # year.
+        # year. An award that a caller supplies counts here too (reg 39(1A)),
+        # which council_tax_reduction_working_age_has_universal_credit leaves
+        # out before 2022.
         has_universal_credit = benunit(
-            "council_tax_reduction_working_age_has_universal_credit", period
+            "council_tax_reduction_universal_credit_award", period
         )
         counts_taxable_part_only = is_scotland_scheme(
             benunit.household("country", period)
