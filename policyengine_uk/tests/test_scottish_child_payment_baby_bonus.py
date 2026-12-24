@@ -19,6 +19,7 @@ from policyengine_uk import Simulation
 from policyengine_uk.utils.scenario import Scenario
 
 IN_EFFECT = "gov.contrib.scotland.scottish_child_payment.in_effect"
+UNDER_ONE = "gov.contrib.scotland.scottish_child_payment.under_one"
 
 
 def situation(year: int) -> dict:
@@ -70,3 +71,25 @@ def test_baby_bonus_applies_when_switched_on():
     # £40.00/week vs the September-CPI projected ordinary rate £29.20/week.
     assert baby == pytest.approx(2_080, abs=10)
     assert child == pytest.approx(1_518.40, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "year,changes,baby_weekly,child_weekly",
+    [
+        # The first announced amount is for 2027-28. Before it, a baby keeps
+        # the ordinary payment: £26.70 a week in 2024-25, £28.20 in 2026-27.
+        (2024, {}, 26.70, 26.70),
+        (2026, {}, 28.20, 28.20),
+        (2027, {}, 40.00, 29.20),
+        # A reform can set an amount for an earlier year, or none for a later.
+        (2026, {UNDER_ONE: {"2026": 40.0}}, 40.00, 28.20),
+        (2027, {UNDER_ONE: {"2027": 0}}, 29.20, 29.20),
+    ],
+)
+def test_a_baby_keeps_the_ordinary_payment_where_no_bonus_amount_is_set(
+    year, changes, baby_weekly, child_weekly
+):
+    scenario = Scenario.from_reform({IN_EFFECT: {str(year): True}, **changes})
+    assert scp(year, scenario) == pytest.approx(
+        [0, 52 * baby_weekly, 52 * child_weekly], abs=0.01
+    )
