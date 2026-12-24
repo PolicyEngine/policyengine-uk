@@ -52,7 +52,7 @@ def income_elasticity(elasticity):
     }
 
 
-def simulate(reform=None, baseline=None, *, pay=80_000, price=50_000):
+def simulate(reform=None, baseline=None, *, pay=80_000, price=50_000, trace=False):
     simulation = Simulation(
         situation={
             "people": {
@@ -67,6 +67,7 @@ def simulate(reform=None, baseline=None, *, pay=80_000, price=50_000):
             "households": {"household": {"members": ["person"]}},
         },
         reform=reform,
+        trace=trace,
     )
     if baseline is not None:
         simulation.baseline = baseline
@@ -272,3 +273,54 @@ def test_a_labour_supply_response_of_the_baselines_own():
     assert value(simulation, "baseline_employer_cost") == money(
         pay + 0.16 * (pay - THRESHOLD) + 720
     )
+
+
+@pytest.mark.parametrize("trace", [False, True], ids=["simple", "full"])
+@pytest.mark.parametrize("elasticity", [0, -0.1])
+def test_a_reformed_baseline_can_share_its_simulations_tracer(trace, elasticity):
+    # The simulation, its baseline and that baseline's own baseline each work
+    # out the same variable, one inside the other. On one tracer Core would
+    # take that for a circle.
+    def pair():
+        baseline = simulate(
+            {**COMPANY_CAR_TAX_RISE_2030, **income_elasticity(elasticity)},
+            trace=trace,
+        )
+        return simulate(
+            {**RATE_RISE_ON_CAR_RISE, **income_elasticity(elasticity)},
+            baseline=baseline,
+            trace=trace,
+        )
+
+    apart, together = pair(), pair()
+    tracer = together.tracer
+    simulations = (together, together.baseline, together.baseline.baseline)
+    for simulation in simulations:
+        simulation.tracer = tracer
+    if elasticity == 0:
+        assert value(together, "employment_income") == money(79_118.79)
+    for variable in (
+        "employment_income",
+        "employer_ni_fixed_employer_cost_change",
+        "baseline_employer_cost",
+    ):
+        assert value(together, variable) == value(apart, variable)
+    # Each has the shared tracer back, with nothing left open on it.
+    assert all(simulation.tracer is tracer for simulation in simulations)
+    assert not tracer.stack
+
+
+def test_a_baseline_given_other_inputs_keeps_its_response():
+    # Neither simulation has a reform that changes a charge. A car given to
+    # both after they were built adds £675 of Class 1A to the baseline, which
+    # compares with the copy of itself made without the car. So its pay falls
+    # by 675 / 1.15 = £586.96, and the simulation's pay is the same.
+    simulation = simulate(employer_rate(0.15), price=0)
+    for each in (simulation, simulation.baseline):
+        each.set_input("company_car_list_price", YEAR, [50_000])
+    assert value(simulation.baseline, "ni_class_1a") == money(675)
+    assert value(simulation.baseline, "employment_income") == money(79_285.04)
+    assert value(simulation, "employment_income") == money(79_285.04)
+    # 79,872 + 0.15 x 74,872, the cost without the car.
+    assert value(simulation, "baseline_employer_cost") == money(91_102.80)
+    assert value(simulation, "employer_cost") == money(91_102.80)

@@ -56,7 +56,7 @@ class baseline_employer_cost(Variable):
             + employment_income_behavioral_response
             + sacrifice_pay
         )
-        # Nil unless the baseline is itself a reform that changed employer NI.
+        # Nil unless the baseline has made a response of its own.
         baseline_change = baseline_employer_ni_change(person, period)
         ni_class_1_income = (
             pay

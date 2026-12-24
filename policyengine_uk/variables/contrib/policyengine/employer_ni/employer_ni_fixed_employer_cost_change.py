@@ -17,8 +17,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
     documentation = (
         "The change in pay from employer NI reform. It starts from the "
         "baseline simulation's own change, which is nil unless the baseline is "
-        "itself a reform that changed employer NI, and takes no more than this "
-        "simulation's pay."
+        "itself a reform that changed employer NI or was given other benefits in "
+        "kind after it was built, and takes no more than this simulation's pay."
     )
 
     def formula(person, period, parameters):

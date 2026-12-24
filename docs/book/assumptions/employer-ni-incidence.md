@@ -59,7 +59,9 @@ Where the baseline is itself a reform of employer National Insurance, its pay ha
 already responded. The simulation's pay starts from there: the formula adds the
 baseline's own response to the simulation's, and the solver holds the baseline's
 cost after that response. A reform that leaves a person's charges as the baseline
-has them leaves their pay where the baseline has it, too.
+has them leaves their pay where the baseline has it, too. The same goes for a
+baseline whose pay responded because it was given other inputs after it was built,
+such as a company car added with `set_input`.
 
 The baseline's response to employer National Insurance is carried as an amount in
 pounds, worked out at the baseline's own pay. This has three consequences:

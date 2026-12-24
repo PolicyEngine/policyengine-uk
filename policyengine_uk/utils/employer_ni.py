@@ -44,15 +44,27 @@ def secondary_class_1_threshold(person, period, class_1):
 def baseline_employer_ni_change(person, period):
     """The baseline simulation's own pay response to employer NI, in pounds.
 
-    Nil unless the baseline may differ from its own baseline
-    (changed_from_baseline). An unchanged one is not asked, because the
-    formula that calls this would be reading its own variable there: where
-    both simulations write to one tracer, Core takes that for a circle.
+    Nil unless the baseline differs from its own baseline: it is itself a
+    reform, or was given other inputs, such as a company car, after it was
+    built.
+
+    The formula that calls this reads its own variable on the baseline. Core
+    finds a circle by looking for the same variable, period and branch name
+    among the calculations under way in the simulation's tracer, whichever
+    simulation they belong to. So a baseline that shares a tracer already in
+    use works this out on a new one, and gets the shared one back. The shared
+    trace then leaves out the calculations this makes on the baseline.
     """
     baseline = person.simulation.current_law_simulation()
-    if not getattr(baseline, "changed_from_baseline", False):
-        return np.zeros(person.count, dtype=np.float32)
-    return person.current_law("employer_ni_fixed_employer_cost_change", period)
+    tracer = baseline.tracer
+    if tracer.stack:
+        baseline.tracer = type(tracer)()
+    try:
+        return np.asarray(
+            person.current_law("employer_ni_fixed_employer_cost_change", period)
+        )
+    finally:
+        baseline.tracer = tracer
 
 
 def baseline_ni_response(response, pay):
