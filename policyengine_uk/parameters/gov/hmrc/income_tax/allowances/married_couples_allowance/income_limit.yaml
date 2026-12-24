@@ -1,0 +1,33 @@
+description: Adjusted net income above this limit reduces Married Couple's Allowance.
+# Income Tax Act 2007 s57 raises this limit by September CPI each year and
+# rounds it up to a multiple of £100. The model projects later years from the
+# last value below, so they can differ a little from rounding year by year.
+values:
+  2015-04-06: 27_700
+  2017-04-06: 28_000
+  2018-04-06: 28_900
+  2019-04-06: 29_600
+  2020-04-06: 30_200
+  2021-04-06: 30_400
+  2022-04-06: 31_400
+  2023-04-06: 34_600
+  2024-04-06: 37_000
+  2025-04-06: 37_700
+  2026-04-06: 39_200
+metadata:
+  economy: false
+  unit: currency-GBP
+  period: year
+  label: Married Couple's Allowance income limit
+  uprating:
+    parameter: gov.economic_assumptions.indices.september_cpi_uprating
+    rounding:
+      type: upwards
+      interval: 100
+  reference:
+    - title: Income Tax Act 2007 s. 45
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/45
+    - title: Income Tax Act 2007 s. 46
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/46
+    - title: Income Tax Act 2007 s. 57
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/57

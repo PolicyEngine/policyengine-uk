@@ -1,0 +1,13 @@
+description: Latest date of birth, written as a YYYYMMDD number, of the older spouse or civil partner for a couple to get Married Couple's Allowance. One of them must have been born before 6 April 1935.
+values:
+  2015-04-06: 19350405
+metadata:
+  economy: false
+  unit: date
+  period: year
+  label: Latest date of birth for Married Couple's Allowance
+  reference:
+    - title: Income Tax Act 2007 s. 45(2)(c)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/45
+    - title: Income Tax Act 2007 s. 46(2)(c)
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/46

@@ -1,0 +1,34 @@
+description: A person who claims Blind Person's Allowance deducts this amount from income before Income Tax.
+# Income Tax Act 2007 s57 raises this amount by September CPI each year and
+# rounds the increase up to a multiple of £10. The model projects later years
+# from the last value below, so they can differ a little from rounding year by
+# year.
+values:
+  2015-04-06: 2_290
+  2017-04-06: 2_320
+  2018-04-06: 2_390
+  2019-04-06: 2_450
+  2020-04-06: 2_500
+  2021-04-06: 2_520
+  2022-04-06: 2_600
+  2023-04-06: 2_870
+  2024-04-06: 3_070
+  2025-04-06: 3_130
+  2026-04-06: 3_250
+metadata:
+  economy: false
+  unit: currency-GBP
+  period: year
+  label: Blind Person's Allowance
+  uprating:
+    parameter: gov.economic_assumptions.indices.september_cpi_uprating
+    rounding:
+      type: upwards
+      interval: 10
+  reference:
+    - title: Income Tax Act 2007 s. 38
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/38
+    - title: Income Tax Act 2007 s. 57
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/57
+    - title: GOV.UK, Income Tax rates and allowances (2023-24 to 2026-27)
+      href: https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past

@@ -1,0 +1,83 @@
+# Income Tax Act 2007 s. 38: a person who is blind and claims the allowance
+# deducts it from income. https://www.legislation.gov.uk/ukpga/2007/3/section/38
+- name: Case 1, a blind person who claims gets the 2026-27 allowance.
+  # (30,000 - 12,570 - 3,250) x 20% = 2,836.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    is_blind: true
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 3_250
+    income_tax: 2_836
+
+- name: Case 2, a blind person who is not entered as claiming gets nothing.
+  # (30,000 - 12,570) x 20% = 3,486.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    is_blind: true
+  output:
+    blind_persons_allowance: 0
+    income_tax: 3_486
+
+- name: Case 3, a claim by a person who is not blind gives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 30_000
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 0
+
+- name: Case 4, the 2015-16 allowance.
+  period: 2015
+  input:
+    is_blind: true
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_290
+
+- name: Case 5, the 2023-24 allowance.
+  period: 2023
+  input:
+    is_blind: true
+    claims_blind_persons_allowance: true
+  output:
+    blind_persons_allowance: 2_870
+
+- name: Case 6, an amount entered for an earlier year still carries forward.
+  period: 2026
+  input:
+    blind_persons_allowance:
+      2025: 3_130
+  output:
+    blind_persons_allowance: 3_130
+
+- name: Case 7, one person's claim leaves another's entered amount alone.
+  period: 2026
+  input:
+    people:
+      claimant:
+        is_blind: true
+        claims_blind_persons_allowance: true
+      other:
+        blind_persons_allowance:
+          2025: 2_000
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      other_unit:
+        members: [other]
+    households:
+      claimant_home:
+        members: [claimant]
+      other_home:
+        members: [other]
+  output:
+    blind_persons_allowance: [3_250, 2_000]

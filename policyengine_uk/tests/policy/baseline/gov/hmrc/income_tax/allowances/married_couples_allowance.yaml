@@ -1,0 +1,198 @@
+# Income Tax Act 2007 ss. 43, 45 and 46. 2026-27: maximum 11,700, minimum
+# 4,530, income limit 39,200, and a tax reduction of 10% of the allowance.
+# https://www.legislation.gov.uk/ukpga/2007/3/section/45
+# https://www.legislation.gov.uk/ukpga/2007/3/section/46
+- name: Case 1, the husband gets the allowance for a marriage before 5 December 2005.
+  # Husband: (30,000 - 12,570) x 20% - 1,170 = 2,316.
+  # Wife: (34,000 - 12,570) x 20% = 4,286.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: &husband
+        age: 92
+        gender: MALE
+        private_pension_income: 30_000
+      wife: &wife
+        age: 88
+        gender: FEMALE
+        private_pension_income: 34_000
+    benunits:
+      couple: &claiming_couple
+        members: [husband, wife]
+        is_married: true
+        claims_married_couples_allowance: true
+  output:
+    married_couples_allowance: [11_700, 0]
+    capped_mcad: [1_170, 0]
+    income_tax: [2_316, 4_286]
+
+- name: Case 2, the higher earner gets it under the newer rules.
+  period: 2026
+  input:
+    people:
+      husband: *husband
+      wife: *wife
+    benunits:
+      couple:
+        <<: *claiming_couple
+        married_couples_allowance_goes_to_husband: false
+  output:
+    married_couples_allowance: [0, 11_700]
+
+- name: Case 3, the higher earner gets it in a same-sex couple.
+  period: 2026
+  input:
+    people:
+      husband: *husband
+      wife:
+        <<: *wife
+        gender: MALE
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance: [0, 11_700]
+
+- name: Case 4, income above the limit reduces the allowance by half the excess.
+  # 11,700 - (44,200 - 39,200) / 2 = 9,200.
+  period: 2026
+  input:
+    people:
+      husband:
+        <<: *husband
+        private_pension_income: 44_200
+      wife: *wife
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance: [9_200, 0]
+
+- name: Case 5, the allowance does not fall below the minimum.
+  # 11,700 - (60,000 - 39,200) / 2 = 1,300, below 4,530.
+  period: 2026
+  input:
+    people:
+      husband:
+        <<: *husband
+        private_pension_income: 60_000
+      wife: *wife
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance: [4_530, 0]
+
+- name: Case 6, one spouse must have been born before 6 April 1935.
+  # Born on 5 April 1935 in the first couple and 6 April 1935 in the second.
+  period: 2026
+  input:
+    people:
+      husband_1:
+        age: 91
+        gender: MALE
+        date_of_birth: 19350405
+      wife_1:
+        age: 85
+        gender: FEMALE
+      husband_2:
+        age: 91
+        gender: MALE
+        date_of_birth: 19350406
+      wife_2:
+        age: 85
+        gender: FEMALE
+    benunits:
+      couple_1:
+        members: [husband_1, wife_1]
+        is_married: true
+        claims_married_couples_allowance: true
+      couple_2:
+        members: [husband_2, wife_2]
+        is_married: true
+        claims_married_couples_allowance: true
+    households:
+      household_1:
+        members: [husband_1, wife_1]
+      household_2:
+        members: [husband_2, wife_2]
+  output:
+    married_couples_allowance: [11_700, 0, 0, 0]
+
+- name: Case 7, an unmarried couple gets nothing.
+  period: 2026
+  input:
+    people:
+      husband: *husband
+      wife: *wife
+    benunits:
+      couple:
+        <<: *claiming_couple
+        is_married: false
+  output:
+    married_couples_allowance: [0, 0]
+
+- name: Case 8, a couple that is not entered as claiming gets nothing.
+  period: 2026
+  input:
+    people:
+      husband: *husband
+      wife: *wife
+    benunits:
+      couple:
+        members: [husband, wife]
+        is_married: true
+  output:
+    married_couples_allowance: [0, 0]
+
+- name: Case 9, a couple that claims it does not also use Marriage Allowance.
+  # (30,000 - 12,570) x 20% - 1,170 = 2,316.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: *husband
+      wife:
+        age: 88
+        gender: FEMALE
+    benunits:
+      couple: *claiming_couple
+  output:
+    makes_marriage_allowance_election: [false, false]
+    income_tax: [2_316, 0]
+
+- name: Case 10, the 2025-26 amounts.
+  # Limit 37,700. 11,270 - (40,000 - 37,700) / 2 = 10,120.
+  period: 2025
+  input:
+    people:
+      husband:
+        <<: *husband
+        private_pension_income: 40_000
+      wife: *wife
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance: [10_120, 0]
+
+- name: Case 11, one couple's claim leaves another's entered amount alone.
+  period: 2026
+  input:
+    people:
+      husband: *husband
+      wife: *wife
+      other_husband:
+        <<: *husband
+        married_couples_allowance:
+          2025: 4_360
+      other_wife: *wife
+    benunits:
+      couple: *claiming_couple
+      other_couple:
+        members: [other_husband, other_wife]
+        is_married: true
+    households:
+      home:
+        members: [husband, wife]
+      other_home:
+        members: [other_husband, other_wife]
+  output:
+    married_couples_allowance: [11_700, 0, 4_360, 0]
