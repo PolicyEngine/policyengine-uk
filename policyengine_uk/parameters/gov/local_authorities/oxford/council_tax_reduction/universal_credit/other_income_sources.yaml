@@ -16,8 +16,10 @@ description: >
   assumed income from capital, which the council adds only under paragraphs
   14 to 27 (para 15). DWP counts statutory sick, maternity and paternity pay
   in its net earned income (UC Regs 2013 reg 55(4)), and the model counts
-  miscellaneous income there too (uc_individual_earned_income_before_mif). So
-  the model leaves them off this list. Oxford City Council names some one-off
+  miscellaneous income there too (uc_individual_earned_income_before_mif),
+  except the part DWP counts as unearned (uc_unearned_miscellaneous_income).
+  So the model lists that part here and leaves the rest off. Oxford City
+  Council names some one-off
   payments as capital in Appendix 6: the first month's Bereavement Support
   Payment, Government payments to help with the cost of living, such as the
   Household Energy Payment, and payments for a personal injury. The model
@@ -26,12 +28,17 @@ description: >
   bsp_calculated_initial_payment). It counts the rest of bsp, and afcs whole,
   because it reads bsp_reported and afcs_reported as regular payments. If a
   user enters a lump sum in either input, the model counts it as income.
+  Oxford City Council counts the same sources in 2025-26 and 2026-27. In
+  2025-26 it also ignores part of Carer's Allowance, which the model takes off
+  through carers_allowance_disregard.
 metadata:
   economy: false
   label: Oxford Council Tax Reduction Universal Credit applicant other income sources
   period: year
   unit: list
   reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Appendix 3 (other unearned income, the income ignored), Appendix 5 and Appendix 6
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027, Appendix 3 (other unearned income, the income ignored), Appendix 5 (applies to applicants who do not receive Universal Credit) and Appendix 6 (capital ignored)
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027, Annex 7 (Oxford City Council treats income derived from capital as capital)
@@ -45,7 +52,7 @@ metadata:
     - title: The Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023 reg. 42 (13 weeks of Carer Support after a move to another part of the United Kingdom)
       href: https://www.legislation.gov.uk/ssi/2023/302/regulation/42
 values:
-  2026-04-01:
+  2025-04-01:
     # Oxford City Council applies its Appendix 5 Child Benefit and child
     # maintenance disregards only to applicants without Universal Credit, and
     # does not list either in Appendix 3.
@@ -53,7 +60,8 @@ values:
     - maintenance_income
     # The receipts DWP counts as Universal Credit unearned income (reg 66(1)):
     # all of gov.dwp.universal_credit.means_test.income_definitions.unearned
-    # except uc_tariff_income. Oxford City Council gives no £15 disregard for
+    # except uc_tariff_income and uc_student_income. The council has its own
+    # rules for student income (Annex 8), which the model does not hold. Oxford City Council gives no £15 disregard for
     # spousal maintenance or Widowed Parent's Allowance in Appendix 3; it gives
     # its Appendix 5 ones only to applicants without Universal Credit.
     - spousal_maintenance_income
@@ -91,11 +99,12 @@ values:
     - ssmg
     - healthy_start_vouchers
     - private_transfer_income
-    # The model leaves miscellaneous_income off this list because it already
-    # counts it in DWP's net earned income. DWP counts miscellaneous income as
-    # unearned income (reg 66(1)(m)). If the model moves it there (issue
-    # 1961), the model will take it off the award pound for pound, as DWP
-    # does, and must count it here again.
+    # Overseas pensions, trust income and royalties inside
+    # miscellaneous_income, which DWP counts as unearned income (reg 66(1)(a),
+    # (da), (j) and (m)) and takes off the award pound for pound. The rest of
+    # miscellaneous_income is in DWP's net earned income, so the model leaves
+    # it off this list.
+    - uc_unearned_miscellaneous_income
     # DWP replaces these awards with Universal Credit, so a claimant receives
     # none of them. The model lists them so that it counts any such receipt
     # as other unearned income.
