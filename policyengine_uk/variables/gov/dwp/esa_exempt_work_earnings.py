@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import average_employee_additional_rate
+from policyengine_uk.utils.employee_ni import (
+    average_employee_additional_rate,
+    primary_class_1_liable_share,
+)
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 from policyengine_uk.utils.single_precision import whole_pence
 
@@ -190,7 +193,7 @@ def esa_pay_deductions(person, period, parameters):
     )
     pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
     additional_rate = average_employee_additional_rate(parameters, period)
-    class_1_on_pay = person("ni_liable", period) * (
+    class_1_on_pay = primary_class_1_liable_share(person, period) * (
         class_1.employee_scale.components[1].rate
         * (max_(0, pay - primary_threshold) - pay_above_upper_limit)
         + additional_rate * pay_above_upper_limit

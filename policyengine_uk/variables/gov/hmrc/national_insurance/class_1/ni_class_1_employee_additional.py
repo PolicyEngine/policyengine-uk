@@ -15,6 +15,7 @@ class ni_class_1_employee_additional(Variable):
     definition_period = MONTH
     value_type = float
     unit = GBP
+    defined_for = "ni_class_1_primary_liable"
     reference = "https://www.legislation.gov.uk/ukpga/1992/4/section/8"
 
     def formula(person, period, parameters):

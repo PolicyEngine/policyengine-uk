@@ -14,7 +14,7 @@ class salary_sacrifice_pension_ni_employee(Variable):
         "top slice of earnings: it bears the main rate between the primary "
         "threshold and the upper earnings limit, the additional rate above "
         "the limit, and nothing below the threshold or for a person who is "
-        "not liable to primary contributions (ni_liable). "
+        "not liable to primary contributions (ni_class_1_primary_liable). "
         "\n\n"
         "This measures part of ni_class_1_employee, which already charges the "
         "NIC-only excess. Do not add it to a National Insurance total."
@@ -23,7 +23,6 @@ class salary_sacrifice_pension_ni_employee(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    defined_for = "ni_liable"
     reference = (
         "https://policyengine.org/uk/research/uk-salary-sacrifice-cap",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/8",
@@ -63,5 +62,5 @@ class salary_sacrifice_pension_ni_employee(Variable):
                     annual_charge / MONTHS_IN_YEAR,
                     monthly_charge,
                 )
-            charge += monthly_charge
+            charge += person("ni_class_1_primary_liable", month) * monthly_charge
         return charge
