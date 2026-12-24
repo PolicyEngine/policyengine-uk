@@ -56,7 +56,7 @@ programme. Labels do not need a trailing period.
 
 ## Automated checks
 
-`policyengine_uk/tests/test_parameter_descriptions.py` checks each parameter file:
+`policyengine_uk/tests/test_parameter_descriptions.py` checks each `.yaml` and `.yml` parameter file:
 
 | YAML record | Description rule |
 | --- | --- |
