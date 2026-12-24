@@ -27,8 +27,10 @@ class newham_council_tax_reduction(Variable):
         # Paragraph 72 treats capital as a weekly income. It adds nothing to a
         # paid claim from April 2025, when the capital limit fell to the
         # threshold. For an applicant with an award of Universal Credit the
-        # model uses the Secretary of State's figure for income instead
-        # (paragraph 37), which has its own yield from capital.
+        # model uses the Secretary of State's figure for income instead, which
+        # has its own yield from capital. Paragraph 37 says so in the 2017
+        # scheme and later ones. In the 2013 and 2014 schemes, before the
+        # model's first year, it counted the award less any housing element.
         has_uc_award = applicant_has_universal_credit(benunit, period)
         capital = benunit("council_tax_reduction_assessable_capital", period)
         weekly_tariff_income = np.ceil(
