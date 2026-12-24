@@ -2883,6 +2883,20 @@ percentage are worked out from it.
 | `department_for_infrastructure.street_works_inspection_fee` | Department for Infrastructure (Northern Ireland) | flat | input: chargeable street works inspections in Northern Ireland | Northern Ireland | 2011-04-01 | Street Works (Inspection Fees) Regulations (Northern Ireland) 2005 (SR 2005/259) reg 3, as amended by SR 2010/415 from 1 April 2011 |
 | `district_councils.dilapidation_fixed_penalty` | District councils (Northern Ireland) | flat | input: dilapidation fixed penalty notices in Northern Ireland (maintenance notice or information offences) | Northern Ireland | 2027-02-24 | Dilapidation Act (Northern Ireland) 2026 s.19(4), prospective; commencement SR 2026/217 art 3(1), 24 February 2027 |
 
+Not coded from these batches: the Scottish landfill and aggregates tax return penalties
+at 6 and 12 months (the greater of £300 and 5% of the tax, or 100% where information
+is deliberately withheld), which need each case's tax; the Revenue Scotland daily
+information penalty (up to £60 a day) and the Scottish council tax penalties of up to
+£500 for unoccupied homes, which are maxima; the £150 nuisance penalty for premises that
+are not business premises; the 75% early sum on a repeat animal health notice, which
+the regulations leave unclear; and the 25% early reduction of the Northern Ireland
+dilapidation penalty, which applies only where the notice says so. Not yet built:
+interest on late Scottish devolved taxes and the visitor levy (the rate formula is
+published as an image), the Northern Ireland police, roadside prohibition and taxi
+seizure charge tables, the Northern Ireland offender levy and street trading penalty,
+Farm Sustainability Payment reductions, and the Northern Ireland four-week floor on the
+unfair dismissal basic award, which needs each employee's award.
+
 ## Adding a row
 
 No Python is needed.
