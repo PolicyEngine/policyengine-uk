@@ -41,6 +41,18 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
     children placed for adoption. The Scottish working-age branch from April
     2022 retains children placed for adoption, as the Universal Credit child
     tests do, while applying Scotland's own looked-after placement rule.
+
+    The schemes that use the Child Benefit test also leave out a 16- or
+    17-year-old to whom section 6 of the Children (Leaving Care) Act 2000 applies
+    (is_excluded_from_benefits_under_leaving_care_act). SSI 2021/249 reg. 6 has
+    no such rule.
+
+    The regulations keep a child or young person who has died in the family for
+    a short time: up to eight weeks while Child Benefit continues and, in
+    Scotland's working-age scheme from April 2022, during the Universal Credit
+    run-on too. There is no input for this. To assess those weeks, keep the
+    child in the household as they were when they died. The model then gives a
+    full year at that rate.
     """
 
     value_type = bool
@@ -56,9 +68,14 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/6",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/7",
         "https://www.legislation.gov.uk/ssi/2024/230/made",
+        "https://www.legislation.gov.uk/ssi/2012/303/regulation/4/2022-03-31",
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/4",
         "https://www.legislation.gov.uk/uksi/2012/2885/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2012/2885/regulation/6",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/6",
         "https://www.legislation.gov.uk/wsi/2013/3029/regulation/2",
+        "https://www.legislation.gov.uk/wsi/2013/3029/regulation/6",
+        "https://www.legislation.gov.uk/ukpga/2000/35/section/6",
     )
 
     def formula(person, period, parameters):
@@ -93,5 +110,18 @@ class is_child_or_young_person_for_council_tax_reduction(Variable):
             & ~person("is_claimant_or_partner", period)
             & ~(person("is_looked_after_child", period) & excluded_placement)
         )
-        child_benefit = person("is_child_or_young_person_for_legacy_benefits", period)
+        # Section 6 covers 16- and 17-year-olds, and the schemes leave out only
+        # a young person, so a child under 16 stays in the family.
+        care_age_limit = parameters(
+            period
+        ).household.demographic.looked_after_child_age_limit
+        leaving_care = (
+            person("is_excluded_from_benefits_under_leaving_care_act", period)
+            & ~person("is_child_for_child_benefit", period)
+            & (person("age", period) < care_age_limit)
+        )
+        child_benefit = (
+            person("is_child_or_young_person_for_legacy_benefits", period)
+            & ~leaving_care
+        )
         return where(scottish_working_age, scottish_child, child_benefit)
