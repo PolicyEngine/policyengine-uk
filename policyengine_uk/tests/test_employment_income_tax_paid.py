@@ -232,8 +232,10 @@ def test_pension_preserves_capped_disregard_and_income_support():
         sim = continuing_claim("income_support", 500, 2_000, report)
         assert amount(sim, "income_support") == 90.50 * 52 - 2_000
         assert amount(sim, "income_support_applicable_income") == 2_000
-        assert amount(sim, "income_support_net_earnings") == 500
-        assert amount(sim, "income_support_earnings_disregard") == 500
+        # The report comes off the wages, and the disregard covers the rest.
+        net = 500 - (report or 0)
+        assert amount(sim, "income_support_net_earnings") == net
+        assert amount(sim, "income_support_earnings_disregard") == net
 
 
 def test_pension_preserves_capped_disregard_and_housing_benefit():
@@ -243,8 +245,10 @@ def test_pension_preserves_capped_disregard_and_housing_benefit():
         sim = continuing_claim("housing_benefit", 200, 6_000, report)
         assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.01)
         assert amount(sim, "housing_benefit_applicable_income") == 6_000
-        assert amount(sim, "housing_benefit_net_earnings") == 200
-        assert amount(sim, "housing_benefit_applicable_income_disregard") == 200
+        # The report comes off the wages, and the disregard covers the rest.
+        net = 200 - (report or 0)
+        assert amount(sim, "housing_benefit_net_earnings") == net
+        assert amount(sim, "housing_benefit_applicable_income_disregard") == net
 
 
 @pytest.mark.parametrize(
@@ -427,7 +431,7 @@ def test_statutory_sick_pay_uses_each_programmes_earnings_definition():
         assert amount(reported, variable) == amount(control, variable)
 
 
-def test_pension_income_keeps_its_existing_tax_attribution():
+def test_payroll_report_leaves_the_tax_on_a_pension_in_place():
     pension = 4_000
     observed = 7_000
     control = Simulation(situation=employment_situation(private_pension_income=pension))
@@ -438,9 +442,15 @@ def test_pension_income_keeps_its_existing_tax_attribution():
     )
     assert amount(reported, "uc_unearned_income") == pension
     net = PAY - observed - amount(control, "ni_class_1_employee")
-    assert amount(reported, "uc_earned_income") == pytest.approx(net, abs=0.04)
-    for variable in ("income_tax", *EARNINGS[1:], *APPLICABLE_INCOME):
-        assert amount(reported, variable) == amount(control, variable)
+    assert amount(reported, "income_tax") == amount(control, "income_tax")
+    for variable in EARNINGS:
+        assert amount(reported, variable) == pytest.approx(net, abs=0.04)
+    # The £7,000 replaces the £9,432 due on the pay. The £1,600 due on the
+    # pension, 40% of £4,000, still comes off, so income rises by £2,432.
+    for variable in APPLICABLE_INCOME:
+        assert amount(reported, variable) - amount(control, variable) == pytest.approx(
+            PAYE - observed, abs=0.04
+        )
 
 
 def test_uc_report_does_not_replace_tax_attributed_to_miscellaneous_earnings():

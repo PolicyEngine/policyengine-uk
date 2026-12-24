@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -6,6 +7,14 @@ HB_STATUTORY_PAY = [
     "statutory_maternity_pay",
     "statutory_paternity_pay",
 ]
+
+# Taxable income other than earnings that Housing Benefit and Income Support
+# count. Rent for letting part of the home is added separately.
+COUNTED_TAXABLE_INCOME = (
+    "taxable_pension_income",
+    "taxable_social_security_income",
+    "taxable_miscellaneous_income",
+)
 
 
 def _legacy_payroll_report(
@@ -15,7 +24,11 @@ def _legacy_payroll_report(
     statutory_pay_is_earnings,
     pension_contribution_deduction_rate,
 ):
-    """Return each report and whether it applies to both income and earnings."""
+    """Return each report and whether it replaces the estimated tax on pay.
+
+    Other taxable income does not decide this: the report still gives the
+    tax deducted from the pay (HB Regs 2006 reg 36(3)(a)).
+    """
     reported = person("employment_income_tax_paid", period)
     valid_report = np.isfinite(reported) & (reported >= 0)
     if not valid_report.any():
@@ -55,18 +68,6 @@ def _legacy_payroll_report(
         ) & person.benunit("in_receipt_of_savings_credit_only", period)
         can_use_report &= ~savings_credit_only
 
-    # The applicable-income estimate can include tax on other income and
-    # charges caused by earnings. In that case keep both estimates, so a
-    # report cannot reduce just the earnings disregard.
-    p = parameters(period)
-    other_tax = (person("income_tax_charges", period) != 0) | (
-        person("legacy_means_test_uncounted_income_tax_without_earnings", period) != 0
-    )
-    for component in p.gov.hmrc.income_tax.adjusted_net_income_components:
-        if component != "taxable_employment_income":
-            other_tax |= person(component, period) != 0
-    if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-        other_tax |= person("basic_income", period) != 0
     # Limit both uses of the report to the person's remaining earnings.
     # HB counts the individual statutory payments in applicable income,
     # even if the employment_benefits aggregate has been overridden.
@@ -78,7 +79,74 @@ def _legacy_payroll_report(
         person("pension_contributions", period) * pension_contribution_deduction_rate
     )
     remaining = max_(0, earnings - class_1 - pension)
-    return min_(reported, remaining), can_use_report & ~other_tax
+    return min_(reported, remaining), can_use_report
+
+
+def _income_tax_after_reductions(person, period):
+    """Income tax without the Step 7 charges, which are not tax on income."""
+    return max_(
+        0,
+        person("income_tax_pre_charges", period)
+        - person("income_tax_reductions", period),
+    )
+
+
+def _tax_on_other_counted_income(
+    person, period, parameters, use_report, counted_income_changes
+):
+    """Tax that counted income other than pay adds for people with a report.
+
+    The report covers the tax on the pay. HB Regs 2006 Sch 5 para 1, HB (SPC)
+    Regs 2006 reg 33(12) and IS Regs 1987 Sch 9 para 1 also disregard the tax
+    on other income the test takes into account. Pay takes the allowances and
+    the lower bands first, as it does under a PAYE code, so the other income
+    bears the tax it adds on top of the pay. The tests count no ordinary rent
+    from property, interest or dividends, so this leaves their tax out.
+    """
+    p = parameters(period).gov
+    basic_income = p.contrib.ubi_center.basic_income.interactions
+    taxable = {
+        name: person(name, period)
+        for name in p.hmrc.income_tax.adjusted_net_income_components
+        if name != "taxable_employment_income"
+    }
+    if basic_income.include_in_taxable_income:
+        taxable["basic_income"] = person("basic_income", period)
+    counted = {
+        name: taxable[name] for name in COUNTED_TAXABLE_INCOME if name in taxable
+    }
+    # Rent for letting part of the home is counted; other rent is not.
+    counted["taxable_property_income"] = person("taxable_rent_a_room_income", period)
+    if basic_income.include_in_means_tests and "basic_income" in taxable:
+        counted["basic_income"] = taxable["basic_income"]
+    changes = {} if counted_income_changes is None else counted_income_changes()
+    counted = {
+        name: np.clip(counted.get(name, 0) + changes.get(name, 0), 0, max_(amount, 0))
+        for name, amount in taxable.items()
+    }
+    if not any((use_report & (amount > 0)).any() for amount in counted.values()):
+        return person.empty_array()
+
+    letting = person("taxable_rent_a_room_income", period)
+    relieved = person("property_finance_costs_relieved", period)
+
+    def tax(other_income):
+        # Tax on pay and this other income, on a branch. People without a
+        # report keep their own income.
+        inputs = {
+            name: where(use_report, other_income.get(name, 0), amount)
+            for name, amount in taxable.items()
+        }
+        # The reduction for finance costs comes off the tax on the let
+        # property, not the tax on rent for part of the home, as in
+        # legacy_means_test_tax_split.
+        profits = max_(0, other_income.get("taxable_property_income", 0) - letting)
+        inputs["property_finance_costs_relieved"] = where(
+            use_report, min_(relieved, profits), relieved
+        )
+        return calculated_tax(person, period, inputs, _income_tax_after_reductions)
+
+    return where(use_report, max_(0, tax(counted) - tax({})), 0)
 
 
 def legacy_applicable_income_tax(
@@ -88,12 +156,19 @@ def legacy_applicable_income_tax(
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings,
     estimated_tax=None,
+    counted_income_changes=None,
 ):
     """Claimant and partner's tax deduction for HB or Income Support.
 
     ``estimated_tax`` takes a mask of people and returns each benefit unit's
     estimated deduction for them. Housing Benefit passes one that adjusts the
     tax on Part 2 capital income.
+
+    A payroll report replaces the estimated tax on its person's pay only. The
+    deduction adds the estimated tax on their other counted income.
+    ``counted_income_changes`` returns a scheme's changes to that income, by
+    taxable income variable. Housing Benefit passes one for Part 2 capital
+    income and rent from non-dependants.
     """
     person = benunit.members
     members = person("is_claimant_or_partner", period)
@@ -113,11 +188,16 @@ def legacy_applicable_income_tax(
     # A report by someone outside the assessment changes nothing.
     use_report = use_report & members
     # With estimates alone, a Step 7 charge can move between the two
-    # partners, so floor only their combined deduction. A report replaces its
-    # person's whole estimate, and the floor then stops a partner's negative
-    # estimate from cancelling tax withheld from that person's pay.
+    # partners, so floor only their combined deduction. The floor also stops
+    # one partner's negative estimate from cancelling tax withheld from the
+    # other's pay.
     estimated = max_(0, estimated_tax(members & ~use_report))
-    return estimated + benunit.sum(where(use_report, reported, 0))
+    if not use_report.any():
+        return estimated
+    other_tax = _tax_on_other_counted_income(
+        person, period, parameters, use_report, counted_income_changes
+    )
+    return estimated + benunit.sum(where(use_report, reported + other_tax, 0))
 
 
 def person_net_earnings(
@@ -169,9 +249,10 @@ def person_net_earnings(
     (housing_benefit_net_earnings), Council Tax Reduction
     (council_tax_reduction_net_earnings) and Income Support
     (income_support_net_earnings) use these deductions. In Great Britain,
-    HB and IS use reported payroll tax only when the same report replaces
-    the person's estimated tax in applicable income. Other taxable income
-    or charges included in the estimate leave both estimates in place.
+    HB and IS use a qualifying payroll report (_legacy_payroll_report) for
+    the person's pay, here and in applicable income. Other taxable income
+    does not rule a report out, unless it is from self-employment.
+    Applicable income adds the estimated tax on other counted income.
     Council Tax Reduction uses the estimate in this helper. In Wales and
     Scotland, the working-age schemes take Universal Credit recipients'
     earnings from Universal Credit, including any qualifying payroll report.
