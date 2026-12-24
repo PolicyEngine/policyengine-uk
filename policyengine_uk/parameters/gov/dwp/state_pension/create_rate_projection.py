@@ -40,7 +40,8 @@ the index named in the rate's ``uprating`` metadata, so a reform to the
 triple lock rate, its inputs or the index moves the projection. The product
 is taken to 0.0001p before rounding, which drops float noise without moving
 a value the inputs state exactly (a rate on the 5p grid times a rise in
-tenths of a percentage point has at most five decimal places).
+tenths of a percentage point has at most five decimal places). With no
+rounding the product is kept whole, so that nothing builds up over the years.
 
 Runs as a generation step, after the economic assumption indices: the
 baseline copy, prior law's projected path for dated reforms and the
@@ -72,9 +73,9 @@ def round_weekly_rate(amount: Decimal, unit: Optional[float]) -> float:
 
     A zero or missing unit leaves the amount unrounded.
     """
-    amount = amount.quantize(PRODUCT_PRECISION, ROUND_HALF_UP)
     if not unit:
         return float(amount)
+    amount = amount.quantize(PRODUCT_PRECISION, ROUND_HALF_UP)
     step = _decimal(unit)
     return float((amount / step).quantize(Decimal(1), ROUND_HALF_UP) * step)
 
