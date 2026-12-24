@@ -93,7 +93,7 @@
       b: {age: 36}
       c: {age: 3, childcare_expenses: 9_000}
       d: {age: 35, employment_income: 12_500, weekly_hours: 16}
-      e: {age: 36, pip_dl_category: STANDARD}
+      e: {age: 36, pip_dl_category: STANDARD, is_disabled_for_benefits: true}
       f: {age: 3, childcare_expenses: 9_000}
     benunits:
       fit: {members: [a, b, c], would_claim_uc: false}
@@ -104,6 +104,30 @@
   output:
     council_tax_reduction_working_age_childcare_deduction: [0, 9_000]
     council_tax_reduction_applicable_income: [11_980, 2_460]
+
+- name: Charges count for a child aged 15 and not for one aged 16
+  # Para 58(6)(a) counts care up to the first Monday in September after the
+  # fifteenth birthday. The model has one age a year, on 6 October, and counts
+  # everything entered for a child aged 15, so only charges for care before that
+  # Monday belong here. 15,010.40 as above, less 2,600 for the first family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      b: {age: 15, childcare_expenses: 2_600}
+      c: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      d: {age: 16, current_education: UPPER_SECONDARY, childcare_expenses: 2_600}
+    benunits:
+      fifteen: {members: [a, b], would_claim_uc: false}
+      sixteen: {members: [c, d], would_claim_uc: false}
+    households:
+      fifteen: {members: [a, b], region: LONDON, local_authority: MERTON}
+      sixteen: {members: [c, d], region: LONDON, local_authority: MERTON}
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, true, false, true]
+    council_tax_reduction_working_age_childcare_deduction: [2_600, 0]
+    council_tax_reduction_applicable_income: [12_410.40, 15_010.40]
 
 - name: Childcare charges do not reduce a pension
   # Para 57(1)(c) takes the charges "from any earnings". Pay of 10,600 cannot
@@ -128,10 +152,11 @@
 - name: Charges above the earnings come off tax credits in Newham in 2024-25
   # Para 57(1)(c) and (2). Pay of 10,000 less 1,300 leaves 8,700. The other
   # 15,600 - 8,700 = 6,900 comes off tax credits of 21,926, which leaves
-  # 15,026. The award is 2,435 + 2,500 of Working Tax Credit, 70% x 15,600 =
-  # 10,920 for childcare and 2 x 3,455 of Child Tax Credit, less 41% x
-  # (10,000 - 7,955) = 838.45. Both children were born after 5 April 2017, so
-  # there is no family element.
+  # 15,026. The 21,926 is an award entered in whole pounds. By the rates it is
+  # 21,926.55: 2,435 + 2,500 of Working Tax Credit, 70% x 15,600 = 10,920 for
+  # childcare and 2 x 3,455 of Child Tax Credit, less 41% x (10,000 - 7,955) =
+  # 838.45. Both children were born after 5 April 2017, so there is no family
+  # element.
   period: 2024
   absolute_error_margin: 0.01
   input:
