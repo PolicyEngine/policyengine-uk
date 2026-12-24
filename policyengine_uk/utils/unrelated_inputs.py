@@ -30,6 +30,16 @@ from policyengine_core.periods import period as period_
 
 ATTRIBUTE = "_unrelated_omissions"
 
+# The State Pension split settles its inputs person by person, from its own
+# record (``utils.state_pension.split_amount_rows``).
+OWN_RECORD = frozenset(
+    {
+        "state_pension_addon_weekly_base",
+        "state_pension_flat_share",
+        "state_pension_split_type",
+    }
+)
+
 # Whether a calculation is already working out rows an input was not given for.
 _filling = ContextVar("filling_unrelated_rows", default=False)
 
@@ -93,6 +103,8 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
             continue
         household = _household_of_rows(simulation, entity.key)
         for name, periods in given.items():
+            if name in OWN_RECORD:
+                continue
             holder = population.get_holder(name)
             omissions = {}
             for stored in holder.get_input_periods("default"):
