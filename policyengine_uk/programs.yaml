@@ -1202,6 +1202,12 @@ budget_terms:
     kind: programme
     notes: Reported amounts. Not yet in the coverage list.
 
+  - variable: armed_forces_independence_payment
+    name: Armed Forces Independence Payment
+    budget: benefit
+    kind: programme
+    notes: Reported annual AFIP cash, separate from afcs in the model. Entitlement and rates are not calculated. Not yet in the coverage list.
+
   - variable: war_widows_pension
     name: War Widow's or Widower's Pension
     budget: benefit
@@ -1456,3 +1462,4 @@ budget_order:
     - scottish_young_parent_top_up
     - tax_credit_covid_support_payment
     - education_maintenance_allowance
+    - armed_forces_independence_payment
