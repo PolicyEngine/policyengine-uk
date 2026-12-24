@@ -7,6 +7,7 @@ regulations 43 and 44, worked by hand.
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.errors import SituationParsingError
 
 from policyengine_uk import Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
@@ -21,25 +22,43 @@ PREFIX = "child_maintenance_service_"
 FLAT_RATE = "gov.dwp.child_maintenance_service.flat_rate.amount"
 
 
-def _simulation(facts, reform=None):
-    person = {"age": {YEAR: 35}, "employment_income": {YEAR: 8_112}}
-    person |= {f"{PREFIX}{name}": {YEAR: value} for name, value in facts.items()}
-    return Simulation(
-        situation={
-            "people": {"person": person},
-            "benunits": {"benunit": {"members": ["person"]}},
-            "households": {
-                "household": {
-                    "members": ["person"],
-                    "country": {YEAR: "ENGLAND"},
-                    "region": {YEAR: "LONDON"},
-                    "tenure_type": {YEAR: "OWNED_OUTRIGHT"},
-                    "council_tax": {YEAR: 0},
-                }
-            },
-        },
-        reform=reform,
-    )
+def _variable(name):
+    return name if name == "country" else f"{PREFIX}{name}"
+
+
+def _simulation(*people, reform=None):
+    """One household for each person, described by the assessed facts given."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for index, facts in enumerate(people):
+        person = f"person {index}"
+        inputs = {"age": {YEAR: 35}, "employment_income": {YEAR: 8_112}}
+        for name, value in facts.items():
+            if name != "country":
+                inputs[_variable(name)] = {YEAR: value}
+        situation["people"][person] = inputs
+        situation["benunits"][f"benunit {index}"] = {"members": [person]}
+        situation["households"][f"household {index}"] = {
+            "members": [person],
+            "country": {YEAR: facts.get("country", "ENGLAND")},
+            "region": {YEAR: "LONDON"},
+            "tenure_type": {YEAR: "OWNED_OUTRIGHT"},
+            "council_tax": {YEAR: 0},
+        }
+    return Simulation(situation=situation, reform=reform)
+
+
+def _simulation_with(name, values, people, way_in):
+    """The people, with the input `name` entered for each of them."""
+    if way_in == "situation":
+        return _simulation(
+            *(
+                facts | {name: value}
+                for facts, value in zip(people, values, strict=True)
+            )
+        )
+    simulation = _simulation(*people)
+    simulation.set_input(_variable(name), YEAR, np.array(values))
+    return simulation
 
 
 def _income_route(income):
@@ -115,14 +134,16 @@ def test_the_rates_do_not_change_income_or_budgets():
         ("shared_care_nights", 51.999999, 52, 18, 51.99999),
         # 21 / 2 - 2 x 7 is below the minimum of 7.
         ("shared_care_nights", 366.00001, 366, 7, 366.0001),
+        # The stored numbers beside 104 are 104 - 0.0000076 and 104 + 0.0000076.
+        ("shared_care_nights", 104.000003, 104, 15, 104.000004),
         # 104 nights: 21 x 5/7 = 15.
         ("qualifying_children", 1.99999999, 2, 15, 1.999999),
     ],
 )
 def test_a_count_is_checked_as_stored(name, entered, stored, after, refused):
-    # This is the limit of storage, not a rule of the scheme. The model keeps about
-    # seven significant digits of a decimal input, so it cannot tell these counts
-    # from the whole numbers beside them. A difference that it can store is refused.
+    # This is the limit of storage, not a rule of the scheme. The model stores a
+    # decimal input as a 32-bit number, and for these counts that is the whole
+    # number beside them. A count that it stores as a fraction is refused.
     simulation = _simulation(_income_route(156) | {name: entered})
     assert simulation.calculate(f"{PREFIX}{name}", YEAR)[0] == stored
     for output, amount in (
@@ -136,6 +157,88 @@ def test_a_count_is_checked_as_stored(name, entered, stored, after, refused):
     simulation = _simulation(_income_route(156) | {name: refused})
     available = f"{PREFIX}weekly_rate_after_shared_care_available"
     assert not simulation.calculate(available, YEAR)[0]
+
+
+def _assert_rates(simulation, output, expected):
+    """`expected` has an amount for each person, or None where there is no rate."""
+    available = {
+        "basic_rate_weekly_component": "basic_rate_component_available",
+    }.get(output, f"{output}_available")
+    assert simulation.calculate(f"{PREFIX}{available}", YEAR).tolist() == [
+        amount is not None for amount in expected
+    ], available
+    assert simulation.calculate(f"{PREFIX}{output}", YEAR).tolist() == pytest.approx(
+        [amount or 0 for amount in expected]
+    ), output
+
+
+WAYS_IN = pytest.mark.parametrize("way_in", ["situation", "set_input"])
+BENEFIT_ROUTE = {
+    "assessed_route": "FLAT_RATE_BENEFIT",
+    "qualifying_children": 2,
+    "shared_care_nights": 0,
+}
+CONFIRMED = _income_route(600) | {
+    "assessed_route": "UNREPORTED",
+    "basic_rate_assessment_confirmed": True,
+}
+
+
+@WAYS_IN
+@pytest.mark.parametrize("name, valid", [("assessed_route", 1), ("country", 0)])
+def test_a_code_outside_the_list_gives_no_rate(name, valid, way_in):
+    # Core refuses an unknown name, but takes any whole number as a code. Codes
+    # 0 to 4 stand for the five routes, and for the four nations and "unknown".
+    cases = [
+        (facts, code)
+        for facts in (BENEFIT_ROUTE, _income_route(156), _income_route(600), CONFIRMED)
+        for code in (-32_768, -1, 5, 99, 32_767)
+    ]
+    # The parent with a valid code still has the rates of the worked household.
+    cases.append((_income_route(156), valid))
+    people, codes = zip(*cases, strict=True)
+    simulation = _simulation_with(name, codes, people, way_in)
+    none = [None] * (len(cases) - 1)
+    _assert_rates(simulation, "weekly_rate", [*none, 21])
+    _assert_rates(simulation, "weekly_rate_after_shared_care", [*none, 15])
+    _assert_rates(simulation, "basic_rate_weekly_component", [*none, None])
+
+
+@WAYS_IN
+@pytest.mark.parametrize(
+    "name, values",
+    [
+        ("assessed_gross_weekly_income", [-np.inf, -1, -0.01, np.inf]),
+        ("qualifying_children", [-np.inf, -1, 0, 1.5, np.inf]),
+        ("relevant_other_children", [-np.inf, -1, -0.5, 0.5, np.inf]),
+        ("shared_care_nights", [-np.inf, -1, -0.5, 0.5, 367, np.inf]),
+    ],
+)
+def test_an_impossible_number_gives_no_rate(name, values, way_in):
+    # Each number is tried on every route that uses it.
+    routes = [(_income_route(156), 21), (_income_route(600), 96), (CONFIRMED, 96)]
+    if name in ("qualifying_children", "shared_care_nights"):
+        for route, rate in (
+            ("FLAT_RATE_BENEFIT", 7),
+            ("FLAT_RATE_BENEFIT_PARTNER_ALSO_PAYS", 3.5),
+            ("NIL_RATE", 0),
+        ):
+            routes.append((BENEFIT_ROUTE | {"assessed_route": route}, rate))
+    cases = [(facts, rate, value) for facts, rate in routes for value in values]
+    people, rates, entered = zip(*cases, strict=True)
+    simulation = _simulation_with(name, entered, people, way_in)
+    none = [None] * len(cases)
+    # The nights matter only after shared care.
+    before = rates if name == "shared_care_nights" else none
+    _assert_rates(simulation, "weekly_rate", before)
+    _assert_rates(simulation, "weekly_rate_after_shared_care", none)
+
+
+@WAYS_IN
+@pytest.mark.parametrize("name", sorted(CONFIRMED))
+def test_a_missing_number_is_refused(name, way_in):
+    with pytest.raises((ValueError, SituationParsingError)):
+        _simulation_with(name, [np.nan], [_income_route(156)], way_in)
 
 
 @pytest.mark.parametrize(
