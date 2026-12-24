@@ -4,6 +4,7 @@ from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
 from policyengine_uk.utils.measurement_branches import BEHAVIOURAL_RESPONSES
 from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
     same_array,
     set_model_value,
     supplied_input,
@@ -351,6 +352,22 @@ def _store_rebalanced_award(sim, year: int, award) -> None:
         records[key] = records[key].view(RebalancedAward)
 
 
+def _stored_rebalanced_award(sim, year: int):
+    """The award this scenario stored for the year, or None if there is none or
+    a caller or other code has stored another value."""
+    name = "uc_LCWRA_element"
+    holder = sim.get_holder(name)
+    period = period_(year)
+    branch_name = holder._branch_storing(period, sim.branch_name)
+    records = getattr(sim, "_model_values", None) or {}
+    record = records.get((name, branch_name, period))
+    if isinstance(record, RebalancedAward) and same_array(
+        record, holder.get_array(period, sim.branch_name)
+    ):
+        return record
+    return None
+
+
 def _stored_rebalanced_awards(sim) -> dict:
     """The awards this scenario stored on ``sim`` that it can work out again,
     by year. An award that a caller or other code stored is not one."""
@@ -358,8 +375,6 @@ def _stored_rebalanced_awards(sim) -> dict:
     system = sim.tax_benefit_system
     if system.variables[name].is_neutralized:
         return {}
-    holder = sim.get_holder(name)
-    records = getattr(sim, "_model_values", None) or {}
     stored = {}
     for year in getattr(sim, "_rebalanced_health_amounts", {}):
         p = system.parameters(str(year)).gov.dwp.universal_credit
@@ -367,12 +382,8 @@ def _stored_rebalanced_awards(sim) -> dict:
             # The formula gives nobody an amount, so it can't show who has the
             # element. A reform to this parameter does not reach these years.
             continue
-        period = period_(year)
-        branch_name = holder._branch_storing(period, sim.branch_name)
-        record = records.get((name, branch_name, period))
-        if isinstance(record, RebalancedAward) and same_array(
-            record, holder.get_array(period, sim.branch_name)
-        ):
+        record = _stored_rebalanced_award(sim, year)
+        if record is not None:
             stored[year] = record
     return stored
 
@@ -436,6 +447,109 @@ def refresh_rebalanced_awards(sim) -> None:
         raise
     # Storing an award counts as an input change, but the awards are now right.
     sim._rebalanced_awards_stale = False
+
+
+def baselines_of(sim) -> list:
+    """``sim``'s baseline, that baseline's own baseline, and so on."""
+    chain = [sim]
+    while True:
+        baseline = getattr(chain[-1], "baseline", None)
+        if baseline is None or any(baseline is known for known in chain):
+            return chain[1:]
+        chain.append(baseline)
+
+
+def _recorded_status(sim, year: int):
+    """The new-claimant status ``sim`` holds as an input for the year, or None.
+    This scenario records one for each year it runs for."""
+    status = sim.get_array(NEW_CLAIMANT_STATUS, year)
+    population = sim.get_variable_population(NEW_CLAIMANT_STATUS)
+    if status is None or not is_supplied_input(
+        population, NEW_CLAIMANT_STATUS, period_(year), status
+    ):
+        return None
+    return np.asarray(status, dtype=bool)
+
+
+def new_claimants_in_populations(sim, donor) -> dict:
+    """Which of ``donor``'s benefit units are new claimants, by year, for the
+    years in which ``sim`` has the rebalancing switched on and ``donor`` does
+    not. ``sim`` is about to take ``donor``'s populations, and neither changes.
+
+    ``donor`` stored no awards for these years, and may hold no status. The
+    status is what a new simulation of the same people would have: the one
+    ``donor`` holds; for a household situation without one, False; for data, the
+    dataset's stored draw against ``sim``'s share. For data without a stored
+    draw it is the one drawn for these benefit units when a baseline of
+    ``donor`` was built, because the model makes that draw only in
+    :func:`add_universal_credit_reform`.
+
+    Raises:
+        ValueError: If none of these gives a status.
+    """
+    already_stored = getattr(donor, "_rebalanced_health_amounts", {})
+    rebalancing = sim.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
+    ids = donor.populations["benunit"].ids
+    statuses, unknown = {}, []
+    for year in getattr(sim, "_rebalanced_health_amounts", {}):
+        if year in already_stored:
+            continue
+        status = _recorded_status(donor, year)
+        if status is None and not built_from_data(donor):
+            status = np.zeros(len(ids), dtype=bool)
+        if status is None:
+            draw_population = donor.get_variable_population(NEW_CLAIMANT_DRAW)
+            if input_source(draw_population, NEW_CLAIMANT_DRAW, year) is not None:
+                status = new_claimants_by_draw(
+                    donor.calculate(NEW_CLAIMANT_DRAW, year),
+                    rebalancing.new_claimant_share(year),
+                )
+        for baseline in baselines_of(donor):
+            if status is None and np.array_equal(
+                baseline.populations["benunit"].ids, ids
+            ):
+                status = _recorded_status(baseline, year)
+        if status is None:
+            unknown.append(year)
+        statuses[year] = status
+    if unknown:
+        raise ValueError(
+            "Cannot take the populations of a simulation of survey data that has "
+            "the Universal Credit rebalancing "
+            "(gov.dwp.universal_credit.rebalancing.active) switched off in "
+            f"{', '.join(map(str, unknown))}, when it is on here or in the "
+            "baseline: nothing says which benefit units are new claimants, who "
+            "get a lower health element. Build this simulation from the dataset "
+            f"instead, or first set {NEW_CLAIMANT_STATUS} for those years on the "
+            "other simulation."
+        )
+    return statuses
+
+
+def fit_awards_to_taken_populations(sim, new_claimants: dict) -> None:
+    """Keep stored awards on ``sim`` only for the years in which it has the
+    rebalancing switched on, and for every such year, after it has taken the
+    populations of another simulation.
+
+    ``new_claimants`` is what :func:`new_claimants_in_populations` gave before
+    ``sim`` took them. An element that a caller entered stays in every year.
+    """
+    name = "uc_LCWRA_element"
+    if sim.tax_benefit_system.variables[name].is_neutralized:
+        return
+    own_years = getattr(sim, "_rebalanced_health_amounts", {})
+    for year in REBALANCING_YEARS:
+        if year not in own_years and _stored_rebalanced_award(sim, year) is not None:
+            # The other simulation's award. Here the formula gives the element.
+            sim.delete_arrays(name, year)
+    for year, status in new_claimants.items():
+        if sim.get_array(NEW_CLAIMANT_STATUS, year) is None:
+            sim.set_input(NEW_CLAIMANT_STATUS, year, status)
+        if sim.get_array(name, year) is None:
+            # Nil until the next calculation, which works out the award.
+            count = sim.get_variable_population(name).count
+            _store_rebalanced_award(sim, year, np.zeros(count))
+            sim._rebalanced_awards_stale = True
 
 
 def add_universal_credit_reform(sim: Microsimulation):

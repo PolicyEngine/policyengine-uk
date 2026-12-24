@@ -928,17 +928,19 @@ class Simulation(CoreSimulation):
         inputs yet, leave ``baseline`` as it was.
 
         The stored Universal Credit health elements are worked out again
-        under each simulation's own policy, for the years in which both
-        simulations have the rebalancing switched on. In a year with it on in
-        only one of them, the element is the one the other left: its stored
-        amount, or none, and then the formula's amount for new claimants.
+        under each simulation's own policy, including which years it has the
+        rebalancing switched on in. Who is a new claimant is an input, so a
+        status the other simulation holds stays. For survey data in a year with
+        the rebalancing off there, see
+        ``uc_reform.new_claimants_in_populations``.
 
         Raises:
             ValueError: If the other simulation is a household subset
                 (``utils.household_subset``), whose dataset holds households
                 its populations leave out, or a branch with inputs of its own
-                that this simulation would not read. This simulation is left
-                as it was.
+                that this simulation would not read, or if nothing says which
+                benefit units are new claimants in a year this simulation or
+                its baseline needs it for. This simulation is left as it was.
         """
         donor = populations[self.tax_benefit_system.person_entity.key].simulation
         if donor is self:
@@ -950,6 +952,18 @@ class Simulation(CoreSimulation):
                 "simulation from a dataset of the households to keep, and take "
                 "its populations."
             )
+        new_claimants = {}
+        if isinstance(donor, Simulation):
+            from policyengine_uk.scenarios.uc_reform import (
+                baselines_of,
+                fit_awards_to_taken_populations,
+                new_claimants_in_populations,
+            )
+
+            new_claimants = new_claimants_in_populations(self, donor)
+            for baseline in baselines_of(self):
+                # Each takes these populations too: refuse before any changes.
+                new_claimants_in_populations(baseline, donor)
         previous = getattr(self, "populations", {})
         previous_holders = {
             name: holder
@@ -1007,6 +1021,7 @@ class Simulation(CoreSimulation):
             # They hold the replaced populations.
             self.branches = {}
         if isinstance(donor, Simulation):
+            fit_awards_to_taken_populations(self, new_claimants)
             self._adopt_data_records(donor)
             if (
                 donor._rebalanced_awards_stale
