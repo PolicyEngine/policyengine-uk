@@ -1055,3 +1055,151 @@ smoke_free_premises_scotland_discounted:
     metadata:
       unit: currency-GBP
       label: "Smoke-free premises fixed penalty, Scotland, paid within 15 days"
+ni_unregistered_premises_paid_within_14_days:
+  description: "The Northern Ireland fixed penalty for unregistered or wrong premises, or restricted areas, paid within the first 14 days of the 28-day period: £375, the £500 penalty reduced by 25% (Tobacco Retailers Act (Northern Ireland) 2014 s.12(9)). Enter each notice once, at the stage paid."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for unregistered or wrong premises, or restricted areas, paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas, paid within 14 days in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas, paid within 14 days."
+    values:
+      2022-02-01:
+        value: 375
+        metadata:
+          reference:
+            - title: "Tobacco Retailers Act (Northern Ireland) 2014 s.12(9): reduced by 25% if paid within the first 14 days (in operation from 1 July 2016)"
+              href: https://www.legislation.gov.uk/nia/2014/4/section/12
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, unregistered or wrong premises, or restricted areas, paid within 14 days"
+ni_underage_and_proxy_sales_paid_within_14_days:
+  description: "The Northern Ireland fixed penalty for underage, proxy, vending or loose cigarette sales, paid within the first 14 days of the 28-day period: £187.50, the £250 penalty reduced by 25% (Tobacco Retailers Act (Northern Ireland) 2014 s.12(9)). Enter each notice once, at the stage paid."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for underage, proxy, vending or loose cigarette sales, paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales, paid within 14 days in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales, paid within 14 days."
+    values:
+      2022-02-01:
+        value: 187.5
+        metadata:
+          reference:
+            - title: "Tobacco Retailers Act (Northern Ireland) 2014 s.12(9): reduced by 25% if paid within the first 14 days (in operation from 1 July 2016)"
+              href: https://www.legislation.gov.uk/nia/2014/4/section/12
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, underage, proxy, vending or loose cigarette sales, paid within 14 days"
+ni_notice_display_paid_within_14_days:
+  description: "The Northern Ireland fixed penalty for notice or display failures, paid within the first 14 days of the 28-day period: £75, the £100 penalty reduced by 25% (Tobacco Retailers Act (Northern Ireland) 2014 s.12(9)). Enter each notice once, at the stage paid."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, notice or display failures, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for notice or display failures, paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, notice or display failures, paid within 14 days in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, notice or display failures, paid within 14 days."
+    values:
+      2022-02-01:
+        value: 75
+        metadata:
+          reference:
+            - title: "Tobacco Retailers Act (Northern Ireland) 2014 s.12(9): reduced by 25% if paid within the first 14 days (in operation from 1 July 2016)"
+              href: https://www.legislation.gov.uk/nia/2014/4/section/12
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, notice or display failures, paid within 14 days"
+ni_failure_to_notify_paid_within_14_days:
+  description: "The Northern Ireland fixed penalty for failure to notify changes, paid within the first 14 days of the 28-day period: £37.50, the £50 penalty reduced by 25% (Tobacco Retailers Act (Northern Ireland) 2014 s.12(9)). Enter each notice once, at the stage paid."
+  metadata:
+    label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: The enforcement authority
+      nations: UK
+      units:
+        input:
+          label: "Northern Ireland fixed penalty notices for failure to notify changes, paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-02-01: true
+    metadata:
+      unit: bool
+      label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes, paid within 14 days in force"
+  amount:
+    description: "Tobacco fixed penalty, Northern Ireland, failure to notify changes, paid within 14 days."
+    values:
+      2022-02-01:
+        value: 37.5
+        metadata:
+          reference:
+            - title: "Tobacco Retailers Act (Northern Ireland) 2014 s.12(9): reduced by 25% if paid within the first 14 days (in operation from 1 July 2016)"
+              href: https://www.legislation.gov.uk/nia/2014/4/section/12
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2026 (SR 2026/171), Schedule; same amounts in SR 2021/331 from 1 Feb 2022"
+              href: https://www.legislation.gov.uk/nisr/2026/171/made
+            - title: "Tobacco Retailer (Fixed Penalty) (Amount) (Amendment) Regulations (Northern Ireland) 2021 (SR 2021/331): the same amounts from 1 February 2022"
+              href: https://www.legislation.gov.uk/nisr/2021/331/made
+    metadata:
+      unit: currency-GBP
+      label: "Tobacco fixed penalty, Northern Ireland, failure to notify changes, paid within 14 days"
