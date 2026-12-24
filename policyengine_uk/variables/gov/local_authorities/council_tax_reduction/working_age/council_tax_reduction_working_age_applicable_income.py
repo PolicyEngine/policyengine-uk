@@ -62,7 +62,10 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         "Credit unearned income) plus the Universal Credit award. So did a "
         "Scottish one before April 2022, with no earnings disregard, tariff "
         "income or childcare deduction of the scheme's own (SSI 2012/303 regs "
-        "26, 28(1A) and 39(1A)). Everyone "
+        "26, 28(1A) and 39(1A)). The model has no input for the two amounts "
+        "that regulation 26 leaves out: transitional severe disability "
+        "premium payments from 26 November 2019, and the £500 payment to NHS "
+        "and social care workers from 25 February 2021. Everyone "
         "else counts net earnings less disregards, unearned income (in "
         "Wales, and in Scotland before April 2022, less tax on it), tariff "
         "income from capital "
@@ -134,12 +137,19 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         # award (WSI 2013/3029 Sch 6 para 9; SSI 2012/303 reg 26). Without it,
         # tax comes off unearned income, and childcare charges off earnings
         # and then tax credits.
-        wales_or_earlier_scotland = wales | uses_pre_2022_scottish_ctr(
-            benunit, period, parameters
-        )
+        earlier_scotland = uses_pre_2022_scottish_ctr(benunit, period, parameters)
+        wales_or_earlier_scotland = wales | earlier_scotland
         uses_award_income = wales_or_earlier_scotland & has_universal_credit
         own_rules_net_of_tax = wales_or_earlier_scotland & ~has_universal_credit
-        award_income = earnings + benunit("uc_unearned_income", period) + award
+        # Reg 26(1)(a) takes the calculation made for the award, so the model
+        # reads the family's Universal Credit earnings, which can be entered,
+        # and not a sum of each person's.
+        award_earnings = where(
+            earlier_scotland,
+            benunit("uc_earned_income_before_work_allowance", period),
+            earnings,
+        )
+        award_income = award_earnings + benunit("uc_unearned_income", period) + award
         disregard = benunit(
             "council_tax_reduction_working_age_earnings_disregard", period
         )
