@@ -5,6 +5,10 @@ parameters or on a single dated value. An index.yaml that only names or
 configures a folder has no values, so it needs none. gov/contrib holds
 proposals rather than current policy, so it is left out.
 
+A reference names a source if it holds a link, or names a law with its year. Any
+other publication needs its link. The test can't tell whether the source is the
+right one.
+
 The files listed here have no reference yet. All but one hold a modelling choice
 or a switch that no law sets, and say so in their description. Housing Benefit
 take-up is the other: its description says that no formula reads it. Don't add a
@@ -12,6 +16,7 @@ file for a rule or a published figure: give it a reference. Remove a file from
 the list when it gets one.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -43,6 +48,12 @@ STILL_WITHOUT_A_REFERENCE = {
 }
 
 
+# "Finance Act 2003", "The Tax Credits (Income) Regulations 2002 s. 3" or "Rates
+# (Northern Ireland) Order 1977": a name, the kind of law, any place and the year.
+_LAW = re.compile(r"[A-Za-z)] (Act|Regulations|Order|Rules)( \([^()]+\))* [12]\d{3}\b")
+_LINK = re.compile(r"https?://[\w-]+(\.[\w-]+)+")
+
+
 class _Loader(yaml.SafeLoader):
     """Read dates as text, so the timeless year 0000 loads, and nulls as nulls."""
 
@@ -66,13 +77,14 @@ def _mappings(node, skip=()):
 
 
 def _cites_a_source(reference):
-    """Whether a reference names a source: a title, a link or plain text with a
-    letter in it. A date, a number, a blank or a null names none."""
+    """Whether a reference, or its title or href, holds a link or names a law."""
     if isinstance(reference, dict):
         return any(_cites_a_source(reference.get(key)) for key in ("title", "href"))
     if isinstance(reference, list):
         return any(_cites_a_source(entry) for entry in reference)
-    return isinstance(reference, str) and any(map(str.isalpha, reference))
+    return isinstance(reference, str) and bool(
+        _LINK.search(reference) or _LAW.search(reference)
+    )
 
 
 def _lacks_a_reference(text):
@@ -108,7 +120,7 @@ def test_no_other_parameter_file_lacks_a_reference():
     }
     new = sorted(lacking - STILL_WITHOUT_A_REFERENCE)
     assert not new, (
-        "these parameter files have values but no reference: "
+        "these parameter files have values but no reference that names a source: "
         f"{new}. Add metadata.reference with the title and link of an official "
         "source that gives the values."
     )
@@ -148,6 +160,21 @@ def test_no_other_parameter_file_lacks_a_reference():
             "  reference: [{title: null, note: To be found}]\n",
             True,
         ),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: none\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: TBD\n", True),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n  reference: 2026-04-06T00:00:00Z\n",
+            True,
+        ),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: 6 April 2026\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: 1e3\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: https://\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: Order 2026\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: {title: Act}\n", True),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n  reference: {title: none, href: none}\n",
+            True,
+        ),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: https://a.uk\n", False),
         ("values:\n  2026-04: 1\nmetadata:\n  reference: https://a.uk\n", False),
         (
@@ -158,7 +185,21 @@ def test_no_other_parameter_file_lacks_a_reference():
             "brackets:\n- rate: {values: {2026-04-06: 1}, reference: https://a.uk}\n",
             False,
         ),
-        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: {title: Act}\n", False),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n"
+            "  reference: {title: Finance Act 2003}\n",
+            False,
+        ),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n"
+            "  reference: The Tax Credits (Income) Regulations 2002 s. 3\n",
+            False,
+        ),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n"
+            "  reference: Social Security Act (Northern Ireland) 1998\n",
+            False,
+        ),
         ("metadata:\n  label: Ofgem\n", False),
         ("metadata:\n  label: Ofgem\n  changes:\n    2026-01-01: revised\n", False),
     ],
@@ -179,11 +220,22 @@ def test_no_other_parameter_file_lacks_a_reference():
         "date-as-a-reference",
         "entry-with-only-a-date",
         "entry-with-only-a-note",
+        "none-as-a-reference",
+        "placeholder-as-a-reference",
+        "timestamp-as-a-reference",
+        "written-date-as-a-reference",
+        "exponent-as-a-reference",
+        "link-without-a-site",
+        "kind-of-law-without-a-name",
+        "title-that-names-no-law",
+        "entry-of-placeholders",
         "reference-on-the-file",
         "month-key-with-a-reference",
         "reference-on-a-value",
         "reference-in-a-bracket",
-        "title-without-a-link",
+        "title-that-names-a-law",
+        "text-that-names-a-law",
+        "law-with-its-place-before-the-year",
         "index-without-values",
         "index-with-a-dated-note",
     ],
