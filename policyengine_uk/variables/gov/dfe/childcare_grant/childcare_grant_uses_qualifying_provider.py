@@ -9,7 +9,9 @@ class childcare_grant_uses_qualifying_provider(Variable):
         "Whether the student's childcare provider satisfies Childcare Grant rules. "
         "By default the model excludes care by a nanny in academic years "
         "beginning on or after 1 August 2026. Enter true for a student whose "
-        "nanny is accepted because of exceptional circumstances."
+        "nanny is accepted because of exceptional circumstances. If it is "
+        "entered for one student, enter it for every student in the "
+        "simulation: anyone left out counts as false."
     )
     definition_period = YEAR
     set_input = set_input_dispatch_by_period
