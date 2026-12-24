@@ -499,8 +499,8 @@ def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
 REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
-        # An individual no-earnings baseline fact for CTR; the tax calculation
-        # still routes aggregate allowances through the signed CPS transfer.
+        # The allowance without earnings, held while CTR leaves out income.
+        # Its tax still reads the total through the signed CPS transfer.
         "council_tax_reduction_income_tax_on_other_counted_income.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).
@@ -517,8 +517,8 @@ REVIEWED_READERS = {
         "unused_personal_allowance.py": 1,
     },
     "marriage_allowance": {
-        # Retain the actual baseline receipt, including supplied values. CPS
-        # tax readers keep covered statutory credit masked in the residual.
+        # The receipt without earnings, held in the same way. The CPS tax
+        # readers still leave it out for covered couples.
         "council_tax_reduction_income_tax_on_other_counted_income.py": 1,
         "income_tax.py": 3,
         "income_tax_allocation.py": 1,
@@ -706,4 +706,35 @@ def test_ctr_relief_facts_preserve_cps_transfer_and_supplied_statutory_receipt(
     assert simulation.calculate("personal_allowance", year).tolist() == personal
     assert simulation.calculate("marriage_allowance", year).tolist() == [1_260, 0]
     assert simulation.input_variables == original_inputs
+    assert simulation.branches == {}
+
+
+def test_ctr_relief_facts_keep_the_debit_behind_supplied_allowances():
+    """Holding the Personal Allowance keeps a supplied total's £570 debit.
+
+    The first spouse has £124,000, so £570 of Personal Allowance. The supplied
+    total is after a transfer took all of it, and the CPS reform restores it.
+    Tax on the £123,000 pension is £37,700 x 20% + £84,730 x 40% = £41,432.
+    The £1,000 of interest is uncounted and bears £500 x 40% = £200. The
+    second spouse pays (£30,000 - £12,570) x 20% = £3,486.
+    """
+    year = 2026
+    simulation = supplied_tapered_debit(
+        couple(
+            year,
+            {
+                "age": 68,
+                "private_pension_income": 123_000,
+                "savings_interest_income": 1_000,
+            },
+            {"age": 68, "private_pension_income": 30_000},
+        ),
+        EXPANDED,
+    )
+    assert simulation.calculate(
+        "income_tax_before_winter_fuel_payment_charge", year
+    ) == pytest.approx([41_632, 3_486, 0], abs=0.01)
+    assert simulation.calculate(
+        "council_tax_reduction_income_tax_on_other_counted_income", year
+    ) == pytest.approx([41_432, 3_486, 0], abs=0.01)
     assert simulation.branches == {}

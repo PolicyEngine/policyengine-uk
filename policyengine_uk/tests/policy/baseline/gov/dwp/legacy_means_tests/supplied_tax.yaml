@@ -143,12 +143,15 @@
     council_tax_reduction_tax_deduction: 600
     council_tax_reduction: 478.84
 
-- name: A joint deduction reflects the Marriage Allowance transfer without interest
+- name: Excluded interest does not create a Marriage Allowance transfer
   # ITA 2007 ss 55B–55C and SI 2012/2885 Sch 1 paras 11 and 17(13).
-  # Neither partner has earnings. Actual tax is £0 + £300. Removing
-  # interest allows a £1,260 transfer. Tax becomes 20% × (£12,000 -
-  # £11,310) = £138 and £300 - £252 = £48. Deduct £186. The award
-  # is £2,000 - 20% × (£26,070 - £186 - £19,934.20) = £810.04.
+  # Neither partner has earnings, so the actual tax of £0 + £300 applies.
+  # A £1,260 transfer would cost the first partner £138 on the pension
+  # and £138 on interest above the £4,310 of starting band left and the
+  # £1,000 savings allowance. That is more than the £252 it saves, so the
+  # couple does not elect. The £300 is payable on the second partner's
+  # pension, which counts, so deduct £300. The award is
+  # £2,000 - 20% × (£26,070 - £300 - £19,934.20) = £832.84.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -178,15 +181,17 @@
         local_authority: MAIDSTONE
         council_tax: 2_000
   output:
-    council_tax_reduction_tax_deduction: 186
-    council_tax_reduction: 810.04
+    marriage_allowance: [0, 0]
+    council_tax_reduction_tax_deduction: 300
+    council_tax_reduction: 832.84
 
-- name: Combine signed Marriage Allowance effects before flooring the deduction
-  # ITA 2007 ss 55B–55C and SI 2012/2885 Sch 1 paras 11 and 17(13).
-  # Removing interest increases one partner's tax by £138 and cuts
-  # the other's by £252. Apply both changes to their supplied actual
-  # tax. (£200 + £138) + (£100 - £252) = £186. With only £100
-  # supplied between them, the deduction is max(0, £100 - £114) = £0.
+- name: Combine the partners' supplied tax before flooring the deduction
+  # SI 2012/2885 Sch 1 paras 11 and 17(13). The first couple's interest
+  # bears no tax and creates no Marriage Allowance transfer, so deduct
+  # their supplied £200 + £100 = £300.
+  # The third person's interest bears 20% × (£8,000 - £3,500 - £1,000)
+  # = £700, which is £100 more than the £600 supplied. Combine that
+  # with the partner's £300: £600 - £700 + £300 = £200.
   period: 2026
   input:
     people:
@@ -203,15 +208,15 @@
         would_claim_marriage_allowance: true
       third:
         age: 72
-        private_pension_income: 12_000
-        savings_interest_income: 6_000
-        income_tax_before_winter_fuel_payment_charge: 0
-        would_claim_marriage_allowance: true
+        private_pension_income: 14_070
+        savings_interest_income: 8_000
+        income_tax_before_winter_fuel_payment_charge: 600
+        would_claim_marriage_allowance: false
       fourth:
         age: 72
         private_pension_income: 14_070
-        income_tax_before_winter_fuel_payment_charge: 100
-        would_claim_marriage_allowance: true
+        income_tax_before_winter_fuel_payment_charge: 300
+        would_claim_marriage_allowance: false
     benunits:
       couple:
         members: [first, second]
@@ -227,8 +232,8 @@
         members: [third, fourth]
         region: SOUTH_EAST
   output:
-    council_tax_reduction_tax_deduction: [186, 0]
-    council_tax_reduction_income_tax_on_other_counted_income: [338, -152, 138, -152]
+    council_tax_reduction_tax_deduction: [300, 200]
+    council_tax_reduction_income_tax_on_other_counted_income: [200, 100, -100, 300]
 
 - name: A property allowance election can depend on another benefit unit's trade
   # SI 2025/969 regs 3 and 4. Without the trade the couple gets

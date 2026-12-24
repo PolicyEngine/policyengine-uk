@@ -31,9 +31,10 @@ NATURAL_FACTS = {
 }
 
 
-def pensioner_simulation(*, tagged):
+def pensioner_simulation(*, tagged, wages=0):
     person = {
         "age": {YEAR: 70},
+        "employment_income": {YEAR: wages},
         "state_pension": {YEAR: 13_036},
         "miscellaneous_income": {YEAR: 600},
     }
@@ -94,7 +95,7 @@ def test_excluded_tagged_miscellaneous_income_retains_natural_relief_facts():
 
 
 def test_mixed_ordinary_and_tagged_miscellaneous_income_retains_relief_facts():
-    """Separate claims price ordinary misc at213.20 and excluded tagged misc at93.20."""
+    """Separate claims price ordinary misc at 213.20 and excluded tagged misc at 93.20."""
     people = {
         name: {
             "age": {YEAR: 70},
@@ -145,19 +146,19 @@ def test_mixed_ordinary_and_tagged_miscellaneous_income_retains_relief_facts():
     assert actual == pytest.approx([213.20, 93.20], abs=0.01, rel=0)
 
 
-def test_tagged_miscellaneous_income_preserves_supplied_native_pc_assessment():
-    """Preserve the assessed500, removing only213.20-93.20=120: deduction380."""
-    simulation = pensioner_simulation(tagged=True)
-    facts = natural_relief_facts(simulation)
-    assert facts == pytest.approx(NATURAL_FACTS, abs=0.01, rel=0)
+@pytest.mark.parametrize("wages, expected", [(500, 380), (0, 93.20)])
+def test_tagged_miscellaneous_income_and_a_supplied_assessment(wages, expected):
+    """The excluded tag bears 213.20 - 93.20 = 120 of tax.
 
+    With wages, take it off the 500 supplied for tax without earnings: 380.
+    With no wages in the household, the means tests use the actual tax and
+    not the supplied assessment: 213.20 - 120 = 93.20.
+    """
+    simulation = pensioner_simulation(tagged=True, wages=wages)
     assessment = "pension_credit_income_tax_without_earnings"
     simulation.set_input(assessment, YEAR, [500.0])
-    assert simulation.get_array(assessment, YEAR).tolist() == [500.0]
-    assert natural_relief_facts(simulation) == pytest.approx(facts, abs=0.01, rel=0)
 
     actual = float(simulation.calculate(CTR_TAX, YEAR)[0])
+    assert actual == pytest.approx(expected, abs=0.01, rel=0)
     assert simulation.get_array(assessment, YEAR).tolist() == [500.0]
-    assert natural_relief_facts(simulation) == pytest.approx(facts, abs=0.01, rel=0)
     assert simulation.branches == {}
-    assert actual == pytest.approx(380.0, abs=0.01, rel=0)

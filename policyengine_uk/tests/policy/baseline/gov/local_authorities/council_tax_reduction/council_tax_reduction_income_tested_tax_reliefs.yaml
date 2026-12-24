@@ -108,11 +108,11 @@
     savings_interest_income: 100
     region: NORTH_WEST
   output:
-    # Savings100 are at the nil starting rate. Actual nonsavings tax is
+    # The 100 of savings is at the nil starting rate. Actual nonsavings tax is
     # (13,636 - 12,570) x 20% = 213.20, with no PTA.
     # Without earnings PTA = 94 - (13,136 - 13,036.40)/3 = 60.80,
-    # leaving 93.20 - 60.80 = 32.40. Earnings carry 180.80; the other
-    # counted income carries 32.40. Their sum must be 213.20, not274.
+    # leaving 93.20 - 60.80 = 32.40. Earnings carry 180.80 and the other
+    # counted income carries 32.40. Together they are 213.20.
     pension_tax_allowance: 0
     income_tax: 213.20
     pension_credit_income_tax_without_earnings: 32.40
@@ -129,8 +129,8 @@
     savings_interest_income: 150.40
     region: NORTH_WEST
   output:
-    # Total13,186.40 is150 over the threshold:94-150/3=44.
-    # Savings remain within the nil starting rate;93.20-44=49.20.
+    # Total income of 13,186.40 is 150 over the threshold: 94 - 150 / 3 = 44.
+    # The savings are within the nil starting rate: 93.20 - 44 = 49.20.
     pension_tax_allowance: 44
     income_tax: 49.20
     council_tax_reduction_income_tax_on_other_counted_income: 49.20
@@ -159,8 +159,8 @@
     uses_property_allowance: false
     region: NORTH_WEST
   output:
-    # Actual Step5 tax86+24=110, property-basic-rate finance relief24, PTA72.80.
-    # After property disappears its relief is0;86-72.80=13.20.
+    # Step 5 tax is 86 + 24 = 110, finance relief is 24 and the PTA 72.80.
+    # Without the property its relief is nil: 86 - 72.80 = 13.20.
     property_finance_cost_relief: 24
     pension_tax_allowance: 72.80
     income_tax: 13.20
@@ -177,8 +177,8 @@
     uses_property_allowance: false
     region: NORTH_WEST
   output:
-    # The Personal Allowance covers the pension and570 of property profit.
-    # Property tax430x24%=103.20, less94PTA, gives9.20actualtax.
+    # The Personal Allowance covers the pension and 570 of property profit.
+    # Property tax is 430 x 24% = 103.20, less the 94 PTA: 9.20.
     # The pension alone has no tax left to offset with the PTA.
     pension_tax_allowance: 94
     income_tax: 9.20
@@ -194,8 +194,8 @@
     married_couples_allowance: 10_000
     region: NORTH_WEST
   output:
-    # The actual supplied MCA is10,000x10%=1,000. Preserve it alongside
-    # the actual2,570PA:3,486countedpensiontax-1,000=2,486.
+    # The supplied MCA gives 10,000 x 10% = 1,000. With the actual 2,570
+    # Personal Allowance the pension bears 3,486 - 1,000 = 2,486.
     personal_allowance: 2_570
     married_couples_allowance_deduction: 1_000
     council_tax_reduction_income_tax_on_other_counted_income: 2_486
@@ -236,9 +236,9 @@
     savings_interest_income: 100
     region: NORTH_WEST
   output:
-    # The unmodified PC top-slice route removes the actual profit tax.
-    # The schemes replace it with notionaltax(20,000-12,570)x20%=1,486.
-    # Other-countedtax32.40 therefore gives a total deduction1,518.40.
+    # The top-slice convention takes off the actual tax on profit. The
+    # schemes deduct notional tax of (20,000 - 12,570) x 20% = 1,486.
+    # With 32.40 on the other counted income the deduction is 1,518.40.
     pension_credit_income_tax_without_earnings: 32.40
     pension_credit_self_employment_deductions: 1_486
     council_tax_reduction_income_tax_on_other_counted_income: 32.40
@@ -264,7 +264,7 @@
         members: [person1, person2]
         region: NORTH_WEST
   output:
-    #1260transferx20%=252, so1486-252=1234on the countedpension.
+    # 1,260 x 20% = 252, so the pension bears 1,486 - 252 = 1,234.
     marriage_allowance: [1_260, 0]
     council_tax_reduction_income_tax_on_other_counted_income: [1_234, 0]
 
@@ -288,7 +288,7 @@
         members: [person1, person2]
         region: NORTH_WEST
   output:
-    # ITA 2007 ss55C(1)(c),55B(4)-(6),12: the donor remains a higher-rate
+    # ITA 2007 ss 12, 55B(4)-(6) and 55C(1)(c): the donor remains a higher-rate
     # savings taxpayer after a hypothetical transfer, so cannot elect.
     marriage_allowance: [0, 0]
     council_tax_reduction_income_tax_on_other_counted_income: [1_486, 0]
@@ -341,7 +341,8 @@
     savings_interest_income: 600
     region: NORTH_WEST
   output:
-    #2028threshold13478.40,fullPTA182: remaining129.4667 exceeds93.20tax.
+    # The 2028 threshold is 13,478.40 and the full PTA 182. The tapered
+    # 129.47 is more than the 93.20 of tax.
     pension_tax_allowance: 93.20
     income_tax: 0
     council_tax_reduction_income_tax_on_other_counted_income: 0
@@ -371,9 +372,9 @@
     uses_property_allowance: false
     region: SCOTLAND
   output:
-    # Enacted2026Scottishstarter19%; the financecreditisUKbasic20%.
-    # Tax530x19%-20=80.70. Removing propertyleaves430x19%=81.70,
-    # but only80.70tax ispayable. PTAisinactivein2026.
+    # The Scottish starter rate is 19% and the finance relief is at 20%.
+    # Tax is 530 x 19% - 20 = 80.70. The pension alone would bear
+    # 430 x 19% = 81.70, but only 80.70 is payable. No PTA in 2026.
     property_finance_cost_relief: 20
     pension_tax_allowance: 0
     income_tax: 80.70
@@ -392,8 +393,8 @@
     uses_property_allowance: false
     region: SCOTLAND
   output:
-    # Actualtax1130x19%-20=194.70. Without earningsactualtax80.70;
-    # earningscarry114. Togetherdeduct194.70, not195.70.
+    # Tax is 1,130 x 19% - 20 = 194.70, and 80.70 without the earnings.
+    # The earnings carry 114, so the deduction is 194.70.
     income_tax: 194.70
     pension_credit_income_tax_without_earnings: 80.70
     pension_credit_employment_income_tax: 114
@@ -412,8 +413,29 @@
     income_tax_charges: 500
     region: SCOTLAND
   output:
-    # Taxonincome80.70 plus500Step7charges. The charge cannot
-    # raisethe80.70allocationceiling for taxoncountedincome.
+    # Tax on income is 80.70, with 500 of Step 7 charges on top. The
+    # charges cannot raise the 80.70 limit on tax on counted income.
     income_tax_before_winter_fuel_payment_charge: 580.70
     council_tax_reduction_income_tax_on_other_counted_income: 80.70
     council_tax_reduction_tax_deduction: 80.70
+
+- name: Case 24, a disregarded pension share does not create a Pension Tax Allowance.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    private_pension_income: 13_636
+    # SI 2012/2885 Sch 5 para 22: at 10,000 of capital the 600 is left out.
+    part_2_capital_income: 600
+    part_2_capital_income_in_private_pension: 600
+    part_2_capital_value: 10_000
+    region: NORTH_WEST
+  output:
+    # Total income of 13,636 is above 13,036.40 + 3 x 94, so no PTA. Tax is
+    # (13,636 - 12,570) x 20% = 213.20, of which the 600 bears 120. The
+    # 13,036 that counts bears 93.20.
+    pension_tax_allowance: 0
+    income_tax: 213.20
+    council_tax_reduction_income_tax_on_other_counted_income: 213.20
+    council_tax_reduction_tax_deduction: 93.20
+    council_tax_reduction_applicable_income: 12_942.80
