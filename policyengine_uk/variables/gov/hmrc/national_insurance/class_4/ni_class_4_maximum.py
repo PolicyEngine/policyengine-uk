@@ -30,7 +30,16 @@ class ni_class_4_maximum(Variable):
         class_2_weeks_addition = 53 * ni.class_2.flat_rate * includes_class_2
         step_3 = step_2 + class_2_weeks_addition
         class_2_contributions = person("ni_class_2", period) * includes_class_2
-        primary_class_1_contributions = person("ni_class_1_employee_primary", period)
+        # Step Four takes off contributions paid. The component leaves out the
+        # age test in ni_class_1_employee, and someone past State Pension age
+        # on 6 October can still have paid Class 2 (ni_class_2_weeks). With
+        # neither class payable the maximum is not applied (ni_class_4), and
+        # this variable keeps the component.
+        primary_class_1_contributions = where(
+            person("ni_liable", period) | (person("ni_class_2", period) == 0),
+            person("ni_class_1_employee_primary", period),
+            0,
+        )
         step_4_raw = step_3 - class_2_contributions - primary_class_1_contributions
         step_4 = max_(step_4_raw, 0)
         # Case 1: Step Four exceeds primary Class 1 + Class 2 + main-rate
