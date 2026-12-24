@@ -90,7 +90,9 @@ def _london_childcare_child(benunit, period, london_rate):
         benunit.project(london_rate("disabled_childcare_last_age")),
         benunit.project(london_rate("childcare_last_age")),
     )
-    return working_age_child(person, period) & (person("age", period) <= last_age)
+    # An age of 15.5 is a child aged 15 with six months since the birthday.
+    whole_years = np.floor(person("age", period))
+    return working_age_child(person, period) & (whole_years <= last_age)
 
 
 def _london_childcare_charges(
@@ -225,10 +227,14 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "apart from reported benefit suspensions. "
         "An award of Working Tax Credit with the 30-hour element also "
         "meets the London work condition while tax credits are in force. "
-        "In Merton a couple with a child meet the work condition at 16 hours "
-        "only where the claim keeps the family premium "
+        "In Newham a couple with a child meet the work condition if one of "
+        "them works 16 hours. In Merton having a child is enough only where "
+        "the claim keeps the family premium "
         "(council_tax_reduction_family_premium_protected, Schedule 3 "
-        "paragraph 4A). "
+        "paragraph 4A), and in Kingston upon Thames it never is, because no "
+        "claim keeps the premium. The other routes, such as a disabled "
+        "worker, an ESA component or 30 hours at 25 or over, do not need the "
+        "premium. "
         "The model does not track the eight weeks after a carer benefit ends. "
         "Scotland applies the disregards to Universal Credit earnings too, "
         "without the £17.10. Wales and the London schemes use the Secretary "
