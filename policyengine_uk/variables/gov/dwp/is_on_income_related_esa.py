@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
+    holds_entered_esa_award,
     is_payee_of_couple_award,
     own_report_is_paid,
 )
@@ -15,7 +16,9 @@ class is_on_income_related_esa(Variable):
         'him"; the council tax reduction schemes use the same definition). A '
         "couple's award is paid to the claimant, not the partner: of the "
         "claimant and partner, only the payee is on it, meaning the one who "
-        "reports the award, or the claimant where neither does, and only while "
+        "reports the award, or the claimant where neither does "
+        "(holds_entered_esa_award: a member who can claim it, given both "
+        "members' age and work, before one who cannot), and only while "
         "their award (claimant_or_partner_esa_income) is positive. A member "
         "who has reached pensionable age cannot be the claimant (Welfare Reform "
         "Act 2007 s.1(3)(c)), so where the other member has not, only the "
@@ -58,7 +61,11 @@ class is_on_income_related_esa(Variable):
         couple_award = (
             person.benunit("claimant_or_partner_esa_income", period) > 0
         ) & is_payee_of_couple_award(
-            person, period, "esa_income_reported", can_claim=~pensionable_age
+            person,
+            period,
+            "esa_income_reported",
+            can_claim=~pensionable_age,
+            entered_holder=holds_entered_esa_award(person, period),
         )
         # Their own claim, on their own report, work and age alone (WRA 2007
         # s.1(3)(c): a claimant who has reached pensionable age has no
