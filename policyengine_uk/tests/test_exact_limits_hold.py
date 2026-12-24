@@ -11,7 +11,8 @@ Childcare Offer for Wales, whose guidance is not there.
 Amounts 1% either side of the limit are tested too, with no exceptions.
 
 ``KNOWN_FAILURES`` names the limits that go wrong (issue #3292), and whether it
-is just below the limit, exactly on it or just above it. The test fails when
+is just below the limit, exactly on it or just above it, with the amount split
+or in one input ("undivided"). The test fails when
 anything else goes wrong, and when something named no longer does, so the list
 only shrinks unless someone adds to it. Don't.
 """
@@ -33,14 +34,14 @@ KNOWN_FAILURES = {
     "benefit cap earnings exemption": {"exact"},
     "Working Tax Credit, 24 joint hours": {"exact"},
     "Working Tax Credit, 30 joint hours": {"exact"},
-    "Parents' Learning Allowance income": {"exact"},
-    "Adult Dependants' Grant income": {"exact"},
+    "Parents' Learning Allowance income": {"exact", "exact, undivided"},
+    "Adult Dependants' Grant income": {"exact", "exact, undivided"},
     "pension annual allowance threshold income": {"exact", "above"},
     "savings allowance, basic rate limit": {"exact"},
     "savings allowance, higher rate limit": {"exact"},
     "Winter Fuel Payment charge": {"exact"},
     "Child Benefit charge, first step": {"exact"},
-    "maintenance loan at 60 or over": {"below"},
+    "maintenance loan at 60 or over": {"below", "below, undivided"},
     "ESA permitted work earnings": {"exact"},
     "earned income, two-year-olds' places": {"exact"},
 }
@@ -535,7 +536,9 @@ def wrong_sides(limits, year):
         index = row[first] if variable.entity.is_person else number
         value = simulation.calculate(limit.variable, year)[index]
         if bool(limit.outcome(value)) != expected:
-            found.setdefault(limit.name, []).append((side, split, float(value)))
+            found.setdefault(limit.name, []).append(
+                (side + ", undivided" * (len(split) == 1), split, float(value))
+            )
     return found
 
 
