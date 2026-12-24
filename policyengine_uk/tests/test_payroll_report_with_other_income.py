@@ -23,11 +23,11 @@ HOUSING_BENEFIT = "housing_benefit_applicable_income"
 INCOME_SUPPORT = "income_support_applicable_income"
 
 
-def amount(simulation, variable):
-    return float(simulation.calculate(variable, YEAR)[0])
+def amount(simulation, variable, year=YEAR):
+    return float(simulation.calculate(variable, year)[0])
 
 
-def council_tenant(*, region="LONDON", **inputs):
+def council_tenant(*, region="LONDON", year=YEAR, benunit=None, **inputs):
     """A single tenant with a continuing Housing Benefit claim.
 
     The council lets the home at an affordable rent of £200 a week.
@@ -42,12 +42,13 @@ def council_tenant(*, region="LONDON", **inputs):
                 **inputs,
             }
         },
-        benunit={"would_claim_uc": False},
+        year=year,
+        benunit={"would_claim_uc": False, **(benunit or {})},
     )
     family["households"]["household"].update(
-        region={YEAR: region},
-        tenure_type={YEAR: "RENT_FROM_COUNCIL"},
-        rent={YEAR: 10_400},
+        region={year: region},
+        tenure_type={year: "RENT_FROM_COUNCIL"},
+        rent={year: 10_400},
     )
     return Simulation(situation=family)
 
@@ -96,10 +97,81 @@ def test_a_low_report_changes_only_the_tax_on_pay(variable, pension):
         )
         for report in (-1, ESTIMATE, REPORT)
     }
-    # A report equal to the £1,000 estimate changes nothing. £200 less tax on
-    # the pay adds £200 to income, with any pension, even one taxed at 40%.
+    # Net pay covers the whole £260 disregard, so a report equal to the £1,000
+    # due on the pay alone changes nothing. £200 less tax on the pay adds £200
+    # to income, with any of these pensions, even one taxed at 40%.
     assert income[ESTIMATE] == pytest.approx(income[-1], abs=0.04)
     assert income[REPORT] - income[ESTIMATE] == pytest.approx(200, abs=0.04)
+
+
+@pytest.mark.parametrize("variable", [HOUSING_BENEFIT, INCOME_SUPPORT])
+@pytest.mark.parametrize(
+    "report,income",
+    [
+        # £1,136 is due on £250 of pay and an £18,000 pension. Without a report
+        # the pay bears its share, 250 / 18,250 of the tax, £15.56. The
+        # disregard is the £234.44 left: 18,250 - 1,136 - 234.44.
+        (-1, 16_879.56),
+        # No tax is due on the pay alone. A report of nil says that the pay bore
+        # none, so the disregard is all £250: 18,250 - 1,136 - 250.
+        (0, 16_864),
+    ],
+    ids=["no_report", "nil"],
+)
+def test_a_report_moves_a_disregard_that_net_pay_limits(variable, report, income):
+    sim = council_tenant(
+        employment_income=250,
+        weekly_hours=0.4,
+        private_pension_income=18_000,
+        **{INPUT: report},
+    )
+    assert amount(sim, variable) == pytest.approx(income, abs=0.04)
+
+
+@pytest.mark.parametrize("variable", [HOUSING_BENEFIT, INCOME_SUPPORT])
+@pytest.mark.parametrize(
+    "odd_jobs,income",
+    [
+        # Neither test counts the £2,000 from the trust, so the £400 of tax on
+        # it does not come off: 17,570 - 800 - 400 - 260.
+        (0, 16_110),
+        # The trading allowance comes off the £1,500 of odd-job income that is
+        # left, so £100 is due on it: 19,070 - 800 - 100 - 400 - 260.
+        (1_500, 17_510),
+    ],
+    ids=["trust_only", "and_odd_jobs"],
+)
+def test_trust_income_left_out_at_working_age_adds_no_tax(variable, odd_jobs, income):
+    sim = council_tenant(
+        miscellaneous_income=2_000 + odd_jobs,
+        income_not_otherwise_charged=odd_jobs,
+        part_2_capital_income=2_000,
+        part_2_capital_value=9_000,
+        **{INPUT: REPORT},
+    )
+    assert amount(sim, variable) == pytest.approx(income, abs=0.04)
+
+
+def test_housing_benefit_deducts_no_tax_on_the_scottish_carer_supplement():
+    # Sch 5 para 75 disregards the supplement. It is taxable at 19%.
+    carer = {
+        "region": "SCOTLAND",
+        "year": 2026,
+        "employment_income": 9_500,
+        "weekly_hours": 14,
+        "care_hours": 40,
+        INPUT: 0,
+    }
+    paid = council_tenant(**carer)
+    unpaid = council_tenant(**carer, scottish_carer_supplement=0)
+    # £11.70 x 52.
+    assert amount(paid, "scottish_carer_supplement", 2026) == pytest.approx(608.40)
+    assert amount(paid, "income_tax", 2026) - amount(
+        unpaid, "income_tax", 2026
+    ) == pytest.approx(115.60, abs=0.01)
+    assert amount(paid, HOUSING_BENEFIT, 2026) == pytest.approx(
+        amount(unpaid, HOUSING_BENEFIT, 2026), abs=0.01
+    )
 
 
 # A small job beside a £15,340 pension. The pension provider's code has the
@@ -408,6 +480,44 @@ def test_trust_income_moves_only_its_own_tax_at_pension_age(trust, change):
         )
         incomes.append(amount(sim, HOUSING_BENEFIT))
     assert incomes[1] - incomes[0] == pytest.approx(change, abs=0.04)
+
+
+@pytest.mark.parametrize(
+    "profit,receipts,interest,counted,income,award",
+    [
+        # The council counts £1,000 of rent from the trust and leaves out
+        # another £1,000. The property allowance covers the counted rent, so no
+        # tax is due on it: 18,570 - 800 - 260. The award is £10,400 less 65%
+        # of income above £235.20 a week (£12,230.40).
+        (2_000, 2_000, 0, 1_000, 17_510, 6_968.26),
+        # It counts half of £3,000 of profit from £4,000 of rent. The allowance
+        # replaces the £500 of expenses on the £2,000 of rent in that half, so
+        # £1,000 is taxed: 19,070 - 800 - 200 - 260.
+        (3_000, 4_000, 0, 1_500, 17_810, 6_773.26),
+        # With £300 of mortgage interest, the allowance is still the better
+        # choice for £2,000 of profit from £2,400 of rent: £1,400 is taxed
+        # £280, against £400 - £60. It rules out the relief for the interest.
+        # On all the rent the relief is better. 19,570 - 800 - 280 - 260.
+        (4_000, 4_800, 300, 2_000, 18_230, 6_500.26),
+    ],
+    ids=["within_the_allowance", "above_the_allowance", "with_mortgage_interest"],
+)
+def test_rent_left_out_does_not_use_up_the_property_allowance(
+    profit, receipts, interest, counted, income, award
+):
+    sim = council_tenant(
+        benunit={"would_claim_pc": False},
+        age=70,
+        property_income=profit,
+        property_rental_income=receipts,
+        property_finance_costs=interest,
+        part_2_capital_income=counted,
+        part_2_capital_value=12_000,
+        **{INPUT: REPORT},
+    )
+    assert amount(sim, "housing_benefit_pension_age_regulations_apply")
+    assert amount(sim, HOUSING_BENEFIT) == pytest.approx(income, abs=0.04)
+    assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.04)
 
 
 @pytest.mark.parametrize("variable", [HOUSING_BENEFIT, INCOME_SUPPORT])
