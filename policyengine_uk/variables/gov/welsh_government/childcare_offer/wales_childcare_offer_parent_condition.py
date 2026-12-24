@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
+    bsp_initial_payment_in_award,
+)
 
 
 class wales_childcare_offer_parent_condition(Variable):
@@ -37,6 +40,11 @@ class wales_childcare_offer_parent_condition(Variable):
         gross_income = (
             add(person, period, p.income.gross_income_sources) + benunit_share
         )
+        # The model reads the limit as a test of recurring income, so it
+        # leaves out the first month's Bereavement Support Payment, a lump
+        # sum, where the calculated award identifies it.
+        if "bsp" in p.income.gross_income_sources:
+            gross_income = gross_income - bsp_initial_payment_in_award(person, period)
         within_income_limit = gross_income <= p.income.limit
 
         # Paras 62 to 64: employed or self-employed and earning on average at

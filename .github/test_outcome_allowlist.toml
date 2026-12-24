@@ -72,6 +72,13 @@ modes = ["wheel"]
 why = "The installed wheel holds neither myst.yml nor the docs, so the documentation table of contents test skips itself there; it runs against the source tree on every PR."
 
 [[allow]]
+nodeid = "policyengine_uk/tests/test_reform_impacts_dashboard.py"
+outcome = "collect-skipped"
+reason = 'myst\.yml'
+modes = ["wheel"]
+why = "The installed wheel holds neither myst.yml nor the docs, so the reform impact receipts page test skips itself there; it runs against the source tree on every PR."
+
+[[allow]]
 nodeid = "policyengine_uk/tests/*"
 outcome = "skipped"
 reason = "^Requires POLICYENGINE_UK_DEFAULT_DATASET or HUGGING_FACE_TOKEN"

@@ -33,6 +33,7 @@ gov.economic_assumptions.yoy_growth.obr.average_earnings:
 gov.economic_assumptions.yoy_growth.obr.consumer_price_index:
 - afcs_reported
 - alcohol_and_tobacco_consumption
+- armed_forces_independence_payment
 - bus_fare_spending
 - bus_fare_spending_reported
 # Legacy bsp_reported can include War Widow's Pension and Widowed Parent's
