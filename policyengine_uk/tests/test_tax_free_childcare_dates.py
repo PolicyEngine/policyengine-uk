@@ -91,6 +91,9 @@ def opening_day(born, disabled):
 
 def open_days(born, disabled, opened, year):
     first = max(opened, date(year, 4, 6))
+    # Spending on a child born into the open scheme all comes after the birth.
+    if born >= opening_day(born, disabled):
+        first = date(year, 4, 6)
     last = min(last_day(born, disabled), date(year + 1, 4, 5))
     return max((last - first).days + 1, 0)
 
@@ -173,6 +176,24 @@ def test_a_sibling_opens_on_the_younger_childs_day():
     )
 
 
+def test_a_baby_opens_the_scheme_for_a_sibling_from_birth():
+    """Born on 1 September 2017, a baby opens it for a child of 8 from then to
+    5 April 2018: 217 days, £1,200 x 217 / 365 = £713.42. All the spending on
+    the baby comes after the birth, so the baby has the full £1,200."""
+    old, baby = child(date(2009, 4, 6), 2017), child(date(2017, 9, 1), 2017)
+    result, _ = simulate(2017, [("LONDON", [[PARENT, old, baby]])], [TFC])
+    assert result[TFC] == pytest.approx([0, 713.42, 1_200], abs=0.01)
+
+
+def test_a_caller_can_still_say_that_a_child_qualifies():
+    """The age flag set for a child in 2016-17, as for the trial that began in
+    November 2016, pays the whole year as it did before."""
+    toddler = child(date(2013, 4, 6), 2016, tax_free_childcare_child_age_eligible=True)
+    parent = dict(PARENT, tax_free_childcare_child_age_eligible=False)
+    result, _ = simulate(2016, [("LONDON", [[parent, toddler]])], [TFC])
+    assert result[TFC] == pytest.approx([0, 1_200], abs=0.01)
+
+
 def test_the_yearly_limit_is_shared_out_too():
     """£40,000 of childcare in 2026-27 for a child who stops on 5 September:
     £2,000 x 153 / 365 = £838.36, or £4,000 x 153 / 365 = £1,676.71 for a
@@ -212,7 +233,9 @@ def test_random_households_match_the_calendar(year):
                 children.append((born, disabled, spending, len(expected)))
                 expected.append(None)
             units.append(unit)
-        opened = min(opening_day(born, disabled) for born, disabled, _, _ in children)
+        opened = min(
+            max(opening_day(born, disabled), born) for born, disabled, _, _ in children
+        )
         for born, disabled, spending, position in children:
             share = open_days(born, disabled, opened, year) / days_in_year
             limit = 4_000 if disabled else 2_000

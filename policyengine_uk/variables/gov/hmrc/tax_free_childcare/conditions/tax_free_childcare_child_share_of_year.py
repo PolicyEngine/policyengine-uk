@@ -35,11 +35,15 @@ class tax_free_childcare_child_share_of_year(Variable):
         "regulations of 2017 and 2018). It closes on the last day of the week "
         "in which falls the 1 September following the child's 11th birthday, "
         "or 16th if disabled (SI 2015/448 reg 5). The dates of birth come "
-        "from date_of_birth, or from age and months_since_last_birthday. The "
+        "from date_of_birth, or from age and months_since_last_birthday. A "
+        "child born during the year keeps the days before the birth, since "
+        "all the spending on them comes after it. The "
         "trial from November 2016, open only to parents recruited to it, is "
         "not modelled. The model spreads a year's childcare spending and the "
         "limit on the top-up evenly over the year, so a child gets this share "
-        "of each."
+        "of each. SI 2015/522 reg 12 shares the limit out by days when a child "
+        "stops qualifying; when the scheme opened the law gave a full limit for "
+        "each three-month period, on dates the model does not hold."
     )
     definition_period = YEAR
     unit = "/1"
@@ -73,15 +77,20 @@ class tax_free_childcare_child_share_of_year(Variable):
         own_start = np.where(
             opens_as_disabled, np.minimum(own_start, disabled_start), own_start
         )
-        # The child "and any sibling": any child living in the same household.
-        first_day = person.household.min(own_start.astype(np.int64)).astype(
-            "datetime64[D]"
-        )
+        # The child "and any sibling": any child living in the same household
+        # when the family applies, so not before that child is born.
+        born_day = _day(born)
+        joins = np.maximum(own_start, born_day).astype(np.int64)
+        first_day = person.household.min(joins).astype("datetime64[D]")
 
         year = period.start.year
         year_start = np.datetime64(f"{year}-04-06")
         next_year_start = np.datetime64(f"{year + 1}-04-06")
-        opens = np.maximum(first_day, year_start)
+        # A child born once the scheme was open to them: all the spending on
+        # them comes after the birth, so no days are taken off for it.
+        opens = np.where(
+            born_day >= own_start, year_start, np.maximum(first_day, year_start)
+        )
         closes = np.minimum(last_day + np.timedelta64(1, "D"), next_year_start)
         days = (closes - opens).astype(np.int64)
         return np.maximum(days, 0) / (next_year_start - year_start).astype(np.int64)
