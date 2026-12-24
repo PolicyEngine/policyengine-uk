@@ -80,7 +80,7 @@ The government reduced the [Universal Credit taper rate from 63% to 55%](https:/
 
 ### End of COVID-19 support
 
-The government ended the [Universal Credit £20 weekly uplift](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml) in October 2021. The model reads the standard allowance at 30 April, so 2021-22 keeps the uplift for the whole year.
+The government ended the [Universal Credit £20 weekly uplift](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml) in October 2021. The 2021-22 standard allowance adds the uplift, £86.67 a month, for the six assessment periods that end before 6 October 2021 (`standard_allowance/temporary_increase`).
 
 ### Stamp duty holiday extension
 

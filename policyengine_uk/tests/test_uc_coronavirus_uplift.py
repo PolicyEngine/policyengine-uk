@@ -4,7 +4,8 @@ SI 2020/371 reg 3, with SI 2020/397 reg 2(1), replaced the standard allowance
 from the first assessment period ending on or after 6 April 2020 to the end of
 that tax year.
 SI 2021/313 reg 2(1) added £86.67 for each assessment period ending from 6
-April to 5 October 2021: six of the twelve that end in 2021-22.
+April to 5 October 2021: six of the twelve that end in 2021-22. SR 2021/67 reg
+2(1) says the same for Northern Ireland.
 """
 
 import pytest
@@ -40,7 +41,13 @@ def simulate(families, year, reform=None, facts=None):
     for i, ages in enumerate(families):
         names = [f"p{i}_{j}" for j in range(len(ages))]
         for j, (name, age) in enumerate(zip(names, ages)):
-            person = {"age": age, **((facts or {}) if j == 0 else {})}
+            # Every family here is one person or a couple. The model presumes a
+            # much younger adult is the elder's child unless told otherwise.
+            person = {
+                "age": age,
+                "is_claimant_or_partner": True,
+                **((facts or {}) if j == 0 else {}),
+            }
             people[name] = {key: {year: value} for key, value in person.items()}
         benunits[f"b{i}"] = {"members": names}
         homes[f"h{i}"] = {
@@ -75,7 +82,9 @@ def test_the_whole_year_uplift_of_2020_21_stays():
 
 def test_an_award_the_shorter_uplift_no_longer_covers_ends():
     # Unearned income of £4,418 leaves 10p; £4,600 leaves nothing, though the
-    # full-year uplift would have left £338.12.
+    # full-year uplift would have left £338.12. The model takes a year's income
+    # from a year's allowance. Month by month, £4,600 would leave £28.18 in each
+    # of the six months with the increase.
     for income, left in [(4_418, 0.10), (4_600, 0)]:
         simulation = simulate([[40]], 2021, facts={"maternity_allowance": income})
         award = simulation.calculate("universal_credit", 2021)

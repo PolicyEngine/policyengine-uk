@@ -25,6 +25,7 @@ class uc_standard_allowance(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/36",
         "https://www.legislation.gov.uk/uksi/2021/313/regulation/2/made",
+        "https://www.legislation.gov.uk/nisr/2021/67/made",
     )
 
     def formula(benunit, period, parameters):
