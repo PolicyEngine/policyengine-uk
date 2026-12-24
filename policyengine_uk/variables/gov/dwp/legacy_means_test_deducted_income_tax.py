@@ -43,12 +43,13 @@ class legacy_means_test_deducted_income_tax(Variable):
         "income rises by up to that charge. Pension Credit takes the tax on "
         "self-employed profit out of the sum before the floor and adds "
         "notional tax in its place (pension_credit_income). In the direct "
-        "legacy calculation for Council Tax Reduction, Oxford before April "
-        "2025 replaces the employment part of this estimate with qualifying "
-        "payroll tax used in the Universal Credit assessment, even when the "
+        "legacy calculation for Council Tax Reduction, Oxford's working-age "
+        "scheme replaces the employment part of this estimate with qualifying "
+        "payroll tax used in the Universal Credit assessment when the "
         "earnings taper leaves no award or the family takes Tax-Free "
-        "Childcare instead. The deduction is limited to each person's pay "
-        "after Class 1 and Oxford's pension deduction."
+        "Childcare instead, and before April 2025 also when there is an "
+        "award. The deduction is limited to each person's pay after Class 1 "
+        "and Oxford's pension deduction."
     )
     definition_period = YEAR
     unit = GBP
