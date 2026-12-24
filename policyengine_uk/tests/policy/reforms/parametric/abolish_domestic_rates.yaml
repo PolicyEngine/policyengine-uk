@@ -1,0 +1,171 @@
+# gov.contrib.abolish_domestic_rates beside gov.contrib.abolish_council_tax.
+#
+# Each case holds two one-adult households, one in Northern Ireland with a
+# supplied domestic rates bill of 1,200 and one in Great Britain with council
+# tax of 1,500. Both adults earn 30,000 in 2025 and claim nothing. By hand:
+#   Income Tax         20% x (30,000 - 12,570)  = 3,486.00
+#   Employee Class 1    8% x (30,000 - 12,570)  = 1,394.40
+#   Employer Class 1   15% x (30,000 -  5,000)  = 3,750.00
+# With the TV licence set to zero, before local tax:
+#   household tax                 3,486 + 1,394.40        =  4,880.40
+#   net income and HBAI income   30,000 - 4,880.40        = 25,119.60
+#   government tax and balance    4,880.40 + 3,750        =  8,630.40
+# A local tax still in force raises the taxes and the balance by the bill and
+# lowers both incomes by it. The pre-budget-change total counts the same taxes
+# as household tax here.
+
+- name: Neither switch leaves domestic rates and council tax in place
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ni_adult:
+        age: 40
+        employment_income: 30_000
+      gb_adult:
+        age: 40
+        employment_income: 30_000
+    benunits:
+      ni_benunit:
+        members: [ni_adult]
+        would_claim_uc: false
+      gb_benunit:
+        members: [gb_adult]
+        would_claim_uc: false
+    households:
+      ni_household:
+        members: [ni_adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 1_200
+        tv_licence: 0
+      gb_household:
+        members: [gb_adult]
+        region: NORTH_WEST
+        council_tax: 1_500
+        tv_licence: 0
+  output:
+    # Northern Ireland, then Great Britain.
+    household_tax: [6_080.40, 6_380.40]
+    pre_budget_change_household_tax: [6_080.40, 6_380.40]
+    household_net_income: [23_919.60, 23_619.60]
+    hbai_household_net_income: [23_919.60, 23_619.60]
+    gov_tax: [9_830.40, 10_130.40]
+    gov_balance: [9_830.40, 10_130.40]
+
+- name: Abolishing council tax alone leaves the Northern Ireland household unchanged
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_council_tax: true
+    people:
+      ni_adult:
+        age: 40
+        employment_income: 30_000
+      gb_adult:
+        age: 40
+        employment_income: 30_000
+    benunits:
+      ni_benunit:
+        members: [ni_adult]
+        would_claim_uc: false
+      gb_benunit:
+        members: [gb_adult]
+        would_claim_uc: false
+    households:
+      ni_household:
+        members: [ni_adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 1_200
+        tv_licence: 0
+      gb_household:
+        members: [gb_adult]
+        region: NORTH_WEST
+        council_tax: 1_500
+        tv_licence: 0
+  output:
+    # Northern Ireland, then Great Britain.
+    household_tax: [6_080.40, 4_880.40]
+    pre_budget_change_household_tax: [6_080.40, 4_880.40]
+    household_net_income: [23_919.60, 25_119.60]
+    hbai_household_net_income: [23_919.60, 25_119.60]
+    gov_tax: [9_830.40, 8_630.40]
+    gov_balance: [9_830.40, 8_630.40]
+
+- name: Abolishing domestic rates alone leaves the Great Britain household unchanged
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_domestic_rates: true
+    people:
+      ni_adult:
+        age: 40
+        employment_income: 30_000
+      gb_adult:
+        age: 40
+        employment_income: 30_000
+    benunits:
+      ni_benunit:
+        members: [ni_adult]
+        would_claim_uc: false
+      gb_benunit:
+        members: [gb_adult]
+        would_claim_uc: false
+    households:
+      ni_household:
+        members: [ni_adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 1_200
+        tv_licence: 0
+      gb_household:
+        members: [gb_adult]
+        region: NORTH_WEST
+        council_tax: 1_500
+        tv_licence: 0
+  output:
+    # Northern Ireland, then Great Britain.
+    household_tax: [4_880.40, 6_380.40]
+    pre_budget_change_household_tax: [4_880.40, 6_380.40]
+    household_net_income: [25_119.60, 23_619.60]
+    hbai_household_net_income: [25_119.60, 23_619.60]
+    gov_tax: [8_630.40, 10_130.40]
+    gov_balance: [8_630.40, 10_130.40]
+
+- name: Abolishing council tax and domestic rates together removes both bills
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_council_tax: true
+    gov.contrib.abolish_domestic_rates: true
+    people:
+      ni_adult:
+        age: 40
+        employment_income: 30_000
+      gb_adult:
+        age: 40
+        employment_income: 30_000
+    benunits:
+      ni_benunit:
+        members: [ni_adult]
+        would_claim_uc: false
+      gb_benunit:
+        members: [gb_adult]
+        would_claim_uc: false
+    households:
+      ni_household:
+        members: [ni_adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 1_200
+        tv_licence: 0
+      gb_household:
+        members: [gb_adult]
+        region: NORTH_WEST
+        council_tax: 1_500
+        tv_licence: 0
+  output:
+    # Northern Ireland, then Great Britain.
+    household_tax: [4_880.40, 4_880.40]
+    pre_budget_change_household_tax: [4_880.40, 4_880.40]
+    household_net_income: [25_119.60, 25_119.60]
+    hbai_household_net_income: [25_119.60, 25_119.60]
+    gov_tax: [8_630.40, 8_630.40]
+    gov_balance: [8_630.40, 8_630.40]

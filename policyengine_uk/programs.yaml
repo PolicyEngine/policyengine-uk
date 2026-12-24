@@ -1012,6 +1012,7 @@ budget_terms:
     name: Domestic rates
     budget: tax
     kind: programme
+    budget_dropped_when: gov.contrib.abolish_domestic_rates
     notes: Northern Ireland's domestic rates. Not yet in the coverage list.
 
   - variable: isa_cash_interest_flat_rate_charge

@@ -13,7 +13,8 @@ policyengine_uk.programs. The tests check:
    equal, in order, the lists the formula modules held as literals at commit
    2da212abcf2086337fc088a4a1236f4ae7b6af63, with the explicit issue #235
    addition below; the council tax and uprating rules retain their stated
-   historical behavior, with that fixed one-off payment also excluded.
+   historical behavior, with that fixed one-off payment also excluded, and
+   the domestic rates switch added since drops domestic rates alone.
 3. budget_programs() returns the same records in a fresh interpreter,
    whichever module that interpreter imports first.
 4. Properties: every budget_programs() variable exists, none repeats, and
@@ -61,6 +62,7 @@ from policyengine_uk.variables.household.income.household_benefits import (
 SYSTEM = CountryTaxBenefitSystem()
 RAW = yaml.safe_load(REGISTRY_PATH.read_text())
 ABOLISH_COUNCIL_TAX = "gov.contrib.abolish_council_tax"
+ABOLISH_DOMESTIC_RATES = "gov.contrib.abolish_domestic_rates"
 LISTS = {"tax": HOUSEHOLD_TAX_VARIABLES, "benefit": HOUSEHOLD_BENEFIT_VARIABLES}
 TOTALS = {"tax": "household_tax", "benefit": "household_benefits"}
 
@@ -296,10 +298,10 @@ def test_household_benefit_variables_equal_main():
 
 
 def test_council_tax_and_uprating_rules_equal_main():
-    dropped = {p.variable for p in budget_programs() if p.dropped_when}
-    assert dropped == MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX
-    assert {p.dropped_when for p in budget_programs() if p.dropped_when} == {
-        ABOLISH_COUNCIL_TAX
+    dropped = {p.variable: p.dropped_when for p in budget_programs() if p.dropped_when}
+    assert dropped == {
+        **dict.fromkeys(MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX, ABOLISH_COUNCIL_TAX),
+        "domestic_rates": ABOLISH_DOMESTIC_RATES,
     }
     for program in budget_programs():
         if program.is_tax:

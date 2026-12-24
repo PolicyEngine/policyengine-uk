@@ -135,6 +135,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   household_tax:
     label: Taxes borne by the household
     description: >-
@@ -147,6 +149,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   pre_budget_change_household_tax:
     label: Taxes borne by the household, pre-budget-change definition
     description: >-
@@ -158,6 +162,8 @@ totals:
     dropped_when:
       gov.contrib.abolish_council_tax:
         - council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
 
   gov_spending:
     label: Government spending in respect of the household

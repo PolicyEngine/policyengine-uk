@@ -24,17 +24,16 @@ class hbai_household_net_income_before_reset_to_zero(Variable):
     reference = "https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#negative-incomes"
 
     def formula(household, period, parameters):
-        abolish_council_tax = parameters.gov.contrib.abolish_council_tax(period)
-        if abolish_council_tax:
-            adds = [
-                a for a in HBAI_HOUSEHOLD_NET_INCOME_ADDS if a != "council_tax_benefit"
-            ]
+        contrib = parameters(period).gov.contrib
+        adds = HBAI_HOUSEHOLD_NET_INCOME_ADDS
+        subtracts = HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS
+        if contrib.abolish_council_tax:
+            adds = [a for a in adds if a != "council_tax_benefit"]
             subtracts = [
                 s
-                for s in HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS
+                for s in subtracts
                 if s not in ("council_tax", "scottish_high_value_council_tax")
             ]
-            return add(household, period, adds) - add(household, period, subtracts)
-        return add(household, period, HBAI_HOUSEHOLD_NET_INCOME_ADDS) - add(
-            household, period, HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS
-        )
+        if contrib.abolish_domestic_rates:
+            subtracts = [s for s in subtracts if s != "domestic_rates"]
+        return add(household, period, adds) - add(household, period, subtracts)

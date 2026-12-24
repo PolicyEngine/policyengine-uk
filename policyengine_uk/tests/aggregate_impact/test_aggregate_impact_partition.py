@@ -13,7 +13,7 @@ import yaml
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from policyengine_uk import CountryTaxBenefitSystem
+from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.utils.aggregate_impact.partition import (
     PartitionError,
     closure_problems,
@@ -170,6 +170,52 @@ def test_dropped_when_matches_the_council_tax_abolition_formulas(shipped):
         - set(shipped.components("gov_tax", [switch]))
         == council_taxes
     )
+
+
+def test_dropped_when_matches_the_domestic_rates_abolition_formulas(shipped):
+    council_tax = "gov.contrib.abolish_council_tax"
+    switch = "gov.contrib.abolish_domestic_rates"
+    tax_totals = ("gov_tax", "household_tax", "pre_budget_change_household_tax")
+    for total in tax_totals:
+        assert shipped.dropped(total, [switch]) == {"domestic_rates"}
+        assert shipped.dropped(total, [council_tax, switch]) == (
+            shipped.dropped(total, [council_tax]) | {"domestic_rates"}
+        )
+        assert set(shipped.components(total)) - set(
+            shipped.components(total, [switch])
+        ) == {"domestic_rates"}
+    # The model has no amount for Northern Ireland's rate rebate or Rate
+    # Relief, so no spending goes with the bill.
+    for total in ("gov_spending", "household_benefits"):
+        assert shipped.dropped(total, [switch]) == set()
+
+
+@pytest.mark.parametrize("abolish_domestic_rates", [False, True])
+@pytest.mark.parametrize("abolish_council_tax", [False, True])
+def test_tax_formulas_read_the_components_the_partition_leaves(
+    shipped, abolish_council_tax, abolish_domestic_rates
+):
+    year = 2026
+    reform = {
+        "gov.contrib.abolish_council_tax": abolish_council_tax,
+        "gov.contrib.abolish_domestic_rates": abolish_domestic_rates,
+    }
+    sim = Simulation(
+        situation={
+            "people": {"adult": {"age": {year: 40}}},
+            "benunits": {"benunit": {"members": ["adult"]}},
+            "households": {"household": {"members": ["adult"]}},
+        },
+        reform=reform,
+    )
+    sim.trace = True
+    switches = [path for path, on in reform.items() if on]
+    for total in ("gov_tax", "household_tax", "pre_budget_change_household_tax"):
+        sim.calculate(total, year)
+        root = [tree for tree in sim.tracer.trees if tree.name == total][-1]
+        assert {child.name for child in root.children} == set(
+            shipped.components(total, switches)
+        ), total
 
 
 def test_group_labels_read_as_sentence_case():
