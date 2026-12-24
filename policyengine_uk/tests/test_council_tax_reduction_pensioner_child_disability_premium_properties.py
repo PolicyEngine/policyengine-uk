@@ -155,6 +155,9 @@ def child_inputs(child, year):
         if child["kind"] == "young_person":
             inputs["current_education"] = "UPPER_SECONDARY"
             inputs["age_started_or_accepted_current_education_or_training"] = 16
+        else:
+            # Without an input, the model takes a 17-year-old to be at school.
+            inputs["current_education"] = "NOT_IN_EDUCATION"
     for award in child["awards"]:
         inputs.update(AWARDS[award][0])
     return {name: {year: value} for name, value in inputs.items()}
