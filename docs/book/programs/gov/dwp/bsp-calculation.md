@@ -73,11 +73,14 @@ Late claims, cohabiting-parent remedial cases and rate transitions must already
 be qualified before receipt facts are supplied. Separate standard/higher counts
 allow established transitions without repricing all receipts at the latest rate.
 Retained-capital consequences for other benefits are not modelled here. Two
-income tests that count `bsp` leave out the calculated initial payment: Oxford's
-Council Tax Reduction for Universal Credit applicants, which ignores it for 52
-weeks, and the £100,000 limit in the Childcare Offer for Wales, which the model
-reads as a test of recurring income. Neither can recognise an initial payment
-inside `bsp_reported`.
+income tests that count `bsp` leave out the calculated initial payment. Both are
+the model's reading of the rules. Oxford's Council Tax Reduction scheme lists the
+first month's payment as capital that it ignores for 52 weeks from receipt
+(Appendix 6), so the model doesn't count it as income for Universal Credit
+applicants either. The model doesn't track what is left of the payment as
+capital, or when the 52 weeks end. The £100,000 limit in the Childcare Offer for
+Wales is read as a test of recurring income. Neither test can recognise an
+initial payment inside `bsp_reported`.
 
 No dataset supplies these new facts automatically. This is a household and
 rate-reform surface, not population imputation, a producer split, complete BSP
