@@ -194,8 +194,12 @@ def liability(sim, period):
     return sum(sim.calculate(v, period).astype(float) for v in LIABILITY)
 
 
-def charged_at(sim, period, paths):
-    """Measure baseline income at these rates while holding deduction shares."""
+def charged_at(sim, period, paths, changes=None):
+    """The income charged at these rates, holding deduction shares.
+
+    ``changes`` are parameter values that apply while it is measured. The
+    deduction shares are the ones the model gives without them.
+    """
     allocation = {
         name: sim.calculate(name, period).copy()
         for name in (
@@ -204,12 +208,15 @@ def charged_at(sim, period, paths):
         )
     }
     # A rate probe must keep its tax base, rather than reallocate allowances
-    # in response to the large rate increase used to measure that base.
+    # in response to the large rate increase used to measure that base, or to
+    # the changes.
     probe = sim.clone(clone_tax_benefit_system=True)
     for name, values in allocation.items():
         probe.set_input(name, period, values)
     probe.reset_calculations()
 
+    if changes:
+        set_law(probe, period, changes)
     parameters = probe.tax_benefit_system.parameters
     before = liability(probe, period)
     rates = {path: parameters.get_child(path)(str(period)) for path in paths}
@@ -379,6 +386,15 @@ NIL_RATE[0] = (50_270, 0, 1, 0, 0)
 NIL_RATE[1] = (50_070, 0, 500, 0, 0)
 NIL_RATE[3] = (50_270, 0, 0, 0, 0)
 WITNESS_LIMITS = {"gov.hmrc.income_tax.rates.scotland.rates[3].threshold": 37_702}
+# Scottish pay in 2017-18 that takes the whole personal allowance, with £779 of
+# dividends above the basic rate limit that only the dividend allowance covers.
+# Without that allowance the least tax would come from setting £779 of the
+# personal allowance against the dividends.
+DIVIDENDS_ABOVE_LIMIT = [(0, 0, 0, 0, 0)] * PEOPLE
+DIVIDENDS_ABOVE_LIMIT[0] = (50_270, 0, 0, 779, 0)
+DIVIDENDS_ABOVE_LIMIT_LIMITS = {
+    "gov.hmrc.income_tax.rates.scotland.rates[3].threshold": 39_732
+}
 
 
 @pytest.fixture(scope="module")
@@ -405,6 +421,7 @@ def mixed_sim():
 @given(people, st.sampled_from(MA_YEARS), limits)
 @example(NIL_RATE, 2025, WITNESS_LIMITS)
 @example(NIL_RATE, 2025, {})
+@example(DIVIDENDS_ABOVE_LIMIT, 2017, DIVIDENDS_ABOVE_LIMIT_LIMITS)
 def test_marriage_allowance_follows_the_liability_with_nil_rates(
     mixed_sim, drawn, period, changes
 ):
@@ -437,8 +454,11 @@ def test_marriage_allowance_follows_the_liability_with_nil_rates(
             sim.calculate("meets_marriage_allowance_income_conditions", period)
         )
         forbidden = charged_at(sim, period, FORBIDDEN)
-        with law(sim, period, {DIVIDEND_ALLOWANCE: 0}):
-            dividends_above_basic = charged_at(sim, period, DIVIDEND_UPPER)
+        # Removing the dividend allowance must not move the personal allowance
+        # to the dividends: s. 55B(2)(ba) asks about the income as it is taxed.
+        dividends_above_basic = charged_at(
+            sim, period, DIVIDEND_UPPER, changes={DIVIDEND_ALLOWANCE: 0}
+        )
     np.testing.assert_array_equal(
         meets,
         (forbidden < SOME) & (dividends_above_basic < SOME),
@@ -506,3 +526,23 @@ def test_rate_probe_keeps_baseline_allowance_allocation(sim):
             path: parameters.get_child(path)(str(period))
             for path in BAND_RATES["BASIC"]
         } == before_rates
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        # An intermediate band added, and the higher band taken away.
+        {"rates[2].threshold": 20_000, "rates[2].rate": 0.3},
+        {"rates[3].rate": None},
+    ],
+)
+def test_a_reform_cannot_add_or_remove_a_scottish_band_in_2016(mixed_sim, changes):
+    # In 2016-17 the three Scottish rates applied within the UK limits.
+    set_people(mixed_sim, NIL_RATE, 2016)
+    changes = {
+        f"gov.hmrc.income_tax.rates.scotland.{name}": value
+        for name, value in changes.items()
+    }
+    with law(mixed_sim, 2016, changes):
+        with pytest.raises(ValueError, match="not add or remove a Scottish band"):
+            mixed_sim.calculate("income_tax", 2016)
