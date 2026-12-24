@@ -30,7 +30,10 @@ class partners_care_for_same_severely_disabled_person(Variable):
         "people cared for, while caring hours cannot show who is cared for, "
         "so the default doesn't read as an award the entitlement of someone "
         "who cares the qualifying hours for a severely disabled person and "
-        "would claim. "
+        "would claim. A reported award still counts where only the education "
+        "bar on Carer Support Payment "
+        "(is_barred_from_carer_support_payment_by_education) ends the "
+        "entitlement, because the bar says nothing about who is cared for. "
         "With more than two members supplied as claimant or partner, "
         "two awards make the default false for all of them. The model's "
         "Carer's Allowance and Carer Support Payment candidate amounts follow "
@@ -78,4 +81,17 @@ class partners_care_for_same_severely_disabled_person(Variable):
             (hours >= min_hours) & cares_for_severely_disabled & would_claim
         )
         award = reported_award | ~explained_by_hours
-        return benunit.sum(claimant_or_partner & entitled & award) < 2
+        # SSI 2023/302 reg 13 ends entitlement for some people under 20 in
+        # education or training. It doesn't change who they care for, so their
+        # reported award still shows a second person.
+        barred_award = (
+            csp_replaces_ca
+            & reported_award
+            & would_claim
+            & benunit.members(
+                "is_barred_from_carer_support_payment_by_education", period
+            )
+        )
+        return (
+            benunit.sum(claimant_or_partner & ((entitled & award) | barred_award)) < 2
+        )

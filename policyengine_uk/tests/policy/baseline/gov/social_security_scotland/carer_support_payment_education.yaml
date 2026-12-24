@@ -123,6 +123,8 @@
       carer:
         age: 19
         care_hours: 35
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
         is_barred_from_carer_support_payment_by_education: true
     benunits:
       benunit:
@@ -164,3 +166,38 @@
   output:
     carer_support_payment_pre_overlap: [0, 4_495.40]
     carer_support_payment: [0, 4_495.40]
+
+- name: A barred partner's reported award still shows that the couple care for two people
+  # Each partner reports an award, so they care for different people. The
+  # younger one starts approved training at 19, which is not full-time
+  # education for Carer's Allowance. The elder one is on a part-time course, so
+  # the couple exception in reg 13(2)(e) does not apply. The bar takes the
+  # younger one's payment, but both keep the carer element: 2 x 209.34 x 12 =
+  # 5,024.16. Universal Credit 666.97 x 12 + 5,024.16 - 4,495.40 = 8,532.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger:
+        age: 19
+        care_hours: 35
+        carers_allowance_reported: 4_000
+        is_in_approved_training: true
+        age_started_or_accepted_current_education_or_training: 19
+        is_barred_from_carer_support_payment_by_education: true
+      elder:
+        age: 25
+        care_hours: 35
+        carers_allowance_reported: 4_000
+    benunits:
+      benunit:
+        members: [younger, elder]
+    households:
+      household:
+        members: [younger, elder]
+        region: SCOTLAND
+  output:
+    partners_care_for_same_severely_disabled_person: false
+    carer_support_payment: [0, 4_495.40]
+    uc_carer_element: 5_024.16
+    universal_credit: 8_532.40

@@ -20,7 +20,8 @@ class meets_uc_minimum_age_condition(Variable):
     LCW or a pending assessment supported by medical evidence under regulation
     8(1)(a)-(b).
     uc_has_regular_and_substantial_caring_responsibilities means receipt of
-    Carer's Allowance or Scottish Carer Support Payment, underlying
+    Carer's Allowance or Scottish Carer Support Payment (a reported award
+    counts where would_claim_carers_allowance is true), underlying
     entitlement to either benefit, or at least the Carer's Allowance
     qualifying hours of care (currently 35 weekly) by someone who is not in
     full-time education for Carer's Allowance.
