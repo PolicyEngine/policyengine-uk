@@ -1,0 +1,52 @@
+https://www.legislation.gov.uk/uksi/2013/377/regulation/27
+PART 6
+Provisions relating to age
+Revision and supersession of an award after the person has reached the relevant age
+27)
+(1)
+Subject to paragraph (2), section 83(1) of the Act (persons of pensionable age) does not apply where —
+(a)
+C has reached the relevant age and is entitled to an award (“the original award”) of either or both components pursuant to an exception in regulation 25 or 26; and
+(b)
+that award falls to be revised or superseded.
+2)
+Where the original award includes an award of the mobility component and is superseded—
+a)
+pursuant to regulation 23 of the Decisions and Appeals Regulations for a relevant change of circumstances which occurred after C reached the relevant age; or
+b)
+pursuant to regulation 26(1)(a) of the Decisions and Appeals Regulations where—
+i)
+the application for supersession was made by C after C reached the relevant age, or
+ii)
+the supersession proceedings were initiated by the Scottish Ministers after C reached the relevant age,
+the restrictions in paragraph (3) apply in relation to the supersession.
+2)
+Where the original award includes an award of the mobility component and is superseded—
+a)
+pursuant to regulation 23 of the Decisions and Appeals Regulations for a relevant change of circumstances which occurred after C reached the relevant age; or
+b)
+pursuant to regulation 26(1)(a) of the Decisions and Appeals Regulations, where—
+i)
+the application for supersession was made by C after C reached the relevant age, or
+ii)
+the supersession proceedings were initiated by the Secretary of State after C reached the relevant age,
+the restrictions in paragraph (3) apply in relation to the supersession.
+2A)
+In paragraph (2), “the Decisions and Appeals Regulations” means the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Decisions and Appeals) Regulations 2013.
+(3)
+The restrictions referred to in paragraph (2) are —
+(a)
+where the original mobility component award is for the standard rate then, regardless of whether the award would otherwise have been for the enhanced rate, the Secretary of State -
+(i)
+may only make an award for the standard rate of that component; and
+(ii)
+may only make such an award where entitlement results from substantially the same condition or conditions for which the mobility component in the original award was made.
+(b)
+where the original mobility component award is for the enhanced rate, the Secretary of State may only award that rate of that component where entitlement results from substantially the same condition or conditions for which the mobility award was made.
+(4)
+Where the original award does not include an award of the mobility component but C had a previous award of that component, for the purpose of this regulation entitlement under that previous award is to be treated as if it were under the original award provided that the entitlement under the previous award ceased no more than 1 year prior to the date on which the supersession takes or would take effect.
+Reg. 27 coming into force in accordance with reg. 1(2) and S.I. 2013/358
+Reg. 27(2A) inserted (E.W.) (30.11.2020) by The Social Security (Personal Independence Payment) (Amendment) Regulations 2020 (S.I. 2020/1235), regs. 1(1), 2(3)
+Reg. 27(2) substituted (S.) (30.11.2020) by The Social Security (Personal Independence Payment) Amendment (Scotland) Regulations 2020 (S.S.I. 2020/340), regs. 1(1), 2(2)
+Reg. 27(2A) inserted (S.) (30.11.2020) by The Social Security (Personal Independence Payment) Amendment (Scotland) Regulations 2020 (S.S.I. 2020/340), regs. 1(1), 2(3)
+Reg. 27(2) substituted (E.W.) (30.11.2020) by The Social Security (Personal Independence Payment) (Amendment) Regulations 2020 (S.I. 2020/1235), regs. 1(1), 2(2)

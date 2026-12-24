@@ -1,0 +1,29 @@
+https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2015-04-06
+PART 4
+Deduction of Repayments by Employers
+Amount of repayments
+39)
+(1)
+The repayment deducted must be 9% of any earnings paid to, or provided to or for the benefit of, the borrower in respect of the employment which exceed the threshold specified in paragraph (2).
+(2)
+The threshold is—
+(a)
+the repayment threshold, where the earnings period specified in respect of those earnings is a tax year; or
+(b)
+in any other case, the amount which bears the same relation to the repayment threshold as the number of days, weeks or months of the earnings period specified in respect of those earnings bears to the number of days, weeks or months in the tax year respectively.
+(3)
+Where a repayment calculated under paragraph (1) includes pence as well as pounds the pence are to be ignored.
+(4)
+Alternatively, the repayment calculated under paragraph (1) may be calculated in accordance with the appropriate table prepared by the Department.
+(5)
+Where a table would otherwise be appropriate, but the earnings period is a multiple of the period in the table, then the table may be applied by—
+(a)
+dividing the actual earnings by such figure (X) as will give the earnings earned for the period shown in the table;
+(b)
+taking the appropriate repayment specified in the table; and
+(c)
+multiplying the table repayment sum by figure X,
+to produce the appropriate payment sum for the actual earnings period.
+Reg. 39 in operation at 6.4.2009, see reg. 1(1)
+Words in reg. 39(2)(a) substituted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations (Northern Ireland) 2011 (S.R. 2011/137), regs. 1(1), 9(a)
+Words in reg. 39(2)(b) substituted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations (Northern Ireland) 2011 (S.R. 2011/137), regs. 1(1), 9(b)

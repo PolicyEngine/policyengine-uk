@@ -1,0 +1,108 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2019-04-06
+PART 2
+Provisions Applicable to all Repayments
+Timing of repayments: general
+15)
+(1)
+A borrower may repay all or any part of a student loan or a postgraduate ... degree loan to the Authority or loan purchaser at any time, by making direct payments to the Authority.
+(2)
+Subject to paragraphs (2A) and (2B), a student loan borrower is not required to repay any part of the student loan before the start of the following tax year commencing on 6 April after a student loan borrower ceases to be eligible for financial support under Regulations made pursuant to section 22 of the 1998 Act in respect of a student loan, whether by reason of having completed that course or otherwise.
+2ZA)
+Subject to paragraph (2C) a postgraduate degree loan borrower is not required to repay –
+a)
+any part of a postgraduate master's degree loan, before the start of the following tax year commencing on 6 April after the borrower ceases to be eligible for a loan under Part 1 of the 2016 Master's Degree Regulations or Part 4 of the 2017 Master’s Degree Wales Regulations, whether by reason of having completed that course or otherwise;
+b)
+any part of a postgraduate doctoral degree loan, until the earlier of—
+i)
+the start of the following tax year commencing on 6 April after the borrower ceases to be eligible for a loan under Part 1 of the 2018 Doctoral Degree Regulations or Part 4 of the 2018 Doctoral Degree Wales Regulations, whether by reason of having completed that course or otherwise; or
+ii)
+the start of the following tax year commencing on 6 April after the fourth anniversary of the course start date.
+2A)
+... Where a borrower takes out a post-2012 student loan in relation to a part-time course, the borrower is not required to repay any part of that post-2012 student loan until the earlier of—
+a)
+the start of the following tax year commencing on 6 April after the borrower ceases to be eligible for financial support under Regulations made pursuant to section 22 of the 1998 Act whether by reason of having completed that course or otherwise; or
+b)
+the start of the following tax year commencing on 6 April after the fourth anniversary of the course start date.
+2B)
+... A borrower who takes out a post-2012 student loan and who changes their mode of study between full-time and part-time study is required to repay—
+a)
+where there is a change from a full-time course to a part-time course, in accordance with paragraph (2A);
+b)
+where there is a change from a part-time course to a full-time course before the requirement to repay under paragraph (2A) applies, in accordance with paragraph (2);
+c)
+where there is a change from a part-time course to a full-time course and the requirement to repay under paragraph (2A) applies, in accordance with paragraph (2A).
+2C)
+A borrower is not required to repay any part of the postgraduate degree loan under paragraph (2ZA) before 6 April 2019.
+2D)
+For the purposes of paragraphs (2), (2A) and (2B), an original course and a top-up course are treated as one course where—
+a)
+“original course” means a course which, disregarding any intervening vacation, a student attended immediately before a top-up course; and
+b)
+“top-up course” means—
+i)
+a full-time honours degree course beginning after 1 September 2012 which, disregarding any intervening vacation, a student begins immediately after ceasing to attend a full-time course mentioned in paragraph 2, 3 or 4 of Schedule 2 to the 2011 Support Regulations or a full-time foundation or ordinary degree course, which started on or after 1 September 2012, having achieved a qualification; or
+ii)
+a part-time honours degree course beginning after 1 September 2012 which, disregarding any intervening vacation, a student begins immediately after ceasing to attend or undertake a part-time higher education course mentioned in paragraph 2, 3 or 4 of Schedule 2 to the 2011 Support Regulations or a part-time foundation or ordinary degree course, which started on or after 1 September 2012, having achieved a qualification.
+(3)
+Subject to paragraphs (7), (8) and regulation 16, the Authority must notify the borrower and HMRC of—
+(a)
+the first or, as the case may be, next tax year in respect of which the borrower may be required to make repayments under Part 3;
+(b)
+the date on and after which a borrower may be required to make repayments by deductions from earnings under Part 4;
+(c)
+where the borrower has given the Authority notification in accordance with regulation 16(3), the tax year in respect of which the borrower will cease to be required to make repayments under Part 3;
+(d)
+the tax year in which the borrower will cease to be required to make repayments under Part 3 because of the occurrence of a relevant event; and
+(e)
+the date on and after which a borrower will cease to be required to make repayments by way of deduction from earnings under Part 4 because of the occurrence of a relevant event.
+(4)
+For the purposes of paragraph (3)(d), a “relevant event” occurs when—
+(a)
+the loan has been repaid in full to or via the Authority;
+(b)
+an amount sufficient to repay the balance owing to the Authority or loan purchaser is likely to be received by HMRC under Part 4 or by the Authority directly from overseas borrowers by 30 April in the tax year immediately following the tax year in which the notice is issued;
+(c)
+the loan has been cancelled; or
+(d)
+the borrower becomes an eligible teacher in full-time eligible employment.
+(5)
+For the purposes of paragraph (3)(e), a ‘relevant event’ occurs when—
+(a)
+the loan has been repaid in full to or via the Authority;
+(b)
+an amount sufficient to repay in full the balance owing to the Authority or loan purchaser is likely to be received by HMRC under Parts 3 and 4 and by the Authority directly from overseas borrowers by the date given in the notice;
+(c)
+the loan has been cancelled;
+(d)
+the borrower has notified the Authority in accordance with regulation 16(3);
+(e)
+the borrower becomes an eligible teacher in full-time eligible employment; or
+(f)
+the borrower has undertaken to repay the loan in full after the date given in the notice in accordance with regulation 18 and meets the criteria of that regulation.
+(6)
+The Authority must not issue a notice under paragraph (3)(d) after the end of the calendar year during which the tax year specified in the notice ends.
+(7)
+Where the Authority has notified a borrower and HMRC that repayments under Parts 3 and 4 must no longer be made but at a later date it appears to the Authority that the student loan or postgraduate ... degree loan has not been fully repaid, then a further notice may be given in accordance with paragraph (3).
+(8)
+No notice need be given under paragraph (3)(a) or (b) if the borrower’s loan does not exceed £120.
+(9)
+Any notice which the Authority is required to give to HMRC pursuant to this regulation may be given in respect of one or more than one borrower, and in respect of each borrower, the Authority must provide the particulars required in paragraph (3).
+(10)
+Any notice given by the Authority pursuant to the Education (Student Loan) (Repayment) Regulations 2000 prior to the coming into force of these Regulations is to be treated as having been given pursuant to these Regulations.
+Reg. 15(1)-(4), (5)(a)-(e), (6)-(10) in force at 6.4.2009, see reg. 1(1)
+Reg. 15(5)(f) in force at 21.12.2009, see reg. 1(3)
+Words in reg. 15(2) inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 5(a)
+Reg. 15(2A)-(2D) inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 5(b)
+Words in reg. 15(1) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 9(2)
+Words in reg. 15(2) substituted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 9(3)(a)
+Words in reg. 15(2) substituted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 9(3)(b)
+Words in reg. 15(2) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 9(3)(c)
+Words in reg. 15(2A) omitted (5.9.2017) by virtue of The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 9(5)
+Words in reg. 15(2B) omitted (5.9.2017) by virtue of The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 9(5)
+Words in reg. 15(7) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 9(7)
+Word in reg. 15(1) omitted (11.6.2018) by virtue of The Education (Postgraduate Doctoral Degree Loans and the Education (Student Loans) (Repayment) (Amendment) (No. 2) etc.) Regulations 2018 (S.I. 2018/599), regs. 1(1), 23(2) (with reg. 1(3))
+Reg. 15(2ZA) substituted (11.6.2018) by The Education (Postgraduate Doctoral Degree Loans and the Education (Student Loans) (Repayment) (Amendment) (No. 2) etc.) Regulations 2018 (S.I. 2018/599), regs. 1(1), 23(3) (with reg. 1(3))
+Reg. 15(2C) substituted (11.6.2018) by The Education (Postgraduate Doctoral Degree Loans and the Education (Student Loans) (Repayment) (Amendment) (No. 2) etc.) Regulations 2018 (S.I. 2018/599), regs. 1(1), 23(4) (with reg. 1(3))
+Word in reg. 15(7) omitted (11.6.2018) by virtue of The Education (Postgraduate Doctoral Degree Loans and the Education (Student Loans) (Repayment) (Amendment) (No. 2) etc.) Regulations 2018 (S.I. 2018/599), regs. 1(1), 23(5) (with reg. 1(3))
+Words in reg. 15(2ZA)(a) substituted (28.7.2018) by The Education (Student Loans) (Repayment) (Amendment) (No. 3) Regulations 2018 (S.I. 2018/810), regs. 1, 6(a)
+Words in reg. 15(2ZA)(b)(i) inserted (28.7.2018) by The Education (Student Loans) (Repayment) (Amendment) (No. 3) Regulations 2018 (S.I. 2018/810), regs. 1, 6(b)

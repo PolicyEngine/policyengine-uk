@@ -1,0 +1,19 @@
+https://www.legislation.gov.uk/ukpga/2013/29/section/105
+PART 3
+Annual tax on enveloped dwellings
+Adjustment of amount charged
+“Adjusted chargeable amount”
+(105)
+(1)
+In relation to a person on whom tax is charged for a chargeable period with respect to a single-dwelling interest, the “adjusted chargeable amount” is the total of the daily amounts for all the days in the period on which the chargeable person is within the charge with respect to the interest.
+(2)
+The daily amount for any such day (“the actual day”) is—
+1
+Y
+×
+A
+where—
+“Y” is the number of days in the chargeable period;
+“A” is the annual chargeable amount for the single-dwelling interest, determined (under section 99(4)) on the basis that the actual day is the relevant day.
+Pt. 3 applied (17.7.2014) by Finance Act 2014 (c. 26), s. 223(8)(9)(e)
+Pt. 3 modified (temp.) (11.7.2023) by Finance (No. 2) Act 2023 (c. 30), Sch. 24 para. 2

@@ -4157,8 +4157,6 @@ state-pension-and-credit	deferring-state-pension.txt	https://www.gov.uk/deferrin
 state-pension-and-credit	over-80-pension.txt	https://www.gov.uk/over-80-pension	today	guide: over-80-pension
 state-pension-and-credit	pension-credit.txt	https://www.gov.uk/pension-credit	today	guide: pension-credit
 state-pension-and-credit	winter-fuel-payment.txt	https://www.gov.uk/winter-fuel-payment	today	guide: winter-fuel-payment
-state-pension-and-credit	state-pension-age.txt	https://www.gov.uk/state-pension-age	today	guide: state-pension-age
-state-pension-and-credit	christmas-bonus.txt	https://www.gov.uk/christmas-bonus	today	guide: christmas-bonus
 state-pension-and-credit	early-retirement-pension.txt	https://www.gov.uk/early-retirement-pension	today	guide: early-retirement-pension
 state-pension-and-credit	cold-weather-payment.txt	https://www.gov.uk/cold-weather-payment	today	guide: cold-weather-payment
 state-pension-and-credit	state-pension-age-timetable.txt	https://www.gov.uk/government/publications/state-pension-age-timetable/state-pension-age-timetable	today	State Pension age by birth date
@@ -4499,9 +4497,7 @@ employers-and-gambling	ukpga-2026-11-section-86@enacted.txt	https://www.legislat
 employers-and-gambling	ukpga-2026-11-section-87@enacted.txt	https://www.legislation.gov.uk/ukpga/2026/11/section/87/enacted	enacted	Remote betting rate of 25 per cent from April 2027
 employers-and-gambling	ukpga-2026-11-section-88@enacted.txt	https://www.legislation.gov.uk/ukpga/2026/11/section/88/enacted	enacted	Bingo duty abolished from April 2026
 employers-and-gambling	ukpga-2026-11-schedule-13@enacted.txt	https://www.legislation.gov.uk/ukpga/2026/11/schedule/13/enacted	enacted	Bingo duty abolition: changes and transition
-employers-and-gambling	what-you-will-get.txt	https://www.gov.uk/claim-employment-allowance/what-you-will-get	today	Employment Allowance: amount today
-employers-and-gambling	eligibility.txt	https://www.gov.uk/claim-employment-allowance/eligibility	today	Employment Allowance: who can claim today
-employers-and-gambling	claim-for-past-years.txt	https://www.gov.uk/claim-employment-allowance/claim-for-past-years	today	Employment Allowance: amount for each past year
+employers-and-gambling	eligibility.txt	https://www.gov.uk/claim-employment-allowance/eligibility	today	Employment Allowance: whole guide, amount, who can claim, past years
 employers-and-gambling	pay-apprenticeship-levy.txt	https://www.gov.uk/guidance/pay-apprenticeship-levy	today	Apprenticeship levy: rate, allowance, connected employers
 employers-and-gambling	historical-uk-betting-and-gaming-duty-rates.txt	https://www.gov.uk/government/statistics/uk-betting-and-gaming-statistics/historical-uk-betting-and-gaming-duty-rates	today	All gambling duty rates since the start
 employers-and-gambling	gambling-duty-changes.txt	https://www.gov.uk/government/publications/changes-to-gambling-duties/gambling-duty-changes	today	Budget 2025 gambling changes and their cost
@@ -4519,3 +4515,1063 @@ employers-and-gambling	changes-to-casino-gross-gaming-yield-bands-for-gaming-dut
 employers-and-gambling	gaming-duty-increase-in-casino-gross-gaming-yield-bands.txt	https://www.gov.uk/government/publications/gaming-duty-increase-in-casino-gross-gaming-yield-bands/gaming-duty-increase-in-casino-gross-gaming-yield-bands	today	Gaming duty bands from April 2017
 employers-and-gambling	budget-2025-overview-of-tax-legislation-and-rates-ootlar.txt	https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/budget-2025-overview-of-tax-legislation-and-rates-ootlar	today	Budget 2025 tax changes, all
 employers-and-gambling	machine-games-duty-changing-who-is-liable-for-the-duty.txt	https://www.gov.uk/government/consultations/machine-games-duty-changing-who-is-liable-for-the-duty/machine-games-duty-changing-who-is-liable-for-the-duty	today	Proposal: who should pay Machine Games Duty
+state-pension-and-credit	ukpga-2002-16-section-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/1/2015-04-15	2015-04-15	Pension Credit Act, section 1
+state-pension-and-credit	ukpga-2002-16-section-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/1	-	Pension Credit Act, section 1
+state-pension-and-credit	ukpga-2002-16-section-2@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/2/2015-04-15	2015-04-15	Pension Credit Act, section 2
+state-pension-and-credit	ukpga-2002-16-section-2.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/2	-	Pension Credit Act, section 2
+state-pension-and-credit	ukpga-2002-16-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/3/2015-04-15	2015-04-15	Pension Credit Act, section 3
+state-pension-and-credit	ukpga-2002-16-section-3.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/3	-	Pension Credit Act, section 3
+state-pension-and-credit	ukpga-2002-16-section-4@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/4/2015-04-15	2015-04-15	Pension Credit Act, section 4
+state-pension-and-credit	ukpga-2002-16-section-4.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/4	-	Pension Credit Act, section 4
+state-pension-and-credit	ukpga-2002-16-section-5@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/5/2015-04-15	2015-04-15	Pension Credit Act, section 5
+state-pension-and-credit	ukpga-2002-16-section-5.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/5	-	Pension Credit Act, section 5
+state-pension-and-credit	ukpga-2002-16-section-6@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/6/2015-04-15	2015-04-15	Pension Credit Act, section 6
+state-pension-and-credit	ukpga-2002-16-section-6.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/6	-	Pension Credit Act, section 6
+state-pension-and-credit	ukpga-2002-16-section-7@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/7/2015-04-15	2015-04-15	Pension Credit Act, section 7
+state-pension-and-credit	ukpga-2002-16-section-7.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/7	-	Pension Credit Act, section 7
+state-pension-and-credit	ukpga-2002-16-section-8@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/8/2015-04-15	2015-04-15	Pension Credit Act, section 8
+state-pension-and-credit	ukpga-2002-16-section-8@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/8	-	Pension Credit Act, section 8
+state-pension-and-credit	ukpga-2002-16-section-9@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/9/2015-04-15	2015-04-15	Pension Credit Act, section 9
+state-pension-and-credit	ukpga-2002-16-section-9.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/9	-	Pension Credit Act, section 9
+state-pension-and-credit	ukpga-2002-16-section-10@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/10/2015-04-15	2015-04-15	Pension Credit Act, section 10
+state-pension-and-credit	ukpga-2002-16-section-10@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/10	-	Pension Credit Act, section 10
+state-pension-and-credit	ukpga-2002-16-section-11@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/11/2015-04-15	2015-04-15	Pension Credit Act, section 11
+state-pension-and-credit	ukpga-2002-16-section-11.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/11	-	Pension Credit Act, section 11
+state-pension-and-credit	ukpga-2002-16-section-12@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/12/2015-04-15	2015-04-15	Pension Credit Act, section 12
+state-pension-and-credit	ukpga-2002-16-section-12@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/12	-	Pension Credit Act, section 12
+state-pension-and-credit	ukpga-2002-16-section-13@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/13/2015-04-15	2015-04-15	Pension Credit Act, section 13
+state-pension-and-credit	ukpga-2002-16-section-13.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/13	-	Pension Credit Act, section 13
+state-pension-and-credit	ukpga-2002-16-section-14@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/14/2015-04-15	2015-04-15	Pension Credit Act, section 14
+state-pension-and-credit	ukpga-2002-16-section-14.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/14	-	Pension Credit Act, section 14
+state-pension-and-credit	ukpga-2002-16-section-15@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/15/2015-04-15	2015-04-15	Pension Credit Act, section 15
+state-pension-and-credit	ukpga-2002-16-section-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/15	-	Pension Credit Act, section 15
+state-pension-and-credit	ukpga-2002-16-section-16@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/16/2015-04-15	2015-04-15	Pension Credit Act, section 16
+state-pension-and-credit	ukpga-2002-16-section-16.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/16	-	Pension Credit Act, section 16
+state-pension-and-credit	ukpga-2002-16-section-17@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/17/2015-04-15	2015-04-15	Pension Credit Act, section 17
+state-pension-and-credit	ukpga-2002-16-section-17.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/17	-	Pension Credit Act, section 17
+state-pension-and-credit	uksi-2002-1792-schedule-II@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2015-04-15	2015-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2016-04-15	2016-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2017-04-15	2017-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2018-04-15	2018-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2019-04-15	2019-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2020-04-15	2020-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2021-04-15	2021-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2022-04-15	2022-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2023-04-15	2023-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2024-04-15	2024-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2025-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2025-04-15	2025-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-II@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/2026-04-15	2026-04-15	housing costs and non-dependant deductions
+state-pension-and-credit	uksi-2002-1792-schedule-I@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/I/2015-04-15	2015-04-15	severe disability, carer: circumstances for additions
+state-pension-and-credit	uksi-2002-1792-schedule-I@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/I/2019-04-15	2019-04-15	severe disability, carer: circumstances for additions
+state-pension-and-credit	uksi-2002-1792-schedule-I@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/I/2023-04-15	2023-04-15	severe disability, carer: circumstances for additions
+state-pension-and-credit	uksi-2002-1792-schedule-I.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/I	-	severe disability, carer: circumstances for additions
+state-pension-and-credit	uksi-2002-1792-schedule-III@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/III/2015-04-15	2015-04-15	special groups
+state-pension-and-credit	uksi-2002-1792-schedule-III@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/III/2019-04-15	2019-04-15	special groups
+state-pension-and-credit	uksi-2002-1792-schedule-III@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/III/2023-04-15	2023-04-15	special groups
+state-pension-and-credit	uksi-2002-1792-schedule-III.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/III	-	special groups
+state-pension-and-credit	uksi-2002-1792-schedule-IV@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV/2015-04-15	2015-04-15	income disregards
+state-pension-and-credit	uksi-2002-1792-schedule-IV@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV/2019-04-15	2019-04-15	income disregards
+state-pension-and-credit	uksi-2002-1792-schedule-IV@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV/2023-04-15	2023-04-15	income disregards
+state-pension-and-credit	uksi-2002-1792-schedule-IV.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV	-	income disregards
+state-pension-and-credit	uksi-2002-1792-schedule-V@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/2015-04-15	2015-04-15	capital disregards
+state-pension-and-credit	uksi-2002-1792-schedule-V@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/2019-04-15	2019-04-15	capital disregards
+state-pension-and-credit	uksi-2002-1792-schedule-V@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/V/2023-04-15	2023-04-15	capital disregards
+state-pension-and-credit	uksi-2002-1792-schedule-V.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/V	-	capital disregards
+state-pension-and-credit	uksi-2002-1792-schedule-VI@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/VI/2015-04-15	2015-04-15	earnings disregards
+state-pension-and-credit	uksi-2002-1792-schedule-VI@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/VI/2019-04-15	2019-04-15	earnings disregards
+state-pension-and-credit	uksi-2002-1792-schedule-VI@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/VI/2023-04-15	2023-04-15	earnings disregards
+state-pension-and-credit	uksi-2002-1792-schedule-VI.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/VI	-	earnings disregards
+state-pension-and-credit	ukpga-2014-19-section-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/1/2015-04-15	2015-04-15	new State Pension Act, section 1
+state-pension-and-credit	ukpga-2014-19-section-1.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/1	-	new State Pension Act, section 1
+state-pension-and-credit	ukpga-2014-19-section-2@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/2/2015-04-15	2015-04-15	new State Pension Act, section 2
+state-pension-and-credit	ukpga-2014-19-section-2.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/2	-	new State Pension Act, section 2
+state-pension-and-credit	ukpga-2014-19-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/3/2015-04-15	2015-04-15	new State Pension Act, section 3
+state-pension-and-credit	ukpga-2014-19-section-3.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/3	-	new State Pension Act, section 3
+state-pension-and-credit	ukpga-2014-19-section-4@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/4/2015-04-15	2015-04-15	new State Pension Act, section 4
+state-pension-and-credit	ukpga-2014-19-section-4.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/4	-	new State Pension Act, section 4
+state-pension-and-credit	ukpga-2014-19-section-5@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/5/2015-04-15	2015-04-15	new State Pension Act, section 5
+state-pension-and-credit	ukpga-2014-19-section-5.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/5	-	new State Pension Act, section 5
+state-pension-and-credit	ukpga-2014-19-section-6@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/6/2015-04-15	2015-04-15	new State Pension Act, section 6
+state-pension-and-credit	ukpga-2014-19-section-6.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/6	-	new State Pension Act, section 6
+state-pension-and-credit	ukpga-2014-19-section-7@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/7/2015-04-15	2015-04-15	new State Pension Act, section 7
+state-pension-and-credit	ukpga-2014-19-section-7.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/7	-	new State Pension Act, section 7
+state-pension-and-credit	ukpga-2014-19-section-8@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/8/2015-04-15	2015-04-15	new State Pension Act, section 8
+state-pension-and-credit	ukpga-2014-19-section-8.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/8	-	new State Pension Act, section 8
+state-pension-and-credit	ukpga-2014-19-section-9@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/9/2015-04-15	2015-04-15	new State Pension Act, section 9
+state-pension-and-credit	ukpga-2014-19-section-9.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/9	-	new State Pension Act, section 9
+state-pension-and-credit	ukpga-2014-19-section-10@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/10/2015-04-15	2015-04-15	new State Pension Act, section 10
+state-pension-and-credit	ukpga-2014-19-section-10.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/10	-	new State Pension Act, section 10
+state-pension-and-credit	ukpga-2014-19-section-11@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/11/2015-04-15	2015-04-15	new State Pension Act, section 11
+state-pension-and-credit	ukpga-2014-19-section-11.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/11	-	new State Pension Act, section 11
+state-pension-and-credit	ukpga-2014-19-section-12@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/12/2015-04-15	2015-04-15	new State Pension Act, section 12
+state-pension-and-credit	ukpga-2014-19-section-12.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/12	-	new State Pension Act, section 12
+state-pension-and-credit	ukpga-2014-19-section-13@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/13/2015-04-15	2015-04-15	new State Pension Act, section 13
+state-pension-and-credit	ukpga-2014-19-section-13.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/13	-	new State Pension Act, section 13
+state-pension-and-credit	ukpga-2014-19-section-14@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/14/2015-04-15	2015-04-15	new State Pension Act, section 14
+state-pension-and-credit	ukpga-2014-19-section-14.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/14	-	new State Pension Act, section 14
+state-pension-and-credit	ukpga-2014-19-section-15@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/15/2015-04-15	2015-04-15	new State Pension Act, section 15
+state-pension-and-credit	ukpga-2014-19-section-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/15	-	new State Pension Act, section 15
+state-pension-and-credit	ukpga-2014-19-section-16@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/16/2015-04-15	2015-04-15	new State Pension Act, section 16
+state-pension-and-credit	ukpga-2014-19-section-16.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/16	-	new State Pension Act, section 16
+state-pension-and-credit	ukpga-2014-19-section-17@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/17/2015-04-15	2015-04-15	new State Pension Act, section 17
+state-pension-and-credit	ukpga-2014-19-section-17.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/17	-	new State Pension Act, section 17
+state-pension-and-credit	ukpga-2014-19-section-18@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/18/2015-04-15	2015-04-15	new State Pension Act, section 18
+state-pension-and-credit	ukpga-2014-19-section-18.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/18	-	new State Pension Act, section 18
+state-pension-and-credit	ukpga-2014-19-section-19@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/19/2015-04-15	2015-04-15	new State Pension Act, section 19
+state-pension-and-credit	ukpga-2014-19-section-19.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/19	-	new State Pension Act, section 19
+state-pension-and-credit	ukpga-2014-19-section-20@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/20/2015-04-15	2015-04-15	new State Pension Act, section 20
+state-pension-and-credit	ukpga-2014-19-section-20.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/20	-	new State Pension Act, section 20
+state-pension-and-credit	ukpga-2014-19-section-21@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/21/2015-04-15	2015-04-15	new State Pension Act, section 21
+state-pension-and-credit	ukpga-2014-19-section-21.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/21	-	new State Pension Act, section 21
+state-pension-and-credit	ukpga-2014-19-section-22@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/22/2015-04-15	2015-04-15	new State Pension Act, section 22
+state-pension-and-credit	ukpga-2014-19-section-22.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/22	-	new State Pension Act, section 22
+state-pension-and-credit	ukpga-2014-19-section-23@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/23/2015-04-15	2015-04-15	new State Pension Act, section 23
+state-pension-and-credit	ukpga-2014-19-section-23.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/23	-	new State Pension Act, section 23
+state-pension-and-credit	ukpga-2014-19-section-24@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/24/2015-04-15	2015-04-15	new State Pension Act, section 24
+state-pension-and-credit	ukpga-2014-19-section-24.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/24	-	new State Pension Act, section 24
+state-pension-and-credit	ukpga-2014-19-schedule-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/1/2015-04-15	2015-04-15	new State Pension Act, schedule 1
+state-pension-and-credit	ukpga-2014-19-schedule-1.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/1	-	new State Pension Act, schedule 1
+state-pension-and-credit	ukpga-2014-19-schedule-2@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/2/2015-04-15	2015-04-15	new State Pension Act, schedule 2
+state-pension-and-credit	ukpga-2014-19-schedule-2.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/2	-	new State Pension Act, schedule 2
+state-pension-and-credit	ukpga-2014-19-schedule-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/3/2015-04-15	2015-04-15	new State Pension Act, schedule 3
+state-pension-and-credit	ukpga-2014-19-schedule-3.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/3	-	new State Pension Act, schedule 3
+state-pension-and-credit	ukpga-2014-19-schedule-4@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/4/2015-04-15	2015-04-15	new State Pension Act, schedule 4
+state-pension-and-credit	ukpga-2014-19-schedule-4.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/4	-	new State Pension Act, schedule 4
+state-pension-and-credit	ukpga-2014-19-schedule-5@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/5/2015-04-15	2015-04-15	new State Pension Act, schedule 5
+state-pension-and-credit	ukpga-2014-19-schedule-5.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/5	-	new State Pension Act, schedule 5
+state-pension-and-credit	ukpga-2014-19-schedule-6@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/6/2015-04-15	2015-04-15	new State Pension Act, schedule 6
+state-pension-and-credit	ukpga-2014-19-schedule-6.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/6	-	new State Pension Act, schedule 6
+state-pension-and-credit	ukpga-2014-19-schedule-8@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/8/2015-04-15	2015-04-15	new State Pension Act, schedule 8
+state-pension-and-credit	ukpga-2014-19-schedule-8.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/8	-	new State Pension Act, schedule 8
+state-pension-and-credit	ukpga-2014-19-schedule-9@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/9/2015-04-15	2015-04-15	new State Pension Act, schedule 9
+state-pension-and-credit	ukpga-2014-19-schedule-9.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/9	-	new State Pension Act, schedule 9
+state-pension-and-credit	ukpga-2014-19-schedule-10@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/10/2015-04-15	2015-04-15	new State Pension Act, schedule 10
+state-pension-and-credit	ukpga-2014-19-schedule-10.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/10	-	new State Pension Act, schedule 10
+state-pension-and-credit	uksi-2015-173.txt	https://www.legislation.gov.uk/uksi/2015/173	-	State Pension Regulations 2015: deferral, inheritance, credits
+state-pension-and-credit	ukpga-1992-4-section-43@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/43/2015-04-15	2015-04-15	one pension at a time
+state-pension-and-credit	ukpga-1992-4-section-43.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/43	-	one pension at a time
+state-pension-and-credit	ukpga-1992-4-section-45@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/45/2015-04-15	2015-04-15	additional pension
+state-pension-and-credit	ukpga-1992-4-section-45.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/45	-	additional pension
+state-pension-and-credit	ukpga-1992-4-section-45A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/45A/2015-04-15	2015-04-15	additional pension since 2002
+state-pension-and-credit	ukpga-1992-4-section-45A.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/45A	-	additional pension since 2002
+state-pension-and-credit	ukpga-1992-4-section-46@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/46/2015-04-15	2015-04-15	additional pension modifications
+state-pension-and-credit	ukpga-1992-4-section-46.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/46	-	additional pension modifications
+state-pension-and-credit	ukpga-1992-4-section-48@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48/2015-04-15	2015-04-15	use of former spouse contributions
+state-pension-and-credit	ukpga-1992-4-section-48.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48	-	use of former spouse contributions
+state-pension-and-credit	ukpga-1992-4-section-48A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48A/2015-04-15	2015-04-15	Category B, married or civil partner
+state-pension-and-credit	ukpga-1992-4-section-48A.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48A	-	Category B, married or civil partner
+state-pension-and-credit	ukpga-1992-4-section-48AA.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48AA	-	Category B, divorced
+state-pension-and-credit	ukpga-1992-4-section-48B@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48B/2015-04-15	2015-04-15	Category B, widowed
+state-pension-and-credit	ukpga-1992-4-section-48B.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48B	-	Category B, widowed
+state-pension-and-credit	ukpga-1992-4-section-48BB@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48BB/2015-04-15	2015-04-15	Category B, from bereavement benefits
+state-pension-and-credit	ukpga-1992-4-section-48BB.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48BB	-	Category B, from bereavement benefits
+state-pension-and-credit	ukpga-1992-4-section-48C@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48C/2015-04-15	2015-04-15	Category B general
+state-pension-and-credit	ukpga-1992-4-section-48C.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/48C	-	Category B general
+state-pension-and-credit	ukpga-1992-4-section-49@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/49/2015-04-15	2015-04-15	Category B widowers old rule
+state-pension-and-credit	ukpga-1992-4-section-49.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/49	-	Category B widowers old rule
+state-pension-and-credit	ukpga-1992-4-section-51@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/51/2015-04-15	2015-04-15	Category B widowers
+state-pension-and-credit	ukpga-1992-4-section-51.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/51	-	Category B widowers
+state-pension-and-credit	ukpga-1992-4-section-51A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/51A/2015-04-15	2015-04-15	rules on Category A and B together
+state-pension-and-credit	ukpga-1992-4-section-51A.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/51A	-	rules on Category A and B together
+state-pension-and-credit	ukpga-1992-4-section-52@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/52/2015-04-15	2015-04-15	Category A with B for survivors
+state-pension-and-credit	ukpga-1992-4-section-52.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/52	-	Category A with B for survivors
+state-pension-and-credit	ukpga-1992-4-section-54@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/54/2015-04-15	2015-04-15	deferral elections
+state-pension-and-credit	ukpga-1992-4-section-54.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/54	-	deferral elections
+state-pension-and-credit	ukpga-1992-4-section-55@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/55/2015-04-15	2015-04-15	deferral: increase or lump sum
+state-pension-and-credit	ukpga-1992-4-section-55.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/55	-	deferral: increase or lump sum
+state-pension-and-credit	ukpga-1992-4-section-55A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/55A/2015-04-15	2015-04-15	shared additional pension
+state-pension-and-credit	ukpga-1992-4-section-55A.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/55A	-	shared additional pension
+state-pension-and-credit	ukpga-1992-4-section-55C@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/55C/2015-04-15	2015-04-15	deferral of shared additional pension
+state-pension-and-credit	ukpga-1992-4-section-55C.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/55C	-	deferral of shared additional pension
+state-pension-and-credit	ukpga-1992-4-section-83@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/83/2015-04-15	2015-04-15	adult dependency increase husband
+state-pension-and-credit	ukpga-1992-4-section-83.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/83	-	adult dependency increase husband
+state-pension-and-credit	ukpga-1992-4-section-84@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/84/2015-04-15	2015-04-15	dependency increase wife
+state-pension-and-credit	ukpga-1992-4-section-84.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/84	-	dependency increase wife
+state-pension-and-credit	ukpga-1992-4-section-85@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/85/2015-04-15	2015-04-15	dependency increase child carer
+state-pension-and-credit	ukpga-1992-4-section-85.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/85	-	dependency increase child carer
+state-pension-and-credit	ukpga-1992-4-section-60@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/60/2015-04-15	2015-04-15	Contribution conditions for survivors
+state-pension-and-credit	ukpga-1992-4-section-60.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/60	-	Contribution conditions for survivors
+state-pension-and-credit	ukpga-1992-4-schedule-5@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/5/2015-04-15	2015-04-15	deferral: increments and lump sum rates
+state-pension-and-credit	ukpga-1992-4-schedule-5.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/5	-	deferral: increments and lump sum rates
+state-pension-and-credit	ukpga-1992-4-schedule-5A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/5A/2015-04-15	2015-04-15	deferral of shared additional pension
+state-pension-and-credit	ukpga-1992-4-schedule-5A.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/5A	-	deferral of shared additional pension
+state-pension-and-credit	ukpga-1992-4-schedule-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/3/2015-04-15	2015-04-15	contribution conditions, thirty qualifying years
+state-pension-and-credit	ukpga-1992-4-schedule-3.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/3	-	contribution conditions, thirty qualifying years
+state-pension-and-credit	ukpga-1992-4-schedule-4A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/4A/2015-04-15	2015-04-15	additional pension accrual rates
+state-pension-and-credit	ukpga-1992-4-schedule-4A.txt	https://www.legislation.gov.uk/ukpga/1992/4/schedule/4A	-	additional pension accrual rates
+state-pension-and-credit	ukpga-1992-5-section-150@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/5/section/150/2015-04-15	2015-04-15	annual review and up-rating duty
+state-pension-and-credit	ukpga-1992-5-section-150.txt	https://www.legislation.gov.uk/ukpga/1992/5/section/150	-	annual review and up-rating duty
+state-pension-and-credit	ukpga-1992-5-section-150A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/5/section/150A/2015-04-15	2015-04-15	earnings link for basic and new pension
+state-pension-and-credit	ukpga-1992-5-section-150A.txt	https://www.legislation.gov.uk/ukpga/1992/5/section/150A	-	earnings link for basic and new pension
+state-pension-and-credit	ukpga-1992-5-section-151A.txt	https://www.legislation.gov.uk/ukpga/1992/5/section/151A	-	up-rating of transitional new pension
+state-pension-and-credit	ukpga-1992-5-section-155A.txt	https://www.legislation.gov.uk/ukpga/1992/5/section/155A	-	power to pay new pension rates before the order
+state-pension-and-credit	ukpga-2021-32@enacted.txt	https://www.legislation.gov.uk/ukpga/2021/32/enacted	enacted	2022-23 suspension of the earnings link
+state-pension-and-credit	uksi-2005-454@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2005/454/2015-04-15	2015-04-15	graduated retirement benefit: deferral and inheritance
+state-pension-and-credit	uksi-2005-454.txt	https://www.legislation.gov.uk/uksi/2005/454	-	graduated retirement benefit: deferral and inheritance
+state-pension-and-credit	uksi-2005-469@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2005/469/2015-04-15	2015-04-15	graduated retirement benefit deferral
+state-pension-and-credit	uksi-2005-469@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2005/469	-	graduated retirement benefit deferral
+state-pension-and-credit	uksi-1979-642@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1979/642/2015-04-15	2015-04-15	retirement pensions regulations: Category D, dependants
+state-pension-and-credit	uksi-1979-642.txt	https://www.legislation.gov.uk/uksi/1979/642	-	retirement pensions regulations: Category D, dependants
+state-pension-and-credit	uksi-2019-37@made.txt	https://www.legislation.gov.uk/uksi/2019/37/made	made	mixed-age couples: end from 15 May 2019
+state-pension-and-credit	uksi-2019-37.txt	https://www.legislation.gov.uk/uksi/2019/37	-	mixed-age couples order, today
+state-pension-and-credit	nisr-2019-4-article-3.txt	https://www.legislation.gov.uk/nisr/2019/4/article/3	-	NI mixed-age couples
+state-pension-and-credit	nisr-2019-4-article-4.txt	https://www.legislation.gov.uk/nisr/2019/4/article/4	-	NI mixed-age savings
+state-pension-and-credit	ukpga-2012-5-section-4@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/4/2015-04-15	2015-04-15	Universal Credit age limit
+state-pension-and-credit	ukpga-2012-5-section-4.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/4	-	Universal Credit age limit
+state-pension-and-credit	ukpga-2012-5-schedule-2-paragraph-64.txt	https://www.legislation.gov.uk/ukpga/2012/5/schedule/2/paragraph/64	-	mixed-age couples: Pension Credit exclusion
+state-pension-and-credit	ukpga-2012-5-section-34.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/34	-	abolition of housing benefit, tax credits
+state-pension-and-credit	ukpga-2012-5-schedule-4.txt	https://www.legislation.gov.uk/ukpga/2012/5/schedule/4	-	Pension Credit housing credit, not started
+state-pension-and-credit	uksi-1987-1968-regulation-19@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1968/regulation/19/2015-04-15	2015-04-15	backdating of claims, three months
+state-pension-and-credit	uksi-1987-1968-regulation-19.txt	https://www.legislation.gov.uk/uksi/1987/1968/regulation/19	-	backdating of claims, three months
+state-pension-and-credit	uksi-2002-3019@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/3019/2015-04-15	2015-04-15	Pension Credit start-up and consequential rules
+state-pension-and-credit	uksi-2002-3019@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/3019	-	Pension Credit start-up and consequential rules
+state-pension-and-credit	uksi-2022-177@made.txt	https://www.legislation.gov.uk/uksi/2022/177/made	made	adult disability payment added to benefit rules (article 8: Pension Credit)
+state-pension-and-credit	uksi-2024-604@made.txt	https://www.legislation.gov.uk/uksi/2024/604/made	made	mixed-age couples keep their saving after migration, 8 June 2024
+state-pension-and-credit	uksi-2018-676@made.txt	https://www.legislation.gov.uk/uksi/2018/676/made	made	Pension Credit child amounts after tax credits
+state-pension-and-credit	uksi-2014-1230-regulation-60A.txt	https://www.legislation.gov.uk/uksi/2014/1230/regulation/60A	-	tax credit to Pension Credit cases
+state-pension-and-credit	uksi-1996-2745-regulation-13@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/2745/regulation/13/2015-04-15	2015-04-15	self-employed deductions
+state-pension-and-credit	uksi-1996-2745-regulation-13@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/2745/regulation/13	-	self-employed deductions
+state-pension-and-credit	uksi-1996-2745-regulation-14@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/2745/regulation/14/2015-04-15	2015-04-15	self-employed childcare and tax deductions
+state-pension-and-credit	uksi-1996-2745-regulation-14@2023-04-15.txt	https://www.legislation.gov.uk/uksi/1996/2745/regulation/14/2023-04-15	2023-04-15	self-employed childcare and tax deductions
+state-pension-and-credit	uksi-1996-2745-regulation-14.txt	https://www.legislation.gov.uk/uksi/1996/2745/regulation/14	-	self-employed childcare and tax deductions
+state-pension-and-credit	nia-2002-14-section-2.txt	https://www.legislation.gov.uk/nia/2002/14/section/2	-	NI Pension Credit Act: guarantee
+state-pension-and-credit	nia-2002-14-section-3.txt	https://www.legislation.gov.uk/nia/2002/14/section/3	-	NI Pension Credit Act: savings credit
+state-pension-and-credit	nisr-2003-28-regulation-6@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2003/28/regulation/6/2015-04-15	2015-04-15	NI minimum guarantee
+state-pension-and-credit	nisr-2003-28-regulation-6@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2003/28/regulation/6/2026-04-15	2026-04-15	NI minimum guarantee
+state-pension-and-credit	uksi-2002-1792@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/2015-04-15	2015-04-15	whole Pension Credit Regulations
+state-pension-and-credit	uksi-2002-1792@2019-06-01.txt	https://www.legislation.gov.uk/uksi/2002/1792/2019-06-01	2019-06-01	whole Pension Credit Regulations
+state-pension-and-credit	uksi-2002-1792@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/2023-04-15	2023-04-15	whole Pension Credit Regulations
+state-pension-and-credit	uksi-2002-1792.txt	https://www.legislation.gov.uk/uksi/2002/1792	-	whole Pension Credit Regulations
+state-pension-and-credit	uksi-2002-1792-regulation-1@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/1/2015-04-15	2015-04-15	Pension Credit regulation 1
+state-pension-and-credit	uksi-2002-1792-regulation-1.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/1	-	Pension Credit regulation 1
+state-pension-and-credit	uksi-2002-1792-regulation-2@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/2/2015-04-15	2015-04-15	Pension Credit regulation 2
+state-pension-and-credit	uksi-2002-1792-regulation-2.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/2	-	Pension Credit regulation 2
+state-pension-and-credit	uksi-2002-1792-regulation-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/3/2015-04-15	2015-04-15	Pension Credit regulation 3
+state-pension-and-credit	uksi-2002-1792-regulation-3.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/3	-	Pension Credit regulation 3
+state-pension-and-credit	uksi-2002-1792-regulation-3A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/3A/2015-04-15	2015-04-15	Pension Credit regulation 3A
+state-pension-and-credit	uksi-2002-1792-regulation-3A.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/3A	-	Pension Credit regulation 3A
+state-pension-and-credit	uksi-2002-1792-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/4/2015-04-15	2015-04-15	Pension Credit regulation 4
+state-pension-and-credit	uksi-2002-1792-regulation-4.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/4	-	Pension Credit regulation 4
+state-pension-and-credit	uksi-2002-1792-regulation-4A.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/4A	-	Pension Credit regulation 4A
+state-pension-and-credit	uksi-2002-1792-regulation-5@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/5/2015-04-15	2015-04-15	Pension Credit regulation 5
+state-pension-and-credit	uksi-2002-1792-regulation-5.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/5	-	Pension Credit regulation 5
+state-pension-and-credit	uksi-2002-1792-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/8/2015-04-15	2015-04-15	Pension Credit regulation 8
+state-pension-and-credit	uksi-2002-1792-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/8	-	Pension Credit regulation 8
+state-pension-and-credit	uksi-2002-1792-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/9/2015-04-15	2015-04-15	Pension Credit regulation 9
+state-pension-and-credit	uksi-2002-1792-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/9	-	Pension Credit regulation 9
+state-pension-and-credit	uksi-2002-1792-regulation-10@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/10/2015-04-15	2015-04-15	Pension Credit regulation 10
+state-pension-and-credit	uksi-2002-1792-regulation-10.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/10	-	Pension Credit regulation 10
+state-pension-and-credit	uksi-2002-1792-regulation-11@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/11/2015-04-15	2015-04-15	Pension Credit regulation 11
+state-pension-and-credit	uksi-2002-1792-regulation-11@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/11	-	Pension Credit regulation 11
+state-pension-and-credit	uksi-2002-1792-regulation-12@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/12/2015-04-15	2015-04-15	Pension Credit regulation 12
+state-pension-and-credit	uksi-2002-1792-regulation-12.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/12	-	Pension Credit regulation 12
+state-pension-and-credit	uksi-2002-1792-regulation-13@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/13/2015-04-15	2015-04-15	Pension Credit regulation 13
+state-pension-and-credit	uksi-2002-1792-regulation-13@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/13	-	Pension Credit regulation 13
+state-pension-and-credit	uksi-2002-1792-regulation-13A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/13A/2015-04-15	2015-04-15	Pension Credit regulation 13A
+state-pension-and-credit	uksi-2002-1792-regulation-13A.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/13A	-	Pension Credit regulation 13A
+state-pension-and-credit	uksi-2002-1792-regulation-13B@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/13B/2015-04-15	2015-04-15	Pension Credit regulation 13B
+state-pension-and-credit	uksi-2002-1792-regulation-13B.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/13B	-	Pension Credit regulation 13B
+state-pension-and-credit	uksi-2002-1792-regulation-14@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/14/2015-04-15	2015-04-15	Pension Credit regulation 14
+state-pension-and-credit	uksi-2002-1792-regulation-14@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/14	-	Pension Credit regulation 14
+state-pension-and-credit	uksi-2002-1792-regulation-15@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/15/2015-04-15	2015-04-15	Pension Credit regulation 15
+state-pension-and-credit	uksi-2002-1792-regulation-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/15	-	Pension Credit regulation 15
+state-pension-and-credit	uksi-2002-1792-regulation-16@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/16/2015-04-15	2015-04-15	Pension Credit regulation 16
+state-pension-and-credit	uksi-2002-1792-regulation-16.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/16	-	Pension Credit regulation 16
+state-pension-and-credit	uksi-2002-1792-regulation-17@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17/2015-04-15	2015-04-15	Pension Credit regulation 17
+state-pension-and-credit	uksi-2002-1792-regulation-17.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17	-	Pension Credit regulation 17
+state-pension-and-credit	uksi-2002-1792-regulation-17ZA@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17ZA/2015-04-15	2015-04-15	Pension Credit regulation 17ZA
+state-pension-and-credit	uksi-2002-1792-regulation-17ZA@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17ZA	-	Pension Credit regulation 17ZA
+state-pension-and-credit	uksi-2002-1792-regulation-17A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17A/2015-04-15	2015-04-15	Pension Credit regulation 17A
+state-pension-and-credit	uksi-2002-1792-regulation-17A.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17A	-	Pension Credit regulation 17A
+state-pension-and-credit	uksi-2002-1792-regulation-17B@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17B/2015-04-15	2015-04-15	Pension Credit regulation 17B
+state-pension-and-credit	uksi-2002-1792-regulation-17B.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/17B	-	Pension Credit regulation 17B
+state-pension-and-credit	uksi-2002-1792-regulation-18@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/18/2015-04-15	2015-04-15	Pension Credit regulation 18
+state-pension-and-credit	uksi-2002-1792-regulation-18.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/18	-	Pension Credit regulation 18
+state-pension-and-credit	uksi-2002-1792-regulation-19@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/19/2015-04-15	2015-04-15	Pension Credit regulation 19
+state-pension-and-credit	uksi-2002-1792-regulation-19@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/19	-	Pension Credit regulation 19
+state-pension-and-credit	uksi-2002-1792-regulation-20@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/20/2015-04-15	2015-04-15	Pension Credit regulation 20
+state-pension-and-credit	uksi-2002-1792-regulation-20@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/20	-	Pension Credit regulation 20
+state-pension-and-credit	uksi-2002-1792-regulation-21@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/21/2015-04-15	2015-04-15	Pension Credit regulation 21
+state-pension-and-credit	uksi-2002-1792-regulation-21.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/21	-	Pension Credit regulation 21
+state-pension-and-credit	uksi-2002-1792-regulation-22@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/22/2015-04-15	2015-04-15	Pension Credit regulation 22
+state-pension-and-credit	uksi-2002-1792-regulation-22.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/22	-	Pension Credit regulation 22
+state-pension-and-credit	uksi-2002-1792-regulation-23@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/23/2015-04-15	2015-04-15	Pension Credit regulation 23
+state-pension-and-credit	uksi-2002-1792-regulation-23@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/23	-	Pension Credit regulation 23
+state-pension-and-credit	uksi-2002-1792-regulation-24@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/24/2015-04-15	2015-04-15	Pension Credit regulation 24
+state-pension-and-credit	uksi-2002-1792-regulation-24@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/24	-	Pension Credit regulation 24
+state-pension-and-credit	uksi-2002-1792-regulation-24A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/24A/2015-04-15	2015-04-15	Pension Credit regulation 24A
+state-pension-and-credit	uksi-2002-1792-regulation-24A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/24A	-	Pension Credit regulation 24A
+stamp-duty	ukpga-2003-14-section-55@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2014-12-03	2014-12-03	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2014-12-04	2014-12-04	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2015-04-06	2015-04-06	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2016-03-17	2016-03-17	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2016-04-01	2016-04-01	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2018-04-06	2018-04-06	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2020-07-08	2020-07-08	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2021-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2021-04-01	2021-04-01	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2021-07-01	2021-07-01	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2021-10-01	2021-10-01	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2022-09-23	2022-09-23	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2023-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2023-04-06	2023-04-06	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2023-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2024-06-01	2024-06-01	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2023-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2024-10-31	2024-10-31	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2025-04-01	2025-04-01	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/2026-04-06	2026-04-06	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55	-	Residential and non-residential rate tables, linked transactions
+stamp-duty	ukpga-2003-14-section-55A@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2014-12-03	2014-12-03	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2014-12-04	2014-12-04	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2015-04-06	2015-04-06	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2016-03-17	2016-03-17	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2016-04-01	2016-04-01	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2018-04-06	2018-04-06	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2014-12-03.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2020-07-08	2020-07-08	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2021-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2021-04-01	2021-04-01	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2021-07-01	2021-07-01	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2021-10-01	2021-10-01	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2022-09-23	2022-09-23	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2023-04-06	2023-04-06	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2024-06-01	2024-06-01	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2021-07-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2024-10-31	2024-10-31	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2025-04-01	2025-04-01	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A/2026-04-06	2026-04-06	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-55A@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55A	-	Which schedule sets the higher rate for some purchases
+stamp-duty	ukpga-2003-14-section-56.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/56	-	Points rent to Schedule 5
+stamp-duty	ukpga-2003-14-schedule-4ZA@2016-09-15.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2016-09-15	2016-09-15	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2016-09-15.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2017-11-22	2017-11-22	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2018-04-06	2018-04-06	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2018-10-29	2018-10-29	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2020-07-08.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2020-07-08	2020-07-08	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2021-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2021-04-01	2021-04-01	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2021-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2021-10-01	2021-10-01	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2021-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2022-09-23	2022-09-23	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2023-07-11.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2023-07-11	2023-07-11	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2023-07-11.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2024-10-31	2024-10-31	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2025-04-01	2025-04-01	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA/2026-04-06	2026-04-06	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4ZA@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA	-	Higher rates for additional dwellings: surcharge, conditions, exceptions
+stamp-duty	ukpga-2003-14-schedule-4A@2014-12-04.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/2014-12-04	2014-12-04	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-4A@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/2016-04-06	2016-04-06	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-4A@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/2018-04-06	2018-04-06	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-4A@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/2021-04-01	2021-04-01	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-4A@2024-10-30.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/2024-10-30	2024-10-30	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-4A@2024-10-30.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/2024-10-31	2024-10-31	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-4A@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A/2026-04-06	2026-04-06	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-4A@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/4A	-	Single rate for companies buying homes over £500,000
+stamp-duty	ukpga-2003-14-schedule-5@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2015-04-06	2015-04-06	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-5@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2016-03-17	2016-03-17	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-5@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2018-04-06	2018-04-06	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-5@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2021-10-01	2021-10-01	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-5@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2022-09-23	2022-09-23	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-5@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2025-04-01	2025-04-01	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-5@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5/2026-04-06	2026-04-06	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-5@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/5	-	Tax on rent: rates, net present value, premiums
+stamp-duty	ukpga-2003-14-schedule-6ZA@2018-03-15.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2018-03-15	2018-03-15	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2019-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2019-04-06	2019-04-06	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2019-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2021-10-01	2021-10-01	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2019-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2022-09-23	2022-09-23	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2023-07-11.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2023-07-11	2023-07-11	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2023-07-11.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2024-03-06	2024-03-06	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2025-04-01	2025-04-01	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA/2026-04-06	2026-04-06	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-schedule-6ZA@2025-04-01.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6ZA	-	First-time buyers relief: thresholds, cap, conditions
+stamp-duty	ukpga-2003-14-section-57B@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/57B/2018-04-06	2018-04-06	Brings in first-time buyers relief
+stamp-duty	ukpga-2003-14-section-57B@2023-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/57B/2023-04-06	2023-04-06	Brings in first-time buyers relief
+stamp-duty	ukpga-2003-14-section-57B.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/57B	-	Brings in first-time buyers relief
+stamp-duty	ukpga-2003-14-section-57AA.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/57AA	-	Earlier first-time buyer relief, 2010 to 2012
+stamp-duty	ukpga-2003-14-schedule-9A@2021-06-10.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/9A/2021-06-10	2021-06-10	Non-resident surcharge: rates, who is non-resident
+stamp-duty	ukpga-2003-14-schedule-9A@2021-06-10.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/9A/2023-04-06	2023-04-06	Non-resident surcharge: rates, who is non-resident
+stamp-duty	ukpga-2003-14-schedule-9A.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/9A	-	Non-resident surcharge: rates, who is non-resident
+stamp-duty	ukpga-2003-14-section-75ZA@2021-06-10.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/75ZA/2021-06-10	2021-06-10	Brings in the non-resident surcharge
+stamp-duty	ukpga-2003-14-section-75ZA.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/75ZA	-	Brings in the non-resident surcharge
+stamp-duty	ukpga-2003-14-schedule-6B@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6B/2015-04-06	2015-04-06	Multiple dwellings relief, ended 1 June 2024
+stamp-duty	ukpga-2003-14-schedule-6B@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6B/2018-04-06	2018-04-06	Multiple dwellings relief, ended 1 June 2024
+stamp-duty	ukpga-2003-14-schedule-6B@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6B/2023-04-06	2023-04-06	Multiple dwellings relief, ended 1 June 2024
+stamp-duty	ukpga-2003-14-schedule-6B@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6B/2024-06-01	2024-06-01	Multiple dwellings relief, ended 1 June 2024
+stamp-duty	ukpga-2003-14-schedule-6B@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/6B	-	Multiple dwellings relief, ended 1 June 2024
+stamp-duty	ukpga-2003-14-section-58D@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/58D/2015-04-06	2015-04-06	Brings in multiple dwellings relief
+stamp-duty	ukpga-2003-14-section-58D.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/58D	-	Brings in multiple dwellings relief
+stamp-duty	ukpga-2003-14-section-42.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/42	-	The tax and what it covers
+stamp-duty	ukpga-2003-14-section-43.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/43	-	What a land transaction is
+stamp-duty	ukpga-2003-14-section-48@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/48/2015-04-06	2015-04-06	Which land interests count; Scotland and Wales left out
+stamp-duty	ukpga-2003-14-section-48@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/48/2018-04-06	2018-04-06	Which land interests count; Scotland and Wales left out
+stamp-duty	ukpga-2003-14-section-48.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/48	-	Which land interests count; Scotland and Wales left out
+stamp-duty	ukpga-2003-14-section-49.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/49	-	Which transactions are taxed
+stamp-duty	ukpga-2003-14-section-50.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/50	-	What the price includes
+stamp-duty	ukpga-2003-14-section-77.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/77	-	Which transactions need a return
+stamp-duty	ukpga-2003-14-section-77A.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/77A	-	£40,000 limit for returns
+stamp-duty	ukpga-2003-14-section-108.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/108	-	Linked transactions
+stamp-duty	ukpga-2003-14-section-116@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/116/2015-04-06	2015-04-06	What residential property is; six or more dwellings
+stamp-duty	ukpga-2003-14-section-116@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/116/2018-04-06	2018-04-06	What residential property is; six or more dwellings
+stamp-duty	ukpga-2003-14-section-116.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/116	-	What residential property is; six or more dwellings
+stamp-duty	ukpga-2003-14-section-119.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/119	-	Effective date of a transaction
+stamp-duty	ukpga-2003-14-section-85.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/85	-	Who pays
+stamp-duty	ukpga-2003-14-schedule-3@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/3/2015-04-06	2015-04-06	Transactions exempt from charge
+stamp-duty	ukpga-2003-14-schedule-3@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/3/2026-04-06	2026-04-06	Transactions exempt from charge
+stamp-duty	ukpga-2003-14-schedule-3@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/3	-	Transactions exempt from charge
+stamp-duty	ukpga-2003-14-schedule-9@2018-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/9/2018-04-06	2018-04-06	Right to buy and shared ownership
+stamp-duty	ukpga-2003-14-schedule-9@2019-04-06.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/9/2019-04-06	2019-04-06	Right to buy and shared ownership
+stamp-duty	ukpga-2003-14-schedule-9.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/9	-	Right to buy and shared ownership
+stamp-duty	ukpga-2003-14-schedule-19@enacted.txt	https://www.legislation.gov.uk/ukpga/2003/14/schedule/19/enacted	enacted	Start of stamp duty land tax, 1 December 2003
+stamp-duty	ukpga-2003-14-section-55@enacted.txt	https://www.legislation.gov.uk/ukpga/2003/14/section/55/enacted	enacted	First rate tables from 2003
+stamp-duty	ukpga-2015-1-section-1@enacted.txt	https://www.legislation.gov.uk/ukpga/2015/1/section/1/enacted	enacted	December 2014 change from slab to slice
+stamp-duty	ukpga-2015-1-section-2@enacted.txt	https://www.legislation.gov.uk/ukpga/2015/1/section/2/enacted	enacted	Start on 4 December 2014
+stamp-duty	ukpga-2015-1-schedule@enacted.txt	https://www.legislation.gov.uk/ukpga/2015/1/schedule/enacted	enacted	Consequential changes from December 2014
+stamp-duty	ukpga-2016-24-section-127@enacted.txt	https://www.legislation.gov.uk/ukpga/2016/24/section/127/enacted	enacted	Non-residential slices from 17 March 2016
+stamp-duty	ukpga-2016-24-section-128@enacted.txt	https://www.legislation.gov.uk/ukpga/2016/24/section/128/enacted	enacted	Higher rates for additional dwellings from April 2016
+stamp-duty	ukpga-2018-3-section-41@enacted.txt	https://www.legislation.gov.uk/ukpga/2018/3/section/41/enacted	enacted	First-time buyers relief from 22 November 2017
+stamp-duty	ukpga-2019-1-section-43@enacted.txt	https://www.legislation.gov.uk/ukpga/2019/1/section/43/enacted	enacted	Shared ownership change to first-time buyers relief
+stamp-duty	ukpga-2020-15@enacted.txt	https://www.legislation.gov.uk/ukpga/2020/15/enacted	enacted	July 2020 holiday as first written
+stamp-duty	ukpga-2021-26-section-87@enacted.txt	https://www.legislation.gov.uk/ukpga/2021/26/section/87/enacted	enacted	Holiday extended to June, taper to September 2021
+stamp-duty	ukpga-2021-26-section-88@enacted.txt	https://www.legislation.gov.uk/ukpga/2021/26/section/88/enacted	enacted	Non-resident surcharge from April 2021
+stamp-duty	ukpga-2021-26-schedule-16@enacted.txt	https://www.legislation.gov.uk/ukpga/2021/26/schedule/16/enacted	enacted	Non-resident surcharge as first written
+stamp-duty	ukpga-2023-2@enacted.txt	https://www.legislation.gov.uk/ukpga/2023/2/enacted	enacted	September 2022 to March 2025 bands, all
+stamp-duty	ukpga-2024-12-section-7@enacted.txt	https://www.legislation.gov.uk/ukpga/2024/12/section/7/enacted	enacted	Multiple dwellings relief abolished June 2024
+stamp-duty	ukpga-2024-12-section-8@enacted.txt	https://www.legislation.gov.uk/ukpga/2024/12/section/8/enacted	enacted	First-time buyers relief: leases on bare trust
+stamp-duty	ukpga-2025-8-section-50@enacted.txt	https://www.legislation.gov.uk/ukpga/2025/8/section/50/enacted	enacted	Additional dwellings 3 to 5 per cent, October 2024
+stamp-duty	ukpga-2025-8-section-51@enacted.txt	https://www.legislation.gov.uk/ukpga/2025/8/section/51/enacted	enacted	Additional dwellings bands from April 2025
+stamp-duty	ukpga-2025-8-section-52@enacted.txt	https://www.legislation.gov.uk/ukpga/2025/8/section/52/enacted	enacted	Contracts part-performed before the 2024 rate change
+stamp-duty	ukpga-2020-15-section-1@2020-07-22.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/1/2020-07-22	2020-07-22	July 2020 to September 2021 temporary bands
+stamp-duty	ukpga-2020-15-section-1@2021-06-10.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/1/2021-06-10	2021-06-10	July 2020 to September 2021 temporary bands
+stamp-duty	ukpga-2020-15-section-1.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/1	-	July 2020 to September 2021 temporary bands
+stamp-duty	ukpga-2020-15-section-1A@2021-06-10.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/1A/2021-06-10	2021-06-10	July 2020 to September 2021 temporary bands
+stamp-duty	ukpga-2020-15-section-1A.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/1A	-	July 2020 to September 2021 temporary bands
+stamp-duty	ukpga-2020-15-section-2@2020-07-22.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/2/2020-07-22	2020-07-22	July 2020 to September 2021 temporary bands
+stamp-duty	ukpga-2020-15-section-2@2020-07-22.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/2/2021-06-10	2021-06-10	July 2020 to September 2021 temporary bands
+stamp-duty	ukpga-2020-15-section-2@2020-07-22.txt	https://www.legislation.gov.uk/ukpga/2020/15/section/2	-	July 2020 to September 2021 temporary bands
+stamp-duty	uksi-2015-637@made.txt	https://www.legislation.gov.uk/uksi/2015/637/made	made	Scotland leaves stamp duty land tax April 2015
+stamp-duty	uksi-2018-214@made.txt	https://www.legislation.gov.uk/uksi/2018/214/made	made	Wales leaves stamp duty land tax April 2018
+stamp-duty	ukpga-2013-29-section-94.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/94	-	Enveloped dwellings tax: who and what
+stamp-duty	ukpga-2013-29-section-95.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/95	-	When a person holds the interest
+stamp-duty	ukpga-2013-29-section-96.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/96	-	Who is liable
+stamp-duty	ukpga-2013-29-section-99@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2015-04-06	2015-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2016-04-06	2016-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2017-04-06	2017-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2018-04-06	2018-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2019-04-06	2019-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2020-04-06	2020-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2021-04-06	2021-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2022-04-06	2022-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2016-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2023-04-06	2023-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2024-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2024-04-06	2024-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2024-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2025-04-06	2025-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-99@2024-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/99/2026-04-06	2026-04-06	Enveloped dwellings: annual amounts by band and year
+stamp-duty	ukpga-2013-29-section-100.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/100	-	Interim relief
+stamp-duty	ukpga-2013-29-section-101@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/101/2015-04-06	2015-04-06	How annual amounts rise with prices
+stamp-duty	ukpga-2013-29-section-101@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/101/2020-04-06	2020-04-06	How annual amounts rise with prices
+stamp-duty	ukpga-2013-29-section-101@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/101/2026-04-06	2026-04-06	How annual amounts rise with prices
+stamp-duty	ukpga-2013-29-section-102@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/102/2015-04-06	2015-04-06	Valuation dates every five years
+stamp-duty	ukpga-2013-29-section-102@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/102/2018-04-06	2018-04-06	Valuation dates every five years
+stamp-duty	ukpga-2013-29-section-102@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/102/2023-04-06	2023-04-06	Valuation dates every five years
+stamp-duty	ukpga-2013-29-section-102@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/102/2026-04-06	2026-04-06	Valuation dates every five years
+stamp-duty	ukpga-2013-29-section-105.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/105	-	Adjusted amount for part years
+stamp-duty	ukpga-2013-29-section-106@2015-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/106/2015-04-06	2015-04-06	Claiming part-year adjustment
+stamp-duty	ukpga-2013-29-section-106@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/106/2026-04-06	2026-04-06	Claiming part-year adjustment
+stamp-duty	ukpga-2013-29-section-106@2026-04-06.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/106	-	Claiming part-year adjustment
+stamp-duty	ukpga-2013-29-section-107.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/107	-	Interests that count
+stamp-duty	ukpga-2013-29-section-108.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/108	-	Single-dwelling interest
+stamp-duty	ukpga-2013-29-section-112.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/112	-	What a dwelling is
+stamp-duty	ukpga-2013-29-section-132.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/132	-	How reliefs work
+stamp-duty	ukpga-2013-29-section-133.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/133	-	Relief for rented property
+stamp-duty	ukpga-2013-29-section-137.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/137	-	Relief for homes open to the public
+stamp-duty	ukpga-2013-29-section-138.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/138	-	Relief for developers
+stamp-duty	ukpga-2013-29-section-141.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/141	-	Relief for traders
+stamp-duty	ukpga-2013-29-section-143.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/143	-	Relief for lenders
+stamp-duty	ukpga-2013-29-section-144A.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/144A	-	Relief for home reversion plans
+stamp-duty	ukpga-2013-29-section-145.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/145	-	Relief for staff homes
+stamp-duty	ukpga-2013-29-section-148.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/148	-	Relief for farmhouses
+stamp-duty	ukpga-2013-29-section-150.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/150	-	Relief for social housing
+stamp-duty	ukpga-2013-29-section-151.txt	https://www.legislation.gov.uk/ukpga/2013/29/section/151	-	Exemption for charities
+stamp-duty	uksi-2014-854@made.txt	https://www.legislation.gov.uk/uksi/2014/854/made	made	Enveloped dwellings annual amounts from 2014-15, order
+stamp-duty	uksi-2016-401@made.txt	https://www.legislation.gov.uk/uksi/2016/401/made	made	Enveloped dwellings annual amounts from 2016-17, order
+stamp-duty	uksi-2016-1244@made.txt	https://www.legislation.gov.uk/uksi/2016/1244/made	made	Enveloped dwellings annual amounts from 2017-18, order
+stamp-duty	uksi-2017-1246@made.txt	https://www.legislation.gov.uk/uksi/2017/1246/made	made	Enveloped dwellings annual amounts from 2018-19, order
+stamp-duty	uksi-2019-401@made.txt	https://www.legislation.gov.uk/uksi/2019/401/made	made	Enveloped dwellings annual amounts from 2019-20, order
+stamp-duty	uksi-2020-341@made.txt	https://www.legislation.gov.uk/uksi/2020/341/made	made	Enveloped dwellings annual amounts from 2020-21, order
+stamp-duty	uksi-2021-245@made.txt	https://www.legislation.gov.uk/uksi/2021/245/made	made	Enveloped dwellings annual amounts from 2021-22, order
+stamp-duty	uksi-2022-399@made.txt	https://www.legislation.gov.uk/uksi/2022/399/made	made	Enveloped dwellings annual amounts from 2022-23, order
+stamp-duty	uksi-2023-107@made.txt	https://www.legislation.gov.uk/uksi/2023/107/made	made	Enveloped dwellings annual amounts from 2023-24, order
+stamp-duty	uksi-2024-379@made.txt	https://www.legislation.gov.uk/uksi/2024/379/made	made	Enveloped dwellings annual amounts from 2024-25, order
+stamp-duty	uksi-2025-364@made.txt	https://www.legislation.gov.uk/uksi/2025/364/made	made	Enveloped dwellings annual amounts from 2025-26, order
+stamp-duty	uksi-2026-156@made.txt	https://www.legislation.gov.uk/uksi/2026/156/made	made	Enveloped dwellings annual amounts from 2026-27, order
+stamp-duty	ukpga-2015-11-section-70@enacted.txt	https://www.legislation.gov.uk/ukpga/2015/11/section/70/enacted	enacted	Enveloped dwellings amounts for 2015-16
+stamp-duty	ukpga-2015-11-section-71@enacted.txt	https://www.legislation.gov.uk/ukpga/2015/11/section/71/enacted	enacted	Enveloped dwellings valuation rule 2015
+stamp-duty	ukpga-2014-26-section-109@enacted.txt	https://www.legislation.gov.uk/ukpga/2014/26/section/109/enacted	enacted	Enveloped dwellings bands from £500,000
+stamp-duty	ukpga-2014-26-section-110@enacted.txt	https://www.legislation.gov.uk/ukpga/2014/26/section/110/enacted	enacted	Enveloped dwellings, next change 2014
+stamp-duty	ukpga-2026-11-section-114@enacted.txt	https://www.legislation.gov.uk/ukpga/2026/11/section/114/enacted	enacted	Enveloped dwellings: no time limit on claims
+stamp-duty	stamp-duty-land-tax-rates-31-october-2024-to-31-march-2025.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-31-october-2024-to-31-march-2025	today	HMRC rate tables: 1 october 2024 to 31 march 2025
+stamp-duty	stamp-duty-land-tax-rates-23-september-2022-to-30-october-2024.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-23-september-2022-to-30-october-2024	today	HMRC rate tables: 3 september 2022 to 30 october 2024
+stamp-duty	stamp-duty-land-tax-rates-1-october-2021-to-22-september-2022--2.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-1-october-2021-to-22-september-2022--2	today	HMRC rate tables:  october 2021 to 22 september 2022
+stamp-duty	stamp-duty-land-tax-rates-1-july-2021-to-30-september-2021.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-1-july-2021-to-30-september-2021	today	HMRC rate tables:  july 2021 to 30 september 2021
+stamp-duty	stamp-duty-land-tax-rates-8-july-2020-to-30-june-2021.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-8-july-2020-to-30-june-2021	today	HMRC rate tables:  july 2020 to 30 june 2021
+stamp-duty	stamp-duty-land-tax-rates-4-december-2014-to-7-july-2020.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-4-december-2014-to-7-july-2020	today	HMRC rate tables:  december 2014 to 7 july 2020
+stamp-duty	stamp-duty-land-tax-rates-24-march-2014-to-3-december-2014.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-24-march-2014-to-3-december-2014	today	HMRC rate tables: 4 march 2014 to 3 december 2014
+stamp-duty	stamp-duty-land-tax-rates-25-march-2012-to-23-march-2014.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-25-march-2012-to-23-march-2014	today	HMRC rate tables: 5 march 2012 to 23 march 2014
+stamp-duty	stamp-duty-land-tax-rates-6-april-2011-to-24-march-2012.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-6-april-2011-to-24-march-2012	today	HMRC rate tables:  april 2011 to 24 march 2012
+stamp-duty	stamp-duty-land-tax-rates-25-march-2010-to-5-april-2011.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-25-march-2010-to-5-april-2011	today	HMRC rate tables: 5 march 2010 to 5 april 2011
+stamp-duty	stamp-duty-land-tax-rates-1-january-2010-to-24-march-2010.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-1-january-2010-to-24-march-2010	today	HMRC rate tables:  january 2010 to 24 march 2010
+stamp-duty	stamp-duty-land-tax-rates-22-april-2009-to-31-december-2009.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-22-april-2009-to-31-december-2009	today	HMRC rate tables: 2 april 2009 to 31 december 2009
+stamp-duty	stamp-duty-land-tax-rates-3-september-2008-to-21-april-2009.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-3-september-2008-to-21-april-2009	today	HMRC rate tables:  september 2008 to 21 april 2009
+stamp-duty	stamp-duty-land-tax-rates-12-march-2008-to-2-september-2008.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-12-march-2008-to-2-september-2008	today	HMRC rate tables: 2 march 2008 to 2 september 2008
+stamp-duty	stamp-duty-land-tax-rates-23-march-2006-to-11-march-2008.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-23-march-2006-to-11-march-2008	today	HMRC rate tables: 3 march 2006 to 11 march 2008
+stamp-duty	stamp-duty-land-tax-rates-17-march-2005-to-22-march-2006.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-17-march-2005-to-22-march-2006	today	HMRC rate tables: 7 march 2005 to 22 march 2006
+stamp-duty	stamp-duty-land-tax-rates-1-december-2003-to-16-march-2005.txt	https://www.gov.uk/government/publications/rates-and-allowances-stamp-duty-land-tax/stamp-duty-land-tax-rates-1-december-2003-to-16-march-2005	today	HMRC rate tables:  december 2003 to 16 march 2005
+stamp-duty	residential-property-rates.txt	https://www.gov.uk/stamp-duty-land-tax/residential-property-rates	today	Rates today, homes, with examples
+stamp-duty	nonresidential-and-mixed-rates.txt	https://www.gov.uk/stamp-duty-land-tax/nonresidential-and-mixed-rates	today	Rates today, non-residential and mixed
+stamp-duty	shared-ownership-property.txt	https://www.gov.uk/stamp-duty-land-tax/shared-ownership-property	today	Shared ownership today
+stamp-duty	reliefs-and-exemptions.txt	https://www.gov.uk/stamp-duty-land-tax/reliefs-and-exemptions	today	Reliefs today
+stamp-duty	stamp-duty-land-tax-buying-an-additional-residential-property.txt	https://www.gov.uk/guidance/stamp-duty-land-tax-buying-an-additional-residential-property	today	Higher rates: when they apply, tables, refunds
+stamp-duty	rates-of-stamp-duty-land-tax-for-non-uk-residents.txt	https://www.gov.uk/guidance/rates-of-stamp-duty-land-tax-for-non-uk-residents	today	Non-resident surcharge: rate tables and tests
+stamp-duty	stamp-duty-land-tax-corporate-bodies.txt	https://www.gov.uk/guidance/stamp-duty-land-tax-corporate-bodies	today	Companies buying homes: 15 and 17 per cent
+stamp-duty	stamp-duty-land-tax-temporary-reduced-rates.txt	https://www.gov.uk/guidance/stamp-duty-land-tax-temporary-reduced-rates	today	2020 to 2021 temporary rates
+stamp-duty	stamp-duty-land-tax-leasehold-purchases.txt	https://www.gov.uk/guidance/stamp-duty-land-tax-leasehold-purchases	today	Leases: tax on rent and premium
+stamp-duty	stamp-duty-land-tax-relief-for-land-or-property-transactions.txt	https://www.gov.uk/guidance/stamp-duty-land-tax-relief-for-land-or-property-transactions	today	First-time buyers and other reliefs
+stamp-duty	sdlt-linked-purchases-or-transfers.txt	https://www.gov.uk/guidance/sdlt-linked-purchases-or-transfers	today	Linked purchases
+stamp-duty	sdlt-shared-ownership-property.txt	https://www.gov.uk/guidance/sdlt-shared-ownership-property	today	Shared ownership in detail
+stamp-duty	annual-tax-on-enveloped-dwellings-the-basics.txt	https://www.gov.uk/guidance/annual-tax-on-enveloped-dwellings-the-basics	today	Enveloped dwellings: amounts by band and year, reliefs
+stamp-duty	stamp-duty-land-tax-increase-to-the-higher-rates-on-additional-dwellings-and-to-the-single.txt	https://www.gov.uk/government/publications/stamp-duty-land-tax-increase-to-the-higher-rates-of-stamp-duty-land-tax-and-to-the-single-rate-payable-by-non-natural-persons/stamp-duty-land-tax-increase-to-the-higher-rates-on-additional-dwellings-and-to-the-single-rate-of-tax-on-purchases-by-non-natural-persons	today	October 2024 increase and its cost
+stamp-duty	stamp-duty-land-tax-abolition-of-multiple-dwellings-relief-from-1-june-2024.txt	https://www.gov.uk/government/publications/stamp-duty-land-tax-abolition-of-multiple-dwellings-relief-from-1-june-2024/stamp-duty-land-tax-abolition-of-multiple-dwellings-relief-from-1-june-2024	today	End of multiple dwellings relief
+student-loan-repayments	uksi-2009-470-regulation-3A.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/3A	-	What a Plan 1 loan is
+student-loan-repayments	uksi-2009-470-regulation-3B.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/3B	-	What a Plan 2 loan is
+student-loan-repayments	uksi-2009-470-regulation-3C.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/3C	-	What a Plan 3 (postgraduate) loan is
+student-loan-repayments	uksi-2009-470-regulation-3D.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/3D	-	What a Plan 4 (Scottish) loan is
+student-loan-repayments	uksi-2009-470-regulation-3E.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/3E	-	What a Plan 5 loan is
+student-loan-repayments	uksi-2009-470-regulation-4@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/4/2015-04-06	2015-04-06	Which loans the regulations cover
+student-loan-repayments	uksi-2009-470-regulation-4@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/4/2018-04-06	2018-04-06	Which loans the regulations cover
+student-loan-repayments	uksi-2009-470-regulation-4@2021-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/4/2021-04-06	2021-04-06	Which loans the regulations cover
+student-loan-repayments	uksi-2009-470-regulation-4@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/4/2023-04-06	2023-04-06	Which loans the regulations cover
+student-loan-repayments	uksi-2009-470-regulation-4@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/4/2026-04-06	2026-04-06	Which loans the regulations cover
+student-loan-repayments	uksi-2009-470-regulation-4@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/4	-	Which loans the regulations cover
+student-loan-repayments	uksi-2009-470-regulation-5@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/5/2015-04-06	2015-04-06	How far they apply to Wales
+student-loan-repayments	uksi-2009-470-regulation-5@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/5/2023-04-06	2023-04-06	How far they apply to Wales
+student-loan-repayments	uksi-2009-470-regulation-5@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/5	-	How far they apply to Wales
+student-loan-repayments	uksi-2009-470-regulation-6@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/6/2015-04-06	2015-04-06	How far they apply to Scotland
+student-loan-repayments	uksi-2009-470-regulation-6@2021-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/6/2021-04-06	2021-04-06	How far they apply to Scotland
+student-loan-repayments	uksi-2009-470-regulation-6.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/6	-	How far they apply to Scotland
+student-loan-repayments	uksi-2009-470-regulation-7.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/7	-	Transferred loans
+student-loan-repayments	uksi-2009-470-regulation-8A.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/8A	-	Overseas: country price multiplier
+student-loan-repayments	uksi-2009-470-regulation-9@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/9/2015-04-06	2015-04-06	Definitions for repayments: borrower, plan names
+student-loan-repayments	uksi-2009-470-regulation-9@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/9/2018-04-06	2018-04-06	Definitions for repayments: borrower, plan names
+student-loan-repayments	uksi-2009-470-regulation-9@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/9/2023-04-06	2023-04-06	Definitions for repayments: borrower, plan names
+student-loan-repayments	uksi-2009-470-regulation-9.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/9	-	Definitions for repayments: borrower, plan names
+student-loan-repayments	uksi-2009-470-regulation-14@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/14/2015-04-06	2015-04-06	Order in which payments clear the debt
+student-loan-repayments	uksi-2009-470-regulation-14@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/14/2018-04-06	2018-04-06	Order in which payments clear the debt
+student-loan-repayments	uksi-2009-470-regulation-14@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/14/2023-04-06	2023-04-06	Order in which payments clear the debt
+student-loan-repayments	uksi-2009-470-regulation-14@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/14	-	Order in which payments clear the debt
+student-loan-repayments	uksi-2009-470-regulation-15@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2015-04-06	2015-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2016-04-06	2016-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2017-04-06	2017-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2018-04-06	2018-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2019-04-06	2019-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2020-04-06	2020-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2021-04-06	2021-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2022-04-06	2022-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2023-04-06	2023-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2024-04-06	2024-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2025-04-06	2025-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15/2026-04-06	2026-04-06	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-15.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/15	-	When repayments start and end; Plan 5 from April 2026
+student-loan-repayments	uksi-2009-470-regulation-17.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/17	-	Date a repayment counts
+student-loan-repayments	uksi-2009-470-regulation-18A@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/18A/2015-04-06	2015-04-06	Splitting one repayment between several plans
+student-loan-repayments	uksi-2009-470-regulation-18A@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/18A/2018-04-06	2018-04-06	Splitting one repayment between several plans
+student-loan-repayments	uksi-2009-470-regulation-18A@2021-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/18A/2021-04-06	2021-04-06	Splitting one repayment between several plans
+student-loan-repayments	uksi-2009-470-regulation-18A@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/18A/2023-04-06	2023-04-06	Splitting one repayment between several plans
+student-loan-repayments	uksi-2009-470-regulation-18A@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/18A/2026-04-06	2026-04-06	Splitting one repayment between several plans
+student-loan-repayments	uksi-2009-470-regulation-18A@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/18A	-	Splitting one repayment between several plans
+student-loan-repayments	uksi-2009-470-regulation-19@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/19/2015-04-06	2015-04-06	When a loan is written off
+student-loan-repayments	uksi-2009-470-regulation-19@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/19/2018-04-06	2018-04-06	When a loan is written off
+student-loan-repayments	uksi-2009-470-regulation-19@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/19/2023-04-06	2023-04-06	When a loan is written off
+student-loan-repayments	uksi-2009-470-regulation-19@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/19/2026-04-06	2026-04-06	When a loan is written off
+student-loan-repayments	uksi-2009-470-regulation-19.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/19	-	When a loan is written off
+student-loan-repayments	uksi-2009-470-regulation-20.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/20	-	Refunds of overpaid amounts
+student-loan-repayments	uksi-2009-470-regulation-20A@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/20A/2023-04-06	2023-04-06	Overpaid amounts, more than one loan
+student-loan-repayments	uksi-2009-470-regulation-20A@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/20A	-	Overpaid amounts, more than one loan
+student-loan-repayments	uksi-2009-470-regulation-20BA.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/20BA	-	Interest cap for Plans 2, 3 and 5
+student-loan-repayments	uksi-2009-470-regulation-28@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/28/2015-04-06	2015-04-06	Repaying through a tax return: who
+student-loan-repayments	uksi-2009-470-regulation-28@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/28/2018-04-06	2018-04-06	Repaying through a tax return: who
+student-loan-repayments	uksi-2009-470-regulation-28@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/28/2023-04-06	2023-04-06	Repaying through a tax return: who
+student-loan-repayments	uksi-2009-470-regulation-28@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/28	-	Repaying through a tax return: who
+student-loan-repayments	uksi-2009-470-regulation-29@2022-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/29/2022-04-06	2022-04-06	Tax return: rate, income counted; years the other folder lacks
+student-loan-repayments	uksi-2009-470-regulation-30.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/30	-	Tax return must state the repayment
+student-loan-repayments	uksi-2009-470-regulation-31@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/31/2015-04-06	2015-04-06	Self-assessed repayment, less pay deductions
+student-loan-repayments	uksi-2009-470-regulation-31@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/31/2018-04-06	2018-04-06	Self-assessed repayment, less pay deductions
+student-loan-repayments	uksi-2009-470-regulation-31@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/31	-	Self-assessed repayment, less pay deductions
+student-loan-repayments	uksi-2009-470-regulation-35.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/35	-	When a tax-return repayment is due
+student-loan-repayments	uksi-2009-470-regulation-41@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2015-04-06	2015-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2016-04-06	2016-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2017-04-06	2017-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2018-04-06	2018-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2019-04-06	2019-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2020-04-06	2020-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2021-04-06	2021-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2019-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2022-04-06	2022-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2023-04-06	2023-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2024-04-06	2024-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2025-04-06	2025-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2026-04-06	2026-04-06	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-41@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/41	-	Payroll definitions: earnings, employer
+student-loan-repayments	uksi-2009-470-regulation-42@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/42/2015-04-06	2015-04-06	Payroll: employees who repay
+student-loan-repayments	uksi-2009-470-regulation-42@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/42/2018-04-06	2018-04-06	Payroll: employees who repay
+student-loan-repayments	uksi-2009-470-regulation-42@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/42/2023-04-06	2023-04-06	Payroll: employees who repay
+student-loan-repayments	uksi-2009-470-regulation-42@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/42	-	Payroll: employees who repay
+student-loan-repayments	uksi-2009-470-regulation-45@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/45/2015-04-06	2015-04-06	Payroll: what counts as earnings
+student-loan-repayments	uksi-2009-470-regulation-45@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/45/2018-04-06	2018-04-06	Payroll: what counts as earnings
+student-loan-repayments	uksi-2009-470-regulation-45@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/45/2023-04-06	2023-04-06	Payroll: what counts as earnings
+student-loan-repayments	uksi-2009-470-regulation-45@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/45	-	Payroll: what counts as earnings
+student-loan-repayments	uksi-2009-470-regulation-46@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/46/2015-04-06	2015-04-06	Payroll: pay periods, no yearly smoothing
+student-loan-repayments	uksi-2009-470-regulation-46@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/46/2018-04-06	2018-04-06	Payroll: pay periods, no yearly smoothing
+student-loan-repayments	uksi-2009-470-regulation-46@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/46/2023-04-06	2023-04-06	Payroll: pay periods, no yearly smoothing
+student-loan-repayments	uksi-2009-470-regulation-46@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/46	-	Payroll: pay periods, no yearly smoothing
+student-loan-repayments	uksi-2009-470-regulation-47@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/47/2015-04-06	2015-04-06	Payroll: several jobs taken apart
+student-loan-repayments	uksi-2009-470-regulation-47@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/47/2018-04-06	2018-04-06	Payroll: several jobs taken apart
+student-loan-repayments	uksi-2009-470-regulation-47@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/47/2023-04-06	2023-04-06	Payroll: several jobs taken apart
+student-loan-repayments	uksi-2009-470-regulation-47@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/47	-	Payroll: several jobs taken apart
+student-loan-repayments	uksi-2009-470-regulation-49@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/49/2018-04-06	2018-04-06	Notice to employers, plan type
+student-loan-repayments	uksi-2009-470-regulation-49@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/49	-	Notice to employers, plan type
+student-loan-repayments	uksi-2009-470-regulation-50@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/50/2015-04-06	2015-04-06	Payroll: employer deducts
+student-loan-repayments	uksi-2009-470-regulation-50@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/50/2018-04-06	2018-04-06	Payroll: employer deducts
+student-loan-repayments	uksi-2009-470-regulation-50.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/50	-	Payroll: employer deducts
+student-loan-repayments	uksi-2009-470-regulation-51@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/51/2015-04-06	2015-04-06	Payroll: other court deductions come first
+student-loan-repayments	uksi-2009-470-regulation-51@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/51	-	Payroll: other court deductions come first
+student-loan-repayments	uksi-2009-470-regulation-71@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/71/2015-04-06	2015-04-06	Overseas borrowers: definitions
+student-loan-repayments	uksi-2009-470-regulation-71@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/71/2018-04-06	2018-04-06	Overseas borrowers: definitions
+student-loan-repayments	uksi-2009-470-regulation-71@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/71/2021-04-06	2021-04-06	Overseas borrowers: definitions
+student-loan-repayments	uksi-2009-470-regulation-71@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/71/2023-04-06	2023-04-06	Overseas borrowers: definitions
+student-loan-repayments	uksi-2009-470-regulation-71@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/71	-	Overseas borrowers: definitions
+student-loan-repayments	uksi-2009-470-regulation-72.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/72	-	Overseas borrowers: notice
+student-loan-repayments	uksi-2009-470-regulation-73.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/73	-	Overseas borrowers: liability notice
+student-loan-repayments	uksi-2009-470-regulation-74@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/74/2015-04-06	2015-04-06	Overseas: fixed instalments
+student-loan-repayments	uksi-2009-470-regulation-74@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/74/2018-04-06	2018-04-06	Overseas: fixed instalments
+student-loan-repayments	uksi-2009-470-regulation-74@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/74/2023-04-06	2023-04-06	Overseas: fixed instalments
+student-loan-repayments	uksi-2009-470-regulation-74.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/74	-	Overseas: fixed instalments
+student-loan-repayments	uksi-2009-470-regulation-74A.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/74A	-	Overseas: fixed instalment rate
+student-loan-repayments	uksi-2009-470-regulation-75@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/75/2015-04-06	2015-04-06	Overseas: 9 and 6 per cent of income
+student-loan-repayments	uksi-2009-470-regulation-75@2018-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/75/2018-04-06	2018-04-06	Overseas: 9 and 6 per cent of income
+student-loan-repayments	uksi-2009-470-regulation-75@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/75/2023-04-06	2023-04-06	Overseas: 9 and 6 per cent of income
+student-loan-repayments	uksi-2009-470-regulation-75@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/75	-	Overseas: 9 and 6 per cent of income
+student-loan-repayments	uksi-2009-470-regulation-75A.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/75A	-	Overseas: threshold by country
+student-loan-repayments	uksi-2009-470-regulation-76@2015-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/76/2015-04-06	2015-04-06	Overseas: thresholds and price level
+student-loan-repayments	uksi-2009-470-regulation-76@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/76/2023-04-06	2023-04-06	Overseas: thresholds and price level
+student-loan-repayments	uksi-2009-470-regulation-76@2023-04-06.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/76	-	Overseas: thresholds and price level
+student-loan-repayments	uksi-2009-470-regulation-77.txt	https://www.legislation.gov.uk/uksi/2009/470/regulation/77	-	Overseas: when instalments stop
+student-loan-repayments	uksi-2013-607@made.txt	https://www.legislation.gov.uk/uksi/2013/607/made	made	Changes of 2013
+student-loan-repayments	uksi-2014-651@made.txt	https://www.legislation.gov.uk/uksi/2014/651/made	made	Changes of 2014
+student-loan-repayments	uksi-2017-831@made.txt	https://www.legislation.gov.uk/uksi/2017/831/made	made	Postgraduate loans: 6 per cent, collected alongside
+student-loan-repayments	uksi-2018-284@made.txt	https://www.legislation.gov.uk/uksi/2018/284/made	made	Plan 2 threshold £25,000 from April 2018
+student-loan-repayments	uksi-2018-599@made.txt	https://www.legislation.gov.uk/uksi/2018/599/made	made	Doctoral loans join postgraduate loans
+student-loan-repayments	uksi-2018-810@made.txt	https://www.legislation.gov.uk/uksi/2018/810/made	made	Changes of 2018, third set
+student-loan-repayments	uksi-2019-189@made.txt	https://www.legislation.gov.uk/uksi/2019/189/made	made	Changes of 2019
+student-loan-repayments	uksi-2021-191@made.txt	https://www.legislation.gov.uk/uksi/2021/191/made	made	Plan 4 split out; Plan 2 threshold held from April 2021
+student-loan-repayments	uksi-2022-301@made.txt	https://www.legislation.gov.uk/uksi/2022/301/made	made	Changes of 2022, first set
+student-loan-repayments	uksi-2022-1392@made.txt	https://www.legislation.gov.uk/uksi/2022/1392/made	made	Changes of 2022, fifth set
+student-loan-repayments	uksi-2023-129@made.txt	https://www.legislation.gov.uk/uksi/2023/129/made	made	Changes of 2023, first set
+student-loan-repayments	uksi-2023-898@made.txt	https://www.legislation.gov.uk/uksi/2023/898/made	made	Changes of 2023, second set
+student-loan-repayments	uksi-2023-1184@made.txt	https://www.legislation.gov.uk/uksi/2023/1184/made	made	Changes of 2023, third set
+student-loan-repayments	uksi-2026-857@made.txt	https://www.legislation.gov.uk/uksi/2026/857/made	made	Lifelong learning loans: repayment changes
+student-loan-repayments	ukpga-1998-30-section-22.txt	https://www.legislation.gov.uk/ukpga/1998/30/section/22	-	Power to make repayment regulations
+student-loan-repayments	ssi-2000-110-regulation-3.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/3	-	Scotland: Revocation
+student-loan-repayments	ssi-2000-110-regulation-4@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/4/2015-04-06	2015-04-06	Scotland: Which loans they cover
+student-loan-repayments	ssi-2000-110-regulation-4@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/4/2020-04-06	2020-04-06	Scotland: Which loans they cover
+student-loan-repayments	ssi-2000-110-regulation-4@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/4/2021-04-06	2021-04-06	Scotland: Which loans they cover
+student-loan-repayments	ssi-2000-110-regulation-4@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/4	-	Scotland: Which loans they cover
+student-loan-repayments	ssi-2000-110-regulation-5@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/5/2015-04-06	2015-04-06	Scotland: Repayment: income thresholds
+student-loan-repayments	ssi-2000-110-regulation-5@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/5/2020-04-06	2020-04-06	Scotland: Repayment: income thresholds
+student-loan-repayments	ssi-2000-110-regulation-5@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/5/2021-04-06	2021-04-06	Scotland: Repayment: income thresholds
+student-loan-repayments	ssi-2000-110-regulation-5@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/5	-	Scotland: Repayment: income thresholds
+student-loan-repayments	ssi-2000-110-regulation-6.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/6	-	Scotland: Order payments clear the debt
+student-loan-repayments	ssi-2000-110-regulation-7@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/7/2015-04-06	2015-04-06	Scotland: When repayment starts
+student-loan-repayments	ssi-2000-110-regulation-7@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/7/2020-04-06	2020-04-06	Scotland: When repayment starts
+student-loan-repayments	ssi-2000-110-regulation-7@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/7/2021-04-06	2021-04-06	Scotland: When repayment starts
+student-loan-repayments	ssi-2000-110-regulation-7@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/7	-	Scotland: When repayment starts
+student-loan-repayments	ssi-2000-110-regulation-8@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/8/2015-04-06	2015-04-06	Scotland: When a loan is written off
+student-loan-repayments	ssi-2000-110-regulation-8@2020-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/8/2020-04-06	2020-04-06	Scotland: When a loan is written off
+student-loan-repayments	ssi-2000-110-regulation-8@2020-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/8/2021-04-06	2021-04-06	Scotland: When a loan is written off
+student-loan-repayments	ssi-2000-110-regulation-8@2020-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/8	-	Scotland: When a loan is written off
+student-loan-repayments	ssi-2000-110-regulation-9.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/9	-	Scotland: Refunds
+student-loan-repayments	ssi-2000-110-regulation-10.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/10	-	Scotland: Overseas definitions
+student-loan-repayments	ssi-2000-110-regulation-12.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/12	-	Scotland: Overseas liability notice
+student-loan-repayments	ssi-2000-110-regulation-13.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13	-	Scotland: Overseas fixed instalments
+student-loan-repayments	ssi-2000-110-regulation-13A@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13A/2015-04-06	2015-04-06	Scotland: Overseas share of income
+student-loan-repayments	ssi-2000-110-regulation-13A@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13A/2020-04-06	2020-04-06	Scotland: Overseas share of income
+student-loan-repayments	ssi-2000-110-regulation-13A@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13A/2021-04-06	2021-04-06	Scotland: Overseas share of income
+student-loan-repayments	ssi-2000-110-regulation-13A@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13A	-	Scotland: Overseas share of income
+student-loan-repayments	ssi-2000-110-regulation-13B@2015-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13B/2015-04-06	2015-04-06	Scotland: Overseas thresholds by country
+student-loan-repayments	ssi-2000-110-regulation-13B@2020-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13B/2020-04-06	2020-04-06	Scotland: Overseas thresholds by country
+student-loan-repayments	ssi-2000-110-regulation-13B@2021-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13B/2021-04-06	2021-04-06	Scotland: Overseas thresholds by country
+student-loan-repayments	ssi-2000-110-regulation-13B@2021-04-06.txt	https://www.legislation.gov.uk/ssi/2000/110/regulation/13B	-	Scotland: Overseas thresholds by country
+student-loan-repayments	ssi-2009-102@made.txt	https://www.legislation.gov.uk/ssi/2009/102/made	made	Scottish changes of 2009
+student-loan-repayments	ssi-2012-22@made.txt	https://www.legislation.gov.uk/ssi/2012/22/made	made	Scottish changes of 2012
+student-loan-repayments	ssi-2018-307@made.txt	https://www.legislation.gov.uk/ssi/2018/307/made	made	Scottish changes of 2018
+student-loan-repayments	ssi-2021-8@made.txt	https://www.legislation.gov.uk/ssi/2021/8/made	made	Plan 4 threshold £25,000 from April 2021
+student-loan-repayments	ukpga-1980-44-section-73B.txt	https://www.legislation.gov.uk/ukpga/1980/44/section/73B	-	Scottish power to make repayment rules
+student-loan-repayments	nisr-2009-128-regulation-3@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/3/2015-04-06	2015-04-06	Northern Ireland: definitions
+student-loan-repayments	nisr-2009-128-regulation-3@2021-09-01.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/3/2021-09-01	2021-09-01	Northern Ireland: definitions
+student-loan-repayments	nisr-2009-128-regulation-3@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/3/2024-04-06	2024-04-06	Northern Ireland: definitions
+student-loan-repayments	nisr-2009-128-regulation-3.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/3	-	Northern Ireland: definitions
+student-loan-repayments	nisr-2009-128-regulation-4.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/4	-	Northern Ireland: which loans
+student-loan-repayments	nisr-2009-128-regulation-6.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/6	-	Northern Ireland: repayment definitions
+student-loan-repayments	nisr-2009-128-regulation-10.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/10	-	Northern Ireland: interest and penalties
+student-loan-repayments	nisr-2009-128-regulation-11@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/11/2015-04-06	2015-04-06	Northern Ireland: when repayments start and end
+student-loan-repayments	nisr-2009-128-regulation-11@2021-09-01.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/11/2021-09-01	2021-09-01	Northern Ireland: when repayments start and end
+student-loan-repayments	nisr-2009-128-regulation-11@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/11/2024-04-06	2024-04-06	Northern Ireland: when repayments start and end
+student-loan-repayments	nisr-2009-128-regulation-11@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/11	-	Northern Ireland: when repayments start and end
+student-loan-repayments	nisr-2009-128-regulation-14@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/14/2015-04-06	2015-04-06	Northern Ireland: when a loan is written off
+student-loan-repayments	nisr-2009-128-regulation-14@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/14/2024-04-06	2024-04-06	Northern Ireland: when a loan is written off
+student-loan-repayments	nisr-2009-128-regulation-14@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/14	-	Northern Ireland: when a loan is written off
+student-loan-repayments	nisr-2009-128-regulation-16.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/16	-	Northern Ireland: interest rate
+student-loan-repayments	nisr-2009-128-regulation-23.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/23	-	Northern Ireland: tax return: who repays
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2015-04-06	2015-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2016-04-06	2016-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2017-04-06	2017-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2018-04-06	2018-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2019-04-06	2019-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2020-04-06	2020-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2021-04-06	2021-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2022-04-06	2022-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2023-04-06	2023-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2024-04-06	2024-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2025-04-06	2025-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24/2026-04-06	2026-04-06	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-24@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/24	-	Northern Ireland: tax return: 9 per cent, threshold, income counted
+student-loan-repayments	nisr-2009-128-regulation-36@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/36/2015-04-06	2015-04-06	Northern Ireland: payroll definitions
+student-loan-repayments	nisr-2009-128-regulation-36@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/36/2024-04-06	2024-04-06	Northern Ireland: payroll definitions
+student-loan-repayments	nisr-2009-128-regulation-36@2024-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/36	-	Northern Ireland: payroll definitions
+student-loan-repayments	nisr-2009-128-regulation-37.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/37	-	Northern Ireland: payroll: who repays
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2015-04-06	2015-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2016-04-06	2016-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2017-04-06	2017-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2018-04-06	2018-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2019-04-06	2019-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2020-04-06	2020-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2021-04-06	2021-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2022-04-06	2022-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2023-04-06	2023-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2024-04-06	2024-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2025-04-06	2025-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39/2026-04-06	2026-04-06	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-39@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/39	-	Northern Ireland: payroll: 9 per cent and threshold
+student-loan-repayments	nisr-2009-128-regulation-40.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/40	-	Northern Ireland: payroll: earnings
+student-loan-repayments	nisr-2009-128-regulation-41.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/41	-	Northern Ireland: payroll: pay periods
+student-loan-repayments	nisr-2009-128-regulation-42.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/42	-	Northern Ireland: payroll: several jobs
+student-loan-repayments	nisr-2009-128-regulation-46.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/46	-	Northern Ireland: payroll: other deductions first
+student-loan-repayments	nisr-2009-128-regulation-66.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/66	-	Northern Ireland: overseas definitions
+student-loan-repayments	nisr-2009-128-regulation-66A.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/66A	-	Northern Ireland: overseas country multiplier
+student-loan-repayments	nisr-2009-128-regulation-69.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/69	-	Northern Ireland: overseas fixed instalments
+student-loan-repayments	nisr-2009-128-regulation-70.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/70	-	Northern Ireland: overseas share of income
+student-loan-repayments	nisr-2009-128-regulation-70A.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/70A	-	Northern Ireland: overseas threshold
+student-loan-repayments	nisr-2009-128-regulation-71@2015-04-06.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/71/2015-04-06	2015-04-06	Northern Ireland: overseas thresholds by country
+student-loan-repayments	nisr-2009-128-regulation-71.txt	https://www.legislation.gov.uk/nisr/2009/128/regulation/71	-	Northern Ireland: overseas thresholds by country
+student-loan-repayments	nisr-2012-136@made.txt	https://www.legislation.gov.uk/nisr/2012/136/made	made	Northern Ireland: threshold rule of 2012
+student-loan-repayments	nisr-2013-68@made.txt	https://www.legislation.gov.uk/nisr/2013/68/made	made	Northern Ireland: changes of 2013
+student-loan-repayments	nisr-2014-87@made.txt	https://www.legislation.gov.uk/nisr/2014/87/made	made	Northern Ireland: changes of 2014
+student-loan-repayments	nisr-2017-7@made.txt	https://www.legislation.gov.uk/nisr/2017/7/made	made	Northern Ireland: changes of 2017, postgraduate loans
+student-loan-repayments	nisr-2021-260@made.txt	https://www.legislation.gov.uk/nisr/2021/260/made	made	Northern Ireland: changes of 2021
+student-loan-repayments	nisr-2024-55@made.txt	https://www.legislation.gov.uk/nisr/2024/55/made	made	Northern Ireland: changes of 2024
+student-loan-repayments	special-rules-for-student-loans.txt	https://www.gov.uk/guidance/special-rules-for-student-loans	today	Employers: plan types, two loans, several jobs
+student-loan-repayments	tell-hmrc-about-a-student-loan-in-your-tax-return.txt	https://www.gov.uk/guidance/tell-hmrc-about-a-student-loan-in-your-tax-return	today	Tax return: how the repayment is reported
+student-loan-repayments	student-loans-a-guide-to-terms-and-conditions-2025-to-2026.txt	https://www.gov.uk/government/publications/student-loans-a-guide-to-terms-and-conditions/student-loans-a-guide-to-terms-and-conditions-2025-to-2026	today	Terms: plans, thresholds, write-off, several loans
+student-loan-repayments	student-loans-a-guide-to-lle-terms-and-conditions-2026-to-2027.txt	https://www.gov.uk/government/publications/student-loans-a-guide-to-terms-and-conditions/student-loans-a-guide-to-lle-terms-and-conditions-2026-to-2027	today	Terms for lifelong learning loans
+student-loan-repayments	cslm16010.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16010	today	HMRC manual: Which loans HMRC collects
+student-loan-repayments	cslm16015.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16015	today	HMRC manual: Who must repay
+student-loan-repayments	cslm16020.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16020	today	HMRC manual: When repayments start
+student-loan-repayments	cslm16025.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16025	today	HMRC manual: When repayments stop
+student-loan-repayments	cslm16030.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16030	today	HMRC manual: How repayments are worked out
+student-loan-repayments	cslm16035.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16035	today	HMRC manual: Unearned income and the £2,000 test
+student-loan-repayments	cslm17055.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm17055	today	HMRC manual: Earnings, expenses and benefits
+student-loan-repayments	cslm17060.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm17060	today	HMRC manual: Deduction tables and other methods
+student-loan-repayments	cslm17065.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm17065	today	HMRC manual: Pay periods other than weekly or monthly
+student-loan-repayments	cslm17070.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm17070	today	HMRC manual: Special cases, several jobs
+student-loan-repayments	cslm18025.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm18025	today	HMRC manual: Rounding down
+student-loan-repayments	cslm19025.txt	https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm19025	today	HMRC manual: Tax return: paying the amount
+employers-and-gambling	uksi-2016-63@made.txt	https://www.legislation.gov.uk/uksi/2016/63/made	made	Employment Allowance raised to £3,000 from 2016
+employers-and-gambling	ukpga-2017-32-section-45@enacted.txt	https://www.legislation.gov.uk/ukpga/2017/32/section/45/enacted	enacted	Gaming duty bands from April 2017
+employers-and-gambling	ukpga-2017-32-section-46@enacted.txt	https://www.legislation.gov.uk/ukpga/2017/32/section/46/enacted	enacted	Remote gaming duty: free plays counted from 2017
+employers-and-gambling	ukpga-2019-1-section-62@enacted.txt	https://www.legislation.gov.uk/ukpga/2019/1/section/62/enacted	enacted	Remote gaming duty 21 per cent from April 2019
+employers-and-gambling	ukpga-2015-11-section-60@enacted.txt	https://www.legislation.gov.uk/ukpga/2015/11/section/60/enacted	enacted	Gaming duty bands from April 2015
+employers-and-gambling	ukpga-2014-26-section-159A.txt	https://www.legislation.gov.uk/ukpga/2014/26/section/159A	-	Remote gaming: free plays not counted
+employers-and-gambling	remote-gaming-duty-tax-treatment-of-freeplays-prizes-and-tournament-entry.txt	https://www.gov.uk/government/publications/remote-gaming-duty-changes-to-freeplays-prizes-and-tournaments/remote-gaming-duty-tax-treatment-of-freeplays-prizes-and-tournament-entry	today	Budget 2026: free plays, prizes, tournaments
+stamp-duty	ukpga-2025-8-section-53@enacted.txt	https://www.legislation.gov.uk/ukpga/2025/8/section/53/enacted	enacted	Single rate for companies 15 to 17 per cent
+stamp-duty	stamp-duty-land-tax-assured-tenancies.txt	https://www.gov.uk/government/publications/stamp-duty-land-tax-assured-tenancies/stamp-duty-land-tax-assured-tenancies	today	No tax on rent under assured tenancies, planned
+stamp-duty	stamp-duty-land-tax-relief-for-first-time-buyers.txt	https://www.gov.uk/government/publications/stamp-duty-land-tax-relief-for-first-time-buyers/stamp-duty-land-tax-relief-for-first-time-buyers	today	First-time buyers relief 2017 and its cost
+stamp-duty	stamp-duty-land-tax-first-time-buyers-relief-extension-of-relief-to-all-purchasers-of-qual.txt	https://www.gov.uk/government/publications/extension-of-stamp-duty-land-tax-first-time-buyers-relief/stamp-duty-land-tax-first-time-buyers-relief-extension-of-relief-to-all-purchasers-of-qualifying-shared-ownership-property-2018	today	First-time buyers relief for shared ownership
+stamp-duty	stamp-duty-land-tax-higher-rates-on-purchases-of-additional-residential-properties.txt	https://www.gov.uk/government/publications/stamp-duty-land-tax-higher-rates-on-purchases-of-additional-residential-properties/stamp-duty-land-tax-higher-rates-on-purchases-of-additional-residential-properties	today	Higher rates from April 2016 and their cost
+stamp-duty	stamp-duty-land-tax-reform-of-charging-provisions-for-non-residential-property.txt	https://www.gov.uk/government/publications/stamp-duty-land-tax-reform-of-charging-provisions-for-non-residential-property/stamp-duty-land-tax-reform-of-charging-provisions-for-non-residential-property	today	Non-residential reform of March 2016 and its cost
+stamp-duty	annual-tax-on-enveloped-dwellings-out-of-time-claims-to-relief.txt	https://www.gov.uk/government/publications/annual-tax-on-enveloped-dwellings-availability-of-relief/annual-tax-on-enveloped-dwellings-out-of-time-claims-to-relief	today	Enveloped dwellings: late claims to relief
+carers-and-pip	maternity-allowance.txt	https://www.gov.uk/maternity-allowance	today	guide: maternity-allowance
+carers-and-pip	bereavement-support-payment.txt	https://www.gov.uk/bereavement-support-payment	today	guide: bereavement-support-payment
+carers-and-pip	employment-support-allowance.txt	https://www.gov.uk/employment-support-allowance	today	guide: employment-support-allowance
+carers-and-pip	widowed-parents-allowance.txt	https://www.gov.uk/widowed-parents-allowance	today	guide: widowed-parents-allowance
+carers-and-pip	carers-credit.txt	https://www.gov.uk/carers-credit	today	guide: carers-credit
+carers-and-pip	pip-assessment-guide-part-2-the-assessment-criteria.txt	https://www.gov.uk/government/publications/personal-independence-payment-assessment-guide-for-assessment-providers/pip-assessment-guide-part-2-the-assessment-criteria	today	PIP daily living and mobility points
+carers-and-pip	new-style-employment-and-support-allowance.txt	https://www.gov.uk/guidance/new-style-employment-and-support-allowance	today	new-style ESA guide
+carers-and-pip	uksi-2008-794-schedule-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2015-04-15	2015-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2016-04-15	2016-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2017-04-15	2017-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2018-04-15	2018-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2019-04-15	2019-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2020-04-15	2020-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2021-04-15	2021-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2022-04-15	2022-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2023-04-15	2023-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2024-04-15	2024-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2025-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2025-04-15	2025-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2008-794-schedule-4@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2026-04-15	2026-04-15	ESA amounts: personal allowance, components
+carers-and-pip	uksi-2013-379-regulation-62@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2015-04-15	2015-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2016-04-15	2016-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2017-04-15	2017-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2018-04-15	2018-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2019-04-15	2019-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2020-04-15	2020-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2021-04-15	2021-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2022-04-15	2022-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2023-04-15	2023-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2024-04-15	2024-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2025-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2025-04-15	2025-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2013-379-regulation-62@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/62/2026-04-15	2026-04-15	new-style ESA weekly amounts
+carers-and-pip	uksi-2017-410@made.txt	https://www.legislation.gov.uk/uksi/2017/410/made	made	Bereavement Support Payment: rates, months
+carers-and-pip	uksi-2017-410@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2017/410/2020-04-15	2020-04-15	Bereavement Support Payment: rates, months
+carers-and-pip	uksi-2017-410@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2017/410/2023-04-15	2023-04-15	Bereavement Support Payment: rates, months
+carers-and-pip	uksi-2017-410.txt	https://www.legislation.gov.uk/uksi/2017/410	-	Bereavement Support Payment: rates, months
+carers-and-pip	ukpga-1992-4-section-70@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/70/2015-04-15	2015-04-15	Carer's Allowance entitlement
+carers-and-pip	ukpga-1992-4-section-70@2018-10-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/70/2018-10-15	2018-10-15	Carer's Allowance entitlement
+carers-and-pip	ukpga-1992-4-section-70@2023-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/70/2023-04-15	2023-04-15	Carer's Allowance entitlement
+carers-and-pip	ukpga-1992-4-section-70.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/70	-	Carer's Allowance entitlement
+carers-and-pip	uksi-1976-409@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1976/409/2015-04-15	2015-04-15	Carer's Allowance rules: hours, breaks, earnings, students
+carers-and-pip	uksi-1976-409@2017-04-15.txt	https://www.legislation.gov.uk/uksi/1976/409/2017-04-15	2017-04-15	Carer's Allowance rules: hours, breaks, earnings, students
+carers-and-pip	uksi-1976-409@2023-11-20.txt	https://www.legislation.gov.uk/uksi/1976/409/2023-11-20	2023-11-20	Carer's Allowance rules: hours, breaks, earnings, students
+carers-and-pip	uksi-1976-409.txt	https://www.legislation.gov.uk/uksi/1976/409	-	Carer's Allowance rules: hours, breaks, earnings, students
+carers-and-pip	uksi-1996-2745-regulation-10@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/2745/regulation/10/2015-04-15	2015-04-15	earnings: deductions, pension half
+carers-and-pip	uksi-1996-2745-regulation-10@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/2745/regulation/10	-	earnings: deductions, pension half
+carers-and-pip	uksi-1996-2745-schedule-3.txt	https://www.legislation.gov.uk/uksi/1996/2745/schedule/3	-	care costs deduction, half of earnings
+carers-and-pip	uksi-2013-377@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2013/377/2015-04-15	2015-04-15	whole PIP regulations, points schedule
+carers-and-pip	uksi-2013-377@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2013/377/2017-04-15	2017-04-15	whole PIP regulations, points schedule
+carers-and-pip	uksi-2013-377.txt	https://www.legislation.gov.uk/uksi/2013/377	-	whole PIP regulations, points schedule
+carers-and-pip	uksi-2017-194@made.txt	https://www.legislation.gov.uk/uksi/2017/194/made	made	PIP mobility and therapy descriptors 2017
+carers-and-pip	ukpga-2012-5-section-81@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/81/2015-04-15	2015-04-15	PIP: Act section 81
+carers-and-pip	ukpga-2012-5-section-81.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/81	-	PIP: Act section 81
+carers-and-pip	ukpga-2012-5-section-84@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/84/2015-04-15	2015-04-15	PIP: Act section 84
+carers-and-pip	ukpga-2012-5-section-84.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/84	-	PIP: Act section 84
+carers-and-pip	ukpga-2012-5-section-85@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/85/2015-04-15	2015-04-15	PIP: Act section 85
+carers-and-pip	ukpga-2012-5-section-85.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/85	-	PIP: Act section 85
+carers-and-pip	ukpga-2012-5-section-86@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/86/2015-04-15	2015-04-15	PIP: Act section 86
+carers-and-pip	ukpga-2012-5-section-86.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/86	-	PIP: Act section 86
+carers-and-pip	ukpga-2012-5-section-87@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/87/2015-04-15	2015-04-15	PIP: Act section 87
+carers-and-pip	ukpga-2012-5-section-87.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/87	-	PIP: Act section 87
+carers-and-pip	ukpga-2012-5-section-89@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/89/2015-04-15	2015-04-15	PIP: Act section 89
+carers-and-pip	ukpga-2012-5-section-89.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/89	-	PIP: Act section 89
+carers-and-pip	ukpga-2012-5-section-91@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/91/2015-04-15	2015-04-15	PIP: Act section 91
+carers-and-pip	ukpga-2012-5-section-91.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/91	-	PIP: Act section 91
+carers-and-pip	ukpga-2012-5-section-92@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/92/2015-04-15	2015-04-15	PIP: Act section 92
+carers-and-pip	ukpga-2012-5-section-92.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/92	-	PIP: Act section 92
+carers-and-pip	ukpga-2012-5-section-93@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/93/2015-04-15	2015-04-15	PIP: Act section 93
+carers-and-pip	ukpga-2012-5-section-93.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/93	-	PIP: Act section 93
+carers-and-pip	ukpga-2012-5-section-94@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/94/2015-04-15	2015-04-15	PIP: Act section 94
+carers-and-pip	ukpga-2012-5-section-94.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/94	-	PIP: Act section 94
+carers-and-pip	ukpga-2012-5-section-95@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/95/2015-04-15	2015-04-15	PIP: Act section 95
+carers-and-pip	ukpga-2012-5-section-95.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/95	-	PIP: Act section 95
+carers-and-pip	ukpga-2012-5-schedule-10.txt	https://www.legislation.gov.uk/ukpga/2012/5/schedule/10	-	PIP transitional powers
+carers-and-pip	uksi-2013-358@made.txt	https://www.legislation.gov.uk/uksi/2013/358/made	made	PIP commencement April 2013
+carers-and-pip	uksi-2013-1250@made.txt	https://www.legislation.gov.uk/uksi/2013/1250/made	made	PIP commencement June 2013
+carers-and-pip	ukpga-1992-4-section-35@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35/2015-04-15	2015-04-15	Maternity Allowance conditions
+carers-and-pip	ukpga-1992-4-section-35@2020-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35/2020-04-15	2020-04-15	Maternity Allowance conditions
+carers-and-pip	ukpga-1992-4-section-35@2020-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35	-	Maternity Allowance conditions
+carers-and-pip	ukpga-1992-4-section-35A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2015-04-15	2015-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2016-04-15	2016-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2017-04-15	2017-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2018-04-15	2018-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2019-04-15	2019-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2020-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2020-04-15	2020-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2021-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2021-04-15	2021-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2021-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2022-04-15	2022-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2023-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2023-04-15	2023-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2024-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2024-04-15	2024-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2024-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2025-04-15	2025-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35A@2026-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35A/2026-04-15	2026-04-15	Maternity Allowance rate rule
+carers-and-pip	ukpga-1992-4-section-35B@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35B/2015-04-15	2015-04-15	Maternity Allowance, helping self-employed spouse
+carers-and-pip	ukpga-1992-4-section-35B.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/35B	-	Maternity Allowance, helping self-employed spouse
+carers-and-pip	uksi-1987-416@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/416/2015-04-15	2015-04-15	Maternity Allowance period regulations
+carers-and-pip	uksi-1987-416@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/416	-	Maternity Allowance period regulations
+carers-and-pip	uksi-2000-688@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2000/688/2015-04-15	2015-04-15	Maternity Allowance earnings averages
+carers-and-pip	uksi-2000-688.txt	https://www.legislation.gov.uk/uksi/2000/688	-	Maternity Allowance earnings averages
+carers-and-pip	ukpga-1992-4-section-166@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/166/2015-04-15	2015-04-15	statutory maternity pay rate
+carers-and-pip	ukpga-1992-4-section-166.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/166	-	statutory maternity pay rate
+carers-and-pip	uksi-1986-1960-regulation-6@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2015-04-15	2015-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2016-04-15	2016-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2017-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2017-04-15	2017-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2018-04-15	2018-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2019-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2019-04-15	2019-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2020-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2020-04-15	2020-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2021-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2021-04-15	2021-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2022-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2022-04-15	2022-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2023-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2023-04-15	2023-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2024-04-15	2024-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2025-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2025-04-15	2025-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	uksi-1986-1960-regulation-6@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1986/1960/regulation/6/2026-04-15	2026-04-15	flat weekly rate for maternity pay and allowance
+carers-and-pip	ukpga-2014-19-section-30@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/30/2015-04-15	2015-04-15	Bereavement Support Payment entitlement
+carers-and-pip	ukpga-2014-19-section-30.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/30	-	Bereavement Support Payment entitlement
+carers-and-pip	ukpga-2014-19-section-31@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/31/2015-04-15	2015-04-15	bereavement contribution condition
+carers-and-pip	ukpga-2014-19-section-31.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/31	-	bereavement contribution condition
+carers-and-pip	ukpga-2014-19-section-32@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/32/2015-04-15	2015-04-15	bereavement support, prisoners
+carers-and-pip	ukpga-2014-19-section-32.txt	https://www.legislation.gov.uk/ukpga/2014/19/section/32	-	bereavement support, prisoners
+carers-and-pip	ukpga-2014-19-schedule-16.txt	https://www.legislation.gov.uk/ukpga/2014/19/schedule/16	-	end of old bereavement benefits
+carers-and-pip	uksi-2017-297@made.txt	https://www.legislation.gov.uk/uksi/2017/297/made	made	bereavement support starts 6 April 2017
+carers-and-pip	uksi-2023-134@made.txt	https://www.legislation.gov.uk/uksi/2023/134/made	made	cohabiting parents included, 9 February 2023
+carers-and-pip	ukpga-1992-4-section-36@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/36/2015-04-15	2015-04-15	bereavement payment £2,000
+carers-and-pip	ukpga-1992-4-section-36@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/36/2017-04-15	2017-04-15	bereavement payment £2,000
+carers-and-pip	ukpga-1992-4-section-36.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/36	-	bereavement payment £2,000
+carers-and-pip	ukpga-1992-4-section-37@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/37/2015-04-15	2015-04-15	widowed mother allowance
+carers-and-pip	ukpga-1992-4-section-37@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/37/2017-04-15	2017-04-15	widowed mother allowance
+carers-and-pip	ukpga-1992-4-section-37.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/37	-	widowed mother allowance
+carers-and-pip	ukpga-1992-4-section-38@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/38/2015-04-15	2015-04-15	widow pension
+carers-and-pip	ukpga-1992-4-section-38@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/38/2017-04-15	2017-04-15	widow pension
+carers-and-pip	ukpga-1992-4-section-38.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/38	-	widow pension
+carers-and-pip	ukpga-1992-4-section-39@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39/2015-04-15	2015-04-15	widow pension rates
+carers-and-pip	ukpga-1992-4-section-39@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39/2017-04-15	2017-04-15	widow pension rates
+carers-and-pip	ukpga-1992-4-section-39.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39	-	widow pension rates
+carers-and-pip	ukpga-1992-4-section-39A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39A/2015-04-15	2015-04-15	widowed parent allowance
+carers-and-pip	ukpga-1992-4-section-39A@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39A/2017-04-15	2017-04-15	widowed parent allowance
+carers-and-pip	ukpga-1992-4-section-39A.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39A	-	widowed parent allowance
+carers-and-pip	ukpga-1992-4-section-39B@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39B/2015-04-15	2015-04-15	bereavement allowance
+carers-and-pip	ukpga-1992-4-section-39B@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39B/2017-04-15	2017-04-15	bereavement allowance
+carers-and-pip	ukpga-1992-4-section-39B.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39B	-	bereavement allowance
+carers-and-pip	ukpga-1992-4-section-39C@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39C/2015-04-15	2015-04-15	rates by age
+carers-and-pip	ukpga-1992-4-section-39C@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39C/2017-04-15	2017-04-15	rates by age
+carers-and-pip	ukpga-1992-4-section-39C.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39C	-	rates by age
+carers-and-pip	ukpga-2007-5-section-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1/2015-04-15	2015-04-15	ESA Act section 1
+carers-and-pip	ukpga-2007-5-section-1@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1/2017-04-15	2017-04-15	ESA Act section 1
+carers-and-pip	ukpga-2007-5-section-1.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1	-	ESA Act section 1
+carers-and-pip	ukpga-2007-5-section-1A@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1A/2015-04-15	2015-04-15	ESA Act section 1A
+carers-and-pip	ukpga-2007-5-section-1A@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1A/2017-04-15	2017-04-15	ESA Act section 1A
+carers-and-pip	ukpga-2007-5-section-1A.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1A	-	ESA Act section 1A
+carers-and-pip	ukpga-2007-5-section-1B@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1B/2015-04-15	2015-04-15	ESA Act section 1B
+carers-and-pip	ukpga-2007-5-section-1B@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1B/2017-04-15	2017-04-15	ESA Act section 1B
+carers-and-pip	ukpga-2007-5-section-1B.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/1B	-	ESA Act section 1B
+carers-and-pip	ukpga-2007-5-section-2@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/2/2015-04-15	2015-04-15	ESA Act section 2
+carers-and-pip	ukpga-2007-5-section-2@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/2/2017-04-15	2017-04-15	ESA Act section 2
+carers-and-pip	ukpga-2007-5-section-2.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/2	-	ESA Act section 2
+carers-and-pip	ukpga-2007-5-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/3/2015-04-15	2015-04-15	ESA Act section 3
+carers-and-pip	ukpga-2007-5-section-3@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/3/2017-04-15	2017-04-15	ESA Act section 3
+carers-and-pip	ukpga-2007-5-section-3.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/3	-	ESA Act section 3
+carers-and-pip	ukpga-2007-5-section-8@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/8/2015-04-15	2015-04-15	ESA Act section 8
+carers-and-pip	ukpga-2007-5-section-8@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/8/2017-04-15	2017-04-15	ESA Act section 8
+carers-and-pip	ukpga-2007-5-section-8.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/8	-	ESA Act section 8
+carers-and-pip	ukpga-2007-5-section-9@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/9/2015-04-15	2015-04-15	ESA Act section 9
+carers-and-pip	ukpga-2007-5-section-9@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/9/2017-04-15	2017-04-15	ESA Act section 9
+carers-and-pip	ukpga-2007-5-section-9.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/9	-	ESA Act section 9
+carers-and-pip	ukpga-2007-5-section-13@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/13/2015-04-15	2015-04-15	ESA Act section 13
+carers-and-pip	ukpga-2007-5-section-13@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/13/2017-04-15	2017-04-15	ESA Act section 13
+carers-and-pip	ukpga-2007-5-section-13.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/13	-	ESA Act section 13
+carers-and-pip	ukpga-2007-5-section-16@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/16/2015-04-15	2015-04-15	ESA Act section 16
+carers-and-pip	ukpga-2007-5-section-16@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/16/2017-04-15	2017-04-15	ESA Act section 16
+carers-and-pip	ukpga-2007-5-section-16.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/16	-	ESA Act section 16
+carers-and-pip	ukpga-2007-5-section-18@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/18/2015-04-15	2015-04-15	ESA Act section 18
+carers-and-pip	ukpga-2007-5-section-18@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/18/2017-04-15	2017-04-15	ESA Act section 18
+carers-and-pip	ukpga-2007-5-section-18.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/18	-	ESA Act section 18
+carers-and-pip	ukpga-2007-5-section-20@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/20/2015-04-15	2015-04-15	ESA Act section 20
+carers-and-pip	ukpga-2007-5-section-20@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/20/2017-04-15	2017-04-15	ESA Act section 20
+carers-and-pip	ukpga-2007-5-section-20.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/20	-	ESA Act section 20
+carers-and-pip	ukpga-2007-5-section-24@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/24/2015-04-15	2015-04-15	ESA Act section 24
+carers-and-pip	ukpga-2007-5-section-24@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/24/2017-04-15	2017-04-15	ESA Act section 24
+carers-and-pip	ukpga-2007-5-section-24.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/24	-	ESA Act section 24
+carers-and-pip	ukpga-2007-5-schedule-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/2015-04-15	2015-04-15	ESA contribution conditions
+carers-and-pip	ukpga-2007-5-schedule-1.txt	https://www.legislation.gov.uk/ukpga/2007/5/schedule/1	-	ESA contribution conditions
+carers-and-pip	ukpga-2007-5-schedule-2@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/schedule/2/2015-04-15	2015-04-15	ESA supplementary provisions
+carers-and-pip	ukpga-2007-5-schedule-2.txt	https://www.legislation.gov.uk/ukpga/2007/5/schedule/2	-	ESA supplementary provisions
+carers-and-pip	ukpga-2016-7-section-15@enacted.txt	https://www.legislation.gov.uk/ukpga/2016/7/section/15/enacted	enacted	work-related component ends
+carers-and-pip	ukpga-2016-7-section-15.txt	https://www.legislation.gov.uk/ukpga/2016/7/section/15	-	work-related component ends
+carers-and-pip	uksi-2017-204@made.txt	https://www.legislation.gov.uk/uksi/2017/204/made	made	work-related component ends 3 April 2017
+carers-and-pip	ukpga-2012-5-section-51@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/51/2015-04-15	2015-04-15	ESA one year limit
+carers-and-pip	ukpga-2012-5-section-51@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/51	-	ESA one year limit
+carers-and-pip	uksi-2013-379@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2013/379/2015-04-15	2015-04-15	whole new-style ESA regulations
+carers-and-pip	uksi-2013-379.txt	https://www.legislation.gov.uk/uksi/2013/379	-	whole new-style ESA regulations
+carers-and-pip	ukpga-2016-7-section-11.txt	https://www.legislation.gov.uk/ukpga/2016/7/section/11	-	freeze 2016 to 2020
+carers-and-pip	ukpga-2016-7-schedule-1.txt	https://www.legislation.gov.uk/ukpga/2016/7/schedule/1	-	frozen benefits list
+carers-and-pip	uksi-2008-794-regulation-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/7/2015-04-15	2015-04-15	ESA regulation 7
+carers-and-pip	uksi-2008-794-regulation-7.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/7	-	ESA regulation 7
+carers-and-pip	uksi-2008-794-regulation-7A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/7A/2015-04-15	2015-04-15	ESA regulation 7A
+carers-and-pip	uksi-2008-794-regulation-7A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/7A	-	ESA regulation 7A
+carers-and-pip	uksi-2008-794-regulation-67@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/67/2015-04-15	2015-04-15	ESA regulation 67
+carers-and-pip	uksi-2008-794-regulation-67.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/67	-	ESA regulation 67
+carers-and-pip	uksi-2008-794-regulation-74@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/74/2015-04-15	2015-04-15	ESA: half of pension over £85 a week comes off
+carers-and-pip	uksi-2008-794-regulation-74@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/74	-	ESA: half of pension over £85 a week comes off
+carers-and-pip	uksi-2008-794-regulation-75@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/75/2015-04-15	2015-04-15	ESA regulation 75
+carers-and-pip	uksi-2008-794-regulation-75@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/75	-	ESA regulation 75
+carers-and-pip	uksi-2008-794-regulation-76@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/76/2015-04-15	2015-04-15	ESA regulation 76
+carers-and-pip	uksi-2008-794-regulation-76@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/76	-	ESA regulation 76
+carers-and-pip	uksi-2008-794-regulation-77@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/77/2015-04-15	2015-04-15	ESA regulation 77
+carers-and-pip	uksi-2008-794-regulation-77@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/77	-	ESA regulation 77
+carers-and-pip	uksi-2008-794-regulation-144@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/144/2015-04-15	2015-04-15	ESA regulation 144
+carers-and-pip	uksi-2008-794-regulation-144.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/144	-	ESA regulation 144
+carers-and-pip	uksi-2008-794-regulation-145@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/145/2015-04-15	2015-04-15	ESA regulation 145
+carers-and-pip	uksi-2008-794-regulation-145@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/145	-	ESA regulation 145
+carers-and-pip	uksi-1979-597-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1979/597/regulation/4/2015-04-15	2015-04-15	overlap: one income replacement benefit
+carers-and-pip	uksi-1979-597-regulation-4.txt	https://www.legislation.gov.uk/uksi/1979/597/regulation/4	-	overlap: one income replacement benefit
+carers-and-pip	uksi-1979-597-regulation-16.txt	https://www.legislation.gov.uk/uksi/1979/597/regulation/16	-	overlap: people treated as entitled
+carers-and-pip	uksi-2010-1907.txt	https://www.legislation.gov.uk/uksi/2010/1907	-	incapacity benefit moved to ESA
+carers-and-pip	ukpga-2025-22.txt	https://www.legislation.gov.uk/ukpga/2025/22	-	Universal Credit Act 2025: ESA and PIP
+state-pension-and-credit	income-tax-charge-on-winter-fuel-payments.txt	https://www.gov.uk/government/publications/income-tax-charge-on-winter-fuel-payments	today	HMRC winter fuel charge cover page
+state-pension-and-credit	income-tax-charge-on-winter-fuel-payments--2.txt	https://www.gov.uk/government/publications/income-tax-charge-on-winter-fuel-payments--2	today	HMRC winter fuel charge cover page 2
+state-pension-and-credit	third-state-pension-age-review.txt	https://www.gov.uk/government/collections/third-state-pension-age-review	today	third State Pension age review
+state-pension-and-credit	universal-credit-if-youre-a-mixed-age-couple-and-get-migration-notice-letters.txt	https://www.gov.uk/guidance/universal-credit-if-youre-a-mixed-age-couple-and-get-migration-notice-letters	today	mixed-age couples moving to Universal Credit
+state-pension-and-credit	universal-credit-if-youre-state-pension-age-and-get-a-migration-notice-letter.txt	https://www.gov.uk/guidance/universal-credit-if-youre-state-pension-age-and-get-a-migration-notice-letter	today	pension-age tax credit cases
+state-pension-and-credit	mixed-age-couples-benefit-impacts-of-ending-access-to-pension-credit-and-pension-age-housi.txt	https://www.gov.uk/government/publications/mixed-age-couples-benefit-impacts-of-ending-access-to-pension-credit-and-pension-age-housing-benefit/mixed-age-couples-benefit-impacts-of-ending-access-to-pension-credit-and-pension-age-housing-benefit	today	2019 mixed-age couples change, impacts
+state-pension-and-credit	winter-fuel-payment-statistics.txt	https://www.gov.uk/government/collections/winter-fuel-payment-statistics	today	winter fuel statistics list
+state-pension-and-credit	check-state-pension.txt	https://www.gov.uk/check-state-pension	today	guide: State Pension forecast
+state-pension-and-credit	uksi-2015-173-regulation-1A.txt	https://www.legislation.gov.uk/uksi/2015/173/regulation/1A	-	new State Pension full rate, today
+state-pension-and-credit	uksi-2015-173-regulation-10@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2015/173/regulation/10/2016-04-15	2016-04-15	new pension deferral: 1% for nine weeks
+state-pension-and-credit	uksi-2015-173-regulation-10@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2015/173/regulation/10	-	new pension deferral: 1% for nine weeks
+state-pension-and-credit	uksi-2015-173-regulation-4@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2015/173/regulation/4/2016-04-15	2016-04-15	deferral rules
+state-pension-and-credit	uksi-2015-173-regulation-4@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2015/173/regulation/4	-	deferral rules
+state-pension-and-credit	uksi-2015-173-regulation-13@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2015/173/regulation/13/2016-04-15	2016-04-15	minimum qualifying period
+state-pension-and-credit	uksi-2015-173-regulation-13@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2015/173/regulation/13	-	minimum qualifying period
+state-pension-and-credit	uksi-2002-1792-schedule-IIA@2019-02-01.txt	https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA/2019-02-01	2019-02-01	child additions at start, February 2019
+state-pension-and-credit	uksi-2002-1792-regulation-7A@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A/2016-04-15	2016-04-15	savings credit: couples split by 6 April 2016
+state-pension-and-credit	uksi-2002-1792-regulation-7A@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A	-	savings credit: couples split by 6 April 2016
+carers-and-pip	new-style-employment-and-support-allowance-detailed-guide.txt	https://www.gov.uk/guidance/new-style-employment-and-support-allowance-detailed-guide	today	new-style ESA: amounts, rules, pension deduction
+carers-and-pip	carers-allowance-increased-earnings-limit-evaluation.txt	https://www.gov.uk/government/publications/carers-allowance-increased-earnings-limit-evaluation	today	2025 earnings limit: survey of claimants
+carers-and-pip	carers-allowance-call-for-evidence.txt	https://www.gov.uk/government/calls-for-evidence/carers-allowance-call-for-evidence	today	Carer's Allowance call for evidence
+carers-and-pip	carers-allowance-call-for-evidence.txt	https://www.gov.uk/government/calls-for-evidence/carers-allowance-call-for-evidence/carers-allowance-call-for-evidence	today	Carer's Allowance call for evidence text
+carers-and-pip	review-of-carers-allowance-overpayments.txt	https://www.gov.uk/government/publications/review-of-carers-allowance-overpayments	today	Carer's Allowance overpayments review
+carers-and-pip	employment-and-support-allowance-permitted-work-form.txt	https://www.gov.uk/government/publications/employment-and-support-allowance-permitted-work-form	today	permitted work form
+carers-and-pip	national-insurance-credits.txt	https://www.gov.uk/national-insurance-credits	today	credits for carers and ESA
+carers-and-pip	uksi-2013-377-schedule-1@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2013/377/schedule/1/2015-04-15	2015-04-15	PIP activities, descriptors and points
+carers-and-pip	uksi-2013-377-schedule-1@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2013/377/schedule/1/2017-04-15	2017-04-15	PIP activities, descriptors and points
+carers-and-pip	uksi-2013-377-schedule-1.txt	https://www.legislation.gov.uk/uksi/2013/377/schedule/1	-	PIP activities, descriptors and points
+carers-and-pip	uksi-2013-377-regulation-5.txt	https://www.legislation.gov.uk/uksi/2013/377/regulation/5	-	daily living scoring: 8 and 12
+carers-and-pip	uksi-2013-377-regulation-6.txt	https://www.legislation.gov.uk/uksi/2013/377/regulation/6	-	mobility scoring: 8 and 12
+carers-and-pip	uksi-2013-377-regulation-25.txt	https://www.legislation.gov.uk/uksi/2013/377/regulation/25	-	PIP after pension age: exceptions
+carers-and-pip	uksi-2013-377-regulation-27.txt	https://www.legislation.gov.uk/uksi/2013/377/regulation/27	-	PIP after pension age: mobility limits
+carers-and-pip	uksi-2017-410-regulation-3@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2017/410/regulation/3/2017-04-15	2017-04-15	bereavement support monthly and first amounts
+carers-and-pip	uksi-2017-410-regulation-3.txt	https://www.legislation.gov.uk/uksi/2017/410/regulation/3	-	bereavement support monthly and first amounts
+carers-and-pip	uksi-1976-409-regulation-4.txt	https://www.legislation.gov.uk/uksi/1976/409/regulation/4	-	35 hours a week
+carers-and-pip	uksi-1976-409-regulation-5.txt	https://www.legislation.gov.uk/uksi/1976/409/regulation/5	-	full-time education, 21 hours
+carers-and-pip	uksi-2013-379-regulation-7.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/7	-	assessment phase
+carers-and-pip	uksi-2013-379-regulation-67.txt	https://www.legislation.gov.uk/uksi/2013/379/regulation/67	-	new-style ESA: half of pension over £85 a week comes off
+state-pension-and-credit	ukpga-2020-23@enacted.txt	https://www.legislation.gov.uk/ukpga/2020/23/enacted	enacted	power to raise pensions in 2021-22 without earnings growth
+state-pension-and-credit	uksi-2005-2677.txt	https://www.legislation.gov.uk/uksi/2005/2677	-	deferral choice: how and when, lump sum
+state-pension-and-credit	ukpga-2012-5-section-31.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/31	-	powers behind the mixed-age couple rule
+state-pension-and-credit	uksi-2015-1985-article-4@made.txt	https://www.legislation.gov.uk/uksi/2015/1985/article/4/made	made	new pension added to overlapping benefit rules
+state-pension-and-credit	ukpga-2002-16-section-3ZA.txt	https://www.legislation.gov.uk/ukpga/2002/16/section/3ZA	-	savings credit: what a mixed-age couple means
+state-pension-and-credit	uksi-2002-1792-regulation-13.txt	https://www.legislation.gov.uk/uksi/2002/1792/regulation/13	-	awards under 10p a week
+state-pension-and-credit	uksi-2024-898@made.txt	https://www.legislation.gov.uk/uksi/2024/898/made	made	correction to the 2024 winter fuel rules
+carers-and-pip	uksi-1976-409-regulation-8@2016-04-15.txt	https://www.legislation.gov.uk/uksi/1976/409/regulation/8/2016-04-15	2016-04-15	Carer's Allowance: weekly earnings limit, 2016 to 2019
+carers-and-pip	uksi-1976-409-regulation-8@2017-04-15.txt	https://www.legislation.gov.uk/uksi/1976/409/regulation/8/2017-04-15	2017-04-15	Carer's Allowance: weekly earnings limit, 2016 to 2019
+carers-and-pip	uksi-1976-409-regulation-8@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1976/409/regulation/8/2018-04-15	2018-04-15	Carer's Allowance: weekly earnings limit, 2016 to 2019
+carers-and-pip	uksi-1976-409-regulation-8@2019-04-15.txt	https://www.legislation.gov.uk/uksi/1976/409/regulation/8/2019-04-15	2019-04-15	Carer's Allowance: weekly earnings limit, 2016 to 2019
+carers-and-pip	ukpga-1992-4-section-39C@2016-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/39C/2016-04-15	2016-04-15	widowed parent and bereavement allowance rates
+carers-and-pip	uksi-2010-2818@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2015-04-15	2015-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2016-04-15	2016-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2017-04-15	2017-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2018-04-15	2018-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2019-04-15	2019-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2020-04-15	2020-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2021-04-15	2021-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2022-04-15	2022-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2023-04-15	2023-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2024-04-15	2024-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2025-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2025-04-15	2025-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	uksi-2010-2818@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2010/2818/2026-04-15	2026-04-15	widowed parent and bereavement allowance weekly rate
+carers-and-pip	ukpga-1992-4-section-165.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/165	-	pay period: up to 39 weeks
+carers-and-pip	carers-allowance-increased-earnings-limit-evaluation.txt	https://www.gov.uk/government/publications/carers-allowance-increased-earnings-limit-evaluation/carers-allowance-increased-earnings-limit-evaluation	today	2025 earnings limit: survey of claimants
+carers-and-pip	government-response-to-the-independent-review-of-carers-allowance-overpayments.txt	https://www.gov.uk/government/publications/review-of-carers-allowance-overpayments/government-response-to-the-independent-review-of-carers-allowance-overpayments	today	planned earnings taper and other carer changes
+state-pension-and-credit	winter-fuel-payments-charge.txt	https://www.gov.uk/government/publications/income-tax-charge-on-winter-fuel-payments/winter-fuel-payments-charge	today	HMRC note: the 35,000 pound winter fuel charge
+state-pension-and-credit	report-by-the-government-actuary-on-the-draft-social-security-benefits-up-rating-order-202.txt	https://www.gov.uk/government/publications/report-to-parliament-on-the-2026-re-rating-and-up-rating-orders/report-by-the-government-actuary-on-the-draft-social-security-benefits-up-rating-order-2026-and-the-draft-social-security-contributions-regulation	today	2026 pension increases and why

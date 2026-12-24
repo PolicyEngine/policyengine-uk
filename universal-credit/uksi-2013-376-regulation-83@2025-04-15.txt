@@ -1,0 +1,96 @@
+https://www.legislation.gov.uk/uksi/2013/376/regulation/83/2025-04-15
+PART 7
+THE BENEFIT CAP
+Exceptions - entitlement or receipt of certain benefits
+(83)
+(1)
+The benefit cap does not apply in relation to any assessment period where—
+(a)
+the LCWRA element is included in the award of universal credit or the claimant is receiving an employment and support allowance that includes the support component;
+(b)
+a claimant is receiving industrial injuries benefit;
+(c)
+a claimant is receiving attendance allowance;
+ca)
+a claimant is receiving pension age disability payment;
+(d)
+a claimant is receiving a war pension;
+(e)
+a claimant is receiving a payment under article 15(1)(c) or article 29(1)(a) of the Armed Forces and Reserve Forces (Compensation Scheme) Order 2011;
+(f)
+a claimant, or a child or qualifying young person for whom a claimant is responsible, is receiving disability living allowance;
+fa)
+a claimant, or qualifying young person for whom a claimant is responsible, is receiving Scottish adult disability living allowance;
+(g)
+a claimant, or a qualifying young person for whom a claimant is responsible, is receiving personal independence payment;
+(h)
+a claimant, or a child or qualifying young person for whom a claimant is responsible, is entitled to a payment listed in sub-paragraphs (b) to (g) , (ha) or (hb) but—
+(i)
+is not receiving it by virtue of regulation 6 (hospitalisation) or regulation 7 (persons in care homes) of the Social Security (Attendance Allowance) Regulations 1991,
+(ii)
+it is being withheld by virtue of article 53 of the Naval, Military and Air Forces etc (Disablement and Death) Service Pensions Order 2006
+(maintenance in hospital or an institution),
+(iii)
+is not receiving it by virtue of regulation 8 (hospitalisation) or regulation 9 (persons in care homes) of the Social Security (Disability Living Allowance) Regulations 1991, ...
+(iv)
+in the case of personal independence payment, is not receiving it by virtue of regulations under section 85 (care home residents) or 86 (hospital in-patients) of the Act.
+iva)
+in the case of adult disability payment, is not receiving it by virtue of regulation 27 (effect of admission to a care home on ongoing entitlement to daily living component) or 28 (effect of admission to hospital on ongoing entitlement to Adult Disability Payment) of the Disability Assistance for Working Age People (Scotland) Regulations 2022, ...
+v)
+is not receiving it by virtue of regulation 17 (effect of admission to a care home on ongoing entitlement to care component) of the DACYP Regulations; ...
+vi)
+in the case of pension age disability payment, is not receiving it by virtue of regulation 19 (effect of admission to a care home on ongoing entitlement to pension age disability payment) or regulation 20 (effect of admission to hospital on ongoing entitlement to pension age disability payment) of the Disability Assistance for Older People (Scotland) Regulations 2024; or
+vii)
+in the case of Scottish adult disability living allowance, is not receiving it by virtue of regulation 22 (effect of admission to a care home on ongoing entitlement to care component) or regulation 23 (effect of admission to hospital on ongoing entitlement to Scottish adult disability living allowance) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+ha)
+a claimant, or a child or qualifying young person for whom a claimant is responsible, is receiving child disability payment;
+hb)
+a claimant, or qualifying young person for whom a claimant is responsible, is receiving adult disability payment;
+i)
+a claimant, or a qualifying young person for whom a claimant is responsible, is entitled to carer’s allowance;
+ia)
+a claimant, or a qualifying young person for whom a claimant is responsible, is entitled to carer support payment;
+j)
+the carer element is included in the award of universal credit;
+k)
+a claimant is entitled to guardian’s allowance under section 77 of the Contributions and Benefits Act.
+(2)
+For the purposes of this regulation, “war pension” means—
+(a)
+any pension or allowance payable under any of the instruments listed in section 639(2) of ITEPA—
+(i)
+to a widow, widower or a surviving civil partner, or
+(ii)
+in respect of disablement;
+(b)
+a pension payable to a person as a widow, widower or surviving civil partner under any power of Her Majesty otherwise than under an enactment to make provision about pensions for or in respect of persons who have been disabled or have died in consequence of service as members of the armed forces of the Crown;
+(c)
+a payment which is made under any of—
+(i)
+the Order in Council of 19th December 1881,
+(ii)
+the Royal Warrant of 27th October 1884, or
+(iii)
+the Order by His Majesty of 14th January 1922,
+to a widow, widower or surviving civil partner of a person whose death was attributable to service in a capacity analogous to service as a member of the armed forces of the Crown and whose service in such capacity terminated before 31st March 1973;
+(d)
+a pension paid by the government of a country outside the United Kingdom which is analogous to any of the pensions, allowances or payments mentioned in paragraphs (a) to (c).
+S.I. 2011/517.
+S.I. 1991/2740. Relevant amendments made by S.I. 1992/2869, 1999/1326 and 2007/2875.
+S.I. 2006/606.
+S.I. 1991/2890. Relevant amendments made by S.I. 1992/2869, 1999/1326, 2000/1401, 2007/2875 and 2010/1172.
+Words in reg. 83(1)(h) substituted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 38(6)
+Reg. 83(1)(ha) inserted (26.7.2021) by The Social Security (Scotland) Act 2018 (Disability Assistance for Children and Young People) (Consequential Modifications) Order 2021 (S.I. 2021/786), art. 1(2), Sch. 11 para. 6
+Reg. 83(1)(h)(iva) inserted (21.3.2022) by The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 13(6)(c)
+Reg. 83(1)(i)-(k) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Benefit Cap (Housing Benefit and Universal Credit) (Amendment) Regulations 2016 (S.I. 2016/909), regs. 1(1), 3(6)
+Word in reg. 83(1)(h)(iii) omitted (21.3.2022) by virtue of The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 13(6)(b)
+Reg. 83(1)(hb) inserted (21.3.2022) by The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 13(6)(d)
+Reg. 83(1)(h)(v) inserted (22.11.2021) by The Social Security (Scotland) Act 2018 (Information-Sharing and Disability Assistance) (Consequential Provision and Modifications) Order 2021 (S.I. 2021/1188), arts. 1(2), 12(2)(b)
+Words in reg. 83(1)(h) substituted (21.3.2022) by The Social Security (Disability Assistance for Working Age People) (Consequential Amendments) Order 2022 (S.I. 2022/177), arts. 1(2), 13(6)(a)
+Reg. 83(1)(ia) inserted (19.11.2023) by The Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023 (Consequential Amendments) Order 2023 (S.I. 2023/1218), arts. 1(2), 23(6)
+Reg. 83(1)(h)(vi) inserted (21.10.2024) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2024 (S.I. 2024/919), arts. 1(1), 14(5)(c)
+Reg. 83(1)(ca) inserted (21.10.2024) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2024 (S.I. 2024/919), arts. 1(1), 14(5)(a)
+Word in reg. 83(1)(h)(iva) omitted (21.10.2024) by virtue of The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2024 (S.I. 2024/919), arts. 1(1), 14(5)(b)
+Reg. 83(1)(fa) inserted (21.3.2025) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2025 (S.I. 2025/227), arts. 1(1), 15(6)(a)
+Word in reg. 83(1)(h) omitted (21.3.2025) by virtue of The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2025 (S.I. 2025/227), arts. 1(1), 15(6)(b)
+Reg. 83(1)(h)(vii) and word inserted (21.3.2025) by The Social Security (Scotland) Act 2018 (Disability Assistance) (Consequential Amendments) Order 2025 (S.I. 2025/227), arts. 1(1), 15(6)(c)

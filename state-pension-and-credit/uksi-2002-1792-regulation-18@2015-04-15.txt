@@ -1,0 +1,80 @@
+https://www.legislation.gov.uk/uksi/2002/1792/regulation/18/2015-04-15
+PART III
+Income
+Notional income
+(18)
+1)
+A claimant who has attained the qualifying age shall be treated as possessing the amount of any retirement pension income—
+a)
+to which section 16(1)(a) to (e) applies,
+b)
+for which no claim has been made, and
+c)
+to which the claimant might expect to be entitled if a claim for it were made,
+but only from the date on which that income could be expected to be acquired if a claim for it were made.
+1A)
+Paragraph (1) is subject to paragraphs (1B) (1CA) and (1CB).
+1B)
+Where a claimant—
+a)
+has deferred entitlement to retirement pension income to which section 16(1)(a) to (c) applies for at least 12 months, and
+b)
+would have been entitled to make an election under Schedule 5 or 5A to the 1992 Act or under Schedule 1 to the Graduated Retirement Benefit Regulations,
+he shall be treated for the purposes of paragraph (1) as possessing the amount of retirement pension income to which he might expect to be entitled if he were to elect to receive a lump sum.
+1C)
+Paragraphs (1CA) and (1CB) apply for the purposes of paragraph (1) (or, where applicable, paragraph (1) read with paragraph (1B)).
+1CA)
+Where a benefit or allowance in payment in respect of the claimant would be adjusted under the Social Security (Overlapping Benefits) Regulations 1979 if the retirement pension income had been claimed, he shall be treated as possessing that income minus the benefit or allowance in payment.
+1CB)
+Where a benefit or allowance in payment in respect of the claimant would require an adjustment to be made under the Social Security (Overlapping Benefits) Regulations 1979 to the amount of retirement pension income payable had it been claimed, he shall be treated as possessing that retirement pension income minus the adjustment which would be made to it.
+1D)
+A claimant who has attained the qualifying age shall be treated as possessing income from an occupational pension scheme which he elected to defer, but only from the date on which it could be expected to be acquired if a claim for it were made.
+(2)
+Where a person, who has attained the qualifying age, is a person entitled to money purchase benefits under an occupational pension scheme or a personal pension scheme, or is a party to, or a person deriving entitlement to a pension under, a retirement annuity contract, and—
+(a)
+he fails to purchase an annuity with the funds available in that scheme where—
+(i)
+he defers, in whole or in part, the payment of any income which would have been payable to him by his pension fund holder;
+(ii)
+he fails to take any necessary action to secure that the whole of any income which would be payable to him by his pension fund holder upon his applying for it, is so paid; or
+(iii)
+income withdrawal is not available to him under that scheme; or
+(b)
+in the case of a retirement annuity contract, he fails to purchase an annuity with the funds available under that contract,
+the amount of any income foregone shall be treated as possessed by him, but only from the date on which it could be expected to be acquired were an application for it to be made.
+(3)
+The amount of any income foregone in a case to which either head (i) or (ii) of paragraph (2)(a) applies shall be the maximum amount of income which may be withdrawn from the fund.
+(4)
+The amount of any income foregone in a case to which either head (iii) of paragraph (2)(a) or paragraph (2)(b) applies shall be the income that the claimant could have received without purchasing an annuity had the funds held under the relevant scheme or retirement annuity contract been held under a personal pension scheme or occupational pension scheme where income withdrawal was available and shall be determined in the manner specified in paragraph (3).
+(5)
+In paragraph (2), “money purchase benefits” has the meaning it has in the Pensions Scheme Act 1993.
+(6)
+Subject to the following paragraphs, a person shall be treated as possessing income of which he has deprived himself for the purpose of securing entitlement to state pension credit or increasing the amount of that benefit.
+7)
+Paragraph (6) shall not apply in respect of the amount of an increase of pension or benefit where a person, having made an election in favour of that increase of pension or benefit under Schedule 5 or 5A to the 1992 Act or under Schedule 1 to the Graduated Retirement Benefit Regulations, changes that election in accordance with regulations made under Schedule 5 or 5A to that Act in favour of a lump sum.
+7A)
+Paragraph (6) shall not apply in respect of any amount of income other than earnings, or earnings of an employed earner, arising out of the claimant participating as a service user.
+8)
+In paragraph (7), “lump sum” means a lump sum under Schedule 5 or 5A to the 1992 Act or under Schedule 1 to the Graduated Retirement Benefit Regulations.
+9)
+For the purposes of paragraph (6), a person is not to be regarded as depriving himself of income where—
+a)
+his rights to benefits under a registered pension scheme are extinguished and in consequence of this he receives a payment from the scheme, and
+b)
+that payment is a trivial commutation lump sum within the meaning given by paragraph 7 of Schedule 29 to the Finance Act 2004.
+10)
+In paragraph (9),”registered pension scheme” has the meaning given in section 150(2) of the Finance Act 2004.
+1993 c. 48;see section 181(1) of that Act.
+Words in reg. 18(6) inserted (6.4.2006) by The Social Security (Deferral of Retirement Pensions, Shared Additional Pension and Graduated Retirement Benefit) (Miscellaneous Provisions) Regulations 2005 (S.I. 2005/2677), regs. 1(1), 13(3)(a)
+Reg. 18(7)(8) added (6.4.2006) by The Social Security (Deferral of Retirement Pensions, Shared Additional Pension and Graduated Retirement Benefit) (Miscellaneous Provisions) Regulations 2005 (S.I. 2005/2677), regs. 1(1), 13(3)(b)
+Reg. 18(1) substituted (2.10.2006) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2006 (S.I. 2006/2378), regs. 1(3), 14(4)(a)
+Reg. 18(1A) inserted (2.10.2006) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2006 (S.I. 2006/2378), regs. 1(3), 14(4)(a)
+Reg. 18(1B) inserted (2.10.2006) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2006 (S.I. 2006/2378), regs. 1(3), 14(4)(a)
+Reg. 18(1D) inserted (2.10.2006) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2006 (S.I. 2006/2378), regs. 1(3), 14(4)(a)
+Reg. 18(9)(10) inserted (2.10.2006) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2006 (S.I. 2006/2378), regs. 1(3), 14(4)(b)
+Words in reg. 18(1A) substituted (1.10.2007) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2007 (S.I. 2007/2618), regs. 1(1), 10(3)(a)
+Reg. 18(1C)(1CA)(1CB) substituted for reg. 18(1C) (1.10.2007) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2007 (S.I. 2007/2618), regs. 1(1), 10(3)(b)
+Words in reg. 18(6) substituted (for specified purposes and with effect in accordance with reg. 1(2) of the amending S.I.) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2009 (S.I. 2009/2655), regs. 1(2)(c), 5(4)(a)
+Reg. 18(7A) added (for specified purposes and with effect in accordance with reg. 1(2) of the amending S.I.) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2009 (S.I. 2009/2655), regs. 1(2)(c), 5(4)(b)
+Words in reg. 18(2) substituted (6.4.2010) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2010 (S.I. 2010/641), regs. 1(1), 6(6)
+Words in reg. 18(7A) substituted (28.4.2014) by The Social Security (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/591), regs. 1, 7(4)

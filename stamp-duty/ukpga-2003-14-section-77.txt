@@ -1,0 +1,39 @@
+https://www.legislation.gov.uk/ukpga/2003/14/section/77
+Part 4
+Stamp duty land tax
+Returns and other administrative matters
+Notifiable transactions
+77)
+1)
+A land transaction is notifiable if it is—
+a)
+an acquisition of a major interest in land that does not fall within one or more of the exceptions in section 77A,
+b)
+an acquisition of a chargeable interest other than a major interest in land where there is chargeable consideration in respect of any part of which tax is chargeable at a rate of more than 0% or would be so chargeable but for a relief,
+c)
+a land transaction that a person is treated as entering into by virtue of section 44A(3), ...
+d)
+a notional land transaction under section 75A or
+e)
+a notional or additional land transaction under paragraph 5 of Schedule 2A.
+2)
+This section has effect subject to—
+a)
+sections 71A(7) ..., and
+b)
+paragraph 30 of Schedule 15.
+3)
+In this section “relief” does not include an exemption from charge under Schedule 3.
+Pt. 4 construed as one with S.I. 2006/575, reg. 43 (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 43(4)
+Pt. 4 modified (coming into force at 2 p.m. on 6.12.2006) by The Stamp Duty Land Tax (Variation of the Finance Act 2003) Regulations 2006 (S.I. 2006/3237), regs. 1, 2, Sch.
+Ss. 77, 77A substituted for s. 77 (with effect in accordance with s. 94(5) of the amending Act) by Finance Act 2008 (c. 9), s. 94(2)
+Words in s. 77(2)(a) omitted (with effect in accordance with s. 29(4) of the amending Act) by virtue of Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 17 (with s. 29(5)(6)); S.I. 2015/637, art. 2
+Pt. 4 modified (17.7.2013) by Finance Act 2013 (c. 29), s. 194(8)-(12)
+Word in s. 77(1) omitted (with effect in accordance with Sch. 39 para. 11 of the amending Act) by virtue of Finance Act 2013 (c. 29), Sch. 39 para. 5(a)
+S. 77(1)(e) and word inserted (with effect in accordance with Sch. 39 para. 11 of the amending Act) by Finance Act 2013 (c. 29), Sch. 39 para. 5(b)
+Pt. 4 applied (17.7.2014) by Finance Act 2014 (c. 26), ss. 223(8)(9)(d)
+Words in s. 77(1)(b) substituted (with effect in accordance with s. 2(2) of the amending Act) by Stamp Duty Land Tax Act 2015 (c. 1), Sch. para. 9 (with s. 2(3)-(6))
+Pt. 4 modified (temp.) (22.7.2020) by Stamp Duty Land Tax (Temporary Relief) Act 2020 (c. 15), s. 1 (as amended (10.6.2021) by 2021 c. 26, s. 87(2))
+Pt. 4 modified (temp.) (10.6.2021) by 2020 c. 15, s. 1A (as inserted by Finance Act 2021 (c. 26), s. 87(3))
+Pt. 4 modified (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 28, 30 (with reg. 63)
+Pt. 4 applied (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 29(2)(5) (with reg. 63)

@@ -1,0 +1,46 @@
+https://www.legislation.gov.uk/ssi/2000/110/regulation/13B/2020-04-06
+PART III
+REPAYMENTS BY OVERSEAS RESIDENTS
+Calculation of fixed instalment and applicable threshold
+13B)
+1)
+The fixed instalment mentioned in regulation 13 shall be determined by reference to the most recent price level index for the borrower’s country of residence and in accordance with the following table–
+Band | Price Level Index | Fixed Instalment |
+A | 0<30 | £49.20 |
+B | 30<50 | £98.40 |
+C | 50<70 | £147.60 |
+D | 70<90 | £196.80 |
+E | 90<110 | £246 |
+F | 110<130 | £295.20 |
+G | 130+ | £344.40 |
+2)
+The applicable threshold mentioned in regulation 13A shall be determined by reference to the most recent price level index for the borrower’s country of residence and in accordance with the following table as read with paragraph (2A) –
+Band | Price Level Index | Applicable Threshold |
+A | 0<30 | £3,000 |
+B | 30<50 | £6,000 |
+C | 50<70 | £9,000 |
+D | 70<90 | £12,000 |
+E | 90<110 | £15,000 |
+F | 110<130 | £18,000 |
+G | 130+ | £21,000 |
+2A)
+On 6th April 2012, and on 6th April of each subsequent year ..., each amount in the column headed “Applicable Threshold” in the table in paragraph (2) shall increase to an amount equal to X + (X x Y%) and rounded up to the nearest £5 where—
+X is the amount in the column entitled “Applicable Threshold” immediately before 6th April, and
+Y is the percentage increase between the retail prices all items index published by the Office for National Statistics for the two Marches immediately before the previous year of assessment.
+3)
+The price level index for the United Kingdom is 100.
+4)
+Price level indices shall be calculated using the most recent provisional comparative price level indices measured in gross domestic product produced by the World Bank’s Development Indicators.
+5)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6)
+Where a price level index cannot be calculated under paragraph (4) ..., the applicable fixed instalment and threshold shall respectively be those for Band A given in the tables in paragraphs (1) and (2).
+7)
+The Scottish Ministers may determine that the applicable fixed instalment and threshold for a borrower shall be that for a country other than that borrower’s country of residence.
+Regs. 13A-13B inserted (1.8.2007) by The Repayment of Student Loans (Scotland) Amendment Regulations 2007 (S.S.I. 2007/159), regs. 1, 12
+Words in reg. 13B(2) inserted (6.4.2012) by The Repayment of Student Loans (Scotland) Amendment Regulations 2012 (S.S.I. 2012/22), regs. 1, 6(a)
+Reg. 13B(2A) inserted (6.4.2012) by The Repayment of Student Loans (Scotland) Amendment Regulations 2012 (S.S.I. 2012/22), regs. 1, 6(b)
+Reg. 13B(4) substituted (1.4.2013) by The Education (Fees, Awards and Student Support) (Miscellaneous Amendments) (Scotland) Regulations 2013 (S.S.I. 2013/80), regs. 1(2), 7(2)
+Reg. 13B(5) omitted (1.4.2013) by virtue of The Education (Fees, Awards and Student Support) (Miscellaneous Amendments) (Scotland) Regulations 2013 (S.S.I. 2013/80), regs. 1(2), 7(3)
+Words in reg. 13B(6) omitted (1.4.2013) by virtue of The Education (Fees, Awards and Student Support) (Miscellaneous Amendments) (Scotland) Regulations 2013 (S.S.I. 2013/80), regs. 1(2), 7(4)
+Words in reg. 13B(2A) omitted (5.4.2016) by virtue of The Education (Fees, Awards and Student Support) (Miscellaneous Amendments) (Scotland) Regulations 2016 (S.S.I. 2016/82), regs. 1(3), 4

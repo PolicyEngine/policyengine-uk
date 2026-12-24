@@ -1,0 +1,22 @@
+https://www.gov.uk/hmrc-internal-manuals/collection-of-student-loans-manual/cslm16035
+Public updated: 2017-03-03T09:47:56+00:00
+Is unearned income always taken into account in computing Student Loan repayments?
+Unearned income may be taken into account in computing loan repayments only if
+The amount of unearned income exceeds the threshold, currently £2,000
+And
+The borrower receives an SA return
+Where unearned income is £2,000 or less
+Disregard the unearned income for Student Loan purposes
+Where unearned income exceeds £2,000
+Take into account the total amount of unearned income. The first £2000 is not exempt
+The annual threshold applies, even if the only source of income is unearned income.
+The following examples assume an annual threshold of £17495 and a rate of 9 per cent.
+Example 1 - Unearned income less than £2,000
+Earnings £15,000
+Unearned income £1990
+Student Loan repayments £NIL because unearned income less than £2,000, and other earnings did not exceed the annual threshold
+Example 2 - Unearned income more than £2,000
+Earnings £16,000
+Unearned income £2100
+Student Loan repayments £54 ((£18,100 - £17,495) x 9 per cent) because the full amount of unearned income is included
+SL repayments: calculation of loan repayments: unearned income

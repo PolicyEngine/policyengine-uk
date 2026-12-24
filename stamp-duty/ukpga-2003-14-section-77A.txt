@@ -1,0 +1,55 @@
+https://www.legislation.gov.uk/ukpga/2003/14/section/77A
+Part 4
+Stamp duty land tax
+Returns and other administrative matters
+Exceptions for certain acquisitions of major interests in land
+77A)
+1)
+The exceptions referred to in section 77(1)(a) are as follows.
+1)
+An acquisition which is exempt from charge under Schedule 3.
+2)
+An acquisition (other than the grant, assignment or surrender of a lease) where the chargeable consideration for that acquisition, together with the chargeable consideration for any linked transactions, is less than £40,000.
+3)
+The grant of a lease for a term of 7 years or more where—
+a)
+any chargeable consideration other than rent is less than £40,000, and
+b)
+the relevant rent is less than £1,000.
+4)
+The assignment or surrender of a lease where—
+a)
+the lease was originally granted for a term of 7 years or more, and
+b)
+the chargeable consideration for the assignment or surrender is less than £40,000.
+5)
+The grant of a lease for a term of less than 7 years where the chargeable consideration does not exceed the zero rate threshold.
+6)
+The assignment or surrender of a lease where—
+a)
+the lease was originally granted for a term of less than 7 years, and
+b)
+the chargeable consideration for the assignment or surrender does not exceed the zero rate threshold.
+2)
+Chargeable consideration for an acquisition does not exceed the zero rate threshold if it does not consist of or include—
+a)
+any amount in respect of which tax is chargeable at a rate of more than 0%, or
+b)
+any amount in respect of which tax would be so chargeable but for a relief.
+3)
+In this section—
+“annual rent” has the meaning given in paragraph 9A of Schedule 5,
+“relevant rent” means—
+the annual rent, or
+in the case of the grant of a lease to which paragraph 11 or 19 of Schedule 15 applies, the relevant chargeable proportion of the annual rent (as calculated in accordance with that paragraph), and
+“relief” does not include an exemption from charge under Schedule 3.
+Pt. 4 construed as one with S.I. 2006/575, reg. 43 (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 43(4)
+Pt. 4 modified (coming into force at 2 p.m. on 6.12.2006) by The Stamp Duty Land Tax (Variation of the Finance Act 2003) Regulations 2006 (S.I. 2006/3237), regs. 1, 2, Sch.
+Ss. 77, 77A substituted for s. 77 (with effect in accordance with s. 94(5) of the amending Act) by Finance Act 2008 (c. 9), s. 94(2)
+Pt. 4 modified (17.7.2013) by Finance Act 2013 (c. 29), s. 194(8)-(12)
+Pt. 4 applied (17.7.2014) by Finance Act 2014 (c. 26), ss. 223(8)(9)(d)
+Words in s. 77A(2)(a) substituted (with effect in accordance with s. 2(2) of the amending Act) by Stamp Duty Land Tax Act 2015 (c. 1), Sch. para. 10 (with s. 2(3)-(6))
+Pt. 4 modified (temp.) (22.7.2020) by Stamp Duty Land Tax (Temporary Relief) Act 2020 (c. 15), s. 1 (as amended (10.6.2021) by 2021 c. 26, s. 87(2))
+Pt. 4 modified (temp.) (10.6.2021) by 2020 c. 15, s. 1A (as inserted by Finance Act 2021 (c. 26), s. 87(3))
+Pt. 4 modified (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 28, 30 (with reg. 63)
+Pt. 4 applied (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 29(2)(5) (with reg. 63)

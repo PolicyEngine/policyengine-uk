@@ -1,0 +1,44 @@
+https://www.legislation.gov.uk/ukpga/2016/7/section/14
+Welfare benefits
+Changes to child element of universal credit
+(14)
+1)
+Section 10 of the Welfare Reform Act 2012 (responsibility for children and young persons) is amended as set out in subsections (2) to (4).
+2)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3)
+In subsection (2)—
+(a)
+for “if such a” substitute “
+for each
+”;
+(b)
+after “person” insert “
+for whom a claimant is responsible who
+”.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5)
+In the Universal Credit Regulations 2013 (S.I. 2013/376)—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+b)
+in regulation 36 (table showing amount of elements), in the table—
+(i)
+omit the row under “Child element” showing the amount for first child or qualifying young person;
+(ii)
+in the row under “Child element” showing the amount for second and each subsequent child or qualifying young person, for “second and each subsequent” substitute “
+each
+”.
+6)
+The Secretary of State may by regulations make such transitional or transitory provision or savings as the Secretary of State considers necessary or expedient in connection with the coming into force of this section.
+7)
+Regulations under subsection (6) must be made by statutory instrument.
+8)
+A statutory instrument containing regulations under subsection (6) is subject to annulment in pursuance of a resolution of either House of Parliament.
+S. 14(6)-(8) in force at 8.2.2017 by S.I. 2017/111, reg. 2(a)
+S. 14(5)(b) excluded by S.I. 2014/1230, reg. 43 (as inserted (6.4.2017) by The Social Security (Restrictions on Amounts for Children and Qualifying Young Persons) Amendment Regulations 2017 (S.I. 2017/376), regs. 1, 3(3))
+S. 14(1)-(5) in force at 6.4.2017 by S.I. 2017/111, reg. 4
+S. 14(2) omitted (6.4.2026 in relation to assessment periods commencing on or after that date) by virtue of Universal Credit (Removal of Two Child Limit) Act 2026 (c. 13), ss. 1(2)(a), 3(4) (with s. 1(4))
+S. 14(4) omitted (6.4.2026 in relation to assessment periods commencing on or after that date) by virtue of Universal Credit (Removal of Two Child Limit) Act 2026 (c. 13), ss. 1(2)(a), 3(4) (with s. 1(4))
+S. 14(5)(a) omitted (6.4.2026 in relation to assessment periods commencing on or after that date) by virtue of Universal Credit (Removal of Two Child Limit) Act 2026 (c. 13), ss. 1(2)(a), 3(4) (with s. 1(4))

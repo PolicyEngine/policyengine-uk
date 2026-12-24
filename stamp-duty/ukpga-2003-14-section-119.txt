@@ -1,0 +1,41 @@
+https://www.legislation.gov.uk/ukpga/2003/14/section/119
+Part 4
+Stamp duty land tax
+Interpretation etc
+Meaning of “effective date” of a transaction
+(119)
+(1)
+Except as otherwise provided, the effective date of a land transaction for the purposes of this Part is
+a)
+the date of completion, or
+b)
+such alternative date as the Commissioners for Her Majesty's Revenue and Customs may prescribe by regulations.
+(2)
+Other provision as to the effective date of certain descriptions of land transaction is made by—
+section 44(4)
+(contract and conveyance: contract substantially performed without having been completed), ...
+section 44A(3) (contract providing for conveyance to third party),
+section 45A(8) (contract providing for conveyance to third party: effect of transfer of rights),
+section 46(3)
+(options and rights of pre-emption).
+paragraph 5 of Schedule 2A,
+paragraph 3(4) of Schedule 17A (leases that continue after a fixed term),
+paragraph 12A(2) of Schedule 17A (agreement for lease followed by substantial performance),
+paragraph 12B(3) of that Schedule (assignment of agreement for lease occurring after agreement substantially performed), and
+...
+Pt. 4 wholly in force at Royal Assent subject to Sch. 19, see s. 124, Sch. 19 para. 1(1)
+Words in s. 119(2) inserted (with effect in accordance with Sch. 39 para. 13 of the amending Act) by Finance Act 2004 (c. 12), Sch. 39 para. 8(a)
+Words in s. 119(2) inserted (with effect in accordance with Sch. 39 para. 13 of the amending Act) by Finance Act 2004 (c. 12), Sch. 39 para. 8(b)
+Word in s. 119(2) repealed (with effect in accordance with Sch. 39 para. 13 of the amending Act) by Finance Act 2004 (c. 12), Sch. 42 Pt. 4(2)
+Words in s. 119(1) substituted (20.7.2005) by Finance (No. 2) Act 2005 (c. 22), s. 47(3)
+Pt. 4 construed as one with S.I. 2006/575, reg. 43 (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 43(4)
+Pt. 4 modified (coming into force at 2 p.m. on 6.12.2006) by The Stamp Duty Land Tax (Variation of the Finance Act 2003) Regulations 2006 (S.I. 2006/3237), regs. 1, 2, Sch.
+Words in s. 119(2) omitted (with effect in accordance with s. 29(4) of the amending Act) by virtue of Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 21 (with s. 29(5)(6)); S.I. 2015/637, art. 2
+Pt. 4 modified (17.7.2013) by Finance Act 2013 (c. 29), s. 194(8)-(12)
+Words in s. 119(2) inserted (with effect in accordance with Sch. 39 para. 11 of the amending Act) by Finance Act 2013 (c. 29), Sch. 39 para. 7
+Words in s. 119(2) inserted (with effect in accordance with Sch. 41 para. 8(2) of the amending Act) by Finance Act 2013 (c. 29), Sch. 41 para. 5
+Pt. 4 applied (17.7.2014) by Finance Act 2014 (c. 26), ss. 223(8)(9)(d)
+Pt. 4 modified (temp.) (22.7.2020) by Stamp Duty Land Tax (Temporary Relief) Act 2020 (c. 15), s. 1 (as amended (10.6.2021) by 2021 c. 26, s. 87(2))
+Pt. 4 modified (temp.) (10.6.2021) by 2020 c. 15, s. 1A (as inserted by Finance Act 2021 (c. 26), s. 87(3))
+Pt. 4 modified (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 28, 30 (with reg. 63)
+Pt. 4 applied (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 29(2)(5) (with reg. 63)

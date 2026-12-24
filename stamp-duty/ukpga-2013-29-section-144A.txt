@@ -1,0 +1,39 @@
+https://www.legislation.gov.uk/ukpga/2013/29/section/144A
+PART 3
+Annual tax on enveloped dwellings
+Reliefs
+Regulated home reversion plans
+144A)
+1)
+A day in a chargeable period is relievable in relation to a single dwelling interest held by a person (“P”) who is an authorised plan provider if—
+a)
+P has, as plan provider, entered into a regulated home reversion plan relating to the single dwelling interest, and
+b)
+the occupation condition is met on that day.
+2)
+If no qualifying termination event has occurred, the “occupation condition” is that a person who was originally entitled to occupy the dwelling (or any part of it) under the regulated home reversion plan is still entitled to do so.
+3)
+If a qualifying termination event has occurred, the “occupation condition” is that—
+a)
+the single dwelling interest is being held with the intention that it will be sold without delay (except so far as delay is justified by commercial considerations or cannot be avoided), and
+b)
+no non-qualifying individual is permitted to occupy the dwelling (or any part of it).
+4)
+In this section—
+“authorised plan provider” means a person authorised under the Financial Services and Markets Act 2000 to carry on in the United Kingdom the regulated activity specified in article 63B(1) of the Regulated Activities Order (entering into regulated home reversion plan as plan provider);
+“qualifying termination event” is to be interpreted in accordance with article 63B of the Regulated Activities Order;
+“the Regulated Activities Order” means the Financial Services and Markets (Regulated Activities) Order 2001 (S.I. 2001/544);
+“regulated home reversion plan” means an arrangement which is a regulated home reversion plan for the purposes of Chapter 15A of Part 2 of the Regulated Activities Order (but see also subsection (6)).
+5)
+In this section references to entering into a regulated home reversion plan “as plan provider” are to be interpreted as if the references were in the Regulated Activities Order (but see also subsection (6)).
+6)
+For the purposes of this section—
+a)
+an arrangement which P entered into before 6 April 2007 is treated for the purposes of this section as a regulated home reversion plan entered into by P as plan provider if that arrangement would have been so treated for the purposes of article 63B(1) of the Regulated Activities Order had P entered into that arrangement on the day mentioned in subsection (1);
+b)
+an arrangement in relation to which P acquired rights or obligations before 6 April 2007 is treated for the purposes of this section as a regulated home reversion plan entered into by P as plan provider if that arrangement would have been so treated for the purposes of article 63B(1) of the Regulated Activities Order had P acquired those rights or obligations on the day mentioned in subsection (1).
+7)
+Section 136 (meaning of “non-qualifying individual”) applies in relation to this section as in relation to sections 133 and 135.
+Pt. 3 applied (17.7.2014) by Finance Act 2014 (c. 26), s. 223(8)(9)(e)
+S. 144A inserted (15.9.2016) (with effect in accordance with s. 134(7) of the amending Act) by Finance Act 2016 (c. 24), s. 134(2)
+Pt. 3 modified (temp.) (11.7.2023) by Finance (No. 2) Act 2023 (c. 30), Sch. 24 para. 2

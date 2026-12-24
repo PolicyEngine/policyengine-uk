@@ -1,0 +1,33 @@
+https://www.legislation.gov.uk/uksi/2013/380/regulation/47/2015-04-15
+PART 4
+Payments
+Payment of universal credit
+(47)
+(1)
+Universal credit is payable monthly in arrears in respect of each assessment period unless in any case or class of case the Secretary of State arranges otherwise.
+(2)
+Where universal credit is to be paid in accordance with regulation 46, it is to be paid within seven days of the last day of the assessment period but if it is not possible to pay universal credit within that period of seven days, it is to be paid as soon as reasonably practicable thereafter.
+(3)
+In respect of an award of universal credit which is the subject of an arrangement for payment under regulation 46, the Secretary of State may make a particular payment by credit transfer otherwise than is provided by paragraph (2), if it appears to the Secretary of State appropriate to do so for the purpose of—
+(a)
+paying any arrears of benefit; or
+(b)
+making a payment in respect of a terminal period of an award or for any similar purpose.
+(4)
+Where the Secretary of State has arranged for universal credit to be paid in accordance with regulation 46, joint claimants may nominate a bank or other account into which that benefit is to be paid.
+(5)
+Where joint claimants of universal credit have not nominated a bank or other account into which that benefit is to be paid, the Secretary of State may nominate a bank or other account.
+(6)
+The Secretary of State may, in any case where the Secretary of State considers it is in the interests of—
+(a)
+the claimants;
+(b)
+a child or a qualifying young person for whom one or both of the claimants are responsible; or
+(c)
+a severely disabled person, where the calculation of an award of universal credit includes, by virtue of regulation 29 of the Universal Credit Regulations, an amount in respect of the fact that a claimant has regular and substantial caring responsibilities for that severely disabled person,
+arrange that universal credit payable in respect of joint claimants be paid wholly to only one member of the couple or be split between the couple in such proportion as the Secretary of State considers appropriate.
+(7)
+Where a superseding decision takes effect in accordance with paragraph 26 of Schedule 1 to the Universal Credit, Personal Independence Payment, Jobseeker's Allowance and Employment and Support Allowance (Decisions and Appeals) Regulations 2013 , the amount payable in respect of that last assessment period is to be calculated as follows—
+N×(A×12365)
+where N is the number of days in the period and A is the amount calculated in relation to that period as if it were an assessment period of one month.
+S.I. 2013/381.

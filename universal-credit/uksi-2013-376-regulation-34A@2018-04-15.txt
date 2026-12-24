@@ -1,0 +1,32 @@
+https://www.legislation.gov.uk/uksi/2013/376/regulation/34A/2018-04-15
+PART 4
+ELEMENTS OF AN AWARD
+Particular needs or circumstances - childcare costs
+Charges attributable to an assessment period
+34A)
+1)
+Charges paid for relevant childcare are attributable to an assessment period where—
+a)
+those charges are paid in that assessment period for relevant childcare in respect of that assessment period; or
+b)
+those charges are paid in that assessment period for relevant childcare in respect of a previous assessment period;or
+c)
+those charges were paid in either of the two previous assessment periods for relevant childcare in respect of that assessment period.
+2)
+For the purposes of paragraph (1)(c), where a claimant pays charges for relevant childcare in advance, the amount which they have paid in respect of any assessment period is to be calculated as follows: Step 1 Take the total amount of the advance payment (leaving out of account any amount referred to in regulation 34(2)). Step 2 Apply the formula—
+(
+P
+A
+D
+)
+×
+A
+P
+Where—
+PA is the amount resulting from step 1;
+D is the total number of days covered by the payment referred to in step 1, and
+AP is the number of days covered by the payment which also fall within the assessment period in question.
+3)
+In this regulation, a reference to an assessment period in which charges are paid, or in respect of which charges are paid, includes any month preceding the commencement of the award that begins on the same day as each assessment period in relation to a claimant's current award.
+Reg. 34A inserted (26.11.2014) by The Universal Credit (Digital Service) Amendment Regulations 2014 (S.I. 2014/2887), regs. 1, 2(4) (with reg. 5)
+Reg. 34A(2) sum maintained (coming into force in accordance with art. 1(2)(o) of the amending S.I.) by The Social Security Benefits Up-rating Order 2017 (S.I. 2017/260), arts. 1(2)(o), 28(4), Sch. 17

@@ -1,0 +1,152 @@
+https://www.gov.uk/guidance/stamp-duty-land-tax-relief-for-land-or-property-transactions
+Public updated: 2026-10-28T18:09:07+00:00
+Find out what the main Stamp Duty Land Tax (SDLT) reliefs are for land or property transactions.
+Overview
+You do not pay Stamp Duty Land Tax if you buy a property in:
+Scotland from 1 April 2015 — you pay Land and Buildings Transaction Tax
+Wales from 1 April 2018 — you pay Land Transaction Tax (LTT)
+HMRC charges Stamp Duty Land Tax (SDLT) on property transactions in the UK where the property value is more than the set SDLT thresholds.
+Find out more information on thresholds for when SDLT will apply.
+Some transactions qualify for reliefs that reduce the amount of tax you pay, or mean that you do not pay Stamp Duty Land Tax.
+To claim relief, fill in a Stamp Duty Land Tax return, even if you do not owe any tax. Enter the correct relief code from the drop down list at box ‘9’ of the return.
+HMRC might charge you a penalty if you claim relief you’re not eligible for.
+First-Time Buyers’ Relief
+If you, and anyone else you’re buying with, are first time buyers of a residential property, you can claim relief if both of the following apply:
+you intend to occupy the property as your main residence
+the purchase price is no more than £500,000
+You’ll pay:
+0% on the first £300,000
+5% on the remainder up to £500,000
+If the purchase price is more than £500,000, you cannot claim the relief and you must pay the standard rates on the total purchase price.
+Find out more about residential property rates for Stamp Duty Land Tax.
+If you bought your first home before 1 April 2025, different relief rates for first time buyers apply.
+To claim First Time Buyers’ Relief, enter relief code ‘32’ in the Stamp Duty Land Tax return.
+First time buyers of shared ownership properties
+If you’re a first time buyer of a shared ownership property, you can claim relief when:
+you intend to occupy the property as your main residence
+the market value of the shared ownership property is £500,000 or less
+If you bought your shared ownership property before 1 April 2025, different relief rates for first time buyers apply.
+You can claim the relief if you make a market value election, or if you choose to pay Stamp Duty Land Tax in stages when the lease is given.
+The relief also applies to the rent payments, so you do not pay any Stamp Duty Land Tax on the rent.
+Stamp Duty Land Tax relief for multiple dwellings
+Multiple Dwellings Relief (MDR) is abolished and can no longer be claimed for transactions which complete, or substantially perform, on or after 1 June 2024.
+Multiple Dwellings Relief for transactions before 1 June 2024
+You can claim Multiple Dwellings Relief when purchasing more than one dwelling, transactions (or a number of linked transactions) must include freehold or leasehold interests in more than one dwelling. This applies to transactions where:
+contracts were exchanged on or before 6 March 2024
+contracts were substantially performed before 1 June 2024
+contracts complete before 1 June 2024
+If you claim relief, to work out the rate of tax HMRC charge:
+Divide the total amount paid for the properties by the number of dwellings.
+Work out the tax due on this figure.
+Multiply this amount of tax by the number of dwellings.
+The minimum rate of tax under the relief is 1% of the amount paid for the dwellings.
+Find out about tax relief for multiple dwelling.
+Example
+In this example, the transaction took place when the thresholds and rates were those in force before 1 April 2025.
+You buy 4 houses for £1 million.
+£1 million divided by 4 is £250,000.
+You will not pay Stamp Duty Land Tax on £250,000 (0% of £250,000). Since the minimum rate of tax under the relief is 1% of the amount paid for the dwellings, the amount of tax you will pay is £10,000.
+You may be charged higher rates of Stamp Duty Land Tax if purchasing additional residential properties from 1 April 2016.
+When Multiple Dwellings Relief does not apply
+The relief does not apply to the transfer of a freehold reversion or headlease where a dwelling has a lease of 21 years or more.
+The rate of tax HMRC charges for this sort of freehold reversion or headlease, or for any non-residential property included in the transaction, is the usual rate without any relief.
+You might need to fill in another return and recalculate the tax due if the number of dwellings is reduced within 3 years of the transaction. For example, if you combine 2 flats into 1.
+To claim Multiple Dwellings Relief, enter relief code ‘33’ on your return.
+Building company buys an individual’s home
+A property may be exempt from Stamp Duty Land Tax, if purchased by a building company or property trader, from someone who is buying a new home from them. The property purchased by the house builder or property trader may be exempt from Stamp Duty Land Tax, if certain conditions are met.
+The area of land that the building company or property trader buys along with the old home must not go above certain limits — normally 0.5 hectares.
+The person selling the home must:
+have lived in the property as their main or only home at some time during the 2 years before the building company or property trader bought it
+buy a new home from the house building company
+intend to live in the new property as their main or only home
+This relief does not apply to individuals who swap houses.
+To claim this relief enter code ‘08’ in the Stamp Duty Land Tax return.
+Find out more about when a building company buys an individual’s home.
+Employer buys an employee’s home
+If an employer or property trader buys an individual’s house because they’re moving with their work, it is exempt from Stamp Duty Land Tax if certain conditions are met.
+You must meet all of the following conditions to qualify for this relief, the:
+employee lived in the property as their main or only home at some time during the 2 years before their employer bought it
+employer or property trader is buying the house because the employee must move as a result of a job relocation
+price the employer or property trader pays is not more than the market value of the property
+area of land the employer or property trader buys is within certain limits — normally 0.5 hectares
+To claim relief when an employer buys an employee’s house enter relief code ‘09’ in the Stamp Duty Land Tax return.
+Find out more about when an employer buys an employee’s house.
+Compulsory purchases
+Sometimes a local authority agrees to make a compulsory purchase order on a property so that a development by another party, for example a property developer, can go ahead. The owner of the property sells it to the local authority and the local authority sells it to the property developer.
+As there are 2 sales, there would normally be 2 amounts of Stamp Duty Land Tax to pay. If the property developer is doing the development, the local authority can get relief from Stamp Duty Land Tax when they buy the property.
+A body that has the legal power to compulsorily buy land or property can claim this relief. They can still claim even if the sale is not made under those powers, as long as the sale allows development by a third party.
+To claim relief for a transaction involving a compulsory purchase, enter relief code ‘10’ in the Stamp Duty Land Tax return.
+Find out more on compulsory purchases.
+Property developer subject to planning obligations
+As a condition of giving planning permission to a developer, a planning authority might ask the developer to provide amenities for the community, for example a school. These are known as ‘planning obligations’.
+Usually the developer transfers the building to the local authority to run once it’s finished. There might be 2 successive charges of Stamp Duty Land Tax if the developer buys the land from its original owner, then transfers the finished building to the local authority.
+The developer can claim the relief so that they do not pay Stamp Duty Land Tax on the first sale.
+To claim relief for complying with planning obligations, enter relief code ‘11’ in the Stamp Duty Land Tax return.
+Find out more about planning obligations.
+Transfer of property between companies
+Companies can claim relief within the same group that buy or sell property to or from each other. The buyer of the property can claim the relief if:
+the buyer and seller are both companies
+at the effective date of the transaction, both companies are members of the same group
+Certain conditions and restrictions apply to Stamp Duty Land Tax Group Relief.
+To claim it, enter relief code ‘12’ in the Stamp Duty Land Tax return.
+Find out more about the transfer of property between companies.
+Seeding relief for Reserved Investor Funds, Property Authorised Investment Funds or Co-ownership Authorised Contractual Schemes
+You can get seeding relief on Stamp Duty Land Tax if you’re a:
+Reserved Investor Fund (RIF)
+Property Authorised Investment Fund (PAIF)
+Co-ownership Authorised Contractual Scheme (CoACS)
+When you buy land in England or Northern Ireland in exchange for units in the scheme.
+To receive seeding relief, you must submit a Stamp Duty Land Tax return using ‘code 38’ for question 9 of the return.
+Relief for charities
+As long as certain conditions are met, charities can get relief from Stamp Duty Land Tax when they buy land and property for charitable purposes.
+A charity can claim some relief when they buy land and property jointly (as tenants in common) with a non-charity buyer. The charity claims relief on its share of the property.
+HMRC can withdraw the relief if, within 3 years of the transaction, the charity still owns the property, and either:
+stops being a charity
+uses the property for purposes that are not charitable
+To claim Stamp Duty Land Tax charities relief, enter relief code ‘20’ in the Stamp Duty Land Tax return.
+Find out more on relief for charities.
+Right to Buy properties
+A Right to Buy transaction is the sale of a dwelling either:
+at a discount by a public sector body like a local housing authority
+when there’s a preserved right to buy
+In both cases, this covers the grant of a lease of a dwelling.
+The Stamp Duty Land Tax is worked out on the discounted price the buyer pays. It does not include any additional payments which may become due, for example if the buyer sells before a certain period has elapsed.
+To claim relief for right to buy transactions, enter relief code ‘22’ in the Stamp Duty Land Tax return.
+Find out about right to buy properties.
+Registered providers of social housing
+A registered provider of social housing can claim Stamp Duty Land Tax relief when buying land and property, if the purchase is funded with the assistance of a public subsidy.
+If the purchase is not funded with the help of a public subsidy, a registered provider of social housing can still claim the relief. This is only if they are a relevant housing provider and one of the following applies:
+most of the board members are tenants living in properties owned or managed by the provider
+the seller of the property is a ‘qualifying body’, for example a local council
+A relevant housing provider is either a:
+non-profit registered provider of social housing
+housing association in Northern Ireland registered by the Department for Communities
+local authority in England that is a registered provider of social housing
+To claim the relief, enter relief code ‘23’ in the Stamp Duty Land Tax return.
+Find out more about registered providers of social housing.
+Crown employees
+If you’re a non-UK resident and bought a residential property in England or Northern Ireland on or after 1 April 2021, you’ll usually have to pay 2% surcharge. This surcharge would be on top of Stamp Duty Land Tax rates.
+Relief from the 2% surcharge is available if you’re non-UK resident as a result of performing duties for the purposes of your employment under the Crown. This relief is also extended to the spouse or civil partner of a crown servant, provided they are not separated.
+The relief must be claimed at question 52 of the SDLT1 return.
+Find out more about how to complete your Stamp Duty Land Tax SDLT1 paper return.
+Find out more information on the rates for non-UK residents and Crown Employment Relief.
+Freeport and Investment Zone special tax sites
+You can claim relief from Stamp Duty Land Tax when buying any land or buildings in a designated Freeport or Investment Zone special tax site. The land or buildings must be used in a qualifying way.
+Check if you can claim relief from Stamp Duty Land Tax in a Freeport or Investment Zone special tax site.
+Local Government Pension Scheme relief
+You can claim relief on transfers of land and property made by Local Government Pension Scheme (LGPS) administering authorities into qualifying collective investment vehicles established or managed by LGPS asset pool companies.
+To claim the relief, enter relief code ‘28’ on the SDLT return.
+You must also email HMRC at lgpsreliefclaims@hmrc.gov.uk within 14 days of submitting:
+the return in which you claim the relief
+an amendment to a return in which you claim the relief
+Your email must include:
+the Unique Transaction Reference Number (UTRN) for the SDLT return for which you are claiming relief
+the address of each property included in the transaction
+the amount of relief claimed for each property
+the name of the purchaser and the LGPS pool that established or manages the purchaser
+the name of the seller
+the name of the LGPS administering authority that indirectly held the land or property before the transaction, if the seller is not the administering authority
+Other reliefs
+There are other less common reliefs from Stamp Duty Land Tax you can claim in certain circumstances, for example reconstruction or acquisition relief.
+Find out more about other reliefs from Stamp Duty Land Tax.
+Stamp Duty Land Tax relief for land or property transactions

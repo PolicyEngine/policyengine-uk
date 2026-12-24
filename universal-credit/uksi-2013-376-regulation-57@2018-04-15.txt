@@ -1,0 +1,39 @@
+https://www.legislation.gov.uk/uksi/2013/376/regulation/57/2018-04-15
+PART 6
+CALCULATION OF CAPITAL AND INCOME
+CHAPTER 2
+EARNED INCOME
+Self-employed earnings
+(57)
+(1)
+This regulation applies for the purpose of calculating earned income that is not employed earnings and is derived from carrying on a trade, profession or vocation (“self-employed earnings”).
+2)
+A person’s self-employed earnings in respect of an assessment period are to be calculated as follows.
+Step 1
+Calculate the amount of the person’s profit or loss in respect of each trade, profession or vocation carried on by the person by—
+a)
+taking the actual receipts in that assessment period; and
+b)
+deducting any amounts allowed as expenses under regulation 58 or 59.
+Where a trade, profession or vocation is carried on in a partnership, take the amount of the profit or loss attributable to the person’s share in the partnership.
+Step 2
+If the person has carried on more than one trade, profession or vocation in the assessment period, add together the amounts resulting from step 1 in respect of each trade, profession or vocation.
+Step 3
+Deduct from the amount resulting from step 1 or (if applicable) step 2 any payment made by the person to HMRC in the assessment period by way of national insurance contributions or income tax in respect of any trade, profession or vocation carried on by the person.
+If the amount resulting from steps 1 to 3 is nil or a negative amount, the amount of the person’s self-employed earnings in respect of the assessment period is nil (and ignore the following steps).
+Step 4
+If the amount resulting from step 3 is greater than nil, deduct from that amount any relievable pension contributions made by the person in the assessment period (unless a deduction has been made in respect of those contributions in calculating the person’s employed earnings).
+If the amount resulting from this step is nil or a negative amount, the person’s self-employed earnings in respect of the assessment period are nil (and ignore the following step).
+Step 5
+If the amount resulting from step 4 is greater than nil, deduct from that amount any unused losses (see regulation 57A), taking the oldest first.
+If the amount resulting from this step is greater than nil, that is the amount of the person’s self-employed earnings for the assessment period.
+If the amount resulting from this step is nil or a negative amount, the amount of the person’s self-employed earnings in respect of the assessment period is nil.
+(4)
+The receipts referred to in paragraph (2) include receipts in kind and any refund or repayment of income tax, value added tax or national insurance contributions relating to the trade, profession or vocation.
+5)
+Where the purchase of an asset has been deducted as an expense in any assessment period and, in a subsequent assessment period, the asset is sold or ceases to be used for the purposes of a trade, profession or vocation carried on by the person, the proceeds of sale (or, as the case may be, the amount that would be received for the asset if it were sold at its current market value) are to be treated as a receipt in that subsequent assessment period.
+Pt. 6 Ch. 2 excluded in part (27.7.2013) by S.I. 2013/1508, regs. 1(2), 7(3)(b)
+Reg. 57(5) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments (No.2) Regulations 2014 (S.I. 2014/2888), regs. 1(1), 4(3)
+Pt. 6 Ch. 2 applied (with modifications) by S.I. 2013/383, reg. 13(7) as substituted (with effect in accordance with reg. 1(3) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments Regulations 2015 (S.I. 2015/1754), regs. 1(1), 7
+Words in reg. 57(4) substituted (11.4.2018) by The Universal Credit (Surpluses and Self-employed Losses) (Digital Service) Amendment Regulations 2015 (S.I. 2015/345), regs. 1, 3(3) (with reg. 4) (as amended by S.I. 2017/197, reg. 2 and S.I. 2018/65, reg. 7)
+Reg. 57(2) substituted for reg. 57(2)(3) (11.4.2018) by The Universal Credit (Surpluses and Self-employed Losses) (Digital Service) Amendment Regulations 2015 (S.I. 2015/345), regs. 1, 3(2) (with reg. 4) (as amended by S.I. 2017/197, reg. 2 and S.I. 2018/65, reg. 7)

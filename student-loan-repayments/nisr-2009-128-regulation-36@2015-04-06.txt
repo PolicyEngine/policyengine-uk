@@ -1,0 +1,32 @@
+https://www.legislation.gov.uk/nisr/2009/128/regulation/36/2015-04-06
+PART 4
+Deduction of Repayments by Employers
+Interpretation
+36)
+In this Part—
+“combined amount” means an amount which includes deductions of student loan repayments under this Part and one or more of the following:
+tax due under the PAYE Regulations;
+earnings-related contributions due under the Contributions Regulations; or
+amounts due under the Income Tax (Construction Industry Scheme) Regulations 2005;
+“the Contributions Regulations” means the Social Security (Contributions) Regulations 2001;
+“deductions working sheet” means any form of record on or in which are to be kept matters required by the Contributions Regulations in connection with an employee’s earnings and deductions;
+“earnings” means, subject to regulation 40, such sums as—
+constitute earnings for the purposes of section 3 of the Social Security Contributions and Benefits (Northern Ireland) Act 1992 as calculated for the purposes of the Contributions Regulations as amended from time to time; and
+are to be taken into account for the purposes of calculating secondary Class 1 contributions under section 9 of the Social Security Contributions and Benefits (Northern Ireland) Act 1992;
+“employee” means any person in receipt of earnings;
+“employer” means any person paying earnings to an employee, and includes the Crown;
+“Form P45” has the same meaning as in the PAYE Regulations;
+“Form P46” has the same meaning as in the PAYE Regulations;
+“income tax month” means the period beginning on the 6th day of any calendar month and ending on the 5th day of the following calendar month;
+“income tax period” means income tax quarter where regulation 49(2) has effect, but otherwise means income tax month;
+“income tax quarter” means the period beginning on 6th April and ending on 5th July, or beginning on 6th July and ending on 5th October, or beginning on 6th October and ending on 5th January, or beginning on 6th January and ending on 5th April;
+“non-Real Time Information employer” means an employer other than one within regulation 36A;
+“the PAYE Regulations” means the Income Tax (Pay As You Earn) Regulations 2003.
+“Real Time Information employer” has the meaning given in regulation 36A;
+SI 2005/ 2045
+SI 2001/1004. These Regulations have been amended but none are relevant.
+1992 c.7. section 3 was amended by paragraph 4 of Schedule 3 to the Social Security Contributions (Transfer of Functions, etc) (Northern Ireland) Order 1999 (S.I. 1999/671) and Articles 45 and 46 of the Social Security (Northern Ireland) Order 1998 (S.I. 1998/1506 (N.I. 10))
+Section 9 was amended by paragraph 5 of Schedule 10 to the Welfare Reform and Pensions Act 1999 (c. 30), section 2(2) of the National Insurance Contributions Act 2002 (c. 19) and paragraph 43 of Schedule 4 to the Pensions Act (Northern Ireland) 2008 (c. 1)
+SI 2003/2682 amended by SI 2005/2691, 2006/777, 2007/1077, 2007/2069, 2007/2296, 2007/2969, 2008/782 and 2008/2601
+Reg. 36 in operation at 6.4.2009, see reg. 1(1)
+Words in reg. 36 inserted (6.4.2012) by The Education (Student Loans) (Repayment) (Amendment) Regulations (Northern Ireland) 2012 (S.R. 2012/136), regs. 1, 6

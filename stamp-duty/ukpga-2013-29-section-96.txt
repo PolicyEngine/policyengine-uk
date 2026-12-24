@@ -1,0 +1,32 @@
+https://www.legislation.gov.uk/ukpga/2013/29/section/96
+PART 3
+Annual tax on enveloped dwellings
+The charge to tax
+Person liable
+(96)
+(1)
+The chargeable person is liable to pay tax charged under this Part.
+(2)
+“The chargeable person” means—
+(a)
+in relation to tax charged by virtue of section 94(4), the company;
+(b)
+in relation to tax charged by virtue of section 94(5), the responsible partners.
+(3)
+In relation to tax charged by virtue of section 94(6) “the chargeable person” means—
+(a)
+if the collective investment scheme is a unit trust scheme, the trustee of the scheme;
+(b)
+if the collective investment scheme is an open-ended investment company, the body corporate referred to in section 236(2) of the Financial Services and Markets Act 2000;
+(c)
+in relation to an EEA UCITS which is not an open-ended investment company or unit trust scheme, the management company for that UCITS;
+(d)
+in any other case, the person who has day-to-day control over the management of the property subject to the scheme.
+(4)
+The liability of the responsible partners to pay tax charged on them under this Part is joint and several.
+(5)
+References in this section to “the responsible partners” are to all the persons who are members of the partnership concerned on the first day in the chargeable period on which the partnership meets the ownership condition with respect to the single-dwelling interest.
+(6)
+Tax charged under this Part is said to be “charged on” the chargeable person (and that person is said to be “chargeable to” the tax).
+Pt. 3 applied (17.7.2014) by Finance Act 2014 (c. 26), s. 223(8)(9)(e)
+Pt. 3 modified (temp.) (11.7.2023) by Finance (No. 2) Act 2023 (c. 30), Sch. 24 para. 2

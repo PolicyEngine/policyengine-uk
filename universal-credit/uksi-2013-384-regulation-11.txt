@@ -1,0 +1,59 @@
+https://www.legislation.gov.uk/uksi/2013/384/regulation/11
+PART 5
+The process of recovery
+Recovery by deduction from universal credit
+(11)
+(1)
+The following paragraphs apply where the recoverable amount falls to be recovered by deduction from universal credit payable to the liable person.
+(2)
+Subject to paragraphs (5) to (9), regulation 10 is to apply to the amount of universal credit to which the liable person is presently entitled to the extent that there may be recovered in any one assessment period—
+(a)
+in a case to which paragraph (3) applies, an amount equivalent to not more than 40 per cent. of the appropriate universal credit standard allowance;
+(b)
+in a case to which paragraph (4) applies but paragraph (3) does not apply, an amount equivalent to not more than 25 per cent. of that allowance; and
+(c)
+in any other case, an amount equivalent to not more than 15 per cent. of that allowance.
+(3)
+This paragraph applies where deductions from universal credit are made to recover from the liable person—
+(a)
+the whole or part of an overpayment in respect of which the liable person has—
+(i)
+been convicted of an offence whether under statute or otherwise;
+(ii)
+made an admission after caution of deception or fraud for the purpose of obtaining benefit under the Act or a tax credit under the Tax Credits Act 2002; or
+(iii)
+agreed to pay a penalty under section 115A of the Act (penalty as an alternative to prosecution) and the agreement has not been withdrawn; or
+(b)
+a payment which is recoverable by virtue of section 71ZH of the Act (hardship payments).
+(4)
+This paragraph applies where amounts are deducted from earned income in an award of universal credit by virtue of regulation 22(1)(b) of the UC Regulations (adjustment to take account of income and amount of earnings disregarded).
+(5)
+Paragraph (2) is subject to paragraphs 4 and 5 of Schedule 6 to the UC etc. Claims and Payments Regulations (payments to third parties).
+6)
+For the purpose of paragraph (2), where the relevant percentage of the appropriate universal credit standard allowance results in a fraction of a penny, that fraction is to be disregarded if it is less than half a penny and otherwise it is to be treated as a penny.
+(7)
+No deduction made under paragraph (2) is to be applied so as to reduce the universal credit in respect of an assessment period to less than 1 penny.
+(8)
+The limitations in paragraph (2) do not apply where the deduction falls to be made from any payment of arrears of universal credit other than any arrears caused by the operation of regulation 46 of the Universal Credit, Personal Independence Payment, Jobseeker's Allowance and Employment and Support Allowance (Decisions and Appeals) Regulations 2013 (making of payments which have been suspended).
+(9)
+The limitations in paragraph (2) do not apply where—
+(a)
+the recoverable amount is an overpayment of housing costs; and
+(b)
+the person from whom that amount falls to be recovered is not the claimant.
+(10)
+In this regulation and in regulation 14, “admission after caution” means—
+(a)
+in England and Wales, an admission after a caution has been administered in accordance with a Code issued under the Police and Criminal Evidence Act 1984 ;
+(b)
+in Scotland, admission after a caution has been administered, such admission being duly witnessed by two persons.
+(11)
+In paragraph (2), “the appropriate universal credit standard allowance” means the appropriate universal credit standard allowance included in the award of universal credit made to the liable person, or to the liable person and their partner as joint claimants , by virtue of regulation 36 of the UC Regulations.
+S.I.2013/381.
+1984 c. 60.
+See section 40 of the 2012 Act.
+Words in reg. 11(2)(a) substituted (29.7.2013) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2013 (S.I. 2013/1508), regs. 1(2)(a), 8(2)(a)
+Words in reg. 11(2)(b) substituted (29.7.2013) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2013 (S.I. 2013/1508), regs. 1(2)(a), 8(2)(b)
+Words in reg. 11(2)(c) substituted (29.7.2013) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2013 (S.I. 2013/1508), regs. 1(2)(a), 8(2)(c)
+Reg. 11(6) substituted (29.7.2013) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2013 (S.I. 2013/1508), regs. 1(2)(a), 8(3)
+Word in reg. 11(3)(a)(i) substituted (29.10.2026) by The Social Security (Further Methods of Recovery) Regulations 2026 (S.I. 2026/1069), regs. 1(2), 31(3)(a)

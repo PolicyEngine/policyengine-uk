@@ -1,0 +1,57 @@
+https://www.legislation.gov.uk/ukpga/2003/14/section/43
+Part 4
+Stamp duty land tax
+Land transactions
+Land transactions
+(43)
+(1)
+In this Part a “land transaction” means any acquisition of a chargeable interest. As to the meaning of “chargeable interest” see section 48.
+(2)
+Except as otherwise provided, this Part applies however the acquisition is effected, whether by act of the parties, by order of a court or other authority, by or under any statutory provision or by operation of law.
+(3)
+For the purposes of this Part—
+(a)
+the creation of a chargeable interest is—
+(i)
+an acquisition by the person becoming entitled to the interest created, and
+(ii)
+a disposal by the person whose interest or right is subject to the interest created;
+(b)
+the surrender or release of a chargeable interest is—
+(i)
+an acquisition of that interest by any person whose interest or right is benefitted or enlarged by the transaction, and
+(ii)
+a disposal by the person ceasing to be entitled to that interest; ...
+(c)
+the variation of a chargeable interest (other than a lease) is—
+(i)
+an acquisition of a chargeable interest (other than a lease) by the person benefitting from the variation, and
+(ii)
+a disposal of a chargeable interest (other than a lease) by the person whose interest is subject to or limited by the variation.
+d)
+the variation of a lease is an acquisition and disposal of a chargeable interest only where
+( i )
+it takes effect, or is treated for the purposes of this Part, as the grant of a new lease, or
+ii)
+paragraph 15A of Schedule 17A (reduction of rent or term) applies.
+(4)
+References in this Part to the “purchaser” and “vendor”, in relation to a land transaction, are to the person acquiring and the person disposing of the subject-matter of the transaction.
+These expressions apply even if there is no consideration given for the transaction.
+(5)
+A person is not treated as a purchaser unless he has given consideration for, or is a party to, the transaction.
+(6)
+References in this Part to the subject-matter of a land transaction are to the chargeable interest acquired (the “main subject-matter”), together with any interest or right appurtenant or pertaining to it that is acquired with it.
+Pt. 4 wholly in force at Royal Assent subject to Sch. 19, see s. 124, Sch. 19 para. 1(1)
+Word in s. 43(3) repealed (with effect in accordance with Sch. 39 para. 13 of the amending Act) by Finance Act 2004 (c. 12), Sch. 42 Pt. 4(2)
+S. 43(3)(d) inserted (with effect in accordance with Sch. 39 para. 13(3)-(6) of the amending Act) by Finance Act 2004 (c. 12), Sch. 39 para. 2(b)
+Words in s. 43(3)(c) inserted (with effect in accordance with Sch. 39 para. 13(3)-(6) of the amending Act) by Finance Act 2004 (c. 12), Sch. 39 para. 2(a)
+Words in s. 43(3)(d) renumbered as s. 43(3)(d)(i) (with effect in accordance with s. 297(9) of the amending Act) by Finance Act 2004 (c. 12), s. 297(2)
+S. 43(3)(d)(ii) and word inserted (with effect in accordance with s. 297(9) of the amending Act) by Finance Act 2004 (c. 12), s. 297(2)
+Pt. 4 construed as one with S.I. 2006/575, reg. 43 (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 43(4)
+Pt. 4 modified (coming into force at 2 p.m. on 6.12.2006) by The Stamp Duty Land Tax (Variation of the Finance Act 2003) Regulations 2006 (S.I. 2006/3237), regs. 1, 2, Sch.
+Pt. 4 modified (17.7.2013) by Finance Act 2013 (c. 29), s. 194(8)-(12)
+Pt. 4 applied (17.7.2014) by Finance Act 2014 (c. 26), ss. 223(8)(9)(d)
+Pt. 4 modified (temp.) (22.7.2020) by Stamp Duty Land Tax (Temporary Relief) Act 2020 (c. 15), s. 1 (as amended (10.6.2021) by 2021 c. 26, s. 87(2))
+Pt. 4 modified (temp.) (10.6.2021) by 2020 c. 15, s. 1A (as inserted by Finance Act 2021 (c. 26), s. 87(3))
+Pt. 4 modified (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 28, 30 (with reg. 63)
+Pt. 4 applied (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 29(2)(5) (with reg. 63)

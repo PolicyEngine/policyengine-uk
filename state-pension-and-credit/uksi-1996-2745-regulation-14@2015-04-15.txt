@@ -1,0 +1,25 @@
+https://www.legislation.gov.uk/uksi/1996/2745/regulation/14/2015-04-15
+PART III
+SELF-EMPLOYED EARNERS
+Deduction of tax and contributions for self-employed earners
+14)
+(1)
+The amount to be deducted in respect of income tax under regulation 13(1)(b)(i), (4)(b)(i) or (10)(a)(i) (calculation of net profit of self-employed earners) shall be calculated on the basis of the amount of chargeable income and as if that income were assessable to income tax at the lower rate or, as the case may be, the lower rate and the basic rate of tax less only the personal relief to which the claimant is entitled under sections 257(1), 257A(1) and 259 of the Income and Corporation Taxes Act 1988 (personal reliefs) as is appropriate to his circumstances; but, if the period determined under regulation 11 (calculation of earnings of self-employed earners) is less than a year, the earnings to which the lower rate of tax is to be applied and the amount of the personal relief deductible under this paragraph shall be calculated on a pro rata basis.
+(2)
+The amount to be deducted in respect of social security contributions under regulation 13(1)(b)(i), (4)(b)(ii) or (10)(a)(ii) shall be the total of—
+(a)
+the amount of Class 2 contributions payable under section 11(2) or, as the case may be, 11(8) of the Contributions and Benefits Act at the rate applicable at the date of the determination of the claim or of any subsequent review on which a decision is made by the Secretary of State under Chapter II of Part I of the Social Security Act 1998 or regulations made thereunder except where the claimant’s chargeable income is less than the amount specified in section 11(4) of that Act (small profits threshold) for the tax year in which that date falls; but if the assessment period is less than a year, the amount specified for that year shall be reduced pro rata; and
+(b)
+the amount of Class 4 contributions (if any) which would be payable under section 15 of that Act (Class 4 contributions recoverable under the Income Tax Acts) at the percentage rate applicable at the date of the determination of the claim or of any subsequent review on so much of the chargeable income as exceeds the lower limit but does not exceed the upper limit of profits and gains applicable for the tax year in which that date falls; but if the assessment period is less than a year, those limits shall be reduced pro rata.
+(3)
+In this regulation “chargeable income" means—
+(a)
+except where sub-paragraph (b) applies, the earnings derived from the employment less any expenses deducted under paragraph (4)(a) or, as the case may be, (5) of regulation 13;
+(b)
+in the case of employment as a child minder, one-third of the earnings of that employment.
+S.I. 1989/1690.
+Words in reg. 14(2)(a) substituted (E.W.) (29.11.1999) by The Social Security Act 1998 (Commencement No. 12 and Consequential and Transitional Provisions) Order 1999 (S.I. 1999/3178), reg. 1, Sch. 16 para. 6
+Regs. 11-14 modified by S.I. 2002/1792, reg. 17B (as inserted (6.10.2003) by State Pension Credit (Consequential, Transitional and Miscellaneous Provisions) Regulations 2002 (S.I. 2002/3019), regs. 1(2)(b), 23(i)) (as amended (5.8.2016) by (S.I. 2016/732), arts. 1(1), 4(2))
+Word in reg. 14(2)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations 2015 (S.I. 2015/478), regs. 1(4), 30(a)
+Word in reg. 14(2)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations 2015 (S.I. 2015/478), regs. 1(4), 30(b)
+Words in reg. 14(2)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations 2015 (S.I. 2015/478), regs. 1(4), 30(c)

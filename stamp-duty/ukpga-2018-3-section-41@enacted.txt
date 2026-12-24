@@ -1,0 +1,207 @@
+https://www.legislation.gov.uk/ukpga/2018/3/section/41/enacted
+PART 2
+Indirect taxes
+Stamp duty land tax
+Relief for first-time buyers
+(41)
+(1)
+Part 4 of FA 2003 (stamp duty land tax) is amended as follows.
+(2)
+After section 57A insert—
+First-time buyers
+(57B)
+(1)
+Schedule 6ZA provides relief for first-time buyers.
+(2)
+Any relief under that Schedule must be claimed in a land transaction return or an amendment of such a return.
+(3)
+After Schedule 6 insert—
+SCHEDULE 6ZA
+Relief for first-time buyers
+PART 1
+Eligibility for relief
+Eligibility for relief
+(1)
+(1)
+Relief may be claimed for a chargeable transaction if the following conditions are met (but this is subject to sub-paragraph (7)).
+(2)
+The first condition is that the main subject-matter of the transaction consists of a major interest in a single dwelling (“the purchased dwelling”).
+(3)
+The second condition is that the relevant consideration for the transaction (other than any consisting of rent) is not more than £500,000.
+(4)
+The third condition is that the purchaser, or (if more than one) each of the purchasers, is a first-time buyer who intends to occupy the purchased dwelling as the purchaser’s only or main residence.
+(5)
+The fourth condition is that—
+(a)
+the transaction is not linked to another land transaction, or
+(b)
+the transaction is linked only to land transactions that are within sub-paragraph (6).
+(6)
+A land transaction is within this sub-paragraph if the main subject-matter of the transaction consists of—
+(a)
+an interest in land that is or forms part of the garden or grounds of the purchased dwelling, or
+(b)
+an interest in or right over land that subsists for the benefit of—
+(i)
+the purchased dwelling, or
+(ii)
+land that is or forms part of the garden or grounds of the purchased dwelling.
+(7)
+Relief may not be claimed under this paragraph for a chargeable transaction if it is a higher rates transaction for the purposes of paragraph 1 of Schedule 4ZA.
+Eligibility for relief: linked transactions within paragraph 1(6)
+(2)
+(1)
+Where a land transaction (“the main transaction”) is eligible for relief under paragraph 1 (or would be if it were a chargeable transaction), relief may also be claimed for any chargeable transaction that is linked to the main transaction.
+(2)
+But relief may not be claimed under this paragraph for a chargeable transaction if the purchaser, or (if more than one) any of the purchasers in relation to the transaction is not a purchaser in relation to the main transaction.
+Eligibility for relief: alternative finance arrangements
+(3)
+(1)
+This paragraph applies in relation to a land transaction which is the first transaction under an alternative finance arrangement entered into between a person and a financial institution.
+(2)
+The person (rather than the institution) is to be treated as the purchaser in relation to the transaction for the purposes of paragraphs 1(4) and 2(2).
+(3)
+In this paragraph—
+“alternative finance arrangement” means an arrangement of a kind mentioned in section 71A(1) or 73(1),
+“financial institution” has the meaning it has in those sections (see section 73BA), and
+“first transaction”, in relation to an alternative finance arrangement, has the meaning given by section 71A(1)(a) or (as the case may be) section 73(1)(a)(i).
+PART 2
+The Relief
+The relief
+(4)
+If relief is claimed under paragraph 1 or 2 for a chargeable transaction, the amount of tax chargeable in respect of the transaction is to be determined as if in section 55(1B) (amount of tax chargeable: general) for Table A there were substituted—
+Table A: Residential
+Relevant consideration | Percentage |
+So much as does not exceed £300,000 | 0% |
+Any remainder (so far as not exceeding £500,000) | 5% |
+Withdrawal of relief
+(5)
+(1)
+This paragraph applies if—
+(a)
+relief is claimed under paragraph 1 or 2 for a chargeable transaction (“the first transaction”), and
+(b)
+the effect of another land transaction (“the later transaction”) that is linked to the first transaction is that the first transaction ceases to be a transaction for which relief may be claimed under that paragraph.
+(2)
+Tax or (as the case may be) additional tax is chargeable on the first transaction as if the claim had not been made.
+PART 3
+Interpretation
+“First-time buyer”
+(6)
+(1)
+In this Schedule “first-time buyer” means an individual who—
+(a)
+has not previously been a purchaser in relation to a land transaction the main subject-matter of which was a major interest in a dwelling,
+(b)
+has not previously acquired an equivalent interest in a dwelling situated in a country or territory outside England, Wales and Northern Ireland,
+(c)
+has not previously been, or been one of the persons who was, “the person” for the purposes of section 71A or 73 in a case where the main subject-matter of the first transaction within the meaning of the section concerned was a major interest in a dwelling, and
+(d)
+would not have been such a person for those purposes in such a case if the provisions mentioned in paragraph (c) had been in force, and had had effect in the country or territory concerned at all material times (subject, where required, to appropriate modifications).
+(2)
+For the purposes of sub-paragraph (1)(b) and (d), ignore a lease which has less than 21 years to run at the beginning of the day after the date on which it is acquired.
+“Relevant consideration”
+(7)
+In this Schedule “relevant consideration” means—
+(a)
+in the case of a transaction that is not one of a number of linked transactions, the chargeable consideration for the transaction, and
+(b)
+in the case of a transaction that is one of a number of linked transactions, the total of the chargeable consideration for all those transactions.
+“Major interest”
+(8)
+The main subject-matter of a transaction is not a major interest for the purposes of this Schedule if it is a term of years absolute which has less than 21 years to run at the beginning of the day after the effective date of the transaction.
+What counts as a dwelling
+(9)
+(1)
+This paragraph sets out rules for determining what counts as a dwelling for the purposes of this Schedule.
+(2)
+A building or part of a building counts as a dwelling if—
+(a)
+it is used or suitable for use as a single dwelling, or
+(b)
+it is in the process of being constructed or adapted for such use.
+(3)
+Land that is, or is to be, occupied or enjoyed with a dwelling as a garden or grounds (including any building or structure on that land) is taken to be part of that dwelling.
+(4)
+Land that subsists, or is to subsist, for the benefit of a dwelling is taken to be part of that dwelling.
+(5)
+The main subject-matter of a transaction is also taken to consist of a major interest in a dwelling if—
+(a)
+substantial performance of a contract constitutes the effective date of that transaction by virtue of a relevant deeming provision,
+(b)
+the main subject-matter of the transaction consists of a major interest in a building, or a part of a building, that is to be constructed or adapted under the contract for use as a single dwelling, and
+(c)
+construction or adaptation of the building, or part of a building, has not begun by the time the contract is substantially performed.
+(6)
+In sub-paragraph (5)—
+“contract” includes any agreement,
+“relevant deeming provision” means any of sections 44 to 45A or paragraph 5(1) or (2) of Schedule 2A or paragraph 12 of Schedule 17A, and
+“substantially performed” has the same meaning as in section 44.
+(7)
+A building or part of a building used for a purpose specified in section 116(2) or (3) is not used as a dwelling for the purposes of sub-paragraphs (2) or (5).
+(8)
+Where a building or part of a building is used for a purpose mentioned in sub-paragraph (7), no account is to be taken for the purposes of sub-paragraph (2) of its suitability for any other use.
+(4)
+In section 110 (approval of regulations under general power) at the end insert—
+(7)
+This section does not apply to regulations containing only provision varying Schedule 6ZA or paragraph 16 of Schedule 9 which does not increase any person’s liability to tax.
+(5)
+In Schedule 9 (right to buy, shared ownership leases etc), at the end insert—
+First-time buyers
+(16)
+(1)
+This paragraph applies where—
+(a)
+a lease is granted as mentioned in sub-paragraph (1)(a) of paragraph 2 and the conditions in sub-paragraph (2) of that paragraph are met but no election is made for tax to be charged in accordance with that paragraph,
+(b)
+a lease is granted as mentioned in sub-paragraph (1)(a) of paragraph 4 and the conditions in sub-paragraph (2) of that paragraph are met but no election is made for tax to be charged in accordance with that paragraph,
+(c)
+paragraph 4A applies in relation to the acquisition of an interest (but the acquisition is not exempt from charge by virtue of sub-paragraph (2) of that paragraph),
+(d)
+a shared ownership trust is declared but no election is made for tax to be charged in accordance with paragraph 9, or
+(e)
+an equity-acquisition payment is made under a shared ownership trust (but the equity-acquisition payment, and the consequential increase in the purchaser’s beneficial interest, are not exempt from charge by virtue of paragraph 10).
+(2)
+Schedule 6ZA (relief for first-time buyers) does not apply in relation to—
+(a)
+the acquisition of the lease,
+(b)
+the acquisition of the interest,
+(c)
+the declaration of the shared ownership trust, or
+(d)
+the equity-acquisition payment and the consequential increase in the purchaser’s beneficial interest.
+(6)
+The following provisions (which are spent provisions relating to first-time buyers) are repealed—
+(a)
+section 57AA of FA 2003,
+(b)
+section 73CA of that Act,
+(c)
+section 110(6) of that Act,
+(d)
+paragraph 15 of Schedule 9 to that Act, and
+(e)
+section 6 of FA 2010.
+(7)
+In Schedule 2 to the Wales Act 2014 (amendments relating to the disapplication of UK stamp duty land tax in relation to Wales), after paragraph 9 insert—
+(9A)
+(1)
+Paragraph 6 of Schedule 6ZA (relief for first-time buyers: definition of “first-time buyer”) is amended as follows.
+(2)
+In sub-paragraph (1)(b)—
+(a)
+after “acquired” insert
+—
+(i)
+, and
+(b)
+at the end insert
+or
+(ii)
+an interest of a kind mentioned in section 117(2) in a dwelling situated in Wales,
+.
+(3)
+In sub-paragraph (2) after “lease” insert “or, in the case of a dwelling situated in Wales, a term of years absolute”.
+(8)
+The amendments made by subsections (1) to (5) have effect in relation to any land transaction of which the effective date is or is after 22 November 2017.

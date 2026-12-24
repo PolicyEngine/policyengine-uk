@@ -1,0 +1,39 @@
+https://www.legislation.gov.uk/ukpga/2003/14/section/108
+Part 4
+Stamp duty land tax
+Supplementary provisions
+Linked transactions
+(108)
+1)
+Transactions are “linked” for the purposes of this Part if they form part of a single scheme, arrangement or series of transactions between the same vendor and purchaser or, in either case, persons connected with them.
+Section 1122 of the Corporation Tax Act 2010 (connected persons) has effect for the purposes of this subsection
+1A)
+A transaction is not a linked transaction if —
+a)
+the transaction relates to land in Scotland, or
+b)
+the transaction relates to land in Wales (whether by virtue of section 48A(2) or otherwise).
+(2)
+Where there are two or more linked transactions with the same effective date, the purchaser, or all of the purchasers if there is more than one, may make a single land transaction return as if all of those transactions that are notifiable were a single notifiable transaction.
+(3)
+Where two or more purchasers make a single return in respect of linked transactions, section 103 (joint purchasers) applies as if—
+(a)
+the transactions in question were a single transaction, and
+(b)
+those purchasers were purchasers acting jointly.
+4)
+This section is subject to section 47(1).
+Pt. 4 wholly in force at Royal Assent subject to Sch. 19, see s. 124, Sch. 19 para. 1(1)
+S. 108(1) has effect as specified by The Stamp Duty Land Tax (Appointment of the Implementation Date) Order 2003 (S.I. 2003/2899), art. 2
+Pt. 4 construed as one with S.I. 2006/575, reg. 43 (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 43(4)
+Pt. 4 modified (coming into force at 2 p.m. on 6.12.2006) by The Stamp Duty Land Tax (Variation of the Finance Act 2003) Regulations 2006 (S.I. 2006/3237), regs. 1, 2, Sch.
+S. 108(4) inserted (with effect in accordance with s. 76(3) of the amending Act) by Finance Act 2007 (c. 11), s. 76(2)
+Words in s. 108(1) substituted (with effect in accordance with s. 1184(1) of the amending Act) by Corporation Tax Act 2010 (c. 4), s. 1184(1), Sch. 1 para. 409 (with Sch. 2)
+S. 108(1A) inserted (with effect in accordance with s. 29(4) of the amending Act) by Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 19 (with s. 29(5)(6)); S.I. 2015/637, art. 2
+Pt. 4 modified (17.7.2013) by Finance Act 2013 (c. 29), s. 194(8)-(12)
+Pt. 4 applied (17.7.2014) by Finance Act 2014 (c. 26), ss. 223(8)(9)(d)
+Words in s. 108(1A) substituted (1.4.2018 with effect in accordance with s. 16(4)(5) of the amending Act) by Wales Act 2014 (c. 29), s. 29(2)(b)(3), Sch. 2 para. 7; S.I. 2018/214, art. 2(a)
+Pt. 4 modified (temp.) (22.7.2020) by Stamp Duty Land Tax (Temporary Relief) Act 2020 (c. 15), s. 1 (as amended (10.6.2021) by 2021 c. 26, s. 87(2))
+Pt. 4 modified (temp.) (10.6.2021) by 2020 c. 15, s. 1A (as inserted by Finance Act 2021 (c. 26), s. 87(3))
+Pt. 4 modified (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 28, 30 (with reg. 63)
+Pt. 4 applied (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 29(2)(5) (with reg. 63)

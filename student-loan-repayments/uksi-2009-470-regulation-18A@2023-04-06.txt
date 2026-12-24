@@ -1,0 +1,37 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/18A/2023-04-06
+PART 2
+Repayments: general
+Division of repayment : more than one loan
+18A)
+1)
+This regulation applies if—
+a)
+a borrower has a combination of plan 1, 2, 4 or 5 loans,
+b)
+the borrower is required to repay two or more of the loans,
+c)
+the loans have different repayment thresholds, and
+d)
+the Authority receives a repayment other than a direct payment.
+1A)
+The Authority must reduce the outstanding balance of the loans by—
+a)
+in the case of the loan with the highest repayment threshold, the total amount due in respect of that loan, and
+b)
+in the case of every other loan, the amount due in respect of each loan less the amount due in respect of the loan (or loans) with a higher repayment threshold.
+1B)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1C)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2)
+For the purposes of repayments under Part 4 in respect of the tax year beginning on 6 April 2019 or any subsequent tax year, the references in paragraphs (1) and (1A) to the repayment thresholds ... are to be read as references to an apportionment of those thresholds in respect of each month of the tax year in question, calculated by dividing the relevant repayment threshold into twelve equal parts.
+Reg. 18A inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 6
+Reg. 18A(2) inserted (6.4.2019) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2019 (S.I. 2019/189), regs. 1, 4(b)
+Words in reg. 18A(2) substituted (6.4.2021) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2021 (S.I. 2021/191), regs. 1, 6(c)(i)
+Pt. 2 heading substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 12
+Words in reg. 18A heading inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 18(1)
+Reg. 18A(1)(1A) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 18(2)
+Reg. 18A(1B) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 18(3)
+Reg. 18A(1C) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 18(3)
+Words in reg. 18A(2) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 18(4)(a)
+Words in reg. 18A(2) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 18(4)(b)

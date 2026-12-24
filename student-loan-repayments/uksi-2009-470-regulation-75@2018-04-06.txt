@@ -1,0 +1,41 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/75/2018-04-06
+PART 5
+Repayment by Overseas Borrowers
+Repayment by income-related instalments
+75)
+(1)
+Where the Authority is satisfied that a borrower to whom regulation 73 applies has complied with a requirement to provide information under regulation 72, the Authority may determine that the borrower may repay a loan by income-related instalments in accordance with this regulation.
+(2)
+The first such instalment must be paid on a date determined by the Authority being a date not more than 2 months later than the date of the determination and subsequent instalments must be paid on the same date in each subsequent month for up to 12 months.
+3)
+The Authority must determine the amount of each instalment and must ensure that the total amount of all instalments paid in the period up to 12 months from the date of the first instalment referred to in paragraph (2) must not exceed the relevant amount.
+4)
+The relevant amount is—
+a)
+in relation to a student loan, 9%, and
+b)
+in relation to a postgraduate master’s degree loan, 6%,
+of the gross income which the Authority considers the borrower is likely to receive in the next 12 month period following the date of the determination referred to in paragraph (2).
+4A)
+In calculating the relevant amount, the Authority must disregard—
+a)
+income up to the applicable threshold, calculated in accordance with regulation 76; and
+b)
+income in respect of which it is satisfied that repayments are likely to be made under Part 3 or 4.
+4B)
+The relevant amount in paragraph (4) is additional to and concurrent with any repayment due by—
+a)
+the student loan borrower in respect of a postgraduate master’s degree loan; or
+b)
+the postgraduate master’s degree loan borrower in respect of a student loan.
+5)
+The amount of each instalment must be stated in the determination.
+(6)
+At the end of the period referred to in paragraph (2), the borrower must pay fixed instalments under regulation 74, subject to a further determination under paragraph (1).
+(7)
+At any time during the period referred to in paragraph (2), the Authority may make a re-determination under paragraph (1).
+Reg. 75 in force at 6.4.2009, see reg. 1(1)
+Reg. 75(3) substituted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 13(a)
+Reg. 75(5) substituted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 13(b)
+Reg. 75(4) substituted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 37(2)
+Reg. 75(4A)(4B) inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 37(3)

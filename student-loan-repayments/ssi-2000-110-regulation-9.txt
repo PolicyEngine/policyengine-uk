@@ -1,0 +1,58 @@
+https://www.legislation.gov.uk/ssi/2000/110/regulation/9
+PART II
+PROVISIONS APPLICABLE TO ALL REPAYMENTS
+Refunds
+9)
+(1)
+Where the Scottish Ministers have received a repayment either directly from the borrower or by way of deduction from a borrower’s emoluments in accordance with Part 4 of the Collection Regulations–
+(a)
+which results in the student loan being paid in full; or
+(b)
+when the student loan has already been paid in full,
+they shall refund to the borrower any amount not required to repay the student loan in full together with interest calculated as if it were the principal of a student loan outstanding from the date of receipt of the repayment to the date of the refund.
+(2)
+Where the Scottish Ministers are considered to have received a payment collected under Part 3 of the Collection Regulations in respect of a year of assessment–
+(a)
+which results in the student loan being paid in full; or
+(b)
+when the student loan has already been paid in full,
+the repayment shall be considered to have been received by the Scottish Ministers on the 31st January next following the year of assessment in accordance with paragraph (5)(b), and the Scottish Ministers shall refund to HMRC for the account of the borrower any overpayment which results from the receipt.
+(3)
+HMRC shall be considered to have received a refund under paragraph (2) on the date on which the amount refunded was considered to have been received by the Scottish Ministers in accordance with paragraph (5).
+(4)
+Where the Scottish Ministers have received a repayment of a student loan by way of deduction from a borrower’s emoluments for a year of assessment in accordance with Part 4 of the Collection Regulations and those emoluments do not exceed the repayment threshold, the Scottish Ministers shall on application by the borrower refund the amount deducted.
+(5)
+For the purposes of this regulation, a repayment shall be considered to have been paid by the borrower and received by the Scottish Ministers as follows–
+(a)
+where an amount is paid by the borrower directly to the Scottish Ministers, a repayment of that amount shall be considered to have been received by them on the date on which the amount is in fact received;
+(b)
+where HMRC have collected a repayment under Part 3 of the Collection Regulations, a repayment of that amount shall be considered to have been received by the Scottish Ministers on 31st January following the year of assessment, whether or not the borrower has in fact paid any or all of that amount to the Board; ...
+(c)
+where an amount is deducted by an employer under Part 4 of the Collection Regulations in respect of the year of assessment ending on 5 April 2019 or any previous year of assessment, that amount shall be aggregated with all other such amounts deducted in the same year of assessment and repayments of the aggregate amount shall be considered to have been received by the Scottish Ministers in equal instalments received on the days during the year of assessment which are–
+(i)
+the last days of a month;
+(ii)
+days after the date on which the Scottish Ministers have given notice under regulation 15(3)(b) of the Collection Regulations that payment should be deducted; and
+(iii)
+days before the date on which they have given notice under regulation 15(3)(e) of the Collection Regulations that payment should cease to be deducted ; and
+d)
+where an amount is deducted by an employer under Part 4 of the Collection Regulations in respect of the year of assessment beginning on 6 April 2019 or any subsequent year of assessment, a repayment of that amount is considered to have been received by the Scottish Ministers on—
+i)
+the day on which it was deducted by the employer, or
+ii)
+where an adjustment is made in relation to the deduction, on the day on which that adjustment is made or the last day of the relevant tax year if the adjustment is made outside the relevant tax year.
+Reg. 9 in force at 16.5.2000, see reg. 1(1)
+Words in reg. 9(1) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(a)
+Words in reg. 9(4) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(a)
+Words in reg. 9(5)(c) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(a)
+Word in reg. 9(2)(3) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(b)
+Word in reg. 9(5)(b) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(b)
+Words in reg. 9(2) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(c)
+Words in reg. 9(5)(b) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(c)
+Words in reg. 9(5)(c)(ii) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(d)
+Words in reg. 9(5)(c)(iii) substituted (7.4.2009) by The Repayment of Student Loans (Scotland) Amendment Regulations 2009 (S.S.I. 2009/102), regs. 1, 8(e)
+Words in reg. 9(4) substituted (6.4.2012) by The Repayment of Student Loans (Scotland) Amendment Regulations 2012 (S.S.I. 2012/22), regs. 1, 4
+Word in reg. 9(5)(b) revoked (6.4.2019) by The Education (Fees and Student Support) (Miscellaneous Amendments) (EU Exit) (Scotland) Regulations 2019 (S.S.I. 2019/70), regs. 1, 2(a)
+Words in reg. 9(5)(c) inserted (6.4.2019) by The Education (Fees and Student Support) (Miscellaneous Amendments) (EU Exit) (Scotland) Regulations 2019 (S.S.I. 2019/70), regs. 1, 2(b)
+Reg. 9(5)(d) and word inserted (6.4.2019) by The Education (Fees and Student Support) (Miscellaneous Amendments) (EU Exit) (Scotland) Regulations 2019 (S.S.I. 2019/70), regs. 1, 2(c)
+Words in reg. 9(5)(d)(ii) substituted (6.4.2021) by The Repayment of Student Loans (Scotland) Amendment Regulations 2021 (S.S.I. 2021/8), regs. 1, 4 (with reg. 9)

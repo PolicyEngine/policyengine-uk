@@ -1,0 +1,66 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/76/2015-04-06
+PART 5
+Repayment by Overseas Borrowers
+Calculation of fixed instalment and applicable threshold
+76)
+(1)
+The fixed instalment in regulation 74 and the applicable threshold in regulation 75 are to be determined by reference to the most recent price level index for the borrower’s country of residence and in accordance with the following tables—
+Band | Price level index | Fixed instalment for student loans which are not post-2012 student loans |
+A | 0<30 | £49.20 |
+B | 30<50 | £98.40 |
+C | 50<70 | £147.60 |
+D | 70<90 | £196.80 |
+E | 90<110 | £246 |
+F | 110<130 | £295.20 |
+G | 130+ | £344.40 |
+|
+Band | Price level index | Fixed instalment for post-2012 student loans |
+A | 0<30 | £40.20 |
+B | 30<50 | £80.40 |
+C | 50<70 | £120.60 |
+D | 70<90 | £160.80 |
+E | 90<110 | £201.00 |
+F | 110<130 | £241.20 |
+G | 130+ | £281.40 |
+|
+Band | Price level index | Applicable threshold for student loans which are not post-2012 student loans |
+A | 0<30 | £3,160 |
+B | 30<50 | £6,320 |
+C | 50<70 | £9,480 |
+D | 70<90 | £12,640 |
+E | 90<110 | £15,795 |
+F | 110<130 | £18,955 |
+G | 130+ | £22,115 |
+|
+Band | Price level index | Applicable threshold for post-2012 student loans |
+A | 0<30 | £4,200 |
+B | 30<50 | £8,400 |
+C | 50<70 | £12,600 |
+D | 70<90 | £16,800 |
+E | 90<110 | £21,000 |
+F | 110<130 | £25,200 |
+G | 130+ | £29,400 |
+1A)
+On 6 April 2013, and on 6 April of each subsequent year ... each amount in the column entitled “Applicable threshold for student loans which are not post-2012 student loans” in the table in paragraph (1), shall increase to an amount equal to X + (X x Y%) and rounded up to the nearest £5 where—
+X is the amount ... in the column entitled “Applicable threshold for student loans which are not post-2012 student loans” immediately before 6 April,
+Y is the percentage increase between the retail prices all items index published by the Office for National Statistics for the two Marches immediately before the commencement of the previous repayment threshold year.
+(2)
+The price level index for the United Kingdom is 100.
+(3)
+Price level indices are to be calculated using the most recent provisional comparative price level indices measured in gross domestic product produced by the World Bank’s Development Indicators.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(5)
+Subject to paragraph (6), where a price level index cannot be calculated under paragraph (3) ..., the applicable threshold and fixed instalment are those for band A.
+(6)
+The Authority may determine that the applicable threshold or fixed instalment for a borrower is to be that for a country other than the borrower’s present country of residence.
+Reg. 76 in force at 6.4.2009, see reg. 1(1)
+Reg. 76(1A) inserted (6.4.2011) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2011 (S.I. 2011/784), regs. 1(1), 11
+Reg. 76(1) Table substituted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 14(a)
+Word in reg. 76(1A) substituted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 14(b)(i)
+Words in reg. 76(1A) substituted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 14(b)(ii)
+Words in reg. 76(1A) deleted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 14(b)(iii)
+Words in reg. 76(3) substituted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 14(c)
+Reg. 76(4) repealed (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 14(d)
+Words in reg. 76(5) deleted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 14(e)
+Words in reg. 76(1A) repealed (6.4.2014) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2014 (S.I. 2014/651), regs. 1(1), 12

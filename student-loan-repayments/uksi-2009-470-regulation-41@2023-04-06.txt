@@ -1,0 +1,41 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/41/2023-04-06
+PART 4
+Deduction of Repayments by Employers
+Interpretation of Part 4
+41)
+In this Part—
+“approved method” means—
+in relation to the delivery of a return in accordance with this Part, the internet services or Electronic Data Interchange services provided through PAYE Online or PAYE Online for Agents;
+in relation to the making of a payment in accordance with this Part, the services known as Direct Debit, BACS Direct Credit (including telephone and internet banking), CHAPS, debit and credit card over the internet (known as “BillPay”), Government Banking Service (formerly known as “Paymaster”), Bank Giro and payments made through the Post Office;
+“combined amount” means an amount which includes deductions of student loan ... repayments under this Part and one or more of the following:
+tax due under the PAYE Regulations;
+earnings-related contributions due under the Contributions Regulations; or
+amounts due under the Income Tax (Construction Industry Scheme) Regulations 2005;
+“the Contributions Regulations” means the Social Security (Contributions) Regulations 2001;
+“deductions working sheet” means any form of record on or in which are to be kept matters required by the Contributions Regulations in connection with an employee’s earnings and deductions;
+“earnings” means, subject to regulation 45 of these Regulations, such sums as–
+constitute earnings for the purposes of section 3 of the Social Security Contributions and Benefits Act 1992 as calculated for the purposes of the Contributions Regulations as amended from time to time; and
+are to be taken into account for the purposes of calculating secondary Class 1 contributions under section 9 of the Social Security Contributions and Benefits Act 1992;
+“employee” means any person in receipt of earnings;
+“employer” means any person paying earnings to an employee, and includes the Crown;
+“Form P45” has the same meaning as in the PAYE Regulations;
+...
+“income tax month” means the period beginning on the 6th day of any calendar month and ending on the 5th day of the following calendar month;
+“income tax period” means income tax quarter where regulation 54(2) has effect, but otherwise means income tax month;
+“income tax quarter” means the period beginning on 6 April and ending on 5 July, or beginning on 6 July and ending on 5 October, or beginning on 6 October and ending on 5 January, or beginning on 6 January and ending on 5 April;
+“non-Real Time Information employer” means an employer other than a Real Time Information employer;
+“the PAYE Regulations” means the Income Tax (Pay As You Earn) Regulations 2003;
+“Real Time Information employer” has the meaning given in regulation 2A of the PAYE Regulations.
+SI 2005/ 2045
+SI 2001/1004. These Regulations have been amended but none are relevant.
+1992 c.4. Section 3 was amended by the Social Security Contributions (Transfer of Functions, etc) Act 1999 (c.2) section 2 Schedule 3, and by the Social Security Act 1998 (c.14) sections 48 and 49.
+Section 9 was amended by the Welfare Reform and Pensions Act 1999 (c.30) section 73 and Schedule 9, by the National Insurance Contributions Act 2002 (c.19) section 2, and by the Pensions Act 2007 (c.22) section 15 and Schedule 4.
+SI 2003/2682 amended by SI 2005/2691, 2006/777, 2007/1077, 2007/2069, 2007/2296, 2007/2969, 2008/782 and 2008/2601.
+Reg. 41 in force at 6.4.2009, see reg. 1(1)
+Words in reg. 41 inserted (6.4.2012) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2012 (S.I. 2012/836), regs. 1, 6
+Words in reg. 41 inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 22(a)
+Words in reg. 41 heading inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 36(1)
+Words in reg. 41 omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 36(2)(a)
+Words in reg. 41 omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 36(2)(b)
+Words in reg. 41 substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 36(2)(c)
+Words in reg. 41 substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 36(2)(d)

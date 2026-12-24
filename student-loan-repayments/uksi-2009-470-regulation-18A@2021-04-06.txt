@@ -1,0 +1,40 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/18A/2021-04-06
+PART 2
+Provisions Applicable to all Repayments
+Division of repayment
+18A)
+1)
+Subject to paragraph (2), where a borrower has a post-2012 student loan and a student loan which is not a post-2012 student loan nor a Scottish student loan and it is time for the borrower to repay both loans in accordance with regulation 15, the repayment will be divided between the loans so that—
+a)
+the part of the repayment relating to income above the repayment threshold in regulation 29(8) is to reduce the outstanding balance of the post-2012 student loan; and
+b)
+the part of the repayment relating to income above the repayment threshold in regulation 29(7) up to and including the repayment threshold in regulation 29(8) is to reduce the outstanding balance of the student loan which is not a post-2012 student loan nor a Scottish student loan.
+1A)
+Subject to paragraph (2), where a borrower both has a student loan which is neither a post-2012 student loan nor a Scottish student loan, and has a Scottish student loan, and it is time for the borrower to repay both loans in accordance with regulation 15, the repayment will be divided between the loans so that—
+a)
+the part of the repayment relating to income above the repayment threshold in regulation 29(8B) is to reduce the outstanding balance of the Scottish student loan; and
+b)
+the part of the repayment relating to income above the applicable repayment threshold in regulation 29(7) up to and including the repayment threshold in regulation 29(8B) is to reduce the outstanding balance of the student loan which is not a post-2012 student loan nor a Scottish student loan.
+1B)
+Subject to paragraph (2), where a borrower has a post-2012 student loan and has a Scottish student loan, and it is time for the borrower to repay both loans in accordance with regulation 15, the repayment will be divided between the loans so that—
+a)
+the part of the repayment relating to income above the repayment threshold in regulation 29(8) is to reduce the outstanding balance of the post-2012 student loan; and
+b)
+the part of the repayment relating to income above the repayment threshold in regulation 29(8B) up to and including the repayment threshold in regulation 29(8) is to reduce the outstanding balance of the student loan which is a Scottish student loan.
+1C)
+Subject to paragraph (2), where a borrower has a student loan which is neither a post-2012 student loan nor a Scottish student loan, and has a post-2012 student loan, and has a Scottish student loan, and it is time for the borrower to repay all three loans in accordance with regulation 15, the repayment will be divided between the loans so that—
+a)
+the part of the repayment relating to income above the repayment threshold in regulation 29(8) is to reduce the outstanding balance of the post-2012 student loan;
+b)
+the part of the repayment relating to income above the repayment threshold in regulation 29(8B) up to and including the repayment threshold in regulation 29(8) is to reduce the outstanding balance of the student loan which is a Scottish student loan; and
+c)
+the part of the repayment relating to income above the applicable repayment threshold in regulation 29(7) up to and including the repayment threshold in regulation 29(8B) is to reduce the outstanding balance of the student loan which is not a post-2012 student loan nor a Scottish student loan.
+2)
+For the purposes of repayments under Part 4 in respect of the tax year beginning on 6 April 2019 or any subsequent tax year, the references in paragraphs (1) to (1C) to the repayment thresholds in regulations 29(7) , 29(8) and 29(8B) are to be read as references to an apportionment of those thresholds in respect of each month of the tax year in question, calculated by dividing the relevant repayment threshold into twelve equal parts.
+Reg. 18A inserted (18.6.2012) by The Education (Student Loans) (Repayment) (Amendment) (No. 2) Regulations 2012 (S.I. 2012/1309), regs. 1(1), 6
+Words in reg. 18A inserted (6.4.2019) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2019 (S.I. 2019/189), regs. 1, 4(a)
+Reg. 18A(2) inserted (6.4.2019) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2019 (S.I. 2019/189), regs. 1, 4(b)
+Words in reg. 18A(1) inserted (6.4.2021) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2021 (S.I. 2021/191), regs. 1, 6(a)
+Reg. 18A(1A)-(1C) inserted (6.4.2021) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2021 (S.I. 2021/191), regs. 1, 6(b)
+Words in reg. 18A(2) substituted (6.4.2021) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2021 (S.I. 2021/191), regs. 1, 6(c)(i)
+Words in reg. 18A(2) substituted (6.4.2021) by The Education (Student Loans) (Repayment) (Amendment) Regulations 2021 (S.I. 2021/191), regs. 1, 6(c)(ii)

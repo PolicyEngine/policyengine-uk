@@ -1,0 +1,28 @@
+https://www.legislation.gov.uk/ukpga/2005/5/section/274C/2026-04-06
+Part 3
+Property income
+Chapter 3
+Profits of property businesses: basic rules
+Tax reductions for non-deductible costs of a dwelling-related loan
+Reduction for accumulated or discretionary trust income: calculation
+274C)
+1)
+This section applies if for a tax year the trustees of a settlement are entitled to relief under section 274B in respect of a relievable amount or in respect of each of two or more relievable amounts, and in the following subsections of this section “relievable amount” means that relievable amount or (as the case may be) any of those relievable amounts.
+2)
+The amount of the relief in respect of a relievable amount is given by—
+L
+×
+BR
+where—
+PBR is the property basic rate of income tax for the year, and
+L is the lower of—
+the relievable amount, and
+the profits for income tax purposes of the property business concerned for the year after any deduction under section 118 of ITA 2007 (“the adjusted profits”) or, if less, the share of the adjusted profits—
+on which the trustees of the settlement are liable for income tax, and
+which, in relation to the trustees of the settlement, is accumulated or discretionary income.
+3)
+Where L in the case of a relievable amount is less than the relievable amount, the difference between them is the brought-forward amount of the trustees of the settlement for the following tax year in respect of the property business concerned.
+Ss. 274A-274C substituted for s. 274A (15.9.2016) by Finance Act 2016 (c. 24), s. 26(1)
+Word in s. 274C(2) substituted (for the tax year 2027-28 and subsequent tax years) by Finance Act 2026 (c. 11), s. 6(8), Sch. 1 para. 40(a)
+Words in s. 274C(2) substituted (for the tax year 2027-28 and subsequent tax years) by Finance Act 2026 (c. 11), s. 6(8), Sch. 1 para. 40(b)
+S. 274C(2) formula: "PBR" substituted for "BR" (for the tax year 2027-28 and subsequent tax years) by Finance Act 2026 (c. 11), s. 6(8), Sch. 1 para. 40(a)

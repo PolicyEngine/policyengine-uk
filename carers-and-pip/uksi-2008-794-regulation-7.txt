@@ -1,0 +1,78 @@
+https://www.legislation.gov.uk/uksi/2008/794/regulation/7
+PART 2
+THE ASSESSMENT PHASE
+Circumstances where the condition that the assessment phase has ended before entitlement to the support component or the work-related activity component arises does not apply
+(7)
+(1)
+Subject to paragraph (2), sections 2(2)(a), 2(3)(a), 4(4)(a) and 4(5)(a) sections 2(2)(a) and 4(4)(a) of the Act do not apply where—
+(a)
+a claimant is terminally ill and has either—
+(i)
+made a claim expressly on the ground of being terminally ill; or
+(ii)
+made an application for supersession or revision in accordance with the Social Security and Child Support (Decisions and Appeals) Regulations 1999 which contains an express statement that the claimant is terminally ill; ...
+b)
+the case is a relevant linked case;
+c)
+i)
+the claimant’s entitlement to an employment and support allowance commences within 12 weeks of the claimant’s entitlement to income support coming to an end;
+ii)
+in relation to that entitlement to income support, immediately before it ended the claimant’s applicable amount included the disability premium by virtue of satisfying the conditions in paragraphs 11 and 12 of Schedule 2 to the Income Support Regulations; and
+iii)
+that entitlement to income support ended solely by virtue of the coming into force, in relation to the claimant, of the Social Security (Lone Parents and Miscellaneous Amendments) Regulations 2012; or
+d)
+a claimant is entitled to an employment and support allowance by virtue of section 1B of the Act (further entitlement after time-limiting).
+1A)
+For the purposes of paragraph (1)(b) a relevant linked case is a case mentioned in paragraph (1B) where a period of limited capability for work is to be treated as a continuation of an earlier period of limited capability for work under regulation 145(1).
+1B)
+Paragraph (1A) applies to the following cases—
+a)
+case 1 is where–
+i)
+the claimant was entitled to an employment and support allowance (including entitlement to a component under sections 2(2), 2(3), 4(4) or 4(5) 2(2) or 4(4) of the Act or the claimant was a member of the work-related activity group) in the earlier period of limited capability for work, and
+ii)
+the previous period for which the claimant was entitled to an employment and support allowance was terminated other than by virtue of a determination that the claimant did not have limited capability for work;
+b)
+case 2 is where–
+i)
+the claimant was entitled to an employment and support allowance in the earlier period of limited capability for work,
+ii)
+the previous period for which the claimant was entitled to an employment and support allowance was 13 weeks or longer,
+iii)
+the previous period for which the claimant was entitled to an employment and support allowance was terminated by virtue of a determination that the claimant did not have, or was treated as not having, limited capability for work, and
+iv)
+it is determined in relation to the current period of limited capability for work that the claimant has limited capability for work or is treated as having limited capability for work, other than under regulation 30;
+c)
+case 3 is where–
+i)
+the claimant was entitled to an employment and support allowance in the earlier period of limited capability for work,
+ii)
+the previous period for which the claimant was entitled to an employment and support allowance was 13 weeks or longer,
+iii)
+the previous period for which the claimant was entitled to an employment and support allowance was terminated before it could be determined whether the claimant had limited capability for work or was treated as having limited capability for work, other than under regulation 30, and
+iv)
+it is determined in relation to the current period of limited capability for work that the claimant has limited capability for work or is treated as having limited capability for work, other than under regulation 30; and
+d)
+case 4 is where–
+i)
+the claimant was entitled to an employment and support allowance (including entitlement to a component under sections 2(2), 2(3), 4(4) or 4(5) 2(2) or 4(4) of the Act or the claimant was a member of the work-related activity group) in the earlier period of limited capability for work,
+ii)
+the previous period for which the claimant was entitled to an employment and support allowance was terminated because it was determined that the claimant did not have limited capability for work or was treated as not having limited capability for work, and
+iii)
+it is determined in relation to the current period of limited capability for work that the claimant has limited capability for work or is treated as having limited capability for work, other than under regulation 30.
+(2)
+Paragraph (1)(b) does not apply to any period of limited capability for work to which regulation 147A(2) applies until the determination of limited capability for work has been made following the determination of the appeal by the First-tier Tribunal.
+S.I. 1999/991.
+Word in reg. 7(1)(c)(iii) substituted (21.5.2012) by The Social Security (Lone Parents and Miscellaneous Amendments) Regulations 2012 (S.I. 2012/874), regs. 1(2), 6(2)
+Words in reg. 7(2) substituted (28.6.2010) by The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2010 (S.I. 2010/840), regs. 1, 9(6)(b)
+Words in reg. 7 heading omitted (3.4.2017) by virtue of The Employment and Support Allowance and Universal Credit (Miscellaneous Amendments and Transitional and Savings Provisions) Regulations 2017 (S.I. 2017/204), regs. 1, 2(2)(a) (with Sch. 2 paras. 1-7)
+Reg. 7(1)(d) and words added (1.5.2012) by The Employment and Support Allowance (Duration of Contributory Allowance) (Consequential Amendments) Regulations 2012 (S.I. 2012/913), regs. 1(2), 9(2)(b)
+Reg. 7(1)(c) and word inserted (24.11.2008) by The Social Security (Lone Parents and Miscellaneous Amendments) Regulations 2008 (S.I. 2008/3051), regs. 1(2), 12(2)(b) (with reg. 13)
+Word in reg. 7(1)(a) omitted (24.11.2008) by virtue of The Social Security (Lone Parents and Miscellaneous Amendments) Regulations 2008 (S.I. 2008/3051), regs. 1(2), 12(2)(a) (with reg. 13)
+Words in reg. 7(1B)(d)(i) substituted (3.4.2017) by The Employment and Support Allowance and Universal Credit (Miscellaneous Amendments and Transitional and Savings Provisions) Regulations 2017 (S.I. 2017/204), regs. 1, 2(2)(c)(ii) (with Sch. 2 paras. 1-7)
+Reg. 7(1A)(1B) inserted (1.5.2012) by The Employment and Support Allowance (Amendment of Linking Rules) Regulations 2012 (S.I. 2012/919), regs. 1(2), 5(4)(b)
+Reg. 7(1)(b) substituted (1.5.2012) by The Employment and Support Allowance (Amendment of Linking Rules) Regulations 2012 (S.I. 2012/919), regs. 1(2), 5(4)(a)
+Words in reg. 7(1B)(d)(i) inserted (23.6.2017) by The Employment and Support Allowance (Miscellaneous Amendments and Transitional and Savings Provision) Regulations 2017 (S.I. 2017/581), regs. 1, 7(3)(b) (with reg. 10)
+Words in reg. 7(1) substituted (3.4.2017) by The Employment and Support Allowance and Universal Credit (Miscellaneous Amendments and Transitional and Savings Provisions) Regulations 2017 (S.I. 2017/204), regs. 1, 2(2)(b) (with Sch. 2 paras. 1-7)
+Words in reg. 7(1B)(a)(i) inserted (23.6.2017) by The Employment and Support Allowance (Miscellaneous Amendments and Transitional and Savings Provision) Regulations 2017 (S.I. 2017/581), regs. 1, 7(3)(a) (with reg. 10)
+Words in reg. 7(1B)(a)(i) substituted (3.4.2017) by The Employment and Support Allowance and Universal Credit (Miscellaneous Amendments and Transitional and Savings Provisions) Regulations 2017 (S.I. 2017/204), regs. 1, 2(2)(c)(i) (with Sch. 2 paras. 1-7)

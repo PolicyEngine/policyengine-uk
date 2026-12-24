@@ -1,0 +1,53 @@
+https://www.legislation.gov.uk/ukpga/2020/15/enacted
+Stamp Duty Land Tax (Temporary Relief) Act 2020
+2020 Chapter 15
+An Act to make provision to reduce for a temporary period the amount of stamp duty land tax chargeable on the acquisition of residential property.
+[22nd July 2020]
+Be it enacted by the Queen’s most Excellent Majesty, by and with the advice and consent of the Lords Spiritual and Temporal, and Commons, in this present Parliament assembled, and by the authority of the same, as follows:—
+Reduced rates of SDLT on residential property for a temporary period
+(1)
+(1)
+This section makes modifications of Part 4 of the Finance Act 2003 in relation to any land transaction the effective date of which falls in the period (“the temporary relief period”)—
+(a)
+beginning with 8 July 2020, and
+(b)
+ending with 31 March 2021.
+(2)
+Section 55(1B) (amount of stamp duty land tax chargeable: general) has effect as if for Table A there were substituted—
+TABLE A: RESIDENTIAL
+Part of relevant consideration | Percentage |
+So much as does not exceed £500,000 | 0% |
+So much as exceeds £500,000 but does not exceed £925,000 | 5% |
+So much as exceeds £925,000 but does not exceed £1,500,000 | 10% |
+The remainder (if any) | 12% |
+.
+(3)
+Schedule 4ZA (higher rates of stamp duty land tax for additional dwellings etc) has effect as if for the Table A in section 55(1B) mentioned in paragraph 1(2) there were substituted—
+TABLE A: RESIDENTIAL
+Part of relevant consideration | Percentage |
+So much as does not exceed £500,000 | 3% |
+So much as exceeds £500,000 but does not exceed £925,000 | 8% |
+So much as exceeds £925,000 but does not exceed £1,500,000 | 13% |
+The remainder (if any) | 15% |
+.
+(4)
+Paragraph 2(3) of Schedule 5 (amount of SDLT chargeable in respect of rent) has effect as if for Table A there were substituted—
+TABLE A: RESIDENTIAL
+Rate bands | Percentage |
+£0 to £500,000 | 0% |
+Over £500,000 | 1% |
+.
+(5)
+Part 4 of the Finance Act 2003 has effect as if section 57B and Schedule 6ZA (which concern relief for first-time buyers) were omitted (and, accordingly, Schedule 9 is to have effect as if paragraphs 15 to 16 were omitted).
+(6)
+In a case where—
+(a)
+as a result of section 44(4) of the Finance Act 2003 the effective date of a land transaction falls in the temporary relief period, and
+(b)
+the contract concerned is completed by a conveyance after that period ends,
+section 44(8) of that Act is not to apply in relation to that conveyance if the sole reason that (but for this subsection) it would have applied is that the modifications made by this section have no effect in relation to that conveyance.
+(7)
+Section 44(10) of the Finance Act 2003 applies for the purposes of subsection (6).
+Short title
+(2)
+This Act may be cited as the Stamp Duty Land Tax (Temporary Relief) Act 2020.

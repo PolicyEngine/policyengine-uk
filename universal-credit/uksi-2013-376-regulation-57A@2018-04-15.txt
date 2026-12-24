@@ -1,0 +1,25 @@
+https://www.legislation.gov.uk/uksi/2013/376/regulation/57A/2018-04-15
+PART 6
+CALCULATION OF CAPITAL AND INCOME
+CHAPTER 2
+EARNED INCOME
+Unused losses
+57A)
+1)
+For the purposes of regulation 57(2), a person has an unused loss if—
+a)
+in calculating the person’s self-employed earnings for any of the previous assessment periods, the amount resulting from steps 1 to 3 in regulation 57(2) was a negative amount (a “loss”); and
+b)
+the loss has not been extinguished in a subsequent assessment period.
+2)
+For the purposes of paragraph (1)(b) a loss is extinguished if no amount of that loss remains after it has been deducted at step 5 in regulation 57(2).
+3)
+Where a person was entitled to a previous award of universal credit and the last day of entitlement in respect of that award fell within the 6 months preceding the first day of entitlement in respect of the new award, the Secretary of State may, for the purposes of this regulation (provided the person provides such information as the Secretary of State requires), treat—
+a)
+the assessment periods under the previous award; and
+b)
+any months between that award and the current award in respect of which a claim has been made,
+as assessment periods under the current award.
+Pt. 6 Ch. 2 excluded in part (27.7.2013) by S.I. 2013/1508, regs. 1(2), 7(3)(b)
+Pt. 6 Ch. 2 applied (with modifications) by S.I. 2013/383, reg. 13(7) as substituted (with effect in accordance with reg. 1(3) of the amending S.I.) by The Universal Credit and Miscellaneous Amendments Regulations 2015 (S.I. 2015/1754), regs. 1(1), 7
+Reg. 57A inserted (11.4.2018) by The Universal Credit (Surpluses and Self-employed Losses) (Digital Service) Amendment Regulations 2015 (S.I. 2015/345), regs. 1, 3(4) (with reg. 4) (as amended by S.I. 2017/197, reg 2 and S.I. 2018/65, reg. 7)

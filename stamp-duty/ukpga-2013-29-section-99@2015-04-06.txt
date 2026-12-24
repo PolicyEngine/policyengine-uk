@@ -1,0 +1,42 @@
+https://www.legislation.gov.uk/ukpga/2013/29/section/99/2015-04-06
+PART 3
+Annual tax on enveloped dwellings
+The charge to tax
+Amount of tax chargeable
+(99)
+(1)
+The amount of tax charged for a chargeable period with respect to a single-dwelling interest is stated in subsection (2) or (3).
+(2)
+If the chargeable person is within the charge with respect to the single-dwelling interest on the first day of the chargeable period, the amount of tax charged is equal to the annual chargeable amount.
+(3)
+Otherwise, the amount of tax charged is equal to the relevant fraction of the annual chargeable amount.
+(4)
+The annual chargeable amount for a single-dwelling interest and a chargeable period is determined in accordance with the following table, by reference to the taxable value of the interest on the relevant day.
+Annual chargeable amount | Taxable value of the interest on the relevant day |
+£7,000 | More than £1 million but not more than £2 million. |
+£23,350 | More than £2 million but not more than £5 million. |
+£54,450 | More than £5 million but not more than £10 million. |
+£109,050 | More than £10 million but not more than £20 million. |
+£218,200 | More than £20 million. |
+(5)
+The “relevant day” is—
+(a)
+for the purposes of subsection (2), the first day of the chargeable period;
+(b)
+for the purposes of subsection (3), the first day in the chargeable period on which the chargeable person is within the charge with respect to the interest.
+(6)
+The relevant fraction is—
+N
+Y
+where—
+“N” is the number of days from (and including) the relevant day to the end of the chargeable period;
+“Y” is the number of days in the chargeable period.
+(7)
+See also—
+(a)
+section 100 (interim relief), and
+(b)
+section 106 (adjustment of amount chargeable).
+Pt. 3 applied (17.7.2014) by Finance Act 2014 (c. 26), s. 223(8)(9)(e)
+Words in s. 99(4) substituted (with effect in accordance with s. 70(2) of the amending Act) by Finance Act 2015 (c. 11), s. 70(1)
+Words in s. 99(4) inserted (1.4.2015) (with effect in accordance with s. 109(4) of the amending Act) by Finance Act 2014 (c. 26), s. 109(3)

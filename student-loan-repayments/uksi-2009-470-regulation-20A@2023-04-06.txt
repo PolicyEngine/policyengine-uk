@@ -1,0 +1,56 @@
+https://www.legislation.gov.uk/uksi/2009/470/regulation/20A/2023-04-06
+PART 2
+Repayments: general
+Excess payments: more than one loan
+20A)
+1)
+This regulation applies where—
+a)
+a borrower has a dual-plan loan, and
+b)
+the Authority receives a direct payment from the borrower or a repayment from HMRC under Part 3 or 4—
+i)
+which results in one of the loans being repaid in full; or
+ii)
+when one of the loans has already been repaid in full.
+2)
+Where the amount of the excess payment exceeds £10, the Authority must give notice to the borrower that—
+a)
+the Authority intends to treat the excess payment as a direct payment ... for the second loan, unless the borrower notifies the Authority, within 60 days of the date of the Authority’s notice, that the excess payment should be refunded to the borrower; and
+b)
+interest will accrue on a refund from the date of receipt of the repayment until the earlier of—
+i)
+a period of 60 days after the Authority issues the notice; or
+ii)
+the date on which the Authority makes the refund to the borrower.
+3)
+The Authority must treat any excess payment as a direct payment to the Authority ... for the second loan, unless the borrower gives notice to the Authority in accordance with paragraph (2)(a).
+4)
+Where the borrower gives notice to the Authority in accordance with paragraph (2)(a) that the excess payment should be refunded, the Authority must refund the excess payment and any accrued interest to the borrower.
+5)
+A refund under paragraph (4) carries interest calculated as if it were the principal of the fully repaid loan, outstanding from the date of receipt of the repayment to the earlier of—
+a)
+the end of a period of 60 days after the Authority issues a notice, or
+b)
+the date on which the Authority makes the refund to the borrower,
+after which period no interest will accrue.
+6)
+In this regulation—
+“dual-plan loan” means any two of the following—
+a plan 1 loan;
+a plan 2 loan;
+a plan 3 loan;
+a plan 4 loan;
+a plan 5 loan;
+“fully repaid loan” means a loan that has been repaid in full in the circumstances described in paragraph (1);
+“second loan” means the loan that remains unpaid in those circumstances;
+“excess payment” means the amount of the repayment described in paragraph (1)(b) which is not required to repay the fully repaid loan.
+Reg. 20A inserted (5.9.2017) by The Repayment of Student Loans and Postgraduate Master’s Degree Loans (Amendment) Regulations 2017 (S.I. 2017/831), regs. 1(1), 13
+Pt. 2 heading substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 12
+Reg. 20A(1)(a) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 21(1)(a)
+Words in reg. 20A(1)(b) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 21(1)(b)(i)
+Words in reg. 20A(1)(b) substituted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 21(1)(b)(ii)
+Words in reg. 20A(2)(a) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 21(2)
+Words in reg. 20A(3) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 21(2)
+Sub-paragraph numbers in reg. 20A(6) omitted (6.4.2023) by virtue of The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 21(3)(a)
+Words in reg. 20A(6) inserted (6.4.2023) by The Education (Student Loans) (Repayment) (Amendment) (No. 4) Regulations 2022 (S.I. 2022/1335), regs. 2(2), 21(3)(b)

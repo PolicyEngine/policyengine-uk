@@ -1,0 +1,63 @@
+https://www.legislation.gov.uk/ukpga/2003/14/section/48
+Part 4
+Stamp duty land tax
+Chargeable interests, chargeable transactions and chargeable consideration
+Chargeable interests
+48)
+(1)
+In this Part “chargeable interest” means—
+(a)
+an estate, interest, right or power in or over land in England ... or Northern Ireland, or
+(b)
+the benefit of an obligation, restriction or condition affecting the value of any such estate, interest, right or power,
+other than an exempt interest.
+1A)
+See section 48A regarding land which is partly in England and partly in Wales.
+(2)
+The following are exempt interests—
+(a)
+any security interest;
+(b)
+a licence to use or occupy land;
+(c)
+...—
+(i)
+a tenancy at will;
+(ii)
+an advowson, franchise or manor.
+(3)
+In subsection (2)—
+(a)
+“security interest” means an interest or right (other than a rentcharge) held for the purpose of securing the payment of money or the performance of any other obligation; and
+(b)
+“franchise” means a grant from the Crown such as the right to hold a market or fair, or the right to take tolls.
+3A)
+Section 73B makes additional provision about exempt interests in relation to alternative finance arrangements.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(5)
+The Treasury may by regulations provide that any other description of interest or right in relation to land in England ... or Northern Ireland is an exempt interest.
+(6)
+The regulations may contain such supplementary, incidental and transitional provision as appears to the Treasury to be appropriate.
+7)
+This section has effect subject to subsection (3) of section 44A (contract and conveyance to third party) and to paragraph 15A of Schedule 17A (reduction of rent or term of lease).
+Pt. 4 wholly in force at Royal Assent subject to Sch. 19, see s. 124, Sch. 19 para. 1(1)
+S. 48(7) inserted (with effect in accordance with Sch. 39 para. 13(1) of the amending Act) by Finance Act 2004 (c. 12), Sch. 39 para. 4(2)
+Words in s. 48(7) inserted (with effect in accordance with s. 297(9) of the amending Act) by Finance Act 2004 (c. 12), s. 297(3)
+Pt. 4 construed as one with S.I. 2006/575, reg. 43 (6.4.2006) by The Pension Protection Fund (Tax) Regulations 2006 (S.I. 2006/575), regs. 1, 43(4)
+Pt. 4 modified (coming into force at 2 p.m. on 6.12.2006) by The Stamp Duty Land Tax (Variation of the Finance Act 2003) Regulations 2006 (S.I. 2006/3237), regs. 1, 2, Sch.
+S. 48(3A) inserted (19.7.2007) by Finance Act 2007 (c. 11), s. 75(2)
+Words in s. 48(1)(a) substituted (with effect in accordance with s. 29(4) of the amending Act) by Scotland Act 2012 (c. 11), ss. 29(2), (3)(b) (with s. 29(5)(6)); S.I. 2015/637, art. 2
+Words in s. 48(2)(c) omitted (with effect in accordance with s. 29(4) of the amending Act) by virtue of Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 4(a) (with s. 29(5)(6)); S.I. 2015/637, art. 2
+S. 48(4) omitted (with effect in accordance with s. 29(4) of the amending Act) by virtue of Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 4(b) (with s. 29(5)(6)); S.I. 2015/637, art. 2
+Words in s. 48(5) substituted (with effect in accordance with s. 29(4) of the amending Act) by Scotland Act 2012 (c. 11), s. 44(2)(b)(3)(b), Sch. 3 para. 4(c) (with s. 29(5)(6)); S.I. 2015/637, art. 2
+Pt. 4 modified (17.7.2013) by Finance Act 2013 (c. 29), s. 194(8)-(12)
+Pt. 4 applied (17.7.2014) by Finance Act 2014 (c. 26), ss. 223(8)(9)(d)
+S. 48(1A) inserted (1.4.2018 with effect in accordance with s. 16(4)(5) of the amending Act) by Wales Act 2014 (c. 29), s. 29(2)(b)(3), Sch. 2 para. 3(2); S.I. 2018/214, art. 2(a)
+Words in s. 48(5) omitted (1.4.2018 with effect in accordance with s. 16(4)(5) of the amending Act) by virtue of Wales Act 2014 (c. 29), s. 29(2)(b)(3), Sch. 2 para. 3(3); S.I. 2018/214, art. 2(a)
+Words in s. 48(1)(a) omitted (1.4.2018 with effect in accordance with s. 16(4)(5) of the amending Act) by virtue of Wales Act 2014 (c. 29), ss. 16(2), 29(2)(b)(3) (with s. 16(4)(5)); S.I. 2018/214, art. 2(a)
+Pt. 4 modified (temp.) (22.7.2020) by Stamp Duty Land Tax (Temporary Relief) Act 2020 (c. 15), s. 1 (as amended (10.6.2021) by 2021 c. 26, s. 87(2))
+Pt. 4 modified (temp.) (10.6.2021) by 2020 c. 15, s. 1A (as inserted by Finance Act 2021 (c. 26), s. 87(3))
+S. 48 modified (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 28(6)(a) (with reg. 63)
+Pt. 4 modified (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 28, 30 (with reg. 63)
+Pt. 4 applied (19.3.2025) by The Co-ownership Contractual Schemes (Tax) Regulations 2025 (S.I. 2025/200), regs. 1(2), 29(2)(5) (with reg. 63)
