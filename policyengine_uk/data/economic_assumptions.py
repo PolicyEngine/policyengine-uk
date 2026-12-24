@@ -18,7 +18,7 @@ from policyengine_uk.data.isa_income import (
     legacy_projection_source,
     ordinary_interest,
 )
-from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.data.entity_contract import UKDatasetContractError, align_years
 
 import copy
 import hashlib
@@ -243,6 +243,16 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
         "unused_pension_annual_allowance",
+    }
+)
+# The weeks and instalments above. A year without them pays none, as a year that
+# stores zero does.
+ASSESSED_AWARD_COUNTS = frozenset(
+    {
+        "bsp_higher_instalments",
+        "bsp_instalments_received_before_year",
+        "bsp_standard_instalments",
+        "jsa_contrib_assessed_payable_weeks",
     }
 )
 # The facts that decide whether and how the weeks and instalments above pay. A
@@ -1261,8 +1271,12 @@ def reset_uprating(
     """Reset to the first year without carrying year-specific observations.
 
     A later year keeps its own ``YEAR_SPECIFIC_INPUTS`` and
-    ``ASSESSED_AWARD_FACTS``. Without its own, it has none of the first and
-    the first year's value of the second.
+    ``ASSESSED_AWARD_FACTS``. One that it doesn't store is left out, so a
+    simulation uses the latest earlier fact.
+
+    A year with observations to keep must hold the first year's people. Award
+    facts, or counts of zero, don't by themselves make a year one of these: if
+    its people differ, they are dropped with the rest of that year's records.
     """
     kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
     for year, current in dataset.datasets.items():
@@ -1275,19 +1289,33 @@ def reset_uprating(
                 )
     first_year = min(dataset.years)
     base = dataset[first_year]
-    # Only years contributing observations need to match the base records.
-    observed = {
-        year: current
-        for year, current in dataset.datasets.items()
-        if year != first_year
-        and any(kept.intersection(t.columns) for t in current.tables)
-    }
-    aligned = dataset
-    if observed:
+
+    def align_with_base(years):
         # Keep this dataset's year keys: a year's time_period can be edited.
         view = copy.copy(dataset)
-        view.datasets = {first_year: base, **observed}
-        aligned = align_years(view)
+        view.datasets = {first_year: base, **years}
+        return align_years(view).datasets
+
+    # Only years contributing observations need to match the base records.
+    observed, optional = {}, {}
+    for year, current in dataset.datasets.items():
+        if year == first_year:
+            continue
+        if any(
+            name not in ASSESSED_AWARD_COUNTS or (table[name] != 0).any()
+            for table in current.tables
+            for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns)
+        ):
+            observed[year] = current
+        elif any(kept.intersection(table.columns) for table in current.tables):
+            optional[year] = current
+    aligned = align_with_base(observed) if observed else {}
+    for year, current in optional.items():
+        try:
+            aligned[year] = align_with_base({year: current})[year]
+        except UKDatasetContractError:
+            # Other people's facts never move to the first year's people.
+            pass
 
     resets = {}
     for year, current in dataset.datasets.items():
@@ -1302,9 +1330,9 @@ def reset_uprating(
             # Reset replaces the demographics. Never transplant a fitted split.
             target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
             for column in kept:
-                if column in source:
+                if column in source and year in aligned:
                     target[column] = getattr(aligned[year], name)[column]
-                elif column in YEAR_SPECIFIC_INPUTS and column in target:
+                elif column in target:
                     del target[column]
         resets[year] = reset
 
