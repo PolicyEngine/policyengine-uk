@@ -579,17 +579,26 @@ def _inputs(person, period, income_tax):
 
 
 def _nil_rate_dividends(person, period, income_tax, limits, inputs):
-    """The most dividends each person can have left where they pass the basic
-    rate limit and still meet the Marriage Allowance rate test.
+    """The most dividends each person can have left where the income the model
+    holds passes the basic rate limit and still meet the Marriage Allowance rate
+    test.
 
     That is the dividend allowance for a person who would pay neither the
     dividend upper rate nor the dividend additional rate if s. 13A (dividend nil
     rate) were omitted (s. 55B(2)(ba)), and nil for anyone else. Without s. 13A
     the taxpayer still sets the reliefs and allowances in the way that gives the
-    least tax (s. 25(2)), so the function runs the search again with no dividend
-    allowance and reads whether its share leaves any dividends. Dividends are the
-    top slice of income (s. 16), so where income passes the basic rate limit, any
-    dividends left would bear one of those rates.
+    least tax (s. 25(2)), so the function prices every share again with no
+    dividend allowance. Dividends are the top slice of income (s. 16), so where
+    income passes the basic rate limit, any dividends left would bear one of
+    those rates. The person meets s. 55B(2)(ba) where a share that leaves no
+    dividends costs less than every share that leaves some
+    (``_clearing_dividends_is_least``).
+
+    The answer is yes or no, and a penny of income can change it. So the
+    function works it from the amounts entered, not the float32 amounts held,
+    wherever it can recover them (``_as_entered``). Where the income entered
+    does not pass the basic rate limit, no dividends do, so all of them can be
+    left: only float32 rounding can carry the income held past it.
 
     ``inputs`` are the amounts ``_inputs`` gives, with the old order's answer to
     the test for no dividends above the limit. The function searches only for
@@ -602,34 +611,114 @@ def _nil_rate_dividends(person, period, income_tax, limits, inputs):
     result = np.zeros_like(dividends)
     if not allowance > 0:
         return result
-    savings = np.maximum(0, inputs["savings"])
-    income = np.maximum(inputs["net_income"] + inputs["relief"], savings + dividends)
-    left = income - inputs["relief"] - inputs["allowances"]
+
+    def past_the_limit(amounts):
+        """Income after the deductions, less the basic rate limit."""
+        relief = amounts["relief"]
+        components = np.maximum(0, amounts["savings"]) + np.maximum(
+            0, amounts["dividends"]
+        )
+        income = np.maximum(amounts["net_income"] + relief, components)
+        basic_rate_limit = income_tax.rates.uk.thresholds[1] + amounts["gift"]
+        return income - relief - amounts["allowances"] - basic_rate_limit
+
     basic_rate_limit = income_tax.rates.uk.thresholds[1] + inputs["gift"]
     highest_limit = np.maximum(
         np.maximum(basic_rate_limit, inputs["rate_test_non_savings_limit"]),
         limits.starting,
     )
     most = highest_limit + inputs["rate_test_savings_allowance"] + allowance
-    near = (dividends > 0) & (left > basic_rate_limit - 1) & (left < most + 1)
+    past = past_the_limit(inputs)
+    near = (dividends > 0) & (past > -1) & (past < most - basic_rate_limit + 1)
     if not near.any():
         return result
-    default = default_order_deductions(person, period)
-    without_nil_rate = {name: values[near] for name, values in inputs.items()}
+    amounts, recovered = _as_entered(person, period, income_tax, inputs)
+    without_nil_rate = {name: values[near] for name, values in amounts.items()}
     without_nil_rate["dividend_allowance"] = np.zeros(np.count_nonzero(near))
-    to_savings, to_dividends = least_tax_deductions(
-        without_nil_rate, income_tax, default.savings[near], default.dividends[near]
-    )
     c = _build(without_nil_rate, income_tax)
-    share = _share_left(c, to_savings[:, None], to_dividends[:, None])
-    # A share stored in float32 can leave a float32 step of dividends it clears.
-    clears = share[2] <= np.spacing(c.dividends.astype(np.float32))
-    # The amounts held for a spouse the test holds to room (``_with_room``) may
-    # hide a penny over a limit, which would leave a penny of dividends at the
-    # upper rate. So their share must meet the whole test with the room.
-    met = clears & (~_with_room(c) | _meets_rate_test(c, *share))
-    result[near] = np.where(met[:, 0], allowance, 0)
-    return result
+    result[near] = np.where(_clearing_dividends_is_least(c)[:, 0], allowance, 0)
+    within = near & recovered & (past_the_limit(amounts) <= TIE)
+    return np.where(within, dividends, result)
+
+
+def _as_entered(person, period, income_tax, inputs):
+    """``inputs`` with the amounts entered in place of the float32 amounts held,
+    and the people this could be done for: those whose amounts float32 cannot
+    have moved by as much as the least amount the entries can sit over a limit
+    (``_low_precision`` and ``_can_hide_an_excess``). Everyone else keeps the
+    amounts held."""
+    known, entered = {}, {}
+    names = {
+        "net_income": "net_income",
+        "allowances": "allowances",
+        "savings": "taxable_savings_interest_income",
+        "dividends": "taxable_dividend_income",
+        "property": "taxable_property_income",
+        "relief": "trade_loss_relief_against_general_income",
+        "pension": "pension_contributions_relief",
+    }
+    for variable in names.values():
+        _held_error(person, period, income_tax, variable, known, entered)
+    recovered = ~(
+        inputs["can_hide_an_excess"]
+        | _low_precision(
+            inputs,
+            inputs["rate_test_non_savings_limit"],
+            income_tax.rates.uk.thresholds[1] + inputs["gift"],
+        )
+    )
+    amounts = dict(inputs)
+
+    def move(name, change):
+        amounts[name] = inputs[name] + np.where(recovered, change, 0)
+
+    for name, variable in names.items():
+        held = np.asarray(person(variable, period), dtype=np.float64)
+        move(name, entered[variable] - held)
+    held_gross = np.asarray(person("gift_aid_grossed_up", period), dtype=np.float64)
+    if is_supplied_input(person, "gift_aid_grossed_up", period, held_gross):
+        gross = _entry(held_gross)
+    else:
+        gift = np.asarray(person("gift_aid", period), dtype=np.float64)
+        gross = _entry(gift) / (1 - income_tax.rates.uk.rates[0])
+    for name in ("gift", "rate_test_non_savings_limit"):
+        move(name, gross - held_gross)
+    return amounts, recovered
+
+
+def _clearing_dividends_is_least(c):
+    """Whether a share that leaves no dividends gives less ``f`` than every
+    share that leaves some, for a context with no dividend allowance.
+
+    This compares two tax bills to decide a question of yes or no, so it asks
+    for no least saving, as moving a deduction does (``TOLERANCE``). A saving of
+    a penny on the difference between two rates decides it, and ``TIE``, which
+    is smaller than any of those, covers float64 rounding. Where the two cost
+    the same, s. 25(2) allows either, and the function keeps the order the
+    model keeps for every tie: non-savings, savings, dividends, which leaves
+    the dividends. A spouse the rate test holds to room (``_with_room``) may
+    have been entered a penny over a limit, which would leave a penny of
+    dividends at the upper rate, so their share must also meet the whole test
+    with the room."""
+    x, w = _candidates(c)
+    n, count = x.shape
+    without = np.full((n, 1), np.inf)
+    others = np.full((n, 1), np.inf)
+    room = _with_room(c)
+    width = max(1, CHUNK // max(n, 1))
+    for start in range(0, count, width):
+        part = slice(start, start + width)
+        share = _shares(c, x[:, part], w[:, part])
+        tax = tax_after_marriage_allowance(c, *share)
+        cleared = share[2] <= TIE
+        allowed = cleared & (~room | _meets_rate_test(c, *share))
+        without = np.minimum(
+            without, np.where(allowed, tax, np.inf).min(axis=1, keepdims=True)
+        )
+        others = np.minimum(
+            others, np.where(cleared, np.inf, tax).min(axis=1, keepdims=True)
+        )
+    return without < others - TIE
 
 
 def _context(person, period, parameters):
@@ -831,6 +920,18 @@ def _whole_pence(amount):
     return np.round(amount / PENNY) * PENNY
 
 
+def _entry(amount):
+    """The amount entered, for an entry the model holds as ``amount``: the
+    nearest whole penny where float32 rounding of that penny under
+    ``INDISTINCT`` gives the amount held, and the amount held elsewhere."""
+    pence = _whole_pence(amount)
+    half_step = np.spacing(np.abs(amount).astype(np.float32)) / 2
+    rounded = (np.abs(amount) < INDISTINCT) & (
+        np.abs(amount - pence) <= half_step * (1 + 1e-6)
+    )
+    return np.where(rounded, pence, amount)
+
+
 def _entry_error(amount):
     """How far an entry the model holds as ``amount`` can sit from the amount
     entered: its distance from whole pence under ``INDISTINCT``, and no bound
@@ -862,7 +963,7 @@ def _definition_in(variable, root, period):
         variable = choose(root, period)
 
 
-def _held_error(person, period, income_tax, name, known):
+def _held_error(person, period, income_tax, name, known, entered=None):
     """A bound, in pounds, on how far the float32 amount the model holds for
     ``name`` can sit from the amount the entries give, or infinity where the
     function cannot give one.
@@ -893,7 +994,12 @@ def _held_error(person, period, income_tax, name, known):
     - Any other formula: nil where the amount is nil, and no bound elsewhere,
       as for the State Pension or a company car benefit.
 
-    ``known`` holds the bounds already worked out, by component name."""
+    ``known`` holds the bounds already worked out, by component name.
+    ``entered``, if given, collects beside each bound the amount in float64
+    without the float32 rounding the function can undo: each entry in the whole
+    pence entered (``_entry``) and each sum worked again from its parts. It is
+    right to the penny only where the bound is under the least excess
+    (``_can_hide_an_excess``)."""
     if name in known:
         return known[name]
 
@@ -909,12 +1015,14 @@ def _held_error(person, period, income_tax, name, known):
         return np.asarray(amount, dtype=np.float64)
 
     def error(variable):
-        return _held_error(person, period, income_tax, variable, known)
+        return _held_error(person, period, income_tax, variable, known, entered)
 
     def unless_nil(amount, bound):
         return np.where(amount == 0, 0.0, bound)
 
     if name not in system.variables:
+        if entered is not None:
+            entered[name] = values(name)
         known[name] = np.zeros_like(values(name))
         return known[name]
 
@@ -924,6 +1032,8 @@ def _held_error(person, period, income_tax, name, known):
         # The model reads this amount as supplied and never works out its
         # parts, so neither does this function: a part can be a formula the
         # tax calculation would not otherwise run.
+        if entered is not None:
+            entered[name] = _entry(held)
         known[name] = _entry_error(held)
         return known[name]
     variable = _definition_in(
@@ -946,17 +1056,23 @@ def _held_error(person, period, income_tax, name, known):
             _listed(person, period, listed)
             for listed in (variable.adds, variable.subtracts)
         )
+    amount = held
     if name in EXACT:
         bound = np.zeros_like(held)
     elif name == "trade_loss_relief_against_general_income":
         loss = values("trading_loss")
         bound = unless_nil(held, np.where(held == loss, _entry_error(loss), np.inf))
+        amount = np.where(held == loss, _entry(loss), held)
     elif name == "pension_contributions_relief":
         contributions = values("pension_contributions")
         bound = unless_nil(
             held,
             np.where(held == contributions, error("pension_contributions"), np.inf),
         )
+        if entered is not None:
+            amount = np.where(
+                held == contributions, entered["pension_contributions"], held
+            )
     elif plus or minus:
         masked = frozenset()
         if name in (
@@ -979,19 +1095,30 @@ def _held_error(person, period, income_tax, name, known):
 
         # Keep the reference sum in float64 in both paths so the comparison
         # with the held value still measures errors from Core's arithmetic.
-        total = sum(read_part(part, values) for part in plus) - sum(
-            (read_part(part, values) for part in minus), np.zeros_like(held)
-        )
-        if floored:
-            total = np.maximum(0, total)
-        total = total + sum((values(part) for part in after), np.zeros_like(held))
+        def total_of(read):
+            total = sum(read_part(part, read) for part in plus) - sum(
+                (read_part(part, read) for part in minus), np.zeros_like(held)
+            )
+            if floored:
+                total = np.maximum(0, total)
+            return total + sum((read(part) for part in after), np.zeros_like(held))
+
+        total = total_of(values)
         bound = np.abs(held - total) + sum(
             read_part(part, error) for part in plus + minus + after
         )
+        if entered is not None:
+            # A held value that does not come from these parts stands as it is.
+            amount = np.where(
+                np.abs(held - total) < PENNY, total_of(entered.__getitem__), held
+            )
     elif variable.is_input_variable():
         bound = _entry_error(held)
+        amount = _entry(held)
     else:
         bound = unless_nil(held, np.inf)
+    if entered is not None:
+        entered[name] = amount
     known[name] = bound
     return bound
 
