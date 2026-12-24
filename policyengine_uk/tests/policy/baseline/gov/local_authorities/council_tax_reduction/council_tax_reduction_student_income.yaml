@@ -1,0 +1,205 @@
+# Student income in Council Tax Reduction for Universal Credit claimants in
+# Scotland and Wales. Each family is a lone parent, 35, on a part-time course,
+# with a child aged 5 and no earnings, who cannot get a student loan. Their
+# council tax is £1,800. The Universal Credit rates are DWP's for 2026 to
+# 2027: £424.90 standard allowance and £303.94 child element a month.
+
+- name: Scotland counts student income beside the Universal Credit child element
+  # SSI 2021/249 reg. 57(1)(f) and regs. 59 to 62 count £9,990 - 9 x £110 =
+  # £9,000. Reg. 57(1)(p) counts the child element, £303.94 x 12 = £3,647.28,
+  # since the award, (£424.90 + £303.94) x 12 + £7,000 housing - £9,000 =
+  # £6,746.08, is higher. Income: £12,647.28. Applicable amount: £205.40 x 52 =
+  # £10,680.80. Reduction: £1,800 - 20% x £1,966.48 = £1,406.70. Without student
+  # income in the assessment it would be £1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 9_990
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 7_000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    universal_credit: 6_746.08
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_unearned_income: 9_000
+    council_tax_reduction_relevant_universal_credit_payments: 3_647.28
+    council_tax_reduction_working_age_applicable_income: 12_647.28
+    simulated_council_tax_reduction_benunit: 1_406.70
+
+- name: Wales counts student income once, in the Secretary of State's figure
+  # WSI 2013/3029 Sch. 6 para. 9 takes the Secretary of State's income figure,
+  # here £2,600 - 9 x £110 = £1,610, plus the award, (£424.90 + £303.94) x 12 -
+  # £1,610 = £7,136.08. The total, £8,746.08, is the applicable amount, so the
+  # reduction is the whole £1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 2_600
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        region: WALES
+        country: WALES
+        council_tax: 1_800
+        savings: 0
+  output:
+    uc_unearned_income: 1_610
+    universal_credit: 7_136.08
+    council_tax_reduction_working_age_unearned_income: 0
+    council_tax_reduction_working_age_applicable_income: 8_746.08
+    simulated_council_tax_reduction_benunit: 1_800
+
+- name: Scotland still counts student income that ends the award
+  # £13,320 - 12 x £110 = £12,000, over the £8,746.08 maximum amount, so there is
+  # no award. Income £12,000 less the applicable amount of £10,680.80 is
+  # £1,319.20. Reduction: £1,800 - 20% x £1,319.20 = £1,536.16. Leaving the
+  # student income out would give £1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 13_320
+        uc_student_income_assessment_periods: 12
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        country: SCOTLAND
+        savings: 0
+        region: SCOTLAND
+        council_tax: 1_800
+  output:
+    universal_credit: 0
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_applicable_income: 12_000
+    simulated_council_tax_reduction_benunit: 1_536.16
+
+- name: Wales still counts student income that ends the award
+  # Income £12,000 less the maximum amount of £8,746.08 is £3,253.92. Reduction:
+  # £1,800 - 20% x £3,253.92 = £1,149.22.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 13_320
+        uc_student_income_assessment_periods: 12
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        country: WALES
+        savings: 0
+        region: WALES
+        council_tax: 1_800
+  output:
+    universal_credit: 0
+    council_tax_reduction_working_age_applicable_income: 12_000
+    simulated_council_tax_reduction_benunit: 1_149.22
+
+- name: A couple with a partner over Pension Credit age become pensioners when student income ends their award
+  # SI 2012/2885 reg. 3: the older partner is a pensioner unless either has an
+  # award of Universal Credit. Without a loan the couple have one: excess income
+  # is the 45% of 6,000 of pay that the taper leaves, 2,700, and 1,800 - 20% x
+  # 2,700 = 1,260. A loan of 20,000 over 12 periods ends the award. The pensioner
+  # scheme does not count the loan, and 11,000 of pension and pay is under the
+  # couple's applicable amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older1:
+        age: 70
+        state_pension: 5_000
+      younger1:
+        age: 60
+        employment_income: 6_000
+      older2:
+        age: 70
+        state_pension: 5_000
+      younger2:
+        age: 60
+        employment_income: 6_000
+        student_loan_counted_for_benefits: 20_000
+        uc_student_income_assessment_periods: 12
+    benunits:
+      benunit1:
+        members: [older1, younger1]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 6_000
+        uc_deduction_rate: 0
+      benunit2:
+        members: [older2, younger2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 6_000
+        uc_deduction_rate: 0
+    households:
+      household1:
+        members: [older1, younger1]
+        country: ENGLAND
+        savings: 0
+        local_authority: MERTON
+        council_tax: 1_800
+      household2:
+        members: [older2, younger2]
+        country: ENGLAND
+        savings: 0
+        local_authority: MERTON
+        council_tax: 1_800
+  output:
+    is_uc_entitled: [true, false]
+    council_tax_reduction_pensioner: [false, true]
+    simulated_council_tax_reduction_benunit: [1_260, 1_800]
