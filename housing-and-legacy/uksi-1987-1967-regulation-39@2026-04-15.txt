@@ -1,0 +1,35 @@
+https://www.legislation.gov.uk/uksi/1987/1967/regulation/39/2026-04-15
+PART V
+INCOME AND CAPITAL
+CHAPTER IV
+self-employed earners
+Deduction of tax and contributions for self-employed earners
+39)
+(1)
+The amount to be deducted in respect of income tax under regulation 38 (1) (b) (i), (3) (b) (i) or (9) (a) (i) (calculation of net profit of self-employed earners) shall be calculated on the basis of the amount of chargeable income and as if that income were assessable to income tax at ... the basic rate , or in the case of a Scottish taxpayer, the Scottish basic rate, of tax less only the personal reliefs to which the claimant is entitled under Chapters 2, 3 and 3A of Part 3 of the Income Tax Act 2007 as are appropriate to his circumstances; but, if the period determined under regulation 30 (calculation of earnings of self-employed earners) is less than a year, the earnings to which the basic rate , or the Scottish basic rate, ... of tax is to be applied and the amount of the personal reliefs deductible under this paragraph shall be calculated on a pro rata basis.
+(2)
+The amount to be deducted in respect of social security contributions under regulation 38(1)(b)(i), (3)(b)(ii) or (9)(a)(ii) shall be the total of—
+a)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+b)
+the amount of Class 4 contributions (if any) which would be payable under section 15 of that Act (Class 4 contributions recoverable under the Income Tax Acts) at the percentage rate applicable at the date of claim on so much of the chargeable income as exceeds the lower limit but does not exceed the upper limit of profits and gains applicable for the tax year in which the date of claim falls; but if the assessment period is less than a year, those limits shall be reduced pro rata.
+(3)
+In this regulation “chargeable income” means—
+(a)
+except where sub-paragraph (b) applies, the earnings derived from the employment less any expenses deducted under paragraph (3) (a) or, as the case may be, (4) of regulation 38;
+(b)
+in the case of employment as a child minder, one-third of the earnings of that employment.
+Reg. 39 in force at 11.4.1988, see reg. 1
+Words in reg. 39(1) substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) (No. 3) Regulations 1992 (S.I. 1992/2155), regs. 1(1), 17(a)
+Words in reg. 39(1) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) (No. 3) Regulations 1992 (S.I. 1992/2155), regs. 1(1), 17(b)
+Reg. 39(2)(a)(b) substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) (No. 4) Regulations 1993 (S.I. 1993/2119), regs. 1(1)(a), 14
+Words in reg. 39(1) omitted (with effect in accordance with reg. 1(2) of the amending S.I.) by virtue of The Income-related Benefits Schemes (Miscellaneous Amendments) (No.5) Regulations 1994 (S.I. 1994/2139), regs. 1(1)(a), 29
+Pt. V applied (with modifications) (S.) (6.10.2003) by The National Health Service (Travelling Expenses and Remission of Charges) (Scotland) (No. 2) Regulations 2003 (S.S.I. 2003/460), reg. 1, sch. Pt. I Table A (with reg. 13)
+Words in reg. 39(1) substituted (1.10.2007) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2007 (S.I. 2007/2618), regs. 1(1), 5(7)
+Words in reg. 39(1) omitted (6.4.2009) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/583), regs. 1(2), 2(7)(a)
+Word in reg. 39(1) substituted (6.4.2009) by The Social Security (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/583), regs. 1(2), 2(7)(b)
+Words in reg. 39(1) inserted (6.4.2016) by The Social Security (Scottish Rate of Income Tax etc.) (Amendment) Regulations 2016 (S.I. 2016/233), regs. 1, 2(3)(a)
+Words in reg. 39(1) substituted (6.4.2016) by The Social Security (Scottish Rate of Income Tax etc.) (Amendment) Regulations 2016 (S.I. 2016/233), regs. 1, 2(3)(b)
+Words in reg. 39(1) inserted (6.4.2016) by The Social Security (Scottish Rate of Income Tax etc.) (Amendment) Regulations 2016 (S.I. 2016/233), regs. 1, 2(3)(c)
+Words in reg. 39(1) substituted (6.4.2016) by The Social Security (Scottish Rate of Income Tax etc.) (Amendment) Regulations 2016 (S.I. 2016/233), regs. 1, 2(3)(d)
+Reg. 39(2)(a) omitted (6.4.2024) by virtue of The Social Security (Class 2 National Insurance Contributions) (Consequential Amendments and Savings) Regulations 2024 (S.I. 2024/377), regs. 1(1), 8(3) (with reg. 1(4))

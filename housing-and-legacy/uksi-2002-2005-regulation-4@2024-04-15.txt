@@ -1,0 +1,166 @@
+https://www.legislation.gov.uk/uksi/2002/2005/regulation/4/2024-04-15
+PART 2
+CONDITIONS OF ENTITLEMENT
+Basic element
+Entitlement to basic element of Working Tax Credit: qualifying remunerative work
+(4)
+(1)
+Subject to the qualification in paragraph (2), a person shall be treated as engaged in qualifying remunerative work if, and only if, he satisfies all of the following conditions (and in the case of the Second condition, one of the variations in that condition).
+First condition
+The person is employed or self-employed and—
+is working at the date of the claim; or
+has an offer of work which he has accepted at the date of the claim and the work is expected to commence within 7 days of the making of the claim.
+In relation to a case falling within sub-paragraph (b) of this condition, references in the second third and fourth conditions below to work which the person undertakes are to be construed as references to the work which the person will undertake when it commences.
+In such a case the person is only to be treated as being in qualifying remunerative work when he begins the work referred to in that sub-paragraph.
+Second condition
+First variation: In the case of a single claim, the person—
+is aged at least 16 and—
+undertakes work for not less than 16 hours per week,
+... is responsible for a child or qualifying young person, or he has a physical or mental disability which puts him at a disadvantage in getting a job and satisfies regulation 9(1)(c),
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+is aged at least 25 and undertakes not less than 30 hours work per week ...; or
+is aged at least 60 and undertakes not less than 16 hours work per week
+Second variation: In the case of a joint claim where neither person is responsible for a child or qualifying young person, the person—
+is aged at least 16 and undertakes work for not less than 16 hours per week and has a physical or mental disability which puts that person at a disadvantage in getting a job and satisfies regulation 9(1)(c);
+is aged at least 25 and undertakes work for not less than 30 hours per week; or
+is aged at least 60 and undertakes work for not less than 16 hours per week.
+Third variation: In the case of a joint claim where a person or that person’s partner is responsible for a child or qualifying young person, the person—
+is aged at least 16 and is a member of a couple where at least one partner undertakes work for not less than 16 hours per week and the aggregate number of hours for which the couple undertake work is not less than 24 hours per week;
+is aged at least 16 and undertakes work for not less than 16 hours per week and has a physical or mental disability which puts that person at a disadvantage in getting a job and satisfies regulation 9(1)(c);
+is aged at least 16 and undertakes work for not less than 16 hours per week and that person’s partner is—
+incapacitated and satisfies any of the circumstances in regulation 13(4) to (12); or
+an in-patient in hospital; or
+in prison (whether serving a custodial sentence or remanded in custody awaiting trial or sentence); or
+entitled to carer’s allowance under section 70 of the Social Security Contributions and Benefits Act 1992; or
+entitled to carer’s assistance given in accordance with regulations made under section 28 of the Social Security (Scotland) Act 2018;
+is aged at least 60 and undertakes work for not less than 16 hours per week.
+Third condition
+The work which the person undertakes is expected to continue for at least 4 weeks after the making of the claim or, in a case falling within sub-paragraph (b) of the first condition, after the work starts.
+Fourth condition
+The work is done for payment or in expectation of payment.
+...
+A social security benefit is not payment for the purposes of satisfying this condition.
+1A)
+For the purposes of interpretation of paragraph (1)—
+a)
+paragraphs (3) and (4) provide the method of determining the number of hours of qualifying remunerative work that a person undertakes;
+b)
+regulations 5, 5A, 6 and 7A and 7B apply in relation to periods of absence from work connected with childbirth or adoption, sickness, strike periods or suspension from work;
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+d)
+regulation 7D applies where a person or, in the case of a joint claim, one or both persons cease to work or reduce their hours to the extent that they no longer satisfy the Second condition in paragraph (1);
+da)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+e)
+regulation 8 applies where there is a gap between jobs;
+f)
+regulation 9 prescribes the conditions which must be satisfied by, or exist in relation to, a person so that he is to be treated as having a physical or mental disability which puts him at a disadvantage in getting a job.
+(2)
+A person who would otherwise satisfy the conditions in paragraph (1) shall not be regarded as engaged in qualifying remunerative work to the extent that he is—
+(a)
+engaged by a charitable or voluntary organisation, or is a volunteer, if the only payment received by him or due to be paid to him is a payment by way of expenses which falls to be disregarded under item 1 in Table 7 in regulation 19 of the Tax Credits (Definition and Calculation of Income) Regulations 2002;
+(b)
+engaged in caring for a person who is not a member of his household but is temporarily residing with him if the only payment made to him for providing that care is disregarded income by virtue of item 3 or 4 in Table 8 in regulation 19 of the Tax Credits (Definition and Calculation of Income) Regulations 2002;
+(c)
+engaged on a scheme for which a training allowance is being paid;
+(d)
+participating in the Intensive Activity Period specified in regulation 75(1)(a)(iv) of the Jobseeker’s Allowance Regulations 1996or the Preparation for Employment Programme specified in regulation 75(1)(a)(v) of the Jobseeker’s Allowance Regulations (Northern Ireland) 1996;
+(e)
+engaged in an activity in respect of which—
+(i)
+a sports award has been made, or is to be made, to him, and
+(ii)
+no other payment is made, or is expected to be made, to him; or
+(f)
+participating in an employment zone programme, that is to say a programme established for one or more areas designated pursuant to section 60 of the Welfare Reform and Pensions Act 1999, and subject to the Employment Zones Regulations 2003 and the Employment Zones (Allocation to Contractors) Pilot Regulations 2005 if he receives no payments under that programme other than—
+(i)
+discretionary payments disregarded in the calculation of a claimant’s income under item 6(b) in Table 6 in regulation 19 of the Tax Credits (Definition and Calculation of Income) Regulations 2002; or
+(ii)
+training premiums.
+This is subject to the following qualification.
+g)
+a person who—
+i)
+is serving a custodial sentence or has been remanded in custody awaiting trial or sentence, and
+ii)
+is engaged in work (whether inside or outside a prison) while he is serving the sentence or remanded in custody.
+2A)
+Neither sub-paragraph (c) nor sub-paragraph (d) of paragraph (2) applies if—
+a)
+in a case falling within sub-paragraph (c), the training allowance, or
+b)
+in a case falling within sub-paragraph (d), any payment made by the Secretary of State, or, in Northern Ireland, by the Department for Communities, in connection with the Intensive Activity Period,
+is chargeable to income tax as the profits of a trade, profession or vocation.
+(3)
+The number of hours for which a person undertakes qualifying remunerative work is—
+(a)
+in the case of an apprentice, employee or office-holder the number of hours of such work which he normally performs—
+(i)
+under the contract of service or of apprenticeship under which he is employed; or
+(ii)
+in the office in which he is employed;
+(b)
+in the case of an agency worker, the number of hours in respect of which remuneration is normally paid to him by an employment agency with whom he has a contract of employment; or
+(c)
+in the case of a person who is self-employed, the number of hours he normally performs for payment or in expectation of payment.
+This is subject to the following qualification.
+(4)
+In reckoning the number of hours of qualifying remunerative work which a person normally undertakes—
+(a)
+any period of customary or paid holiday, ...
+(b)
+any time allowed for meals or refreshment, unless the person is, or expects to be paid earnings in respect of that time, ...
+c)
+any period of absence from work due to taking emergency volunteering leave under Schedule 7 to the Coronavirus Act 2020, ...
+d)
+any period of absence from work resulting from that person—
+i)
+having been instructed by NHS Test and Trace, to self-isolate due to coronavirus; or
+ii)
+having been instructed not to attend work as a direct consequence of restrictions imposed under any enactment as a consequence of coronavirus , and
+e)
+any period of absence from work due to taking carer’s leave under section 80J of the Employment Rights Act 1996,
+shall be disregarded.
+5)
+In reckoning the number of hours of qualifying remunerative work which a person normally undertakes, any time allowed for visits to a hospital, clinic or other establishment for the purpose only of treating or monitoring the person’s disability shall be included; but only if the person is, or expects to be, paid in respect of that time.
+6)
+In this regulation “work” shall be construed as a reference to any work that the person undertakes whether as a person who is employed or self-employed or both.
+7)
+In this regulation “NHS Test and Trace” means the service introduced by the National Health Service in England to trace the spread of coronavirus or any service established in Scotland, Wales or Northern Ireland for a similar purpose.
+S.I. 1996/207. Regulation 75 was substituted by S.I. 1997/2863 and relevant amendments were made by S.I. 2000/721 and 1978 and 2001/1029.
+S.R. 1996 No. 198. Regulation 75 was substituted by regulation 8 of S.R. 1997 No. 541 and paragraph (1)(a)(v) inserted by regulation 5(a) of S.R. 2001 No. 151.
+1999 c.30.
+Words in reg. 4(1) omitted (6.4.2012) by virtue of The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 2(4)(c)
+Words in reg. 4(2)(f) substituted (6.4.2006) by The Tax Credits (Miscellaneous Amendments) Regulations 2006 (S.I. 2006/766), regs. 1, 20(3)
+Reg. 4(1)(d) and word inserted (6.4.2011) by The Tax Credits (Miscellaneous Amendments) (No. 3) Regulations 2010 (S.I. 2010/2914), regs. 1(2), 11(c)
+Words in reg. 4(1) substituted (6.4.2003) by The Working Tax Credit (Entitlement and Maximum Rate) (Amendment) Regulations 2003 (S.I. 2003/701), regs. 1, 4(2)
+Words in reg. 4(1) inserted (6.4.2012) by The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 2(4)(b)(iv)
+Reg. 4(6) inserted (6.4.2015) by The Working Tax Credit (Entitlement and Maximum Rate) (Amendment) Regulations 2015 (S.I. 2015/605), regs. 1, 5
+Reg. 4(5) inserted (6.4.2003) by The Working Tax Credit (Entitlement and Maximum Rate) (Amendment) Regulations 2003 (S.I. 2003/701), regs. 1, 4(4)
+Reg. 4(1A) inserted (6.4.2012) by The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 2(5)
+Reg. 4(2A) inserted (6.4.2004) by The Tax Credits (Miscellaneous Amendments) Regulations 2004 (S.I. 2004/762), regs. 1(1), 5(3)
+Words in reg. 4(1) substituted (5.8.2013) by The Working Tax Credit (Entitlement and Maximum Rate) (Amendment) Regulations 2013 (S.I. 2013/1736), regs. 1, 2(2)
+Words in reg. 4(2)(f)(i) substituted (6.4.2003) by The Working Tax Credit (Entitlement and Maximum Rate) (Amendment) Regulations 2003 (S.I. 2003/701), regs. 1, 4(3)
+Reg. 4(1A)(c) omitted (9.6.2022) by virtue of The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2022 (S.I. 2022/555), regs. 1, 5(2)(a)
+Word in reg. 4(2A)(b) substituted (21.3.2019) by The Tax Credits, Child Benefit and Childcare Payments (Miscellaneous Amendments) Regulations 2019 (S.I. 2019/364), regs. 1, 2(3)
+Reg. 4(4)(c) inserted (23.5.2020) by The Tax Credits (Coronavirus, Miscellaneous Amendments) Regulations 2020 (S.I. 2020/534), regs. 1, 2(3)(b)(iii)
+Words in reg. 4(1) omitted (6.4.2012) by virtue of The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 2(4)(b)(iii)
+Words in reg. 4(1) substituted (6.4.2012) by The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 2(4)(b)(i)
+Reg. 4(1A)(da) omitted (9.6.2022) by virtue of The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2022 (S.I. 2022/555), regs. 1, 5(2)(b)
+Reg. 4(7) inserted (14.1.2021) by The Tax Credits, Childcare Payments and Childcare (Extended Entitlement) (Coronavirus and Miscellaneous Amendments) Regulations 2020 (S.I. 2020/1515), regs. 1(2), 2(2)(b)
+Word in reg. 4(4)(b) omitted (14.1.2021) by virtue of The Tax Credits, Childcare Payments and Childcare (Extended Entitlement) (Coronavirus and Miscellaneous Amendments) Regulations 2020 (S.I. 2020/1515), regs. 1(2), 2(2)(a)(i)
+Word in reg. 4(4)(a) omitted (23.5.2020) by virtue of The Tax Credits (Coronavirus, Miscellaneous Amendments) Regulations 2020 (S.I. 2020/534), regs. 1, 2(3)(b)(i)
+Words in reg. 4(1) inserted (6.4.2015) by The Working Tax Credit (Entitlement and Maximum Rate) (Amendment) Regulations 2015 (S.I. 2015/605), regs. 1, 4
+Words in reg. 4(2) added (6.4.2004) by The Tax Credits (Miscellaneous Amendments) Regulations 2004 (S.I. 2004/762), regs. 1(1), 5(2)
+Words in reg. 4(1)(c) omitted (6.4.2011) by virtue of The Tax Credits (Miscellaneous Amendments) (No. 3) Regulations 2010 (S.I. 2010/2914), regs. 1(2), 11(b)
+Reg. 4(2)(g) inserted (6.4.2007) by The Tax Credits (Miscellaneous Amendments) Regulations 2007 (S.I. 2007/824), regs. 1, 4
+Reg. 4(4)(d) inserted (14.1.2021) by The Tax Credits, Childcare Payments and Childcare (Extended Entitlement) (Coronavirus and Miscellaneous Amendments) Regulations 2020 (S.I. 2020/1515), regs. 1(2), 2(2)(a)(iii)
+Words in reg. 4(1) added (6.4.2009) by The Tax Credits (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/697), regs. 1(c), 3
+Words in reg. 4(1) inserted (6.4.2012) by The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 2(4)(a)
+Words in reg. 4(1) omitted (6.4.2012) by virtue of The Tax Credits (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/848), regs. 1(2), 2(4)(b)(ii)
+Word in reg. 4(1) inserted (15.3.2023) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2023 (S.I. 2023/179), regs. 1, 3(2)(a)
+Words in reg. 4(1) inserted (15.3.2023) by The Tax Credits and Child Benefit (Miscellaneous Amendments) Regulations 2023 (S.I. 2023/179), regs. 1, 3(2)(b)
+Reg. 4(4)(e) inserted (6.4.2024) by The Carer's Leave (Consequential Amendments to Subordinate Legislation) Regulations 2024 (S.I. 2024/266), regs. 1(2), 3(2)(c)
+Word in reg. 4(4)(c) omitted (6.4.2024) by virtue of The Carer's Leave (Consequential Amendments to Subordinate Legislation) Regulations 2024 (S.I. 2024/266), regs. 1(2), 3(2)(a)
+Word in reg. 4(4)(d)(ii) substituted (6.4.2024) by The Carer's Leave (Consequential Amendments to Subordinate Legislation) Regulations 2024 (S.I. 2024/266), regs. 1(2), 3(2)(b)

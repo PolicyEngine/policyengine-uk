@@ -1,0 +1,364 @@
+https://www.legislation.gov.uk/uksi/1987/1967/regulation/2/2015-04-15
+PART I
+GENERAL
+Interpretation
+2)
+1)
+In these Regulations, unless the context otherwise requires—
+“the 2012 Act” means the Welfare Reform Act 2012;
+“Abbeyfield Home” means an establishment run by the Abbeyfield Society including all bodies corporate or incorporate which are affiliated to that Society;
+“the Act” means the Social Security Act 1986;
+“adoption leave” means a period of absence from work on ordinary or additional adoption leave by virtue of section 75A or 75B of the Employment Rights Act 1996;
+“the Armed Forces and Reserve Forces Compensation Scheme” means the scheme established under section 1(2) of the Armed Forces (Pensions and Compensation) Act 2004;
+“armed forces independence payment’’ means armed forces independence payment under the Armed Forces and Reserve Forces (Compensation Scheme) Order 2011;
+“attendance allowance” means—
+an attendance allowance under section 35 of the Social Security Act;
+an increase of disablement pension under section 61 or 63 of that Act;
+a payment under regulations made in exercise of the power conferred by section 159(3)(b) of that Act;
+an increase of an allowance which is payable in respect of constant attendance under section 5 of the Industrial Injuries and Diseases (Old Cases) Act 1975;
+a payment by virtue of article 14, 15, 16, 43 or 44 of the Personal Injuries (Civilians) Scheme 1983 or any analogous payment; or
+any payment based on need for attendance which is paid as part of a war disablement pension;
+“basic rate”, where it relates to the rate of tax, has the same meaning as in the Income Tax Act 2007 (see section 989 of that Act);
+“the benefit Acts" means the Contributions and Benefits Act , the Jobseekers Act 1995 , Part 1 of the Welfare Reform Act and Part 4 of the 2012 Act;
+“benefit week” has the meaning prescribed in paragraph 4 of Schedule 7 to the Social Security (Claims and Payments) Regulations 1987; and for the purposes of calculating any payment of income and of regulation 74(2)(a) “benefit week” shall also mean the period of 7 days ending on the day before the first day of the first benefit week following the date of claim or the last day on which income support is paid if it is in payment for less than a week;
+“board and lodging accommodation” means—
+accommodation provided to a person or, if he is a member of a family, to him or any other member of his family, for a charge which is inclusive of the provision of that accommodation and at least some cooked or prepared meals which both are cooked or prepared (by a person other than the person to whom the accommodation is provided or a member of his family) and are consumed in that accommodation or associated premises; or
+accommodation provided to a person in a hotel, guest house, lodging house or some similar establishment,
+except accommodation provided by a close relative of his or of any other member of his family, or other than on a commercial basis;
+“care home” in England and Wales has the meaning assigned to it by section 3 of the Care Standards Act 2000, and in Scotland means a care home service within the meaning assigned to it by paragraph2 of schedule12 to the Public Services Reform (Scotland) Act 2010;
+“child tax credit” means a child tax credit under section 8 of the Tax Credits Act 2002;
+“the Children Order" means the Children (Northern Ireland) Order 1995;
+“claimant” means a person claiming income support;
+“close relative” means a parent, parent-in-law, son, son-in-law, daughter, daughter-in-law, step-parent, step-son, step-daughter, brother, sister, or, if any of the preceding persons is one member of a couple, the other member of that couple;
+...
+“concessionary payment” means a payment made under arrangements made by the Secretary of State with the consent of the Treasury which is charged either to the National Insurance Fund or to a Departmental Expenditure Vote to which payments of benefit or tax credits under the benefit Acts or the Tax Credits Act 2002 are charged;
+“the Contributions and Benefits Act” means the Social Security Contributions and Benefits Act 1992;
+“contribution-based jobseeker’s allowance” means an allowance under the Jobseekers Act 1995 as amended by the provisions of Part 1 of Schedule 14 to the 2012 Act that remove references to an income-based allowance, and a contribution-based allowance under the Jobseekers Act 1995 as that Act has effect apart from those provisions;
+“the Contributions Regulations” means the Social Security (Contributions) Regulations 2001;
+“contributory employment and support allowance” means an allowance under Part 1 of the Welfare Reform Act as amended by the provisions of Schedule 3, and Part 1 of Schedule 14, to the 2012 Act that remove references to an income-related allowance, and a contributory allowance under Part 1 of the Welfare Reform Act as that Part has effect apart from those provisions;
+“co-ownership scheme” means a scheme under which a dwelling is let by a housing association and the tenant, or his personal representative, will, under the terms of the tenancy agreement or of the agreement under which he became a member of the association, be entitled, on his ceasing to be a member and subject to any condition stated in either agreement, to a sum calculated by reference directly or indirectly to the value of the dwelling;
+“couple” means—
+two people who are married to, or civil partners of, each other and are members of the same household; or
+two people who are not married to, or civil partners of, each other but are living together as a married couple;
+“course of study" means any course of study, whether or not it is a sandwich course (within the meaning prescribed in regulation 61(1)) and whether or not a grant is made for attending or undertaking it;
+“Crown tenant” means a person who occupies a dwelling under a tenancy or licence where the interest of the landlord belongs to Her Majesty in right of the Crown or to a government department or is held in trust for Her Majesty for the purposes of a government department, except (in the case of an interest belonging to Her Majesty in right of the Crown) where the interest is under the management of the Crown Estate Commissioners;
+“date of claim” means the date on which the claimant makes, or is treated as making, a claim for income support for the purposes of regulation 6 of the Social Security (Claims and Payments) Regulations 1987;
+“disability living allowance” means a disability living allowance under section 37ZA of the Social Security Act;
+...
+“dwelling occupied as the home” means the dwelling together with any garage, garden and outbuildings, normally occupied by the claimant as his home including any premises not so occupied which it is impracticable or unreasonable to sell separately, in particular, in Scotland, any croft land on which the dwelling is situated.
+“earnings” has the meaning prescribed in regulation 35 or, as the case may be, 37;
+...
+“employed earner” shall be construed in accordance with section 2(1)(a) of the Social Security Act;
+“employment” except for the purposes of section 20(3)(d) of the Act, includes any trade, business, profession, office or vocation;
+...
+“the Employment and Support Allowance Regulations” means the Employment and Support Allowance Regulations 2008;
+...
+“employment zone” means an area within Great Britain designated for the purposes of section 60 of the Welfare Reform and Pensions Act 1999 and an “employment zone programme” means a programme established for such an area or areas designed to assist claimants for a jobseeker’s allowance to obtain sustainable employment;
+“employment zone contractor” means a person who is undertaking the provision of facilities in respect of an employment zone programme on behalf of the Secretary of State for Education and Employment;
+“enactment” includes an enactment comprised in, or in an instrument made under, an Act of the Scottish Parliament or the National Assembly for Wales;
+“first year of training” means a period of one year beginning with a person’s first day of training.
+...
+“full-time student" has the meaning prescribed in regulation 61(1);
+"a guaranteed income payment" means a payment made under article 14(1)(b) or article 21(1)(a) of the Armed Forces and Reserve Forces (Compensation Scheme) Order 2005;
+“Health Service Act” means the National Health Service Act 2006;
+“Health Service (Wales) Act” means the National Health Service (Wales) Act 2006;
+“housing association” has the meaning assigned to it by section 1(1) of the Housing Associations Act 1985;
+“housing benefit expenditure" means expenditure in respect of which housing benefit is payable as specified in regulation 12(1) of the Housing Benefit Regulations 2006 but does not include any such expenditure in respect of which an amount is applicable under regulation 17(1)(e) or 18(1)(f) (housing costs);
+“Immigration and Asylum Act" means the Immigration and Asylum Act 1999;
+...
+“income-related employment and support allowance” means an income-related allowance under Part 1 of the Welfare Reform Act (employment and support allowance);
+“independent hospital”—
+in England, means a hospital as defined by section 275 of the National Health Service Act 2006 that is not a health service hospital as defined by that section;
+in Wales, has the meaning assigned to it by section 2 of the Care Standards Act 2000; and
+in Scotland, means an independent healthcare service as defined in section 10F(1)(a) and (b) of the National Health Service (Scotland) Act 1978;
+...
+“invalid carriage or other vehicle” means a vehicle propelled by petrol engine or by electric power supplied for use on the road and to be controlled by the occupant;
+“last day of the course" has the meaning prescribed in regulation 61(1);
+“liable relative” has the meaning prescribed in regulation 54;
+“local welfare provision” means occasional financial or other assistance given by a local authority, the Scottish Ministers or the Welsh Ministers, or a person authorised to exercise any function of, or provide a service to, them, to or in respect of individuals for the purpose of—
+meeting, or helping to meet, an immediate short term need—
+arising out of an exceptional event, or exceptional circumstances; and
+that requires to be met in order to avoid a risk to the well-being of an individual; or
+enabling individuals to establish or maintain a settled home, where those individuals have been or, without the assistance, might otherwise be—
+in prison, hospital, a residential care establishment or other institution; or
+homeless or otherwise living an unsettled way of life;
+“lone parent” means a person who has no partner and who is responsible for, and a member of the same household as, a child or young person;
+“long tenancy” means a tenancy granted for a term of years certain exceeding twenty one years, whether or not the tenancy is, or may become, terminable before the end of that term by notice given by or to the tenant or by re-entry, forfeiture (or, in Scotland, irritancy) or otherwise and includes a lease for a term fixed by law under a grant with a covenant or obligation for perpetual renewal unless it is a lease by sub-demise from one which is not a long tenancy;
+“long-term patient” means a person who—
+is a patient within the meaning of regulation 21(3); and
+has been such a patient for a continuous period of more than 52 weeks;
+...
+“the Mandatory Work Activity Scheme” means a scheme within section 17A of the Jobseekers Act 1995, known by that name and provided pursuant to arrangements made by the Secretary of State that is designed to provide work or work-related activity for up to 30 hours per week over a period of four consecutive weeks with a view to assisting claimants to improve their prospects of obtaining employment;
+“maternity leave” means a period during which a woman is absent from work because she is pregnant or has given birth to a child, and at the end of which she has a right to return to work either under the terms of her contract of employment or under Part VIII of the Employment Rights Act 1996;
+“MFET Limited” means the company limited by guarantee (number 7121661) of that name, established for the purpose in particular of making payments in accordance with arrangements made with the Secretary of State to persons who have acquired HIV as a result of treatment by the NHS with blood or blood products ;
+...
+“mobility supplement” means any supplement under article 20 of the Naval, Military and Air Forces Etc. (Disablement and Death) Service Pensions Order 2006 including such a supplement by virtue of any other scheme or order or under Article 25A of the Personal Injuries (Civilians) Scheme 1983;
+“net earnings” means such earnings as are calculated in accordance with regulation 36;
+“net profit” means such profit as is calculated in accordance with regulation 38;
+“the New Deal options” means the employment programmes specified in regulation 75(1)(a)(ii) of the Jobseeker’s Allowance Regulations 1996 and the training scheme specified in regulation 75(1)(b)(ii) of those Regulations;
+“non-dependant” has the meaning prescribed in regulation 3;
+“non-dependant deduction” means a deduction that is to be made under regulation 17(e) and paragraph 18 of Schedule 3;
+...
+“occupational pension” means any pension or other periodical payment under an occupational pension scheme but does not include any discretionary payment out of a fund established for relieving hardship in particular cases;
+“partner” means where a claimant—
+is a member of a couple, the other member of that couple;
+is married polygamously to two or more members of his household, any such member;
+“paternity leave” means a period of absence from work on ... paternity leave by virtue of section 80A or 80B of the Employment Rights Act 1996...;
+“payment” includes a part of a payment;
+“pay period” means the period in respect of which a claimant is, or expects to be, normally paid by his employer, being a week, a fortnight, four weeks, a month or other shorter or longer period as the case may be;
+“pension fund holder" means with respect to a personal pension scheme or an occupational pension scheme, the trustees, managers or scheme administrators, as the case may be, of the scheme ... concerned;
+“period of study" means the period beginning with the date on which a person starts attending or undertaking a course of study and ending with the last day of the course or such earlier date (if any) as he finally abandons it or is dismissed from it;
+“personal independence payment” means personal independence payment under Part 4 of the 2012 Act;
+“personal pension scheme” means—
+a personal pension scheme as defined by section 1 of the Pension Schemes Act 1993;
+an annuity contract or trust scheme approved under section 620 or 621 of the Income and Corporation Taxes Act 1988 or a substituted contract within the meaning of section 622(3) of that Act which is treated as having become a registered pension scheme by virtue of paragraph 1(1)(f) of Schedule 36 to the Finance Act 2004;
+a personal pension scheme approved under Chapter 4 of Part 14 of the Income and Corporation Taxes Act 1988 which is treated as having become a registered pension scheme by virtue of paragraph 1(1)(g) of Schedule 36 to the Finance Act 2004;
+“policy of life insurance” means any instrument by which the payment of money is assured on death (except death by accident only) or the happening of any contingency dependent on human life, or any instrument evidencing a contract which is subject to payment of premiums for a term dependent on human life;
+“polygamous marriage” means any marriage during the subsistence of which a party to it is married to more than one person and the ceremony of marriage took place under the law of a country which permits polygamy;
+...
+“public authority” includes any person certain of whose functions are functions of a public nature;
+“qualifying person” means a person in respect of whom payment has been made from the Fund , the Eileen Trust , MFET Limited , the Skipton Fund , the Caxton Foundation or the London Bombings Relief Charitable Fund;
+...
+“relative” means close relative, grand-parent, grand-child, uncle, aunt, nephew or neice;
+“relevant enactment” has the meaning prescribed in regulation 16(8)(a);
+“remunerative work” has the meaning prescribed in regulation 5;
+...
+...
+...
+...
+“self-employed earner” shall be construed in accordance with section 2(1)(b) of the Social Security Act;
+“self-employment route” means assistance in pursuing self-employed earner’s employment whilst participating in—
+an employment zone programme; or
+a programme provided or other arrangements made pursuant to section 2 of the Employment and Training Act 1973 (functions of the Secretary of State) or section 2 of the Enterprise and New Towns (Scotland) Act 1990 (functions in relation to training for employment etc.);
+...
+“shared parental leave” means leave under section 75E or 75G of the Employment Rights Act 1996;
+“single claimant” means a claimant who neither has a partner nor is a lone parent;
+“Social Security Act” means the Social Security Act 1975;
+“sports award" means an award made by one of the Sports Councils named in section 23(2) of the National Lottery etc. Act 1993 out of sums allocated to it for distribution under that section;
+...
+...
+“subsistence allowance” means an allowance which an employment zone contractor has agreed to pay to a person who is participating in an employment zone programme;
+“supplementary benefit” means a supplementary pension or allowance under section 1 or 4 of the Supplementary Benefits Act 1976;
+“terminal date” in respect of a claimant means the terminal date in his case for the purposes of regulation 7 of the Child Benefit (General) Regulations 1976 ;
+“the Caxton Foundation” means the charitable trust of that name established on 28th March 2011 out of funds provided by the Secretary of State for the benefit of certain persons suffering from hepatitis C and other persons eligible for payment in accordance with its provisions;
+...
+“the Eileen Trust” means the charitable trust of that name established on 29th March 1993 out of funds provided by the Secretary of State for the benefit of persons eligible for payment in accordance with its provisions;
+“the Fund” means moneys made available from time to time by the Secretary of State for the benefit of persons eligible for payment in accordance with the provisions of a scheme established by him on 24th April 1992 or, in Scotland, on 10th April 1992;
+...
+...
+...
+“the Independent Living Fund (2006)” means the Trust of that name established by a deed dated 10th April 2006 and made between the Secretary of State for Work and Pensions of the one part and Margaret Rosemary Cooper, Michael Beresford Boyall and Marie Theresa Martin of the other part;
+...
+“the London Bombings Relief Charitable Fund” means the company limited by guarantee (number 5505072) and registered charity of that name established on 11th July 2005 for the purpose of (amongst other things) relieving sickness, disability or financial need of victims (including families or dependants of victims) of the terrorist attacks carried out in London on 7th July 2005;
+“the Macfarlane (Special Payments) Trust” means the trust of that name, established on 29th January 1990 partly out of funds provided by the Secretary of State, for the benefit of certain persons suffering from haemophilia;
+“the Macfarlane (Special Payments) (No. 2) Trust" means the trust of that name, established on 3rd May 1991 partly out of funds provided by the Secretary of State, for the benefit of certain persons suffering from haemophilia and other beneficiaries;
+“the Macfarlane Trust” means the charitable trust, established partly out of funds provided by the Secretary of State to the Haemophilia Society, for the relief of poverty or distress among those suffering from haemophilia;
+“the Skipton Fund” means the ex-gratia payment scheme administered by the Skipton Fund Limited, incorporated on 25th March 2004, for the benefit of certain persons suffering from hepatitis C and other persons eligible for payment in accordance with the scheme’s provisions;
+“training allowance” means an allowance (whether by way of periodical grants or otherwise) payable—
+out of public funds by a Government department or by or on behalf of the Secretary of State for Employment, Skills Development Scotland, Scottish Enterprise or Highlands and Islands Enterprise, ... the Chief Executive of Skills Funding or the Welsh Ministers;
+to a person for his maintenance or in respect of a member of his family; and
+for the period, or part of the period, during which he is following a course of training or instruction provided by, or in pursuance of arrangements made with, that department or approved by that department in relation to him or so provided or approved by or on behalf of the Secretary of State for Employment, Skills Development Scotland, Scottish Enterprise or Highlands and Islands Enterprise or the Welsh Ministers,
+but it does not include an allowance paid by any Government department to or in respect of a person by reason of the fact that he is following a course of full-time education, other than under arrangements made under section 2 of the Employment and Training Act 1973, or is training as a teacher;
+“universal credit” means universal credit under Part 1 of the 2012 Act;
+“voluntary organisation” means a body, other than a public or local authority, the activities of which are carried on otherwise than for profit;
+“war disablement pension” means any retired pay or pension or allowance payable in respect of disablement under an instrument specified in section 639(2) of the Income Tax (Earnings and Pensions) Act 2003;
+“war pension” means a war disablement pension, a war widow’s pension or a war widower’s pension;
+“war widow’s pension” means any pension or allowance payable to a woman as a widow under an instrument specified in section 639(2) of the Income Tax (Earnings and Pensions) Act 2003 in respect of the death or disablement of any person;
+“war widower’s pension” means any pension or allowance payable to a man as a widower or to a surviving civil partner under an instrument specified in section 639(2) of the Income Tax (Earnings and Pensions) Act 2003 in respect of the death or disablement of any person;
+...
+“water charges” means—
+as respects England and Wales, any water and sewerage charges under Chapter I of Part V of the Water Industry Act 1991;
+as respects Scotland, any water and sewerage charges under Schedule 11 to the Local Government Finance Act 1992;
+in so far as such charges are in respect of the dwelling which a person occupies as his home;
+“the Welfare Reform Act” means the Welfare Reform Act 2007;
+“welfare to work beneficiary" means a person–
+to whom regulation 13A(1) of the Social Security (Incapacity for Work) (General) Regulations 1995 applies; and
+who again becomes incapable of work for the purposes of Part XIIA of the Contributions and Benefits Act 1992;
+“working tax credit” means a working tax credit under section 10 of the Tax Credits Act 2002;
+...
+“year of assessment” has the meaning prescribed in section 832(1) of the Income and Corporation Taxes Act 1988;
+“young person” has the meaning prescribed in regulation 14.
+“ ... youth training” means—
+arrangements made under section 2 of the Employment and Training Act 1973 (functions of the Secretary of State); or
+arrangements made by the Secretary of State for persons enlisted in Her Majesty’s forces for any special term of service specified in regulations made under section 2 of the Armed Forces Act 1966 (power of Defence Council to make regulations as to engagement of persons in regular forces),
+for purposes which include the training of persons who, at the beginning of their training, are under the age of 18.
+1A)
+For the purposes of these Regulations, where a person’s principal place of residence is a care home, an Abbeyfield Home or an independent hospital and he is temporarily absent from that home or hospital, he shall be regarded as continuing to reside in that home or hospital—
+a)
+where he is absent because he is a patient, for the first 52 weeks of any such period of absence and for this purpose—
+i)
+“patient” has the meaning it has in Schedule 7 by virtue of regulation 21(3); and
+ii)
+periods of absence separated by not more than 28 days shall be treated as a single period of absence equal in duration to all those periods; and
+b)
+for the first three weeks of any other period of absence.
+1B)
+References in these Regulations to a claimant participating as a service user are to—
+a)
+a person who is being consulted by or on behalf of—
+i)
+a body which has a statutory duty to provide services in the field of health, social care or social housing; or
+ii)
+a body which conducts research or undertakes monitoring for the purpose of planning or improving such services,
+in their capacity as a user, potential user, carer of a user or person otherwise affected by the provision of those services; or
+ab)
+a person who is being consulted by or on behalf of—
+i)
+the Secretary of State in relation to any of the Secretary of State’s functions in the field of social security or child support or under section 2 of the Employment and Training Act 1973; or
+ii)
+a body which conducts research or undertakes monitoring for the purpose of planning or improving such functions,
+in their capacity as a person affected or potentially affected by the exercise of those functions or the carer of such a person;
+b)
+the carer of a person consulted under sub-paragraphs (a) or (ab).
+(2)
+In these Regulations, unless the context otherwise requires, a reference—
+(a)
+to a numbered Part is to the Part of these Regulations bearing that number;
+(b)
+to a numbered regulation or Schedule is to the regulation in or Schedule to these Regulations bearing that number;
+(c)
+in a regulation or Schedule to a numbered paragraph is to the paragraph in that regulation or Schedule bearing that number;
+(d)
+in a paragraph to a lettered or numbered sub-paragraph is to the sub-paragraph in that paragraph bearing that letter or number.
+(3)
+Unless the context requires otherwise, any reference to the claimant's family or, as the case may be, to a member of his family, shall be construed for the purposes of these Regulations as if it included in relation to a polygamous marriage a reference to any partner and to any child or young person who is treated as the responsibility of the claimant or his partner, where that child or young person is a member of the claimant's household.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Section 35 was amended by the National Health Service Act 1977 (c. 49), Schedule 15, paragraph 63, by the Social Security Act 1979 (c. 18) section 2 and by the Social Security Act 1980 (c. 30), Schedule 1, Part II, paragraph 8.
+Subsections (3) and (4) of section 61 were added by the Social Security Act 1986 (c. 50), section 39 and Schedule 3, paragraph 6.
+1975 c. 16.
+S.I. 1983/686; the relevant amending instruments are S.I. 1983/1164 and 1984/1675.
+S.I. 1987/1968.
+1985c.69.
+S.I. 1983/686, amended by S.I. 1983/1164, 1540 and 1986/628.
+1975 c. 14.
+1976 c. 71, as amended by section 6(1) of, and Part I of Schedules 2 to, the Social Security Act 1980 (c. 30).
+S.I. 1976/965; the relevant amending instruments are S.I. 1980/1054, 1982/470 and 1987/357.
+Words in reg. 2(1) substituted (31.7.2000) by The Social Security Amendment (Students) Regulations 2000 (S.I. 2000/1981), regs. 1(1), 5(2)(c)
+Words in reg. 2(1) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments) (No. 7) Regulations 2008 (S.I. 2008/3157), regs. 1(1), 2(2)(c)
+Words in reg. 2(1) inserted (10.4.1989) by The Income Support (General) Amendment No. 5 Regulations 1988 (S.I. 1988/2022), regs. 1(1)(b), 2(a)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(a)(iv)
+Words in reg. 2(1) substituted (31.7.2000) by The Social Security Amendment (Students) Regulations 2000 (S.I. 2000/1981), regs. 1(1), 5(2)(d)
+Words in reg. 2(1) inserted (coming into force in accordance with reg. 1(2)(3) of the amending S.I.) by The Social Security (Miscellaneous Amendments) Regulations 1998 (S.I. 1998/563), regs. 1(2), 5(1)(2)(e)
+Words in reg. 2(1) inserted (6.4.2010) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2010 (S.I. 2010/641), regs. 1(1), 2(2)
+Words in reg. 2(1) revoked (1.10.2007) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2007 (S.I. 2007/2618), reg. 1(1), Sch.
+Words in reg. 2(1) substituted (1.10.2010) by The Health and Social Care Act 2008 (Miscellaneous Consequential Amendments) Order 2010 (S.I. 2010/1881), arts. 1(1), 5
+Words in reg. 2(1) inserted (8.4.2013) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations 2013 (S.I. 2013/388), reg. 2, Sch. para. 11(2)(a)
+Words in reg. 2(1) substituted (16.7.2007) by The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2007 (S.I. 2007/1749), regs. 1, 2(2)(a)(i)
+Words in reg. 2(1) added (26.3.2001) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2001 (S.I. 2001/652), regs. 1(1)(a), 2(b)(ii)
+Reg. 2(1B)(ab) inserted (23.2.2015) by The Social Security (Miscellaneous Amendments) Regulations 2015 (S.I. 2015/67), regs. 1, 2(1)(2)(a)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(a)(i)
+Words in reg. 2(1) inserted (17.11.2008) by The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(b)
+Words in reg. 2(1) substituted (E.W.) (13.3.2014) by The Marriage (Same Sex Couples) Act 2013 (Consequential Provisions) Order 2014 (S.I. 2014/107), art. 1(2), Sch. 1 para. 9; (S.) (16.12.2014) by The Marriage and Civil Partnership (Scotland) Act 2014 and Civil Partnership Act 2004 (Consequential Provisions and Modifications) Order 2014 (S.I. 2014/3229), art. 1(2), Sch. 6 para. 5
+Words in reg. 2(1) inserted (27.10.2008) by The Employment and Support Allowance (Consequential Provisions) (No. 2) Regulations 2008 (S.I. 2008/1554), regs. 1(2)(b), 2(2)(c)
+Words in reg. 2(1) inserted (3.4.2000) by The Social Security (Immigration and Asylum) Consequential Amendments Regulations 2000 (S.I. 2000/636), regs. 1(1), 3(2)(a)
+Words in reg. 2 omitted (12.2.2013 at 6.45 p.m.) by virtue of The Jobseeker’s Allowance (Schemes for Assisting Persons to Obtain Employment) Regulations 2013 (S.I. 2013/276), regs. 1, 13(a)
+Words in reg. 2(1) inserted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 28(2)(c)
+Reg. 2(1A) inserted (8.4.2002) by The Social Security Amendment (Residential Care and Nursing Homes) Regulations 2001 (S.I. 2001/3767), reg. 1, Sch. Pt. I para. 1(b)
+Words in reg. 2(1) inserted (27.10.2008) by The Employment and Support Allowance (Consequential Provisions) (No. 2) Regulations 2008 (S.I. 2008/1554), regs. 1(2)(b), 2(2)(d)
+Words in reg. 2(1B)(b) substituted (23.2.2015) by The Social Security (Miscellaneous Amendments) Regulations 2015 (S.I. 2015/67), regs. 1, 2(1)(2)(b)
+Words in reg. 2(1) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) (No. 4) Regulations 1993 (S.I. 1993/2119), regs. 1(1)(a), 2(a)-(c)
+Words in reg. 2(1) omitted (6.10.2003) by virtue of The Social Security (Removal of Residential Allowance and Miscellaneous Amendments) Regulations 2003 (S.I. 2003/1121), reg. 1, Sch. 1 para. 1
+Words in reg. 2(1) omitted (1.4.2004) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2004 (S.I. 2004/565), regs. 1(2)(a), 2(2)
+Words in reg. 2(1) substituted (12.5.2004) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2004 (S.I. 2004/1141), regs. 1(1), 2(a)
+Words in reg. 2(1) inserted (31.10.2011) by The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2011 (S.I. 2011/2425), regs. 1(2), 7(2)(b)
+Words in reg. 2(1) omitted (5.1.2009) by virtue of The Social Security (Miscellaneous Amendments) (No. 7) Regulations 2008 (S.I. 2008/3157), regs. 1(1), 2(2)(e)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(d)
+Words in reg. 2(1) omitted (14.4.2008) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2008 (S.I. 2008/698), regs. 1(1), 2(2)
+Words in reg. 2(1) inserted (5.8.2011) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2011 (S.I. 2011/1707), regs. 1, 4(2)(3)
+Words in reg. 2(1) inserted (14.5.1993) by The Income-related Benefits Schemes and Social Security (Recoupment) Amendment Regulations 1993 (S.I. 1993/1249), regs. 1(1)(a), 4(2)(b)
+Words in reg. 2(1) substituted (1.9.2010) by The Apprenticeships, Skills, Children and Learning Act 2009 (Consequential Amendments to Subordinate Legislation) (England) Order 2010 (S.I. 2010/1941), arts. 1, 3(2)
+Words in reg. 2(1) inserted (1.10.2007) by The Independent Living Fund (2006) Order 2007 (S.I. 2007/2538), arts. 1, 2(2)(a)
+Words in reg. 2(1) inserted (2.4.2013) by The Social Security (Miscellaneous Amendments) Regulations 2013 (S.I. 2013/443), regs. 1(1), 2(2)
+Words in reg. 2(1) substituted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 28(2)(b)
+Words in reg. 2(1) inserted (6.4.2010) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2010 (S.I. 2010/641), regs. 1(1), 2(3)(a)
+Words in reg. 2(1) substituted (8.4.2013) by The Personal Independence Payment (Supplementary Provisions and Consequential Amendments) Regulations 2013 (S.I. 2013/388), reg. 2, Sch. para. 11(2)(b)
+Words in reg. 2(1) inserted (for specified purposes and with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits and Jobseeker’s Allowance (Working Tax Credit and Child Tax Credit) (Amendment) Regulations 2002 (S.I. 2002/2402), reg. 1(2), Sch. 1 para. 1(b)
+Words in reg. 2(1) omitted (16.7.2007) by virtue of The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2007 (S.I. 2007/1749), regs. 1, 2(2)(a)(ii)
+Word in reg. 2(1A)(a) substituted (coming into force in accordance with reg. 1(c) of the amending S.I.) by The Social Security (Hospital In-Patients and Miscellaneous Amendments) Regulations 2003 (S.I. 2003/1195), regs. 1(c), 3(2)
+Words in reg. 2(1) inserted (with effect in accordance with reg. 1(4) of the amending S.I.) by The Income-related Benefits Schemes and Social Security (Claims and Payments) (Miscellaneous Amendments) Regulations 1995 (S.I. 1995/2303), regs. 1(1)(a), 6(2)(a) (with reg. 8)
+Words in reg. 2(1) substituted (5.12.2005) by The Civil Partnership (Pensions, Social Security and Child Support) (Consequential, etc. Provisions) Order 2005 (S.I. 2005/2877), art. 1, Sch. 3 para. 13(2)(a) (with art. 3)
+Reg. 2(1) applied (for specified purposes and with effect in accordance with reg. 1 of the amending S.I., in force in so far as not already in force and with effect in accordance with reg. 1 of the amending S.I.) by The Tax Credits (Definition and Calculation of Income) Regulations 2002 (S.I. 2002/2006), regs. 1, 10(5)
+Words in reg. 2(1) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Social Security Amendment (Sports Awards) Regulations 1999 (S.I. 1999/2165), regs. 1(1), 2(1)(2)(e)
+Reg. 2(1) definition applied (22.8.2003) by The Tax Credits Act 2002 (Child Tax Credit) (Transitional Provisions) Order 2003 (S.I. 2003/2170), art. 1, reg. 2(3)(a)(b) (with art. 2)
+Words in reg. 2(1) inserted (8.4.1991) by The Income Support (General) Amendment Regulations 1991 (S.I. 1991/236), regs. 1(1)(b), 2(4) (with reg. 1(2))
+Words in reg. 2(1) substituted (5.12.2005) by The Civil Partnership (Pensions, Social Security and Child Support) (Consequential, etc. Provisions) Order 2005 (S.I. 2005/2877), art. 1, Sch. 3 para. 13(2)(c) (with art. 3)
+Words in reg. 2(1) inserted (12.9.1988) by The Income Support (General) Amendment No. 3 Regulations 1988 (S.I. 1988/1228), regs. 1(1)(b), 2(b)
+Words in reg. 2(1) omitted (4.4.2005) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2005 (S.I. 2005/574), regs. 1(1), 3(2)(a)
+Words in reg. 2(1) substituted (8.4.1991) by The Income Support (General) Amendment Regulations 1991 (S.I. 1991/236), regs. 1(1)(b), 2(2) (with reg. 1(2))
+Words in reg. 2 omitted (with effect in accordance with reg. 1(2) of the amending S.I.) by virtue of The Income Support (General) (Jobseeker’s Allowance Consequential Amendments) Regulations 1996 (S.I. 1996/206), regs. 1(1), 2(b)
+Words in reg. 2(1) inserted (21.8.1989) by The Income Support (General) Amendment No. 2 Regulations 1989 (S.I. 1989/1323), regs. 1(1)(a), 2
+Words in reg. 2 inserted (6.4.2015) by The Social Security (Members of the Reserve Forces) (Amendment) Regulations 2015 (S.I. 2015/389), regs. 1, 2(2)
+Word in reg. 2(1) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 5(2)(a)(i) (with art. 35(1))
+Reg. 2(1B) inserted (28.4.2014) by The Social Security (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/591), regs. 1, 2(2)(b)
+Words in reg. 2(1) inserted (9.10.2000) by The Social Security (Students and Income-related Benefits) (No. 2) Regulations 2000 (S.I. 2000/2422), regs. 1, 4
+Reg. 2 in force at 11.4.1988, see reg. 1
+Words in reg. 2(1) inserted (12.5.2004) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2004 (S.I. 2004/1141), regs. 1(1), 2(b)(ii)
+Words in reg. 2(1) substituted (8.4.2013) by The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) Order 2013 (S.I. 2013/591), art. 2(2), Sch. para. 4(2)
+Words in reg. 2(1) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments) (No. 7) Regulations 2008 (S.I. 2008/3157), regs. 1(1), 2(2)(d)
+Words in reg. 2 inserted (11.5.1991) by The Income-related Benefits Schemes and Social Security (Recoupment) Amendment Regulations 1991 (S.I. 1991/1175), regs. 1(1), 5(2)
+Words in reg. 2(1) omitted (24.10.2005) by virtue of The Social Security (Care Homes and Independent Hospitals) Regulations 2005 (S.I. 2005/2687), reg. 1, Sch. 1 para. 1(a)(i)
+Words in reg. 2(1) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments) (No. 7) Regulations 2008 (S.I. 2008/3157), regs. 1(1), 2(2)(a)
+Words in reg. 2(1) omitted (5.1.2009) by virtue of The Social Security (Miscellaneous Amendments) (No. 7) Regulations 2008 (S.I. 2008/3157), regs. 1(1), 2(2)(b)
+Words in reg. 2(1) substituted (27.10.2008) by The Employment and Support Allowance (Consequential Provisions) (No. 2) Regulations 2008 (S.I. 2008/1554), regs. 1(2)(b), 2(2)(a)
+Words in reg. 2(1) inserted (5.1.2009) by The Social Security (Miscellaneous Amendments) (No. 7) Regulations 2008 (S.I. 2008/3157), regs. 1(1), 2(2)(f)
+Words in reg. 2(1) added (26.3.2001) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2001 (S.I. 2001/652), regs. 1(1)(a), 2(b)(i)
+Words in reg. 2(1) substituted (12.12.2005) by The Income-related Benefits (Amendment) (No. 2) Regulations 2005 (S.I. 2005/3391), regs. 1, 2(2)(b)
+Words in reg. 2(1A) substituted (24.10.2005) by The Social Security (Care Homes and Independent Hospitals) Regulations 2005 (S.I. 2005/2687), reg. 1, Sch. 1 para. 1(b)
+Reg. 2(4) omitted (4.4.2005) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2005 (S.I. 2005/574), regs. 1(1), 3(2)(b)
+Words in reg. 2(1) inserted (24.10.2005) by The Social Security (Care Homes and Independent Hospitals) Regulations 2005 (S.I. 2005/2687), reg. 1, Sch. 1 para. 1(a)(ii)
+Words in reg. 2(1) substituted (8.4.1991) by The Income Support (General) Amendment Regulations 1991 (S.I. 1991/236), regs. 1(1)(b), 2(1)(a) (with reg. 1(2))
+Words in reg. 2(1) inserted (1.4.1991) by The Enterprise (Scotland) Consequential Amendments Order 1991 (S.I. 1991/387), arts. 1, 9(a)
+Words in reg. 2(1) inserted (12.12.2005) by The Income-related Benefits (Amendment) (No. 2) Regulations 2005 (S.I. 2005/3391), regs. 1, 2(2)(a)
+Words in reg. 2(1) inserted (for specified purposes and with effect in accordance with reg. 1(2) of the amending S.I.) by The Social Security (Miscellaneous Amendments) (No. 4) Regulations 2009 (S.I. 2009/2655), regs. 1(2)(a), 2(2)
+Words in reg. 2(1) substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) Regulations 1993 (S.I. 1993/315), regs. 1(1)(c), 3(c)
+Words in reg. 2(1) inserted (3.4.2000) by The Social Security Amendment (Employment Zones) Regulations 2000 (S.I. 2000/724), regs. 1(1), 2(2)(c)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(a)(ii)
+Words in reg. 2(1) inserted (for specified purposes and with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits and Jobseeker’s Allowance (Working Tax Credit and Child Tax Credit) (Amendment) Regulations 2002 (S.I. 2002/2402), reg. 1(2), Sch. 1 para. 1(a)
+Words in reg. 2 inserted (5.10.1998) by The Social Security (Welfare to Work) Regulations 1998 (S.I. 1998/2231), regs. 1, 13(2)
+Word in reg. 2(1) substituted (17.11.2008) by The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(c)
+Words in reg. 2(1) substituted (16.7.2007) by The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2007 (S.I. 2007/1749), regs. 1, 2(2)(b)
+Words in reg. 2(1) inserted (6.4.1992) by The Disability Living Allowance and Disability Working Allowance (Consequential Provisions) Regulations 1991 (S.I. 1991/2742), regs. 1(1), 11(2) (with reg. 1(2))
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(a)(v)
+Words in reg. 2(1) inserted (4.4.2005) by The Social Security (Miscellaneous Amendments) Regulations 2005 (S.I. 2005/574), regs. 1(1), 2(1)
+Words in reg. 2(1) substituted (1.4.2012) by The Social Security (Miscellaneous Amendments) Regulations 2012 (S.I. 2012/757), regs. 1(4), 3(2)
+Words in reg. 2(1) inserted (10.4.1995) by The Income-related Benefits Schemes (Miscellaneous Amendments) Regulations 1995 (S.I. 1995/516), regs. 1(1)(a), 17 (with reg. 1(2))
+Words in reg. 2(1) omitted (for specified purposes and with effect in accordance with reg. 1(2) of the amending S.I.) by virtue of The Income-related Benefits and Jobseeker’s Allowance (Working Tax Credit and Child Tax Credit) (Amendment) Regulations 2002 (S.I. 2002/2402), reg. 1(2), Sch. 1 para. 1(c)
+Words in reg. 2(1) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) (No.5) Regulations 1994 (S.I. 1994/2139), regs. 1(1)(a), 22(a)
+Words in reg. 2(1) inserted (29.10.2013) by The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2013 (S.I. 2013/2536), regs. 1(1), 4(2)
+Words in reg. 2(1) omitted (17.11.2008) by virtue of The Social Security (Miscellaneous Amendments) (No.6) Regulations 2008 (S.I. 2008/2767), regs. 1(2), 2(2)(a)(iii)
+Words in reg. 2(1) inserted (coming into force in accordance with reg. 1(6) of the amending S.I.) by The Social Security (Miscellaneous Amendments) Regulations 2007 (S.I. 2007/719), regs. 1(6), 2(2)
+Words in reg. 2(1) omitted (28.4.2014) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2014 (S.I. 2014/591), regs. 1, 2(2)(a)
+Words in reg. 2(1) inserted (9.4.2001) by The Social Security (Miscellaneous Amendments) Regulations 2001 (S.I. 2001/488), regs. 1(1), 2
+Words in reg. 2(1) substituted (1.10.2007) by The Social Security (Miscellaneous Amendments) (No. 5) Regulations 2007 (S.I. 2007/2618), regs. 1(1), 5(2)(a)
+Words in reg. 2(1) inserted (8.12.2002) by The Social Security (Paternity and Adoption) Amendment Regulations 2002 (S.I. 2002/2689), regs. 1(1)(b), 2(2)(a)
+Words in reg. 2(1) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) Regulations 1993 (S.I. 1993/315), regs. 1(1)(c), 3(b)
+Words in reg. 2(1) inserted (6.4.2009) by The Social Security (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/583), regs. 1(2), 2(2)(a)
+Words in reg. 2(1) substituted (31.7.2000) by The Social Security Amendment (Students) Regulations 2000 (S.I. 2000/1981), regs. 1(1), 5(2)(a)
+Words in reg. 2(1) inserted (31.10.2011) by The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2011 (S.I. 2011/2425), regs. 1(2), 7(2)(a)
+Words in reg. 2(1) substituted (12.12.1988) by The Income Support (General) Amendment No. 5 Regulations 1988 (S.I. 1988/2022), regs. 1(1)(a), 2(b)
+Words in reg. 2(1) omitted (9.10.2000) by virtue of The Social Security (Students and Income-related Benefits) (No. 2) Regulations 2000 (S.I. 2000/2422), regs. 1, 4
+Words in reg. 2(1) omitted (16.7.2007) by virtue of The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2007 (S.I. 2007/1749), regs. 1, 2(2)(c)
+Words in reg. 2(1) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 14(b)
+Words in reg. 2(1) omitted (8.4.2002) by virtue of The Social Security Amendment (Residential Care and Nursing Homes) Regulations 2001 (S.I. 2001/3767), Sch. Pt. 1 para. 1(a)(iii)
+Words in reg. 2(1) substituted (for specified purposes and with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits and Jobseeker’s Allowance (Miscellaneous Amendments) Regulations 1997 (S.I. 1997/65), regs. 1(1)(2), 4(1)
+Words in reg. 2 inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income Support (General) (Jobseeker’s Allowance Consequential Amendments) Regulations 1996 (S.I. 1996/206), regs. 1(1), 2(a)
+Words in reg. 2(1) inserted (27.10.2008) by The Employment and Support Allowance (Consequential Provisions) (No. 2) Regulations 2008 (S.I. 2008/1554), regs. 1(2)(b), 2(2)(e)
+Words in reg. 2(1) omitted (6.4.2009) by virtue of The Social Security (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/583), regs. 1(2), 2(2)(b)
+Words in reg. 2(1) inserted (5.11.2012) by The Social Security (Miscellaneous Amendments) (No. 2) Regulations 2012 (S.I. 2012/2575), regs. 1(2), 2(2)
+Words in reg. 2(1) inserted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 5(2)(b)
+Words in reg. 2(1) inserted (12.9.1988) by The Income Support (General) Amendment No. 4 Regulations 1988 (S.I. 1988/1445), regs. 1(1)(b), 2(a)
+Words in reg. 2(1) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 14(a)
+Words in reg. 2(1) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 5(2)(a)(ii) (with art. 35(1))
+Words in reg. 2(1) inserted (31.1.1990) by The Income-related Benefits Schemes Amendment Regulations 1990 (S.I. 1990/127), regs. 1(1), 3(2)
+Words in reg. 2(1) inserted (11.4.1988) by The Income Support (General) Amendment Regulations 1988 (S.I. 1988/663), regs. 1(1), 2
+Words in reg. 2(1) inserted (29.4.2013) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations 2013 (S.I. 2013/630), regs. 1(2), 28(2)(a)
+Words in reg. 2(1) omitted (1.5.2012) by virtue of S.I. The Young People's Learning Agency Abolition (Consequential Amendments to Subordinate Legislation) (England) Order 2012 (2012/956), arts. 1, 3(2)
+Words in reg. 2(1) substituted (6.3.2006) by The Housing Benefit and Council Tax Benefit (Consequential Provisions) Regulations 2006 (S.I. 2006/217), reg. 1(1), Sch. 2 para. 1(2) (with regs. 2, 3, Sch. 3, Sch. 4)
+Words in reg. 2(1) inserted (6.4.2009) by The Social Security (Miscellaneous Amendments) Regulations 2009 (S.I. 2009/583), regs. 1(2), 2(3)(a)
+Words in reg. 2(1) omitted (3.4.2000) by virtue of The Social Security (Immigration and Asylum) Consequential Amendments Regulations 2000 (S.I. 2000/636), regs. 1(1), 3(2)(b)
+Words in reg. 2(1) substituted (4.5.2004) by The Social Security (Income-Related Benefits Self-Employment Route Amendment) Regulations 2004 (S.I. 2004/963), regs. 1(1), 2
+Words in reg. 2(1) omitted (31.7.2000) by virtue of The Social Security Amendment (Students) Regulations 2000 (S.I. 2000/1981), regs. 1(1), 5(2)(e)
+Words in reg. 2(1) substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Income-related Benefits Schemes (Miscellaneous Amendments) (No.5) Regulations 1994 (S.I. 1994/2139), regs. 1(1)(a), 22(b)
+Words in reg. 2(1) inserted (7.5.1992) by The Income-related Benefits Schemes and Social Security (Recoupment) Amendment Regulations 1992 (S.I. 1992/1101), regs. 1(1), 6(2)(a)(b)
+Words in reg. 2(1) inserted (12.9.1988) by The Income Support (General) Amendment No. 4 Regulations 1988 (S.I. 1988/1445), regs. 1(1)(b), 2(b)
