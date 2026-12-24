@@ -31,7 +31,6 @@
         members: [on_none]
         would_claim_uc: false
         claims_all_entitled_benefits: true
-        council_tax_reduction_relevant_income_based_benefit: false
     households:
       on_esa:
         members: [on_esa]
@@ -114,7 +113,6 @@
         members: [on_none]
         would_claim_uc: false
         claims_all_entitled_benefits: true
-        council_tax_reduction_relevant_income_based_benefit: false
     households:
       on_is:
         members: [on_is]
@@ -184,7 +182,6 @@
         members: [on_none]
         would_claim_uc: false
         claims_all_entitled_benefits: true
-        council_tax_reduction_relevant_income_based_benefit: false
     households:
       on_is:
         members: [on_is]
@@ -255,7 +252,6 @@
         members: [on_none]
         would_claim_uc: false
         claims_all_entitled_benefits: true
-        council_tax_reduction_relevant_income_based_benefit: false
     households:
       on_is:
         members: [on_is]
@@ -445,6 +441,65 @@
   output:
     newham_council_tax_reduction: 0
     council_tax_reduction: 0
+
+- name: Newham still tests the capital of a Universal Credit claimant in 2018
+  # The 2017 rule still applies: the model starts to ignore a Universal Credit
+  # claimant's capital in April 2019. So 20,000 of savings is over the 16,000 limit.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 40}
+    benunits:
+      claimant:
+        members: [claimant]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_maximum_amount: 5_000
+        universal_credit: 2_912
+        uc_unearned_income: 2_088
+    households:
+      claimant:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    newham_council_tax_reduction: 0
+    council_tax_reduction: 0
+
+- name: Newham ignores the capital of a Universal Credit claimant from 2019
+  # The household above a year later. The model starts the rule in April 2019, a
+  # date inferred from the council's papers. Income is 2,088 + 2,912 = 5,000, the
+  # maximum amount, so nothing is taken off: 90% x 2,000 = 1,800.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: {age: 40}
+    benunits:
+      claimant:
+        members: [claimant]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_maximum_amount: 5_000
+        universal_credit: 2_912
+        uc_unearned_income: 2_088
+    households:
+      claimant:
+        members: [claimant]
+        country: ENGLAND
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 20_000
+  output:
+    newham_council_tax_reduction: 1_800
+    council_tax_reduction: 1_800
 
 - name: Newham tests everyone's capital from April 2026
   # The 2026 text leaves Schedule 10 paragraphs 8 and 9 blank, so 8,000 of
