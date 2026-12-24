@@ -418,7 +418,7 @@ def test_a_split_does_not_extend_a_one_year_birthday_override(
             )
 
 
-def test_adopted_split_is_checked_again_if_the_export_omits_the_report():
+def test_adopted_split_is_exported_with_the_report_it_splits():
     data = basic_observations()
     data.person = data.person.drop(columns=REPORT).assign(
         **{FLAT_SHARE: 0, ADDON_WEEKLY: 0}, attends_private_school=False
@@ -429,14 +429,20 @@ def test_adopted_split_is_checked_again_if_the_export_omits_the_report():
     donor = Microsimulation(dataset=basic_observations())
     recipient.build_from_populations(donor.populations)
     assert calculate(recipient, "additional_state_pension", 2024)[0] == 1560
-    # This exporter uses the recipient's original column names. A split
-    # arriving without a report must never create a pension on reload.
+    # The export names the donor's inputs, so the report goes with the split
+    # that was fitted to it, and the file reloads as the donor's own does.
     for year in (2024, 2025):
         exported = UKSingleYearDataset.from_simulation(recipient, year)
         assert SPLIT.intersection(exported.person) == (SPLIT if year == 2024 else set())
-        assert REPORT not in exported.person
-        np.testing.assert_array_equal(parts(from_year(exported), year), 0)
+        assert REPORT in exported.person
+        reloaded = parts(from_year(exported), year)
+        donors = UKSingleYearDataset.from_simulation(donor, year)
+        np.testing.assert_array_equal(reloaded, parts(from_year(donors), year))
+        if year == 2024:
+            # Half of £169.50 and £30 a week, for 52 weeks.
+            np.testing.assert_allclose(reloaded.T, [[4407, 0, 1560, 0]] * 2, atol=0.001)
 
+    # A split without a report must never create a pension on reload.
     recipient.build_from_populations(original.populations)
     extract = filter_dataset(recipient, household_id=0, year=2024)
     assert extract.household.household_weight.tolist() == [2]
@@ -445,7 +451,7 @@ def test_adopted_split_is_checked_again_if_the_export_omits_the_report():
 
 @pytest.mark.parametrize("first_split", [False, True])
 @pytest.mark.parametrize("later_age", [None, 70, 75])
-def test_adoption_checks_the_split_for_the_recipients_data_year(first_split, later_age):
+def test_adoption_checks_the_split_for_the_donors_data_year(first_split, later_age):
     people = [pensioner(70, 140.60)]
     first = {FLAT_SHARE: 0.5, ADDON_WEEKLY: 30, FITTED: "NEW"}
     later = {FLAT_SHARE: 0, ADDON_WEEKLY: 140.60, FITTED: "NEW"}
@@ -465,10 +471,23 @@ def test_adoption_checks_the_split_for_the_recipients_data_year(first_split, lat
     recipient = from_year(year_dataset(people, 2025, person_inputs=later))
     recipient.build_from_populations(donor.populations)
     recipient.reset_calculations()
-    exported = UKSingleYearDataset.from_simulation(recipient, 2025)
+    # The report is £140.60 a week in the donor's first year, 2024. The full
+    # rates are £169.50 basic and £221.20 new in 2024, £176.45 and £230.25 in
+    # 2025. A man aged 75 in 2025 has the basic type, so the 2024 split for the
+    # new type does not apply to him.
+    if later_age == 75:
+        paid = [140.60 / 169.50 * 176.45 * 52, 0, 0, 0]
+    elif first_split:
+        # Half the new rate, and £30 raised by 1.7% (SI 2025/295).
+        paid = [0, 0.5 * 230.25 * 52, 30 * 1.017 * 52, 0]
+    else:
+        paid = [0, 140.60 / 221.20 * 230.25 * 52, 0, 0]
+    for sim in (donor, recipient):
+        np.testing.assert_allclose(parts(sim, 2025)[:, 0], paid, atol=0.02)
+    # A file for 2025 alone has 2025 as its data year, and that year's split.
+    exported = from_year(UKSingleYearDataset.from_simulation(recipient, 2025))
     expected = [7311.2, 0, 0, 0] if later_age == 75 else [0, 0, 7311.2, 0]
-    for sim in (recipient, from_year(exported)):
-        np.testing.assert_allclose(parts(sim, 2025)[:, 0], expected, atol=0.01)
+    np.testing.assert_allclose(parts(exported, 2025)[:, 0], expected, atol=0.01)
 
 
 @pytest.mark.parametrize("year", [2034, 2040])

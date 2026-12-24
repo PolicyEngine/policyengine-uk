@@ -864,6 +864,7 @@ class Simulation(CoreSimulation):
             for name, holder in population._holders.items()
             if name in CGT_DATASET_INPUTS
         }
+        donor = populations[self.tax_benefit_system.person_entity.key].simulation
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
@@ -877,6 +878,8 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        if donor is not self and isinstance(donor, Simulation):
+            self._adopt_data_records(donor)
         unchanged = {
             name
             for population in populations.values()
@@ -909,6 +912,27 @@ class Simulation(CoreSimulation):
             self._cgt_operation_inputs.clear()
             self._cgt_warned_unused = False
         self._capture_cgt_supplied_inputs()
+
+    def _adopt_data_records(self, donor: "Simulation") -> None:
+        """Describe the data behind the populations taken from ``donor``.
+
+        Exports and the State Pension's data year read these. The values the
+        donor calculated are already gone, so the input names of a built
+        simulation are those of the inputs and model values it took.
+        """
+        self.built_from_dataset = donor.built_from_dataset
+        self.dataset = donor.dataset
+        self._isa_income_contracts = copy.deepcopy(
+            getattr(donor, "_isa_income_contracts", {})
+        )
+        self._savings_income_projection = getattr(
+            donor, "_savings_income_projection", None
+        )
+        if getattr(self, "input_variables", None) is not None:
+            self.input_variables = self.get_known_variables()
+        # Whether the dataset leaves out a State Pension split depends on this
+        # simulation's rules, not the donor's.
+        self._update_split_exports()
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
         # Flat situations, data frames and later edits bypass

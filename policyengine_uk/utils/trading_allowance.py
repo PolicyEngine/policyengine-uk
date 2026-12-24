@@ -60,9 +60,7 @@ def _data_year(person, period):
       in 2027-28 then gains nothing from the raise to £3,000, where the
       same record in a dataset measured in 2025 gains £2,000. Give a
       situation's profit for the year simulated, net of that year's
-      allowance, or use a dataset. A simulation that takes a data-built
-      simulation's populations (build_from_populations) is read the same
-      way.
+      allowance, or use a dataset.
     """
     from policyengine_uk.data import UKMultiYearDataset
 

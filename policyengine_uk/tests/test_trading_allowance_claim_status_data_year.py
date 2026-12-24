@@ -254,14 +254,15 @@ def test_derivatives_branches_and_modifiers_leave_a_situations_data_year():
     )
 
 
-def test_a_situation_taking_a_datasets_populations_reads_the_year_simulated():
-    # The documented limit: only a simulation built from the data reads
-    # their first year, so a situation that takes a dataset's populations
-    # reads the year simulated, where the dataset gives £2,000.
+def test_a_situation_taking_a_datasets_populations_reads_their_first_year():
+    # The simulation takes the dataset with the populations, so it reads the
+    # profit as measured in 2025, as the dataset's own simulation does. The
+    # claimant's profit already deducts that year's £1,000 allowance, and the
+    # £3,000 allowance of 2027 takes off the other £2,000.
     data = Simulation(dataset=traders(2025))
     simulation = Simulation(situation=situation({"age": {2026: 40}}))
     simulation.build_from_populations(data.populations)
-    assert deduction(simulation, 2027)[0] == 0
+    assert deduction(simulation, 2027)[0] == pytest.approx(2_000)
     assert deduction(data, 2027)[0] == pytest.approx(2_000)
 
 
