@@ -1,0 +1,132 @@
+"""A dependent child's net income against the sum in regulation 42(2) of the
+Education (Student Support) Regulations 2011, written out by hand for 2026/27."""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+STUDENT = {"age": 40, "is_parent": True, "current_education": "TERTIARY"}
+CHILD = {"age": 17, "current_education": "UPPER_SECONDARY"}
+CHILDREN = 60
+
+
+def net_incomes(children, year=2026):
+    """Each child's net income, every child in a family of their own."""
+    people, families = {}, {}
+    for i, child in enumerate(children):
+        people[f"student_{i}"] = STUDENT
+        people[f"child_{i}"] = {**CHILD, **child}
+        families[f"family_{i}"] = [f"student_{i}", f"child_{i}"]
+    simulation = Simulation(
+        situation={
+            "people": {
+                person: {name: {year: value} for name, value in inputs.items()}
+                for person, inputs in people.items()
+            },
+            "benunits": {name: {"members": who} for name, who in families.items()},
+            "households": {
+                name: {"members": who, "country": {year: "ENGLAND"}}
+                for name, who in families.items()
+            },
+        }
+    )
+    return simulation.calculate("student_support_child_net_income", year).values[1::2]
+
+
+def tax_on(income):
+    return 0.20 * max(0, income - 12_570)
+
+
+def contributions_on(pay):
+    return 0.08 * max(0, pay - 12_570)
+
+
+def payable(entered, on_everything, on_counted):
+    """The part of a liability that is payable on the income that counts."""
+    if entered is None:
+        return on_counted
+    return min(entered, max(0, entered - (on_everything - on_counted)))
+
+
+def expected(child):
+    pay, pension = child["employment_income"], child["private_pension_income"]
+    sick_pay = child["statutory_sick_pay"]
+    benefits = child["esa_contrib_reported"] + child["incapacity_benefit_reported"]
+    counted = pay + pension
+    tax = payable(
+        child.get("income_tax"), tax_on(counted + benefits + sick_pay), tax_on(counted)
+    )
+    entered = child.get("national_insurance")
+    if entered is not None:
+        entered = max(0, entered - child["ni_class_3"])
+    contributions = payable(
+        entered, contributions_on(pay + sick_pay), contributions_on(pay)
+    )
+    return max(0, counted - tax - contributions)
+
+
+def drawn_child(rng, enter_tax, enter_contributions):
+    def amount(highest, share=0.6):
+        return round(rng.uniform(0, highest), 2) if rng.random() < share else 0
+
+    child = {
+        "employment_income": amount(22_000, 0.9),
+        "private_pension_income": amount(6_000, 0.3),
+        "esa_contrib_reported": amount(5_000),
+        "incapacity_benefit_reported": amount(3_000, 0.3),
+        "statutory_sick_pay": amount(3_000),
+        "ni_class_3": amount(900, 0.4),
+        "maintenance_expenses": amount(2_000, 0.4),
+    }
+    if enter_tax:
+        child["income_tax"] = amount(rng.choice([300, 4_000]), 0.85)
+    if enter_contributions:
+        child["national_insurance"] = amount(rng.choice([300, 2_500]), 0.85)
+    return child
+
+
+@pytest.mark.parametrize("enter_tax", [False, True])
+@pytest.mark.parametrize("enter_contributions", [False, True])
+def test_drawn_children_match_the_sum_by_hand(enter_tax, enter_contributions):
+    rng = np.random.default_rng(2604)
+    children = [
+        drawn_child(rng, enter_tax, enter_contributions) for _ in range(CHILDREN)
+    ]
+    assert net_incomes(children) == pytest.approx(
+        [expected(child) for child in children], abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "liability, amount",
+    [
+        # The amounts the model works out: 20% and 8% of 430.
+        ("income_tax", 86),
+        ("income_tax_before_winter_fuel_payment_charge", 86),
+        ("income_tax_pre_charges", 86),
+        ("earned_income_tax", 86),
+        ("national_insurance", 34.40),
+        ("ni_class_1_employee", 34.40),
+        ("ni_class_1_employee_primary", 34.40),
+    ],
+)
+def test_entering_the_worked_out_liability_changes_nothing(liability, amount):
+    child = {"employment_income": 12_000, "statutory_sick_pay": 1_000}
+    assert net_incomes([child, {**child, liability: amount}])[1] == pytest.approx(
+        12_000, abs=0.01
+    )
+
+
+def test_charges_that_are_not_tax_on_income_do_not_come_off():
+    child = {"employment_income": 12_000, "personal_pension_contributions_tax": 800}
+    assert net_incomes([child]) == pytest.approx([12_000], abs=0.01)
+
+
+def test_national_insurance_on_pay_given_up_for_a_pension_does_not_come_off():
+    # From 2029-30 it is due on the part above 2,000. The child never gets that
+    # pay, so it is not income.
+    child = {"employment_income": 20_000}
+    sacrifice = {"pension_contributions_via_salary_sacrifice": 5_000}
+    without, with_sacrifice = net_incomes([child, {**child, **sacrifice}], 2029)
+    assert with_sacrifice == pytest.approx(without, abs=0.01)
