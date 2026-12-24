@@ -12,7 +12,7 @@ class CB_HITC(Variable):
     definition_period = YEAR
     reference = "https://www.legislation.gov.uk/ukpga/2003/1/part/10/chapter/8"
     unit = GBP
-    defined_for = "is_higher_earner"
+    defined_for = "is_liable_for_child_benefit_charge"
 
     def formula(person, period, parameters):
         CB_received = person.benunit("child_benefit", period)

@@ -11,12 +11,17 @@ class CB_HITC(Variable):
     label = "Child Benefit High-Income Tax Charge"
     documentation = (
         "The appropriate percentage of the Child Benefit received, charged on "
-        "the partner with the higher adjusted net income. Section 681C(3) "
+        "the claimant or partner with the higher adjusted net income, never on "
+        "a child or young person in the family. Section 681C(3) "
         "rounds down the Child Benefit total and the charge to whole pounds, "
         "and the percentage to a whole number."
     )
     definition_period = YEAR
     reference = [
+        dict(
+            title="Income Tax (Earnings and Pensions) Act 2003 s. 681B",
+            href="https://www.legislation.gov.uk/ukpga/2003/1/section/681B",
+        ),
         dict(
             title="Income Tax (Earnings and Pensions) Act 2003 s. 681C",
             href="https://www.legislation.gov.uk/ukpga/2003/1/section/681C",
@@ -27,7 +32,7 @@ class CB_HITC(Variable):
         ),
     ]
     unit = GBP
-    defined_for = "is_higher_earner"
+    defined_for = "is_liable_for_child_benefit_charge"
 
     def formula(person, period, parameters):
         CB_received = round_down_to_pounds(person.benunit("child_benefit", period))
