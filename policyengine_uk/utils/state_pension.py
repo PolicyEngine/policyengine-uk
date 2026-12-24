@@ -26,6 +26,11 @@ COMPONENTS = (
     "new_state_pension",
     "additional_state_pension",
 )
+# The amounts that read whether a supplied split applies, not only what it gives.
+OVERLAPS = (
+    "overlapping_state_pension",
+    "carer_support_payment_overlapping_state_pension",
+)
 # Only for cache invalidation. The decision itself compares values.
 SPLIT_CACHE_INPUTS = frozenset(
     {
