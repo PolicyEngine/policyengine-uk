@@ -170,3 +170,82 @@
     firm_fee__food_fixed_penalties__wales_promotion_full: [0]
     firm_fee__food_fixed_penalties__wales_promotion_discounted: [0]
     firm_fee__food_fixed_penalties__wales_promotion_late: [0]
+
+- name: food_fixed_penalties.great_britain_not_for_eu_marking_full, two units at 2,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_full: [2]
+  output:
+    firm_fee__food_fixed_penalties__great_britain_not_for_eu_marking_full: [5000]
+
+- name: food_fixed_penalties.great_britain_not_for_eu_marking_early, two units at 1,250 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_early: [2]
+  output:
+    firm_fee__food_fixed_penalties__great_britain_not_for_eu_marking_early: [2500]
+
+- name: food_fixed_penalties.great_britain_not_for_eu_marking_late, two units at 3,750 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_late: [2]
+  output:
+    firm_fee__food_fixed_penalties__great_britain_not_for_eu_marking_late: [7500]
+
+- name: food_fixed_penalties.england_novel_foods_full, two units at 200 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_novel_foods_full: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_novel_foods_full: [400]
+
+- name: food_fixed_penalties.england_novel_foods_early, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_novel_foods_early: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_novel_foods_early: [200]
+
+- name: food_fixed_penalties.england_novel_foods_late, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__england_novel_foods_late: [2]
+  output:
+    firm_fee__food_fixed_penalties__england_novel_foods_late: [600]
+
+- name: food_fixed_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_full: [1]
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_early: [1]
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_late: [1]
+    firm_fee_units__food_fixed_penalties__england_novel_foods_full: [1]
+    firm_fee_units__food_fixed_penalties__england_novel_foods_early: [1]
+    firm_fee_units__food_fixed_penalties__england_novel_foods_late: [1]
+  output:
+    firm_penalties_and_awards: [8100]
+
+- name: food_fixed_penalties, the industry-check rows read 0 before their first verified amount (2017).
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_full: [1]
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_early: [1]
+    firm_fee_units__food_fixed_penalties__great_britain_not_for_eu_marking_late: [1]
+    firm_fee_units__food_fixed_penalties__england_novel_foods_full: [1]
+    firm_fee_units__food_fixed_penalties__england_novel_foods_early: [1]
+    firm_fee_units__food_fixed_penalties__england_novel_foods_late: [1]
+  output:
+    firm_fee__food_fixed_penalties__great_britain_not_for_eu_marking_full: [0]
+    firm_fee__food_fixed_penalties__great_britain_not_for_eu_marking_early: [0]
+    firm_fee__food_fixed_penalties__great_britain_not_for_eu_marking_late: [0]
+    firm_fee__food_fixed_penalties__england_novel_foods_full: [0]
+    firm_fee__food_fixed_penalties__england_novel_foods_early: [0]
+    firm_fee__food_fixed_penalties__england_novel_foods_late: [0]

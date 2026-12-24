@@ -419,3 +419,19 @@
     firm_fee__road_charge_penalties__london_river_crossing_tunnels_full: [0]
     firm_fee__road_charge_penalties__london_river_crossing_tunnels_discounted: [0]
     firm_fee__road_charge_penalties__london_river_crossing_tunnels_increased: [0]
+
+- name: road_charge_penalties.hgv_road_user_levy_fixed_penalty, two units at 300 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__hgv_road_user_levy_fixed_penalty: [2]
+  output:
+    firm_fee__road_charge_penalties__hgv_road_user_levy_fixed_penalty: [600]
+
+- name: road_charge_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__road_charge_penalties__hgv_road_user_levy_fixed_penalty: [1]
+  output:
+    firm_penalties_and_awards: [300]

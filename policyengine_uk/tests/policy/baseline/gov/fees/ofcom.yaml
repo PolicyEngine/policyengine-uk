@@ -16,3 +16,19 @@
     firm_spectrum_licence_fees: [1000]
   output:
     firm_fee_body__ofcom: [1000]
+
+- name: ofcom.wireless_telegraphy_fixed_penalty, two units at 100 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ofcom__wireless_telegraphy_fixed_penalty: [2]
+  output:
+    firm_fee__ofcom__wireless_telegraphy_fixed_penalty: [200]
+
+- name: ofcom, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ofcom__wireless_telegraphy_fixed_penalty: [1]
+  output:
+    firm_penalties_and_awards: [100]

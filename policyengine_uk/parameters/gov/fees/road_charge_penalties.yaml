@@ -1237,3 +1237,38 @@ london_river_crossing_tunnels_increased:
     metadata:
       unit: currency-GBP
       label: "Blackwall and Silvertown tunnels penalty charge notice after a charge certificate"
+hgv_road_user_levy_fixed_penalty:
+  description: "Fixed penalty for using or keeping a heavy goods vehicle on a road without the HGV road user levy paid: £300 (Fixed Penalty Order 2000, SI 2000/2792, Sch 1 item 27, as substituted by SI 2014/259 from 1 April 2014). The keeper and each person liable for the levy commit the offence (HGV Road User Levy Act 2013 s.11(1)), and a conditional offer can be sent to an offender who was not at the roadside (Road Traffic Offenders Act 1988 s.75). The Fixed Penalty Order extends to England, Wales and Scotland only. Carried forward, not a forecast."
+  metadata:
+    label: "HGV road user levy fixed penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (fixed penalty)"
+      nations: GB
+      units:
+        input:
+          label: "HGV road user levy fixed penalties"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2014-04-01: true
+    metadata:
+      unit: bool
+      label: "HGV road user levy fixed penalty in force"
+  amount:
+    description: "HGV road user levy fixed penalty."
+    values:
+      2014-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Fixed Penalty Order 2000 (SI 2000/2792) Sch 1 item 27, as substituted by SI 2014/259 from 1 April 2014"
+              href: https://www.legislation.gov.uk/uksi/2000/2792/schedule
+            - title: "HGV Road User Levy Act 2013 s.11"
+              href: https://www.legislation.gov.uk/ukpga/2013/7/section/11
+    metadata:
+      unit: currency-GBP
+      label: "HGV road user levy fixed penalty"
