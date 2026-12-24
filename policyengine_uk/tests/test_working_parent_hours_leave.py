@@ -133,6 +133,25 @@ def test_the_leave_does_not_count_for_the_new_baby():
     assert result[PER_CHILD] == pytest.approx(both, abs=0.01)
 
 
+def test_other_routes_beside_a_new_baby():
+    """Carer's leave is not for the baby, so both children keep their hours. A
+    parent with limited capability for work needs a working partner, so a lone
+    one on leave for the baby gets hours for the older child only."""
+    carer = adult(tax_free_childcare_on_carers_leave=True)
+    unable = adult(uc_limited_capability_for_WRA=True, **LEAVE)
+    result, _ = simulate(
+        2026,
+        [
+            ("LONDON", [[adult(30_000), carer, child(2026), BABY]]),
+            ("LONDON", [[adult(30_000), unable, child(2026), BABY]]),
+            ("LONDON", [[unable, child(2026), BABY]]),
+        ],
+        [PER_CHILD],
+    )
+    both = [0, 0, 3_767.70, 9_150.40]
+    assert result[PER_CHILD] == pytest.approx(both + both + [0, 3_767.70, 0], abs=0.01)
+
+
 def test_an_older_adopted_child_can_be_the_one():
     """With only that child, the family gets no working parent hours."""
     adopted = dict(child(2026), is_child_parental_leave_is_for=True)

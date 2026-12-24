@@ -65,18 +65,45 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         # SI 2022/1134 reg 16(3)(b): the leave a child's own birth or adoption
         # caused waives nothing for that child. It matters only for a parent
         # with no other way to meet the conditions.
-        relies_on_leave = (
-            person("is_claimant_or_partner", period)
-            & person("extended_childcare_entitlement_on_specified_leave", period)
-            & ~(
-                person("in_work", period)
-                & person("extended_childcare_entitlement_meets_minimum_income", period)
+        # Carer's leave is not for a child, so it waives the minimum for all.
+        claimant_or_partner = person("is_claimant_or_partner", period)
+        meets_conditions_in_work = (
+            claimant_or_partner
+            & (
+                person("tax_free_childcare_self_employment_start_up_period", period)
+                | (
+                    person("in_work", period)
+                    & person(
+                        "extended_childcare_entitlement_meets_minimum_income", period
+                    )
+                )
             )
-            & ~person("tax_free_childcare_self_employment_start_up_period", period)
-            & ~person(
+            & (
+                person("adjusted_net_income", period)
+                <= p.extended_childcare_entitlement.income.limit
+            )
+        )
+        partner_meets_conditions_in_work = (
+            person.benunit.sum(meets_conditions_in_work) - meets_conditions_in_work
+        ) > 0
+        # Reg 14(4)/15(4): only beside a partner who meets the conditions.
+        qualifies_through_partner = (
+            person(
                 "extended_childcare_entitlement_limited_capability_or_specified_benefit",
                 period,
             )
+            & partner_meets_conditions_in_work
+        )
+        on_carers_leave = (
+            person("tax_free_childcare_on_carers_leave", period)
+            & parameters(period).gov.hmrc.tax_free_childcare.carers_leave_qualifies
+        )
+        relies_on_leave = (
+            claimant_or_partner
+            & person("tax_free_childcare_qualifying_temporary_absence", period)
+            & ~on_carers_leave
+            & ~meets_conditions_in_work
+            & ~qualifies_through_partner
         )
         leave_waives_nothing = person(
             "is_child_parental_leave_is_for", period
