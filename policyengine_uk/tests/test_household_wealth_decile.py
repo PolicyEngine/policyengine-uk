@@ -1,10 +1,13 @@
 """Wealth ranks split ties by a fixed hash of household_id (#2579, #2617)."""
 
 import itertools
+from fractions import Fraction
+from math import ceil
 
 import numpy as np
 import pytest
 
+from policyengine_uk import Simulation
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.variables.household.wealth.household_wealth_decile import (
     WEALTH_TIE_SALT,
@@ -132,8 +135,9 @@ def test_zero_weight_household_gets_a_decile_of_at_least_1():
 
 
 def test_fractional_weights_give_the_same_deciles_in_any_row_order():
-    # In float64, 0.1 + 0.2 is just over 0.3, so adding the weights in row order
-    # moved a household at a decile's edge when the rows moved.
+    # In float64, 0.1 + 0.2 is just over 0.3, so adding the weights with
+    # rounding, in row order, moved a household at a decile's edge when the rows
+    # moved.
     ids = np.array([3, 1, 2, 0])
     weights = np.array([0.1, 0.2, 0.3, 0.4])
     results = set()
@@ -143,6 +147,87 @@ def test_fractional_weights_give_the_same_deciles_in_any_row_order():
         result = household_wealth_decile.formula(household, 2026, None)
         results.add(tuple(result[np.argsort(ids[rows])]))
     assert len(results) == 1
+
+
+@pytest.mark.parametrize("scale", [1, 2.0**-52])
+def test_a_household_that_ends_on_a_deciles_edge_stays_in_it(scale):
+    # In order of wealth the weights are 2**52, 1, 2**52 and 1. The second
+    # household ends at 2**52 + 1 of 2**53 + 2, which is half: decile 5. Added
+    # with rounding, in that order, the total loses 2 and the share passes half.
+    weights = np.array([1, 1, 2.0**52, 2.0**52]) * scale
+    household = FakeHousehold([1, 3, 0, 2], weights, [1] * 4)
+
+    result = household_wealth_decile.formula(household, 2026, None)
+
+    np.testing.assert_array_equal(result, [5, 10, 5, 10])
+
+
+def test_a_household_just_past_a_deciles_edge_is_in_the_next():
+    # The second household ends at 2**52 + 1 of 2**53, just over half.
+    household = FakeHousehold([0, 1, 2], [2.0**52, 1, 2.0**52 - 1], [1] * 3)
+
+    result = household_wealth_decile.formula(household, 2026, None)
+
+    np.testing.assert_array_equal(result, [5, 6, 10])
+
+
+@pytest.mark.parametrize("stored", [np.float32, np.float64])
+def test_deciles_match_sums_in_fractions(stored):
+    # The same rule in Python's fractions, which are exact: the decile is ten
+    # times the cumulative share of people, rounded up. Weights of a few tenths
+    # put many households on a decile's edge or next to it.
+    random = np.random.default_rng(0)
+    for count in (1, 2, 5, 10, 50):
+        for _ in range(40):
+            weights = (random.integers(0, 10, count) / 10).astype(stored)
+            weights[0] = 0.5
+            sizes = random.integers(1, 5, count)
+            people = [Fraction(float(w)) * int(n) for w, n in zip(weights, sizes)]
+            endings = itertools.accumulate(people)
+            expected = [max(ceil(10 * end / sum(people)), 1) for end in endings]
+            assert deciles_in_order(weights, sizes) == expected
+
+
+@pytest.mark.parametrize("sizes, expected", [([1, 1], [5, 10]), ([2, 1], [7, 10])])
+def test_weights_near_the_largest_float_do_not_overflow(sizes, expected):
+    # Two thirds of people end in the seventh decile.
+    household = FakeHousehold([0, 1], [1e308, 1e308], sizes)
+
+    result = household_wealth_decile.formula(household, 2026, None)
+
+    np.testing.assert_array_equal(result, expected)
+
+
+@pytest.mark.parametrize("weight", [np.nan, np.inf])
+def test_a_weight_that_is_not_finite_raises(weight):
+    household = FakeHousehold([0, 1], [1, weight], [1, 1])
+
+    with pytest.raises(ValueError, match="not finite"):
+        household_wealth_decile.formula(household, 2026, None)
+
+
+def test_deciles_on_an_edge_in_a_simulation():
+    # The simulation stores weights as 32-bit numbers, which hold these exactly.
+    simulation = Simulation(
+        situation={
+            "people": {f"person_{n}": {"age": {2026: 40}} for n in range(4)},
+            "households": {
+                f"household_{n}": {
+                    "members": [f"person_{n}"],
+                    "household_id": {2026: n + 1},
+                    "total_wealth": {2026: wealth},
+                    "household_weight": {2026: weight},
+                }
+                for n, (wealth, weight) in enumerate(
+                    [(1, 1), (3, 1), (0, 2.0**52), (2, 2.0**52)]
+                )
+            },
+        }
+    )
+
+    result = simulation.calculate("household_wealth_decile", 2026)
+
+    np.testing.assert_array_equal(result, [5, 10, 5, 10])
 
 
 def test_ids_that_share_a_hash_are_ranked_by_id():
