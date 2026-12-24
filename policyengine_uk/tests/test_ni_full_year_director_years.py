@@ -18,15 +18,20 @@ SCHEDULES = {
 }
 
 
-def two_employees(year, reform=None):
-    """A full-year director and another employee, each paid 30,000."""
+def two_employees(year, reform=None, directors=(True, False), pay=30_000):
+    """A full-year director and another employee, each with the same pay.
+    ``directors`` of None leaves the input out."""
     people = {
         name: {
             "age": {year: 40},
-            "employment_income": {year: 30_000},
-            "is_full_year_category_a_director": {year: director},
+            "employment_income": {year: pay},
+            **(
+                {}
+                if directors is None
+                else {"is_full_year_category_a_director": {year: director}}
+            ),
         }
-        for name, director in [("director", True), ("employee", False)]
+        for name, director in zip(("director", "employee"), directors or (None, None))
     }
     return Simulation(
         situation={
@@ -83,3 +88,89 @@ def test_fixed_employer_cost_uses_each_persons_own_rate(path, expected_pay):
         np.testing.assert_allclose(
             simulation.calculate(variable, 2022), expected, rtol=0, atol=0.02
         )
+
+
+@pytest.mark.parametrize("year", [2021, 2022, 2023, 2024])
+@pytest.mark.parametrize("directors", [None, (False, False), (True, False)])
+def test_no_reform_leaves_two_peoples_pay_alone(year, directors):
+    """Pay changes only where a reform changes an employer rate. In 2022-23 the
+    rate is an amount for each person, and it must be compared as one."""
+    simulation = two_employees(year, directors=directors)
+    change = simulation.calculate("employer_ni_fixed_employer_cost_change", year)
+    assert np.all(change == 0)
+    pay = simulation.calculate("employment_income", year)
+    assert pay.tolist() == [30_000, 30_000]
+
+
+def test_employer_rate_reform_without_directors():
+    """Neither person has the director input. 30,000 + 20,900 x 15.05% =
+    33,145.45, and pay at that cost with a 16% rate is 29,828.84. Employee NI
+    without the reform is the same for both: 12 months of (2,500 less 52/12 of
+    190) x 13.25% on the April threshold."""
+    path = f"{CLASS_1}.employer_scale[1].rate"
+    reform = {path: {"2022-01-01.2100-12-31": 0.16}}
+    pay = two_employees(2022, reform=reform, directors=None).calculate(
+        "employment_income", 2022
+    )
+    np.testing.assert_allclose(pay, [29_828.84] * 2, rtol=0, atol=0.02)
+    employee = two_employees(2022, directors=None).calculate(
+        "ni_class_1_employee", 2022
+    )
+    np.testing.assert_allclose(
+        employee, [(30_000 - 190 * 52) * 0.1325] * 2, rtol=0, atol=0.02
+    )
+
+
+@pytest.mark.parametrize(
+    "year, director, employee",
+    [
+        # 30,000 of pay, less 3,486 of income tax and the contributions:
+        # (30,000 - 12,570) x 11.5% = 2,004.45 for the director and
+        # (30,000 - 12,569.96) x 12% = 2,091.60 for the employee.
+        (2023, (30_000 - 3_486 - 2_004.45) / 52, (30_000 - 3_486 - 2_091.6048) / 52),
+        # (30,000 - 11,908) x 12.73% = 2,303.11 for the director and
+        # (30,000 - 9,880) x 13.25% = 2,665.90 for the employee.
+        (2022, (30_000 - 3_486 - 2_303.1116) / 52, (30_000 - 3_486 - 2_665.90) / 52),
+        # No schedule for directors: (30,000 - 12,569.96) x 8% for both.
+        (2024, (30_000 - 3_486 - 1_394.4032) / 52, (30_000 - 3_486 - 1_394.4032) / 52),
+    ],
+)
+def test_esa_takes_a_directors_own_contributions_off_pay(year, director, employee):
+    simulation = two_employees(year)
+    earnings = simulation.calculate("esa_exempt_work_earnings", year)
+    np.testing.assert_allclose(earnings, [director, employee], rtol=0, atol=0.002)
+
+
+def test_an_ordinary_rate_reform_leaves_a_directors_esa_earnings_alone():
+    path = f"{CLASS_1}.employee_scale[1].rate"
+    reform = {path: {"2023-01-01.2100-12-31": 0.2}}
+    earnings = two_employees(2023, reform=reform).calculate(
+        "esa_exempt_work_earnings", 2023
+    )
+    # The director as before. The employee: (30,000 - 12,569.96) x 20%.
+    expected = [(30_000 - 3_486 - 2_004.45) / 52, (30_000 - 3_486 - 3_486.008) / 52]
+    np.testing.assert_allclose(earnings, expected, rtol=0, atol=0.002)
+
+
+def test_a_person_past_pension_age_has_no_contributions_taken_off():
+    """No Class 1 is due from State Pension age, director or not."""
+    year = 2023
+    people = {
+        name: {
+            "age": {year: 70},
+            "employment_income": {year: 30_000},
+            "is_full_year_category_a_director": {year: director},
+        }
+        for name, director in (("director", True), ("employee", False))
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {f"{name}_unit": {"members": [name]} for name in people},
+            "households": {f"{name}_home": {"members": [name]} for name in people},
+        }
+    )
+    earnings = simulation.calculate("esa_exempt_work_earnings", year)
+    np.testing.assert_allclose(
+        earnings, [(30_000 - 3_486) / 52] * 2, rtol=0, atol=0.002
+    )
