@@ -99,12 +99,11 @@ OXFORD_SHARE = (
 COUNCIL_TAX = 1_800
 WEEKS = 52
 # The scheme's band table (Part 1 para 9 and Appendix 3): the top of each
-# band's weekly income and its rate. Fractions of a penny between bands fall
-# in the lower one, as the parameter's thresholds at 480.01, 530.01, 580.01
-# and 660.01 place them.
-BANDS = [(480.01, 1.0), (530.01, 0.75), (580.01, 0.5), (660.01, 0.25)]
+# band's weekly income and its rate. The table is in whole pence, so weekly
+# income is rounded to the penny.
+BANDS = [(480.00, 1.0), (530.00, 0.75), (580.00, 0.5), (660.00, 0.25)]
 # The 2025-26 scheme's table (Part 1 para 9 and Appendix 3).
-BANDS_2025 = [(500.01, 1.0), (575.01, 0.75), (650.01, 0.5), (700.01, 0.25)]
+BANDS_2025 = [(500.00, 1.0), (575.00, 0.75), (650.00, 0.5), (700.00, 0.25)]
 CARER_DISREGARD = 48.15
 DISABLED_CHILD_DISREGARD = 84.46
 # DWP's 2026-27 disabled child additions, 164.79 and 514.71 a month, weekly.
@@ -216,7 +215,7 @@ def calculate(units, variables, reform=None, year=YEAR, **kwargs):
 
 def band_rate(weekly_income, bands=BANDS):
     for top, rate in bands:
-        if weekly_income < top:
+        if round(weekly_income, 2) <= top:
             return rate
     return 0.0
 
