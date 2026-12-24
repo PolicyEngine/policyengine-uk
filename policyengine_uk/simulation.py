@@ -16,7 +16,7 @@ import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
-from policyengine_core.periods import Period, period as period_
+from policyengine_core.periods import YEAR, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
@@ -104,6 +104,7 @@ from policyengine_uk.data.capital_gains_projection import (
 )
 from policyengine_uk.utils.dependencies import get_variable_dependencies
 from policyengine_uk.utils.data_source import built_from_data
+from policyengine_uk.utils.household_subset import WHOLE_POPULATION
 from policyengine_uk.utils.input_dataframe_export import input_dataframe
 from policyengine_uk.utils.measurement_branches import (
     drop_calculated_values,
@@ -389,6 +390,26 @@ def _detached_from(
                 setattr(single_year, name, table.copy())
         detached.datasets[year] = single_year
     return detached
+
+
+def _separate_copy(dataset):
+    """A copy of a UK dataset that shares nothing either holder can change:
+    its year objects, tables and metadata are its own.
+
+    From pandas 3, a shallow copy of a table shares each column's memory only
+    until either table writes to it, so copying a large dataset costs little.
+    Earlier versions also share the writes, so they need a full copy.
+    """
+    if isinstance(dataset, UKMultiYearDataset):
+        years = dataset.datasets.values()
+    else:
+        years = [dataset] if isinstance(dataset, UKSingleYearDataset) else []
+    full = int(pd.__version__.split(".")[0]) < 3
+    # deepcopy takes what this holds for an object in place of copying it.
+    tables = {
+        id(table): table.copy(deep=full) for year in years for table in year.tables
+    }
+    return copy.deepcopy(dataset, tables)
 
 
 class Simulation(CoreSimulation):
@@ -765,9 +786,21 @@ class Simulation(CoreSimulation):
         if not self.read_only:
             self._forget_cgt_default_records()
 
+    def _refresh_store_history(self) -> None:
+        """Record retained stores after an idle calculated-value cleanup."""
+        if self._calculations_in_flight or calculation_in_flight():
+            return
+        self._get_store_history().prune()
+        # This records storage inputs, including retained raw split overrides,
+        # without promoting them into the UK's supplied-input registry.
+        for population in self.populations.values():
+            for holder in population._holders.values():
+                holder._record_inputs()
+
     def _refresh_calculated_values(self) -> None:
         drop_calculated_values(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self._refresh_store_history()
         self._external_input_change_pending = False
 
     @property
@@ -857,6 +890,31 @@ class Simulation(CoreSimulation):
         )
 
     def build_from_populations(self, populations) -> None:
+        """Build this simulation on ``populations``.
+
+        If another simulation made them, this one takes a copy of them, and of
+        that simulation's dataset and what it records about the data
+        (``_adopt_data_records``). Inputs set later on either simulation, and
+        later changes to its dataset, do not reach the other. ``baseline``
+        keeps the population it had.
+
+        Raises:
+            ValueError: If the other simulation is a household subset
+                (``utils.household_subset``), whose dataset holds households
+                its populations leave out, or a branch with inputs of its own
+                that this simulation would not read. This simulation is left
+                as it was.
+        """
+        donor = populations[self.tax_benefit_system.person_entity.key].simulation
+        if donor is self:
+            donor = None
+        if getattr(donor, WHOLE_POPULATION, None) is not None:
+            raise ValueError(
+                "Cannot take the populations of a household subset: its dataset "
+                "also holds the households the subset leaves out. Build a "
+                "simulation from a dataset of the households to keep, and take "
+                "its populations."
+            )
         previous = getattr(self, "populations", {})
         previous_holders = {
             name: holder
@@ -864,10 +922,11 @@ class Simulation(CoreSimulation):
             for name, holder in population._holders.items()
             if name in CGT_DATASET_INPUTS
         }
-        donor = populations[self.tax_benefit_system.person_entity.key].simulation
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
+        if donor is not None:
+            self._check_branch_inputs(donor, adopted)
         super().build_from_populations(populations)
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
@@ -878,8 +937,6 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
-        if donor is not self and isinstance(donor, Simulation):
-            self._adopt_data_records(donor)
         unchanged = {
             name
             for population in populations.values()
@@ -911,7 +968,31 @@ class Simulation(CoreSimulation):
         ):
             self._cgt_operation_inputs.clear()
             self._cgt_warned_unused = False
+        if isinstance(donor, Simulation):
+            self._adopt_data_records(donor)
         self._capture_cgt_supplied_inputs()
+
+    def _check_branch_inputs(self, donor: CoreSimulation, adopted) -> None:
+        """Refuse inputs copied from ``donor`` that this simulation would not
+        read as ``donor`` does.
+
+        Core stores an input under the name of the branch it was set on, and a
+        simulation reads its own branch's inputs before those of the branches
+        it was made from. So the branches that hold the copied inputs must be
+        ones both simulations read, in the same order.
+        """
+        holding = {branch for _, keys, *_ in adopted for _, branch, _ in keys}
+        read, donors = (
+            [name for name in _visible_branch_names(simulation) if name in holding]
+            for simulation in (self, donor)
+        )
+        if read != donors:
+            raise ValueError(
+                f"Cannot take the populations of branch {donor.branch_name!r} on "
+                f"branch {self.branch_name!r}, which would not read the inputs "
+                "set on it. Take them on a branch of the same name instead (see "
+                "get_branch)."
+            )
 
     def _adopt_data_records(self, donor: "Simulation") -> None:
         """Describe the data behind the populations taken from ``donor``.
@@ -921,13 +1002,19 @@ class Simulation(CoreSimulation):
         simulation are those of the inputs and model values it took.
         """
         self.built_from_dataset = donor.built_from_dataset
-        self.dataset = donor.dataset
+        self.dataset = _separate_copy(donor.dataset)
         self._isa_income_contracts = copy.deepcopy(
             getattr(donor, "_isa_income_contracts", {})
         )
         self._savings_income_projection = getattr(
             donor, "_savings_income_projection", None
         )
+        # Keep where each capital gains input came from: an amount the donor
+        # projected when it loaded its data stays projected.
+        self._cgt_input_provenance = {
+            **copy.deepcopy(getattr(donor, "_cgt_input_provenance", {})),
+            **self._cgt_input_provenance,
+        }
         if getattr(self, "input_variables", None) is not None:
             self.input_variables = self.get_known_variables()
         # Whether the dataset leaves out a State Pension split depends on this
@@ -1593,15 +1680,20 @@ class Simulation(CoreSimulation):
             variable: records.get(variable, {}).get(str(period))
             for variable in CGT_INPUTS
         }
+        # Populations taken from another simulation can hold amounts projected
+        # by its projection, which are supplied to this one.
         if any(
-            record and record["status"] == "projected" for record in covered.values()
+            record
+            and record["status"] == "projected"
+            and record["projection_name"] == projection.name
+            for record in covered.values()
         ):
             return
         supplied = [
             variable
             for variable, record in covered.items()
             if record
-            and record["status"] == "supplied"
+            and record["status"] in ("supplied", "projected")
             and (variable, str(period)) in self._cgt_operation_inputs
         ]
         if supplied:
@@ -1610,8 +1702,9 @@ class Simulation(CoreSimulation):
                 f"Capital gains projection {projection.name!r} was not applied to "
                 f"the supplied CGT inputs for {period}: {', '.join(supplied)}. "
                 "Their values remain authoritative; their historical projection "
-                "is unknown. Inspect capital_gains_projection_metadata['application'] "
-                "for loaded and calculated coverage.",
+                "is unknown unless recorded. Inspect "
+                "capital_gains_projection_metadata['application'] for loaded and "
+                "calculated coverage.",
                 UnusedCapitalGainsProjectionWarning,
                 stacklevel=3,
             )
@@ -1681,6 +1774,7 @@ class Simulation(CoreSimulation):
             retained.intersection(self.tax_benefit_system.variables) | split_names,
             keep_overrides=split_names,
         )
+        self._refresh_store_history()
         self._external_input_change_pending = False
 
     def get_known_variables(self):
@@ -1945,6 +2039,32 @@ class Simulation(CoreSimulation):
         if gross_mode:
             translate_stored_savings(to_gross=False)
 
+    def _complete_state_pension_components_for_export(self) -> None:
+        """Keep annual State Pension component exports together."""
+        components = (
+            "basic_state_pension",
+            "new_state_pension",
+            "additional_state_pension",
+        )
+        variables = self.tax_benefit_system.variables
+        if not all(
+            name in variables and variables[name].definition_period == YEAR
+            for name in components
+        ):
+            return
+
+        # Core exports each variable once. Prepare the whole family before
+        # a partial calculated pension becomes supplied overrides on reload.
+        export_periods = {
+            stored_period
+            for name in components
+            for stored_period in self.get_holder(name).get_known_periods()
+            if stored_period.unit == YEAR and stored_period.size == 1
+        }
+        for stored_period in sorted(export_periods, key=lambda value: value.start):
+            for name in components:
+                self.calculate(name, stored_period)
+
     def to_input_dataframe(
         self, include_computed_variables: bool = False
     ) -> pd.DataFrame:
@@ -1960,10 +2080,19 @@ class Simulation(CoreSimulation):
         frame. See
         ``policyengine_uk.data.input_dataframe.with_identifiers_in_each_year``.
 
+        With ``include_computed_variables=True``, this calls ``calculate`` to
+        complete missing annual State Pension components and may populate
+        calculated caches. The computed export is not a read-only view of
+        existing caches.
+
         Args:
             include_computed_variables: If True, export every stored value,
-                calculated ones included, as policyengine-core does.
+                calculated ones included, as policyengine-core does. Complete
+                annual State Pension components before exporting their values.
         """
+        if include_computed_variables:
+            self._complete_state_pension_components_for_export()
+
         frame = (
             super().to_input_dataframe(include_computed_variables=True)
             if include_computed_variables
