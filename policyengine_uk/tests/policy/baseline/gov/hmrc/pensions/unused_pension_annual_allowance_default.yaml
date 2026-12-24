@@ -111,12 +111,12 @@
     employer_pension_contributions: 20_000
   output:
     # Adjusted income of 200,000 is under 2022-23's taper limit of 240,000.
-    # Deflated by earnings growth of 6.14% (2022), 5.9% (2021) and 0.3%
-    # (2020), the 2019-20 adjusted income is 177,400.16 and threshold income
-    # 159,660.15, over that year's limits of 150,000 and 110,000, so its
-    # allowance is 40,000 - floor((177,400.16 - 150,000) / 2) = 26,300, and
-    # its input of 17,740.02 leaves 8,559.98. 2020-21 and 2021-22 are under
-    # 240,000 and leave 22,206.76 and 21,156.96 of 40,000. Untapered, 2019-20
-    # would leave 22,259.98, for 65,623.70 in all.
+    # Deflated by earnings growth of 6.14% (2022), 5.02% (2021) and -0.34%
+    # (2020), the 2019-20 adjusted income is 180,035.44 and threshold income
+    # 162,031.90, over that year's limits of 150,000 and 110,000, so its
+    # allowance is 40,000 - floor((180,035.44 - 150,000) / 2) = 24,983, and
+    # its input of 18,003.54 leaves 6,979.46. 2020-21 and 2021-22 are under
+    # 240,000 and leave 22,057.67 and 21,156.96 of 40,000. Untapered, 2019-20
+    # would leave 21,996.46, for 65,211.09 in all.
     pension_annual_allowance: 40_000
-    unused_pension_annual_allowance: 51_923.71
+    unused_pension_annual_allowance: 50_194.09
