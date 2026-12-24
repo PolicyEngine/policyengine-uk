@@ -2386,22 +2386,24 @@
     council_tax_reduction_claimant_benunit: [true, false]
     council_tax_reduction: 1_800
 
-- name: Merton pays a pensioner in full-time further education her half of the bill
+- name: Merton gives a qualified student owner no reduction when the other owner alone is liable
   period: 2026
   absolute_error_margin: 0.01
   input: &studying_owner
     people:
-      head: &studying_head
+      head: &qualified_studying_head
         age: 72
         is_household_head: true
         is_claimant_or_partner: true
-        council_tax_reduction_liable_person: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: STUDENTS_ETC
         current_education: POST_SECONDARY
         in_FE: true
         is_in_full_time_education: true
-      owner: &joint_owner
+      owner: &qualified_joint_owner
         <<: *other_tenant
-        council_tax_reduction_liable_person: true
+        council_tax_resident_interest: FREEHOLDER
+        council_tax_liability_disregard_category: NOT_DISREGARDED
     benunits:
       head_family: &claiming_owner
         members: [head]
@@ -2418,8 +2420,9 @@
         members: [head, owner]
         tenure_type: OWNED_OUTRIGHT
   output:
-    # Merton paras 13, 29(3), 32 and 74. The pensioner gets £1,800 / 2.
-    council_tax_reduction: 900
+    # LGFA 1992 s6(4): the qualified student owes none of the bill.
+    council_tax_reduction_liable_person: [false, true]
+    council_tax_reduction: 0
 
 - name: Maidstone caps a part-time student's report beside a pensioner's award
   period: 2026
@@ -2431,13 +2434,22 @@
         age: 72
         council_tax_reduction_liable_person: true
       owner:
-        <<: *joint_owner
+        <<: &joint_owner
+          <<: *other_tenant
+          council_tax_reduction_liable_person: true
         current_education: POST_SECONDARY
         in_FE: true
         is_in_full_time_education: false
         council_tax_benefit_reported: 1_200
       student:
-        <<: *studying_head
+        <<: &studying_head
+          age: 72
+          is_household_head: true
+          is_claimant_or_partner: true
+          council_tax_reduction_liable_person: true
+          current_education: POST_SECONDARY
+          in_FE: true
+          is_in_full_time_education: true
         age: 25
         is_household_head: false
         council_tax_benefit_reported: 0
@@ -2462,24 +2474,24 @@
     council_tax_reduction_joint_liability_share: [0.5, 0.5, 0.33333333]
     council_tax_reduction: 1_800
 
-- name: Newham pays a full-time student 70 percent of her share
+- name: Newham gives a qualified student owner no reduction when the other owner alone is liable
   period: 2026
   absolute_error_margin: 0.01
   input:
     <<: *studying_owner
     people:
       head:
-        <<: *studying_head
+        <<: *qualified_studying_head
         age: 25
-      owner: *joint_owner
+      owner: *qualified_joint_owner
     households:
       home:
         <<: *owned_home
         local_authority: NEWHAM
   output:
-    # Newham paras 24 and 29(5) refer to the blank para 75.
-    # Paras 16, 29 and 32 give 70% × (£1,800 / 2) = £630.
-    council_tax_reduction: 630
+    # LGFA 1992 s6(4) decides liability before Newham student eligibility.
+    council_tax_reduction_liable_person: [false, true]
+    council_tax_reduction: 0
 
 - name: Newham leaves a pensioner the whole bill when a full-time student shares the rent
   period: 2026
