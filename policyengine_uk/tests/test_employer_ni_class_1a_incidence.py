@@ -11,6 +11,7 @@ import pytest
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.model_api import YEAR, Person, Reform, Variable
 from policyengine_uk.scenarios import company_car_tax_rise_2030
 from policyengine_uk.scenarios.company_car_tax_rise_2030 import (
     COMPANY_CAR_TAX_RISE_2030,
@@ -408,3 +409,96 @@ def test_an_employer_rate_change_leaves_pay_under_16_alone():
     )
     assert values(simulation, "employer_ni_fixed_employer_cost_change", 2026) == [0]
     assert_cost_agreement(simulation, 2026)
+
+
+def secondary_liability_reform(is_liable):
+    """A reform of who an employer pays secondary Class 1 on, by age."""
+
+    class ni_class_1_secondary_liable(Variable):
+        entity = Person
+        definition_period = YEAR
+        value_type = bool
+        label = "age-liable for secondary Class 1 NI"
+
+        def formula(person, period, parameters):
+            return is_liable(person("age", period))
+
+    class reform(Reform):
+        def apply(self):
+            self.update_variable(ni_class_1_secondary_liable)
+
+    return reform
+
+
+EXEMPT_FROM_65 = secondary_liability_reform(lambda age: (age >= 16) & (age < 65))
+LIABLE_AT_ANY_AGE = secondary_liability_reform(lambda age: age >= 0)
+
+
+@pytest.mark.parametrize(
+    "age, price, reform, baseline_cost, expected_change",
+    [
+        # Current law, on pay of 60,000 x (1 - 0.0016) = 59,904: Class 1 is
+        # 15% x (59,904 - 5,000) = 8,235.60, and Class 1A on a £50,000 car's
+        # £4,500 benefit is £675. The reform takes away the first and raises the
+        # second by £75, so pay rises by 8,235.60 - 75.
+        (68, 50_000, (EXEMPT_FROM_65, COMPANY_CAR_TAX_RISE_2030), 68_814.60, 8_160.60),
+        # The exemption alone, with the car and without it.
+        (68, 50_000, EXEMPT_FROM_65, 68_814.60, 8_235.60),
+        (68, 0, EXEMPT_FROM_65, 68_139.60, 8_235.60),
+        # A 40-year-old is liable either way.
+        (40, 50_000, EXEMPT_FROM_65, 68_814.60, 0),
+        # The other way round: the reform makes a 15-year-old liable. Pay of x
+        # costs x + 15% x (x - 5,000) = 59,904, so x is 60,654 / 1.15 = 52,742.61.
+        (15, 0, LIABLE_AT_ANY_AGE, 59_904, -7_161.39),
+        # With a car whose Class 1A rises by £75: (59,904 - 75 + 750) / 1.15 is
+        # 52,677.39.
+        (
+            15,
+            50_000,
+            (LIABLE_AT_ANY_AGE, COMPANY_CAR_TAX_RISE_2030),
+            60_579,
+            -7_226.61,
+        ),
+    ],
+)
+def test_a_reform_of_who_is_liable_for_class_1_changes_pay(
+    age, price, reform, baseline_cost, expected_change
+):
+    simulation = Simulation(
+        situation=situation(2030, 60_000, age=age, price=price, emissions=0),
+        reform=reform,
+    )
+    assert values(simulation, "baseline_employer_cost", 2030) == pytest.approx(
+        [baseline_cost], abs=0.02
+    )
+    assert values(
+        simulation, "employer_ni_fixed_employer_cost_change", 2030
+    ) == pytest.approx([expected_change], abs=0.02)
+    # Full incidence: the reform's own employer cost is the baseline's.
+    assert values(simulation, "employer_cost", 2030) == pytest.approx(
+        [baseline_cost], abs=0.02
+    )
+    assert_cost_agreement(simulation, 2030)
+
+
+def test_the_baseline_cost_includes_the_reforms_labour_supply_response():
+    # The comparison holds earnings other than the employer NI response the same
+    # on both sides, so the rebuilt cost is current law's own cost plus the
+    # labour supply response and the 15% employer NI on it.
+    simulation = Simulation(
+        situation=situation(2030, 60_000, price=50_000, emissions=0),
+        reform={
+            **COMPANY_CAR_TAX_RISE_2030,
+            "gov.simulation.labour_supply_responses.income_elasticity": {
+                "2030-04-06.2100-12-31": -0.1
+            },
+        },
+    )
+    response = values(simulation, "employment_income_behavioral_response", 2030)
+    assert response[0] > 1
+    current_law_cost = values(simulation.baseline, "employer_cost", 2030)
+    assert current_law_cost == pytest.approx([68_814.60], abs=0.02)
+    for cost in ("baseline_employer_cost", "adjusted_employer_cost"):
+        assert values(simulation, cost, 2030) == pytest.approx(
+            current_law_cost + 1.15 * response, abs=0.02
+        )
