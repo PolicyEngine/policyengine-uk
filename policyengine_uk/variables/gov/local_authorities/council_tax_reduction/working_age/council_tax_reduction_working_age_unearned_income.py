@@ -49,8 +49,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "tax that the Welsh and earlier Scottish schemes disregard. It does "
         "not use this amount for their applicants with Universal Credit, "
         "whose income is the Secretary of State's figure plus the award (WSI "
-        "2013/3029 Sch 6 para 9; SSI 2012/303 reg 26), except where a caller "
-        "supplies the award in Scotland before April 2022. "
+        "2013/3029 Sch 6 para 9; SSI 2012/303 reg 26). "
         "Wales still counts Working Tax Credit in full; its "
         "Schedule 9 paragraph 58 disregard is not yet implemented (#2932)."
     )
@@ -117,10 +116,9 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # counted income that "is taxable under Part 5" of ITTOIA 2005 (SSI
         # 2021/249 reg 57(1)(o)), and the income the allowance relieves is not
         # charged to tax (ITTOIA 2005 ss. 783A(2), 783AG and 783AJ). Reg 39(1A)
-        # kept the gross rule from an applicant with an award. The income figure
-        # that replaces this one for a calculated award (reg 26) is worked out
-        # in council_tax_reduction_working_age_applicable_income. A supplied
-        # award keeps this route, so the taxable part counts for it here.
+        # kept the gross rule from an applicant with an award, supplied or
+        # calculated. council_tax_reduction_working_age_applicable_income uses
+        # the income figure for the award (reg 26) and not this amount.
         counts_taxable_part_only = is_scotland_scheme(
             benunit.household("country", period)
         ) & (
