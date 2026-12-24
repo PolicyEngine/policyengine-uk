@@ -10,6 +10,21 @@ UNROUNDED_INDICES = (
     "gov.economic_assumptions.yoy_growth.triple_lock",
 )
 
+# The year and level some indices are counted from, forwards and backwards. An
+# index with no entry is 1 in its series' first year. Later levels are rounded,
+# so counting from another level shifts the ratios between them, by up to
+# 0.0015%, and a limit that moves by pence can move a person across it. These
+# are the levels the indices had before CPI and RPI growth to 2021 was corrected
+# (#3244). A correction to growth up to the base year leaves them, and every
+# later level, as they were.
+INDEX_BASES = {
+    "gov.economic_assumptions.yoy_growth.obr.consumer_price_index": (2021, 1.29848),
+    "gov.economic_assumptions.yoy_growth.obr.rpi": (2021, 1.30407),
+    # These two read the previous year's CPI or RPI growth.
+    "gov.economic_assumptions.yoy_growth.obr.lagged_cpi": (2022, 1.29848),
+    "gov.economic_assumptions.yoy_growth.obr.private_pension_index": (2022, 1.05315),
+}
+
 
 def last_year(parameter: Parameter) -> int:
     """The first year whose 1 January reads the parameter's final value."""
@@ -70,9 +85,16 @@ def create_economic_assumption_indices(
             )
         else:
             start_year = int(descendant.values_list[-1].instant_str[:4])
-            values = {start_year: 1.0}
+            base_year, base_level = INDEX_BASES.get(full_name, (start_year, 1.0))
+            if not start_year <= base_year <= horizon:
+                base_year, base_level = start_year, 1.0
+            values = {base_year: base_level}
 
-            for year in range(start_year + 1, horizon + 1):
+            # Not rounded: under a reform with fast growth these are small.
+            for year in range(base_year, start_year, -1):
+                values[year - 1] = values[year] / (1 + descendant(year))
+
+            for year in range(base_year + 1, horizon + 1):
                 yoy_growth = descendant(year)
                 indices_value = values[year - 1] * (1 + yoy_growth)
                 # Rounding an earnings index down can put the projected
@@ -88,7 +110,7 @@ def create_economic_assumption_indices(
                 name=descendant.name.replace("yoy_growth", "indices"),
                 data={
                     "values": {
-                        f"{year}-01-01": value for year, value in values.items()
+                        f"{year}-01-01": values[year] for year in sorted(values)
                     },
                 },
             )
