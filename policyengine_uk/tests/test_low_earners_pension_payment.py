@@ -124,16 +124,40 @@ def test_it_reaches_income_and_spending_but_no_tax_or_benefit():
         )
 
 
-def test_marriage_allowance_does_not_raise_the_payment():
-    # s. 193A(2)(b)(i). The second spouse gets the Marriage Allowance, which
-    # wipes out the tax on £13,800 - £600 - £12,570 = £630. Without that
-    # reduction the £600 saved the full 20%, so nothing is due to them. The
-    # first spouse earns too little to pay tax: £120.
+def test_a_marriage_allowance_recipient_who_owes_no_tax_is_paid():
+    # The Marriage Allowance (£252) covers the tax on £13,800 less £12,570,
+    # £246, with or without the £600. It is in ITA 2007 Part 3 Chapter 3A,
+    # which s. 193A(2)(b) does not name, so the £600 saved nothing.
     people = [worker(9_000), worker(13_800)]
     simulation = simulate(2025, people, benunits=[["person_0", "person_1"]])
-    reduction = simulation.calculate("marriage_allowance_tax_reduction", 2025)
-    assert reduction[1] > 0
-    np.testing.assert_allclose(simulation.calculate(PAYMENT, 2025), [120, 0], atol=0.02)
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [120, 120], atol=0.02
+    )
+
+
+@pytest.mark.parametrize(
+    "region, expected",
+    [
+        ("LONDON", [514, 514, 514, 0]),
+        # Step 3 does not name the Scottish and Welsh rules, and the basic
+        # rate alone is less than net pay saved.
+        ("WALES", [0, 0, 514, 0]),
+    ],
+)
+def test_large_contributions_by_a_higher_rate_taxpayer(region, expected):
+    people = [
+        # Net pay saves £11,432, all the tax. Relief at source would give
+        # £10,000 and £9,730 x 20% from the higher limit: £11,946.
+        worker(60_000, 50_000),
+        # £9,432 against £9,000 + £4,730 x 20% = £9,946.
+        worker(55_000, 45_000),
+        # Never at the higher rate: £30,000 x 20% - £5,486.
+        worker(40_000, 30_000),
+        # Income stays over the allowance: the two are equal.
+        worker(60_000, 40_000),
+    ]
+    payment = simulate(2026, people, region).calculate(PAYMENT, 2026)
+    np.testing.assert_allclose(payment, expected, atol=0.05)
 
 
 def test_relief_at_source_does_not_use_up_net_pay_relief():
