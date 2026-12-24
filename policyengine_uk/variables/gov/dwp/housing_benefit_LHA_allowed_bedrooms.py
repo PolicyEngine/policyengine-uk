@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
     child_bedrooms,
 )
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
@@ -44,7 +47,7 @@ def housing_benefit_occupiers_total(benunit, period):
     count for each joint occupier they normally reside with, by default every
     one (see housing_benefit_other_occupiers)."""
     person = benunit.members
-    liable_family = person.benunit.any(person("is_liable_for_household_rent", period))
+    liable_family = person.benunit.any(liable_for_rent_or_site(person, period))
     # Reg 13D(12) excludes the other joint tenant, not an adult lodger
     # recorded in that tenant's unit. Count the lodger among the shared
     # occupiers instead of counting them a second time in their own unit.
@@ -54,7 +57,7 @@ def housing_benefit_occupiers_total(benunit, period):
         & hb_commercial_payer(person, period)
     )
     other = ~liable_family | lodger
-    is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
+    is_liable_claim = benunit.any(liable_for_rent_or_site(person, period))
     # HB Regs 2006 reg 21(3): a child or young person placed with the
     # claimant or partner as a foster child or for adoption does not occupy
     # the claimant's dwelling. Every limb names a placement "with the
