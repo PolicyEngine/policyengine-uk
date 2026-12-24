@@ -1,1 +1,1 @@
-An input dated before a growth series' first listed year now grows by that year's rate, so 2020 rail use, for example, grows 2.5433 times into 2021 instead of staying flat.
+For twelve growth series, such as rail journeys and GDP per person, an input dated before the first listed year now grows by that year's rate, so 2020 rail use grows 2.5433 times into 2021 instead of staying flat, and a dataset's UK totals now grow in step with its household amounts and weights from any year and under any reform.

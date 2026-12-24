@@ -40,10 +40,10 @@ FIRST_GROWTH_YEAR = {
     "obr.private_pension_index": 2020,
     # Generated: the previous year's earnings growth from 2022.
     "obr.lagged_average_earnings": 2022,
-    # Generated: the UK totals' growth, from the first year both of the
-    # series they combine cover.
+    # Generated: the UK totals' growth, from the first year in which either of
+    # the two indices they combine moves. CPI's index is 1 in 2009.
     "uk_totals.per_capita_gdp": 2021,
-    "uk_totals.consumer_price_index": 2021,
+    "uk_totals.consumer_price_index": 2010,
 }
 
 # Index levels are rounded to 5 decimal places as they cumulate, so a ratio
@@ -168,4 +168,90 @@ def test_direct_rail_input_dated_2020_grows_by_the_2021_step():
     )
     assert float(simulation.calculate("rail_usage", 2021)[0]) == pytest.approx(
         254.33, abs=0.01
+    )
+
+
+# Each UK total and the growth series of the household column it sums.
+UK_TOTALS = {
+    "uk_totals.per_capita_gdp": "obr.per_capita.gdp",
+    "uk_totals.consumer_price_index": "obr.consumer_price_index",
+}
+BASE_YEARS_ONLY = "2020-01-01.2023-12-31"
+UK_TOTAL_REFORMS = {
+    "current law": {},
+    "population from its base year": {"ons.population": {BASE_YEARS_ONLY: 0.03}},
+    "GDP and population from their base year": {
+        "obr.per_capita.gdp": {BASE_YEARS_ONLY: 0.03},
+        "ons.population": {BASE_YEARS_ONLY: 0.02},
+    },
+    "GDP, undated": {"obr.per_capita.gdp": 0.03},
+    "population, undated": {"ons.population": 0.01},
+    "CPI from 2018": {"obr.consumer_price_index": {"2018-01-01.2030-12-31": 0.05}},
+}
+
+
+def simulation_with_uk_totals(changes, year):
+    # £100 of wealth and of spending for each of 1,000 households, which are
+    # the whole UK.
+    return Simulation(
+        situation={
+            "people": {"adult": {"age": {year: 40}}},
+            "benunits": {"benunit": {"members": ["adult"]}},
+            "households": {
+                "household": {
+                    "members": ["adult"],
+                    "household_weight": {year: 1_000},
+                    "corporate_wealth": {year: 100},
+                    "uk_total_corporate_wealth": {year: 100_000},
+                    "health_consumption": {year: 100},
+                    "uk_total_health_consumption": {year: 100_000},
+                }
+            },
+        },
+        scenario=Scenario(
+            parameter_changes={YOY + name: change for name, change in changes.items()}
+        ),
+    )
+
+
+@pytest.mark.parametrize("reform", UK_TOTAL_REFORMS)
+def test_uk_totals_grow_as_the_columns_and_weights_they_sum(reform):
+    simulation = simulation_with_uk_totals(UK_TOTAL_REFORMS[reform], 2025)
+    tree = simulation.tax_benefit_system.parameters
+    for total, column in UK_TOTALS.items():
+        for year in range(2015, 2040):
+
+            def step(series):
+                levels = tree.get_child(INDICES + series)
+                return levels(f"{year + 1}-01-01") / levels(f"{year}-01-01")
+
+            # Each of the three levels is rounded to five decimals.
+            assert step(total) == pytest.approx(
+                step(column) * step("ons.population"), rel=3 * ROUNDING
+            ), (total, year)
+
+
+@pytest.mark.parametrize(
+    "reform, wealth, weight, health",
+    [
+        # CPI grew 0.6% in 2020. The other two indices start that year.
+        ("current law", 100, 1_000, 100.6),
+        ("population from its base year", 100, 1_000, 100.6),
+        ("GDP and population from their base year", 100, 1_000, 100.6),
+    ],
+)
+def test_uk_totals_dated_2019_stay_in_step_in_2020(reform, wealth, weight, health):
+    simulation = simulation_with_uk_totals(UK_TOTAL_REFORMS[reform], 2019)
+
+    def value(name):
+        return float(simulation.calculate(name, 2020)[0])
+
+    assert value("corporate_wealth") == pytest.approx(wealth, rel=1e-4)
+    assert value("household_weight") == pytest.approx(weight, rel=1e-4)
+    assert value("health_consumption") == pytest.approx(health, rel=1e-4)
+    assert value("uk_total_corporate_wealth") == pytest.approx(
+        wealth * weight, rel=1e-4
+    )
+    assert value("uk_total_health_consumption") == pytest.approx(
+        health * weight, rel=1e-4
     )

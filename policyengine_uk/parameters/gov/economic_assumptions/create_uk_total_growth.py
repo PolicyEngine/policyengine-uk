@@ -7,9 +7,20 @@ own growth and with population: (1 + column growth) x (1 + population growth)
 per-capita GDP, therefore grow with nominal GDP; those of spending, which grows
 with CPI, with CPI and population. Each series is generated before the index
 pass, so it gets its index like any other.
+
+The column and the weights are carried between years by their own indices,
+which can start in different years: CPI's in 2009, population's in 2020. An
+index doesn't move up to the year it starts in, so a series adds no growth here
+in those years either. The combined index starts with the earlier of the two.
+Then the total grows as the column and the weights do, from any year and under
+any reform.
 """
 
 from policyengine_core.parameters import Parameter, ParameterNode
+
+from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
+    index_start_year,
+)
 
 # Each generated series: the per-household growth it combines with population
 # growth, and its label.
@@ -19,8 +30,13 @@ UK_TOTAL_GROWTH = {
 }
 
 
-def _years(parameter: Parameter) -> list:
-    return [int(value.instant_str[:4]) for value in parameter.values_list]
+def _last_year(parameter: Parameter) -> int:
+    return max(int(value.instant_str[:4]) for value in parameter.values_list)
+
+
+def _index_growth(parameter: Parameter, year: int) -> float:
+    """How much the series' own index grows into the year."""
+    return parameter(year) if year > index_start_year(parameter) else 0
 
 
 def add_uk_total_growth(parameters: ParameterNode) -> ParameterNode:
@@ -29,13 +45,15 @@ def add_uk_total_growth(parameters: ParameterNode) -> ParameterNode:
     node = ParameterNode(name="gov.economic_assumptions.yoy_growth.uk_totals", data={})
     for name, (path, label) in UK_TOTAL_GROWTH.items():
         per_household = yoy_growth.get_child(path)
-        # From the first year both series cover. A series that ends early holds
-        # its last rate, as the index pass reads it.
-        first = max(min(_years(per_household)), min(_years(population)))
-        last = max(max(_years(per_household)), max(_years(population)))
+        # A series that ends early holds its last rate, as the index pass reads
+        # it.
+        base = min(index_start_year(per_household), index_start_year(population))
+        last = max(_last_year(per_household), _last_year(population))
         values = {
-            f"{year}-01-01": (1 + per_household(year)) * (1 + population(year)) - 1
-            for year in range(first, last + 1)
+            f"{year}-01-01": (1 + _index_growth(per_household, year))
+            * (1 + _index_growth(population, year))
+            - 1
+            for year in range(base + 1, last + 1)
         }
         node.add_child(
             name,
@@ -50,9 +68,9 @@ def add_uk_total_growth(parameters: ParameterNode) -> ParameterNode:
                     "values": values,
                     "metadata": {
                         # Anchor the index at 1 on 1 January of the year
-                        # before, so it includes the first growth, as the
-                        # index of the column it sums does (#2692).
-                        "index_base_year": first - 1,
+                        # before the first growth, so it includes that growth
+                        # (#2692).
+                        "index_base_year": base,
                         "unit": "/1",
                         "label": label,
                     },

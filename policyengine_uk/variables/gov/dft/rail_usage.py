@@ -7,8 +7,9 @@ class rail_usage(Variable):
         "Rail usage quantity in base year (2020) price terms. "
         "Should be provided by policyengine-uk-data, derived from "
         "rail_subsidy_spending / fare_index at survey year. "
-        "Projected by ORR passenger journeys per person, held flat from "
-        "2026-27."
+        "Projected by ORR passenger journeys per person. Total journeys are "
+        "held flat from 2026-27, so usage per household then falls slightly "
+        "each year as the population grows."
     )
     entity = Household
     definition_period = YEAR

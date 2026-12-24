@@ -12,15 +12,24 @@ is 1 there instead, and its first step is the first listed growth (#2692).
 `obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
 `obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
 `obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
-`ons.population` and the two `uk_totals` series set it to 2020,
+`ons.population` and `uk_totals.per_capita_gdp` set it to 2020,
 `obr.private_pension_index` to 2019 and `obr.lagged_average_earnings` to
-2021. Only an input dated before the first growth year reads that step. If a
-reform states growth in or before that year, the index is 1 in the reform's
-first year, as for a series without the setting.
+2021. Only an input dated before the first growth year reads that step. A
+reform that states growth in or before the base year (2020, say) moves the
+start: the index is 1 in the reform's first year, as for a series without the
+setting. A reform that starts later, in the first growth year, doesn't.
+
+The two `uk_totals` series combine a column's growth with population growth,
+each as its own index has it: no growth up to the year in which that index is
+1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
+population joins it from 2021. A UK total then keeps step with the household
+amounts and weights it sums, from any year and under any reform.
 
 Index levels are rounded to five decimals, so the ratio of two later levels
 can differ from the listed growth by up to about 2 parts in 100,000. An input
-supplied for one year and read in a later one grows by that ratio. Dataset
+supplied for one year and read in a later one grows by that ratio. A property
+value that close to a price limit can land on the other side of it, and the
+tax bill then moves by the whole step at that limit. Dataset
 projection multiplies by the growth rates themselves. The exception is
 residential property, which reads the `obr.house_prices` index.
 
@@ -279,7 +288,7 @@ The additional indices have their own source limits:
 | Salary-sacrifice pension contributions | `indices.obr.average_earnings` | Earnings growth has source values through 2073; its cumulative index compounds through 2074. |
 | Water and sewerage charges | `indices.ofwat.water_bills` | Raw growth ends in 2029 at 5.0%; that rate carries into later years when the cumulative index is generated, through 2074. |
 | Housing service charges | `indices.obr.lagged_average_earnings` | Lagged growth is generated through 2074 from the preceding year's earnings; its cumulative index compounds through 2074. |
-| Rail usage | `gov.dft.rail.ridership_index` | The source cumulative index ends in 2029 at 1.044. Its terminal level stays flat, so the projection ratio is one in 2031 and 2032. |
+| Rail usage | `indices.orr.per_capita.rail_passenger_journeys` | Growth in journeys per person. Total journeys are held flat from 2026-27, so a household's usage falls as the population grows: 100 in 2030 is 99.76 in 2031. |
 
 The `indices.*` paths in this table are relative to
 `gov.economic_assumptions`. Source dates remain distinct from the later dates
