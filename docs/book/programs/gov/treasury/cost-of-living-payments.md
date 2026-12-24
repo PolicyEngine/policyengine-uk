@@ -205,7 +205,7 @@ payment to each person and the pensioner payment to the household.
 |--------|---------|---------|---------------------|
 | Means-tested CoL Payment | £650 (two instalments) | £900 (three instalments) | Universal Credit, Pension Credit, income-based JSA, income-related ESA or Income Support; or Child Tax Credit or Working Tax Credit and none of those (an award of at least £26 for the year in 2022-23) |
 | Pensioner CoL Payment    | £300 | £300 | Winter Fuel Payment recipients |
-| Disability CoL Payment   | £150 | £150 | DLA, PIP, Attendance Allowance or Armed Forces Independence Payment |
+| Disability CoL Payment   | £150 | £150 | DLA, PIP, Attendance Allowance, Armed Forces Independence Payment, Adult Disability Payment or Child Disability Payment |
 
 From 2024-01-01 the amounts read zero, so the one-off payments don't
 extrapolate forward. The amounts also read zero before 2022, so although the
@@ -246,8 +246,8 @@ The model holds yearly amounts, so it tests receipt of each benefit and tax
 credit over the year rather than in the month ending with each qualifying
 day, and compares each tax credit's yearly award with the £26 minimum. It
 has no variables for the other disability benefits that Parliament listed
-in section 5(2) (constant attendance allowance, Adult Disability Payment, Child Disability
-Payment and the mobility supplement), so it pays no disability
+in section 5(2) (constant attendance allowance and the mobility
+supplement), so it pays no disability
 payment to someone who gets only those.
 
 ## References
