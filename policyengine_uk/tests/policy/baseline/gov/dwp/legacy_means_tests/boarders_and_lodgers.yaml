@@ -729,6 +729,16 @@
       family:
         council_tax_reduction_applicable_income: 17_200
 
+- name: A supplied rent tax does not need another household to report taxable rent
+  # No earnings to remove. With the rent tax supplied directly and no
+  # breakdown of receipts, the same £100 applies without earnings.
+  period: 2026
+  input:
+    age: 40
+    rent_a_room_income_tax_after_reductions: 100
+  output:
+    rent_a_room_income_tax_without_earnings: 100
+
 - name: The same head in her own benefit unit counts the lodger couple's rent in both measures
   # The control: the head is her own benefit unit's claimant, over State
   # Pension age, so the legacy measure and council tax reduction both

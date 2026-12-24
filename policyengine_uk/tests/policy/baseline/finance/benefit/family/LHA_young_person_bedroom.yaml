@@ -342,15 +342,17 @@
     housing_benefit_LHA_allowed_bedrooms: [2, 1]
     housing_benefit_LHA_category: [C, B]
 
-- name: A member who heads the household but does not claim adds no Universal Credit bedroom
+- name: A liable household head who does not claim adds no Universal Credit bedroom
   period: 2025
   input:
     people:
       mother:
         age: 45
+        is_liable_for_household_rent: true
         is_parent: true
       son:
         age: 20
+        is_liable_for_household_rent: true
         current_education: NOT_IN_EDUCATION
         is_household_head: true
     benunits:
@@ -366,8 +368,7 @@
     is_resolved_household_head: [false, true]
     is_claimant_or_partner: [true, false]
     is_qualifying_young_person_for_universal_credit: [false, false]
-    # The formula reads the son, as household head, as the householder in
-    # whose name the home is rented. He does not claim, so he is not a
+    # The son is a joint tenant. He does not claim, so he is not a
     # renter (Sch 4 paras 1(2) and 9(1)(a)). Aged 20 and not in education, he
     # is not a qualifying young person (para 9(1)(b)). Liable for his
     # occupation, he is not a non-dependant (para 9(2)(d)). Only the renter's

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class housing_benefit_savings_credit_only_income(Variable):
@@ -51,6 +52,9 @@ class housing_benefit_savings_credit_only_income(Variable):
     )
 
     def formula(benunit, period, parameters):
+        def exactly(variable):
+            return exact_amount(benunit(variable, period))
+
         # SI 2006/214 reg 27(1) and (3) (NI: SR 2006/406 reg 25): the
         # Secretary of State's assessment of net income for the award, less
         # the war pension income it counts: the model takes the authority to
@@ -59,19 +63,17 @@ class housing_benefit_savings_credit_only_income(Variable):
         # modify the Pension Service's figure for that).
         pension_credit_income = max_(
             0,
-            benunit("pension_credit_income", period)
-            - benunit("pension_credit_war_pension_income", period),
+            exactly("pension_credit_income")
+            - exactly("pension_credit_war_pension_income"),
         )
         # Reg 27(4)(a): the savings credit payable. A savings-credit-only
         # award pays only the savings credit, so this is the Pension Credit
         # paid (under the Pension Credit freeze, the frozen amount).
-        savings_credit_payable = benunit("pension_credit", period)
+        savings_credit_payable = exactly("pension_credit")
         # Reg 27(4)(b): childcare charges taken into account under reg
         # 30(1)(c), here as the general route deducts them; the reg 31 work
         # condition and the reg 30(1)(c) cap at earnings are not modelled.
-        childcare = benunit(
-            "housing_benefit_applicable_income_childcare_element", period
-        )
+        childcare = exactly("housing_benefit_applicable_income_childcare_element")
         # Reg 27(4)(c)(i) and (d) (NI: reg 25(4)(c)(i) and (d)): the
         # Secretary of State's figure is after the SPC Regs 2002 Sch VI
         # earnings disregards (pension_credit_earnings_disregard), so only the
@@ -84,22 +86,20 @@ class housing_benefit_savings_credit_only_income(Variable):
         # independently modify the Pension Credit assessment. This route
         # has no specified-accommodation disregard.
         lone_parent = benunit("is_lone_parent", period)
-        permitted = max_(benunit("housing_benefit_permitted_work_disregard", period), 0)
-        standard = benunit(
-            "housing_benefit_applied_standard_earnings_disregard", period
-        )
+        permitted = max_(exactly("housing_benefit_permitted_work_disregard"), 0)
+        standard = exactly("housing_benefit_applied_standard_earnings_disregard")
         additional = max_(
-            0, benunit("housing_benefit_applicable_income_disregard", period) - standard
+            0, exactly("housing_benefit_applicable_income_disregard") - standard
         )
         higher_standard = where(
             lone_parent | (permitted > 0),
-            max_(0, standard - benunit("pension_credit_earnings_disregard", period)),
+            max_(0, standard - exactly("pension_credit_earnings_disregard")),
             0,
         )
         # Reg 27(4)(c)(ii): Pension Credit counts spousal maintenance in full
         # (SPC Regs 2002 reg 15(5)(d)), so the higher amount Housing Benefit
         # disregards is all of its Sch 5 para 20 disregard.
-        maintenance = benunit("housing_benefit_maintenance_disregard", period)
+        maintenance = exactly("housing_benefit_maintenance_disregard")
         disregard = higher_standard + additional + maintenance
         return max_(
             0,

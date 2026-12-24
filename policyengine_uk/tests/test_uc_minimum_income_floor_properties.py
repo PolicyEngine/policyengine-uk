@@ -52,10 +52,13 @@ lawful, non-monotonicity.
 """
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 PROPERTY_SETTINGS = settings(
     max_examples=10,
@@ -296,6 +299,34 @@ SELF_EMPLOYED_NI = (
     "gov.dwp.universal_credit.means_test.minimum_income_floor."
     "self_employed_national_insurance"
 )
+ADDITIONAL_RATE = "gov.hmrc.national_insurance.class_1.rates.employee.additional"
+
+# Ordinary minimum-wage thresholds never reach the additional Class 1 band.
+# Override the gross floor to put £1,000 above the limit on each payday.
+ABOVE_UPPER_LIMIT = [
+    dict(
+        adults=[dict(age=40, uc_minimum_income_floor_gross=62_269.96)],
+        children=[],
+        tenure="OWNED_OUTRIGHT",
+        rent=0,
+        region="NORTH_EAST",
+    )
+]
+
+
+def test_employee_deduction_applies_a_one_year_reform_in_the_right_tax_year():
+    reform = {
+        SELF_EMPLOYED_NI: {"2024": False, "2025": False},
+        ADDITIONAL_RATE: {"2024": 0},
+    }
+    deductions = []
+    for year in (2024, 2025):
+        sim = Simulation(situation=situation(ABOVE_UPPER_LIMIT, year), reform=reform)
+        deductions.append(
+            sim.calculate("uc_minimum_income_floor_national_insurance", year)[0]
+        )
+    # £37,700 at 8% in both years, plus £12,000 at 2% only in 2025-26.
+    np.testing.assert_allclose(deductions, [3_016, 3_256], atol=0.01)
 
 
 # A 66-year-old in 2026 reaches State Pension age (66 and 1 month) after 6
@@ -360,10 +391,15 @@ LONE_PARENT_16_HOURS = [
 @example(units=LONE_PARENT_16_HOURS, year=2022, self_employed=True)
 @example(units=LONE_PARENT_16_HOURS, year=2023, self_employed=True)
 @example(units=LONE_PARENT_16_HOURS, year=2019, self_employed=True)
+@example(units=ABOVE_UPPER_LIMIT, year=2022, self_employed=False)
+@example(units=ABOVE_UPPER_LIMIT, year=2024, self_employed=False)
+@example(units=ABOVE_UPPER_LIMIT, year=2025, self_employed=False)
 def test_notional_deductions_equal_tax_on_threshold_as_only_income(
     units, year, self_employed
 ):
     reform = {SELF_EMPLOYED_NI: {"2013-01-01.2100-12-31": self_employed}}
+    if year in (2024, 2025):
+        reform[ADDITIONAL_RATE] = {"2024": 0}
     v = calculate(units, year, reform=reform)
     adults = v["age"] >= 16
     gross = v["uc_minimum_income_floor_gross"][adults]
@@ -389,7 +425,8 @@ def test_notional_deductions_equal_tax_on_threshold_as_only_income(
                 "region": {year: "SCOTLAND" if in_scotland else "NORTH_EAST"},
             }
     alone = Simulation(
-        situation={"people": people, "benunits": benunits, "households": households}
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
     )
     employee = np.arange(len(people)) % 2 == 0
     np.testing.assert_allclose(

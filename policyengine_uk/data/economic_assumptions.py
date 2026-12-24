@@ -18,7 +18,9 @@ from policyengine_uk.data.isa_income import (
     legacy_projection_source,
     ordinary_interest,
 )
+from policyengine_uk.data.entity_contract import align_years
 
+import copy
 import hashlib
 from types import MappingProxyType
 
@@ -30,6 +32,7 @@ import numpy as np
 import pandas as pd
 import logging
 
+from policyengine_uk.utils.state_pension import SPLIT_INPUTS
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.utils.stored_draws import (
     STUDENT_LOAN_TAKE_UP,
@@ -166,8 +169,8 @@ def growth_rate(
 #
 # Past this year policyengine-core serves each stored input from the last
 # projected year. An input whose variable has a formula is calculated by it
-# instead (pension_credit_reported_capital reads benunit_reported_capital,
-# which the Enhanced FRS does not store, so it falls to -1); one whose
+# instead (the complete pension_credit_reported_capital override defaults
+# to -1, while financial observations are assessed separately); one whose
 # variable has an `uprating` attribute is scaled by that index; any other,
 # rent and council tax among them, is held at its last projected value.
 # Simulation grows the household totals in STORED_HOUSEHOLD_TOTALS itself.
@@ -211,11 +214,31 @@ DATASET_UPRATING_EXCLUSIONS = DECLARED_ENERGY_INPUTS
 BEREAVEMENT_SPLIT_INPUTS = frozenset(
     {"war_widows_pension_reported", "widowed_parents_allowance_reported"}
 )
-# Inputs that describe only the year they are stored for, so are not carried
-# into projected years. Unused annual allowance comes from the three tax years
-# before this one (Finance Act 2004 s. 228A), a window that moves each year; a
-# projected year uses the variable's own estimate instead (#2523).
-YEAR_SPECIFIC_INPUTS = frozenset({"unused_pension_annual_allowance"})
+# Keep each year's own observations unchanged. Uprating never grows these
+# inputs from the previous year: a year keeps the value it stores, and a year
+# without one uses the variable's estimate. extend_single_year_dataset deletes
+# them from the later copies it makes. A caller that copies and relabels a year
+# itself must delete them too, or use extend_single_year_dataset; otherwise the
+# copy keeps the earlier year's value. Unused annual allowance comes from a
+# moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# A Childcare Grant assessment applies to one academic year. Without a
+# fresh assessment the grant uses the household income proxy (#2604). A
+# payroll tax report is the tax on that year's wages, so a projected year, with
+# its own wages, uses the estimate too (#2108). A UC migration assessment
+# belongs to the year its first assessment period starts (#1912).
+YEAR_SPECIFIC_INPUTS = frozenset(
+    {
+        "childcare_grant_assessed_dependants_income",
+        "employment_income_tax_paid",
+        "uc_migration_claim",
+        "uc_migration_first_assessment_start",
+        "uc_migration_income_deduction",
+        "uc_migration_indicative_amount",
+        "uc_migration_maximum_amount",
+        "uc_migration_total_legacy_amount",
+        "unused_pension_annual_allowance",
+    }
+)
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
@@ -265,7 +288,11 @@ ENERGY_PRICE_SERIES = {
 }
 RESIDENTIAL_PROPERTY_INPUTS = (
     "main_residence_value",
+    "main_residence_land_value",
     "other_residential_property_value",
+    # The let part of other_residential_property_value. One ratio for the
+    # part and its total keeps the part within the total in every year.
+    "buy_to_let_property_value",
 )
 
 
@@ -365,6 +392,14 @@ def extend_single_year_dataset(
     for year in range(start_year, end_year + 1):
         next_year = dataset.copy()
         next_year.time_period = str(year)
+        # The first copy holds the observed year. Only later copies inherit
+        # inputs that belong exclusively to that year.
+        if year > start_year:
+            for table in next_year.tables:
+                for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
+                    table.columns
+                ):
+                    del table[name]
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
     return apply_uprating(
@@ -372,6 +407,147 @@ def extend_single_year_dataset(
         tax_benefit_system_parameters=tax_benefit_system_parameters,
         copy=False,
     )
+
+
+def _release_from_url_cache(singles: list[UKSingleYearDataset]) -> None:
+    """Stop caching each URL dataset that shares a table with ``singles``.
+
+    A Simulation caches the dataset it builds for an ``hf://`` or ``gs://``
+    source and gives that same object to every Simulation from the source as
+    ``Simulation.dataset`` (``_url_dataset_cache``). The cache must hold
+    current law's projection, so a dataset about to change in place leaves
+    it first. Simulations that already hold the dataset keep it, and the next
+    Simulation from the source builds current law's projection again.
+    """
+    # Read at call time: tests replace the module's cache.
+    import policyengine_uk.simulation as simulation_module
+
+    held = {id(table) for single in singles for table in single.tables}
+    cache = simulation_module._url_dataset_cache
+    for key, cached in list(cache.items()):
+        if any(
+            id(table) in held
+            for year in cached.datasets.values()
+            for table in year.tables
+        ):
+            del cache[key]
+
+
+def _release_years_from_url_cache(dataset: UKMultiYearDataset) -> None:
+    """Stop caching a URL dataset whose years ``dataset`` is about to replace.
+
+    ``reset_uprating`` puts new years in the dataset's own mapping and changes
+    no table, so only a cached dataset with that same mapping changes. One that
+    shares years or tables with it keeps them, and stays in the cache.
+    """
+    # Read at call time: tests replace the module's cache.
+    import policyengine_uk.simulation as simulation_module
+
+    cache = simulation_module._url_dataset_cache
+    for key, cached in list(cache.items()):
+        if cached.datasets is dataset.datasets:
+            del cache[key]
+
+
+def _materialize_in_place_enum_tables(
+    dataset: UKSingleYearDataset | UKMultiYearDataset,
+) -> None:
+    """Store decoded enum columns in the tables that uprating changes in place.
+
+    A Simulation keeps each enum column of its dataset as int16 codes and
+    lists the column in ``_enum_columns``. The ``person``, ``benunit`` and
+    ``household`` properties of such a dataset return decoded copies, so an
+    assignment such as ``current_year.household["rent"] = ...`` changes only
+    the copy. Decoding the codes into the stored tables, and dropping them from
+    ``_enum_columns``, makes those properties return the stored tables. It
+    first takes the dataset out of the URL dataset cache
+    (``_release_from_url_cache``).
+    """
+    singles = (
+        list(dataset.datasets.values())
+        if isinstance(dataset, UKMultiYearDataset)
+        else [dataset]
+    )
+    # Before any table changes, so the URL cache keeps current law's data.
+    _release_from_url_cache(singles)
+    for single in singles:
+        decoded = set()
+        for table_name in single.table_names:
+            table = getattr(single, f"_{table_name}")
+            columns = single._enum_columns.keys() & set(table.columns)
+            if columns:
+                # The setter also refreshes single.tables.
+                setattr(single, table_name, single._decode_enum_df(table))
+                decoded |= columns
+        # Decode every table before dropping a column from the mapping. A
+        # year that align_years without in_place copied shares the original's
+        # mapping: Simulation.dataset holds such copies when it was built
+        # from an encoded dataset whose years align_years changed. So this
+        # assigns a new mapping rather than deleting from it, and the
+        # original keeps its codes and the mapping that decodes them.
+        if decoded:
+            single._enum_columns = {
+                column: values
+                for column, values in single._enum_columns.items()
+                if column not in decoded
+            }
+
+
+def _check_year_labels(
+    current_year: UKSingleYearDataset, previous_year: UKSingleYearDataset
+) -> None:
+    """Refuse a year whose rows the year before cannot supply by index label.
+
+    Uprating stores each column it grows by label as the previous year's
+    column, which pandas aligns to the current table's index by label. Where
+    the two indexes differ and the previous one repeats a label, pandas
+    raises; where the previous one lacks a current label (as pandas looks
+    labels up), the row gets NaN and ``validate`` raises. Both happen part
+    way through: after the URL cache release, and usually after other writes.
+    So this raises ``ValueError``, naming the table and both years, before
+    anything changes. It reads the stored tables' indexes, so encoded enum
+    columns stay encoded.
+
+    An equal index passes, and so do a subset of the previous labels and the
+    same labels in another order where the previous labels are unique. The
+    check reads indexes, not columns, so it also refuses a table that holds no
+    column grown by label (a benefit unit table of ids alone), which would
+    uprate without error. It does not catch every failure after a write:
+    writers that write by position can still fail or take other rows' values,
+    and an empty current table passes where the previous labels are unique (a
+    write by label then gives it the previous labels, NaN in its other
+    columns). Where pandas cannot compare the two indexes at all, as with a
+    multi-level previous index deeper than the current one, pandas' own error
+    propagates from here, before any change. A shallower multi-level previous
+    index is compared on the current labels' leading levels, so the check
+    passes where those match, and two current rows can then take one previous
+    row's value, as before.
+    """
+    current_period = current_year.time_period
+    previous_period = previous_year.time_period
+    for table_name in current_year.table_names:
+        current = getattr(current_year, f"_{table_name}").index
+        previous = getattr(previous_year, f"_{table_name}").index
+        if previous.equals(current):
+            continue
+        if not previous.is_unique:
+            reason = (
+                f"{previous_period}'s index repeats labels and differs from "
+                f"{current_period}'s"
+            )
+        else:
+            missing = int((previous.get_indexer(current) < 0).sum())
+            if not missing:
+                continue
+            reason = (
+                f"{missing} of its {len(current)} index labels "
+                f"{'is' if missing == 1 else 'are'} not in {previous_period}'s index"
+            )
+        raise ValueError(
+            f"The {table_name} table of {current_period} cannot be uprated from "
+            f"the {table_name} table of {previous_period}: {reason}. Uprating "
+            "grows each row from the row with its label in the year before."
+        )
 
 
 def apply_uprating(
@@ -386,6 +562,19 @@ def apply_uprating(
 
     if copy:
         dataset = dataset.copy()
+    # Each year grows from the previous one row by row, so every year's rows
+    # must name the same records in the same order. align_years checks every
+    # year before it reorders or relabels any, so a refusal leaves the
+    # dataset as it was, and afterwards every year holds the first year's
+    # index labels.
+    align_years(dataset, in_place=True)
+    # After align_years every year's index equals the first year's, so this
+    # check passes and only backs it up. It reads every year the loop grows
+    # before any is decoded or uprated.
+    for year in sorted(dataset.datasets)[1:]:
+        _check_year_labels(dataset.datasets[year], dataset.datasets[year - 1])
+    # Every year then holds names, as a copy does, before any is changed.
+    _materialize_in_place_enum_tables(dataset)
 
     first_year = min(dataset.datasets.keys())
     for year in dataset.datasets.keys():
@@ -422,6 +611,13 @@ def apply_single_year_uprating(
     # projected data describe (apply_uprating passes the dataset's first
     # year); without it, the previous year is taken as that year.
 
+    # Before any write, the enum decoding and the URL cache release among
+    # them, so a refused year is left as it was.
+    _check_year_labels(current_year, previous_year)
+
+    # Writes below go through current_year's table properties.
+    _materialize_in_place_enum_tables(current_year)
+
     projection = parameters.get_child(CGT_INDEX_PATH).metadata["projection"]
     if "base_year" in projection and any(
         variable in previous_year.person.columns for variable in CGT_DATASET_INPUTS
@@ -440,15 +636,8 @@ def apply_single_year_uprating(
                 f"not {source_year}–{target_year}."
             )
 
-    # Year-specific inputs are dropped from every projected year.
-    for table_name in current_year.table_names:
-        table = getattr(current_year, table_name)
-        stored = [name for name in YEAR_SPECIFIC_INPUTS if name in table.columns]
-        if stored:
-            table.drop(columns=stored, inplace=True)
-
-    # First, apply standard variable-YoY growth based uprating.
-
+    # Extension has already removed inherited year-specific inputs. Any
+    # remaining values belong to this year, including after reset_uprating.
     savings_rule = uniform_savings_income_projection(
         [
             previous_year.savings_income_projection,
@@ -461,6 +650,8 @@ def apply_single_year_uprating(
             parameters, index_name, current_year.time_period, savings_rule
         )
         for variable in variables:
+            if variable in YEAR_SPECIFIC_INPUTS:
+                continue
             for table_name, df in zip(current_year.table_names, current_year.tables):
                 if variable in df.columns:
                     prev_year_value = getattr(previous_year, table_name)[variable]
@@ -534,7 +725,7 @@ def apply_single_year_uprating(
         for variable, index_name in _unmapped_uprating_indices(uprating).items():
             # Handled above for new additive data; deliberately unchanged for
             # legacy gross data, whose exemption never had this new index.
-            if variable == ISA_INTEREST:
+            if variable == ISA_INTEREST or variable in YEAR_SPECIFIC_INPUTS:
                 continue
             for table_name in current_year.table_names:
                 table = getattr(current_year, table_name)
@@ -712,12 +903,14 @@ def uprate_council_tax(
 ):
     # Uprate council tax for a single year dataset.
     #
-    # Each country's series is the growth in its council tax receipts: the
+    # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
     # grows by receipts growth net of the weights' growth. A country's
     # weighted total then grows by its receipts growth. Growing the bills by
     # receipts growth counted the growth in households twice (#2067).
+    # The Scottish inputs for 2025 and 2026 include weight growth so that
+    # dividing it out gives the published Band D bill growth.
 
     council_tax = parameters.gov.economic_assumptions.yoy_growth.obr.council_tax
     region = pd.Series(np.asarray(current_year.household["region"]).astype(str))
@@ -1043,20 +1236,65 @@ def uprate_student_loan_plans(
 def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
-    # Remove all uprating from the dataset.
+    """Reset to the first year without carrying year-specific observations."""
+    for year, current in dataset.datasets.items():
+        for name, table in zip(current.table_names, current.tables):
+            repeated = YEAR_SPECIFIC_INPUTS.intersection(
+                table.columns[table.columns.duplicated()]
+            )
+            if repeated:
+                raise ValueError(
+                    f"The {name} table for {year} stores {sorted(repeated)} "
+                    "more than once."
+                )
+    first_year = min(dataset.years)
+    base = dataset[first_year]
+    # Only years contributing observations need to match the base records.
+    observed = {
+        year: current
+        for year, current in dataset.datasets.items()
+        if year != first_year
+        and any(YEAR_SPECIFIC_INPUTS.intersection(t.columns) for t in current.tables)
+    }
+    aligned = dataset
+    if observed:
+        # Keep this dataset's year keys: a year's time_period can be edited.
+        view = copy.copy(dataset)
+        view.datasets = {first_year: base, **observed}
+        aligned = align_years(view)
 
-    first_year = min(dataset.datasets.keys())
-    for year in dataset.datasets:
-        if year != first_year:
-            dataset.datasets[year] = dataset.datasets[first_year].copy()
-            dataset.datasets[year].time_period = str(year)
+    resets = {}
+    for year, current in dataset.datasets.items():
+        if year == first_year:
+            continue
+        reset = base.copy()
+        reset.time_period = str(year)
+        # Write to the backing tables. Enum properties can return decoded copies.
+        for name, target, source in zip(
+            reset.table_names, reset.tables, current.tables
+        ):
+            # Reset replaces the demographics. Never transplant a fitted split.
+            target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
+            for column in YEAR_SPECIFIC_INPUTS:
+                if column in source:
+                    target[column] = getattr(aligned[year], name)[column]
+                elif column in target:
+                    del target[column]
+        resets[year] = reset
 
+    # Every year is ready, so a failure above leaves the dataset as it was.
+    if resets:
+        _release_years_from_url_cache(dataset)
+    dataset.datasets.update(resets)
     return dataset
 
 
 def reset_growthfactor_uprating(
     dataset: UKMultiYearDataset,
 ):
+    # Later years copy the first year's amounts row by row, so every year's
+    # rows must name the same records in the same order.
+    align_years(dataset, in_place=True)
     uprating = _uprating_index_map()
 
     growthfactor_uprated_variables = {

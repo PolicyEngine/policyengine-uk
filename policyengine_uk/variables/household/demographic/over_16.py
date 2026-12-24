@@ -5,7 +5,7 @@ import pandas as pd
 class over_16(Variable):
     value_type = bool
     entity = Person
-    label = "Whether the person is over 16"
+    label = "Whether the person is aged 16 or older"
     definition_period = YEAR
 
     def formula(person, period, parameters):
