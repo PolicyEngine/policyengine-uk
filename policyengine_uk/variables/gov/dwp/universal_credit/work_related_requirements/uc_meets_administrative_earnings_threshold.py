@@ -1,13 +1,18 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.uc_earnings_threshold import year_at_earnings_threshold
+from policyengine_uk.utils.uc_earnings_threshold import (
+    as_entered,
+    minimum_wage_in_october,
+    year_at_weekly_threshold,
+)
 from policyengine_uk.utils.uc_work_related_requirements import claimants
 
 
 def meets_threshold(person, period, parameters, single, couple):
-    """Reg. 99(6), given the weekly amounts for one claimant and a couple."""
-    single = year_at_earnings_threshold(single, period.start.year)
-    couple = year_at_earnings_threshold(couple, period.start.year)
+    """Reg. 99(6), given the weekly amounts for one claimant and a couple, as
+    exact fractions."""
+    single = year_at_weekly_threshold(single, period.start.year)
+    couple = year_at_weekly_threshold(couple, period.start.year)
     rules = threshold_rules(period, parameters)
     # A partner who cannot be a joint claimant is still a member of the couple.
     member = person("is_uc_assessed_claimant", period)
@@ -42,8 +47,10 @@ class uc_meets_administrative_earnings_threshold(Variable):
         "combined employed earnings reach the threshold for a couple. The "
         "Secretary of State must not then impose a work search requirement. "
         "The thresholds are the pay for 18 and 29 hours a week at the "
-        "national living wage since 13 May 2024. Each year uses the rules in "
-        "force on 6 October, halfway through it. For 2015-16 that is a "
+        "national living wage since 13 May 2024. From November 2015 until 26 "
+        "September 2022 a member of a couple could not reach the threshold "
+        "by their own earnings, only by the couple's. Each year uses the "
+        "rules in force on 6 October, halfway through it. For 2015-16 that is a "
         "comparison of weekly earnings, which a monthly one replaced in "
         "November 2015."
     )
@@ -72,21 +79,20 @@ class uc_meets_administrative_earnings_threshold(Variable):
             person,
             period,
             parameters,
-            single=allowance.amount_over_25 + addition.single,
-            couple=allowance.couple + addition.couple,
+            single=as_entered(allowance.amount_over_25) + as_entered(addition.single),
+            couple=as_entered(allowance.couple) + as_entered(addition.couple),
         )
 
     def formula_2022(person, period, parameters):
         hours = threshold_rules(period, parameters).hours
         # "The hourly rate set out in regulation 4" is the national living
         # wage, the scale's top rate, whatever the claimant's age.
-        national_living_wage = parameters(
-            period
-        ).gov.hmrc.minimum_wage.non_apprentice.amounts[-1]
+        wage, _ = minimum_wage_in_october(period, parameters)
+        national_living_wage = as_entered(wage.amounts[-1])
         return meets_threshold(
             person,
             period,
             parameters,
-            single=national_living_wage * hours.single,
-            couple=national_living_wage * hours.couple,
+            single=national_living_wage * as_entered(hours.single),
+            couple=national_living_wage * as_entered(hours.couple),
         )
