@@ -299,11 +299,12 @@ EXEMPT = {
         ("<module>", "hash library"): 1,
         ("fetch", "hash use"): 1,
     },
-    # SHA-256 of policyengine-core's own files, compared for equality to
-    # decide whether a prepared baseline still belongs to the code that uses it.
+    # SHA-256 of the model's and policyengine-core's own files, compared for
+    # equality to decide whether a prepared baseline still belongs to the code
+    # that uses it.
     "utils/prepared_baseline.py": {
         ("<module>", "hash library"): 1,
-        ("_core_fingerprint", "hash use"): 1,
+        ("_package_fingerprint", "hash use"): 1,
     },
 }
 # One reviewed sampling tool. Simulation.subsample draws households when a

@@ -470,6 +470,7 @@ class Simulation(CoreSimulation):
                 trace=trace,
                 capital_gains_projection=capital_gains_projection,
                 baseline_class=type(self),
+                baseline_options=self._baseline_options,
             )
         self._defer_uc_health_warning = True
         self._cgt_input_provenance = {}
@@ -625,6 +626,7 @@ class Simulation(CoreSimulation):
                     trace=trace,
                     capital_gains_projection=capital_gains_projection,
                     baseline_class=type(self),
+                    baseline_options=self._baseline_options,
                 )
         else:
             # Finish framework input invalidation before copying the baseline.
