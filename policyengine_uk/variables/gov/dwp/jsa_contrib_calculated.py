@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 PENCE_PER_POUND = 100
@@ -22,7 +23,8 @@ class jsa_contrib_calculated(Variable):
         "Financial award for complete whole payable benefit weeks of an "
         "externally assessed ordinary Great Britain claim. All included weeks "
         "must share the supplied penny-precision earnings and qualifying "
-        "pension amounts and the applicable age rate."
+        "pension amounts and the applicable age rate. Weeks are paid only in a "
+        "year for which the week count was itself supplied."
     )
     definition_period = YEAR
     unit = GBP
@@ -57,11 +59,15 @@ class jsa_contrib_calculated(Variable):
         weekly_pence = where(
             weekly_pence >= _to_pence(p.minimum_weekly_amount), weekly_pence, 0
         )
-        # One assessed NI-year pair only; this is not a calendar-year reset.
-        payable_weeks = min_(
-            max_(person("jsa_contrib_assessed_payable_weeks", period), 0),
-            p.maximum_payable_weeks,
-        )
+        # Section 5(1) of the 1995 Act allows 182 days for one NI-year pair, not
+        # 182 days a year. The engine carries an input into later years that
+        # have none, so pay only weeks supplied for this year.
+        weeks = person("jsa_contrib_assessed_payable_weeks", period)
+        if not is_supplied_input(
+            person, "jsa_contrib_assessed_payable_weeks", period, weeks
+        ):
+            return person.empty_array()
+        payable_weeks = min_(max_(weeks, 0), p.maximum_payable_weeks)
         conditions_met = person("jsa_contrib_assessed_conditions_met", period)
         would_claim = person("would_claim_jsa_contrib", period)
         return where(
