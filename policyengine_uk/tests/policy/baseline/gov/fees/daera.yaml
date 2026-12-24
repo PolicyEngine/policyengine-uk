@@ -271,3 +271,20 @@
     firm_daera_marine_licence_other_fees_paid: [1000]
   output:
     firm_fee_body__daera: [1000]
+
+- name: daera.fish_dealer_licence, two units in 2027 at 50.5 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__daera__fish_dealer_licence: [2]
+  output:
+    firm_fee__daera__fish_dealer_licence: [101.0]
+
+- name: daera, the industry-check rows read 0 before their first verified amount (2026).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__daera__fish_dealer_licence: [1]
+  output:
+    firm_fee__daera__fish_dealer_licence: [0]

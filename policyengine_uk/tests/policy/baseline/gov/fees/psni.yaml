@@ -1,0 +1,40 @@
+# Worked cases for the Police Service of Northern Ireland rows of the fee table.
+
+- name: psni.firearms_dealer_certificate_grant, two units in 2027 at 300 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__psni__firearms_dealer_certificate_grant: [2]
+  output:
+    firm_fee__psni__firearms_dealer_certificate_grant: [600]
+
+- name: psni.firearms_dealer_certificate_duplicate_or_update, two units in 2027 at 14 each.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__psni__firearms_dealer_certificate_duplicate_or_update: [2]
+  output:
+    firm_fee__psni__firearms_dealer_certificate_duplicate_or_update: [28]
+
+- name: psni, one of each industry-check row in force by 30 April 2026 in Northern Ireland goes into firm_statutory_fees.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__psni__firearms_dealer_certificate_grant: [1]
+    firm_fee_units__psni__firearms_dealer_certificate_duplicate_or_update: [1]
+    firm_fee_units__companies_house__confirmation_statement: [0]
+  output:
+    firm_statutory_fees: [314]
+
+- name: psni, the industry-check rows read 0 before their first verified amount (2016).
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__psni__firearms_dealer_certificate_grant: [1]
+    firm_fee_units__psni__firearms_dealer_certificate_duplicate_or_update: [1]
+  output:
+    firm_fee__psni__firearms_dealer_certificate_grant: [0]
+    firm_fee__psni__firearms_dealer_certificate_duplicate_or_update: [0]
