@@ -12,6 +12,10 @@ Budget 2025 keeps the income tax personal allowance and basic rate limit, and th
 
 From 2031-32 the model indexes these thresholds by September CPI, in [`create_threshold_indexation.py`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/hmrc/create_threshold_indexation.py). The personal allowance and basic rate limit follow Income Tax Act 2007 ss.57 and 21 year by year: each rises by the CPI increase to the previous September, with the allowance's increase rounded up to a multiple of £10 and the limit rounded up to a multiple of £100. The government says the National Insurance thresholds will also be uprated by September CPI after 2030-31 (Explanatory Memorandum to SI 2026/231, para 5.1), and it has kept them aligned with income tax through the freeze (HMRC's Budget 2025 policy paper on the threshold freeze; Explanatory Memorandum to SI 2026/231, paras 5.14 and 5.15). The model assumes the alignment continues, round-ups included: the primary threshold and lower profits limit equal the personal allowance, and the upper earnings and profits limits equal the higher rate threshold (the personal allowance plus the basic rate limit). It also assumes the secondary threshold rises by September CPI, unrounded; the Autumn Budget 2024 policy paper says only that it will be increased in line with CPI. None of these National Insurance rules after 2030-31 is law.
 
+### Business Asset Disposal Relief lifetime limit (Budget 2026)
+
+Budget 2026 cuts the [lifetime limit](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/hmrc/cgt/badr/lifetime_limit.yaml) for Business Asset Disposal Relief from £1 million to £500,000 for disposals from 6 April 2027. The model applies it from 2027-28, before the Finance Bill 2026 is enacted. The founders' relief announced with it is not modelled.
+
 ## 2025 reforms
 
 ### Autumn Budget 2024
