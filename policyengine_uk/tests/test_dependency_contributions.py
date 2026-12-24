@@ -66,6 +66,7 @@ from plotly import graph_objects as go
 from policyengine_core import periods
 from policyengine_core.entities import build_entity
 from policyengine_core.parameters import ParameterNode
+from policyengine_core.populations import ADD, DIVIDE
 from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_core.variables import Variable as CoreVariable
@@ -108,8 +109,10 @@ from policyengine_uk.utils.state_pension import StatePensionSplitIgnoredWarning
 from policyengine_uk.utils.supplied_inputs import (
     CalculatedValue,
     is_supplied_input,
+    reads_nonderived_value,
     record_model_value,
     same_array,
+    set_model_value,
     stored_as_input,
     supplied_input,
 )
@@ -2256,8 +2259,8 @@ def test_the_charts_and_the_change_table_take_a_neutralized_target():
 
 
 def test_a_constant_equal_to_what_the_formula_it_replaced_gave():
-    # A limitation the docstring lists: a constant leaves no calculation in the
-    # index, so the reads come from the calculation that gave equal values.
+    # A constant leaves no calculation in the index, so the reads come from the
+    # calculation that gave equal values, and the constant does not read them.
     name = "core_zero_from_leaf"
 
     class core_zero_from_leaf(CoreVariable):
@@ -2276,9 +2279,8 @@ def test_a_constant_equal_to_what_the_formula_it_replaced_gave():
     branch.delete_arrays(name, 2026)
     assert branch.calculate(name, 2026) == 0
 
-    contributions = calculate_dependency_contributions(branch, name, 2026)
-
-    assert contributions.to_dict() == {"core_leaf": 0}
+    with pytest.raises(ValueError, match="does not read .'core_leaf'. the same way"):
+        calculate_dependency_contributions(branch, name, 2026)
 
 
 def test_a_supplied_value_a_formula_reads_with_no_node_in_the_trace():
@@ -3255,3 +3257,483 @@ def test_an_eternal_target_calculated_over_another_year():
 
     assert contributions.to_dict() == {"core_input": 20, "core_leaf": 10}
     assert_unchanged(sim, before)
+
+
+# Every way a formula can change a value a calculation read, on the simulation
+# it runs in or on one it makes. core_kept holds 10 before each, and 10 after
+# all but three of them.
+TOUCHES = {
+    "nothing": lambda sim, period: None,
+    "supplies the same": lambda sim, period: sim.set_input("core_kept", period, [10.0]),
+    "supplies another": lambda sim, period: sim.set_input("core_kept", period, [15.0]),
+    "models the same": lambda sim, period: set_model_value(
+        sim, "core_kept", period, [10.0]
+    ),
+    "models another": lambda sim, period: set_model_value(
+        sim, "core_kept", period, [15.0]
+    ),
+    "deletes": lambda sim, period: sim.delete_arrays("core_kept", period),
+    "supplies and deletes": lambda sim, period: (
+        sim.set_input("core_kept", period, [10.0]),
+        sim.delete_arrays("core_kept", period),
+    ),
+    "stores in the holder": lambda sim, period: sim.get_holder("core_kept")._set(
+        period, np.array([10.0]), sim.branch_name, is_input=True
+    ),
+    "neutralizes": lambda sim, period: sim.tax_benefit_system.neutralize_variable(
+        "core_kept"
+    ),
+    "supplies another on a clone": lambda sim, period: sim.clone().set_input(
+        "core_kept", period, [15.0]
+    ),
+}
+
+
+def core_touching(touch, place, before_reading, always):
+    # A formula that adds core_leaf, core_kept, 100 if core_kept was supplied
+    # and 1,000 if it was stored as an input. It touches core_kept only when
+    # core_leaf is zero, or always.
+    class core_touches(CoreVariable):
+        label = "Core touches"
+        value_type = float
+        entity = CORE_PERSON
+        definition_period = YEAR
+
+        def formula(person, period):
+            sim = person.simulation
+            leaf = person("core_leaf", period)
+            on = sim if place == "its own" else sim.get_branch("aside")
+            touches = always or not leaf.any()
+            if touches and before_reading:
+                TOUCHES[touch](on, period)
+            kept = on.calculate("core_kept", period)
+            if touches and not before_reading:
+                TOUCHES[touch](on, period)
+            supplied = is_supplied_input(
+                on.populations["person"], "core_kept", period, kept
+            )
+            stored = reads_nonderived_value(
+                on.get_holder("core_kept"), period, on.branch_name
+            )
+            if place == "a branch it removes":
+                del sim.branches["aside"]
+            return leaf + kept + 100 * supplied + 1000 * stored
+
+    return core_touches
+
+
+class core_kept(CoreVariable):
+    label = "Core kept"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+    default_value = 10.0
+
+    def formula(person, period):
+        return 10.0
+
+
+def touched_simulation(kept_as, *how):
+    sim = core_toy_simulation(core_leaf, core_kept, core_touching(*how))
+    if kept_as == "supplied":
+        sim.set_input("core_kept", 2026, [10.0])
+    elif kept_as == "model":
+        set_model_value(sim, "core_kept", 2026, [10.0])
+    return sim
+
+
+@pytest.mark.parametrize("before_reading", [True, False])
+@pytest.mark.parametrize("place", ["its own", "a branch", "a branch it removes"])
+@pytest.mark.parametrize("kept_as", ["calculated", "supplied", "model"])
+@pytest.mark.parametrize("touch", TOUCHES)
+def test_a_formula_that_touches_a_held_value_only_with_the_zero(
+    touch, kept_as, place, before_reading
+):
+    # 10 from core_leaf and 10 from core_kept, with 100 if core_kept was
+    # supplied and 1,000 if it was stored as an input. With core_leaf zero and
+    # core_kept held, amount and status, the target falls by 10. Where the
+    # formula, seeing the zero, touches core_kept, the function raises, also
+    # where the amount stays 10: a supplied 10 in place of a calculated 10
+    # would add 1,100.
+    sim = touched_simulation(kept_as, touch, place, before_reading, False)
+    first = 20 + {"calculated": 0, "supplied": 1_100, "model": 1_000}[kept_as]
+    assert sim.calculate("core_touches", 2026) == first
+    before = snapshot(sim)
+
+    if touch == "nothing":
+        contributions = calculate_dependency_contributions(sim, "core_touches", 2026)
+        assert contributions.to_dict() == {"core_leaf": 10, "core_kept": 10}
+    else:
+        with pytest.raises(ValueError, match="replaces the value held"):
+            calculate_with_dependency_zeroed(sim, "core_touches", "core_leaf", 2026)
+        # core_kept zero leaves core_leaf, so the formula touches nothing.
+        zeroed = calculate_with_dependency_zeroed(
+            sim, "core_touches", "core_kept", 2026
+        )
+        assert zeroed == first - 10
+    assert_unchanged(sim, before)
+
+
+@pytest.mark.parametrize("before_reading", [True, False])
+@pytest.mark.parametrize("place", ["its own", "a branch", "a branch it removes"])
+@pytest.mark.parametrize("kept_as", ["calculated", "supplied", "model"])
+@pytest.mark.parametrize("touch", TOUCHES)
+def test_a_formula_that_touches_a_held_value_each_time(
+    touch, kept_as, place, before_reading
+):
+    # The formula does the same with core_leaf zero as without, so core_kept is
+    # held, and the target falls by core_leaf's 10, or the function raises. It
+    # never gives another number. It may raise where what the first run stored
+    # on its own simulation changes what the next one reads. It may also raise
+    # where the formula supplies a value on a branch it removes: policyengine-core
+    # keeps the record of a model value that set_input replaces with an equal
+    # one, and policyengine_uk forgets it (see the next test).
+    sim = touched_simulation(kept_as, touch, place, before_reading, True)
+    first = sim.calculate("core_touches", 2026)
+    before = snapshot(sim)
+
+    try:
+        zeroed = calculate_with_dependency_zeroed(
+            sim, "core_touches", "core_leaf", 2026
+        )
+    except ValueError:
+        assert place != "a branch"
+        if place == "a branch it removes":
+            assert touch not in ("nothing", "deletes", "neutralizes")
+    else:
+        assert zeroed == first - 10
+    assert_unchanged(sim, before)
+
+
+class toy_supplies_on_a_branch(Variable):
+    label = "Toy that supplies a value on a branch it removes"
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+
+    def formula(person, period, parameters):
+        simulation = person.simulation
+        leaf = person("toy_given", period)
+        aside = simulation.get_branch("aside")
+        aside.set_input("toy_fifth", period, [200.0])
+        fifth = aside.calculate("toy_fifth", period)
+        supplied = is_supplied_input(aside.person, "toy_fifth", period, fifth)
+        del simulation.branches["aside"]
+        return leaf + fifth + 100 * supplied
+
+
+def test_a_value_a_formula_supplies_on_a_branch_it_removes():
+    # 1,000, the 200 the formula stores on the branch, and 100 because it is
+    # supplied there. No trace of the branch is left but its reads. Zeroing
+    # toy_given takes 1,000. The formula stores the 200 each time, so it can't
+    # be zero.
+    class add_toys(Reform):
+        def apply(self):
+            for variable in [toy_given, toy_fifth, toy_supplies_on_a_branch]:
+                self.add_variable(variable)
+
+    sim = Simulation(
+        situation=make_situation(2026, [(40, 0.0, 0.0)], []),
+        reform=add_toys,
+        trace=True,
+    )
+    sim.set_input("toy_given", 2026, [1_000.0])
+    name = "toy_supplies_on_a_branch"
+    # The simulation's own toy_fifth is an equal 200 that it calculated.
+    assert sim.calculate("toy_fifth", 2026) == 200
+    assert sim.calculate(name, 2026) == 1_300
+    before = snapshot(sim)
+
+    assert calculate_with_dependency_zeroed(sim, name, "toy_given", 2026) == 300
+    with pytest.raises(ValueError, match="'toy_fifth' over 2026 on branch 'aside'"):
+        calculate_with_dependency_zeroed(sim, name, "toy_fifth", 2026)
+    assert_unchanged(sim, before)
+
+
+class core_falls_back_a_year(CoreVariable):
+    label = "Core falls back a year"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        amount = person("core_input", period)
+        if not amount.any():
+            return person("core_input", period.last_year)
+        return amount
+
+
+@pytest.mark.parametrize("last_year,contribution", [(10.0, 0), (4.0, 6), (0.0, 10)])
+def test_a_fallback_to_last_year_reads_last_years_amount(last_year, contribution):
+    # The first calculation reads only 2026's 10. Zeroing that makes the formula
+    # read 2025's amount, which stays as it is.
+    sim = core_toy_simulation(core_input, core_falls_back_a_year)
+    sim.set_input("core_input", 2025, [last_year])
+    sim.set_input("core_input", 2026, [10.0])
+    name = "core_falls_back_a_year"
+    assert sim.calculate(name, 2026) == 10
+    before = snapshot(sim)
+
+    contributions = calculate_dependency_contributions(sim, name, 2026)
+
+    assert contributions.to_dict() == {"core_input": contribution}
+    assert_unchanged(sim, before)
+
+
+class core_falls_back_to_double(CoreVariable):
+    label = "Core falls back to double"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        leaf = person("core_leaf", period)
+        return leaf if leaf.any() else person("core_double", period)
+
+
+@pytest.mark.parametrize("double_first", [False, True])
+def test_a_fallback_to_a_variable_that_depends_on_the_zero(double_first):
+    # With core_leaf zero the formula reads core_double, which it did not read
+    # before. Only the read of core_leaf is zero, so core_double is still the
+    # simulation's 20, whether or not the simulation has calculated it.
+    sim = core_toy_simulation(core_leaf, core_double, core_falls_back_to_double)
+    if double_first:
+        sim.calculate("core_double", 2026)
+    name = "core_falls_back_to_double"
+    assert sim.calculate(name, 2026) == 10
+    before = snapshot(sim)
+
+    contributions = calculate_dependency_contributions(sim, name, 2026)
+
+    assert contributions.to_dict() == {"core_leaf": -10}
+    assert_unchanged(sim, before)
+
+
+class core_falls_back_on_a_branch(CoreVariable):
+    label = "Core falls back on a branch"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        leaf = person("core_leaf", period)
+        if leaf.any():
+            return leaf
+        return person.simulation.get_branch("aside").calculate("core_double", period)
+
+
+def test_a_fallback_to_a_branch_not_read_before_raises():
+    # The formula can store anything on the branch first, so nothing shows what
+    # core_double would be there with core_leaf as it was.
+    sim = core_toy_simulation(core_leaf, core_double, core_falls_back_on_a_branch)
+    name = "core_falls_back_on_a_branch"
+    assert sim.calculate(name, 2026) == 10
+    before = snapshot(sim)
+
+    with pytest.raises(ValueError, match="'core_double' over 2026 on branch 'aside'"):
+        calculate_dependency_contributions(sim, name, 2026)
+    assert_unchanged(sim, before)
+
+
+class core_from_january(CoreVariable):
+    label = "Core from January"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        january = person("core_monthly_leaf", period.first_month)
+        return january if january.any() else person("core_monthly_leaf", period)
+
+
+class core_from_each_month(CoreVariable):
+    label = "Core from each month"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        total = person("core_monthly_leaf", period, options=[ADD])
+        return total if total.any() else 4 + person("core_monthly_leaf", period)
+
+
+@pytest.mark.parametrize("year_first", [False, True])
+def test_a_fallback_to_another_period_of_the_zero(year_first):
+    # core_monthly_leaf is 10 / 12 a month and 10 over the year. The first
+    # target reads January, and with January zero the year, of which January is
+    # a part: neither zero nor what the simulation gives, so the function
+    # raises. The second reads all twelve months, then the year, which is zero
+    # when they are, also where the simulation has stored the year's 10.
+    sim = core_toy_simulation(
+        core_leaf, core_monthly_leaf, core_from_january, core_from_each_month
+    )
+    if year_first:
+        sim.calculate("core_monthly_leaf", 2026)
+    assert sim.calculate("core_from_january", 2026) == pytest.approx(10 / 12)
+    assert sim.calculate("core_from_each_month", 2026) == pytest.approx(10)
+    before = snapshot(sim)
+
+    with pytest.raises(ValueError, match="only a part of 'core_monthly_leaf'"):
+        calculate_dependency_contributions(sim, "core_from_january", 2026)
+    assert calculate_dependency_contributions(
+        sim, "core_from_each_month", 2026
+    ).to_dict() == pytest.approx({"core_monthly_leaf": 6})
+    assert_unchanged(sim, before)
+
+
+class core_adds_and_divides(CoreVariable):
+    label = "Core adds and divides"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        return person("core_monthly_leaf", period, options=[ADD]) + person(
+            "core_annual", period.first_month, options=[DIVIDE]
+        )
+
+
+def test_reads_with_the_add_and_divide_options():
+    # Twelve months of 10 / 12, and a twelfth of 1,200.
+    sim = core_toy_simulation(
+        core_leaf, core_monthly_leaf, core_annual, core_adds_and_divides
+    )
+    assert sim.calculate("core_adds_and_divides", 2026) == pytest.approx(110)
+    before = snapshot(sim)
+
+    contributions = calculate_dependency_contributions(
+        sim, "core_adds_and_divides", 2026
+    )
+
+    assert contributions.to_dict() == pytest.approx(
+        {"core_annual": 100, "core_monthly_leaf": 10}
+    )
+    assert_unchanged(sim, before)
+
+
+class core_monthly_input(CoreVariable):
+    label = "Core monthly input"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = MONTH
+    # A year's amount is stored under the year, not divided among its months.
+    set_input = None
+
+
+class core_from_monthly_input(CoreVariable):
+    label = "Core from monthly input"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+    adds = ["core_monthly_input", "core_leaf"]
+
+
+def test_a_year_stored_whole_for_a_monthly_variable_raises():
+    # The months hold nothing, so the function has no month to hold or zero.
+    sim = core_toy_simulation(core_leaf, core_monthly_input, core_from_monthly_input)
+    sim.set_input("core_monthly_input", 2026, [120.0])
+    name = "core_from_monthly_input"
+    assert sim.calculate(name, 2026) == 130
+    before = snapshot(sim)
+
+    with pytest.raises(ValueError, match="'core_monthly_input' over 2026-01 cannot"):
+        calculate_dependency_contributions(sim, name, 2026)
+    assert_unchanged(sim, before)
+
+
+class core_asks_what_is_stored(CoreVariable):
+    label = "Core asks what is stored"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        if person.simulation.get_holder("core_double").get_known_periods():
+            return person("core_double", period)
+        return 2 * person("core_leaf", period)
+
+
+def test_a_formula_that_reads_something_else_when_it_runs_again_raises():
+    # 20 either way. The first calculation read core_leaf. Once the simulation
+    # has calculated core_double, the formula reads that, so zeroing core_leaf
+    # would leave the 20.
+    sim = core_toy_simulation(core_leaf, core_double, core_asks_what_is_stored)
+    name = "core_asks_what_is_stored"
+    assert sim.calculate(name, 2026) == 20
+    assert calculate_dependency_contributions(sim, name, 2026).to_dict() == {
+        "core_leaf": 20
+    }
+    sim.calculate("core_double", 2026)
+    before = snapshot(sim)
+
+    with pytest.raises(ValueError, match="does not read .* the same way"):
+        calculate_dependency_contributions(sim, name, 2026)
+    assert_unchanged(sim, before)
+
+
+class core_counts_periods(CoreVariable):
+    label = "Core counts periods"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        stored = person.simulation.get_holder("core_double").get_known_periods()
+        return person("core_leaf", period) + len(stored)
+
+
+def test_a_formula_that_gives_another_value_when_it_runs_again_raises():
+    # 10 with no core_double stored, and 11 once there is one.
+    sim = core_toy_simulation(core_leaf, core_double, core_counts_periods)
+    assert sim.calculate("core_counts_periods", 2026) == 10
+    sim.calculate("core_double", 2026)
+
+    with pytest.raises(ValueError, match="takes something else"):
+        calculate_dependency_contributions(sim, "core_counts_periods", 2026)
+
+
+def test_a_branch_whose_name_was_taken_raises():
+    # The simulation holds a branch named fresh, so the formula read on fresh_.
+    # The recalculation's branch holds none, so the formula takes fresh there,
+    # where nothing holds what it read.
+    sim = core_toy_simulation(core_leaf, core_double, core_from_fresh_branch)
+    sim.get_branch("fresh")
+    assert sim.calculate("core_from_fresh_branch", 2026) == 30
+    before = snapshot(sim)
+
+    with pytest.raises(ValueError, match="does not read .* the same way"):
+        calculate_dependency_contributions(sim, "core_from_fresh_branch", 2026)
+    assert_unchanged(sim, before)
+
+
+class core_reads_on_a_clone(CoreVariable):
+    label = "Core reads on a clone"
+    value_type = float
+    entity = CORE_PERSON
+    definition_period = YEAR
+
+    def formula(person, period):
+        clone = person.simulation.clone()
+        clone.set_input("core_input", period, [15.0])
+        return clone.calculate("core_input", period) + person("core_leaf", period)
+
+
+def test_a_read_on_a_clone_gets_no_contribution():
+    # A limitation the docstring lists: core gives a clone a trace of its own,
+    # so sim's shows no read of core_input.
+    sim = core_toy_simulation(core_input, core_leaf, core_reads_on_a_clone)
+    assert sim.calculate("core_reads_on_a_clone", 2026) == 25
+
+    assert calculate_dependency_contributions(
+        sim, "core_reads_on_a_clone", 2026
+    ).to_dict() == {"core_leaf": 10}
+
+
+def test_a_variable_abolished_with_a_default_other_than_zero_raises():
+    # core_input reads as its default of 10 on every branch.
+    switch = {"gov": {"abolitions": {"core_input": {"values": {"2020-01-01": True}}}}}
+    sim = core_toy_simulation(core_input, core_from_input, parameters=switch)
+    assert sim.calculate("core_from_input", 2026) == 10
+
+    with pytest.raises(ValueError, match="replaces the value held"):
+        calculate_dependency_contributions(sim, "core_from_input", 2026)
