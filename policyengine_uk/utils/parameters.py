@@ -200,6 +200,30 @@ _OBR_ELASTICITIES_REPLACEMENT = (
     "is true, which it is by default."
 )
 
+_LONE_PARENT_HB_DISREGARD_REPLACEMENT = (
+    "Nothing read it, so setting it never changed any output. Change "
+    "gov.dwp.housing_benefit.means_test.income_disregard.lone_parent, the "
+    "weekly net earnings that Housing Benefit disregards for a lone parent (HB "
+    "Regs 2006 Sch 4 para 4), instead."
+)
+
+_ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT = (
+    "Nothing read it, so setting it never changed any output. Income-related "
+    "ESA has no general disregard of a claimant's own earnings: it disregards "
+    "earnings from exempt work up to the exempt work limits (ESA Regs 2008 Sch "
+    "7 para 5). Change gov.dwp.ESA.exempt_work.lower_earnings_limit or "
+    "gov.dwp.ESA.exempt_work.higher_earnings_limit_minimum_wage_hours for those "
+    "limits, or gov.dwp.ESA.income.income_disregard_couple for the disregard of "
+    "a partner's earnings, instead."
+)
+
+_PENSION_DISREGARD_REPLACEMENT = (
+    "Nothing read it, so setting it never changed any output, and the benefit's "
+    "rules have no £50 disregard for occupational and personal pensions. The "
+    "£50 a week is contributory Jobseeker's Allowance's (JSA Regs 2013 reg 51). "
+    "Change gov.dwp.JSA.contrib.pension_disregard for that benefit."
+)
+
 
 class RemovedParameter(NamedTuple):
     label: str
@@ -256,6 +280,38 @@ REMOVED_PARAMETERS = {
         "gov.dwp.ESA.exempt_work.higher_earnings_limit_minimum_wage_hours "
         "(the 16), or gov.dwp.ESA.exempt_work.fixed_higher_earnings_limit "
         "for dates before 11 April 2011.",
+    ),
+    "gov.dwp.ESA.income.earn_disregard": RemovedParameter(
+        "removed income-related ESA earnings disregard",
+        _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.ESA.income.income_disregard_lone_parent": RemovedParameter(
+        "removed income-related ESA lone parent earnings disregard",
+        _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.ESA.income.income_disregard_single": RemovedParameter(
+        "removed income-related ESA single person earnings disregard",
+        _ESA_OWN_EARNINGS_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.ESA.income.pension_disregard": RemovedParameter(
+        "removed income-related ESA pension disregard",
+        _PENSION_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.LHA.means_test.income_disregard_lone": RemovedParameter(
+        "removed duplicate Housing Benefit lone parent earnings disregard",
+        _LONE_PARENT_HB_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.LHA.means_test.income_disregard_lone_parent": RemovedParameter(
+        "removed duplicate Housing Benefit lone parent earnings disregard",
+        _LONE_PARENT_HB_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.LHA.means_test.pension_disregard": RemovedParameter(
+        "removed Housing Benefit pension disregard",
+        _PENSION_DISREGARD_REPLACEMENT,
+    ),
+    "gov.dwp.income_support.means_test.pension_disregard": RemovedParameter(
+        "removed Income Support pension disregard",
+        _PENSION_DISREGARD_REPLACEMENT,
     ),
     "gov.hmrc.income_tax.allowances.marriage_allowance.eligible_bands": RemovedParameter(
         "removed Marriage Allowance eligible tax bands",
