@@ -1,0 +1,12 @@
+description: Minimum infant year-group majority age attained during the relevant school year for England's enumerated infant free-school-lunch route.
+values:
+  2014-09-01: 5
+metadata:
+  unit: year
+  period: year
+  label: Minimum infant year-group majority age
+  reference:
+    - title: Education Act 1996, section 512ZB(4C)
+      href: https://www.legislation.gov.uk/ukpga/1996/56/section/512ZB
+    - title: Children and Families Act 2014, section 106(2)
+      href: https://www.legislation.gov.uk/ukpga/2014/6/section/106/enacted
