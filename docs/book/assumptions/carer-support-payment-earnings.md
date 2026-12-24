@@ -59,7 +59,9 @@ conditions and the full claim-status rules are separate gaps.
 people under 20 in full-time education that is not advanced, or in approved
 training. The model applies the bar where
 `is_barred_from_carer_support_payment_by_education` is supplied; it does not work
-out from other inputs whether a course or an exception counts. Earnings above
+out from other inputs whether a course or an exception counts.
+`ema_course_learning_hours` holds the hours that count for the Education
+Maintenance Allowance, not the ones that regulation 13 counts. Earnings above
 the limit remove
 underlying CSP entitlement before the overlapping-benefit calculation. This
 differs from an overlapping benefit reducing an otherwise entitled person's
@@ -159,6 +161,13 @@ awards that caring hours and take-up cannot explain, indicate different care
 targets. Directly supplied payment, pre-overlap or entitlement inputs remain
 authoritative. The default reads candidate amounts and supplied inputs before
 the couple restriction, so it does not depend on the final awards it limits.
+The education bar on Carer Support Payment does not change the default, because
+it does not show who is cared for. A reported award that only the bar ends still
+counts as an award here. One that earnings, age or a supplied input ends does
+not, whatever the education input says.
+Where the partners care for the same person and the bar applies to one of them,
+the couple's one award can go to the other. It does not where an input gives the
+barred partner a carer benefit, because that is then the couple's one award.
 A cached calculation is not treated as a supplied award. Where relationships
 are known, supply the same-person flag and claimant/partner flags explicitly.
 
