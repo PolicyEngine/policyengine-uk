@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employer_ni import secondary_class_1_threshold
+from policyengine_uk.utils.employer_ni import (
+    secondary_class_1,
+    secondary_class_1_bands,
+)
 
 
 class salary_sacrifice_pension_ni_employer(Variable):
@@ -15,8 +18,8 @@ class salary_sacrifice_pension_ni_employer(Variable):
         "the secondary threshold, or above the upper secondary threshold for "
         "an earner under 21 (SSCBA 1992 s.9A) or the apprentice upper "
         "secondary threshold for an apprentice under 25 (s.9B), and nothing "
-        "for an earner on whom no secondary contributions are due "
-        "(ni_class_1_secondary_liable). "
+        "for an earner under 16. The earner's age is tested on each payday, as "
+        "in ni_class_1_employer. "
         "\n\n"
         "This measures part of ni_class_1_employer, which already charges the "
         "NIC-only excess. Do not add it to a National Insurance total."
@@ -25,7 +28,6 @@ class salary_sacrifice_pension_ni_employer(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    defined_for = "ni_class_1_secondary_liable"
     reference = (
         "https://policyengine.org/uk/research/uk-salary-sacrifice-cap",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/9",
@@ -42,9 +44,8 @@ class salary_sacrifice_pension_ni_employer(Variable):
         employer_ni = gov.contrib.policyengine.employer_ni
         if not employer_ni.exempt_employer_pension_contributions:
             earnings = earnings + person("employer_pension_contributions", period)
-        threshold = secondary_class_1_threshold(person, period, class_1)
-        above_threshold = max_(earnings - threshold, 0)
-        above_threshold_without_excess = max_(earnings - excess - threshold, 0)
-        return class_1.employer_scale.components[1].rate * (
-            above_threshold - above_threshold_without_excess
+        bands = secondary_class_1_bands(person, period, class_1)
+        rate = class_1.employer_scale.components[1].rate
+        return secondary_class_1(earnings, bands, rate) - secondary_class_1(
+            earnings - excess, bands, rate
         )
