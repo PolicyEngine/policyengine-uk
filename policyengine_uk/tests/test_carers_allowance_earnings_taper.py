@@ -1164,3 +1164,17 @@ def test_annual_earnings_reforms_override_trading_profit():
         sim = Simulation(situation=situation, reform=reform)
         excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
         assert excess[0] == pytest.approx(expected)
+
+
+def test_a_supplied_annual_amount_keeps_52_weeks_in_a_branch():
+    # £7,852.52 / 52 is £151.01, a penny over. As profit it is £150.59.
+    situation = carer(0, 2024, "NORTH_WEST")
+    person = situation["people"]["carer"]
+    person["carers_allowance_earnings"] = {2024: 7852.52}
+    person["self_employment_income"] = {2024: 7852.52}
+    sim = Simulation(situation=situation)
+    for simulation in (sim, sim.get_branch("branch")):
+        excess = simulation.calculate(
+            "carers_allowance_weekly_earnings_above_limit", 2024
+        )
+        assert excess[0] == pytest.approx(0.01)
