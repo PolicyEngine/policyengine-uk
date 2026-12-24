@@ -250,6 +250,14 @@ def test_a_later_input_recalculates_the_filled_rows(copy):
         assert simulation.calculate("net_income", 2026)[0] == pytest.approx(24_000)
 
 
+def test_an_earlier_years_input_set_later_reaches_the_filled_row():
+    simulation = simulate(2026, family(2026), neighbour(care_hours=10))
+    assert simulation.calculate("care_hours", 2026).tolist() == [0, 0, 0, 0, 10]
+    simulation.set_input("care_hours", 2025, [35, 0, 0, 0, 0])
+    assert simulation.calculate("care_hours", 2026).tolist() == [35, 0, 0, 0, 10]
+    assert simulation.calculate("is_carer_for_benefits", 2026)[0]
+
+
 def test_an_array_set_later_covers_everyone():
     simulation = simulate(2026, family(2026), neighbour(income_tax=100))
     simulation.set_input("income_tax", 2026, [0, 0, 0, 0, 100])

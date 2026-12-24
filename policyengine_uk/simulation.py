@@ -2753,11 +2753,9 @@ class Simulation(CoreSimulation):
             # Without a value to fill in, the default stored there stands.
             value = stored if value is None else fill_rows(missing, value, stored)
         # The holder keeps the input as entered, so only the fast cache holds
-        # this. What reads it is stored after it, and it can depend on any
-        # input, so a later input drops both.
-        sequence_number = next_sequence_number()
-        holder._record_store(period, sequence_number)
-        self._get_store_history().record_unknown_sources(sequence_number)
+        # this. Number it as a store, so that what reads it counts as later
+        # and an input that changes it drops both.
+        holder._record_store(period, next_sequence_number())
         if hasattr(self, "_fast_cache") and self._may_keep(state):
             self._fast_cache[(variable_name, period)] = value
         return value
