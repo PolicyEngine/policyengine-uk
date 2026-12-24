@@ -55,7 +55,14 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     """The tapered s. 35 allowance, before any transfer."""
     allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
     if ani is None:
-        ani = person("adjusted_net_income", period)
+        # Imported here because that module imports this one.
+        from policyengine_uk.utils.income_tax_allocation import (
+            adjusted_net_income_for_thresholds,
+        )
+
+        ani = adjusted_net_income_for_thresholds(
+            person, period, parameters(period).gov.hmrc.income_tax
+        )
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
     return max_(0, np.ceil(allowance.amount - reduction))
@@ -512,6 +519,11 @@ def dividend_scale_after_tax_credit(rates):
     tenth of the grossed-up amount, and allowances set against the dividend
     reduce the credit in proportion (s. 397(3)). So the credit takes ten
     points off each rate, on whatever part of the dividend is taxed.
+
+    The search for the share of allowances that gives the least tax prices
+    dividends on this scale. The law takes tax reductions off before the credit
+    (dividend_tax_credit_on_taxed_dividends), but neither can take the tax below
+    nil, so the tax left is the same in either order.
     """
     credit = rates.dividend_tax_credit
     if not credit:
@@ -521,6 +533,25 @@ def dividend_scale_after_tax_credit(rates):
     # Rounding keeps 10% less the credit at exactly nil.
     scale.rates = [round(rate - share_of_gross, 12) for rate in rates.dividends.rates]
     return scale
+
+
+def dividend_tax_credit_on_taxed_dividends(person, period):
+    """The dividend tax credit that can come off the tax, nil from 2016-17.
+
+    Before then it is one-ninth of the dividend, a tenth of the dividend and
+    credit together, and falls in proportion to the allowances set against them
+    (ITTOIA 2005 s. 397(1) and (3)).
+    """
+    parameters = person.simulation.tax_benefit_system.parameters(str(period))
+    credit = parameters.gov.hmrc.income_tax.rates.dividend_tax_credit
+    if not credit:
+        return 0
+    taxed = max_(
+        0,
+        income_tax_base(person, "taxable_dividend_income", period)
+        - person("received_allowances_dividend_income", period),
+    )
+    return taxed * credit / (1 + credit)
 
 
 def calc_main_income_tax(person, period, rates, income, gross_gift=None):

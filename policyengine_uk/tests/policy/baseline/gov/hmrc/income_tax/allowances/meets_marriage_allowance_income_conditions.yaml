@@ -565,7 +565,6 @@
     # that would otherwise bear the higher rate (s. 13(2)), and the higher rate
     # starts at the basic rate limit (s. 10(3)). In 2015-16 Parliament permits
     # only the dividend ordinary rate among the dividend rates (s. 55B(2)(b)).
-    # The model's dividend scale starts the upper rate at 37,500 that year.
     employment_income: 42_600
     dividend_income: 1
     region: NORTH_EAST
