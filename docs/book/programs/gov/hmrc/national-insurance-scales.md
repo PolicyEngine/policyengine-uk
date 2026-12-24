@@ -83,11 +83,11 @@ record fields and update routes. They do not verify a deployed API or the app's
 tree, search and control presentation. Consumer owners must check those surfaces
 before relying on the migration in a UI.
 
-The separate full-year Category A director scale and factual-input gate for
-2022–23 retain their constrained annual calculation and monthly allocation.
-They are not replaced by the ordinary employee schedule. The savings starting
-rate remains an annual limit, indexed alongside the five canonical NI threshold
-writers without treating it as a weekly amount.
+The separate full-year Category A director scales for 2022–23 and 2023–24, and
+their factual-input gate, retain their constrained annual calculation and
+monthly allocation. They are not replaced by the ordinary employee schedule. The
+savings starting rate remains an annual limit, indexed alongside the five
+canonical NI threshold writers without treating it as a weekly amount.
 
 For NI rate reforms in behavioural scenarios, see
 [Labour supply dynamics](../../../usage/dynamics.md).

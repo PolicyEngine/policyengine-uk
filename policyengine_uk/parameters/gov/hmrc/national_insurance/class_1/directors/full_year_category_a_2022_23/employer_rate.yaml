@@ -1,0 +1,12 @@
+description: The secondary Class 1 National Insurance percentage on earnings above the secondary threshold for a full-year category A director in 2022–23.
+values:
+  2022-04-06: 0.1453
+metadata:
+  label: Full-year category A director annual employer NI rate 2022–23
+  unit: /1
+  period: year
+  reference:
+    - title: Health and Social Care Levy (Repeal) Act 2022 Schedule paragraph 5(3)(b)
+      href: https://www.legislation.gov.uk/ukpga/2022/43/schedule/paragraph/5
+    - title: HMRC rates and thresholds for employers 2022 to 2023, directors' employer (secondary) contribution rates
+      href: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023

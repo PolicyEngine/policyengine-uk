@@ -2,11 +2,16 @@ from policyengine_uk.model_api import *
 
 
 class is_full_year_category_a_director(Variable):
-    label = "Full-year category A director, one employment (employee NI, 2022–23 only)"
+    label = "Full-year category A director, one employment (2022–23 and 2023–24)"
     documentation = (
-        "For employee NI only, explicitly declares directorship throughout the tax year, one employment "
-        "and category A throughout. Only model year 2022 uses this fact. It does "
-        "not describe appointment years, other categories or payroll timing."
+        "Declares directorship throughout the tax year, one employment and "
+        "category A throughout. Model year 2022 uses this fact for employee "
+        "and employer National Insurance, and model year 2023 for employee "
+        "National Insurance. In other years the rates did not change during "
+        "the year, so directors pay the ordinary rates and the fact changes "
+        "nothing. A value entered for one year carries forward to later years, "
+        "like other inputs. It does not describe appointment years, other "
+        "categories or payroll timing."
     )
     entity = Person
     definition_period = YEAR
@@ -15,4 +20,5 @@ class is_full_year_category_a_director(Variable):
     reference = [
         "https://www.gov.uk/employee-directors",
         "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023",
+        "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024",
     ]

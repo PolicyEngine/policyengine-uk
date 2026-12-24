@@ -41,6 +41,32 @@ def secondary_class_1_threshold(person, period, class_1):
     return np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
 
 
+def secondary_class_1_rate(person, period, class_1):
+    """The secondary percentage on earnings above the threshold.
+
+    For a full-year category A director in 2022-23 it is the annual 14.53%
+    (Health and Social Care Levy (Repeal) Act 2022 Sch. para 5(3)(b)). The
+    secondary percentage did not change during any other year the model covers,
+    so directors and other employees share it.
+
+    `class_1` is a Class 1 parameter node, as for secondary_class_1_threshold.
+    """
+    rate = class_1.employer_scale.components[1].rate
+    directors = class_1.directors.full_year_category_a_2022_23
+    if not directors.in_effect:
+        return rate
+    # In the earnings' float32, so that everyone else is charged exactly as
+    # with the scalar rate.
+    return np.asarray(
+        where(
+            person("is_full_year_category_a_director", period),
+            directors.employer_rate,
+            rate,
+        ),
+        dtype=np.float32,
+    )
+
+
 def salary_sacrifice_cost_terms(person, period, current_law=False):
     """The salary sacrifice terms in an employer's cost and NIC earnings.
 

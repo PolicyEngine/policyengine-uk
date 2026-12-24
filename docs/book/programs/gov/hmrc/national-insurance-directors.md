@@ -1,14 +1,32 @@
 # Company-director National Insurance
 
-## Supported 2022–23 employee schedule
+## Which years differ
 
-For model year `2022`, the explicit Person/year input
-`is_full_year_category_a_director` selects the employee primary Class 1
-schedule for a person who was a director throughout the tax year, had one
+A director's National Insurance is worked out on the year's pay, not on each
+pay period. That matters to an annual model only where a Class 1 rate or
+threshold changed during the tax year. From 2015–16 to 2026–27 that happened
+twice:
+
+| Tax year | Employee NI for directors | Employer NI for directors |
+| --- | --- | --- |
+| 2022–23 | 12.73% and 2.73%, threshold £11,908 | 14.53% |
+| 2023–24 | 11.5% and 2%, threshold £12,570 | 13.8%, as for other employees |
+| Other years | As for other employees | As for other employees |
+
+The explicit Person/year input `is_full_year_category_a_director` selects these
+rates for a person who was a director throughout the tax year, had one
 employment and was in category A throughout. The input defaults to `False`;
 the model does not infer it from salary, dividends or company ownership.
-The input label names its supported 2022–23 period. In other model years,
-even an explicit `True` leaves the ordinary calculation unchanged.
+In other model years, even an explicit `True` leaves the ordinary calculation
+unchanged. A value entered for one year carries forward to later years, like
+other inputs, so enter `False` for a later year in which it is not so.
+
+In the other years the model multiplies the weekly thresholds by 52, for
+directors as for every employee. In years up to 2020–21 the annual thresholds in
+[regulation 11 of the 2001 Regulations][reg11] differ from that by up to £34,
+which changes employee NI by less than £4 a year.
+
+## The 2022–23 employee schedule
 
 [Regulation 8(3) of the Social Security (Contributions) Regulations
 2001][reg8] sets the earnings period to the year for a director of the
@@ -25,10 +43,12 @@ HMRC's [2022–23 employer guidance][rates] gives this annual director schedule:
 For example, £30,000 of annual NI earnings produces £2,303.1116 before
 monetary rounding: (£30,000 − £11,908) × 12.73%. The model retains its existing
 floating-point representation; this is not a new payroll rounding rule.
+The [Health and Social Care Levy (Repeal) Act 2022][repeal], Schedule
+paragraph 5, sets the two rates.
 The director route uses the existing `ni_class_1_income` earnings definition,
 including its statutory-pay components, and the existing final `ni_liable`
-age gate. Employer NI, income-tax and other NI formulas and rates remain
-unchanged. Their outputs need not all be unchanged: the existing Class 4 annual
+age gate. Income-tax and other NI formulas and rates remain unchanged.
+Their outputs need not all be unchanged: the existing Class 4 annual
 maximum uses primary Class 1 contributions, so it can change for a director
 who also has trading profits. That is propagation through the existing cap,
 not a new Class 4 rule or a certification of all mixed-income cases.
@@ -52,6 +72,29 @@ interim payroll deductions, observed monthly cash, cumulative year-to-date
 charges or a model of bonus timing. The annual earnings interface does not
 represent when pay was received.
 
+## The 2023–24 employee schedule
+
+The main rate fell from 12% to 10% on 6 January 2024. The [National Insurance
+Contributions (Reduction in Rates) Act 2023][reduction], Schedule paragraph 1,
+gives directors 11.5% for the whole year. HMRC's [2023–24 employer
+guidance][rates2023] gives the same table:
+
+| Annual NI earnings | Employee rate |
+| --- | ---: |
+| Up to £12,570 | 0% |
+| Above £12,570 up to £50,270 | 11.5% |
+| Above £50,270 | 2% |
+
+£30,000 of annual NI earnings produces (£30,000 − £12,570) × 11.5% = £2,004.45.
+
+## Employer NI in 2022–23
+
+The employer rate fell from 15.05% to 13.8% on 6 November 2022. The 2022 Act,
+Schedule paragraph 5, sets 14.53% for directors for the whole year, above the
+£9,100 threshold. On £30,000 of pay the employer owes
+(£30,000 − £9,100) × 14.53% = £3,036.77. The measures of employer cost and of
+NI on salary sacrifice above the cap use the same rate.
+
 ## Why this differs from the ordinary route
 
 For ordinary employees, the model takes the main rate and weekly thresholds
@@ -60,13 +103,23 @@ above the upper earnings limit, it uses the additional rate in force on
 each month-end payday. Model year `2022` covers April 2022 to March 2023.
 The additional rate is 3.25% for the seven paydays from April to October
 and 2% for the five from November to March. Full-year Category A directors
-use the annual schedule above.
+use the annual schedules above.
 
-The new director parameters store annual thresholds, with raw dates starting
-6 April 2022. A separate implementation-coverage parameter is true only for
-2022–23, mapping to model year `2022` under that same fiscal convention.
-Its false value from 6 April 2023 limits this implementation. Director law
-continues after that date. Broader fiscal-year representation remains
+The model charges other employees the April rate for the whole year: 12% in
+2023–24, and 15.05% for their employers in 2022–23. An employee with even pay
+through the year really pays about the same as a director, because the change
+in rate covers part of their year too. So most of the gap between the two
+routes comes from the April rate, not from a tax advantage for directors.
+
+The director parameters store annual thresholds, with raw dates starting
+6 April 2022 and 6 April 2023. Each year has its own implementation-coverage
+parameter, true only for that tax year, mapping to model years `2022` and
+`2023` under that same fiscal convention. Director law continues after
+2023–24, at the same rates as for other employees. If a rate changes during a
+later year, that year needs its own schedule here. A reform of the ordinary
+employee rates or thresholds in 2022–23 or 2023–24, or of the ordinary employer
+rate in 2022–23, does not reach a person with this input set to `True`. Change
+the director parameters as well. Broader fiscal-year representation remains
 separate work under
 [#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807).
 
@@ -78,9 +131,14 @@ reconciles to the annual amount at year end. This page and the model's new
 route concern the supported full-year annual liability, not either method's
 in-year payment sequence.
 
-Appointment years, category changes, multiple employments, other years and
-employer-side director NI remain outside this implementation. The separate
-employer rate and threshold in HMRC's table are not employee inputs. An
+The year of appointment remains outside this implementation. For a director
+appointed during the year, [regulation 8(2)][reg8] sets an earnings period from
+the week of appointment to the end of the tax year, and regulation 11 reduces
+the thresholds in proportion to the weeks. That lowers the thresholds in every
+year, not only the two above. The model would need the number of weeks and the
+pay before and after the appointment. Do not set the input for that year.
+
+Category changes and multiple employments also remain outside it. An
 explicit contribution output supplied by a user retains the existing input
 override contract; the new fact does not validate that supplied amount.
 
@@ -93,9 +151,15 @@ encoded policy-parity claim.
 
 - [Social Security (Contributions) Regulations 2001, regulation 8][reg8] — earnings periods for directors.
 - [Social Security Contributions and Benefits Act 1992, section 8](https://www.legislation.gov.uk/ukpga/1992/4/section/8) — calculation of primary Class 1 contributions.
+- [Health and Social Care Levy (Repeal) Act 2022, Schedule paragraph 5][repeal] — rates for directors in 2022–23.
+- [National Insurance Contributions (Reduction in Rates) Act 2023, Schedule paragraph 1][reduction] — rates for directors in 2023–24.
 - [HMRC NIM12000 — Class 1 NICs: company directors](https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim12000).
 - [HMRC CA44 — National Insurance for company directors](https://www.gov.uk/government/publications/ca44-national-insurance-for-company-directors).
 
 [rates]: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023
 [directors]: https://www.gov.uk/employee-directors
 [reg8]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/8
+[reg11]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/11/2020-04-06
+[repeal]: https://www.legislation.gov.uk/ukpga/2022/43/schedule/paragraph/5
+[reduction]: https://www.legislation.gov.uk/ukpga/2023/57/schedule/paragraph/1
+[rates2023]: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024

@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import employee_additional_rate
+from policyengine_uk.utils.employee_ni import (
+    employee_additional_rate,
+    full_year_director_schedule,
+)
 
 
 class ni_class_1_employee_additional(Variable):
@@ -9,7 +12,8 @@ class ni_class_1_employee_additional(Variable):
         "from April to the following March "
         "and applies that day's additional rate above the monthly equivalent "
         "of the upper earnings limit. For full-year category A directors in "
-        "2022–23 it allocates the annual contribution evenly across months."
+        "2022–23 and 2023–24 it allocates the annual contribution evenly "
+        "across months."
     )
     entity = Person
     definition_period = MONTH
@@ -29,8 +33,8 @@ class ni_class_1_employee_additional(Variable):
         ordinary = (
             employee_additional_rate(parameters, period) * upper_earnings_limit_income
         )
-        directors = class_1.directors.full_year_category_a_2022_23
-        if not directors.in_effect:
+        directors = full_year_director_schedule(class_1)
+        if directors is None:
             return ordinary
 
         # Match the annual primary component; this is not an interim payroll charge.

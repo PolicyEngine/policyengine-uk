@@ -1,4 +1,7 @@
-"""The declared 2022–23 annual employee schedule, not interim director payroll."""
+"""The declared 2022–23 annual schedule, not interim director payroll.
+
+test_ni_full_year_director_years.py covers the other years.
+"""
 
 from pathlib import Path
 
@@ -83,13 +86,22 @@ def test_processed_gate_and_input_metadata():
         0.1273,
         0.0273,
     ]
+    assert scale.full_year_category_a_2022_23.employer_rate == 0.1453
     variable = system.variables["is_full_year_category_a_director"]
     assert variable.default_value is False
     assert variable.value_type is bool
-    assert "2022–23 only" in variable.label
+    assert "2022–23 and 2023–24" in variable.label
 
 
-@pytest.mark.parametrize("year", [2021, 2022, 2023, 2026])
+# What a declared full-year director changes, by model year. The primary rate
+# changed during both years, and the secondary rate during 2022–23 only.
+DIRECTOR_OUTPUTS = {
+    2022: (*COMPONENTS, "ni_class_1_employer"),
+    2023: COMPONENTS,
+}
+
+
+@pytest.mark.parametrize("year", [2021, 2022, 2023, 2024, 2025, 2026])
 def test_default_false_and_out_of_year_true_preserve_ordinary(year):
     baseline = Simulation(situation=situation(year, (None,)))
     false = Simulation(situation=situation(year, (False,)))
@@ -97,7 +109,7 @@ def test_default_false_and_out_of_year_true_preserve_ordinary(year):
     for variable in (*COMPONENTS, "ni_class_1_employer"):
         expected = baseline.calculate(variable, year)
         np.testing.assert_array_equal(false.calculate(variable, year), expected)
-        if year != 2022 or variable == "ni_class_1_employer":
+        if variable not in DIRECTOR_OUTPUTS.get(year, ()):
             np.testing.assert_array_equal(true.calculate(variable, year), expected)
 
 
@@ -130,13 +142,20 @@ def test_monthly_allocation_components_person_mask_and_query_order():
 
 def test_previous_year_fact_does_not_extend_implementation_coverage():
     data = situation()
-    data["people"]["p0"]["age"][2023] = 41
-    data["people"]["p0"]["employment_income"][2023] = 30000
+    for year, age in [(2023, 41), (2024, 42)]:
+        data["people"]["p0"]["age"][year] = age
+        data["people"]["p0"]["employment_income"][year] = 30000
     sim = Simulation(situation=data)
-    baseline = Simulation(situation=situation(2023, (None,)))
+    # The 2022–23 fact carries forward, as other inputs do, so it selects the
+    # 2023–24 schedule: (30,000 - 12,570) x 11.5%.
+    assert sim.calculate("ni_class_1_employee", 2023)[0] == pytest.approx(
+        2004.45, abs=0.01
+    )
+    # No later year has a director schedule for it to select.
+    baseline = Simulation(situation=situation(2024, (None,)))
     np.testing.assert_array_equal(
-        sim.calculate("ni_class_1_employee", 2023),
-        baseline.calculate("ni_class_1_employee", 2023),
+        sim.calculate("ni_class_1_employee", 2024),
+        baseline.calculate("ni_class_1_employee", 2024),
     )
 
 
@@ -265,7 +284,10 @@ def test_director_primary_propagates_through_existing_class_4_cap():
                 ]
             }
         )
-    for variable in ["household_benefits", "income_tax", "ni_class_1_employer"]:
+    # (30,000 - 9,100) at 15.05% for an employee and 14.53% for a director.
+    assert results[0]["ni_class_1_employer"] == pytest.approx(3145.45, abs=0.01)
+    assert results[1]["ni_class_1_employer"] == pytest.approx(3036.77, abs=0.01)
+    for variable in ["household_benefits", "income_tax"]:
         assert results[0][variable] == pytest.approx(results[1][variable], abs=0.01)
     # Class 1 falls362.7884, Class4rises260.9988489; final cash gain is101.7895511.
     assert results[1]["household_net_income"] - results[0][
