@@ -293,23 +293,46 @@ gives it as usual. The reform simulation still builds its own data and applies
 its scenario normally. Only its separate current-law baseline is cloned from the
 preparation. There is no automatic global baseline cache.
 
-Each use checks the resolved local path and the complete H5 file digest,
-including metadata, together with the model and Core code/version identities,
-capital-gains projection, trace option, default periods and calendar-parameter
-semantics. Prepare a new token if the source or configuration changes. Hashing
+Each use checks the token against the file, the code and the options, and
+raises `ValueError` if one of them differs from the preparation:
+
+- the resolved path and the digest of all the file's bytes;
+- the versions of the model and of Core, and a digest of each package's files;
+- the class, its default periods and the constructor options that it passes to
+  its baseline (`_baseline_options`), which must be `None`, numbers, text, or
+  lists, tuples and dicts of them;
+- the capital gains projection, the trace option and which parameters are read
+  by calendar year.
+
+The package digests leave out files that cannot change a result: tests,
+compiled Python (`__pycache__` and `.pyc`), the aggregate impact tool,
+`.DS_Store`, `Thumbs.db`, `desktop.ini`, and an editor's `.swp`, `.swo` and `~`
+files. A change to any other file in either package needs a new token. Hashing
 and cloning have their own cost; this API avoids repeated baseline construction
 and makes no guarantee about a national run's speed.
 
-Each consumer receives its own baseline inputs, calculated arrays, parameters,
-trace, dataset metadata and population layout, including the baseline's inner
-current-law copy. Changing one consumer through `set_input`, a parameter reform
-or a branch does not change the preparation or another consumer. The token has
-no public mutation interface.
+The H5 file must hold all its own data. HDF5 can also keep values in another
+file, through external storage, an external link or a virtual dataset. The
+digest would miss a change there, so a file that uses one of these is refused,
+both when you prepare a baseline and when you use it. Save the data as one
+self-contained file instead. The name you pass must end in `.h5`, in lower
+case; a symbolic link with such a name works, whatever its target is called.
 
-Use a token serially: do not consume the same token concurrently from multiple
-threads. A spawn-based process pool must prepare a separate token in each
-worker. Holding a token keeps the full preparation simulation and its inner
-current-law copy alive, so include both in memory planning.
+Each consumer receives its own baseline inputs, calculated arrays, trace,
+dataset, population layout, parameters and variable definitions, including the
+lists and metadata inside them, and the same for the baseline's inner
+current-law copy. Changing these on one consumer does not change the
+preparation or another consumer. The trace starts empty at the clone. The
+model's code is shared, as it cannot be copied: if a formula or an Enum was
+changed in memory since the preparation, the token is refused. Other changes to
+Python objects in memory, such as a patched helper function, are not detected,
+so prepare a new token after one.
+
+Use a token serially: a second thread that uses it at the same moment gets a
+`ValueError`. A token cannot be copied, pickled or sent to another process, so
+each worker of a spawn-based process pool must prepare its own. Holding a token
+keeps the full preparation simulation and its inner current-law copy alive, so
+include both in memory planning.
 
 This first API supports explicit local `.h5` paths. It does not accept a raw
 `Simulation` as the preparation, a situation, a DataFrame, an in-memory dataset,
