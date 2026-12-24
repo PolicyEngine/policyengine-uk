@@ -215,3 +215,18 @@ def test_a_man_reaching_65_in_2016():
         2016, [(D(1951, 11, 6), {"self_employment_income": 30_000, "is_male": True})]
     )
     assert values(simulation, "ni_class_2", 2016)[0] == pytest.approx(86.80, abs=0.01)
+
+
+def test_class_4_maximum_ignores_class_1_that_was_not_payable():
+    # Reaches 66 on 20 April 2021, before the first month-end payday, so no
+    # Class 1 is due on £50,000 of pay. Class 2 is two weeks, £6.10, which
+    # brings in reg 100. Class 4 on £50,000 of profit is 9% x (50,000 - 9,568)
+    # = £3,638.88. Step Four is 9% x 40,702 + 53 x 3.05 - 6.10 = £3,818.73,
+    # more than 6.10 + 3,638.88, so Case 1 applies and the maximum doesn't bind.
+    inputs = {"employment_income": 50_000, "self_employment_income": 50_000}
+    simulation = simulate(2021, [(D(1955, 4, 20), inputs)])
+    assert values(simulation, "ni_class_1_employee", 2021)[0] == 0
+    assert values(simulation, "ni_class_2", 2021)[0] == pytest.approx(6.10, abs=0.01)
+    assert values(simulation, "ni_class_4", 2021)[0] == pytest.approx(
+        3_638.88, abs=0.01
+    )
