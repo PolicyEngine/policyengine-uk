@@ -458,7 +458,7 @@ smoke_free_sign_england_discounted:
       unit: currency-GBP
       label: "Smoke-free sign fixed penalty, England, paid within 15 days"
 smoke_free_sign_wales_full:
-  description: "Fixed penalty for not displaying no-smoking signs, Wales: £200 (WSI 2020/1211 reg 20(a)). Before 1 March 2021 the Health Act 2006 sums applied in Wales under Welsh regulations that were not read, so earlier years read 0. Only the original text is published. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  description: "Fixed penalty for not displaying no-smoking signs, Wales: £200, under SI 2007/764 reg 2(4)(a) from 2 April 2007 and under WSI 2020/1211 reg 20(a) from 1 March 2021. WSI 2020/1211 is published only as made. Enter each notice once, at the amount paid. Carried forward, not a forecast."
   metadata:
     label: "Smoke-free sign fixed penalty, Wales"
     fee:
@@ -474,24 +474,26 @@ smoke_free_sign_wales_full:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2021-03-01: true
+      2007-04-02: true
     metadata:
       unit: bool
       label: "Smoke-free sign fixed penalty, Wales in force"
   amount:
     description: "Smoke-free sign fixed penalty, Wales."
     values:
-      2021-03-01:
+      2007-04-02:
         value: 200
         metadata:
           reference:
+            - title: "Smoke-free (Penalties and Discounted Amounts) Regulations 2007 (SI 2007/764) reg 2(4), in force in Wales 2 April 2007 (reg 1(3)) until 1 March 2021"
+              href: https://www.legislation.gov.uk/uksi/2007/764/regulation/2
             - title: "Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a), in force 1 March 2021; Public Health (Wales) Act 2017 s.27 and Sch 1"
               href: https://www.legislation.gov.uk/wsi/2020/1211/regulation/20
     metadata:
       unit: currency-GBP
       label: "Smoke-free sign fixed penalty, Wales"
 smoke_free_sign_wales_discounted:
-  description: "Fixed penalty for not displaying no-smoking signs, Wales, paid within 15 days: £150 (WSI 2020/1211 reg 21(a)). Only the original text is published. Enter each notice once, at the amount paid. Carried forward, not a forecast."
+  description: "Fixed penalty for not displaying no-smoking signs, Wales, paid within 15 days: £150, under SI 2007/764 reg 2(4)(b) from 2 April 2007 and under WSI 2020/1211 reg 21(a) from 1 March 2021. WSI 2020/1211 is published only as made. Enter each notice once, at the amount paid. Carried forward, not a forecast."
   metadata:
     label: "Smoke-free sign fixed penalty, Wales, paid within 15 days"
     fee:
@@ -507,17 +509,19 @@ smoke_free_sign_wales_discounted:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2021-03-01: true
+      2007-04-02: true
     metadata:
       unit: bool
       label: "Smoke-free sign fixed penalty, Wales, paid within 15 days in force"
   amount:
     description: "Smoke-free sign fixed penalty, Wales, paid within 15 days."
     values:
-      2021-03-01:
+      2007-04-02:
         value: 150
         metadata:
           reference:
+            - title: "Smoke-free (Penalties and Discounted Amounts) Regulations 2007 (SI 2007/764) reg 2(4), in force in Wales 2 April 2007 (reg 1(3)) until 1 March 2021"
+              href: https://www.legislation.gov.uk/uksi/2007/764/regulation/2
             - title: "Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a), in force 1 March 2021; Public Health (Wales) Act 2017 s.27 and Sch 1"
               href: https://www.legislation.gov.uk/wsi/2020/1211/regulation/20
     metadata:

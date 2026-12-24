@@ -307,13 +307,3 @@
     firm_fee_units__tobacco_vape_penalties__smoke_free_sign_northern_ireland_discounted: [1]
   output:
     firm_penalties_and_awards: [350]
-
-- name: tobacco_vape_penalties, the industry-check rows read 0 before their first verified amount (2020).
-  period: 2020
-  absolute_error_margin: 0.01
-  input:
-    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_wales_full: [1]
-    firm_fee_units__tobacco_vape_penalties__smoke_free_sign_wales_discounted: [1]
-  output:
-    firm_fee__tobacco_vape_penalties__smoke_free_sign_wales_full: [0]
-    firm_fee__tobacco_vape_penalties__smoke_free_sign_wales_discounted: [0]

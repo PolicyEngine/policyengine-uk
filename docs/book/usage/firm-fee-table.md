@@ -402,8 +402,8 @@ from model year 2026.
 | `tobacco_vape_penalties.scotland_sections_5_and_7_discounted` | The enforcement authority | flat | input: section 5 and 7 fixed penalty notices in Scotland paid at the discount | UK | 2011-04-01 | SSI 2011/23 reg 6 (version at 28 Oct 2026) |
 | `tobacco_vape_penalties.smoke_free_sign_england_full` | Local authority (enforcement authority) | flat | input: smoke-free sign fixed penalty notices in England paid in full | England | 2007-07-01 | Smoke-free (Penalties and Discounted Amounts) Regulations 2007 (SI 2007/764) reg 2(4), in force 1 July 2007; Health Act 2006 s.9 and Sch 1 |
 | `tobacco_vape_penalties.smoke_free_sign_england_discounted` | Local authority (enforcement authority) | flat | input: smoke-free sign fixed penalty notices in England, paid within 15 days | England | 2007-07-01 | Smoke-free (Penalties and Discounted Amounts) Regulations 2007 (SI 2007/764) reg 2(4), in force 1 July 2007; Health Act 2006 s.9 and Sch 1 |
-| `tobacco_vape_penalties.smoke_free_sign_wales_full` | Local authority (enforcement authority) | flat | input: smoke-free sign fixed penalty notices in Wales paid in full | Wales | 2021-03-01 | Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a), in force 1 March 2021; Public Health (Wales) Act 2017 s.27 and Sch 1 |
-| `tobacco_vape_penalties.smoke_free_sign_wales_discounted` | Local authority (enforcement authority) | flat | input: smoke-free sign fixed penalty notices in Wales, paid within 15 days | Wales | 2021-03-01 | Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a), in force 1 March 2021; Public Health (Wales) Act 2017 s.27 and Sch 1 |
+| `tobacco_vape_penalties.smoke_free_sign_wales_full` | Local authority (enforcement authority) | flat | input: smoke-free sign fixed penalty notices in Wales paid in full | Wales | 2007-04-02 | SI 2007/764 reg 2(4) from 2 April 2007; Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a) from 1 March 2021 |
+| `tobacco_vape_penalties.smoke_free_sign_wales_discounted` | Local authority (enforcement authority) | flat | input: smoke-free sign fixed penalty notices in Wales, paid within 15 days | Wales | 2007-04-02 | SI 2007/764 reg 2(4) from 2 April 2007; Smoke-free Premises and Vehicles (Wales) Regulations 2020 (WSI 2020/1211) regs 20(a) and 21(a) from 1 March 2021 |
 | `tobacco_vape_penalties.smoke_free_sign_northern_ireland_full` | District council (Northern Ireland) | flat | input: smoke-free sign fixed penalty notices in Northern Ireland paid in full | Northern Ireland | 2007-04-30 | Smoke-free (Exemptions, Vehicles, Penalties and Discounted Amounts) Regulations (Northern Ireland) 2007 (SR 2007/138) reg 13(1), in force 30 April 2007; Smoking (Northern Ireland) Order 2006 art 10 and Sch 1 |
 | `tobacco_vape_penalties.smoke_free_sign_northern_ireland_discounted` | District council (Northern Ireland) | flat | input: smoke-free sign fixed penalty notices in Northern Ireland, paid within 15 days | Northern Ireland | 2007-04-30 | Smoke-free (Exemptions, Vehicles, Penalties and Discounted Amounts) Regulations (Northern Ireland) 2007 (SR 2007/138) reg 13(1), in force 30 April 2007; Smoking (Northern Ireland) Order 2006 art 10 and Sch 1 |
 
@@ -2699,8 +2699,8 @@ chooses, or a person is liable, it is documented. These parts are not coded:
 - **Second check, built later or waiting for a read**: 26 further items were
   ruled for later. The Northern Ireland pass below covers nine of them (seven built,
   two documented), the fourth check two more (the waste carrier penalty and CBT
-  certificate books), and the later-items pass below the other 15. Four still wait
-  for a person to read the source: the HGV road user levy penalty, the Scottish
+  certificate books), and the later-items pass below 11 more. The other four still
+  wait for a person to read the source: the HGV road user levy penalty, the Scottish
   road works inspection fee, CILEx Regulation fees and the Law Society of Northern
   Ireland Compensation Fund.
 - **Northern Ireland pass (second check)**: NIEA UK ETS charges, HSENI asbestos and
@@ -2742,8 +2742,9 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   LDT return and the Scottish assessor penalties for property on the roll (each the
   greater of a sum and a share of the tax or rateable value), the driver's £130
   Lorry Control penalty, individuals' sums in the marine penalties, daily penalties
-  that are maxima, and the cap on the rating information daily penalty (the firm
-  enters days within it).
+  that are maxima, the cap on the rating information daily penalty (the firm
+  enters days within it), Scottish LBTT late payment penalties (not read), and Care
+  Inspectorate Wales offences in Schedules 2 to 6 and 5A of WSI 2019/887 (not read).
 - **Second check, not coded within built items**: the P11D(b) and employment-related
   securities late return penalties (the provisions were not read); Pillar Two
   penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA

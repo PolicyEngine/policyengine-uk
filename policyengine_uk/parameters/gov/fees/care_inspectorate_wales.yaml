@@ -4,7 +4,8 @@ metadata:
 # Penalty notices for prescribed offences (Regulation and Inspection of Social Care (Wales)
 # Act 2016 s.52; WSI 2019/887 reg 4 and Sch 1), read 24 December 2026. Not coded: notices to
 # the responsible individual (a person), the false statement offence (any person), and the
-# offences in Schedules 2 to 4 (not read). The sums follow level 4 on the standard scale.
+# offences in Schedules 2 to 6 and 5A (adoption, adult placement, advocacy and fostering
+# providers; not read). The sums follow level 4 on the standard scale.
 penalty_notice_statement_of_purpose:
   description: "Care Inspectorate Wales penalty notice to a service provider for not meeting statement of purpose requirements (2017 Regulations reg 7(3) and (5)): £6,250 (two and a half times level 4 on the standard scale, WSI 2019/887 Sch 1). The service provider, which can be a company, is liable (Regulated Services (Service Providers and Responsible Individuals) (Wales) Regulations 2017 reg 85(2)). Paid to the Welsh Ministers within 28 days; no discount or late increase is set. Penalty notices to the responsible individual, a person, are not coded. Carried forward, not a forecast."
   metadata:

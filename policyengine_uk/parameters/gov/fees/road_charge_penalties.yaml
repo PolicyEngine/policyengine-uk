@@ -1069,7 +1069,7 @@ london_lorry_control_operator_full:
       unit: currency-GBP
       label: "London Lorry Control Scheme operator penalty charge notice"
 london_lorry_control_operator_discounted:
-  description: "London Lorry Control Scheme operator penalty charge notice paid within 14 days: £275 (half). Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
+  description: "London Lorry Control Scheme operator penalty charge notice paid within 14 days: £275 (reduced by 50%). Enter each notice once, at the amount paid. Dated from the day read; earlier years read 0. Carried forward, not a forecast."
   metadata:
     label: "London Lorry Control Scheme operator penalty charge notice paid within 14 days"
     fee:
