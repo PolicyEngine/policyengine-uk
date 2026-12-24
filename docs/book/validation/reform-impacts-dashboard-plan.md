@@ -5,11 +5,13 @@
 [#806](https://github.com/PolicyEngine/policyengine-uk/issues/806),
 which asks for a dashboard tracking the budgetary impact of
 high-importance reforms over time and across model versions.
-The repo already has the **fixtures**, and each one now records its
-earlier values with the model and data that produced them; what's
-missing is a published view onto them. Updated October 2026: still not
-built, and the planned dataset move to Microcosm UK (below) makes it more
-useful.
+The [public receipt archive](reform-impacts-receipts.ipynb) now displays
+the existing fixture records, including legacy values and missing metadata.
+It is a static view of manually recorded history, with current fixture
+settings shown separately. Scheduled computation, append-only storage and
+a maintained version series remain planned; this page describes that broader
+work. Historical periods and counterfactuals are not independently established
+by the current runner's context.
 ```
 
 ## What exists today
