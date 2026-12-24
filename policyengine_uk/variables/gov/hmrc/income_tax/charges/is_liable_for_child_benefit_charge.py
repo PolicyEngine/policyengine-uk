@@ -36,7 +36,12 @@ class is_liable_for_child_benefit_charge(Variable):
         if not supplied_by(person, "is_claimant_or_partner", period):
             one_claimant = person.benunit.sum(can_be_charged) < 2
             can_be_charged = can_be_charged | (one_claimant & (age >= age_limit))
-        # A unit with no such person, such as a mother of 15 with a baby.
+        # A unit with no such person: those aged 20 or over, such as where only
+        # another household's claimants are supplied, or else anyone, such as a
+        # mother of 15 with a baby.
+        can_be_charged = can_be_charged | (
+            ~person.benunit.any(can_be_charged) & (age >= age_limit)
+        )
         can_be_charged = can_be_charged | ~person.benunit.any(can_be_charged)
         # In float64, so that a year of age breaks a tie at any income.
         income = person("adjusted_net_income", period).astype(np.float64)

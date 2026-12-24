@@ -191,6 +191,27 @@ def test_a_grown_up_child_is_not_charged_when_the_parents_are_known():
         assert result["CB_HITC"].tolist() == expected
 
 
+def test_claimants_supplied_for_one_household_leave_another_alone():
+    """The second household supplies no claimant. Its 19-year-old at school
+    earns £90,000 and is still not charged; the parent, on £30,000, owes
+    nothing."""
+    pupil = dict(
+        age=19,
+        employment_income=90_000,
+        current_education="UPPER_SECONDARY",
+        age_started_or_accepted_current_education_or_training=17,
+    )
+    result, _ = simulate(
+        2026,
+        [
+            ("LONDON", [[parent(70_000), daughter(0)]]),
+            ("LONDON", [[dict(age=50, employment_income=30_000), pupil]]),
+        ],
+        ["CB_HITC"],
+    )
+    assert result["CB_HITC"].tolist() == [703, 0, 0, 0]
+
+
 def test_the_elder_is_charged_when_incomes_are_equal():
     result, _ = simulate(
         2026,
