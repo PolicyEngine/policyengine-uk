@@ -8,9 +8,12 @@ exact in pounds and pence can come out a fraction of a penny off.
 The sides are the law's, from the texts on the uk-law-texts branch, except the
 Childcare Offer for Wales, whose guidance is not there.
 
-``KNOWN_FAILURES`` names the limits that go wrong (issue #3292). The test fails
-when another limit goes wrong, and when a named one no longer does, so the
-list can only shrink. Do not add a name to it.
+Amounts 1% either side of the limit are tested too, with no exceptions.
+
+``KNOWN_FAILURES`` names the limits that go wrong (issue #3292), and whether it
+is just below the limit, exactly on it or just above it. The test fails when
+anything else goes wrong, and when something named no longer does, so the list
+only shrinks unless someone adds to it. Don't.
 """
 
 from dataclasses import dataclass, field
@@ -21,25 +24,25 @@ import pytest
 from policyengine_uk import Simulation
 
 KNOWN_FAILURES = {
-    "adjusted net income, Tax-Free Childcare",
-    "adjusted net income, 30 hours",
-    "gross income, Childcare Offer for Wales",
-    "minimum income, Tax-Free Childcare",
-    "minimum income, 30 hours",
-    "minimum earnings, Childcare Offer for Wales",
-    "benefit cap earnings exemption",
-    "Working Tax Credit, 24 joint hours",
-    "Working Tax Credit, 30 joint hours",
-    "Parents' Learning Allowance income",
-    "Adult Dependants' Grant income",
-    "pension annual allowance threshold income",
-    "savings allowance, basic rate limit",
-    "savings allowance, higher rate limit",
-    "Winter Fuel Payment charge",
-    "Child Benefit charge, first step",
-    "maintenance loan at 60 or over",
-    "ESA permitted work earnings",
-    "earned income, two-year-olds' places",
+    "adjusted net income, Tax-Free Childcare": {"exact"},
+    "adjusted net income, 30 hours": {"exact"},
+    "gross income, Childcare Offer for Wales": {"exact"},
+    "minimum income, Tax-Free Childcare": {"exact"},
+    "minimum income, 30 hours": {"exact"},
+    "minimum earnings, Childcare Offer for Wales": {"exact"},
+    "benefit cap earnings exemption": {"exact"},
+    "Working Tax Credit, 24 joint hours": {"exact"},
+    "Working Tax Credit, 30 joint hours": {"exact"},
+    "Parents' Learning Allowance income": {"exact"},
+    "Adult Dependants' Grant income": {"exact"},
+    "pension annual allowance threshold income": {"exact", "above"},
+    "savings allowance, basic rate limit": {"exact"},
+    "savings allowance, higher rate limit": {"exact"},
+    "Winter Fuel Payment charge": {"exact"},
+    "Child Benefit charge, first step": {"exact"},
+    "maintenance loan at 60 or over": {"below"},
+    "ESA permitted work earnings": {"exact"},
+    "earned income, two-year-olds' places": {"exact"},
 }
 
 INCOMES = ("employment_income", "private_pension_income", "savings_interest_income")
@@ -487,15 +490,24 @@ LIMITS = [
 
 
 def wrong_sides(limits, year):
-    """The names of ``limits`` with a household on the wrong side, and each
-    such household. All households are separate ones in one simulation."""
+    """The names of ``limits`` with a household on the wrong side, and for each
+    such household where it is, its amounts and the model's result. All households are separate ones in one simulation."""
     people, benunits, households, cases = {}, {}, {}, []
 
     def dated(inputs):
         return {key: {year: value} for key, value in inputs.items()}
 
     for limit in limits:
-        for offset, expected in zip((-1, 0, limit.above), limit.sides):
+        # 1% either side is clear of any rounding, so it has no excuse.
+        clear = max(1, limit.limit // 100)
+        points = (
+            ("below", -1, limit.sides[0]),
+            ("exact", 0, limit.sides[1]),
+            ("above", limit.above, limit.sides[2]),
+            ("clearly below", -clear, limit.sides[0]),
+            ("clearly above", clear, limit.sides[2]),
+        )
+        for side, offset, expected in points:
             for split in limit.splits(limit.limit + offset):
                 number = len(cases)
                 adults = [{"age": 40, **limit.person}]
@@ -512,18 +524,18 @@ def wrong_sides(limits, year):
                     people[members[-1]] = dated(inputs)
                 benunits[f"b{number}"] = {"members": members, **dated(limit.benunit)}
                 households[f"h{number}"] = {"members": members, **dated(home)}
-                cases.append((limit, split, expected, members[0]))
+                cases.append((limit, side, split, expected, members[0]))
     simulation = Simulation(
         situation={"people": people, "benunits": benunits, "households": households}
     )
     row = {name: index for index, name in enumerate(people)}
     found = {}
-    for number, (limit, split, expected, first) in enumerate(cases):
+    for number, (limit, side, split, expected, first) in enumerate(cases):
         variable = simulation.tax_benefit_system.variables[limit.variable]
         index = row[first] if variable.entity.is_person else number
         value = simulation.calculate(limit.variable, year)[index]
         if bool(limit.outcome(value)) != expected:
-            found.setdefault(limit.name, []).append((split, float(value)))
+            found.setdefault(limit.name, []).append((side, split, float(value)))
     return found
 
 
@@ -531,14 +543,19 @@ def wrong_sides(limits, year):
 def test_each_limit_holds_except_the_known_failures(year):
     limits = [limit for limit in LIMITS if limit.year == year]
     wrong = wrong_sides(limits, year)
-    known = KNOWN_FAILURES & {limit.name for limit in limits}
-    new = {name: cases for name, cases in wrong.items() if name not in known}
+    known = {
+        (limit.name, side)
+        for limit in limits
+        for side in KNOWN_FAILURES.get(limit.name, ())
+    }
+    found = {(name, case[0]) for name, cases in wrong.items() for case in cases}
+    new = {(name, side): wrong[name] for name, side in found - known}
     assert not new, f"These limits go wrong: {new}"
-    fixed = known - set(wrong)
-    assert not fixed, f"Now right, so remove from KNOWN_FAILURES: {sorted(fixed)}"
+    fixed = sorted(known - found)
+    assert not fixed, f"Now right, so remove from KNOWN_FAILURES: {fixed}"
 
 
 def test_every_known_failure_is_a_limit_and_names_are_unique():
     names = [limit.name for limit in LIMITS]
     assert np.unique(names).size == len(names)
-    assert KNOWN_FAILURES <= set(names)
+    assert set(KNOWN_FAILURES) <= set(names)
