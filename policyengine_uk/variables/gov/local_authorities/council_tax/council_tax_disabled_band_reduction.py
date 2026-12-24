@@ -26,6 +26,7 @@ class council_tax_disabled_band_reduction(Variable):
         country = household("country", period).decode_to_str()
         band = household("council_tax_band", period).decode_to_str()
         charged = household("council_tax_charged_band", period).decode_to_str()
+        reduced = household("has_council_tax_disabled_band_reduction", period)
         reduction = np.zeros(len(band))
         for key, ratios in (
             ("ENGLAND", council_tax.band_ratios.england),
@@ -33,15 +34,18 @@ class council_tax_disabled_band_reduction(Variable):
             ("SCOTLAND", council_tax.band_ratios.scotland),
         ):
             table = ratios._children
-            for name in np.unique(band[country == key]):
+            # Look each band up once per nation: a traced simulation can record
+            # every lookup, so one per household would grow the trace.
+            for name in np.unique(band[reduced & (country == key)]):
                 # England and Scotland have no band I.
                 if name not in table:
                     continue
-                here = (country == key) & (band == name)
-                below = [table.get(b, 0) for b in charged[here]]
+                here = reduced & (country == key) & (band == name)
                 if name == "A":
                     below = council_tax.disabled_band_reduction.band_a_ratio
-                reduction[here] = float(table[name]) - np.asarray(below, dtype=float)
+                else:
+                    # Every home here is charged the same band, the one below.
+                    below = table[charged[here][0]]
+                reduction[here] = float(table[name]) - float(below)
         band_d = household("council_tax_band_d_amount", period)
-        reduced = household("has_council_tax_disabled_band_reduction", period)
-        return where(reduced, band_d * reduction, 0)
+        return band_d * reduction

@@ -6,8 +6,9 @@ class has_council_tax_disabled_band_reduction(Variable):
     entity = Household
     label = "Gets the council tax disabled band reduction"
     documentation = (
-        "Whether the council charges this home one council tax band lower "
-        "because it is adapted for a disabled resident. The home must be the "
+        "Whether the council charges this home less because it is adapted "
+        "for a disabled resident: the band below, or five ninths of Band D "
+        "for a band A home. The home must be the "
         "main residence of someone substantially and permanently disabled, "
         "and have a room mainly used for their needs, a second bathroom or "
         "kitchen, or space for a wheelchair used indoors. Someone liable must "

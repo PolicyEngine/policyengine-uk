@@ -11,7 +11,8 @@ class scottish_high_value_council_tax(Variable):
     reference = "https://www.parliament.scot/bills-and-laws/bills/s7/council-tax-high-value-dwellings-etc-scotland-bill"
     documentation = (
         "Gross increase in Scottish council tax under proposed Bands I and J "
-        "from 2028-29, before discounts, exemptions, transitional protection and "
+        "from 2028-29, before the disabled band reduction, discounts, "
+        "exemptions, transitional protection and "
         "Council Tax Reduction. The model uses the local Band D charge and the "
         "annual OBR house-price index as a proxy for the April 2026 valuation "
         "basis. It covers owner-occupied main residences with property values "

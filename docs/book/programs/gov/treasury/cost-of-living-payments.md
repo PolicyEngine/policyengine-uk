@@ -158,7 +158,7 @@ funds (£100 million in England and £8 million in Wales).
 
 An optional reform, `gov.contrib.scotland.household_energy_payment` (off at
 baseline), replaces the current-law payment in Scotland with its own amount
-and highest band. It pays Council Tax Reduction recipients in higher bands
+and highest valuation band, before any disabled band reduction. It pays Council Tax Reduction recipients in higher bands
 only if `include_council_tax_reduction_recipients` is also switched on.
 
 The payment goes to the householder [liable for council tax on their main
@@ -173,8 +173,8 @@ model pays every household in a qualifying band. Survey data hold only main
 homes, so the second homes and empty properties the schemes exclude do not
 arise. The model can't tell which households have a landlord liable for
 council tax (council tax in the rent) or an exemption that rules out the
-payment, so it pays them, which slightly overstates recipients. Homes with a
-disabled band reduction count only when `has_council_tax_disabled_band_reduction`
+payment, so it pays them, which slightly overstates recipients. The model
+knows of a disabled band reduction when `has_council_tax_disabled_band_reduction`
 is supplied: Wales then pays them in any band, and England and Scotland pay band
 E homes that the reduction brings down to band D. Exempt Scottish households
 in bands E to H are left out too.

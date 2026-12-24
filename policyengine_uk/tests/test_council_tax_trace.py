@@ -24,7 +24,11 @@ HOUSEHOLDS = [
     ("WALES", "CARDIFF", "I"),
     ("SCOTLAND", "GLASGOW_CITY", "B"),
 ]
-FORMULAS = [("council_tax_band_d_amount", BAND_D), ("simulated_council_tax", RATIOS)]
+FORMULAS = [
+    ("council_tax_band_d_amount", BAND_D),
+    ("simulated_council_tax", RATIOS),
+    ("council_tax_disabled_band_reduction", RATIOS),
+]
 
 
 def situation(repeats):
@@ -38,6 +42,7 @@ def situation(repeats):
                 "region": {2026: region},
                 "local_authority": {2026: authority},
                 "council_tax_band": {2026: band},
+                "has_council_tax_disabled_band_reduction": {2026: True},
             }
             for i, (region, authority, band) in enumerate(rows)
         },

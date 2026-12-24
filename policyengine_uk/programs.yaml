@@ -801,8 +801,9 @@ programs:
       in any band in Scotland and Wales (none in Northern Ireland, which has
       domestic rates), the £400 Energy Bills Support Scheme, and Northern
       Ireland's £200 Alternative Fuel Payment. It pays band E homes that
-      councils charged at band D only when
-      has_council_tax_disabled_band_reduction is supplied. It leaves out Scotland's Council Tax
+      councils charged at band D when
+      has_council_tax_disabled_band_reduction is supplied, or in Scotland and
+      Wales when they receive Council Tax Reduction. It leaves out Scotland's Council Tax
       Reduction for bands E to H, Scotland's rules for exempt dwellings,
       England's discretionary fund, Great Britain's Alternative Fuel Payment
       and the alternative funding schemes.
@@ -826,7 +827,7 @@ programs:
       (Welsh Government Household Energy Payment Scheme) and Scotland
       (Scottish Government Local government finance circular 11/2026). The
       model pays homes with a disabled band reduction (any band in Wales, and
-      band E homes it brings down to band D in England and Scotland) only when
+      band E homes it brings down to band D in England and Scotland) when
       has_council_tax_disabled_band_reduction is supplied. It has no input for
       council tax exemptions (England covers most exempt households, Scotland covers some
       exempt groups, and Wales excludes exempt dwellings from its main scheme,
