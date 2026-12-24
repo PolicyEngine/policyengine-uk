@@ -19,6 +19,9 @@ from policyengine_uk.data.isa_income import (
     ordinary_interest,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
+    UK_TOTAL_GROWTH,
+)
 
 import copy
 import hashlib
@@ -130,6 +133,16 @@ SAVINGS_INCOME_GROWTH = (
     "gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income"
 )
 GDP_PER_HEAD_GROWTH = "gov.economic_assumptions.yoy_growth.obr.per_capita.gdp"
+# A UK total sums a column at the household weights, so it grows with both. Its
+# own series, uk_totals, has no growth before the indices of the two start. The
+# projection grows them in those years too, so it reads their series.
+POPULATION_GROWTH = "gov.economic_assumptions.yoy_growth.ons.population"
+UK_TOTAL_COLUMN_GROWTH = {
+    f"gov.economic_assumptions.yoy_growth.uk_totals.{name}": (
+        f"gov.economic_assumptions.yoy_growth.{path}"
+    )
+    for name, (path, _) in UK_TOTAL_GROWTH.items()
+}
 SAVINGS_INCOME_GROWTH_FIRST_YEAR, SAVINGS_INCOME_GROWTH_LAST_YEAR = (
     SAVINGS_INCOME_SERIES_YEARS[OBR_SAVINGS_INCOME_2022_2025]
 )
@@ -145,8 +158,13 @@ def growth_rate(
 
     The savings income series applies only in the years the dataset's
     ``savings_income_projection`` rule gives it; GDP per head serves the
-    other years, and every year under the default rule.
+    other years, and every year under the default rule. A UK total grows by
+    the growth of the column it sums and of the household weights, combined.
     """
+    if index_name in UK_TOTAL_COLUMN_GROWTH:
+        column = parameters.get_child(UK_TOTAL_COLUMN_GROWTH[index_name])(year)
+        weights = parameters.get_child(POPULATION_GROWTH)(year)
+        return (1 + column) * (1 + weights) - 1
     if index_name == SAVINGS_INCOME_GROWTH:
         years = SAVINGS_INCOME_SERIES_YEARS[
             validate_savings_income_projection(savings_income_projection)
