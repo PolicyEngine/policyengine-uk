@@ -7,6 +7,7 @@ needs a decision on the figure before its citation can change. Do not add to
 the list.
 """
 
+import re
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -45,19 +46,26 @@ STILL_CITE_THE_REPORT = {
 def files_citing_the_report(root):
     """The parameter files under root that mention the report.
 
-    Reads the whole text, comments included. A file with a backslash is also
-    read as YAML, because a quoted string can spell a letter as an escape. Both
-    are then read again with percent escapes decoded, as a link's reader does:
-    %69ser is iser. A shortened link, or one that redirects to the report from
-    another address, is not found, because nothing in the file shows it.
+    Reads the whole text, comments included. A file with a backslash or a block
+    of text is also read as YAML, string by string: a quoted string can spell a
+    letter as an escape, and both can break a link across lines. A browser
+    drops tabs and line ends inside a link, so they are dropped here too. All
+    of it is then read again with percent escapes decoded: %69ser is iser. A
+    shortened link, or one that redirects to the report from another address,
+    is not found, because nothing in the file shows it.
     """
     citing = set()
     for path in sorted(root.rglob("*")):
         if path.suffix not in PARAMETER_EXTENSIONS:
             continue
         text = path.read_text(encoding="utf-8")
-        if "\\" in text:
-            text += str(yaml.load(text, Loader=yaml.BaseLoader))
+        if "\\" in text or "|" in text:
+            strings = [
+                re.sub(r"[\t\r\n]", "", event.value)
+                for event in yaml.parse(text, Loader=yaml.BaseLoader)
+                if isinstance(event, yaml.ScalarEvent)
+            ]
+            text = "\n".join([text, *strings])
         text += unquote(text)
         if any(mark in text.lower() for mark in MARKS_OF_THE_REPORT):
             citing.add(path.relative_to(root).as_posix())
@@ -94,6 +102,14 @@ def test_no_other_parameter_cites_the_ukmod_country_report():
         (
             "yaml_and_percent_escapes.yaml",
             '"https://www.\\x2569ser.essex.ac.uk/files/projects/report.pdf"',
+        ),
+        (
+            "line_ends_in_a_quoted_link.yaml",
+            '"https://www.is\\ner.essex.ac.uk/files/UK\\tMOD/EURO\\r\\nMOD.pdf#page=38"',
+        ),
+        (
+            "line_end_in_a_block.yaml",
+            "|\n    https://www.is\n    er.essex.ac.uk/files/projects/report.pdf",
         ),
     ],
 )
