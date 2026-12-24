@@ -200,6 +200,16 @@ it, as they do on a named branch and in a new simulation that gets the same
 inputs. The simulation keeps a later year that the data or `set_input`
 supplied.
 
+The Universal Credit rebalancing stores `uc_LCWRA_element` for 2026-27 to
+2032-33 when a simulation is built. After that cleanup, or after
+`reset_calculations`, the simulation works out again who gets each stored
+element and at which rate. It keeps the two amounts it read when it was built,
+and it keeps an element that a caller set.
+
+An input set through a holder (`simulation.get_holder(name).set_input`) does not
+queue the cleanup. Call `simulation.reset_calculations()` after it, before you
+read results.
+
 Direct edits of the parameter tree require a separate array-cache boundary.
 After calling a parameter's `update` method on a built simulation, call
 `simulation.drop_computed_arrays()` before reading its results. This public

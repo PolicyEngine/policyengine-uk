@@ -2,7 +2,12 @@ from policyengine_uk.model_api import Scenario, Variable
 from policyengine_uk import Microsimulation
 from policyengine_uk.utils.data_source import built_from_data
 from policyengine_uk.data.economic_assumptions import PROJECTION_END_YEAR
-from policyengine_uk.utils.supplied_inputs import set_model_value, supplied_input
+from policyengine_uk.utils.measurement_branches import BEHAVIOURAL_RESPONSES
+from policyengine_uk.utils.supplied_inputs import (
+    same_array,
+    set_model_value,
+    supplied_input,
+)
 from policyengine_uk.utils.stored_draws import input_source
 import numpy as np
 import warnings
@@ -315,7 +320,130 @@ def _add_inactive_health_element_formula(sim):
     variable._inactive_health_element_formula = True
 
 
+class RebalancedAward(np.ndarray):
+    """The simulation's record (``_model_values``) of an award this scenario
+    stored, which tells it from a value other code stored with
+    ``set_model_value``. Indexing and copying keep the type, so the record keeps
+    it in a clone, a branch and a household subset."""
+
+
+def _rebalanced_award(sim, year: int, is_new_claimant, amounts) -> np.ndarray:
+    """Each benefit unit's element for the year: the protected or the
+    new-claimant amount (``amounts``, annual) where the formula gives one."""
+    # Copy: calculate returns the simulation's cached array, and the writes
+    # below must reach the cache only through set_input.
+    health_element = np.array(sim.calculate("uc_LCWRA_element", year))
+    has_health_element = health_element > 0
+    protected, new_claimant = amounts
+    health_element[has_health_element & ~is_new_claimant] = protected
+    health_element[has_health_element & is_new_claimant] = new_claimant
+    return health_element
+
+
+def _store_rebalanced_award(sim, year: int, award) -> None:
+    # Stored as an input, so that reforms keep it, but still the model's
+    # own element unless one was entered (the benefit cap's LCWRA
+    # exception reads entries differently).
+    set_model_value(sim, "uc_LCWRA_element", year, award)
+    records = getattr(sim, "_model_values", None) or {}
+    key = ("uc_LCWRA_element", sim.branch_name, period_(year))
+    if key in records:
+        records[key] = records[key].view(RebalancedAward)
+
+
+def _stored_rebalanced_awards(sim) -> dict:
+    """The awards this scenario stored on ``sim`` that it can work out again,
+    by year. An award that a caller or other code stored is not one."""
+    name = "uc_LCWRA_element"
+    system = sim.tax_benefit_system
+    if system.variables[name].is_neutralized:
+        return {}
+    holder = sim.get_holder(name)
+    records = getattr(sim, "_model_values", None) or {}
+    stored = {}
+    for year in getattr(sim, "_rebalanced_health_amounts", {}):
+        p = system.parameters(str(year)).gov.dwp.universal_credit
+        if p.elements.disabled.amount == 0:
+            # The formula gives nobody an amount, so it can't show who has the
+            # element. A reform to this parameter does not reach these years.
+            continue
+        period = period_(year)
+        branch_name = holder._branch_storing(period, sim.branch_name)
+        record = records.get((name, branch_name, period))
+        if isinstance(record, RebalancedAward) and same_array(
+            record, holder.get_array(period, sim.branch_name)
+        ):
+            stored[year] = record
+    return stored
+
+
+def _awards_from_inputs(sim, years) -> dict:
+    """The awards for ``years`` that ``sim``'s inputs give now, by year.
+
+    They are worked out on a temporary branch, so ``sim`` keeps its stored
+    awards and caches nothing worked out without them. The branch has no
+    behavioural response, as when the simulation is built: the element's
+    formula reads earnings on its way to the Employment and Support Allowance
+    work test, and a response would be measured without the stored awards.
+    """
+    variables = sim.tax_benefit_system.variables
+    with sim.temporary_branch("rebalanced-awards") as branch:
+        # A tracer of its own, so that a caller's trace shows only what the
+        # caller calculated.
+        branch.trace = False
+        no_response = np.zeros(sim.persons.count)
+        for year in years:
+            branch.delete_arrays("uc_LCWRA_element", year)
+            for response in BEHAVIOURAL_RESPONSES:
+                if not variables[response].is_neutralized:
+                    branch.set_input(response, year, no_response)
+        # Start from inputs alone, without working out the awards on the
+        # branch as well.
+        branch._refresh_calculated_values()
+        branch._rebalanced_awards_stale = False
+        return {
+            year: _rebalanced_award(
+                branch,
+                year,
+                np.asarray(branch.calculate(NEW_CLAIMANT_STATUS, year), dtype=bool),
+                sim._rebalanced_health_amounts[year],
+            )
+            for year in years
+        }
+
+
+def refresh_rebalanced_awards(sim) -> None:
+    """Work out again the awards this scenario stored, from the inputs now.
+
+    ``Simulation.calculate`` calls this before an outermost calculation once an
+    input has changed or a caller has reset the calculations. Core keeps a
+    stored award like any input, so it would not follow the change. Who gets
+    the element, and at which rate, follows the inputs. The two amounts stay
+    those read when the scenario ran, because a later edit of a parameter does
+    not reach the stored awards. Only awards that differ are stored.
+    """
+    sim._rebalanced_awards_stale = False
+    try:
+        stored = _stored_rebalanced_awards(sim)
+        if not stored:
+            return
+        for year, award in _awards_from_inputs(sim, stored).items():
+            if not same_array(award, stored[year]):
+                _store_rebalanced_award(sim, year, award)
+    except BaseException:
+        # The next calculation tries again.
+        sim._rebalanced_awards_stale = True
+        raise
+    # Storing an award counts as an input change, but the awards are now right.
+    sim._rebalanced_awards_stale = False
+
+
 def add_universal_credit_reform(sim: Microsimulation):
+    # A calculation below must not work the awards out again while they are
+    # being stored: without amounts, refresh_rebalanced_awards does nothing.
+    # An input changed before this scenario ran still has to reach them after.
+    awards_stale = getattr(sim, "_rebalanced_awards_stale", False)
+    sim._rebalanced_health_amounts = {}
     _add_inactive_health_element_formula(sim)
     rebalancing = sim.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
 
@@ -327,6 +455,7 @@ def add_universal_credit_reform(sim: Microsimulation):
     new_claimant_share = rebalancing.new_claimant_share
     new_claimant_health_element = rebalancing.new_claimant_health_element
     is_data = built_from_data(sim)
+    amounts = {}
     for year in REBALANCING_YEARS:
         if not rebalancing.active(year):
             population = sim.get_variable_population("uc_LCWRA_element")
@@ -356,23 +485,22 @@ def add_universal_credit_reform(sim: Microsimulation):
         is_post_2025_claimant = _new_claimant_health_element_status(
             sim, year, drawn, is_data
         )
-        # Copy: calculate returns the simulation's cached array, and the writes
-        # below must reach the cache only through set_input.
-        current_health_element = np.array(sim.calculate("uc_LCWRA_element", year))
-        has_health_element = current_health_element > 0
-        # One protected amount for every pre-2026 claimant (reg. 36).
-        current_health_element[has_health_element & ~is_post_2025_claimant] = (
-            _protected_existing_health_element_monthly(sim, year) * 12
+        # Monthly amounts * 12.
+        amounts[year] = (
+            # One protected amount for every pre-2026 claimant (reg. 36).
+            _protected_existing_health_element_monthly(sim, year) * 12,
+            # New claimants: £217.26 a month from April 2026 (UC Act 2025
+            # s. 2), frozen to 2029-30 (s. 3) and uprated after.
+            new_claimant_health_element(year) * 12,
         )
-        # New claimants: £217.26 a month from April 2026 (UC Act 2025 s. 2),
-        # frozen to 2029-30 (s. 3) and uprated after.
-        current_health_element[has_health_element & is_post_2025_claimant] = (
-            new_claimant_health_element(year) * 12
-        )  # Monthly amount * 12
-        # Stored as an input, so that reforms keep it, but still the model's
-        # own element unless one was entered (the benefit cap's LCWRA
-        # exception reads entries differently).
-        set_model_value(sim, "uc_LCWRA_element", year, current_health_element)
+        _store_rebalanced_award(
+            sim,
+            year,
+            _rebalanced_award(sim, year, is_post_2025_claimant, amounts[year]),
+        )
+    # What refresh_rebalanced_awards pays if an input changes later.
+    sim._rebalanced_health_amounts = amounts
+    sim._rebalanced_awards_stale = awards_stale
 
     # The standard allowance uplift is applied through the allowance's
     # uprating index (rebalancing/create_standard_allowance_uprating.py), so a

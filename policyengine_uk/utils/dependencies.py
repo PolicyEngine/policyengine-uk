@@ -377,13 +377,17 @@ def delete_and_hold_the_rest(branch, variable_name, period):
     # value it holds. Simulation.delete_arrays can ask the next calculation to
     # drop every calculated value first (_external_input_change_pending), as
     # after it deletes an input. The branch would then calculate the other
-    # reads again with the dependency zero. A refresh the simulation already
-    # needed stays asked for. A plain policyengine-core simulation asks for
-    # none.
+    # reads again with the dependency zero. It would also work out again the
+    # Universal Credit health elements the simulation stores
+    # (_rebalanced_awards_stale). A refresh the simulation already needed stays
+    # asked for. A plain policyengine-core simulation asks for none.
     pending = getattr(branch, "_external_input_change_pending", None)
+    awards_stale = getattr(branch, "_rebalanced_awards_stale", None)
     branch.delete_arrays(variable_name, period)
     if pending is not None:
         branch._external_input_change_pending = pending
+    if awards_stale is not None:
+        branch._rebalanced_awards_stale = awards_stale
 
 
 @contextmanager
