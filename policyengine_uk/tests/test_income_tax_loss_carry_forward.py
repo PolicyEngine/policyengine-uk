@@ -34,6 +34,14 @@ def clear_model_template_cache():
     model_template.cache_clear()
 
 
+def household_of(people):
+    return {
+        "people": people,
+        "benunits": {f"{name}_family": {"members": [name]} for name in people},
+        "households": {f"{name}_home": {"members": [name]} for name in people},
+    }
+
+
 def simulation(person):
     # Match the repository's cloned_uk_tax_benefit_system fixture. The UK
     # wrapper constructs its system internally, rather than accepting Core's
@@ -42,13 +50,7 @@ def simulation(person):
         "policyengine_uk.simulation.CountryTaxBenefitSystem",
         side_effect=model_template().clone,
     ):
-        return Simulation(
-            situation={
-                "people": {"person": person},
-                "benunits": {"benunit": {"members": ["person"]}},
-                "households": {"household": {"members": ["person"]}},
-            }
-        )
+        return Simulation(situation=household_of({"person": person}))
 
 
 def value(sim, name, year):
@@ -182,3 +184,75 @@ def test_monthly_reads_preserve_the_annual_opening_stock():
     assert value(sim, "loss_relief", 2026) == 8_000
     assert value(sim, "loss_relief", "2026-01") == 8_000
     assert value(sim, "loss_relief", "2026-12") == 8_000
+
+
+def two_traders(first_opening, second_opening):
+    people = {}
+    for name, opening in (("ann", first_opening), ("bob", second_opening)):
+        people[name] = history()
+        if opening is not None:
+            people[name]["loss_relief"] = {2025: opening}
+    return household_of(people)
+
+
+@pytest.mark.parametrize("opening", [7_000, 0])
+def test_one_persons_opening_balance_cannot_erase_anothers_loss(opening):
+    # Core stores an input for everyone at once, so Bob would read as zero
+    # and lose the £10,000 the model carries forward for him.
+    with pytest.raises(ValueError, match="for bob, who has an earlier trading loss"):
+        Simulation(situation=two_traders(opening, None))
+
+
+def test_opening_balances_given_for_everyone_are_kept():
+    sim = Simulation(situation=two_traders(7_000, 10_000))
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2025), [7_000, 10_000])
+    # Each has £2,000 of 2025 profit to cover, then £5,000 in 2026.
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2026), [5_000, 8_000])
+    np.testing.assert_array_equal(
+        sim.calculate("taxable_self_employment_income", 2026), [0, 0]
+    )
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2027), [0, 3_000])
+
+
+@pytest.mark.parametrize("others_loss", [{}, {2024: 0}, {2025: 10_000}, {2026: 10_000}])
+def test_an_opening_balance_may_omit_people_with_no_earlier_loss(others_loss):
+    situation = two_traders(7_000, None)
+    situation["people"]["bob"]["trading_loss"] = others_loss
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2025), [7_000, 0])
+
+
+def test_a_reset_does_not_evaluate_the_years_it_replaces():
+    # 2010 has no Carer's Allowance age, so working that year out fails.
+    sim = simulation(
+        {
+            "age": {2010: 30},
+            "trading_loss": {2010: 5_000},
+            "loss_relief": {2025: 0},
+        }
+    )
+    assert value(sim, "loss_relief", 2026) == 0
+
+
+def test_a_zero_loss_does_not_start_a_history():
+    sim = simulation({"age": {2010: 30}, "trading_loss": {2010: 0, 2025: 5_000}})
+    assert value(sim, "loss_relief", 2026) == 5_000
+
+
+def test_each_year_is_worked_out_once():
+    def calculations(years):
+        sim = simulation({"age": {2025: 40}, "trading_loss": {2025: 5_000}})
+        count = 0
+        calculate = sim.calculate
+
+        def counted(*args, **kwargs):
+            nonlocal count
+            count += 1
+            return calculate(*args, **kwargs)
+
+        sim.calculate = counted
+        assert value(sim, "loss_relief", 2025 + years) == 5_000
+        return count
+
+    # Replaying each year's history would make this about four times.
+    assert calculations(40) < 2.5 * calculations(20)

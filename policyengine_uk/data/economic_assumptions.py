@@ -400,6 +400,13 @@ def extend_single_year_dataset(
                     table.columns
                 ):
                     del table[name]
+            # A projected year repeats the observed one: the same people have
+            # losses, grown to that year. Those copies are not further losses
+            # of the same trade, so they must not pile up in loss_relief.
+            # Every projected year keeps the opening balance observed.
+            person = next_year.tables[0]
+            if "trading_loss" in person and "loss_relief" not in person:
+                person["loss_relief"] = 0.0
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
     return apply_uprating(

@@ -3,6 +3,28 @@ from policyengine_uk.utils.pensions import trading_profits_before_losses
 from policyengine_uk.utils.supplied_inputs import supplied_input, supplied_input_periods
 
 
+def first_year_of_history(person, period):
+    """The first year whose balance this year's opening balance depends on.
+
+    A supplied opening balance replaces everything before it, so the history
+    starts at the latest one. Otherwise it starts at the first supplied loss.
+    """
+    resets = [
+        supplied.start.year
+        for supplied in supplied_input_periods(person, "loss_relief")
+        if supplied.start.year < period.start.year
+    ]
+    if resets:
+        return max(resets)
+    losses = [
+        supplied.start.year
+        for supplied in supplied_input_periods(person, "trading_loss")
+        if supplied.start.year < period.start.year
+        and (supplied_input(person, "trading_loss", supplied) > 0).any()
+    ]
+    return min(losses, default=None)
+
+
 class loss_relief(Variable):
     value_type = float
     entity = Person
@@ -26,47 +48,47 @@ class loss_relief(Variable):
         "this year's deduction, which cannot reduce trading profits below "
         "zero or reduce other income. An explicit input, including zero, "
         "overrides the opening stock for that year and reconciles external "
-        "relief or earlier history. Class 4 tracks a separate loss balance."
+        "relief or earlier history. Give it for every person in the "
+        "simulation or for none: a person left out reads as zero, and a "
+        "household description that would drop someone's earlier loss that "
+        "way is refused. Class 4 tracks a separate loss balance."
     )
     definition_period = YEAR
     unit = GBP
     quantity_type = STOCK
 
     def formula(person, period, parameters):
-        earlier_years = [
-            supplied_period.start.year
-            for variable in ("trading_loss", "loss_relief")
-            for supplied_period in supplied_input_periods(person, variable)
-            if supplied_period.start.year < period.start.year
-        ]
-        if not earlier_years:
+        first = first_year_of_history(person, period)
+        if first is None:
             return person.empty_array()
 
-        balance = person.empty_array()
-        for years_back in range(period.start.year - min(earlier_years), 0, -1):
-            year = period.offset(-years_back, "year")
-            # Resolve each opening balance before the year's allowance reads
-            # it. Earlier years' dependencies are already ordinarily cached;
-            # this also respects an explicitly supplied opening-stock reset.
-            opening = max_(0, person("loss_relief", year))
-            profits = trading_profits_before_losses(
-                person, year, parameters(year).gov.hmrc
-            )
-            absorbed = min_(opening, profits)
-            current_loss = supplied_input(person, "trading_loss", year)
-            if current_loss is None:
-                current_loss = person.empty_array()
-            eligible_loss = where(
-                person("uses_trading_allowance", year),
-                0,
-                max_(0, current_loss),
-            )
-            used_against_general_income = person(
-                "trade_loss_relief_against_general_income", year
-            )
-            balance = (
-                opening
-                - absorbed
-                + max_(0, eligible_loss - used_against_general_income)
-            )
-        return balance
+        # Resolve each year's opening balance in order, from the latest one
+        # already calculated, so that the engine never recurses through many
+        # years and each year is worked out once.
+        previous = period.offset(-1, "year")
+        holder = person.get_holder("loss_relief")
+        branch = person.simulation.branch_name
+        year = previous
+        while year.start.year > first and holder.get_array(year, branch) is None:
+            year = year.offset(-1, "year")
+        while year.start.year < previous.start.year:
+            person("loss_relief", year)
+            year = year.offset(1, "year")
+        opening = max_(0, person("loss_relief", previous))
+
+        profits = trading_profits_before_losses(
+            person, previous, parameters(previous).gov.hmrc
+        )
+        absorbed = min_(opening, profits)
+        current_loss = supplied_input(person, "trading_loss", previous)
+        if current_loss is None or not (current_loss > 0).any():
+            return opening - absorbed
+        eligible_loss = where(
+            person("uses_trading_allowance", previous),
+            0,
+            max_(0, current_loss),
+        )
+        used_against_general_income = person(
+            "trade_loss_relief_against_general_income", previous
+        )
+        return opening - absorbed + max_(0, eligible_loss - used_against_general_income)

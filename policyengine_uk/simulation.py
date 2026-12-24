@@ -124,6 +124,7 @@ from policyengine_uk.utils.supplied_inputs import (
     keep_population_records,
     model_value_input_records,
 )
+from policyengine_uk.utils.opening_losses import check_opening_losses
 from policyengine_uk.utils.state_pension import (
     ADDON_WEEKLY_BASE,
     COMPONENTS as PENSION_COMPONENTS,
@@ -1737,6 +1738,7 @@ class Simulation(CoreSimulation):
         Args:
             situation: Dictionary describing household composition and characteristics
         """
+        check_opening_losses(situation, self.default_input_period)
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
         from policyengine_core.simulations.simulation_builder import (
