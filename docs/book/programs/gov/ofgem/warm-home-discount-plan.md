@@ -1,12 +1,12 @@
-# Warm Home Discount (planned)
+# Warm Home Discount (partly modelled)
 
 ```{warning}
-**Not yet modelled.** The Warm Home Discount (WHD) is a £150 rebate off
+**Partly modelled.** The Warm Home Discount (WHD) is a £150 rebate off
 a household's electricity bill each winter, paid by energy suppliers
-under schemes that Ofgem administers. PolicyEngine UK doesn't model it;
-draft [#2504](https://github.com/PolicyEngine/policyengine-uk/pull/2504)
-implements Phase 1 below.
-This page sets out the proposed scope, tracked in
+under schemes that Ofgem administers. PolicyEngine UK models the England
+and Wales scheme from winter 2025-26 (`warm_home_discount`, Phase 1
+below). It doesn't model the Scottish scheme (Phases 2 and 3).
+This page sets out the scope, tracked in
 [#502](https://github.com/PolicyEngine/policyengine-uk/issues/502).
 Updated October 2026: in England and Wales eligibility is now based on
 benefit receipt alone, which makes the scheme much easier to model than
@@ -87,26 +87,35 @@ extends to Great Britain only.
 
 ## Proposed scope
 
-### Phase 1: England and Wales
+### Phase 1: England and Wales (modelled)
 
-Now a rule on benefit receipt:
+A rule on benefit receipt:
 
 - Parameter `gov.ofgem.warm_home_discount.amount`: £150, the
   "prescribed rebate" in both sets of 2026 Regulations (£150 since
-  winter 2022-23; under the Warm Home Discount Regulations 2011 it was
+  winter 2022-23, where the parameter starts; under the Warm Home
+  Discount Regulations 2011 it was
   £140 from 2014-15 to 2021-22, after £120, £130 and £135 in the first
   three scheme years).
-- Parameter listing the qualifying benefits by scheme year, since the
-  2025-26 and 2026-27 lists differ, so a reform can widen or narrow the
-  list.
+- Parameter `gov.ofgem.warm_home_discount.qualifying_benefits` lists the
+  benefits by scheme year, since the 2025-26 and 2026-27 lists differ, so
+  a reform can widen or narrow the list. The list is empty before 2025-26,
+  when the "high cost to heat" test applied, and from 2031-32, after the
+  scheme period ends. The model pays no rebate in those years.
 - Variable `warm_home_discount` (Household, YEAR): the amount if the
   household is in England or Wales and any benefit unit receives a
-  qualifying benefit. Read receipt from the modelled benefits, for
+  qualifying benefit. It reads receipt from the modelled benefits, for
   example `universal_credit`, `housing_benefit`, `esa_income` and
   `pension_credit`, so that take-up carries through (`esa_income` is
   reported receipt, screened by capital and work tests).
-- No separate take-up flag, since most rebates are paid through data
-  matching without a claim (a minority must phone the helpline).
+- Variable `would_receive_warm_home_discount` (Household, YEAR): whether a
+  qualifying household receives the rebate. The `receipt_rate` parameters
+  are 85% for households on Pension Credit and 70% for others. In a
+  household situation, a qualifying household always receives it unless
+  `warm_home_discount_random_draw` is set.
+- The rebate counts in `hbai_household_net_income`. It is not in
+  `household_net_income`, `household_benefits` or `gov_spending`, because
+  suppliers fund it from their customers' bills.
 
 ### Phase 2: Scotland core group
 
@@ -137,11 +146,11 @@ published recipient numbers for Scotland, on top of the eligible group.
   paid in the winter: letters go out from late October and suppliers
   apply the discount by 31 March, with the qualifying date in August. A
   model year (6 April to 5 April) contains one scheme year's rebate, so
-  pay it in the model year that contains the winter.
+  the model pays it in the model year that contains the winter.
 - **Who counts as the household.** The rebate attaches to an
-  electricity account. In multi-benefit-unit households, decide whether
-  one qualifying benefit unit is enough (simplest, and likely right for
-  most households) and say so.
+  electricity account. In multi-benefit-unit households, the model treats
+  one qualifying benefit unit as enough (simplest, and likely right for
+  most households).
 - **Electricity VAT interaction.** The rebate reduces the bill. If the
   model ever nets it off energy spending, it would interact with the
   domestic electricity VAT work in

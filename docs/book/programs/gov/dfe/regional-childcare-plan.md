@@ -3,11 +3,11 @@
 ```{warning}
 **Partially modelled.** PolicyEngine UK models the **England** funded
 childcare programmes (Universal, Extended and Targeted Childcare
-Entitlements; Care to Learn; Student Finance England Childcare Grant)
-and the **UK-wide** Tax-Free Childcare scheme. The devolved
-administrations operate parallel schemes that are not yet modelled
-beyond the Scottish Universal Funded ELC for 3- and 4-year-olds added
-in [#1643][pr-1643]. This page captures the proposed scope, tracked
+Entitlements; Care to Learn; Student Finance England Childcare Grant),
+the **UK-wide** Tax-Free Childcare scheme, and the childcare element of
+the **Childcare Offer for Wales**. The other devolved schemes are not yet
+modelled beyond the Scottish Universal Funded ELC for 3- and 4-year-olds
+added in [#1643][pr-1643]. This page captures the proposed scope, tracked
 under [#1008](https://github.com/PolicyEngine/policyengine-uk/issues/1008)
 and the broader [#1644 audit][issue-1644].
 ```
@@ -38,7 +38,14 @@ no row yet. Coverage works as follows:
   `scottish_funded_early_learning_childcare_start_date_reached`) and its
   1,140 hours a year, added in [#1643][pr-1643]. No funding value is
   attached yet, so it does not reach household income.
-- **Wales, Northern Ireland**: no programmes modelled.
+- **Wales**: the childcare element of the Childcare Offer for Wales for
+  3- and 4-year-olds (`wales_childcare_offer`), valued at the Welsh
+  Government's hourly rate to providers. It counts in household income.
+- **Northern Ireland**: no childcare programmes modelled.
+- **EMA**: `education_maintenance_allowance` calculates one 2026/27
+  assessment for Wales, Northern Ireland and Highland schools from
+  supplied facts; see
+  [education-maintenance-allowance.md](./education-maintenance-allowance.md).
 
 ## Proposed scope by jurisdiction
 
@@ -80,8 +87,8 @@ The audit identified four Welsh programmes:
    weeks a year, for 3- and 4-year-olds of working parents or parents in
    further or higher education
    ([gov.wales](https://www.gov.wales/get-30-hours-childcare-3-and-4-year-olds)).
-   Modelled the same as the English Extended Childcare Entitlement
-   with Welsh-specific income tests and hour caps. Statutory basis:
+   The childcare element is modelled, with Welsh-specific income tests
+   and hour caps. The nursery education hours are not. Statutory basis:
    [Childcare Funding (Wales) Act 2019][wales-act].
 2. **Flying Start**: funded childcare for 2- to 3-year-olds in some of
    the most disadvantaged areas of Wales (12.5 hours a week, 39 weeks a
@@ -92,7 +99,8 @@ The audit identified four Welsh programmes:
    chosen by each local authority.
 3. **Student Finance Wales Childcare Grant**, parallel to the English
    Childcare Grant.
-4. **Welsh EMA**, parallel to the Scottish EMA.
+4. **Welsh EMA**, parallel to the Scottish EMA. Modelled from supplied
+   facts.
 
 ### Northern Ireland
 
@@ -107,7 +115,7 @@ The audit identified four NI programmes:
 2. **Sure Start**: younger children in disadvantaged areas, including a
    programme for 2-year-olds.
 3. **Student Finance NI Childcare Grant**.
-4. **NI EMA**.
+4. **NI EMA**. Modelled from supplied facts.
 
 ## Implementation outline
 
@@ -187,11 +195,11 @@ entitlements already enter `household_benefits` and `gov_spending`.
   areas. Eligibility by area becomes possible on the local-area build
   once the Flying Start LSOA list is sourced.
 - EMA ended in England but still runs in Scotland, Wales and Northern
-  Ireland. Today `child_ema` and `adult_ema` (under
-  `variables/gov/dwp/`) are reported FRS amounts with no formula. Should
-  the devolved schemes sit alongside the England-only
-  `gov.dfe.care_to_learn` tree, or be separate schemes under each
-  administration?
+  Ireland. `child_ema` and `adult_ema` (under `variables/gov/dwp/`) are
+  reported FRS amounts with no formula. `education_maintenance_allowance`
+  is under `variables/gov/dfe/`, and its rates and limits are under each
+  administration. It needs supplied facts, and survey records are not
+  mapped to it.
 
 ## References
 
