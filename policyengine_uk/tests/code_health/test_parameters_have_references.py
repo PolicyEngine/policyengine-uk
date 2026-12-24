@@ -12,15 +12,13 @@ file for a rule or a published figure: give it a reference. Remove a file from
 the list when it gets one.
 """
 
-import re
 from pathlib import Path
 
 import pytest
 import yaml
+from policyengine_core.periods import INSTANT_PATTERN
 
 GOV_ROOT = Path(__file__).resolve().parents[2] / "parameters" / "gov"
-
-DATE_KEY = re.compile(r"\d{4}-\d{2}-\d{2}$")
 
 STILL_WITHOUT_A_REFERENCE = {
     "dwp/housing_benefit/takeup.yaml",
@@ -67,18 +65,20 @@ def _mappings(node):
 
 
 def _has_text(node):
-    """Whether a reference holds anything but nulls, blanks and empty lists."""
+    """Whether a reference holds any text. A null, a blank, a number or a yes or
+    no cites nothing."""
     if isinstance(node, dict):
         return any(_has_text(child) for child in node.values())
     if isinstance(node, list):
         return any(_has_text(child) for child in node)
-    return node is not None and bool(str(node).strip())
+    return isinstance(node, str) and bool(node.strip())
 
 
 def _lacks_a_reference(text):
     mappings = list(_mappings(yaml.load(text, Loader=_Loader)))
+    # Core reads a year or a month as a date too.
     has_values = any(
-        DATE_KEY.match(str(key)) for mapping in mappings for key in mapping
+        INSTANT_PATTERN.match(str(key)) for mapping in mappings for key in mapping
     )
     return has_values and not any(
         _has_text(mapping.get("reference")) for mapping in mappings
@@ -116,6 +116,8 @@ def test_no_other_parameter_file_lacks_a_reference():
     [
         ("values:\n  0000-01-01: 1\n", True),
         ("BELFAST:\n  2022-01-01: 1\n", True),
+        ("values:\n  2026-04: 1\n", True),
+        ("values:\n  '2026': 1\n", True),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: []\n", True),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: null\n", True),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: ~\n", True),
@@ -125,7 +127,15 @@ def test_no_other_parameter_file_lacks_a_reference():
             "values:\n  2026-04-06: 1\nmetadata:\n  reference: [{title: ' '}]\n",
             True,
         ),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: false\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: 0\n", True),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n"
+            "  reference: [{title: null, href: false}]\n",
+            True,
+        ),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: https://a.uk\n", False),
+        ("values:\n  2026-04: 1\nmetadata:\n  reference: https://a.uk\n", False),
         (
             "values:\n  2026-04-06:\n    value: 1\n    reference: https://a.uk\n",
             False,
@@ -139,13 +149,19 @@ def test_no_other_parameter_file_lacks_a_reference():
     ids=[
         "timeless-value",
         "nested-value",
+        "month-key",
+        "year-key",
         "empty-reference",
         "null-reference",
         "tilde-reference",
         "blank-reference",
         "reference-with-an-empty-entry",
         "reference-with-a-blank-title",
+        "no-as-a-reference",
+        "number-as-a-reference",
+        "entry-with-no-text",
         "reference-on-the-file",
+        "month-key-with-a-reference",
         "reference-on-a-value",
         "reference-in-a-bracket",
         "index-without-values",
