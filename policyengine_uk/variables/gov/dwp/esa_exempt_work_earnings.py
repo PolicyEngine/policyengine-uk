@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import average_employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
-from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 
 
 class esa_exempt_work_earnings(Variable):
@@ -150,7 +150,8 @@ class esa_exempt_work_earnings(Variable):
             - notional_class_2
             - personal_pension_from_profit / 2,
         )
-        return (net_pay + net_profit) / WEEKS_IN_YEAR
+        # Add the exact pence that the stored 32-bit amounts stand for.
+        return (exact_amount(net_pay) + exact_amount(net_profit)) / WEEKS_IN_YEAR
 
 
 def esa_pay_deductions(person, period, parameters):
