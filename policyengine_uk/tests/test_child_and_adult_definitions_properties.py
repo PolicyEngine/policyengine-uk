@@ -735,6 +735,24 @@ def frozen_rank(people, value, eligible, excluded):
     return result
 
 
+def gains_rank(household):
+    """Adults by gains, then age, then the household head, then family heads.
+
+    Nobody is supplied as household head, so it is the first listed of the
+    eldest."""
+    head = max(range(len(household)), key=lambda i: (household[i]["age"], -i))
+    ordered = sorted(
+        (i for i, p in enumerate(household) if p["age"] >= 18),
+        key=lambda i: (
+            -household[i]["capital_gains_before_response"],
+            -household[i]["age"],
+            i != head,
+            not household[i]["is_benunit_head"],
+        ),
+    )
+    return [ordered.index(i) + 1 if i in ordered else 0 for i in range(len(household))]
+
+
 @PROPERTY_SETTINGS
 @given(shim_populations())
 def test_all_deprecated_shims_and_explicit_age_ranks_keep_frozen_semantics(families):
@@ -805,15 +823,14 @@ def test_all_deprecated_shims_and_explicit_age_ranks_keep_frozen_semantics(famil
     households = {}
     for household, family in zip(household_ids, families):
         households.setdefault(household, []).extend(family)
-    for variable, value in (
-        ("adult_index", "age"),
-        ("adult_index_cg", "capital_gains_before_response"),
-    ):
-        expected[variable] = [
-            rank
-            for household in households.values()
-            for rank in frozen_rank(household, value, lambda p: p["age"] >= 18, 0)
-        ]
+    expected["adult_index"] = [
+        rank
+        for household in households.values()
+        for rank in frozen_rank(household, "age", lambda p: p["age"] >= 18, 0)
+    ]
+    expected["adult_index_cg"] = [
+        rank for household in households.values() for rank in gains_rank(household)
+    ]
     for variable, values in expected.items():
         assert_values(sim, variable, values)
 
