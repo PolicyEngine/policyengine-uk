@@ -146,3 +146,505 @@ codes = ["F811", "F821"]
 workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "ruff check --select F811,F821 policyengine_uk"
+
+[[rule]]
+id = "uk.quality.simulation-methods-defined-once"
+category = "quality"
+statement = "Each method of the simulation classes in policyengine_uk/simulation.py is defined once, so a method that two pull requests add can't silently replace the other's."
+rationale = "policyengine_uk/tests/code_health/test_simulation_methods_defined_once.py"
+scope = ["policyengine_uk/simulation.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_simulation_methods_defined_once.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Formulas and variables --------------------------------------------------
+
+[[rule]]
+id = "uk.formulas.aggregation-lists"
+category = "formulas"
+statement = "No list of variable names repeats an entry: the named aggregation constants, each variable's adds and subtracts, the lists written in the package's source, and the parameters that hold lists of names. An entry listed twice is counted twice."
+rationale = "policyengine_uk/tests/code_health/test_aggregation_lists.py"
+scope = ["policyengine_uk/**/*.py", "policyengine_uk/parameters/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_aggregation_lists.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.benefit-cap-lists-unique"
+category = "formulas"
+statement = "The lists of benefits that count towards the Housing Benefit and Universal Credit benefit caps, and of family benefits in a non-dependant's gross income, name each benefit once."
+rationale = "docs/engineering/skills/model-structure.md#variables-and-parameters"
+scope = ["policyengine_uk/variables/gov/dwp/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_benefit_cap_lists_unique.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.cached-arrays-not-written-in-place"
+category = "formulas"
+statement = "Model code writes into no array that it read from the simulation, because policyengine-core returns the array it keeps. Copy the array first, or build a new one."
+rationale = "policyengine_uk/tests/code_health/test_cached_arrays_not_written_in_place.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_cached_arrays_not_written_in_place.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.formulas-do-not-read-the-clock"
+category = "formulas"
+statement = "No module under policyengine_uk/variables reads today's date or the time, so the same inputs give the same results on any day."
+rationale = "policyengine_uk/tests/code_health/test_formulas_do_not_read_the_clock.py"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_formulas_do_not_read_the_clock.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.household-benefits-in-government-spending"
+category = "formulas"
+statement = "Every benefit in household_benefits is also in gov_spending, or is listed with the reason government doesn't pay it, and the two totals agree under each reform that changes what either adds."
+rationale = "policyengine_uk/tests/code_health/test_household_benefits_in_government_spending.py"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_household_benefits_in_government_spending.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.household-income-lists"
+category = "formulas"
+statement = "Every item of gov_spending is also in household_benefits, or is listed with the reason it isn't household income, and winter heating payments are in every list that adds up household income."
+rationale = "policyengine_uk/tests/code_health/test_household_income_lists.py"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_household_income_lists.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.input-variable-definitions"
+category = "formulas"
+statement = "A variable that is an input has no defined_for, formula, adds or subtracts."
+rationale = "docs/engineering/skills/model-structure.md#variables-and-parameters"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_input_variable_definitions.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.no-engine-time-randomness"
+category = "formulas"
+statement = "The package draws no random number, and hashes no entity ID in place of one, while a simulation is built or run. The dataset holds random draws as inputs."
+rationale = "policyengine_uk/tests/code_health/test_no_engine_time_randomness.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_no_engine_time_randomness.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.no-generic-child-adult-flags"
+category = "formulas"
+statement = "No model code reads the deprecated generic child and adult variables, whose cut-offs at age 18 have no basis in law. Each programme uses its own definition."
+rationale = "policyengine_uk/tests/code_health/test_no_generic_child_adult_flags.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_no_generic_child_adult_flags.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.stored-draw-reads"
+category = "formulas"
+statement = "Package code reads a random draw that the dataset holds only through Simulation.calculate, which checks where the value came from."
+rationale = "policyengine_uk/tests/code_health/test_stored_draw_reads.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_stored_draw_reads.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.formulas.variables"
+category = "formulas"
+statement = "Every variable has a label of its own, and its value type fits its name: a whole number for num_, true or false for is_."
+rationale = "docs/engineering/skills/model-structure.md#variables-and-parameters"
+scope = ["policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_variables.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Parameters and uprating -------------------------------------------------
+
+[[rule]]
+id = "uk.parameters.energy-price-level"
+category = "parameters"
+statement = "uprating_indices.yaml grows no energy spending input, because a dataset without a declared price year keeps its energy spending as recorded."
+rationale = "policyengine_uk/tests/code_health/test_energy_price_level.py"
+scope = ["policyengine_uk/data/**/*", "policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_energy_price_level.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.parameters.labour-supply-parameters-are-read"
+category = "parameters"
+statement = "Every labour supply parameter is read by a formula or by the labour supply dynamics, so none can be set without effect."
+rationale = "policyengine_uk/tests/code_health/test_labour_supply_parameters_are_read.py"
+scope = ["policyengine_uk/parameters/gov/**/*.yaml", "policyengine_uk/dynamics/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_labour_supply_parameters_are_read.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.parameters.uprating-declarations"
+category = "parameters"
+statement = "Every variable that declares uprating is in uprating_indices.yaml under the same index, or is a listed exception that still holds."
+rationale = "policyengine_uk/tests/code_health/test_uprating_declarations.py"
+scope = ["policyengine_uk/data/**/*", "policyengine_uk/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_uprating_declarations.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Use of policyengine-core ------------------------------------------------
+
+[[rule]]
+id = "uk.core.core-version-gate"
+category = "core"
+statement = "uv.lock, the requirement in pyproject.toml and the installed package all name the one policyengine-core version in QUALIFIED_CORE_VERSIONS, which the stored-draw tests passed on."
+rationale = "policyengine_uk/tests/code_health/test_core_version_gate.py"
+scope = ["pyproject.toml", "uv.lock", "policyengine_uk/utils/stored_draws.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_core_version_gate.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.core.no-core-public-api-functions"
+category = "core"
+statement = "No code uses the policyengine-core functions that call API v1 over the network, such as Reform.from_api and those in policyengine_core.charts.api."
+rationale = "policyengine_uk/tests/code_health/test_no_core_public_api_functions.py"
+scope = ["policyengine_uk/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_no_core_public_api_functions.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.core.weekly-uv-lock"
+category = "core"
+statement = "The weekly update of uv.lock keeps policyengine-core at its locked version and upgrades every other package."
+rationale = "policyengine_uk/tests/code_health/test_weekly_uv_lock.py"
+scope = [".github/workflows/weekly-uv-lock.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_weekly_uv_lock.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Tests -------------------------------------------------------------------
+
+[[rule]]
+id = "uk.tests.test-module-caches-released"
+category = "tests"
+statement = "A test module clears each functools cache that it defines, imports or fills when its tests finish, so the cached systems and simulations don't stay in memory."
+rationale = "policyengine_uk/tests/code_health/test_test_module_caches_released.py"
+scope = ["policyengine_uk/tests/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_test_module_caches_released.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- CI workflows ------------------------------------------------------------
+
+[[rule]]
+id = "uk.ci.aggregate-impact-workflow"
+category = "ci"
+statement = "The aggregate impact job compares a pull request's merge commit with that commit's first parent, and only totals leave the job, never household-level data."
+rationale = "policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"
+scope = [".github/workflows/aggregate-impact.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.ci.check-fix-pr"
+category = "ci"
+statement = "The Fix evidence check passes a pull request that fixes a bug only when it changes a test that runs and names it in its description, or gives a reason and changes no model code or dependency."
+rationale = "policyengine_uk/tests/code_health/test_check_fix_pr.py"
+scope = [".github/check_fix_pr.py", ".github/workflows/pr_fix_evidence.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_check_fix_pr.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.ci.ci-runner-variables"
+category = "ci"
+statement = "Only the listed CI jobs can move to the runner that a repository variable names, and each of them has a read-only GitHub token."
+rationale = "policyengine_uk/tests/code_health/test_ci_runner_variables.py"
+scope = [".github/workflows/*"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_ci_runner_variables.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.ci.ci-test-shards"
+category = "ci"
+statement = "The Test job runs every test in exactly one of its parallel jobs, and passes only when each test passed or has an accepted outcome in .github/test_outcome_allowlist.toml."
+rationale = "policyengine_uk/tests/code_health/test_ci_test_shards.py"
+scope = [
+  ".github/workflows/test-suite.yaml",
+  ".github/check_test_shards.py",
+  ".github/changed_code.py",
+  ".github/pytest_outcome_log.py",
+  ".github/test_outcome_allowlist.toml",
+  "policyengine_uk/tests/conftest.py",
+  "policyengine_uk/tests/shard_durations.toml",
+]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_ci_test_shards.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Changelog and releases --------------------------------------------------
+
+[[rule]]
+id = "uk.releases.changelog-fragments"
+category = "releases"
+statement = "The changelog check accepts exactly the files in changelog.d that towncrier writes to CHANGELOG.md, and the version bump follows from their types alone."
+rationale = "policyengine_uk/tests/code_health/test_changelog_fragments.py"
+scope = [
+  "changelog.d/*",
+  ".github/bump_version.py",
+  ".github/check_changelog_fragments.py",
+]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_changelog_fragments.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.releases.prepare-release"
+category = "releases"
+statement = "A release adds one commit to main that changes only the version and the changelog, never rewrites main's history, and tags that commit."
+rationale = "policyengine_uk/tests/code_health/test_prepare_release.py"
+scope = [".github/prepare_release.py", ".github/publish-git-tag.sh"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_prepare_release.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.releases.release-artifacts"
+category = "releases"
+statement = "A release publishes the wheel and source archive that it tested, holding exactly the commit's files, and nothing else."
+rationale = "policyengine_uk/tests/code_health/test_release_artifacts.py"
+scope = [".github/release_artifacts.py", ".github/workflows/versioning.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_release_artifacts.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
+id = "uk.releases.version-bump"
+category = "releases"
+statement = "Raising the version changes pyproject.toml and this package's own entry in uv.lock together, and no other entry."
+rationale = "policyengine_uk/tests/code_health/test_version_bump.py"
+scope = [".github/bump_version.py", "pyproject.toml", "uv.lock"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_version_bump.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+# --- Documentation -----------------------------------------------------------
+
+[[rule]]
+id = "uk.docs.docs-toc"
+category = "docs"
+statement = "The documentation's table of contents lists every page and notebook except those left out on purpose, and every relative link in a listed page reaches a page, heading or file."
+rationale = "policyengine_uk/tests/code_health/test_docs_toc.py"
+scope = ["docs/**/*.md", "docs/**/*.ipynb"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_docs_toc.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
