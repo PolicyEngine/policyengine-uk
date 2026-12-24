@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 DECISION = (
@@ -59,10 +60,48 @@ def calculated_income_tax(person, period, inputs, output=PRE_CHARGE_TAX):
     )
 
 
+def trust_payment_tax(person, period):
+    """The tax on payments from discretionary trusts, after its reductions.
+
+    The payments are the top slice of the person's non-savings income and
+    carry their own tax credit, so this is never tax on earnings or pensions.
+    """
+    if not person("discretionary_trust_income", period).any():
+        return person.empty_array()
+    return legacy_means_test_tax_split(person, period)["trust_after_reductions"]
+
+
+def trust_payment_tax_change(person, period, parameters, assessment):
+    """The tax on trust payments caused by the earnings the assessment removes.
+
+    Earnings can use up the allowance or band that a payment would have had.
+    """
+    receives = person.household.any(person("discretionary_trust_income", period) != 0)
+    sources = earnings_sources(parameters, period, assessment)
+    earns = person.household.any(
+        np.logical_or.reduce([person(source, period) != 0 for source in sources])
+    )
+    if not (receives & earns).any():
+        return person.empty_array()
+    without = calculated_income_tax(
+        person,
+        period,
+        dict.fromkeys(sources, np.zeros(person.count)),
+        trust_payment_tax,
+    )
+    return where(earns, trust_payment_tax(person, period) - without, 0)
+
+
 def employment_tax_change(person, period, parameters):
-    """Each person's share of the tax caused by the household's wages."""
-    change = person(PRE_CHARGE_TAX, period) - assessed_tax(
-        person, period, parameters, NO_WAGES
+    """Each person's share of the tax caused by the household's wages.
+
+    It leaves out the tax the wages add to payments from discretionary trusts.
+    """
+    on_trust_payments = trust_payment_tax_change(person, period, parameters, NO_WAGES)
+    change = (
+        person(PRE_CHARGE_TAX, period)
+        - assessed_tax(person, period, parameters, NO_WAGES)
+        - on_trust_payments
     )
     # A partner without wages can still gain or lose a tax reduction.
     # Measure that effect directly. An omitted assessment is zero, but
@@ -82,10 +121,25 @@ def employment_tax_change(person, period, parameters):
         without = dict.fromkeys(
             earnings_sources(parameters, period, NO_WAGES), np.zeros(person.count)
         )
-        effect = calculated_income_tax(person, period, {}) - calculated_income_tax(
-            person, period, without
+        effect = (
+            calculated_income_tax(person, period, {})
+            - calculated_income_tax(person, period, without)
+            - on_trust_payments
         )
     return where(partner, min_(change, effect), change)
+
+
+def profit_tax_change(person, period, parameters):
+    """Each person's share of the tax caused by the household's trading profit,
+    beneath any wages and without the tax it adds to trust payments."""
+    on_trust_payments = trust_payment_tax_change(
+        person, period, parameters, NO_EARNINGS
+    ) - trust_payment_tax_change(person, period, parameters, NO_WAGES)
+    return (
+        assessed_tax(person, period, parameters, NO_WAGES)
+        - assessed_tax(person, period, parameters, NO_EARNINGS)
+        - on_trust_payments
+    )
 
 
 def income_tax_with_inputs_zeroed(simulation, period, variables):
@@ -252,8 +306,9 @@ class pension_credit_employment_income_tax(Variable):
         "the disregard covers them, provided the zero floor on net earnings "
         "does not limit the pension-contribution deduction. Pension Credit "
         "disregards payments from discretionary trusts and leaves the tax on "
-        "them out of its deduction (legacy_means_test_deducted_income_tax), so "
-        "with such a payment this tax is at most that deduction. " + DECISION
+        "them out of its deduction (legacy_means_test_deducted_income_tax). So "
+        "any tax that earnings add to such a payment, by using up its "
+        "allowance or band, is not tax on the earnings. " + DECISION
     )
     definition_period = YEAR
     unit = GBP
@@ -266,18 +321,7 @@ class pension_credit_employment_income_tax(Variable):
         person = benunit.members
         added = employment_tax_change(person, period, parameters)
         claimant_or_partner = person("is_claimant_or_partner", period)
-        tax = max_(0, benunit.sum(added * claimant_or_partner))
-        trust_income = person("discretionary_trust_income", period)
-        has_trust_income = benunit.sum(trust_income * claimant_or_partner) > 0
-        if not has_trust_income.any():
-            return tax
-        # Pay can push trust income over the allowance. That tax is on the
-        # trust income, which carries its own credit, so it is not tax on pay.
-        deducted = benunit.sum(
-            person("legacy_means_test_deducted_income_tax", period)
-            * claimant_or_partner
-        )
-        return where(has_trust_income, min_(tax, max_(0, deducted)), tax)
+        return max_(0, benunit.sum(added * claimant_or_partner))
 
 
 class pension_credit_self_employment_income_tax(Variable):
@@ -289,7 +333,8 @@ class pension_credit_self_employment_income_tax(Variable):
         "adds to their income tax before the winter fuel payment charge, "
         "beneath any employed earnings: the fall in "
         "their income tax without anyone's employed earnings when nobody has "
-        "self-employment income either, never negative. Pension Credit income "
+        "self-employment income either, without the tax the profit adds to "
+        "payments from discretionary trusts, never negative. Pension Credit income "
         "replaces it with the notional tax of the Computation of Earnings "
         "Regulations 1996 reg. 14 (SPC Regs 2002 reg. 17(11)). " + DECISION
     )
@@ -299,8 +344,6 @@ class pension_credit_self_employment_income_tax(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        added = assessed_tax(person, period, parameters, NO_WAGES) - assessed_tax(
-            person, period, parameters, NO_EARNINGS
-        )
+        added = profit_tax_change(person, period, parameters)
         claimant_or_partner = person("is_claimant_or_partner", period)
         return max_(0, benunit.sum(added * claimant_or_partner))
