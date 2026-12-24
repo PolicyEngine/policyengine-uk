@@ -10,7 +10,11 @@ class new_residential_lease_term(Variable):
         "Enter 1 for a tenancy with no fixed term, such as a periodic one: "
         "each tax first treats it as a lease for one year. Private assured "
         "tenancies in England have no fixed term from 1 May 2026 (Housing Act "
-        "1988 s. 4A). The term belongs to the year it is entered for and "
+        "1988 s. 4A). The model takes this year's rent as a whole year's rent "
+        "under the lease. If it covers less, as with a lease for under a year "
+        "or one granted part way through the year, enter "
+        "new_residential_lease_rent_net_present_value_reported instead. "
+        "The term belongs to the year it is entered for and "
         "doesn't carry into later years, so the lease is charged once."
     )
     entity = Household
