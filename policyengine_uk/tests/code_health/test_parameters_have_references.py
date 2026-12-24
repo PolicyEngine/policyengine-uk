@@ -53,35 +53,38 @@ _Loader.add_constructor(
 )
 
 
-def _mappings(node):
-    """Every mapping in a parsed file, at any depth."""
+def _mappings(node, skip=()):
+    """Every mapping in a parsed file, at any depth, but not under a skipped key."""
     if isinstance(node, dict):
         yield node
-        for child in node.values():
-            yield from _mappings(child)
+        for key, child in node.items():
+            if key not in skip:
+                yield from _mappings(child, skip)
     elif isinstance(node, list):
         for child in node:
-            yield from _mappings(child)
+            yield from _mappings(child, skip)
 
 
-def _has_text(node):
-    """Whether a reference holds any text. A null, a blank, a number or a yes or
-    no cites nothing."""
-    if isinstance(node, dict):
-        return any(_has_text(child) for child in node.values())
-    if isinstance(node, list):
-        return any(_has_text(child) for child in node)
-    return isinstance(node, str) and bool(node.strip())
+def _cites_a_source(reference):
+    """Whether a reference names a source: a title, a link or plain text with a
+    letter in it. A date, a number, a blank or a null names none."""
+    if isinstance(reference, dict):
+        return any(_cites_a_source(reference.get(key)) for key in ("title", "href"))
+    if isinstance(reference, list):
+        return any(_cites_a_source(entry) for entry in reference)
+    return isinstance(reference, str) and any(map(str.isalpha, reference))
 
 
 def _lacks_a_reference(text):
-    mappings = list(_mappings(yaml.load(text, Loader=_Loader)))
-    # Core reads a year or a month as a date too.
+    parsed = yaml.load(text, Loader=_Loader)
+    # Core reads a year or a month as a date too. A date in metadata isn't a value.
     has_values = any(
-        INSTANT_PATTERN.match(str(key)) for mapping in mappings for key in mapping
+        INSTANT_PATTERN.match(str(key))
+        for mapping in _mappings(parsed, skip=("metadata",))
+        for key in mapping
     )
     return has_values and not any(
-        _has_text(mapping.get("reference")) for mapping in mappings
+        _cites_a_source(mapping.get("reference")) for mapping in _mappings(parsed)
     )
 
 
@@ -134,6 +137,17 @@ def test_no_other_parameter_file_lacks_a_reference():
             "  reference: [{title: null, href: false}]\n",
             True,
         ),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: 2026-04-06\n", True),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n"
+            "  reference: [{title: null, href: null, date: 2026-04-06}]\n",
+            True,
+        ),
+        (
+            "values:\n  2026-04-06: 1\nmetadata:\n"
+            "  reference: [{title: null, note: To be found}]\n",
+            True,
+        ),
         ("values:\n  2026-04-06: 1\nmetadata:\n  reference: https://a.uk\n", False),
         ("values:\n  2026-04: 1\nmetadata:\n  reference: https://a.uk\n", False),
         (
@@ -144,7 +158,9 @@ def test_no_other_parameter_file_lacks_a_reference():
             "brackets:\n- rate: {values: {2026-04-06: 1}, reference: https://a.uk}\n",
             False,
         ),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: {title: Act}\n", False),
         ("metadata:\n  label: Ofgem\n", False),
+        ("metadata:\n  label: Ofgem\n  changes:\n    2026-01-01: revised\n", False),
     ],
     ids=[
         "timeless-value",
@@ -160,11 +176,16 @@ def test_no_other_parameter_file_lacks_a_reference():
         "no-as-a-reference",
         "number-as-a-reference",
         "entry-with-no-text",
+        "date-as-a-reference",
+        "entry-with-only-a-date",
+        "entry-with-only-a-note",
         "reference-on-the-file",
         "month-key-with-a-reference",
         "reference-on-a-value",
         "reference-in-a-bracket",
+        "title-without-a-link",
         "index-without-values",
+        "index-with-a-dated-note",
     ],
 )
 def test_the_check_reads_values_and_references_at_every_level(text, lacks):
