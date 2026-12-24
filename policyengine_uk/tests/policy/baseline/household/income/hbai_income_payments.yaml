@@ -1,8 +1,8 @@
 # HBAI income counts all state support and "income from educational grants and
 # scholarships", so a benefit or grant paid to the household is part of its
 # HBAI income. These households have no other tax, benefit or payment that
-# moves with it, so their income rises by the amount paid. The last but one
-# shows that a negative income is still reset to zero:
+# moves with it, so their income before the reset to zero rises by the amount
+# paid. Two cases show that a negative income is still reset to zero:
 # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
 #
 # 2025-26 weekly rates: Personal Independence Payment standard daily living
@@ -255,6 +255,39 @@
     # 5,200 - 6,500. Before -6,500.
     hbai_household_net_income_before_reset_to_zero: -1_300
     # Zero without the basic income too.
+    hbai_household_net_income: 0
+
+- name: 2025 a grant that leaves income negative leaves HBAI income at zero
+  # The grant is calculated, not entered: a parent in higher education.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 30
+        in_HE: true
+        is_parent: true
+        maintenance_expenses: 6_500
+      child:
+        age: 3
+    benunits:
+      unit:
+        members: [student, child]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      household:
+        members: [student, child]
+        country: ENGLAND
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    parents_learning_allowance: [2_024, 0]
+    # 26.05 x 52.
+    child_benefit: 1_354.60
+    # 1,354.60 + 2,024 - 6,500. Before -5,145.40.
+    hbai_household_net_income_before_reset_to_zero: -3_121.40
+    # Zero without the grant too.
     hbai_household_net_income: 0
 
 - name: 2026 the Scottish Child Payment counts in hbai_benefits
