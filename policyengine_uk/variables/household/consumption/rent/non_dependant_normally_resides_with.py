@@ -9,6 +9,7 @@ from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_ho
 from policyengine_uk.variables.household.income._householder_rent import (
     direct_rent_weights,
     hb_tenant_other_than_householder,
+    liable_for_rent_or_site,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
@@ -129,7 +130,7 @@ def non_dependants_residing_with(benunit, period, non_dependant):
     residence = person.benunit("non_dependant_normally_resides_with", period)
     # HB reg 3(4). Use the actual tenants even where the head is not
     # liable. Council Tax Reduction has its own joint occupiers below.
-    liable = benunit.any(person("is_liable_for_household_rent", period))
+    liable = benunit.any(liable_for_rent_or_site(person, period))
     source = non_dependant * ~benunit.project(liable)
     count = 0
     for value, joint_occupier in _joint_occupiers_by_residence(
@@ -251,7 +252,7 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     to the nearest penny a week, half up, before adding them."""
     person = benunit.members
     share = benunit("share_of_household_rent", period)
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     tenant_family = benunit.any(liable)
     every = resides_with_every_joint_occupier(
         benunit, period, rent_liable=tenant_family
