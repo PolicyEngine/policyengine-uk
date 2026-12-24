@@ -2837,21 +2837,21 @@ percentage are worked out from it.
 | `removed_vehicles.ni_taxi_retention_per_day_7_5_to_18t` | Department for Infrastructure (Northern Ireland) | flat | input: days (24-hour periods, part periods counted) vehicles seized under the Taxis Act (Northern Ireland) 2008 were kept, over 7.5 to 18 tonnes | UK | 2016-05-31 | Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016 |
 | `removed_vehicles.ni_taxi_retention_per_day_over_18t` | Department for Infrastructure (Northern Ireland) | flat | input: days (24-hour periods, part periods counted) vehicles seized under the Taxis Act (Northern Ireland) 2008 were kept, over 18 tonnes | UK | 2016-05-31 | Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016 |
 | `removed_vehicles.ni_taxi_equipment_release_application` | Department for Infrastructure (Northern Ireland) | flat | input: applications to release equipment or items seized under the Taxis Act (Northern Ireland) 2008 | UK | 2016-05-31 | Taxis Act (Northern Ireland) 2008 (Retention and Disposal of Seized Motor Vehicles, Equipment and Items) Regulations (Northern Ireland) 2016 (SR 2016/90) regs 8 and 11 and Sch 1, as made; in operation 31 May 2016 |
-
-Not coded from this check: the Scottish landfill and aggregates tax return penalties
-at 6 and 12 months (the greater of £300 and 5% of the tax, or 100% where information
-is deliberately withheld), which need each case's tax; the Revenue Scotland daily
-information penalty (up to £60 a day) and the Scottish council tax penalties of up to
-£500 for unoccupied homes, which are maxima; the £150 nuisance penalty for premises that
-are not business premises; the 75% early sum on a repeat animal health notice, which
-the regulations leave unclear; and the 25% early reduction of the Northern Ireland
-dilapidation penalty, which applies only where the notice says so. Not yet built:
-interest on late Scottish devolved taxes and the visitor levy (Bank Rate plus 2.5
-points a year for the devolved taxes; the dated rates are not yet coded), and Farm Sustainability Payment
-reductions (a cut to a support payment, not a charge), and the Northern Ireland four-week floor on the
-unfair dismissal basic award, which needs each employee's award.
 | `offender_levy_ni.fine` | Department of Justice (Northern Ireland) | flat | input: sentences in Northern Ireland courts that are or include a fine and no custodial or community sentence | UK | 2012-06-06 | Justice Act (Northern Ireland) 2011 s.6(1)(d), revised text read 24 December 2026; in operation 6 June 2012 (SR 2012/214) |
 | `district_councils.street_trading_fixed_penalty` | Clerk of petty sessions (Northern Ireland courts) | flat | input: street trading fixed penalty notices in Northern Ireland (licence condition or failing to show the licence) | Northern Ireland | 2001-10-01 | Street Trading Act (Northern Ireland) 2001 Sch 1 para 4, revised text read 24 December 2026; in operation 1 October 2001 (SR 2001/164); Fines and Penalties (Northern Ireland) Order 1984 art 5 |
+
+Not coded from this check: the Scottish landfill and aggregates tax return penalties at
+6 and 12 months (the greater of £300 and 5% of the tax, or 100% where information is
+deliberately withheld), which need each case's tax; the Revenue Scotland daily
+information penalty (up to £60 a day) and the Scottish council tax penalties of up to
+£500 for unoccupied homes, which are maxima; the £150 nuisance penalty for premises that
+are not business premises; the 75% early sum on a repeat animal health notice, which the
+regulations leave unclear; and the 25% early reduction of the Northern Ireland
+dilapidation penalty, which applies only where the notice says so. Not yet built:
+interest on late Scottish devolved taxes and the visitor levy (Bank Rate plus 2.5 points
+a year for the devolved taxes; the dated rates are not yet coded), Farm Sustainability
+Payment reductions (a cut to a support payment, not a charge) and the Northern Ireland
+four-week floor on the unfair dismissal basic award, which needs each employee's award.
 
 ## The industry checks of 24 December 2026
 
