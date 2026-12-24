@@ -29,7 +29,14 @@ class FakeSimulation:
     """Minimal stand-in exposing the variables these functions read."""
 
     def __init__(
-        self, employment_income, hours_worked, age, gender, adult_index, weight
+        self,
+        employment_income,
+        hours_worked,
+        age,
+        gender,
+        adult_index,
+        weight,
+        region=None,
     ):
         self._values = {
             "employment_income": np.array(employment_income, dtype=float),
@@ -38,6 +45,11 @@ class FakeSimulation:
             "gender": np.array(gender),
             "adult_index": np.array(adult_index, dtype=float),
             "household_weight": np.array(weight, dtype=float),
+            # This fake has no geography unless explicitly supplied. The real
+            # model's omitted-region London default is tested separately.
+            "region": np.array(
+                region if region is not None else ["UNKNOWN"] * len(age)
+            ),
         }
 
     def calculate(self, variable, period=None, **kwargs):

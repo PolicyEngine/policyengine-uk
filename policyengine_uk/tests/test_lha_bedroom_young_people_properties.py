@@ -336,6 +336,11 @@ def build(
                 ids.append(pid)
             if fam["between_placements"]:
                 people[ids[0]]["is_approved_foster_parent_without_placement"] = True
+                # This generated case is within both HB's 52 weeks and UC's
+                # 12 calendar months.
+                people[ids[0]][
+                    "is_housing_benefit_approved_foster_parent_without_placement"
+                ] = True
             for pid in ids[: fam.get("couple_cannot_share", 0)]:
                 people[pid]["pip_dl"] = 5_000
                 people[pid]["cannot_reasonably_share_bedroom_due_to_disability"] = True

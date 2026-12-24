@@ -15,10 +15,18 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         "through this rule, reg 6(5)(b) withholds the double rate. "
         "PolicyEngine UK's datasets do not set this input, so it defaults to "
         "false."
+        " Housing Benefit also reads this fact for the covered GB/NI working-age "
+        "couple heads in paragraph 14(5) and the existing GB pension-age head. "
+        "Its single-rate cap can apply to either disability hospital group. "
+        "A true fact requires the active covered benefit head, jurisdiction "
+        "and lawful hospital condition at the annual snapshot; it does not "
+        "infer later heads or cessation from admission or zero cash."
     )
     definition_period = YEAR
     default_value = False
     reference = (
         "https://www.legislation.gov.uk/uksi/2002/1792/schedule/I/paragraph/1",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/6",
+        "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/14",
+        "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/14",
     )

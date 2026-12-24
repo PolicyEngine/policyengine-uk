@@ -24,6 +24,17 @@ def applicant_family(benunit, period):
     return ~benunit("council_tax_reduction_head_applies_alone", period)
 
 
+def working_age_counted_tax_credits(benunit, period):
+    """Tax credits included in the applicant family's unearned income.
+
+    Wales still counts Working Tax Credit in full; #2932 tracks its separate
+    disregard. Share the counted amount with the childcare calculation.
+    """
+    return applicant_family(benunit, period) * add(
+        benunit, period, ["working_tax_credit", "child_tax_credit"]
+    )
+
+
 def ctr_applicant_is_uc_claimant(benunit, period):
     """Whether the CTR applicant or their partner owns the UC assessment."""
     person = benunit.members

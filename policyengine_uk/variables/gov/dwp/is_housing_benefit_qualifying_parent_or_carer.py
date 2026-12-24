@@ -7,18 +7,22 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
     label = "Housing Benefit claimant or partner is a qualifying parent or carer"
     documentation = (
         "The claimant or partner has a child or young person placed with "
-        "them for fostering or adoption, or is an approved foster parent "
-        "without a placement for at most 52 weeks. The model assumes "
-        "there is a spare bedroom. Housing Benefit applies the dates "
-        "for the extra bedroom and the young individual exemption separately."
+        "them for fostering or adoption "
+        "(is_child_or_young_person_placed_with_family), or is an approved "
+        "foster parent without a placement for at most 52 weeks "
+        "(is_housing_benefit_approved_foster_parent_without_placement). "
+        "The model assumes there is a spare bedroom. Housing Benefit applies "
+        "the dates for the extra bedroom and the young individual exemption "
+        "separately."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
+        "https://www.legislation.gov.uk/nisr/2006/406/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/21",
-        "https://www.legislation.gov.uk/nisr/2006/405/regulation/2",
     )
 
     def formula(benunit, period, parameters):
@@ -29,6 +33,6 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         # (b): an approved foster parent with no placement for at most 52
         # weeks.
         between_placements = person("is_claimant_or_partner", period) & person(
-            "is_approved_foster_parent_without_placement", period
+            "is_housing_benefit_approved_foster_parent_without_placement", period
         )
         return benunit.any(placed | between_placements)

@@ -1,0 +1,441 @@
+# SI 2026/101, Schedule 1 (PDF page 3), and SI 2006/606, Articles 6 and 42.
+# The component returns scheduled basic rates in their native units.
+# It does not establish a final payable award or alter reported receipts.
+- name: "Case 1, Group 9 receives the native yearly rate at 20 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 20
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 20
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 2589
+      - 0
+- name: "Case 2, Group 9 receives the native yearly rate at 30 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 30
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 30
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 3884
+      - 0
+- name: "Case 3, Group 9 receives the native yearly rate at 40 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 40
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 40
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 5178
+      - 0
+- name: "Case 4, Group 9 receives the native yearly rate at 50 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 50
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 6473
+      - 0
+- name: "Case 5, Group 9 receives the native yearly rate at 60 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 60
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 60
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 7768
+      - 0
+- name: "Case 6, Group 9 receives the native yearly rate at 70 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 70
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 70
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 9062
+      - 0
+- name: "Case 7, Group 9 receives the native yearly rate at 80 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 80
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 80
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 10357
+      - 0
+- name: "Case 8, Group 9 receives the native yearly rate at 90 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 90
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 90
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 11651
+      - 0
+- name: "Case 9, Group 9 receives the native yearly rate at 100 percent."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 9
+        war_disablement_pension_certified_disablement_percent: 100
+      person2:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 10
+        war_disablement_pension_certified_disablement_percent: 100
+    benunits:
+      benunit:
+        members:
+          - "person1"
+          - "person2"
+    households:
+      household:
+        members:
+          - "person1"
+          - "person2"
+  output:
+    war_disablement_pension_basic_yearly_rate:
+      - 12946
+      - 0
+- name: "Case 10, Statutory rank group 1 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 1
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473
+- name: "Case 11, Statutory rank group 2 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 2
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473
+- name: "Case 12, Statutory rank group 3 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 3
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473
+- name: "Case 13, Statutory rank group 4 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 4
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473
+- name: "Case 14, Statutory rank group 5 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 5
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473
+- name: "Case 15, Statutory rank group 6 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 6
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473
+- name: "Case 16, Statutory rank group 7 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 7
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473
+- name: "Case 17, Statutory rank group 8 uses the yearly column."
+  period: 2026
+  absolute_error_margin: 0.00005
+  relative_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 70
+        war_disablement_pension_article6_route: 1
+        war_disablement_pension_assessed_rank_group: 8
+        war_disablement_pension_certified_disablement_percent: 50
+    benunits:
+      benunit:
+        members:
+          - "person1"
+    households:
+      household:
+        members:
+          - "person1"
+  output:
+    war_disablement_pension_basic_yearly_rate: 6473

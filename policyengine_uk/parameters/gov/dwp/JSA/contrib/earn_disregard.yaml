@@ -1,10 +1,14 @@
 description: Threshold in earnings, above which the contributory Jobseeker's Allowance
-  amount is reduced.
+  amount is reduced in the ordinary earnings case.
 metadata:
   economy: false
   period: week
   label: Jobseeker's Allowance earnings disregard
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
+  reference:
+    - title: Jobseeker's Allowance Regulations 2013, regulation 59 and Schedule paragraph 5
+      href: https://www.legislation.gov.uk/uksi/2013/378/schedule
+    - title: UKMOD country report (EUROMOD), page 24
+      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
   unit: currency-GBP
 values:
   2015-04-01: 5

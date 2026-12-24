@@ -1,0 +1,12 @@
+description: Age from which the higher age-related contributory Jobseeker's Allowance
+  amount applies.
+metadata:
+  economy: false
+  label: Higher contributory Jobseeker's Allowance rate age
+  reference:
+    - title: Jobseeker's Allowance Regulations 2013, regulation 49(1)
+      href: https://www.legislation.gov.uk/uksi/2013/378/regulation/49
+  unit: year
+values:
+  # Start alongside the existing contributory JSA parameter series.
+  2015-04-01: 25

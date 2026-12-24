@@ -152,7 +152,7 @@ def test_household_subset_exports_redraw_the_birthday_on_reload():
         check_reload(UKSingleYearDataset.from_simulation(branch, 2024))
 
 
-def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
+def test_rebuilt_dataset_export_keeps_the_birthday_it_loaded():
     data = observed()
     data.person = data.person.drop(columns=BIRTHDAY)
     with pytest.warns(StatePensionSplitIgnoredWarning):
@@ -160,9 +160,13 @@ def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
         assert_retyped(sim)
     sim.build_from_multi_year_dataset(UKMultiYearDataset(datasets=[observed()]))
     np.testing.assert_array_equal(parts(sim, 2024)[:, 0], ALL_ADDITIONAL)
+    # The first build held no birthday. The rebuild supplied one, so the export
+    # carries it and the split still matches its type.
     exported = UKSingleYearDataset.from_simulation(sim, 2024)
-    assert BIRTHDAY not in exported.person
-    check_reload(exported)
+    assert exported.person[BIRTHDAY].tolist() == [9]
+    np.testing.assert_array_equal(
+        parts(from_year(exported), 2024)[:, 0], ALL_ADDITIONAL
+    )
 
 
 def test_reset_uprating_drops_a_later_split_with_its_demographics():
@@ -213,11 +217,6 @@ def basic_observations():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="E15: loading an earlier whole-year input moves the frame's data year",
-)
 def test_earlier_whole_year_input_keeps_pension_data_year_on_reload():
     sim = Microsimulation(dataset=basic_observations())
     sim.set_input("hours_worked", 2023, [0, 0])
@@ -255,14 +254,8 @@ def test_an_edited_report_or_addon_is_checked_again_on_each_export(name, new):
     with pytest.warns(StatePensionSplitIgnoredWarning):
         check(Microsimulation(dataset=sim.to_input_dataframe()), expected)
     exported = UKSingleYearDataset.from_simulation(sim, 2024)
-    # The single-year exporter calculates only the original input names.
-    if name == NET and NET not in exported.person:
-        np.testing.assert_array_equal(
-            calculate(from_year(exported), "additional_state_pension", 2024), [1560] * 2
-        )
-    else:
-        with pytest.warns(StatePensionSplitIgnoredWarning):
-            check(from_year(exported), expected)
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        check(from_year(exported), expected)
 
 
 def test_export_of_an_incomplete_split_checks_the_inputs_that_arrive():
@@ -364,8 +357,21 @@ def test_missing_projected_birthdays_use_the_samples_live_draw(age, year, weekly
         data = year_dataset(people, 2024, person_inputs=inputs)
         data.person = data.person.drop(columns=BIRTHDAY)
         sim = Microsimulation(dataset=data)
+        holder = sim.get_holder(BIRTHDAY)
+        assert not holder.get_input_periods(sim.branch_name)
         if year == 2034:
-            sim.set_input(BIRTHDAY, 2033, [6, 6])
+            # A calculated cache is not an actual input that Core may carry.
+            holder.put_in_cache(
+                np.array([6, 6], dtype=np.float32),
+                period(2033),
+                sim.branch_name,
+                derived=True,
+            )
+            np.testing.assert_array_equal(
+                holder.get_array(period(2033), sim.branch_name), [6, 6]
+            )
+            assert holder.is_derived(period(2033), sim.branch_name)
+            assert not holder.get_input_periods(sim.branch_name)
         assert calculate(sim, BIRTHDAY, year)[0] == pytest.approx(9)
         sim.subsample(n=1, seed=0)
         assert calculate(sim, BIRTHDAY, year)[0] == pytest.approx(6)
@@ -385,7 +391,15 @@ def test_a_split_does_not_extend_a_one_year_birthday_override(
     inputs = {FLAT_SHARE: 0, ADDON_WEEKLY: weekly, FITTED: kind}
     supplied = from_year(year_dataset(people, 2024, person_inputs=inputs))
     default = from_year(year_dataset(people, 2024))
+    for sim in (supplied, default):
+        np.testing.assert_array_equal(calculate(sim, BIRTHDAY, 2024), [months])
+        # The 2024 phase lasts one year because an actual later input replaces it.
+        sim.set_input(BIRTHDAY, 2025, [6])
     for year in (2026, 2033):
+        for sim in (supplied, default):
+            np.testing.assert_array_equal(calculate(sim, BIRTHDAY, year), [6])
+            expected_type = "NONE" if kind == "NONE" else "NEW"
+            assert calculate(sim, TYPE, year).tolist() == [expected_type]
         for name in (
             BIRTHDAY,
             TYPE,
@@ -397,7 +411,7 @@ def test_a_split_does_not_extend_a_one_year_birthday_override(
             )
 
 
-def test_adopted_split_is_checked_again_if_the_export_omits_the_report():
+def test_adopted_split_is_exported_with_its_report_and_checked_again_without_it():
     data = basic_observations()
     data.person = data.person.drop(columns=REPORT).assign(
         **{FLAT_SHARE: 0, ADDON_WEEKLY: 0}, attends_private_school=False
@@ -408,8 +422,14 @@ def test_adopted_split_is_checked_again_if_the_export_omits_the_report():
     donor = Microsimulation(dataset=basic_observations())
     recipient.build_from_populations(donor.populations)
     assert calculate(recipient, "additional_state_pension", 2024)[0] == 1560
-    # This exporter uses the recipient's original column names. A split
-    # arriving without a report must never create a pension on reload.
+    # The donor's report comes with its split.
+    exported = UKSingleYearDataset.from_simulation(recipient, 2024)
+    assert exported.person[REPORT].tolist() == [5967, 5967]
+    np.testing.assert_array_equal(
+        parts(from_year(exported), 2024), parts(recipient, 2024)
+    )
+    # A split arriving without a report must never create a pension on reload.
+    recipient.delete_arrays(REPORT)
     for year in (2024, 2025):
         exported = UKSingleYearDataset.from_simulation(recipient, year)
         assert SPLIT.intersection(exported.person) == (SPLIT if year == 2024 else set())
@@ -448,3 +468,30 @@ def test_adoption_checks_the_split_for_the_recipients_data_year(first_split, lat
     expected = [7311.2, 0, 0, 0] if later_age == 75 else [0, 0, 7311.2, 0]
     for sim in (recipient, from_year(exported)):
         np.testing.assert_allclose(parts(sim, 2025)[:, 0], expected, atol=0.01)
+
+
+@pytest.mark.parametrize("year", [2034, 2040])
+def test_actual_birthday_inputs_carry_after_the_projected_horizon(year):
+    people = [pensioner(83, 160), pensioner(83, 180)]
+    data = year_dataset(people, 2024)
+    data.person = data.person.drop(columns=BIRTHDAY)
+    sim = Microsimulation(dataset=data)
+    holder = sim.get_holder(BIRTHDAY)
+    branch = sim.branch_name
+    assert not holder.get_input_periods(branch)
+    assert max(sim.dataset.years) < 2033
+    sim.set_input(BIRTHDAY, 2033, [5, 5])
+    assert period(2033) in holder.get_input_periods(branch)
+    requested = period(year)
+    assert holder.get_array(requested, branch) is None
+    variable = sim.tax_benefit_system.get_variable(BIRTHDAY)
+    population = sim.get_variable_population(BIRTHDAY)
+    assert (
+        variable.get_formula(requested)(
+            population, requested, sim.tax_benefit_system.parameters
+        )
+        is None
+    )
+    np.testing.assert_array_equal(calculate(sim, BIRTHDAY, year), [5, 5])
+    sim.subsample(n=1, seed=0)
+    np.testing.assert_array_equal(calculate(sim, BIRTHDAY, year), [5])

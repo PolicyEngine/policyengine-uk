@@ -55,7 +55,7 @@ independently.
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -239,7 +239,57 @@ def per_household(values, facts):
     return np.bincount(household_of_benunit(facts), weights=values.astype(float))
 
 
+def single_adult_family(age, *, student=False, sharer=False):
+    """Complete generator-shaped facts for a pinned single-adult family."""
+    return dict(
+        ages=[age],
+        child_age=None,
+        earnings=[0.0, 0.0],
+        students=[student, False],
+        sharer=sharer,
+        minor_age=None,
+        minor_parents=None,
+    )
+
+
 @PROPERTY_SETTINGS
+# #3138: Two liable students make the mixed-scheme awards exceed the bill.
+@example(
+    population=[
+        dict(
+            families=[
+                single_adult_family(70),
+                single_adult_family(40, sharer=True),
+                single_adult_family(20, student=True, sharer=True),
+                single_adult_family(21, student=True, sharer=True),
+            ],
+            scheme=("ENGLAND", "NEWHAM"),
+            bill_limit_binds=True,
+            council_tax=3_000.0,
+            rent=12_000.0,
+            savings=0.0,
+            head_flags="one",
+            head_choice=[0],
+        )
+    ]
+)
+# The national pensioner scheme includes this liable student of Pension Credit age.
+@example(
+    population=[
+        dict(
+            families=[
+                single_adult_family(70, student=True),
+                single_adult_family(40, sharer=True),
+            ],
+            scheme=("ENGLAND", "MAIDSTONE"),
+            council_tax=3_000.0,
+            rent=12_000.0,
+            savings=0.0,
+            head_flags="one",
+            head_choice=[0],
+        )
+    ]
+)
 @given(population)
 def test_claimant_invariants(population):
     situation, facts = build(population)
@@ -314,6 +364,16 @@ def test_claimant_invariants(population):
     assert np.all(reduction[~claimant] == 0)
     council_tax = calc(sim, "council_tax")
     assert np.all(per_household(reduction, facts) <= council_tax + 0.01)
+
+    # Keep the pinned Newham example above the bill before its limit applies.
+    if any(house.get("bill_limit_binds", False) for house in population):
+        local = calc(sim, "newham_council_tax_reduction")
+        uncapped = per_household(np.where(pensioner, reduction, local), facts)
+        capped = per_household(reduction, facts)
+        for h, house in enumerate(population):
+            if house.get("bill_limit_binds", False):
+                assert uncapped[h] > council_tax[h]
+                assert np.isclose(capped[h], council_tax[h], atol=0.01, rtol=0)
 
     # 8. SI 2012/2885 Sch 1 para 7(3)-(5) and Newham para 29(3)-(5).
     # A couple sharing only with each other gets one undivided bill.
