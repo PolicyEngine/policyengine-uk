@@ -62,17 +62,50 @@ To charge a lease, enter its term in years for the year of the grant, in
 rent in `rent` or `non_residential_rent`. The model takes that rent as a whole
 year's rent, and as the rent for every year of the term.
 
-If this year's rent covers less than a year, or later years have a different
-rent, enter the value itself instead, in
+If this year's rent covers less than a year, or the rent changes during the
+term, enter the value itself instead, in
 `new_residential_lease_rent_net_present_value_reported` or
 `new_non_residential_lease_rent_net_present_value_reported`. To work it out, add
-up the rent for each year of the term, divided by 1.035 once for the first year,
-twice for the second, and so on. For example, a shop let for six months in
-England for £200,000 in all has a value of £200,000 / 1.035 = £193,236.72, and
-SDLT is 1% of the part above £150,000, which is £432.37. Entering the £200,000
-as `non_residential_rent` with a term of 0.5 would count half of it, because the
-model would read it as the rent for a whole year. One household's reported value
+up the rent the law counts for each year of the term, divided by 1.035 once for
+the first year, twice for the second, and so on. One household's reported value
 doesn't affect any other household.
+
+The rent the law counts isn't always the rent the lease sets:
+
+- **SDLT and LTT** count the rent due in each of the first five years. For every
+  later year they count the highest rent due in any 12 months in a row in those
+  five years, whatever the lease says (Finance Act 2003 Schedule 17A paragraph
+  7(3); LTT Schedule 6 paragraph 10(3)).
+- **LBTT** has no such rule. It counts the rent due in every year of the term
+  (LBTT schedule 19 paragraph 13).
+- All three leave out a rise that follows the retail prices index. LBTT and LTT
+  also leave out one that follows the consumer prices index or a similar index.
+- All three count a reasonable estimate of a rent that isn't known yet, for the
+  years whose own rent counts.
+
+For example, a shop is let in 2026 for 10 years, at £40,000 a year for five years
+and £80,000 a year after that. SDLT and LTT count £40,000 in every year. LBTT
+counts £80,000 in the last five.
+
+| The shop is in | Value | Tax |
+|---|---:|---:|
+| England or Northern Ireland | £332,664.21 | £1,826.64 |
+| Wales | £332,664.21 | £1,076.64 |
+| Scotland | £484,726.33 | £3,347.26 |
+
+In England, Northern Ireland and Wales, a `non_residential_rent` of £40,000 with
+a term of 10 gives the same tax, because this rent is level for the first five
+years. In Scotland the value must be entered.
+
+A lease for less than a year also needs its value entered. A shop let for six
+months in England for £200,000 in all has a value of £200,000 / 1.035 =
+£193,236.72, and SDLT is 1% of the part above £150,000, which is £432.37.
+Entering the £200,000 as `non_residential_rent` with a term of 0.5 would count
+half of it, because the model would read it as the rent for a whole year.
+
+Other rules can change the rent that counts, and a value entered should follow
+them too. One is the reduction where a new lease replaces an old one of the same
+premises before the old one was due to end.
 
 The bands are those the model reads for that year, as for a purchase. A
 household with neither a term nor a value entered pays nothing on its rent. No
@@ -95,5 +128,6 @@ Sources: [HMRC's historical SDLT tables](https://www.gov.uk/government/publicati
 [SSI 2015/108 art. 2](https://www.legislation.gov.uk/ssi/2015/108/article/2/made),
 [SSI 2014/377 arts. 3–4](https://www.legislation.gov.uk/ssi/2014/377/made),
 [Finance Act 2003 Schedule 5](https://www.legislation.gov.uk/ukpga/2003/14/schedule/5),
+[Finance Act 2003 Schedule 17A](https://www.legislation.gov.uk/ukpga/2003/14/schedule/17A),
 [Land and Buildings Transaction Tax (Scotland) Act 2013 schedule 19](https://www.legislation.gov.uk/asp/2013/11/schedule/19)
 and [Land Transaction Tax and Anti-avoidance of Devolved Taxes (Wales) Act 2017 Schedule 6](https://www.legislation.gov.uk/anaw/2017/1/schedule/6).

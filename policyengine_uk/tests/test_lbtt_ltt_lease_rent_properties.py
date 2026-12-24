@@ -42,7 +42,15 @@ Invariants, for households in all four countries:
    year, while its rent goes on.
 6. Reports: a value that one household reports replaces its own value and no
    other household's.
+7. Any rate: under a reform to the discount rate, the value equals the same sum
+   in exact fractions, however close to zero the rate is.
+8. Rent that changes: the worked example on the documentation page and in the
+   two reported inputs is what the law counts, and the model charges it.
 """
+
+import re
+from fractions import Fraction
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -50,6 +58,7 @@ from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils.lease_rent import lease_rent_net_present_value
 
 RTOL = 1e-6
 ATOL = 0.01
@@ -287,3 +296,106 @@ def test_a_reported_value_changes_only_its_own_household(
     )
     for year in (2027, 2025):
         assert np.all(simulation.calculate(value, year) == 0)
+
+
+@pytest.mark.parametrize(
+    "rate", [0, 0.035, *(m * 10.0**-e for e in range(1, 17) for m in (1, 3)), 1]
+)
+def test_the_value_is_exact_at_any_discount_rate(rate):
+    # 7. The sum over the years, from the last year back, in exact fractions.
+    terms = [0, 0.5, 1, 2.25, 3, 7.5, 10, 60, 199.5]
+    expected = []
+    for term in terms:
+        whole_years = int(term)
+        factor = 1 / (1 + Fraction(rate))
+        value = Fraction(term) - whole_years
+        value *= factor
+        for _ in range(whole_years):
+            value = (1 + value) * factor
+        expected.append(float(40_000 * value))
+    actual = lease_rent_net_present_value(
+        annual_rent=np.full(len(terms), 40_000, dtype=np.float32),
+        term=np.array(terms, dtype=np.float32),
+        discount_rate=rate,
+    )
+    np.testing.assert_allclose(actual, expected, rtol=1e-13, atol=0)
+
+
+def value_the_law_counts(yearly_rents, five_year_rule):
+    """Value a lease of whole years, each at one rent.
+
+    Under the five-year rule, every later year counts the highest rent payable
+    in any 12 months in a row in the first five years (Finance Act 2003 schedule
+    17A paragraph 7(3); LTT schedule 6 paragraph 10(3)). With one rent for each
+    year, that is the highest of the five. LBTT schedule 19 paragraph 13 has no
+    such rule.
+    """
+    rents = list(yearly_rents)
+    if five_year_rule:
+        rents[5:] = [max(rents[:5])] * len(rents[5:])
+    return float(
+        sum(rent / Fraction("1.035") ** (i + 1) for i, rent in enumerate(rents))
+    )
+
+
+@pytest.mark.parametrize("later_rent", [80_000, 20_000])
+def test_a_rent_that_changes_after_five_years(later_rent):
+    # 8. The shop on the documentation page, and one whose rent falls instead.
+    yearly_rents = [40_000] * 5 + [later_rent] * 5
+    five_year_value = value_the_law_counts(yearly_rents, five_year_rule=True)
+    scottish_value = value_the_law_counts(yearly_rents, five_year_rule=False)
+    values = np.array([five_year_value] * 3 + [scottish_value])
+    countries = ["ENGLAND", "NORTHERN_IRELAND", "WALES", "SCOTLAND"]
+    tax = 0.01 * (values - np.array([150_000, 150_000, 225_000, 150_000]))
+
+    def charged(inputs):
+        simulation = Simulation(situation=situation_for(range(4), inputs))
+        return simulation, sum(
+            np.asarray(simulation.calculate(variable, 2026), dtype=float)
+            for variable in (
+                "stamp_duty_land_tax",
+                "land_and_buildings_transaction_tax",
+                "land_transaction_tax",
+            )
+        )
+
+    reported = "new_non_residential_lease_rent_net_present_value_reported"
+    simulation, reported_tax = charged(
+        lambda i: {
+            "country": {2026: countries[i]},
+            reported: {2026: values[i]},
+        }
+    )
+    np.testing.assert_allclose(reported_tax, tax, atol=ATOL)
+
+    # Where the five-year rule holds, the first year's rent and the term are
+    # enough. In Scotland they aren't.
+    _, term_tax = charged(
+        lambda i: {
+            "country": {2026: countries[i]},
+            "non_residential_rent": {2026: 40_000},
+            "new_non_residential_lease_term": {2026: 10},
+        }
+    )
+    np.testing.assert_allclose(term_tax[:3], tax[:3], atol=ATOL)
+    assert abs(term_tax[3] - tax[3]) > 500
+
+    if later_rent == 80_000:
+        page = (
+            Path(__file__).parents[2]
+            / "docs/book/assumptions/stamp-duty-land-tax-history.md"
+        ).read_text(encoding="utf-8")
+        for place, row in (
+            ("England or Northern Ireland", 0),
+            ("Wales", 2),
+            ("Scotland", 3),
+        ):
+            assert f"| {place} | £{values[row]:,.2f} | £{tax[row]:,.2f} |" in page
+        variables = simulation.tax_benefit_system.variables
+        for name, amounts in (
+            (reported, {five_year_value, scottish_value}),
+            (reported.replace("non_residential", "residential"), {five_year_value}),
+        ):
+            text = re.sub(r"\s+", " ", variables[name].documentation)
+            for amount in amounts:
+                assert f"£{amount:,.2f}" in text, name

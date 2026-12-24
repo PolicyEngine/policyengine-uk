@@ -157,6 +157,24 @@
       2026: 432.37
       2027: 0
 
+- name: A shop whose rent doubles after five years reports the value the law counts
+  # 10 years at £40,000 a year for five years, then £80,000. SDLT and LTT count the
+  # highest rent of the first five years for every later year (Finance Act 2003
+  # schedule 17A paragraph 7(3); LTT schedule 6 paragraph 10(3)): 40,000 x
+  # 8.316605 = £332,664.21. LBTT counts the rent due in each year (schedule 19
+  # paragraph 13): 40,000 x 4.515052 + 80,000 x 3.801553 = £484,726.33. England
+  # and Northern Ireland: 1% x 182,664.21. Wales: 1% x 107,664.21. Scotland: 1% x
+  # 334,726.33.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    region: [LONDON, NORTHERN_IRELAND, WALES, SCOTLAND]
+    new_non_residential_lease_rent_net_present_value_reported: [332_664.21, 332_664.21, 332_664.21, 484_726.33]
+  output:
+    stamp_duty_land_tax: [1_826.64, 1_826.64, 0, 0]
+    land_transaction_tax: [0, 0, 1_076.64, 0]
+    land_and_buildings_transaction_tax: [0, 0, 0, 3_347.26]
+
 - name: A reform to the discount rate changes the value
   # At 0% the value is 10 x 250,000 = £2,500,000: 18,500 + 2% x 500,000.
   period: 2026
@@ -169,3 +187,16 @@
   output:
     new_non_residential_lease_rent_net_present_value: 2_500_000
     land_and_buildings_transaction_tax: 28_500
+
+- name: A discount rate just above zero gives almost the undiscounted value
+  # 10 x 40,000 = £400,000, less a fraction of a penny: 1% x 250,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.lease_rent_discount_rate: 0.0000000000000001
+    region: LONDON
+    non_residential_rent: 40_000
+    new_non_residential_lease_term: 10
+  output:
+    new_non_residential_lease_rent_net_present_value: 400_000
+    stamp_duty_land_tax: 2_500
