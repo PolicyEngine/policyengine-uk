@@ -1154,22 +1154,29 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
-    def _one_year_input_has_ended(self, variable, period) -> bool:
-        # Whether Core would carry an earlier year's value of a year-specific
-        # input into this period. An input entered for several years applies to
-        # each of them. Where the variable has a formula, its own or one a
-        # reform gives it, that formula decides.
-        if variable.name not in YEAR_SPECIFIC_INPUTS or not (
-            variable.is_input_variable()
+    def _year_specific_input(self, variable, period):
+        # A year-specific input applies to the time it was entered for, and
+        # reads as its default afterwards, where Core would carry it over. One
+        # entered for several years applies to each of them, even past another
+        # entry for a year between. Where the variable has a formula, its own
+        # or one a reform gives it, that formula decides.
+        if (
+            variable.name not in YEAR_SPECIFIC_INPUTS
+            or not variable.is_input_variable()
+            or latest_input(self, variable.name, period) is None
         ):
-            return False
-        source = latest_input(self, variable.name, period)
-        return source is not None and source.stop < period.start
+            return None
+        self._record_derived(variable.name)
+        holder = self.get_holder(variable.name)
+        source = latest_input(self, variable.name, period, running=True)
+        if source is None:
+            return holder.default_array()
+        return holder.get_array(source, self.branch_name)
 
     def _run_formula(self, variable, population, period):
-        if self._one_year_input_has_ended(variable, period):
-            self._record_derived(variable.name)
-            return self.get_holder(variable.name).default_array()
+        year_specific = self._year_specific_input(variable, period)
+        if year_specific is not None:
+            return year_specific
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:

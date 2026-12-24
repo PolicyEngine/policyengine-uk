@@ -38,8 +38,12 @@ ADDITIVE_CONTRACT = {
 MISSING_CONTRACT = object()
 
 
-def latest_input(simulation, name, period, *, earlier=False):
-    """Core's branch-readable input selection, excluding calculated caches."""
+def latest_input(simulation, name, period, *, earlier=False, running=False):
+    """Core's branch-readable input selection, excluding calculated caches.
+
+    With ``running``, only inputs entered for a time that has not ended when
+    ``period`` starts.
+    """
     period = period_(period)
     holder = simulation.get_holder(name)
     definition_period = simulation.tax_benefit_system.variables[name].definition_period
@@ -47,6 +51,7 @@ def latest_input(simulation, name, period, *, earlier=False):
         source
         for source in holder.get_input_periods(simulation.branch_name)
         if (source.start < period.start if earlier else source.start <= period.start)
+        and (not running or source.stop >= period.start)
         and holder.get_array(source, simulation.branch_name) is not None
     ]
     return max(
