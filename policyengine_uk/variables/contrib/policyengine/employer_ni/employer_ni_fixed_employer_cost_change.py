@@ -39,7 +39,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         t_r = secondary_class_1_threshold(person, period, reform_class_1)
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
-        if r_b == r_r and p_b == p_r and np.array_equal(t_b, t_r):
+        # Each person has their own rate in a year with a rate for directors.
+        if np.array_equal(r_b, r_r) and p_b == p_r and np.array_equal(t_b, t_r):
             return 0
 
         # Calculate the earnings the baseline and reformed employer NI charge.

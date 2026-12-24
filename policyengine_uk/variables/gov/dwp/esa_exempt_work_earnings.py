@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import average_employee_additional_rate
+from policyengine_uk.utils.employee_ni import (
+    average_employee_additional_rate,
+    full_year_director_schedule,
+)
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 from policyengine_uk.utils.single_precision import whole_pence
 
@@ -32,7 +35,9 @@ class esa_exempt_work_earnings(Variable):
         "the main and additional primary rates on the pay between the primary "
         "threshold and the upper earnings limit and above it. The model "
         "spreads pay evenly across month ends from April to March and uses "
-        "the additional rate in force on each payday. Statutory "
+        "the additional rate in force on each payday. A full-year category A "
+        "director pays the annual rates for directors in the years that have "
+        "them (2022-23 and 2023-24). Statutory "
         "sick, maternity and paternity pay are not earnings (reg 95(2)(b)), "
         "so they add neither to the pay nor to the tax and contributions "
         "taken off it. A second job taxed at the basic "
@@ -190,11 +195,20 @@ def esa_pay_deductions(person, period, parameters):
     )
     pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
     additional_rate = average_employee_additional_rate(parameters, period)
-    class_1_on_pay = person("ni_liable", period) * (
+    class_1_on_pay = (
         class_1.employee_scale.components[1].rate
         * (max_(0, pay - primary_threshold) - pay_above_upper_limit)
         + additional_rate * pay_above_upper_limit
     )
+    # A director's contributions come off the pay at the director's own rates.
+    directors = full_year_director_schedule(class_1)
+    if directors is not None:
+        class_1_on_pay = where(
+            person("is_full_year_category_a_director", period),
+            directors.employee_scale.calc(pay),
+            class_1_on_pay,
+        )
+    class_1_on_pay = person("ni_liable", period) * class_1_on_pay
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )
