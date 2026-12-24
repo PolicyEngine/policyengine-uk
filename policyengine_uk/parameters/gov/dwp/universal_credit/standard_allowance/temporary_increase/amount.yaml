@@ -1,0 +1,12 @@
+description: Temporary increase included in each monthly Universal Credit standard allowance for only part of the year. The standard allowance amounts for the year contain it.
+values:
+  2015-04-01: 0
+  2021-04-06: 86.67
+  2022-04-06: 0
+metadata:
+  period: month
+  unit: currency-GBP
+  label: Universal Credit temporary standard allowance increase
+  reference:
+    - title: The Universal Credit (Extension of Coronavirus Measures) Regulations 2021 reg. 2(1)
+      href: https://www.legislation.gov.uk/uksi/2021/313/regulation/2/made
