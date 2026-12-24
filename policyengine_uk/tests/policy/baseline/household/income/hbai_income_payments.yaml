@@ -1,6 +1,8 @@
 # HBAI income counts all state support and "income from educational grants and
-# scholarships", so a benefit or grant paid to the household raises
-# hbai_household_net_income by the amount paid:
+# scholarships", so a benefit or grant paid to the household is part of its
+# HBAI income. These households have no other tax, benefit or payment that
+# moves with it, so their income rises by the amount paid. The last but one
+# shows that a negative income is still reset to zero:
 # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
 #
 # 2025-26 weekly rates: Personal Independence Payment standard daily living
@@ -140,9 +142,10 @@
 
 - name: 2025 grants paid to the student count in HBAI income, and those paid to others do not
   # Each grant is entered directly, in a household of its own, at or below the
-  # 2025-26 maximum. The survey counts grants "received directly". The
-  # Childcare Grant pays the childcare provider and most of Disabled Students'
-  # Allowance goes to suppliers:
+  # 2025-26 maximum. The model counts a grant when it is normally paid to the
+  # student. The Childcare Grant pays the childcare provider and most of
+  # Disabled Students' Allowance goes to suppliers. The bursary counts in full,
+  # because the model can't tell money from a travel pass or books:
   # https://doc.ukdataservice.ac.uk/doc/6523/mrdoc/pdf/frs_2008_09_derived_variables.pdf#page=413
   # https://www.gov.uk/childcare-grant/what-youll-get
   # https://www.gov.uk/disabled-students-allowance-dsa/what-youll-get
@@ -228,6 +231,31 @@
     # Without the Childcare Grant and Disabled Students' Allowance. Before,
     # Child Benefit alone for the first two and 0 for the rest.
     hbai_household_net_income: [1_354.60, 3_378.60, 3_545, 400, 0, 1_200]
+
+- name: 2025 a basic income that leaves income negative leaves HBAI income at zero
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.amount.flat: 100
+    people:
+      payer:
+        age: 40
+        maintenance_expenses: 6_500
+    benunits:
+      unit:
+        members: [payer]
+        would_claim_uc: false
+    households:
+      household:
+        members: [payer]
+        council_tax: 0
+        household_energy_payment: 0
+  output:
+    basic_income: 5_200
+    # 5,200 - 6,500. Before -6,500.
+    hbai_household_net_income_before_reset_to_zero: -1_300
+    # Zero without the basic income too.
+    hbai_household_net_income: 0
 
 - name: 2026 the Scottish Child Payment counts in hbai_benefits
   # The household of gov_spending.yaml's first case.

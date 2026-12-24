@@ -1,0 +1,115 @@
+- name: check combined, council tax charged, both rates
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.benefit_uprating.all: 0.1
+    gov.contrib.benefit_uprating.non_sp: 0.05
+    gov.contrib.ubi_center.basic_income.amount.flat: 100
+    gov.contrib.disability_basic_income.amount: 100
+    people:
+      a: {age: 40, pip_dl_category: STANDARD, travel_grant: 400, disabled_students_allowance: 1_800}
+    benunits:
+      u: {members: [a], would_claim_uc: false, council_tax_benefit: 300}
+    households:
+      h: {members: [a], council_tax: 1_500, household_energy_payment: 0}
+  output:
+    hbai_household_net_income: 14_904.22
+    household_benefits: 18_474.22
+- name: check people in one simulation, below zero, exactly zero, above
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.amount.flat: 100
+    people:
+      a: {age: 40, employment_income: 10_000}
+      b: {age: 40, maintenance_expenses: 6_500}
+      c: {age: 40, maintenance_expenses: 5_200}
+      d: {age: 40, employment_income: 0}
+    benunits:
+      ua: {members: [a], would_claim_uc: false}
+      ub: {members: [b], would_claim_uc: false}
+      uc: {members: [c], would_claim_uc: false}
+      ud: {members: [d], would_claim_uc: false}
+    households:
+      ha: {members: [a], country: ENGLAND, council_tax: 0, household_energy_payment: 0, energy_bills_rebate: 0}
+      hb: {members: [b], country: SCOTLAND, council_tax: 0, household_energy_payment: 0, energy_bills_rebate: 0}
+      hc: {members: [c], country: WALES, council_tax: 0, household_energy_payment: 0, energy_bills_rebate: 0}
+      hd: {members: [d], country: NORTHERN_IRELAND, council_tax: 0, domestic_rates: 0, household_energy_payment: 0, energy_bills_rebate: 0}
+  output:
+    hbai_household_net_income_before_reset_to_zero: [15_200, -1_300, 0, 5_200]
+    hbai_household_net_income: [15_200, 0, 0, 5_200]
+- name: check a cut
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.benefit_uprating.all: -0.1
+    people:
+      a: {age: 40, pip_dl_category: STANDARD}
+    benunits:
+      u: {members: [a], would_claim_uc: false}
+    households:
+      h: {members: [a], council_tax: 0, household_energy_payment: 0}
+  output:
+    hbai_household_net_income: 3_458.52
+    household_benefits: 3_458.52
+- name: check a working student parent now
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 30, employment_income: 18_500, parents_learning_allowance_course_eligible: true}
+      b: {age: 3}
+    benunits:
+      u: {members: [a, b], would_claim_uc: false, claims_all_entitled_benefits: false, childcare_grant: 0}
+    households:
+      h: {members: [a, b], country: ENGLAND, council_tax: 0, household_energy_payment: 0}
+  output:
+    parents_learning_allowance: [2_024, 0]
+    child_benefit: 1_354.60
+    hbai_household_net_income: 20_218.20
+- name: check a working student parent with ten per cent
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.benefit_uprating.all: 0.1
+    people:
+      a: {age: 30, employment_income: 18_500, parents_learning_allowance_course_eligible: true}
+      b: {age: 3}
+    benunits:
+      u: {members: [a, b], would_claim_uc: false, claims_all_entitled_benefits: false, childcare_grant: 0}
+    households:
+      h: {members: [a, b], country: ENGLAND, council_tax: 0, household_energy_payment: 0}
+  output:
+    hbai_household_net_income: 20_556.06
+- name: check the grants in 2020, England and Scotland
+  period: 2020
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 30, parents_learning_allowance_course_eligible: true}
+      b: {age: 3}
+      c: {age: 30, parents_learning_allowance_course_eligible: true}
+      d: {age: 3}
+    benunits:
+      u: {members: [a, b], would_claim_uc: false, claims_all_entitled_benefits: false}
+      v: {members: [c, d], would_claim_uc: false, claims_all_entitled_benefits: false}
+    households:
+      h: {members: [a, b], country: ENGLAND, council_tax: 0}
+      i: {members: [c, d], country: SCOTLAND, council_tax: 0}
+  output:
+    parents_learning_allowance: [2_024, 0, 0, 0]
+- name: check the new issue's Scottish child
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 10, cdp_care_category: HIGHER}
+    benunits:
+      u: {members: [a, b], would_claim_uc: false, claims_all_entitled_benefits: false}
+    households:
+      h: {members: [a, b], country: SCOTLAND, council_tax: 0, household_energy_payment: 0}
+  output:
+    child_winter_heating_payment: [0, 265.50]
+    household_benefits: 7_631.30
+    hbai_household_net_income: 7_365.80
