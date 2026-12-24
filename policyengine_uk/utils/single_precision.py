@@ -76,18 +76,21 @@ def exact_difference(amount, *deductions):
 
     Where one of them can stand for two whole-penny amounts, subtract them all
     in 32 bits as stored. Taking the pennies of the others alone would bring
-    out the error in that one, which 32-bit rounding tends to absorb.
+    out the error in that one, which 32-bit rounding tends to absorb. With
+    nothing to subtract, the amount stays as stored.
     """
     exact = exact_amount_if_unique(amount)
     plain = np.asarray(amount, dtype=np.float32)
     every_one_fits = _one_penny_fits(amount)
+    any_deduction = False
     # Infinite inputs give the same result as an ordinary subtraction.
     with np.errstate(invalid="ignore"):
         for deduction in deductions:
             exact = exact - exact_amount_if_unique(deduction)
             plain = plain - np.asarray(deduction, dtype=np.float32)
             every_one_fits = every_one_fits & _one_penny_fits(deduction)
-    return np.where(every_one_fits, exact, plain)
+            any_deduction = any_deduction | (np.asarray(deduction) != 0)
+    return np.where(every_one_fits & any_deduction, exact, plain)
 
 
 def _one_penny_fits(stored):
@@ -100,7 +103,9 @@ def _step(stored):
     # The step at zero is subnormal, which numpy reports as an underflow, and
     # the largest 32-bit number has no next one.
     with np.errstate(invalid="ignore", under="ignore", over="ignore"):
-        return np.spacing(np.abs(np.asarray(stored, dtype=np.float32)))
+        step = np.spacing(np.abs(np.asarray(stored, dtype=np.float32)))
+    # In 64 bits, a multiple of the smallest step doesn't underflow.
+    return step.astype(np.float64)
 
 
 def exact_weekly_pence(stored):

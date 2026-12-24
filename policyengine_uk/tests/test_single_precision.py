@@ -103,3 +103,16 @@ def test_a_worked_out_amount_a_step_off_its_penny_is_that_penny():
     for fraction in (125.0125, 16_666.6667):
         stored = np.float32(fraction)
         assert exact_amount_if_unique(stored) == stored
+
+
+def test_an_amount_with_nothing_taken_off_stays_as_stored():
+    # £63,123.4567 is a genuine fraction of a penny, not £63,123.46.
+    amount = np.array([63_123.4567], dtype=np.float32)
+    assert exact_difference(amount, np.float32(0)) == amount
+
+
+def test_reading_small_amounts_raises_no_underflow_warning():
+    amounts = np.array([0, 1e-45, 1e-30], dtype=np.float32)
+    with np.errstate(all="raise"):
+        exact_amount_if_unique(amounts)
+        exact_difference(amounts, np.zeros_like(amounts))

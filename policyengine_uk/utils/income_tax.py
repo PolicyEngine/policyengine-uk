@@ -258,12 +258,20 @@ def listed_statutory_marriage_allowance_value(person, period, name, list_name):
 
 def add_exact_with_statutory_marriage_allowance(person, period, names, list_name):
     """The same sum, added in 64 bits from the amounts the stored 32-bit
-    numbers stand for, so that whole pennies add up to whole pennies."""
-    return sum(
-        exact_amount_if_unique(
-            add_with_statutory_marriage_allowance(person, period, [name], list_name)
-        )
+    numbers stand for, so that whole pennies add up to whole pennies. An
+    amount with no other to add to it stays as stored."""
+    amounts = [
+        add_with_statutory_marriage_allowance(person, period, [name], list_name)
         for name in names
+    ]
+    several = sum(np.asarray(amount) != 0 for amount in amounts) > 1
+    return sum(
+        np.where(
+            several,
+            exact_amount_if_unique(amount),
+            np.asarray(amount, dtype=np.float64),
+        )
+        for amount in amounts
     )
 
 
