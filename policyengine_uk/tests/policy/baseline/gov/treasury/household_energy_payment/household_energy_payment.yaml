@@ -96,15 +96,25 @@
     council_tax_reduction: 0
     household_energy_payment: 0
 
-- name: Scottish households qualify in bands A to D and in any band with Council Tax Reduction
+- name: Scottish households without Council Tax Reduction qualify in bands A to D
   period: 2026
   absolute_error_margin: 0
   input:
-    region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
-    council_tax_band: [A, B, D, E, E, H, H]
-    council_tax_reduction: [0, 0, 500, 0, 1, 0, 500]
+    region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    council_tax_band: [A, B, C, D, E, F, G, H]
+    council_tax_reduction: [0, 0, 0, 0, 0, 0, 0, 0]
   output:
-    household_energy_payment: [100, 100, 100, 0, 100, 0, 100]
+    household_energy_payment: [100, 100, 100, 100, 0, 0, 0, 0]
+
+- name: Any amount of Council Tax Reduction qualifies a Scottish household in every band, once
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    region: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    council_tax_band: [A, B, C, D, E, F, G, H]
+    council_tax_reduction: [500, 500, 500, 500, 1, 500, 500, 500]
+  output:
+    household_energy_payment: [100, 100, 100, 100, 100, 100, 100, 100]
 
 # With no income, the first adult's income is below the applicable amount, so
 # Council Tax Reduction is due (SSI 2021/249). The second does not claim it.

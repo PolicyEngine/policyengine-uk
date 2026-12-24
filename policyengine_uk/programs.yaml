@@ -783,7 +783,10 @@ programs:
       exemptions (England covers most exempt households, Scotland covers some
       exempt groups, and Wales excludes exempt dwellings from its main scheme,
       so the model overstates recipients slightly in bands A to D and misses
-      Scottish exempt groups in bands E to H). It also omits local-authority
+      Scottish exempt groups in bands E to H). It reads Council Tax Reduction
+      for the whole year, where Scotland tests it on 30 November 2026, and
+      does not simulate second adult rebate or Scotland's separate reduction
+      for bands E to H. It also omits local-authority
       discretionary funds (£100 million in England and £8 million in Wales)
       and Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
       input).

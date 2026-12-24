@@ -65,3 +65,27 @@
     council_tax_band: A
   output:
     household_energy_payment: 0
+
+# At current law both households get £100 in 2026-27.
+- name: Switching on the reform alone takes the payment from a band F household on Council Tax Reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.household_energy_payment.in_effect: true
+    country: [SCOTLAND, SCOTLAND]
+    council_tax_band: [D, F]
+    council_tax_reduction: [0, 500]
+  output:
+    household_energy_payment: [100, 0]
+
+- name: The reform with its reduction route on keeps a band F household on Council Tax Reduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.scotland.household_energy_payment.in_effect: true
+    gov.contrib.scotland.household_energy_payment.include_council_tax_reduction_recipients: true
+    country: [SCOTLAND, SCOTLAND]
+    council_tax_band: [F, F]
+    council_tax_reduction: [0, 500]
+  output:
+    household_energy_payment: [0, 100]

@@ -176,7 +176,20 @@ payment, so it pays them, which slightly overstates recipients. It also has no
 input for disabled band reduction, so Welsh homes in bands E to I with that
 reduction, and Scottish band E homes that it brings down to band D, qualify
 only when they also receive Council Tax Reduction. Exempt Scottish households
-in bands E to H are left out too. `council_tax_band` defaults to band D, so a
+in bands E to H are left out too.
+
+Scotland tests receipt of Council Tax Reduction on 30 November 2026. The model
+reads `council_tax_reduction` for the whole year, so it also pays a household
+in bands E to H whose reduction ended before that date or began after it. It
+doesn't simulate second adult rebate, which the guidance counts, or Scotland's
+separate reduction for bands E to H (SSI 2021/249 regulations
+[14](https://www.legislation.gov.uk/ssi/2021/249/regulation/14) and
+[79(2)](https://www.legislation.gov.uk/ssi/2021/249/regulation/79)). A Scottish
+household in band E or above on either alone misses the payment, even if its
+award is reported in `council_tax_benefit_reported`, because the model replaces
+that report with its own calculation. Entering `council_tax_reduction` directly
+pays it.
+ `council_tax_band` defaults to band D, so a
 household whose survey record has no band qualifies.
 
 ## Cost-of-Living Payments (2022-23 and 2023-24)
