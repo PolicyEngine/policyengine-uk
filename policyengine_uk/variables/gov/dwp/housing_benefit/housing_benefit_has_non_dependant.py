@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    is_long_term_patient,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
@@ -38,7 +41,9 @@ class housing_benefit_has_non_dependant(Variable):
         "occupier that non_dependant_normally_resides_with gives, by default "
         "every one; a joint occupier's own family is never another's "
         "non-dependant, whatever its rent. A boarder's or lodger's family "
-        "has none from the householder's household."
+        "has none from the householder's household. A hospital patient of "
+        "more than 52 weeks (is_hospital_patient_for_over_52_weeks) no "
+        "longer resides with the claimant and is left out."
     )
     definition_period = YEAR
     reference = (
@@ -63,5 +68,9 @@ class housing_benefit_has_non_dependant(Variable):
             | person("is_child_or_young_person_placed_with_family", period)
             | ((age >= 16) & (age < 17))
         )
-        within_benefit_unit = benunit.any(in_unit & ~child_or_young_person)
-        return within_benefit_unit | has_other_family_non_dependant(benunit, period)
+        # Reg 74(7)(f): such a patient is "not residing with the claimant".
+        resident = ~is_long_term_patient(person, period)
+        within_benefit_unit = benunit.any(in_unit & ~child_or_young_person & resident)
+        return within_benefit_unit | has_other_family_non_dependant(
+            benunit, period, resident
+        )

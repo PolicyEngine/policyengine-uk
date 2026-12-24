@@ -11,8 +11,10 @@ class uc_non_dep_deduction_exempt(Variable):
         "receives Pension Credit, the middle or highest rate of the DLA care "
         "component, the PIP or Adult Disability Payment daily living "
         "component, attendance allowance, "
-        "Carer's Allowance or Carer Support Payment, or who is responsible "
-        "for a child under the child responsibility age limit. For Universal "
+        "Carer's Allowance or Carer Support Payment, who is responsible "
+        "for a child under the child responsibility age limit, or who is the "
+        "renter's son, daughter or step-child away on armed forces operations "
+        "(is_away_on_armed_forces_operations). For Universal "
         "Credit the Secretary of State defines attendance allowance to include "
         "armed forces independence payment (see "
         "uc_receives_attendance_allowance). "
@@ -54,4 +56,6 @@ class uc_non_dep_deduction_exempt(Variable):
             | person("uc_receives_attendance_allowance", period)
             | person("receives_carer_benefit", period)
             | responsible_for_young_child
+            # Para 16(2)(j).
+            | person("is_away_on_armed_forces_operations", period)
         )

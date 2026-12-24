@@ -11,6 +11,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     has_earned_income,
     is_on_legacy_income_related_benefit,
+    lives_elsewhere,
     non_dependant_weekly_gross_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
@@ -109,8 +110,16 @@ def non_dep_deduction_exempt(person, period, parameters, pensioner_applicant):
         & entitled_to_universal_credit
         & ~has_earned_income(person, period)
     )
+    # SI 2012/2885 Sch 1 para 8(7)(e); SSI 2012/319 reg 48(7)(e); SSI 2021/249
+    # reg 90(7)(e). The Welsh schemes have no such exemption.
+    away_on_operations = person("is_away_on_armed_forces_operations", period) & (
+        is_england_pensioner_scheme(country, pensioner_applicant)
+        | is_scotland_scheme(country)
+    )
     return (
         full_time_student
+        | away_on_operations
+        | lives_elsewhere(person, period)  # Sch 1 para 8(7) and equivalents
         | qualifying_income_related_benefit_claimant
         | on_pension_credit
         | disregarded_for_child_benefit(person, period)  # Sch 1 para 8(8)(b)

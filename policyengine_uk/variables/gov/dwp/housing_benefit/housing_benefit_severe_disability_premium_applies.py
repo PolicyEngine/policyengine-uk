@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    is_long_term_patient,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_has_non_dependant import (
     has_other_family_non_dependant,
 )
@@ -18,7 +21,9 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         "non_dependant_normally_resides_with gives, by default every one, "
         "and a joint occupier's own family is never another's "
         "non-dependant, whatever its rent (as for "
-        "housing_benefit_has_non_dependant). A partner who is blind and "
+        "housing_benefit_has_non_dependant). A hospital patient of more than "
+        "52 weeks (is_hospital_patient_for_over_52_weeks) no longer resides "
+        "with them. A partner who is blind and "
         "receives no qualifying benefit is treated as not being the "
         "claimant's partner, so the claimant is tested as a single person. "
         "Not modelled: who receives Carer's Allowance, Carer Support Payment "
@@ -54,7 +59,9 @@ class housing_benefit_severe_disability_premium_applies(Variable):
         # partner nor a child or young person; outside it, as for
         # housing_benefit_has_non_dependant.
         age = person("age", period)
-        adult_non_dependant = (age >= 18) & ~qualifying & ~blind
+        # A patient of more than 52 weeks no longer resides with the claimant.
+        patient = is_long_term_patient(person, period)
+        adult_non_dependant = (age >= 18) & ~qualifying & ~blind & ~patient
         # A child or young person placed with the family as a foster child or
         # for adoption is not a non-dependant either (reg 3(2)(c) with reg
         # 21(3)).

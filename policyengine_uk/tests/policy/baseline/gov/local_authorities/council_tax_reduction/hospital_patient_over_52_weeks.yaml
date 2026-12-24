@@ -1,0 +1,228 @@
+# Council Tax Reduction makes no deduction for a non-dependant who has been a
+# hospital patient for more than 52 weeks: SI 2012/2885 Sch 1 para 8(7)(d)
+# (England, pension age), SSI 2012/319 reg 48(7)(d) and SSI 2021/249 reg
+# 90(7)(d) (Scotland), WSI 2013/3029 Sch 1 para 3(7)(d) and Sch 6 para 5(7)(d)
+# (Wales), Merton para 30(7)(d), Kingston upon Thames para 30A(7)(d), Newham
+# para 30B(7)(d) and Oxford para 47. Westminster's published scheme describes a
+# non-dependant as an adult living with the claimant, which he is not.
+#
+# The son does not work. At home he would bring the lowest 2026-27 deduction:
+# England, Merton, Oxford and Westminster 5.20 a week (270.40 a year), Scotland
+# 5.55 (288.60), Wales 6.70 (348.40), Kingston 5.64 (293.28), Newham 7.54
+# (392.08).
+#
+# The pensioner has a State Pension of 13,000. Income tax is 19% * (13,000 -
+# 12,570) = 81.70 in Scotland, so income is 12,918.30, below the 256.00 * 52 =
+# 13,312 applicable amount: the reduction is the whole bill less any deduction.
+
+- name: A Scottish pensioner keeps the whole reduction while a son is a patient for over 52 weeks
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pensioner_and_patient
+    people:
+      parent: &pensioner
+        age: 70
+        state_pension: 13_000
+      son: &patient
+        age: 40
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_hospital_patient_for_over_52_weeks: true
+    benunits: &two_units
+      parent_unit:
+        members: [parent]
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households: &scotland
+      home:
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+    council_tax_reduction: 2_000
+
+- name: The same Scottish son at home brings the lowest deduction
+  # 2,000 - 5.55 * 52 = 1,711.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pensioner_and_patient
+    people:
+      parent: *pensioner
+      son:
+        <<: *patient
+        is_hospital_patient_for_over_52_weeks: false
+  output:
+    council_tax_reduction_non_dep_deductions: [288.60, 0]
+    council_tax_reduction: 1_711.40
+
+- name: Scotland's working-age scheme makes no deduction for the patient
+  # The parent has no Universal Credit. An award with no earned income would
+  # exempt the parent too, and this case is about the son.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &working_age_parent
+        age: 62
+      son: *patient
+    benunits: &working_age_units
+      parent_unit:
+        members: [parent]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households: *scotland
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: England's pension-age scheme makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pensioner_and_patient
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Wales's pension-age scheme makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pensioner_and_patient
+    households: &wales
+      home:
+        members: [parent, son]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Wales's working-age scheme makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *working_age_parent
+      son: *patient
+    benunits: *working_age_units
+    households: *wales
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Merton makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &local_parent_and_patient
+    people:
+      parent:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 40
+        is_claimant_or_partner: false
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family:
+        members: [parent, son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      home: &local_home
+        members: [parent, son]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    merton_council_tax_reduction_non_dep_deductions: 0
+
+- name: Kingston upon Thames makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *local_parent_and_patient
+    households:
+      home:
+        <<: *local_home
+        local_authority: KINGSTON_UPON_THAMES
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    kingston_upon_thames_council_tax_reduction_non_dep_deductions: 0
+
+- name: Newham makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *local_parent_and_patient
+    households:
+      home:
+        <<: *local_home
+        local_authority: NEWHAM
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    newham_council_tax_reduction_non_dep_deductions: 0
+
+- name: Oxford makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *local_parent_and_patient
+    households:
+      home:
+        <<: *local_home
+        local_authority: OXFORD
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    oxford_council_tax_reduction_non_dep_deductions: 0
+
+- name: Westminster makes no deduction for the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *local_parent_and_patient
+    households:
+      home:
+        <<: *local_home
+        local_authority: WESTMINSTER
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    westminster_council_tax_reduction_non_dep_deductions: 0
