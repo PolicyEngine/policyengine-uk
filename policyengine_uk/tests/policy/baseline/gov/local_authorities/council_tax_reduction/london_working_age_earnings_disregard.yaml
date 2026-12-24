@@ -612,9 +612,9 @@
     council_tax_reduction_working_age_earned_income: [14_854.20, 14_368.20]
 
 - name: Merton disregards all wages when the pension and wages are below the personal allowance
-  # Para 52(3) and Sch 7 para 11. The income assessment deducts no tax
-  # or NI on 6,000 + 260, despite 52 withheld. All 52 x 5 of pay is
-  # disregarded, leaving 6,000.
+  # Para 52(3)(a) and Sch 7 para 11. No tax is due on 6,000 + 260, but
+  # the employer deducted 52. Net pay of 260 - 52 = 208 is below the
+  # disregard of 52 x 5, so all of it goes. That leaves 6,000.
   period: 2026
   input:
     age: 60
@@ -626,8 +626,8 @@
     local_authority: MERTON
   output:
     council_tax_reduction_applicable_income: 6_000
-    council_tax_reduction_working_age_earnings_disregard: 260
-    council_tax_reduction_working_age_earned_income: 260
+    council_tax_reduction_working_age_earnings_disregard: 208
+    council_tax_reduction_working_age_earned_income: 208
 
 - name: Merton tests exempt work on the same net pay it disregards
   # Para 52(3), Sch 7 para 12 and ESA reg 45(4). The pension and ESA
@@ -688,10 +688,11 @@
     council_tax_reduction_applicable_income: 9_070.80
     council_tax_reduction_working_age_earnings_disregard: 1_929.20
 
-- name: Merton caps the disregard at pay after the extra tax caused by wages
-  # Para 52(3) and Sch 7 para 11. Wages raise tax from 554 to 606,
-  # even with only 13 withheld. No NI is due. The cap is 260 - 52 = 208,
-  # leaving 15,600 - 606 - 208 = 14,786.
+- name: Merton caps the disregard at pay after the tax withheld from it
+  # Para 52(3)(a) and Sch 7 para 11. Tax of 606 is due on the pension and
+  # wages. The employer deducted 13, so the pension bears the other 593.
+  # That lies between the 554 due on the pension alone and 606. No NI is
+  # due. The cap is 260 - 13 = 247, leaving 15,600 - 606 - 247 = 14,747.
   period: 2026
   input:
     age: 60
@@ -702,9 +703,9 @@
     region: LONDON
     local_authority: MERTON
   output:
-    council_tax_reduction_applicable_income: 14_786
-    council_tax_reduction_working_age_earnings_disregard: 208
-    council_tax_reduction_working_age_earned_income: 208
+    council_tax_reduction_applicable_income: 14_747
+    council_tax_reduction_working_age_earnings_disregard: 247
+    council_tax_reduction_working_age_earned_income: 247
 
 - name: London childcare age limits depend on the benefit paid for the child
   # Merton para 58(6), (13), Newham para 58B(6), (14) and Kingston
@@ -873,3 +874,179 @@
   output:
     council_tax_reduction_working_age_earnings_disregard: 1_300
     council_tax_reduction_working_age_earned_income: 12_000
+
+# The cases below give the tax the employer deducted
+# (employment_income_tax_paid). Para 52(3)(a) takes it off the pay.
+- name: Four London councils deduct the PAYE withheld and not the tax calculated
+  # The tax calculated is 20% x (17,570 - 12,570) = 1,000. The employer
+  # deducted 1,500. NI is 8% x 5,000 = 400. Net pay is 15,670. The three
+  # Schedule 7 schemes then disregard 52 x 5 = 260. The model has no
+  # disregard for Westminster, whose scheme mirrors default para 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40]
+    employment_income: [17_570, 17_570, 17_570, 17_570]
+    employment_income_tax_paid: [1_500, 1_500, 1_500, 1_500]
+    weekly_hours: [25, 25, 25, 25]
+    would_claim_uc: [false, false, false, false]
+    region: [LONDON, LONDON, LONDON, LONDON]
+    local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
+  output:
+    council_tax_reduction_tax_deduction: [1_900, 1_900, 1_900, 1_900]
+    council_tax_reduction_applicable_income: [15_410, 15_410, 15_410, 15_670]
+    council_tax_reduction_working_age_earnings_disregard: [260, 260, 260, 0]
+
+- name: Merton gives a couple more support when the employer deducted more tax
+  # The tax calculated is 20% x (14,570 - 12,570) = 400. The employer
+  # deducted 900. NI is 8% x 2,000 = 160. 14,570 - 900 - 160 - 52 x 10
+  # = 12,990. The couple's applicable amount is 52 x 150.15 = 7,807.80.
+  # Band D is 2,146.76. 2,146.76 - 20% x (12,990 - 7,807.80) = 1,110.32.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 40, employment_income: 14_570, employment_income_tax_paid: 900, weekly_hours: 21}
+      partner: {age: 42}
+    benunits:
+      family: {members: [worker, partner], is_married: false, would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      home: {members: [worker, partner], region: LONDON, local_authority: MERTON, council_tax: 2_146.76}
+  output:
+    council_tax_reduction_working_age_earned_income: 13_510
+    council_tax_reduction_applicable_income: 12_990
+    council_tax_reduction: 1_110.32
+
+- name: Kingston leaves the tax on a pension in place beside a payroll report
+  # Sch 8 para 4. Tax of 20% x (19,570 - 12,570) = 1,400 is due on the pay
+  # and pension. The pension bears what the employer did not deduct, from
+  # nil (2,000 is within the allowance) to 400 (20% x 2,000).
+  # With 1,000 deducted from pay, 400. With 800, still 400. With 1,600, nil.
+  # NI is 400 and the disregard 260.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [60, 60, 60]
+    employment_income: [17_570, 17_570, 17_570]
+    employment_income_tax_paid: [1_000, 800, 1_600]
+    private_pension_income: [2_000, 2_000, 2_000]
+    weekly_hours: [25, 25, 25]
+    would_claim_uc: [false, false, false]
+    region: [LONDON, LONDON, LONDON]
+    local_authority: [KINGSTON_UPON_THAMES, KINGSTON_UPON_THAMES, KINGSTON_UPON_THAMES]
+  output:
+    council_tax_reduction_working_age_earned_income: [16_170, 16_370, 15_570]
+    council_tax_reduction_tax_deduction: [1_800, 1_600, 2_000]
+    council_tax_reduction_applicable_income: [17_510, 17_710, 17_310]
+
+- name: Newham keeps the notional tax on a trade apart from the PAYE on a job
+  # Paras 52(3)(a) and 62. The employer deducted 1,000 and NI is 400. The
+  # profit of 10,000 is within the allowance, so it bears no notional tax
+  # or Class 4. 17,570 - 1,400 + 10,000 = 26,170, less 260.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 17_570
+    employment_income_tax_paid: 1_000
+    self_employment_income: 10_000
+    weekly_hours: 25
+    would_claim_uc: false
+    region: LONDON
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction_working_age_earned_income: 26_170
+    council_tax_reduction_tax_deduction: 1_400
+    council_tax_reduction_applicable_income: 25_910
+
+- name: Newham deducts the PAYE withheld when a trader's pension contributions exceed the pay
+  # Paras 52(3)(a), 61 and 62. The employer deducted 1,000 from 6,000 of
+  # pay, with no NI. The profit bears 20% x 7,430 = 1,486 notional tax and
+  # 6% x 7,430 = 445.80 Class 4. Half of 12,000 comes off the profit.
+  # 26,000 - 1,000 - 1,931.80 - 6,000 = 17,068.20, less 260 = 16,808.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 6_000
+    employment_income_tax_paid: 1_000
+    self_employment_income: 20_000
+    personal_pension_contributions: 12_000
+    weekly_hours: 25
+    would_claim_uc: false
+    region: LONDON
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction_working_age_earned_income: 17_068.20
+    council_tax_reduction_tax_deduction: 2_931.80
+    council_tax_reduction_applicable_income: 16_808.20
+
+- name: Merton keeps the estimate for a partner without a payroll report
+  # One partner's employer deducted 1,500. The other has no report, so the
+  # calculated 1,000 stays. Each pays 400 NI.
+  # 2 x 17,570 - 2,500 - 800 = 31,840, less 52 x 10.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reported: {age: 40, employment_income: 17_570, employment_income_tax_paid: 1_500, weekly_hours: 25}
+      estimated: {age: 40, employment_income: 17_570, weekly_hours: 25}
+    benunits:
+      family: {members: [reported, estimated], is_married: false, would_claim_uc: false}
+    households:
+      home: {members: [reported, estimated], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_earned_income: 31_840
+    council_tax_reduction_tax_deduction: 3_300
+    council_tax_reduction_applicable_income: 31_320
+
+- name: Merton tests exempt work on pay after the PAYE withheld
+  # Sch 7 para 12 and ESA regs 45(4), 88 and 96(3). At 12 hours the
+  # employer deducted 2,000. (12,480 - 2,000) / 52 = 201.54 is below the
+  # limit of 203.50, so all 10,480 is disregarded. No tax falls on the ESA,
+  # 52 x (95.55 + 50.35) = 7,586.80, which is what remains. The 1,499.36
+  # calculated would give 211.17 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 12_480
+    employment_income_tax_paid: 2_000
+    weekly_hours: 12
+    esa_contrib_reported: 7_586.80
+    esa_includes_support_component: true
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_working_age_earned_income: 10_480
+    council_tax_reduction_working_age_earnings_disregard: 10_480
+    council_tax_reduction_applicable_income: 7_586.80
+
+- name: Kingston leaves out the tax on a resident son's rent beside a payroll report
+  # Sch 8 para 25 leaves out the son's 10,400, so the 580 of tax on the
+  # 2,900 above the rent-a-room limit is not deducted either.
+  # 17,570 - 800 - 400 - 260 = 16,110.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 60
+        is_household_head: true
+        employment_income: 17_570
+        employment_income_tax_paid: 800
+        weekly_hours: 25
+      son:
+        age: 30
+        rent_paid_as_lodger: 10_400
+        householder_relationship: CLOSE_RELATIVE
+        householder_rent_agreement_type: COMMERCIAL
+    benunits:
+      parent_family: {members: [parent], would_claim_uc: false}
+      son_family: {members: [son], would_claim_uc: false}
+    households:
+      home: {members: [parent, son], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+  output:
+    council_tax_reduction_tax_deduction: [1_200, 0]
+    council_tax_reduction_applicable_income: [16_110, 0]

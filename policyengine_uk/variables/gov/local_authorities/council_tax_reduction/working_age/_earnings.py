@@ -4,6 +4,9 @@ from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    _legacy_payroll_report,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
 )
@@ -43,6 +46,25 @@ def london_disregard_schemes(benunit, period, parameters):
         & kingston.in_effect,
     )
     return masks, (merton, newham, kingston)
+
+
+def london_payroll_report(person, period, parameters):
+    """Tax deducted from pay under paragraph 52(3)(a), and who has a report.
+
+    A report qualifies as in Housing Benefit, whose reg 36(3)(a) has the same
+    words. A trade does not rule it out here: paragraph 62 charges the profit
+    its own notional tax, so the tax on pay stays separate.
+    """
+    return _legacy_payroll_report(
+        person,
+        period,
+        parameters,
+        statutory_pay_is_earnings=True,
+        pension_contribution_deduction_rate=person.benunit(
+            "council_tax_reduction_pension_contribution_deduction_rate", period
+        ),
+        trade_taxed_separately=True,
+    )
 
 
 def _self_employed_net_profit(person, period, parameters, london):
@@ -163,8 +185,10 @@ def working_age_earnings(person, period, parameters):
       15(3)(a)). Scotland and Wales use the Universal Credit tax on earnings
       less the tax on any trade, shared pro rata with miscellaneous income
       (_pay_and_miscellaneous_tax). For paragraph 52(3) in Merton, Newham
-      and Kingston the model uses the extra tax the pay adds to the
-      person's income tax, as in the income assessment.
+      and Kingston the model uses the reported PAYE deduction where one
+      qualifies (london_payroll_report). Otherwise it uses the extra tax the
+      pay adds to the person's income tax. The income assessment does the
+      same.
     - self-employed earnings are the net profit with the prescribed notional
       tax and contributions (_self_employed_net_profit);
     - one half of pension contributions comes off
@@ -192,13 +216,17 @@ def working_age_earnings(person, period, parameters):
     pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
     masks, _ = london_disregard_schemes(person.benunit, period, parameters)
     london = np.logical_or.reduce(masks)
-    # Paragraph 52(3). The legacy means test attributes to pay the tax
-    # that would fall away without it. Leave tax on other income in place.
+    # Paragraph 52(3)(a) takes off the tax deducted from the pay. Without a
+    # report, the legacy means test attributes to pay the tax that would
+    # fall away without it. Leave tax on other income in place.
     if london.any():
         extra_tax = person(PRE_CHARGE_TAX, period) - person(
             "pension_credit_income_tax_without_employment_income", period
         )
-        pay_tax = where(london, max_(0, extra_tax), pay_tax)
+        reported, london_report = london_payroll_report(person, period, parameters)
+        pay_tax = where(
+            london, where(london_report, reported, max_(0, extra_tax)), pay_tax
+        )
         class_1 = where(london, person("ni_class_1_employee", period), class_1)
     employed = max_(0, pay - pay_tax - class_1)
     self_employed = _self_employed_net_profit(person, period, parameters, london)

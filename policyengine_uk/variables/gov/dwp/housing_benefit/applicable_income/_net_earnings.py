@@ -24,11 +24,14 @@ def _legacy_payroll_report(
     parameters,
     statutory_pay_is_earnings,
     pension_contribution_deduction_rate,
+    trade_taxed_separately=False,
 ):
     """Return each report and whether it replaces the estimated tax on pay.
 
     Other taxable income does not decide this: the report still gives the
-    tax deducted from the pay (HB Regs 2006 reg 36(3)(a)).
+    tax deducted from the pay (HB Regs 2006 reg 36(3)(a)). Set
+    ``trade_taxed_separately`` where the scheme charges a trade its own
+    notional tax, so that a trade does not rule out the report either.
     """
     reported = person("employment_income_tax_paid", period)
     valid_report = np.isfinite(reported) & (reported >= 0)
@@ -51,13 +54,10 @@ def _legacy_payroll_report(
         | (country == Country.SCOTLAND)
         | (country == Country.WALES)
     )
-    # Keep the existing split where trade also contributes to earnings.
-    can_use_report = (
-        has_earnings
-        & (person("self_employment_income", period) == 0)
-        & in_great_britain
-        & valid_report
-    )
+    can_use_report = has_earnings & in_great_britain & valid_report
+    if not trade_taxed_separately:
+        # Keep the existing split where trade also contributes to earnings.
+        can_use_report &= person("self_employment_income", period) == 0
     if not can_use_report.any():
         return reported, can_use_report
 
@@ -79,6 +79,11 @@ def _legacy_payroll_report(
     pension = (
         person("pension_contributions", period) * pension_contribution_deduction_rate
     )
+    if trade_taxed_separately:
+        # Half the pension contributions can come off a trade's profit
+        # instead. Only what the profit cannot cover uses up the pay.
+        profit = max_(0, person("self_employment_income", period))
+        pension = max_(0, pension - profit)
     remaining = max_(0, earnings - class_1 - pension)
     return min_(reported, remaining), can_use_report
 
@@ -299,7 +304,9 @@ def person_net_earnings(
     the person's pay, here and in applicable income. Other taxable income
     does not rule a report out, unless it is from self-employment.
     Applicable income adds the tax on other counted income.
-    Council Tax Reduction uses the estimate in this helper. In Wales and
+    Council Tax Reduction uses the estimate in this helper. In Merton, Newham,
+    Kingston upon Thames and Westminster, the working-age schemes use a
+    qualifying report outside this helper (london_payroll_report). In Wales and
     Scotland, the working-age schemes take Universal Credit recipients'
     earnings from Universal Credit, including any qualifying payroll report.
     """
