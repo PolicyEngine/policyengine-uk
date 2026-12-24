@@ -44,11 +44,25 @@ or discretionary duties.
 
 YES/NO/UNKNOWN inputs distinguish certified negatives from absent facts.
 Distances and the nearer-school count use -1 for missing; zero is known.
-Other negative values, nonfinite values and fractional school counts are
-invalid when relevant, and so is a number that isn't on an input's list of
-values. A saved dataset that holds such a number is refused when it is loaded.
-Malformed dates are input errors; null, NaT and 0001-01-01 are missing.
-A verified birth date after assessment is invalid.
+Other negative values, nonfinite values and fractional school counts get no
+firm answer when relevant, and neither does a whole number that isn't on an
+input's list of values. A data frame or saved dataset that holds such a number is
+refused when it is loaded. A verified birth date after assessment is invalid.
+
+Each input is checked in the same way in a household's dictionary, in
+`set_input`, in a data frame and in a saved dataset:
+
+| Input | What it takes | What is an input error |
+| --- | --- | --- |
+| A choice, such as YES | The value's name, spelled as listed, or its position on the list, counted from 0, as a whole number | Any other text, a fraction, True or False |
+| A date | The year, month and day, as `2026-06-15` or a date value | A year or a month alone, a day that doesn't exist, another way of writing it, a time other than midnight, a number |
+| A distance or the count | One number | True or False, a date, text that isn't a number |
+
+For a date, null, NaT, empty text and 0001-01-01 mean missing. In a household's
+dictionary, null leaves any input missing. Elsewhere a null choice, distance or
+count is an error: give UNKNOWN or -1. Outside a dictionary, give positions as
+ordinary integers: a column of decimals is refused even if each is whole,
+and so is one of pandas' nullable integers. An axis can't run over a date.
 
 The certificate for compulsory school age must fit the verified birth date on the
 assessment date, and is invalid if it doesn't.

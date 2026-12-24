@@ -1,8 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.school_travel import SchoolTravelFact
+from policyengine_uk.utils.school_travel import SchoolTravelChoice, SchoolTravelFact
 
 
-class school_travel_nearer_school_arrangements(Variable):
+class school_travel_nearer_school_arrangements(SchoolTravelChoice):
     value_type = Enum
     possible_values = SchoolTravelFact
     default_value = SchoolTravelFact.UNKNOWN
