@@ -27,8 +27,9 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "leaves out miscellaneous income, which the model already counts in "
         "DWP's net earned income (uc_individual_earned_income_before_mif; "
         "#1961). It takes off the part of bsp it knows is the first month's "
-        "Bereavement Support Payment, which the council ignores for 52 weeks "
-        "(Appendix 6). The model counts the "
+        "Bereavement Support Payment. The council lists that payment as "
+        "capital it ignores for 52 weeks (Appendix 6), and the model takes "
+        "it that it is not income either. The model counts the "
         "applicant's and partner's income, as in "
         "council_tax_reduction_applicable_income: a household head who applies "
         "alone counts only their own, and the benefit unit's awards belong to "
@@ -65,9 +66,9 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
             if person.entity.get_variable(source).entity.is_person:
                 amount = person(source, period)
                 if source == "bsp":
-                    # Appendix 6 ignores the first month's payment for 52
-                    # weeks from receipt, so it is not income in the year of
-                    # receipt.
+                    # Appendix 6 lists the first month's payment as capital
+                    # and ignores it for 52 weeks from receipt. We read that as
+                    # meaning it is not income.
                     amount = amount - bsp_initial_payment_in_award(person, period)
                 income = income + benunit.sum(amount * applicant_or_partner)
             else:
