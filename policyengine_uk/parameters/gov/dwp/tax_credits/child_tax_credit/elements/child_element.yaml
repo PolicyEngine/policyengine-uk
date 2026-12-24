@@ -3,7 +3,6 @@ values:
   2016-04-06:
     value: 2780
   2020-04-06:
-    # NB: EUROMOD reports 2840. This is the gov.uk value.
     value: 2830
   2021-04-06:
     value: 2845
@@ -17,5 +16,7 @@ metadata:
   unit: currency-GBP
   uprating: gov.benefit_uprating_cpi
   reference:
-    - https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
-    - https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=27
+    - title: "Tax credits, Child Benefit and Guardian's Allowance: rates and allowances (HMRC, gov.uk)"
+      href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
+    - title: The Child Tax Credit Regulations 2002, regulation 7(4)
+      href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/7

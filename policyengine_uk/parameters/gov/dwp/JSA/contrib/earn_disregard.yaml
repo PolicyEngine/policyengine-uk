@@ -7,8 +7,6 @@ metadata:
   reference:
     - title: Jobseeker's Allowance Regulations 2013, regulation 59 and Schedule paragraph 5
       href: https://www.legislation.gov.uk/uksi/2013/378/schedule
-    - title: UKMOD country report (EUROMOD), page 24
-      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
   unit: currency-GBP
 values:
   2015-04-01: 5

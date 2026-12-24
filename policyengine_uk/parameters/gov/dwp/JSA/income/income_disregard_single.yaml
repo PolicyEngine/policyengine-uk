@@ -5,4 +5,6 @@ metadata:
   period: week
   unit: currency-GBP
   label: Jobseeker's Allowance income disregard (single)
-  reference: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=33
+  reference:
+    - title: The Jobseeker's Allowance Regulations 1996, Schedule 6 paragraph 12
+      href: https://www.legislation.gov.uk/uksi/1996/207/schedule/6/paragraph/12

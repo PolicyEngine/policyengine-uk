@@ -5,8 +5,10 @@ metadata:
   period: week
   label: Income-based ESA personal allowance (18-24)
   reference:
-    - title: UKMOD country report (EUROMOD), page 38
-      href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=38
+    - title: The Employment and Support Allowance Regulations 2008, Schedule 4 paragraph 1(1)(c), rate from April 2015
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/4/paragraph/1/2015-04-06
+    - title: The Employment and Support Allowance Regulations 2008, Schedule 4 paragraph 1(1)(c), rate from April 2020
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/4/paragraph/1/2020-04-13
     - title: Benefit and pension rates 2021 to 2022 (DWP, gov.uk)
       href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2021-to-2022/benefit-and-pension-rates-2021-to-2022
     - title: Benefit and pension rates 2025 to 2026 (DWP, gov.uk)
