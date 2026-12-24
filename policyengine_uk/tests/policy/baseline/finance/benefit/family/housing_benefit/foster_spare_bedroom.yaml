@@ -60,6 +60,18 @@
     is_housing_benefit_young_individual: true
     housing_benefit_LHA_additional_bedrooms: 0
 
+- name: A spare bedroom in Northern Ireland keeps both effects
+  period: 2020
+  input:
+    <<: *single
+    age: 30
+    region: NORTHERN_IRELAND
+    brma: BELFAST
+    num_bedrooms: 2
+  output:
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_additional_bedrooms: 1
+
 - name: A placement alone cannot qualify a one-bedroom home
   period: 2020
   input: &placement
@@ -93,7 +105,7 @@
     is_housing_benefit_qualifying_parent_or_carer: true
     housing_benefit_LHA_allowed_bedrooms: 2
 
-- name: Two rooms for a couple do not establish a spare room without evidence of sharing
+- name: A couple who share one of two bedrooms have a spare one
   period: 2020
   input: &couple
     people:
@@ -111,18 +123,95 @@
         members: [claimant, partner]
         num_bedrooms: 2
   output:
-    is_housing_benefit_qualifying_parent_or_carer: false
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_allowed_bedrooms: 2
 
-- name: Three rooms for a couple leave one even if the partners sleep separately
+- name: A couple in a one-bedroom home have no spare bedroom
   period: 2020
   input:
     <<: *couple
     households:
       home:
         members: [claimant, partner]
-        num_bedrooms: 3
+        num_bedrooms: 1
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 1
+
+- name: A couple with a placed child in a two-bedroom home keep the carer's bedroom
+  period: 2020
+  input:
+    people:
+      claimant: {age: 40, is_household_head: true}
+      partner: {age: 41}
+      child: {age: 5, is_looked_after_by_local_authority: true}
+    benunits:
+      family: {members: [claimant, partner, child]}
+    households:
+      home: {members: [claimant, partner, child], num_bedrooms: 2}
   output:
     is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_allowed_bedrooms: 2
+
+- name: Two sons under 10 share a room, so a third bedroom is spare
+  period: 2020
+  input: &sons
+    people: &sons_people
+      parent: {age: 40, is_household_head: true, is_housing_benefit_approved_foster_parent_without_placement: true}
+      older: {age: 9, is_male: true}
+      younger: {age: 7, is_male: true}
+    benunits:
+      family: {members: [parent, older, younger]}
+    households:
+      home: {members: [parent, older, younger], num_bedrooms: 3}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_allowed_bedrooms: 3
+
+- name: The same family with two bedrooms has none to spare
+  period: 2020
+  input:
+    <<: *sons
+    households:
+      home: {members: [parent, older, younger], num_bedrooms: 2}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 2
+
+- name: A son and a daughter who are 10 or over use a bedroom each
+  period: 2020
+  input:
+    <<: *sons
+    people:
+      <<: *sons_people
+      older: {age: 12, is_male: true}
+      younger: {age: 10, is_male: false}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_allowed_bedrooms: 3
+
+- name: A joint tenant's bedroom is not spare
+  period: 2020
+  input: &tenants
+    people:
+      carer: {age: 40, is_household_head: true, is_housing_benefit_approved_foster_parent_without_placement: true}
+      tenant: {age: 42}
+    benunits:
+      family: {members: [carer]}
+      joint: {members: [tenant], liable_for_share_of_household_rent: true}
+    households:
+      home: {members: [carer, tenant], num_bedrooms: 2}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: [false, false]
+
+- name: Two joint tenants with three bedrooms have a spare one
+  period: 2020
+  input:
+    <<: *tenants
+    households:
+      home: {members: [carer, tenant], num_bedrooms: 3}
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: [true, false]
 
 - name: A child placed with another family counts for the claimant
   period: 2020
