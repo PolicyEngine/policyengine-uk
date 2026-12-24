@@ -1,6 +1,6 @@
 # gov.contrib.abolish_domestic_rates beside gov.contrib.abolish_council_tax.
 #
-# Each case holds two one-adult households, one in Northern Ireland with a
+# The first four cases hold two one-adult households, one in Northern Ireland with a
 # supplied domestic rates bill of 1,200 and one in Great Britain with council
 # tax of 1,500. Both adults earn 30,000 in 2025 and claim nothing. By hand:
 #   Income Tax         20% x (30,000 - 12,570)  = 3,486.00
@@ -13,6 +13,17 @@
 # A local tax still in force raises the taxes and the balance by the bill and
 # lowers both incomes by it. The pre-budget-change total counts the same taxes
 # as household tax here.
+#
+# The next two hold one Northern Ireland adult who earns 600, below every tax
+# threshold, with a bill of 960 and water charges of 100. Before the reset, HBAI
+# income is 600 - 960 = -360, and HBAI resets it to 0. Without the bill it is
+# 600. So net income rises by the whole 960, but HBAI income by only 600.
+#
+# The last two give the 30,000 earner a bill of 960, a reported rate rebate of
+# 360 and a reported Council Tax Benefit of 240. The model pays the 240 and not
+# the 360. The switch changes neither:
+#   net income          25,119.60 - 960 + 240 = 24,399.60, then 25,359.60
+#   government balance   8,630.40 + 960 - 240 =  9,350.40, then  8,390.40
 
 - name: Neither switch leaves domestic rates and council tax in place
   period: 2025
@@ -169,3 +180,113 @@
     hbai_household_net_income: [25_119.60, 25_119.60]
     gov_tax: [8_630.40, 8_630.40]
     gov_balance: [8_630.40, 8_630.40]
+
+- name: A bill above income leaves HBAI income at zero
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_domestic_rates: false
+    people:
+      adult:
+        age: 40
+        employment_income: 600
+    benunits:
+      benunit:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 960
+        water_and_sewerage_charges: 100
+        tv_licence: 0
+  output:
+    household_tax: 960
+    household_net_income: -360
+    hbai_household_net_income_before_reset_to_zero: -360
+    hbai_household_net_income: 0
+    hbai_household_net_income_ahc: -100
+
+- name: Abolishing a bill above income raises HBAI income by less than the bill
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_domestic_rates: true
+    people:
+      adult:
+        age: 40
+        employment_income: 600
+    benunits:
+      benunit:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 960
+        water_and_sewerage_charges: 100
+        tv_licence: 0
+  output:
+    household_tax: 0
+    household_net_income: 600
+    hbai_household_net_income_before_reset_to_zero: 600
+    hbai_household_net_income: 600
+    hbai_household_net_income_ahc: 500
+
+- name: Reported support is paid as reported beside the bill
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_domestic_rates: false
+    people:
+      adult:
+        age: 40
+        employment_income: 30_000
+        housing_benefit_reported: 360
+        housing_benefit_report_is_rate_rebate_only: true
+        council_tax_benefit_reported: 240
+    benunits:
+      benunit:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 960
+        tv_licence: 0
+  output:
+    housing_benefit: 0
+    council_tax_benefit: 240
+    household_net_income: 24_399.60
+    gov_balance: 9_350.40
+
+- name: Abolishing domestic rates leaves reported support as it is
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    gov.contrib.abolish_domestic_rates: true
+    people:
+      adult:
+        age: 40
+        employment_income: 30_000
+        housing_benefit_reported: 360
+        housing_benefit_report_is_rate_rebate_only: true
+        council_tax_benefit_reported: 240
+    benunits:
+      benunit:
+        members: [adult]
+        would_claim_uc: false
+    households:
+      household:
+        members: [adult]
+        region: NORTHERN_IRELAND
+        domestic_rates: 960
+        tv_licence: 0
+  output:
+    housing_benefit: 0
+    council_tax_benefit: 240
+    household_net_income: 25_359.60
+    gov_balance: 8_390.40

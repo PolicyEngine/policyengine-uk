@@ -1,4 +1,4 @@
-description: Abolish Northern Ireland's domestic rates. The model has no amount for the rate rebate or Rate Relief, so this removes the bill and no matching support.
+description: Abolish Northern Ireland's domestic rates. This removes the supplied bill and leaves benefits unchanged. The model does not calculate a rate rebate or Rate Relief award, so any support that a household reports stays as it is.
 values:
   2000-01-01: false
 metadata:

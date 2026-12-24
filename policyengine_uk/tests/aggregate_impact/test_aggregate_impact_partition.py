@@ -184,8 +184,8 @@ def test_dropped_when_matches_the_domestic_rates_abolition_formulas(shipped):
         assert set(shipped.components(total)) - set(
             shipped.components(total, [switch])
         ) == {"domestic_rates"}
-    # The model has no amount for Northern Ireland's rate rebate or Rate
-    # Relief, so no spending goes with the bill.
+    # The switch leaves benefits alone: the model does not calculate a rate
+    # rebate or Rate Relief award that could go with the bill.
     for total in ("gov_spending", "household_benefits"):
         assert shipped.dropped(total, [switch]) == set()
 
