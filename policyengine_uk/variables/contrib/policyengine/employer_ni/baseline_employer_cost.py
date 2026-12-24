@@ -58,11 +58,12 @@ class baseline_employer_cost(Variable):
         else:
             pen_con_subtracted_b = 0
 
-        # An employer pays no secondary Class 1 on an earner under 16.
+        # An employer pays no secondary Class 1 on an earner under 16. A reform
+        # can change who is liable, so the baseline takes current law's answer.
         baseline_employer_ni = (
             r_b
             * max_(0, ni_class_1_income - pen_con_subtracted_b + ni_only_earnings - t_b)
-            * person("ni_class_1_secondary_liable", period)
+            * person.current_law("ni_class_1_secondary_liable", period)
         )
         return (
             ni_class_1_income
