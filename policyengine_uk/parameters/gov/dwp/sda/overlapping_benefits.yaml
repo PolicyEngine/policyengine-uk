@@ -8,14 +8,20 @@ metadata:
   reference:
     - title: The Social Security (Overlapping Benefits) Regulations 1979 reg. 4
       href: https://www.legislation.gov.uk/uksi/1979/597/regulation/4
+    - title: The Social Security (Overlapping Benefits) Regulations 1979 Sch. 1 para. 4
+      href: https://www.legislation.gov.uk/uksi/1979/597/schedule/1
     - title: The Social Security (Overlapping Benefits) Regulations 1979 reg. 12
       href: https://www.legislation.gov.uk/uksi/1979/597/regulation/12
 values:
   # The contributory benefits of gov.dwp.carers_allowance.overlapping_benefits:
-  # reg. 4(5)(a) deducts each from a non-contributory benefit. Industrial
-  # injuries benefits are outside reg. 4(1)(a), and Schedule 1 para. 4 deducts
-  # only unemployability supplement, death benefits and training allowance,
-  # which the model does not hold.
+  # reg. 4(5)(a) deducts each from a non-contributory benefit. Widowed parent's
+  # allowance is the whole payment: its additional pension, which reg. 12
+  # leaves out, is not separated. Reg. 6(1) and Schedule 1 para. 4 also deduct
+  # a war pension paid to a surviving spouse or civil partner.
+  # war_widows_pension can include a survivor's payment under another armed
+  # forces scheme, which is not separated either. Disablement pensions
+  # (industrial or war) are not on that list, and the model has no variable for
+  # unemployability supplement, industrial death benefit or training allowance.
   2008-10-27:
     - overlapping_state_pension
     - incapacity_benefit
@@ -23,3 +29,4 @@ values:
     - jsa_contrib
     - esa_contrib
     - widowed_parents_allowance
+    - war_widows_pension

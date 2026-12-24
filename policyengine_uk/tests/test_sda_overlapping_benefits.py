@@ -2,7 +2,8 @@
 
 SI 1979/597 reg 4(5)(a) deducts a contributory benefit from a non-contributory
 one, and reg 12 deducts the whole of it, except additional pension and
-graduated retirement benefit, from Severe Disablement Allowance.
+graduated retirement benefit, from Severe Disablement Allowance. Reg 6(1) and
+Schedule 1 para 4 deduct a war widow's or widower's pension.
 
 The rates are the basic rate plus the highest age-related addition in SSCBA
 1992 Schedule 4 Part III, typed in here from each April's text. The model
@@ -36,8 +37,9 @@ OVERLAPPING = [
     "jsa_contrib",
     "esa_contrib",
     "widowed_parents_allowance",
+    "war_widows_pension",
 ]
-NOT_OVERLAPPING = ["iidb", "afcs", "war_widows_pension", "private_pension_income"]
+NOT_OVERLAPPING = ["iidb", "afcs", "private_pension_income"]
 REGIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
 
 
@@ -178,3 +180,14 @@ def test_the_balance_is_the_award_less_only_the_overlapping_benefits(year, peopl
         award = WEEKLY_RATE[year] * 52 if person["sda_reported"] > 0 else 0
         overlap = sum(person[name] for name in OVERLAPPING)
         assert paid == pytest.approx(max(award - overlap, 0), abs=0.03)
+
+
+def test_a_negative_input_does_not_offset_another_benefit():
+    person = {
+        "age": 50,
+        "sda_reported": 1,
+        "incapacity_benefit": -5_000,
+        "maternity_allowance": 5_000,
+    }
+    result = simulate([person], 2026).calculate("sda", 2026)
+    assert list(result) == pytest.approx([119.35 * 52 - 5_000], abs=0.02)

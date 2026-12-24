@@ -62,10 +62,11 @@ sda = max(sda_pre_overlap - overlapping benefits, 0)
 ```
 
 The overlapping benefits (`gov.dwp.sda.overlapping_benefits`) are the State
-Pension without its additional pension, contributory ESA and JSA, Incapacity
-Benefit, Maternity Allowance and Widowed Parent's Allowance. The
+Pension without its additional pension or age addition, contributory ESA and
+JSA, Incapacity Benefit, Maternity Allowance, Widowed Parent's Allowance and
+war widow's or widower's pension. The
 [Overlapping Benefits Regulations 1979](https://www.legislation.gov.uk/uksi/1979/597/contents)
-regulations 4 and 12 deduct them. Rules that turn on entitlement rather than
+regulations 4, 6 and 12 deduct them. Rules that turn on entitlement rather than
 payment, such as those for a partner in Tax-Free Childcare, read
 `sda_pre_overlap`.
 
@@ -79,8 +80,8 @@ nearly all recipients qualify for the highest age-related addition.
 Universal Credit counts a claimant's or assessed partner's Incapacity Benefit
 (`incapacity_benefit`) and modeled SDA award (`sda`) as unearned income, reducing
 the award pound for pound up to the maximum UC award. A positive `sda_reported`
-input therefore counts the modeled maximum SDA amount, not the reported cash
-amount. Other benefit units' income and same-unit nonclaimants' income remain
+input therefore counts the modeled maximum SDA amount less any overlapping
+benefits, not the reported cash amount. Other benefit units' income and same-unit nonclaimants' income remain
 outside the existing assessed-claimant aggregation.
 
 [GB transitional regulation 25(1)](https://www.legislation.gov.uk/uksi/2014/1230/regulation/25)
