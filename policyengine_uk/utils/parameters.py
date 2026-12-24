@@ -266,6 +266,15 @@ REMOVED_PARAMETERS = {
         "gov.hmrc.income_tax.rates.scotland.rates[3].threshold (the start of "
         "the Scottish higher rate).",
     ),
+    "gov.dwp.universal_credit.rollout_rate": RemovedParameter(
+        "removed Universal Credit roll-out rate",
+        "Nothing read it, so setting it never changed any output. The years in "
+        "which tax credits, Income Support and income-based Jobseeker's "
+        "Allowance still pay are set by gov.dwp.tax_credits.active, "
+        "gov.dwp.income_support.active and gov.dwp.JSA.income.active, and "
+        "legacy_benefits_closed says whether a family has moved off its legacy "
+        "benefits.",
+    ),
 }
 
 
