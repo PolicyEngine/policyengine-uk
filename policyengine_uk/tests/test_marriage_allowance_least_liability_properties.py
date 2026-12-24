@@ -82,9 +82,11 @@ the checks fail a model that denies the reduction, and check 2 fails one that
 gives it only at the share without dividends. In the next three, one share would
 win it: it sets nothing against the £37,500 of pay and leaves £500 of
 savings, the whole band. The model holds their savings and dividends 0.024p,
-0.024p and 0.049p over the £13,070 entered, and it denies all three the
-reduction. The strict test fails that share, so neither check requires the
-reduction.
+0.024p and 0.049p over the £13,070 entered. It works the dividend test from the
+amounts entered, so it gives the reduction, which
+``test_a_penny_decides_the_dividend_test`` in ``test_income_tax_allocation``
+requires for the first. The strict test fails that share, so neither check here
+requires it.
 
 The last two examples, in 2027-28, pin the feasibility bound. In the first,
 pay takes £8,542.77 of the Personal Allowance and savings the other £4,027.23.
