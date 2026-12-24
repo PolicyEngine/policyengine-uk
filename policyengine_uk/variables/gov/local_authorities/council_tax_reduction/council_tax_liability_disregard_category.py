@@ -39,9 +39,11 @@ class council_tax_liability_disregard_category(Variable):
         "assumption. The annual category describes the whole modeled year "
         "and supplied values carry forward until updated. It also leaves the "
         "person out of the council tax discount count through "
-        "is_disregarded_for_council_tax_discount; in Scotland, and in Wales "
-        "from April 2026, verify the status under that nation's own "
-        "instruments. It does not change a dwelling exemption, a benefit "
+        "is_disregarded_for_council_tax_discount; in Scotland "
+        "(SSI 2003/176), and in Wales from April 2026 (WSI 2026/8 "
+        "regulations 10 and 12), verify the status under that nation's own "
+        "instruments. Wales has had no youth trainee category since April "
+        "2003. It does not change a dwelling exemption, a benefit "
         "scheme's student exclusion, or liability outside England."
     )
     reference = (

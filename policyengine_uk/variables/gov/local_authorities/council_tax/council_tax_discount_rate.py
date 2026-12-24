@@ -62,10 +62,10 @@ class council_tax_discount_rate(Variable):
         "WHAT IS APPROXIMATED. Students, apprentices and severely mentally "
         "impaired people count as residents until their status is supplied, "
         "and so does anyone in another category, such as a resident carer, "
-        "until has_other_council_tax_discount_disregard is supplied. Dwelling exemptions are not modelled, so a home "
-        "occupied only by students, only by severely mentally impaired people "
-        "or only by under-18s gets a discount here where the law may charge "
-        "nothing."
+        "until has_other_council_tax_discount_disregard is supplied. "
+        "Dwelling exemptions are not modelled, so a home occupied only by "
+        "students, only by severely mentally impaired people or only by "
+        "under-18s gets a discount here where the law may charge nothing."
     )
     definition_period = YEAR
     unit = "/1"

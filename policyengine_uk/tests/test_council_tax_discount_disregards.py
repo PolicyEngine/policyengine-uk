@@ -98,3 +98,33 @@ def test_reforms_move_the_all_disregarded_discount():
     ]:
         result = simulate(homes, 2026, reform).calculate(RATE, 2026)
         assert list(result) == pytest.approx(rates)
+
+
+@pytest.mark.parametrize("year", [2015, 2025, 2026])
+@pytest.mark.parametrize("region", ["SOUTH_EAST", "WALES", "SCOTLAND"])
+def test_child_benefit_disregard_needs_another_persons_entitlement(region, year):
+    """Schedule 1 para 3 and SSAA 1992 ss.13 and 13A.
+
+    A claim is needed; an election not to be paid leaves the entitlement; and
+    an 18-year-old at school with no one entitled in respect of them counts.
+    """
+    pupil = {"age": 18, "current_education": "UPPER_SECONDARY"}
+    parent = {"age": 45, "employment_income": 200_000}
+    cases = {
+        "claims": ([parent, pupil], {}, 0.25),
+        "claims, opted out": ([parent, pupil], {"child_benefit_opts_out": True}, 0.25),
+        "no claim": ([parent, pupil], {"would_claim_child_benefit": False}, 0),
+        "no parent": ([pupil], {}, 0.25),
+        "two pupils": ([parent, pupil, pupil], {}, 0.25),
+        "couple": ([parent, parent, pupil], {}, 0),
+    }
+    people, benunits, households = {}, {}, {}
+    for name, (members, unit, _) in cases.items():
+        ids = [f"{name} {i}" for i in range(len(members))]
+        for person, inputs in zip(ids, members):
+            people[person] = {k: {year: v} for k, v in inputs.items()}
+        benunits[name] = {"members": ids} | {k: {year: v} for k, v in unit.items()}
+        households[name] = {"members": ids, "region": {year: region}}
+    situation = {"people": people, "benunits": benunits, "households": households}
+    rates = Simulation(situation=situation).calculate(RATE, year)
+    assert dict(zip(cases, rates)) == {name: case[2] for name, case in cases.items()}

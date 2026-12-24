@@ -17,4 +17,9 @@ class has_other_council_tax_discount_disregard(Variable):
     definition_period = YEAR
     default_value = False
     set_input = set_input_dispatch_by_period
-    reference = "https://www.legislation.gov.uk/ukpga/1992/14/schedule/1"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1992/14/schedule/1",
+        "https://www.legislation.gov.uk/uksi/1992/552",
+        "https://www.legislation.gov.uk/uksi/1992/1409",
+        "https://www.legislation.gov.uk/wsi/2026/8/made",
+    )
