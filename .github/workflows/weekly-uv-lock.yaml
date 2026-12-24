@@ -2,10 +2,13 @@
 # result.
 #
 # CI's test suite installs uv.lock exactly as committed (`uv sync --frozen` in
-# .github/actions/test-environment), so a new release of policyengine-core or
-# any other dependency reaches it only when the lock changes. This PR is that
-# change, and its CI runs the full suite against the new releases before they
-# land.
+# .github/actions/test-environment), so a new release of a dependency reaches
+# it only when the lock changes. This PR is that change, and its CI runs the
+# full suite against the new releases before they land.
+#
+# policyengine-core stays at the version in QUALIFIED_CORE_VERSIONS
+# (policyengine_uk/utils/stored_draws.py), the only one the tests accept. A
+# newer core comes in through a PR that qualifies it.
 #
 # Two jobs, because resolving can run a dependency's build backend:
 #
@@ -83,7 +86,11 @@ jobs:
       - name: Upgrade uv.lock
         run: |
           mkdir -p "$RUNNER_TEMP/lock"
-          uv lock --upgrade 2>&1 | tee "$RUNNER_TEMP/uv-lock.log"
+          core=$(sed -nE 's/^QUALIFIED_CORE_VERSIONS = frozenset\(\{"([^"]+)"\}\)$/\1/p' \
+            policyengine_uk/utils/stored_draws.py)
+          # With no version, uv refuses the empty pin and the step fails.
+          uv lock --upgrade --upgrade-package "policyengine-core==$core" 2>&1 \
+            | tee "$RUNNER_TEMP/uv-lock.log"
           grep -E '^(Updated|Added|Removed) ' "$RUNNER_TEMP/uv-lock.log" \
             > "$RUNNER_TEMP/lock/changes.txt" || true
           cp uv.lock "$RUNNER_TEMP/lock/uv.lock"
@@ -232,7 +239,7 @@ jobs:
           body="$RUNNER_TEMP/body.md"
           count=$(wc -l < "$RUNNER_TEMP/changes.txt" | tr -d ' ')
           {
-            echo "Weekly refresh of \`uv.lock\` by \`.github/workflows/weekly-uv-lock.yaml\`: \`uv lock --upgrade\` on \`main\`."
+            echo "Weekly refresh of \`uv.lock\` by \`.github/workflows/weekly-uv-lock.yaml\`: \`uv lock --upgrade\` on \`main\`, with policyengine-core kept at the version the tests qualify."
             echo
             echo "CI's test suite installs \`uv.lock\` exactly as committed, so this PR is how new dependency releases reach it. Its CI runs the full suite against the versions below."
             echo

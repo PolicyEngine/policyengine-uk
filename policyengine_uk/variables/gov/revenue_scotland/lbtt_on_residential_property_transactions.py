@@ -9,6 +9,7 @@ class lbtt_on_residential_property_transactions(Variable):
     value_type = float
     unit = GBP
     reference = "https://www.legislation.gov.uk/asp/2013/11/schedule/2A/paragraph/2"
+    defined_for = "lbtt_liable"
 
     def formula(household, period, parameters):
         lbtt = parameters(period).gov.revenue_scotland.lbtt

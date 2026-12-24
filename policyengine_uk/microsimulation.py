@@ -20,6 +20,10 @@ class Microsimulation(Simulation):
     estimates and statistics.
     """
 
+    # The simulation the caller builds gives the take-up warning; its baseline
+    # does not repeat it.
+    _baseline_options = {"warn_on_missing_takeup_inputs": False}
+
     def __init__(self, *args, warn_on_missing_takeup_inputs: bool = True, **kwargs):
         """Initialize a weighted simulation and its optional take-up diagnostic."""
         super().__init__(*args, **kwargs)

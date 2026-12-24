@@ -430,10 +430,10 @@ def test_a_zero_statutory_rate_is_no_allowance_for_anyone(simulation_for, drawn)
 
 def test_taxable_income_at_the_basic_rate_limit_still_meets_the_conditions():
     # £50,270 of earnings is £37,700 of taxable income, all at the basic rate,
-    # so the earner can gain; tax_band calls it higher. £50,271 is liable at
-    # the higher rate on £1, and £50,270.005 (stored as £50,270.00390625) on
-    # less than a penny. The same holds at the Scottish higher rate's start,
-    # £43,662 of earnings in 2025-26.
+    # so the earner can gain and tax_band calls it basic (s. 10(2)). £50,271 is
+    # liable at the higher rate on £1, and £50,270.005 (stored as
+    # £50,270.00390625) on less than a penny. The same holds at the Scottish
+    # higher rate's start, £43,662 of earnings in 2025-26.
     situation = couples((50_270, None), (50_271, None), (50_270.005, None))
     simulation = Simulation(situation=situation)
     assert simulation.calculate("marriage_allowance", YEAR).tolist() == [
@@ -446,7 +446,7 @@ def test_taxable_income_at_the_basic_rate_limit_still_meets_the_conditions():
     ]
     assert np.asarray(simulation.calculate("tax_band", YEAR), dtype=str)[
         0::2
-    ].tolist() == ["HIGHER", "HIGHER", "HIGHER"]
+    ].tolist() == ["BASIC", "HIGHER", "HIGHER"]
 
 
 @SETTINGS
@@ -459,12 +459,12 @@ def test_any_statutory_rate_keeps_the_statutory_conditions_and_cap(
     assert REFORM_VARIABLE not in simulation.tax_benefit_system.variables
     r = run(simulation, drawn)
     # Liable above the electing rates on any of their income, however little
-    # (ITA 2007 s. 55B(2)(b), s. 55C(1)(c)). tax_band also calls taxable
-    # income exactly at the limit higher, though none of it is charged at
-    # the higher rate (s. 10), so it is checked one way only.
+    # (ITA 2007 s. 55B(2)(b), s. 55C(1)(c)). Taxable income exactly at the
+    # limit bears none of the higher rate (s. 10(2)), so tax_band is higher or
+    # additional for these people and for no one else.
     limit = np.where(r["scottish"], SCOTTISH_HIGHER_RATE_START, BASIC_RATE_LIMIT)
     above = r["taxable"] > limit
-    assert np.isin(r["band"], ["HIGHER", "ADDITIONAL"])[above].all()
+    np.testing.assert_array_equal(np.isin(r["band"], ["HIGHER", "ADDITIONAL"]), above)
     assert not r["meets_income_conditions"][above].any()
     assert r["meets_income_conditions"][~above].all()
     assert (r["allowance"][above] == 0).all()

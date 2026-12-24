@@ -7,16 +7,25 @@ methodology from the OBR's labour supply elasticity framework.
 Reference: https://obr.uk/docs/dlm_uploads/NICS-Cut-Impact-on-Labour-Supply-Note.pdf
 """
 
+from math import fsum, ulp
+
 import numpy as np
 import pandas as pd
 from policyengine_uk import Simulation
 
 from policyengine_uk.dynamics.demographics import benunit_age_18_composition
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.variables.household.demographic.geography import Region
 
 # Weekly hours treated as full time when putting non-workers on a comparable
 # footing with observed earnings for quintile placement.
 FULL_TIME_WEEKLY_HOURS = 37.5
+
+# Engineering support conventions for the new fine donor cells, not estimated
+# quantities or requirements imposed on the legacy fallback.
+_FINE_MIN_DONORS = 5
+_FINE_MIN_EFFECTIVE_DONORS = 3
+_KNOWN_REGIONS = tuple(region.name for region in Region if region != Region.UNKNOWN)
 
 
 def calculate_participation_elasticities(
@@ -235,20 +244,19 @@ def impute_wages_for_nonworkers(
 ) -> np.ndarray:
     """Impute annual earnings for non-workers entering employment.
 
-    Assumes a non-worker would work ``hours_for_new_entrants`` hours a week at
-    the median hourly wage of workers of the same sex and age band.
+    Multiply a robust hourly-wage median by the entrant's assumed weekly hours
+    and weeks per year. Use region/sex/five-year cells with adequate positive
+    finite donors, then same-sex/five-year cells pooled across regions, then
+    the original sex/clipped-ten-year median and overall-worker fallback.
 
-    Donors are grouped by sex and age band rather than by elasticity group.
-    The elasticity group is keyed off :func:`calculate_earnings_quintile`, and
-    quintiles of *potential* earnings cannot be computed until non-workers have
-    an imputed wage — so grouping donors that way is circular. In practice it
-    left the lowest quintiles with no employed donors at all and their
-    non-workers with an imputed wage of zero, and a zero imputed wage silently
-    bars someone from entering employment in
-    :func:`apply_participation_responses`, whatever the reform.
+    Fine cells require at least five donors and effective weight support of
+    three. These are engineering defaults, not estimated accuracy guarantees.
+    UNKNOWN region bypasses the regional tier; an omitted real model region
+    defaults to London and is not distinguishable here from a supplied London.
 
-    The median is used rather than the mean because a small share of workers
-    have implausibly low implied hourly wages.
+    The median limits the influence of implausibly low implied hourly wages.
+    Donor groups do not depend on earnings quintiles, which themselves consume
+    this imputation. No random sampling or change to quintile placement occurs.
 
     Args:
         sim: PolicyEngine simulation object
@@ -259,30 +267,80 @@ def impute_wages_for_nonworkers(
         Array of imputed annual employment income for non-workers
     """
     employment_income, hourly_wages, working_mask = hourly_wage(sim, year)
+    # The public interfaces may return labelled MicroSeries. All masks here
+    # operate on person positions, not pandas index alignment.
+    employment_income = np.asarray(employment_income)
+    hourly_wages = np.asarray(hourly_wages, dtype=float)
+    working_mask = np.asarray(working_mask, dtype=bool)
     age = np.asarray(sim.calculate("age", year), dtype=float)
     gender = np.asarray(sim.calculate("gender", year))
+    region = np.asarray(sim.calculate("region", year, map_to="person"))
     weights = np.asarray(
         sim.calculate("household_weight", year, map_to="person"), dtype=float
     )
 
-    age_band = np.clip(age // 10 * 10, 10, 60)
+    legacy_band = np.clip(age // 10 * 10, 10, 60)
+    finite_age = np.isfinite(age)
+    fine_band = np.floor(np.where(finite_age, age, 0) / 5) * 5
     overall_median = weighted_median(hourly_wages[working_mask], weights[working_mask])
-
-    imputed_wages = np.zeros_like(employment_income, dtype=float)
     nonworker_mask = ~working_mask
+    imputed_wages = np.zeros_like(employment_income, dtype=float)
+    imputed_wages[nonworker_mask] = overall_median
+
     for sex in np.unique(gender):
-        for band in np.unique(age_band):
-            group = (gender == sex) & (age_band == band)
+        same_sex = gender == sex
+        # Preserve the old clipped ten-year cells, including the unweighted
+        # median for nonempty zero-weight cells. Fine support does not apply.
+        for band in np.unique(legacy_band[same_sex]):
+            group = same_sex & (legacy_band == band)
             donors = group & working_mask
             median_wage = weighted_median(hourly_wages[donors], weights[donors])
-            if median_wage <= 0:
-                # No donors, or donors carrying no weight. Either way the
-                # group median is unusable and the overall one stands in; a
-                # zero here would silently bar entry into employment.
-                median_wage = overall_median
-            imputed_wages[group & nonworker_mask] = median_wage
+            if median_wage > 0:
+                imputed_wages[group & nonworker_mask] = median_wage
+
+        if sex not in ("MALE", "FEMALE"):
+            continue
+        for band in np.unique(fine_band[same_sex & finite_age & nonworker_mask]):
+            group = same_sex & finite_age & (fine_band == band)
+            donors = group & working_mask
+            median_wage = _supported_fine_wage(hourly_wages[donors], weights[donors])
+            if median_wage > 0:
+                imputed_wages[group & nonworker_mask] = median_wage
+            for location in np.unique(region[group & nonworker_mask]):
+                if location not in _KNOWN_REGIONS:
+                    continue
+                regional = group & (region == location)
+                donors = regional & working_mask
+                median_wage = _supported_fine_wage(
+                    hourly_wages[donors], weights[donors]
+                )
+                if median_wage > 0:
+                    imputed_wages[regional & nonworker_mask] = median_wage
 
     return imputed_wages * hours_for_new_entrants * WEEKS_IN_YEAR
+
+
+def _supported_fine_wage(values: np.ndarray, weights: np.ndarray) -> float:
+    """Fine-cell median, or zero to retain the next coarser tier.
+
+    Scale positive finite weights before both the effective-support calculation
+    and median. This preserves support and predictions under a common weight
+    rescaling without squaring very large or very small weights. Sorted,
+    accurately summed support terms make the gate independent of donor order.
+    An eight-ULP guard at three absorbs normalization/product/division rounding
+    at the inclusive boundary; it is not a statistical support relaxation.
+    """
+    usable = np.isfinite(values) & (values > 0) & np.isfinite(weights) & (weights > 0)
+    values, weights = values[usable], weights[usable]
+    if len(values) < _FINE_MIN_DONORS:
+        return 0.0
+    scaled = weights / weights.max()
+    support_weights = np.sort(scaled)
+    effective = fsum(support_weights) ** 2 / fsum(support_weights**2)
+    threshold = float(_FINE_MIN_EFFECTIVE_DONORS)
+    if effective < threshold - 8 * ulp(threshold):
+        return 0.0
+    return weighted_median(values, scaled)
 
 
 def weighted_median(values: np.ndarray, weights: np.ndarray) -> float:
@@ -506,13 +564,10 @@ def calculate_earnings_quintile(
     # equivalent for placement — the entrant's actual earnings stay at the
     # assumed hours — moves them off that single interval.
     #
-    # It does not spread them across the table. Because every non-worker
-    # inherits one of about a dozen sex-and-age-band medians, the placement is
-    # still coarse: on enhanced_frs_2024_25 they occupy quintiles 2 to 4 only, with
-    # no entrant placed at either end, so the Table A1 gradient is only
-    # partially exercised for exactly the
-    # population whose entry this module models. Fixing that needs a finer
-    # imputation, not a different placement rule.
+    # Placement still does not force non-workers across the table: recipients
+    # share their supported regional/five-year or coarser fallback median.
+    # Refining those donor cells changes potential earnings, not these observed
+    # worker thresholds or the treatment of tied potential earnings.
     #
     # This scaling is an assumption, not something the sources state. The OBR
     # note assumes entrants work 18.8 hours a week and labels Table A1 by

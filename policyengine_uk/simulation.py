@@ -73,6 +73,7 @@ from policyengine_uk.data.savings_income_projection import (
     resolve_savings_income_projection,
 )
 from policyengine_uk.data.input_dataframe import (
+    DATA_YEAR_KEY,
     dataset_from_input_dataframe,
     hold_identifiers_in,
     with_identifiers_in_each_year,
@@ -396,22 +397,18 @@ def _detached_from(
 
 
 def _separate_copy(dataset):
-    """A copy of a UK dataset that shares nothing either holder can change:
-    its year objects, tables and metadata are its own.
+    """A copy of a UK dataset with year objects, tables, columns and metadata
+    of its own.
 
-    From pandas 3, a shallow copy of a table shares each column's memory only
-    until either table writes to it, so copying a large dataset costs little.
-    Earlier versions also share the writes, so they need a full copy.
+    Each column is copied in full. A shallow copy would share its memory, and
+    a write through ``Series.array`` reaches shared memory in pandas 3 too.
     """
     if isinstance(dataset, UKMultiYearDataset):
         years = dataset.datasets.values()
     else:
         years = [dataset] if isinstance(dataset, UKSingleYearDataset) else []
-    full = int(pd.__version__.split(".")[0]) < 3
     # deepcopy takes what this holds for an object in place of copying it.
-    tables = {
-        id(table): table.copy(deep=full) for year in years for table in year.tables
-    }
+    tables = {id(table): table.copy() for year in years for table in year.tables}
     return copy.deepcopy(dataset, tables)
 
 
@@ -440,6 +437,9 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
+    # Arguments only a subclass's constructor takes, for the baseline of its
+    # own type that a simulation with a reform builds.
+    _baseline_options: dict = {}
 
     def __init__(
         self,
@@ -606,12 +606,15 @@ class Simulation(CoreSimulation):
         self.input_variables = self.get_known_variables()
 
         if scenario is not None:
-            self.baseline = Simulation(
+            # Of this simulation's own type, as the clone below is, so a
+            # Microsimulation's baseline returns weighted results.
+            self.baseline = type(self)(
                 scenario=None,
                 situation=situation,
                 dataset=dataset,
                 trace=trace,
                 capital_gains_projection=capital_gains_projection,
+                **self._baseline_options,
             )
         else:
             # Finish framework input invalidation before copying the baseline.
@@ -916,9 +919,23 @@ class Simulation(CoreSimulation):
             ValueError: If the other simulation is a household subset
                 (``utils.household_subset``), whose dataset holds households
                 its populations leave out, or a branch with inputs of its own
-                that this simulation would not read. This simulation is left
-                as it was.
+                that this simulation would not read.
+
+        If it raises any error, this simulation is left as it was.
         """
+        before = self.__dict__.copy()
+        try:
+            self._install_populations(populations)
+        except BaseException:
+            # The steps below give this simulation new records and leave the
+            # old ones unchanged, so putting the old ones back undoes them.
+            self.__dict__.clear()
+            self.__dict__.update(before)
+            raise
+
+    def _install_populations(self, populations) -> None:
+        """The steps of ``build_from_populations``. They replace what this
+        simulation holds and never edit it in place."""
         donor = populations[self.tax_benefit_system.person_entity.key].simulation
         if donor is self:
             donor = None
@@ -981,7 +998,7 @@ class Simulation(CoreSimulation):
         if adopted or any(
             previous.get(key) is not pop for key, pop in populations.items()
         ):
-            self._cgt_operation_inputs.clear()
+            self._cgt_operation_inputs = set()
             self._cgt_warned_unused = False
             # They hold the replaced populations.
             self.branches = {}
@@ -1036,15 +1053,22 @@ class Simulation(CoreSimulation):
 
         Core stores an input under the name of the branch it was set on, and a
         simulation reads its own branch's inputs before those of the branches
-        it was made from. So the branches that hold the copied inputs must be
-        ones both simulations read, in the same order.
+        it was made from. So for each variable and period with an input, both
+        simulations must read the same branch's.
         """
-        holding = {branch for _, keys, *_ in adopted for _, branch, _ in keys}
-        read, donors = (
-            [name for name in _visible_branch_names(simulation) if name in holding]
-            for simulation in (self, donor)
-        )
-        if read != donors:
+        holding = {}
+        for _, keys, *_ in adopted:
+            for name, branch, period in keys:
+                holding.setdefault((name, period), set()).add(branch)
+
+        def branches_read(simulation):
+            order = _visible_branch_names(simulation)
+            return [
+                next((branch for branch in order if branch in branches), None)
+                for branches in holding.values()
+            ]
+
+        if branches_read(self) != branches_read(donor):
             raise ValueError(
                 f"Cannot take the populations of branch {donor.branch_name!r} on "
                 f"branch {self.branch_name!r}, which would not read the inputs "
@@ -2060,6 +2084,19 @@ class Simulation(CoreSimulation):
             df, self.tax_benefit_system, self.default_input_period
         )
         self.build_from_multi_year_dataset(dataset)
+        if DATA_YEAR_KEY in df.attrs:
+            replay_years = {
+                period_(time_period).start.year for _, time_period, _ in replayed
+            }
+            replay_contracts = contracts_for_years(
+                df.attrs.get(ISA_INCOME_CONTRACT_KEY, MISSING_CONTRACT), replay_years
+            )
+            self._isa_income_contracts.update(
+                {
+                    year: {**contract, "representation": "additive"}
+                    for year, contract in replay_contracts.items()
+                }
+            )
         # Identifiers for the years the frame names them in that hold no
         # data, and so are not years of the dataset.
         for variable, time_period, values in identifiers:
@@ -2067,9 +2104,15 @@ class Simulation(CoreSimulation):
         # A dataset holds whole years only. Set each variable that the frame
         # also gives for other periods, such as months, from its columns in
         # the frame's order: a year's value spreads over the months not yet
-        # set, so the order decides the months' values.
-        for variable in dict.fromkeys(name for name, _, _ in replayed):
-            self.delete_arrays(variable)
+        # set, so the order decides the months' values. An annual variable
+        # given for years before the data has only those years replayed, so
+        # its loaded years stay, frozen ones included.
+        for variable, time_period, _ in replayed:
+            self.delete_arrays(variable, time_period)
+        # Loaded savings amounts that stay are ordinary interest already.
+        loaded_savings = set(
+            self.get_holder(SAVINGS_INTEREST).get_input_periods(self.branch_name)
+        )
         for variable, time_period, values in replayed:
             if variable == SAVINGS_INTEREST:
                 continue
@@ -2088,6 +2131,7 @@ class Simulation(CoreSimulation):
                     + (1 if to_gross else -1) * self._isa_stored_exemption(stored),
                 )
                 for stored in holder.get_input_periods(self.branch_name)
+                if stored not in loaded_savings
             ]
             for stored, amount in translated:
                 self.set_input(SAVINGS_INTEREST, stored, amount)
@@ -2179,6 +2223,8 @@ class Simulation(CoreSimulation):
         frame.attrs[SAVINGS_INCOME_PROJECTION_KEY] = resolve_savings_income_projection(
             getattr(self, "_savings_income_projection", None), None
         )
+        if built_from_data(self):
+            frame.attrs[DATA_YEAR_KEY] = int(min(self.dataset.years))
         return frame
 
     def build_from_dataset(self, dataset: Dataset) -> None:
