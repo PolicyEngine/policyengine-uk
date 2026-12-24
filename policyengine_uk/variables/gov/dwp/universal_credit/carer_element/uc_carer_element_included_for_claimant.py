@@ -31,8 +31,8 @@ class uc_carer_element_included_for_claimant(Variable):
         "(`partners_care_for_same_severely_disabled_person`); then only one "
         "is included, which they elect or the Secretary of State decides, "
         "and the model takes the elder. Between two of the same age, here and "
-        "for the LCWRA element, it takes the one who works fewer hours, then "
-        "the one who earns less, then the head of the family."
+        "for the LCWRA element, it takes the one who earns less, then the "
+        "one who works fewer hours, then the head of the family."
     )
     definition_period = YEAR
     reference = [
@@ -56,17 +56,19 @@ class uc_carer_element_included_for_claimant(Variable):
 
     def formula(person, period, parameters):
         benunit = person.benunit
-        # The elder comes first, then whoever works less. Earnings are those
-        # before any behavioural response or marginal rise in pay, neither of
-        # which may move the element.
+        # The elder comes first, then whoever earns less. Earnings come before
+        # hours because extended childcare asks each partner to earn enough or
+        # to have a benefit such as this element, whatever their hours. They
+        # are those before any behavioural response or marginal rise in pay,
+        # neither of which may move the element.
         elder_then_less_work = (
             -person("age", period),
-            person("hours_worked", period),
             add(
                 person,
                 period,
                 ["employment_income_before_lsr", "self_employment_income"],
             ),
+            person("hours_worked", period),
         )
         # Reg. 29(1): "where a claimant has regular and substantial caring
         # responsibilities for a severely disabled person" (reg. 30).

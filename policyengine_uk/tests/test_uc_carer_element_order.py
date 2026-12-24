@@ -102,6 +102,31 @@ def test_whoever_works_less_holds_it_and_then_the_head(first, second):
         assert holders(result) == ["second"]
 
 
+@pytest.mark.parametrize(
+    "region, child_age, childcare, amount",
+    [
+        ("NORTH_WEST", 2, HOURS, AGED_2),
+        ("WALES", 3, "wales_childcare_offer", 7_003.50),
+    ],
+)
+def test_the_partner_who_earns_too_little_holds_it_even_with_longer_hours(
+    region, child_age, childcare, amount
+):
+    # Each partner must earn 16 x 12.71 x 52 = 10,574.72 or hold a benefit such
+    # as this element. The employee does on fewer hours; the trader does not.
+    people = family(
+        {"employment_income_before_lsr": 11_000, "hours_worked": 860},
+        {"self_employment_income": 9_000, "hours_worked": 1_500},
+        child_age,
+    )
+    results = in_every_order(
+        people, [HOLDER, childcare], region=region, family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[childcare] == pytest.approx(amount, abs=0.5)
+
+
 def test_a_marginal_rise_in_pay_does_not_move_the_element():
     # The apprentice's lower minimum wage lets them meet the childcare work
     # condition on 10,000, so the family has the childcare while the other
