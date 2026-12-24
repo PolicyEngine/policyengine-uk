@@ -1,4 +1,5 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.household_subset import household_subset
@@ -21,6 +22,23 @@ INDEPENDENT_OF_ROUTE = [
     "pays_scottish_income_tax",
     "other_tax_credits",
 ]
+# The rest of what the choice reads. A counterfactual that leaves all of these,
+# and the ones above, as they are asks the same question again.
+ROUTE_INPUTS = [
+    "property_income",
+    "property_rental_income",
+    "property_receipts_within_allowance",
+    "property_allowance_deduction_if_used",
+    "deductible_property_finance_costs",
+    "property_finance_costs_relievable",
+]
+# The attribute of a branch that compares a route, and of every branch made from
+# it, which copies its attributes: the route compared, and what it was for.
+COMPARED_ROUTE = "_compared_property_allowance_route"
+# How many routes can be compared inside one another. Each reform tried needs two:
+# the landlord's own, and the one a counterfactual chooses with inputs changed.
+# The limit only stops a reform whose counterfactuals never repeat.
+MOST_NESTED_ROUTES = 5
 # Rounds of decisions within a household before the routes are taken as
 # settled. Members' routes interact only through small amounts (such as the
 # Marriage Allowance, or a shared winter fuel payment and so its charge), so
@@ -89,14 +107,93 @@ def ceiling_bounds_the_charge(simulation, period):
     return True
 
 
-def with_route(households, name, period, uses_allowance, variables, restored_debit):
+def compare_route(branch, period, route, inputs, debit, *, fixed):
+    """Set the property allowance route that ``branch`` works out tax on.
+
+    A caller's route is an input, which every counterfactual made from the
+    simulation keeps. The route compared here is the model's own, tried before it
+    chooses. So the branch stores it as a value it calculated. A counterfactual
+    made from the branch with inputs changed (a reform's charge on income without
+    earnings, say) then chooses its own route, as one made from the simulation
+    does once the choice is made. ``fixed`` stores it as an input instead: then
+    every counterfactual keeps it.
+
+    ``inputs`` are the values the choice reads. The branch records them with
+    the route, so a counterfactual that leaves them as they are keeps the
+    route (``route_being_compared``)."""
+    name = "uses_property_allowance"
+    # Setting an input drops the values that may have been calculated from
+    # another route.
+    branch.set_input(name, period, route)
+    # Hold the original debit afterwards, in the order of the people here.
+    if debit is not None:
+        set_model_value(branch, CPS_RESTORED_STATUTORY_DEBIT, period, debit)
+    if fixed:
+        return
+    branch.delete_arrays(name, period)
+    branch.get_holder(name).put_in_cache(
+        np.array(route), period, branch.branch_name, derived=True
+    )
+    outer = getattr(branch, COMPARED_ROUTE, None)
+    setattr(
+        branch,
+        COMPARED_ROUTE,
+        SimpleNamespace(
+            period=period,
+            system=branch.tax_benefit_system,
+            people=branch.populations["person"].ids,
+            route=np.array(route),
+            inputs=inputs,
+            nested=1 if outer is None else outer.nested + 1,
+        ),
+    )
+
+
+def route_being_compared(person, period):
+    """Where this simulation is a counterfactual made while a route was being
+    compared, the households it leaves as they were there, and that route.
+
+    Their choice is the one already being made. Making it again would go round in
+    a circle, so they keep the route being compared."""
+    nobody = np.zeros(person.count, dtype=bool)
+    compared = getattr(person.simulation, COMPARED_ROUTE, None)
+    if compared is None or compared.period != period:
+        return nobody, nobody
+    # A branch of some households holds fewer people than the comparison did.
+    order = np.argsort(compared.people)
+    position = order[np.searchsorted(compared.people, person.ids, sorter=order)]
+    route = compared.route[position]
+    if compared.nested >= MOST_NESTED_ROUTES:
+        return ~nobody, route
+    # A measurement under other rules is another question.
+    if person.simulation.tax_benefit_system is not compared.system:
+        return nobody, route
+    changed = np.zeros(person.count, dtype=bool)
+    for variable, values in compared.inputs.items():
+        changed |= np.asarray(person(variable, period)) != values[position]
+    return ~person.household.any(changed), route
+
+
+def with_route(
+    households,
+    name,
+    period,
+    uses_allowance,
+    variables,
+    restored_debit,
+    inputs,
+    *,
+    fixed=False,
+):
     """Each person's values of the variables with the given choices of
     property allowance, worked out in a branch of the households subset
     (utils.household_subset), and nil for the people it leaves out.
 
     A route can change the person's total income, which is after the
     property allowance, and their Pension Credit, and so whether the winter
-    fuel payment charge applies (s.681I(1)(b) and (4)). The branch shares the
+    fuel payment charge applies (s.681I(1)(b) and (4)). ``inputs`` and
+    ``fixed`` say how counterfactuals made from the branch treat the route
+    (``compare_route``). The branch shares the
     subset's cached arrays until it writes, and is dropped afterwards so
     a later period starts from a fresh branch.
     """
@@ -105,15 +202,14 @@ def with_route(households, name, period, uses_allowance, variables, restored_deb
         name += "_"
     branch = simulation.get_branch(name)
     try:
-        branch.set_input(
-            "uses_property_allowance", period, households.take(uses_allowance)
+        compare_route(
+            branch,
+            period,
+            households.take(uses_allowance),
+            {variable: households.take(values) for variable, values in inputs.items()},
+            restored_debit,
+            fixed=fixed,
         )
-        # The route input can drop cached calculations. Hold the original
-        # debit afterwards, in the order of the people in this subset.
-        if restored_debit is not None:
-            set_model_value(
-                branch, CPS_RESTORED_STATUTORY_DEBIT, period, restored_debit
-            )
         person = branch.populations["person"]
         return [households.expand(person(variable, period)) for variable in variables]
     finally:
@@ -144,6 +240,12 @@ class uses_property_allowance(Variable):
         "recovers or entitlement to them, or a reform neutralises income tax "
         "or the ceiling, the ceiling does not apply and every choice is "
         "compared on income tax including the charge. "
+        "A reform can make income tax read a counterfactual with inputs "
+        "changed, such as income without earnings. The counterfactual chooses "
+        "its own route, while the model compares routes and after it has "
+        "chosen, so the comparison weighs the tax the person then pays. The "
+        "one exception is a comparison on income tax including the charge, in "
+        "which every counterfactual keeps the route being compared. "
         "Ties keep the default, so a person with receipts within the "
         "allowance keeps full relief even where electing out would carry "
         "finance costs forward. Without finance costs to relieve, the "
@@ -210,10 +312,19 @@ class uses_property_allowance(Variable):
         # tax; partial relief applies only if electing for it (s. 783BK)
         # lowers tax. Until a person decides, they keep that default.
         full_relief = person("property_receipts_within_allowance", period)
-        route = where(choosing, full_relief, uses)
-        for variable in INDEPENDENT_OF_ROUTE:
-            person(variable, period)
+        inputs = {
+            variable: person(variable, period)
+            for variable in INDEPENDENT_OF_ROUTE + ROUTE_INPUTS
+        }
         simulation = person.simulation
+        # In a counterfactual made while a route is being compared, whoever's
+        # inputs are unchanged keeps that route.
+        settled, compared = route_being_compared(person, period)
+        choosing = choosing & ~settled
+        uses = where(settled, compared, uses)
+        if not choosing.any():
+            return uses
+        route = where(choosing, full_relief, uses)
         # One person per household decides at a time, with everyone else's
         # route held fixed: another member's route can move this person's
         # tax (a partner's through the Marriage Allowance; anyone's, through
@@ -258,6 +369,7 @@ class uses_property_allowance(Variable):
                         using,
                         BEFORE_CHARGE,
                         restored_debit,
+                        inputs,
                     )
                     tax_not_using, most_charge_not_using = with_route(
                         households,
@@ -266,6 +378,7 @@ class uses_property_allowance(Variable):
                         not_using,
                         BEFORE_CHARGE,
                         restored_debit,
+                        inputs,
                     )
                     tax_using = benunit_total(tax_using)
                     tax_not_using = benunit_total(tax_not_using)
@@ -308,6 +421,8 @@ class uses_property_allowance(Variable):
                             using,
                             ["income_tax"],
                             restored_debit,
+                            inputs,
+                            fixed=True,
                         )
                         tax_using = benunit_total(tax_using)
                     if (unsettled & (most_charge_not_using > 0)).any():
@@ -318,6 +433,8 @@ class uses_property_allowance(Variable):
                             not_using,
                             ["income_tax"],
                             restored_debit,
+                            inputs,
+                            fixed=True,
                         )
                         tax_not_using = benunit_total(tax_not_using)
                 # Round the tax saving to the nearest penny.
