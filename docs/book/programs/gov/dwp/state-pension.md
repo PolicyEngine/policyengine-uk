@@ -71,10 +71,10 @@ change them either.
 Three limits come from how the model stores inputs, not from this route:
 
 - Don't supply `basic_state_pension`, `additional_state_pension` or
-  `state_pension_age_addition` directly in a simulation that also has an
+  `state_pension_age_addition` directly in a household that also has an
   assessed person. An input given for some people is stored as zero for the
-  others, so the assessed person's own amount becomes zero and the total is too
-  low.
+  others in their household, so the assessed person's own amount becomes zero
+  and the total is too low.
 - Write a year the same way for everyone. If two people give the same input for
   one year in two spellings, such as `2026` and `month:2026-01:12`, the second
   replaces the first person's value.

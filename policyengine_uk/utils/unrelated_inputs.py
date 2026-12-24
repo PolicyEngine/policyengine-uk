@@ -120,6 +120,26 @@ def forget_omission(holder, branch_name, period) -> None:
         )
 
 
+def omissions_to_move(simulation, donor) -> dict:
+    """The donor's record on the default branch, before its values move."""
+    population = simulation.get_variable_population(donor)
+    holder = population._holders.get(donor)
+    return dict(getattr(holder, ATTRIBUTE, None) or {})
+
+
+def restore_moved_omissions(simulation, target, omissions) -> None:
+    """Record the moved values' omissions on the variable they moved to."""
+    if not omissions or simulation.branch_name != "default":
+        return
+    holder = simulation.get_holder(target)
+    held = set(holder.get_input_periods("default"))
+    moved = {slot: rows for slot, rows in omissions.items() if slot[1] in held}
+    if moved and holder.population.count == len(next(iter(moved.values()))):
+        setattr(
+            holder, ATTRIBUTE, {**(getattr(holder, ATTRIBUTE, None) or {}), **moved}
+        )
+
+
 def unrelated_rows(holder, period, branch_name):
     """The rows of the households given no value for the input the engine
     reads for ``period`` on ``branch_name``, or None if there are none."""

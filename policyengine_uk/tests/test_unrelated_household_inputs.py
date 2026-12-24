@@ -165,6 +165,20 @@ def test_an_earlier_years_input_still_carries_forward():
     assert simulation.calculate("care_hours", 2027).tolist() == [35, 0, 0, 0, 10]
 
 
+@pytest.mark.parametrize("amount", ["employment_income", "capital_gains"])
+def test_a_later_year_given_to_the_neighbour_keeps_uprated_income(amount):
+    # Both are moved to another variable as the simulation is built.
+    home = family(2026)
+    home["people"]["parent"] = {"age": 40, amount: {2025: 30_000}}
+    home["people"]["partner"] = {"age": 38}
+    alone = simulate(2026, home)
+    beside = simulate(2026, home, neighbour(**{amount: 20_000}))
+    assert alone.calculate(amount, 2026)[0] > 30_000
+    assert_same_first_home(alone, beside, 2026, (amount, "income_tax"))
+    assert_same_first_home(alone, beside, 2027, (amount,))
+    assert beside.calculate(amount, 2026)[4] == pytest.approx(20_000)
+
+
 def test_two_neighbours_given_different_inputs():
     home = family(2026)
     second = neighbour(personal_allowance=0)

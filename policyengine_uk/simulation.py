@@ -138,7 +138,9 @@ from policyengine_uk.utils.unrelated_inputs import (
     fill_rows,
     forget_omission,
     has_omissions,
+    omissions_to_move,
     record_unrelated_omissions,
+    restore_moved_omissions,
     unrelated_rows,
     value_without_input,
 )
@@ -2493,15 +2495,18 @@ class Simulation(CoreSimulation):
             variable_donor: Variable to move values from.
             variable_target: Variable to move values to.
         """
+        # The rows a situation gave no donor value for stay unsupplied in the
+        # recipient, although the write covers the whole array.
+        omissions = omissions_to_move(self, variable_donor)
         if (
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
             self._move_default_values(variable_donor, variable_target)
-            return
-
-        for simulation in list(self.branches.values()) + [self]:
-            simulation._move_cgt_values(variable_donor, variable_target)
+        else:
+            for simulation in list(self.branches.values()) + [self]:
+                simulation._move_cgt_values(variable_donor, variable_target)
+        restore_moved_omissions(self, variable_target, omissions)
 
     def _move_default_values(self, variable_donor: str, variable_target: str) -> None:
         """Move ordinary default slots using snapshots and actual input stores."""
