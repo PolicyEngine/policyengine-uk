@@ -8,7 +8,10 @@ class extended_childcare_entitlement_work_condition(Variable):
     documentation = (
         "Whether this parent or partner meets SI 2022/1134 reg 14(3) or 15(3): "
         "qualifying paid work, with at least the minimum income, and adjusted "
-        "net income of no more than £100,000. Or whether they meet reg 14(4) "
+        "net income of no more than £100,000. A parent on parental or sick "
+        "leave stays in qualifying paid work without the minimum income (reg "
+        "16(3)), and a self-employed person in a start-up period needs no "
+        "minimum income (reg 17(3)). Or whether they meet reg 14(4) "
         "or 15(4) instead: limited capability for work or a specified "
         "benefit, with a partner who meets reg 14(3) or 15(3). Under reg "
         "14(4) or 15(4) a person needs neither the work nor the income "
@@ -24,6 +27,8 @@ class extended_childcare_entitlement_work_condition(Variable):
         "https://www.legislation.gov.uk/ukpga/2016/5/section/1",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/14",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/15",
+        "https://www.legislation.gov.uk/uksi/2022/1134/regulation/16",
+        "https://www.legislation.gov.uk/uksi/2022/1134/regulation/17",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/18",
         "https://www.legislation.gov.uk/uksi/2016/1257/regulation/4/made",
         "https://www.legislation.gov.uk/uksi/2016/1257/regulation/9/made",
@@ -35,9 +40,14 @@ class extended_childcare_entitlement_work_condition(Variable):
 
         # Reg 14(3)/15(3): in qualifying paid work (the minimum income
         # requirement in reg 18) and adjusted net income not above £100,000.
+        # An employee on specified leave is still an employee (reg 16(3); SI
+        # 2016/1257 reg 8(2) before December 2022).
+        in_work_or_on_leave = person("in_work", period) | person(
+            "tax_free_childcare_qualifying_temporary_absence", period
+        )
         meets_work_and_income_conditions = (
             claimant_or_partner
-            & person("in_work", period)
+            & in_work_or_on_leave
             & person("extended_childcare_entitlement_meets_income_requirements", period)
         )
 

@@ -22,11 +22,18 @@ class tax_free_childcare_qualifying_temporary_absence(Variable):
         "birth or adoption dates, or account-specific windows. Annual or "
         "sick leave under regulation 14 alone, or a statutory-pay amount "
         "alone, does not establish this status. Other eligibility conditions, "
-        "including the adjusted net income limit, still apply."
+        "including the adjusted net income limit, still apply. England's "
+        "working parent hours (extended_childcare_entitlement) read the same "
+        "status, since SI 2022/1134 reg 16(3), and SI 2016/1257 reg 8 before "
+        "it, waive their minimum income for the same leave and pay. They read "
+        "it for all of a family's children, so leave it false when the only "
+        "child is the one whose birth or adoption caused the leave, until "
+        "shortly before the return to work."
     )
     definition_period = YEAR
     default_value = False
     reference = (
         "https://www.legislation.gov.uk/uksi/2015/448/regulation/12",
         "https://www.legislation.gov.uk/uksi/2015/448/regulation/9",
+        "https://www.legislation.gov.uk/uksi/2022/1134/regulation/16",
     )
