@@ -18,6 +18,13 @@
 # The rules do not reach anyone else who lives with the couple. England and Wales
 # para 6(6)(a) and Scotland para 7(6)(a) disregard a resident "receiving" a
 # qualifying benefit, so a resident whose benefit stopped in hospital counts.
+# A benefit counts only if the household's own scheme lists it: Wales lists no
+# Scottish benefits, England lists Adult Disability Payment from 2023-24, and
+# none lists Child Disability Payment for another resident.
+#
+# Only one person can be paid for caring for the same disabled person (SSCBA 1992
+# s.70(7ZA) and (7A)). So another paid carer in the home doesn't care for a patient
+# whose own carer's benefit stopped.
 #
 # 2026-27 weekly amounts, the same in all three nations: single rate 86.05
 # (4,474.60 a year), double rate 172.10 (8,949.20 a year), couple's personal
@@ -736,3 +743,357 @@
   output:
     council_tax_reduction_pensioner: [true, false]
     council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+
+- name: No premium where the first partner's carer's benefit stopped and a resident is paid to care for the second
+  # The claimant pays for the hospital stay, so Attendance Allowance goes on. Their
+  # carer counts as paid (para 6(7)(d)), and the resident cares for the partner.
+  # Para 6(2)(b) allows a paid carer for only one of the couple.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+        receives_carers_allowance: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+    # 2,000 - 20% * (27,428 - 19,934.20), and no council tax bill for the resident.
+    council_tax_reduction: [501.24, 0]
+
+- name: No premium where the second partner's carer's benefit stopped and a resident is paid to care for the first
+  # The same couple in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+        receives_carers_allowance: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner: [true, false]
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+    council_tax_reduction: [501.24, 0]
+
+- name: One premium where the only paid carer is said to care for the patient
+  # is_cared_for_by_carer_benefit_recipient is supplied, so the model keeps it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+        is_cared_for_by_carer_benefit_recipient: true
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+        is_cared_for_by_carer_benefit_recipient: false
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+        receives_carers_allowance: true
+        is_cared_for_by_carer_benefit_recipient: false
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
+
+- name: A Welsh resident who receives Adult Disability Payment bars the premium of a couple with one partner in hospital
+  # WSI 2013/3029 Sch 2 para 6(6)(a) lists no Scottish benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      resident:
+        age: 40
+        adp_daily_living: 3_988.40
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+
+- name: A Welsh resident who receives PIP does not bar the premium of a couple with one partner in hospital
+  # WSI 2013/3029 Sch 2 para 6(6)(a).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
+
+- name: A Welsh partner's Adult Disability Payment does not count for the couple's premium
+  # WSI 2013/3029 Sch 2 para 6(2)(b)(ii) and (7).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      partner:
+        age: 78
+        state_pension: 14_000
+        adp_daily_living: 3_988.40
+    benunits:
+      benunit:
+        members: [claimant, partner]
+    households:
+      household:
+        members: [claimant, partner]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner_severe_disability_premium: 0
+
+- name: An English resident who receives Adult Disability Payment does not bar the premium in 2026-27
+  # SI 2012/2885 Sch 2 para 6(6)(a)(iv).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      resident:
+        age: 40
+        adp_daily_living: 3_988.40
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
+
+- name: An English resident who receives Adult Disability Payment bars the premium in 2022-23
+  # SI 2023/16 reg 1(3) added the payment for schemes from 2023-24.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      resident:
+        age: 40
+        adp_daily_living: 3_988.40
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+
+- name: A Scottish resident who receives Child Disability Payment bars the premium of a couple with one partner in hospital
+  # SSI 2012/319 Sch 1 para 7(6)(a) doesn't list it. A resident aged 18 can still be
+  # paid it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
+        age: 78
+        state_pension: 14_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      resident:
+        age: 18
+        has_middle_or_higher_cdp_care_award: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: SCOTLAND
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
+
+- name: Carer Support Payment does not count in Wales where one partner's carer's benefit stopped
+  # WSI 2013/3029 Sch 2 para 6(2)(b) names Carer's Allowance and Universal Credit's
+  # carer element only, so just the patient has a carer who counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 80
+        state_pension: 14_000
+        aa_category: HIGHER
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+      partner:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+      resident:
+        age: 40
+        pip_dl_category: STANDARD
+        receives_carer_support_payment: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+      resident_benunit:
+        members: [resident]
+    households:
+      household:
+        members: [claimant, partner, resident]
+        country: WALES
+        region: WALES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    # 86.05 * 52.
+    council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
