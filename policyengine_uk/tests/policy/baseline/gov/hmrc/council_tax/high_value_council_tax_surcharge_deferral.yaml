@@ -150,6 +150,128 @@
     high_value_council_tax_surcharge_deferral_eligible: false
     high_value_council_tax_surcharge_deferred: 0
 
+# Under 60 a Lifetime ISA counts at 75%, to the nearest penny. £10,000.25 is
+# £7,500.19 (£7,500.1875), and with £8,499.81 saved, £16,000.00.
+- name: A Lifetime ISA that brings capital to exactly £16,000 is within the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 50
+    employment_income: 50_000
+    savings: 8_499.81
+    lifetime_isa_balance: 10_000.25
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+# £10,000.26 x 75% is £7,500.195, so £7,500.20, and £16,000.01 in all.
+- name: A Lifetime ISA worth half a penny more rounds up to a penny over the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 50
+    employment_income: 50_000
+    savings: 8_499.81
+    lifetime_isa_balance: 10_000.26
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+# £10,000.27 x 75% is £7,500.2025, so £7,500.20.
+- name: A Lifetime ISA that brings capital to a penny over £16,000 is above the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 50
+    employment_income: 50_000
+    savings: 8_499.81
+    lifetime_isa_balance: 10_000.27
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+# £8,499.81 and £7,500.19 make £16,000.00.
+- name: An entered Lifetime ISA value replaces the one worked out from the balance
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 50
+    employment_income: 50_000
+    savings: 8_499.81
+    lifetime_isa_balance: 10_000.26
+    lifetime_isa_countable_capital: 7_500.19
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+# 33,756.94 + 112.19 + 1,015.42 + 17.76 + 97.69 = 35,000.00.
+- name: Five kinds of income that add up to exactly £35,000 are within the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 60
+    savings: 100_000
+    employment_income: 33_756.94
+    private_pension_income: 112.19
+    property_income: 1_015.42
+    savings_interest_income: 17.76
+    dividend_income: 97.69
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+- name: Five kinds of income that add up to a penny over £35,000 are above the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 60
+    savings: 100_000
+    employment_income: 33_756.94
+    private_pension_income: 112.19
+    property_income: 1_015.42
+    savings_interest_income: 17.76
+    dividend_income: 97.70
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: An entered total income replaces the sum of its parts
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 60
+    savings: 100_000
+    employment_income: 33_756.94
+    private_pension_income: 112.19
+    property_income: 1_015.42
+    savings_interest_income: 17.76
+    dividend_income: 97.69
+    total_income: 35_000.01
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
 - name: Requiring both tests shuts out a household that passes only the income test
   period: 2028
   absolute_error_margin: 0.01
@@ -237,6 +359,8 @@
     main_residence_value: 2_300_000
     high_value_council_tax_surcharge_deferral_eligible: true
   output:
+    # The entered value stands, but there is nothing to defer.
+    high_value_council_tax_surcharge_deferral_eligible: true
     high_value_council_tax_surcharge_deferred: 0
 
 - name: A tenant owes no surcharge and has nothing to defer
