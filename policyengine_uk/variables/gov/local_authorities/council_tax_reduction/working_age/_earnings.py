@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import uk_or_scottish_basic_rate
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
@@ -73,15 +74,7 @@ def _self_employed_net_profit(person, period, parameters, london):
     allowances = income_tax.allowances.personal_allowance.amount + where(
         wales, person("blind_persons_allowance", period), 0
     )
-    # The basic rate is the first band of the rest-of-UK scale (ITA 2007
-    # s. 6(2)) and the second of the Scottish scale, after the starter rate,
-    # as in carers_allowance_earnings.
-    scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
-    basic_rate = where(
-        person("pays_scottish_income_tax", period),
-        scottish_scale.brackets[1].rate(period.start),
-        income_tax.rates.uk.rates[0],
-    )
+    basic_rate = uk_or_scottish_basic_rate(person, period, income_tax.rates)
     notional_tax = basic_rate * max_(0, profit - allowances)
     notional_class_4 = (
         person("ni_class_4_liable", period)
