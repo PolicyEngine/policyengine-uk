@@ -22,9 +22,9 @@ class employer_ni_fixed_employer_cost_change(Variable):
         if not person.simulation.compares_with_current_law:
             return 0
 
-        # Compare the baseline and reformed charge first: where a reform
-        # leaves employer NI alone, no pay changes, and no baseline value is
-        # worked out.
+        # Compare the baseline and reformed charges first: where a reform
+        # leaves employer NI alone, no pay changes, and the only baseline
+        # value worked out is Class 1A.
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
@@ -38,7 +38,21 @@ class employer_ni_fixed_employer_cost_change(Variable):
         t_r = secondary_class_1_threshold(person, period, reform_class_1)
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
-        if r_b == r_r and p_b == p_r and np.array_equal(t_b, t_r):
+        # Each person responds to a change in their own charge, whoever else is
+        # in the simulation: their Class 1A, which can change with the value of
+        # a benefit, or their Class 1 schedule, if their employer pays Class 1
+        # on them at all. A change in the salary sacrifice cap alone gives no
+        # response here. The model assumes that employers spread that cost over
+        # everyone's pay (salary_sacrifice_broad_base_haircut), so a response
+        # by the people who sacrifice would count it twice.
+        liable = person("ni_class_1_secondary_liable", period)
+        schedule_changes = (r_b != r_r) | (p_b != p_r) | (t_b != t_r)
+        baseline_class_1a = person.current_law("ni_class_1a", period)
+        reform_class_1a = person("ni_class_1a", period)
+        charge_changes = (liable & schedule_changes) | (
+            baseline_class_1a != reform_class_1a
+        )
+        if not charge_changes.any():
             return 0
 
         # Calculate the earnings the baseline and reformed employer NI charge.
@@ -80,25 +94,36 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Calculate baseline employer cost
         pen_con_subtracted_b = employer_pension_contributions if p_b else 0
 
-        baseline_employer_ni = r_b * max_(
-            ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b - t_b, 0
+        baseline_employer_ni = (
+            r_b
+            * max_(
+                ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b - t_b, 0
+            )
+            * liable
         )
-        c_b = ni_class_1_income + baseline_employer_ni
+        c_b = ni_class_1_income + baseline_employer_ni + baseline_class_1a
 
         pen_con_subtracted_r = employer_pension_contributions if p_r else 0
 
-        # Calculate new NIC earnings keeping employer cost constant. Solve
-        # c_b = x + r_r * max(x - k_r, 0) for x, the cost before employer NI,
+        # Class 1A does not depend on pay. Take the reform's liability from the
+        # baseline cost, then solve K = x + r_r * max(x - k_r, 0) for x, the
+        # cost before secondary Class 1 contributions,
         # where k_r is the point at which the reformed charge starts: the
         # threshold plus exempt pension contributions, less the NIC-only
         # excess. The cost is continuous and strictly increasing in x, so
-        # x = c_b where c_b is at or below k_r (no reformed charge), and
+        # x = K where K is at or below k_r or the person's age rules out
+        # secondary Class 1 (no reformed charge), and
         # otherwise the linear solution above it. NIC earnings include
         # statutory pay and the excess, so this also holds where pay alone is
         # below a threshold but NIC earnings are above it, and where a reform
         # moves the threshold across a person's earnings.
+        class_1_cost_target = c_b - reform_class_1a
         k_r = pen_con_subtracted_r + t_r - ni_only_earnings_r
-        new_ni_class_1_income = where(c_b <= k_r, c_b, (c_b + r_r * k_r) / (1 + r_r))
+        new_ni_class_1_income = where(
+            ~liable | (class_1_cost_target <= k_r),
+            class_1_cost_target,
+            (class_1_cost_target + r_r * k_r) / (1 + r_r),
+        )
 
         # Find difference in employment income: the reformed pay before this
         # change includes the reform's own salary sacrifice pay terms.
@@ -118,4 +143,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
 
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change.
-        return where(previous_employment_income > 0, interpolated_pay_change, 0)
+        return where(
+            charge_changes & (previous_employment_income > 0),
+            interpolated_pay_change,
+            0,
+        )
