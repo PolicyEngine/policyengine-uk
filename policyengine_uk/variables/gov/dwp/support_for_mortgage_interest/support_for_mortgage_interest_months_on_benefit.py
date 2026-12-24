@@ -15,7 +15,13 @@ class support_for_mortgage_interest_months_on_benefit(Variable):
         "Credit has none. The default of 12 means the wait is over. Enter 0 for "
         "someone whose benefit starts with the year. Someone who already had the "
         "loan on an older benefit and moved to Universal Credit within a month "
-        "does not wait again, so keep 12. The model does not work out the wait "
+        "does not wait again, so keep 12. Since 3 April 2023 a couple also has "
+        "no wait, so keep 12, where they claim Universal Credit together and "
+        "either of them has the loan on Pension Credit, or had it on Pension "
+        "Credit that ended less than a month before. The same goes for a "
+        "claimant whose Universal Credit starts again within six months, or "
+        "whose older benefit starts again within 52 weeks. "
+        "The model does not work out the wait "
         "for someone who moved before it was over: regulation 21(5) sets 273 days "
         "from the start of the older benefit, and GOV.UK says three months over "
         "the two benefits together."
@@ -26,5 +32,6 @@ class support_for_mortgage_interest_months_on_benefit(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2017/725/regulation/2",
         "https://www.legislation.gov.uk/uksi/2017/725/regulation/8",
+        "https://www.legislation.gov.uk/uksi/2017/725/regulation/9",
         "https://www.legislation.gov.uk/uksi/2017/725/regulation/21",
     )
