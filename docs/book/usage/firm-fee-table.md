@@ -3015,10 +3015,10 @@ four-week floor on the unfair dismissal basic award, which needs each employee's
 
 ## The industry checks of 24 December 2026
 
-Four checks (by industry, by payee, by penalty regime, and of Welsh and Northern
-Irish penalties) found rules and fee lines the list did not have. Most of the fixed fees and fixed penalties in the
+Five checks (by industry, by payee, by penalty regime, of Welsh and Northern Irish
+penalties, and of the penalties not yet read in each nation) found rules and fee lines the list did not have. Most of the fixed fees and fixed penalties in the
 first batch, eleven of the twelve items ruled for the second, some in part, and
-most of the items ruled for later in the second and fourth checks are now rows above. A penalty is a
+most of the items ruled for later in the second and fourth checks are now rows above, as are most items of the fifth. A penalty is a
 row only where the law states the sum or a formula and a business is liable;
 where the law gives only a maximum or range, a court, regulator or council
 chooses, or a person is liable, it is documented. These parts are not coded:
@@ -3061,10 +3061,10 @@ chooses, or a person is liable, it is documented. These parts are not coded:
 - **Second check, built later or waiting for a read**: 26 further items were
   ruled for later. The Northern Ireland pass below covers nine of them (seven built,
   two documented), the fourth check two more (the waste carrier penalty and CBT
-  certificate books), and the later-items pass below 11 more. The other four still
-  wait for a person to read the source: the HGV road user levy penalty, the Scottish
-  road works inspection fee, CILEx Regulation fees and the Law Society of Northern
-  Ireland Compensation Fund.
+  certificate books), and the later-items pass below 11 more. The fifth check built the HGV
+  road user levy penalty and the Scottish road works inspection fee. The other two still
+  wait for a person to read the source: CILEx Regulation fees and the Law Society of
+  Northern Ireland Compensation Fund.
 - **Northern Ireland pass (second check)**: NIEA UK ETS charges, HSENI asbestos and
   explosives storage fees, petroleum-spirit, dog breeding and society lottery fees,
   firearms dealer certificates, the fish dealer's licence and the taxi operator
@@ -3105,14 +3105,13 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   greater of a sum and a share of the tax or rateable value), the driver's £130
   Lorry Control penalty, individuals' sums in the marine penalties, daily penalties
   that are maxima, the cap on the rating information daily penalty (the firm
-  enters days within it), Scottish LBTT late payment penalties (not read), and Care
+  enters days within it), and Care
   Inspectorate Wales offences in Schedules 2 to 6 and 5A of WSI 2019/887 (not read).
 - **Second check, not coded within built items**: the P11D(b) and employment-related
   securities late return penalties (the provisions were not read); Pillar Two
   penalties after six months; the Pensions Regulator's escalating daily penalty; DVLA
   clamp, impound and storage fees (the regulations on legislation.gov.uk are shown
-  only as made, with lower sums); the Scottish single-use vapes penalties (the
-  regulations were not read); the charge certificate stage of London LEZ and Scottish
+  only as made, with lower sums); the charge certificate stage of London LEZ and Scottish
   LEZ penalties; the 2007 street works sums before 5 January 2026.
 - **Second check, documented only**: Civil Nuclear Constabulary charges are agreed
   for each nuclear operator, so they are an amount for the firm to supply; no row
@@ -3123,14 +3122,16 @@ chooses, or a person is liable, it is documented. These parts are not coded:
   offences are chosen by the registrar. Platform reporting, ESOS and single source
   contract penalties set only maxima; such regimes are not searched further.
 
-The list will be called checked only when the closed tasks are done (the fixed-sum
-penalty regimes left to read, and a nation pass over every row that is not UK-wide)
-and two further searches on new cuts each find fewer than three new rules to build.
+The list will be called checked only when the closed tasks are done (a text search
+of legislation.gov.uk for fixed and civil penalties, finished for all four nations; the
+search of Great Britain instruments is not finished) and two further searches on new cuts each find fewer than three new rules to build.
 Even then it will be described as checked that many ways, never as complete.
 
-### Ruling 5, batches 3 and 6: environment, product and scheme penalties
+### The fifth check: penalties not yet read in each nation
 
-Built on 24 December 2026 from the fifth check's ruling, after reading each source on legislation.gov.uk:
+Built on 24 December 2026, after reading each source on legislation.gov.uk.
+
+**Environment, product and scheme penalties:**
 
 - Digital waste tracking fixed monetary penalties: England and Wales from 1 October 2026, Northern Ireland from 1 January 2027. Scotland's regulations have no fixed monetary penalty.
 - Packaging producer responsibility fixed monetary penalty, in England, Wales and Northern Ireland. SEPA cannot impose it (reg 122(1)).
@@ -3143,8 +3144,20 @@ Built on 24 December 2026 from the fifth check's ruling, after reading each sour
 - Food: the "Not for EU" marking penalty in Great Britain, and novel foods in England.
 - Offshore environmental fixed monetary penalties at £2,500, £1,000 and £500, with two-thirds for payment within 28 days.
 - Community Infrastructure Levy flat surcharges of £50 and £500.
-- Four listed items now built: the Scottish road works inspection fee (£36 from 1 April 2014, unblocking q32) and the HGV road user levy fixed penalty (£300, unblocking q22; the keeper commits the offence too). Also the biodiversity gain site register false information penalty (£5,000), the estate agent redress scheme penalty charge (£1,000), the trust services fixed monetary penalty (£1,000, or £800 within 21 days) and the wireless telegraphy fixed penalty (£100).
-- Batch 6: Clean Heat Market Mechanism penalties under regs 41 and 45, which the administrator must impose and cannot lower. Care Quality Commission penalty notices: the sums for service providers and the sums not split by person. Health service medicines information penalties: the single £1,000 and the daily sums by income band.
+- The Scottish road works inspection fee (£36 from 1 April 2014), the HGV road user levy fixed penalty (£300; the keeper commits the offence too), the biodiversity gain site register false information penalty (£5,000), the estate agent redress scheme penalty charge (£1,000), the trust services fixed monetary penalty (£1,000, or £800 within 21 days) and the wireless telegraphy fixed penalty (£100).
+- Clean Heat Market Mechanism penalties under regs 41 and 45, which the administrator must impose and cannot lower. Care Quality Commission penalty notices: the sums for service providers and the sums not split by person. Health service medicines information penalties: the single £1,000 and the daily sums by income band.
+
+**HMRC penalties:**
+
+- Late returns and late payment for the annual tax on enveloped dwellings, the soft drinks levy and plastic packaging tax; late Digital Services Tax and interest restriction returns; flat Economic Crime Levy penalties.
+- An unpublished tax strategy, an unnotified uncertain tax treatment, a country-by-country report failure, an unmet information notice, and VAT records not preserved.
+- Flat excise, Insurance Premium Tax and Climate Change Levy penalties; Gift Aid donor intermediary, alcohol wholesaler registration and co-ownership contractual scheme information penalties; tobacco track and trace penalties.
+
+**Scottish and Northern Ireland penalties and charges:**
+
+- Scotland: Revenue Scotland late return, late payment and information penalties and the aggregates tax's fixed penalties; planning, listed building, animal health, road works, nuisance, sunbed, smoke-free premises, horse identification, home report and council tax information penalties; late building warrants.
+- Northern Ireland: street works inspection fee, dilapidation (from 24 February 2027), offender levy, street trading, early payment of tobacco penalties, and the Pensions Regulator notice penalty.
+- Removed, clamped and seized vehicle charges in Scotland, Wales and Northern Ireland.
 
 **Not coded:**
 - The UK ETS penalty for understated emissions. It was removed, because art 48(1) of SI 2020/1265 lets the regulator set a lower sum, and of the art 52 penalties art 48(3)(a) protects only the excess emissions penalty.
@@ -3156,6 +3169,14 @@ Built on 24 December 2026 from the fifth check's ruling, after reading each sour
 - Nature restoration levy surcharges: each is the greater or lower of a share and a sum, so it needs the levy amount.
 - Read but not built in this pass, because some start dates were not verified: vehicles for sale or repair on a road (£100) and abandoned vehicles (£200) in England and Wales, and the operator licence fixed penalties (£300 in Great Britain; £200 or £90 in Northern Ireland).
 - Not coded: the Clean Heat Market Mechanism penalties the administrator may waive or lower (regs 40, 42 to 44 and 46), and the Care Quality Commission sums for registered managers.
+- The Landfill Tax, Aggregates Levy and plastic packaging tax administrative penalties: HMRC may reduce each to any amount, including nil.
+- Dealing in unstamped vaping products: no start date was found for Finance Act 2026 s.125.
+- Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
+- Penalties that are the greater of a sum and a share of the tax, among them the later return penalties for these taxes and parts of the excise and Insurance Premium Tax penalties; and the VAT daily penalty with its £50 minimum.
+- Machine games duty returns, SDLT late payment and alcohol duty under Finance Act 2009 Schedules 55 and 56: no source read shows them in force for that tax.
+- Interest on late Scottish devolved taxes (Bank Rate plus 2.5 points): no series in the model follows Revenue Scotland's timing. The visitor levy's interest formula was not read.
+- Northern Ireland Farm Sustainability Payment reductions, which cut a support payment, and the four-week floor on the Northern Ireland basic award, which applies employee by employee.
+- Rows whose start date was not found begin on the day they were read, so earlier years read 0.
 
 ## Adding a row
 
