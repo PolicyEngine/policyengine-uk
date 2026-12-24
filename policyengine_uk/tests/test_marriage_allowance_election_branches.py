@@ -583,9 +583,9 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
     # it calculated as a copy the branch calculated, under the branch's own
     # name, and an input as that input. A counterfactual made from the branch
     # with earnings set to nil then works out every calculated one again, the
-    # route included. The route's branches (of a household subset) fix the route
-    # as an input and make election branches of their own, which are checked
-    # against their own parent and keep that input.
+    # route included. The route's branches (of a household subset) hold the route
+    # they compare as a value they calculated, and make election branches of
+    # their own, which are checked against their own parent.
     year = 2026
     when = as_period(year)
     simulation = Simulation(situation=situation([ELECTING_COUPLE[0], TRADER], year))
@@ -670,9 +670,7 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
         } <= calculated, name
     for name, direct, calculated, kept, route_kept in inspected.values():
         assert not kept, (name, sorted(kept))
-        # Only the route's own branches give their election branches a route
-        # fixed as an input.
-        assert route_kept == (not direct), name
+        assert not route_kept, name
 
 
 def test_each_branch_represents_an_election_the_couple_could_make(monkeypatch):
