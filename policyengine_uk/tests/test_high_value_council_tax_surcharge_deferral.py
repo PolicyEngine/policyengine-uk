@@ -5,8 +5,13 @@ April 2026, para. 1.13). Net income there is hbai_household_net_income, which
 does not deduct the surcharge, so the test does not depend on its own result.
 
 A reform that removes the surcharge itself leaves nothing to defer.
+
+Both limits hold to the penny, however many amounts make up the total.
 """
 
+import random
+
+import numpy as np
 import pytest
 from policyengine_core.parameters import Parameter, ParameterNode
 from policyengine_core.reforms import Reform
@@ -138,3 +143,86 @@ def test_removing_the_surcharge_leaves_nothing_to_defer(reform, entered, deferre
     if not entered:
         eligible = value(sim, "high_value_council_tax_surcharge_deferral_eligible")
         assert eligible == (deferred > 0)
+
+
+def split(rng, total, parts):
+    """Whole pence that add up to ``total``, at random."""
+    cuts = sorted(rng.randint(0, total) for _ in range(parts - 1))
+    return [end - start for start, end in zip([0, *cuts], [*cuts, total])]
+
+
+def couples(homes):
+    """One couple aged 50 for each home, from (home, first, second) amounts in
+    pence."""
+    people, benunits, households = {}, {}, {}
+    for i, (home, *adults) in enumerate(homes):
+        members = [f"a{i}", f"b{i}"]
+        for name, amounts in zip(members, adults):
+            people[name] = {
+                "age": {YEAR: 50},
+                **{key: {YEAR: pence / 100} for key, pence in amounts.items()},
+            }
+        benunits[f"u{i}"] = {"members": members}
+        households[f"h{i}"] = {
+            "members": members,
+            "region": {YEAR: "LONDON"},
+            "tenure_type": {YEAR: "OWNED_OUTRIGHT"},
+            "main_residence_value": {YEAR: 2_300_000},
+            **{key: {YEAR: pence / 100} for key, pence in home.items()},
+        }
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+
+
+def test_many_kinds_of_income_meet_the_limit_to_the_penny():
+    rng = random.Random(2492)
+    kinds = [
+        "employment_income",
+        "statutory_sick_pay",
+        "private_pension_income",
+        "savings_interest_income",
+        "other_investment_income",
+        "dividend_income",
+    ]
+    homes, within = [], []
+    for i in range(400):
+        # £35,000.00 or £35,000.01 between the two, with savings over the limit.
+        # Half of the first adult's pay also covers expenses that come off it.
+        first, second = split(rng, 3_500_000 + i % 2, 2)
+        first = dict(zip(kinds, split(rng, first, 6)))
+        expenses = rng.randint(0, 500_000) if i % 4 > 1 else 0
+        first["employment_income"] += expenses
+        first["employment_expenses"] = expenses
+        second = dict(zip(kinds, split(rng, second, 6)))
+        homes.append(({"savings": 10_000_000}, first, second))
+        within.append(i % 2 == 0)
+    eligible = couples(homes).calculate(
+        "high_value_council_tax_surcharge_deferral_eligible", YEAR
+    )
+    np.testing.assert_array_equal(eligible, within)
+
+
+def test_isas_and_savings_meet_the_limit_to_the_penny():
+    rng = random.Random(2171)
+    homes, within = [], []
+    for i in range(400):
+        # Each Lifetime ISA counts at 75%, to the nearest penny (halves up).
+        lifetime = [rng.randint(0, 900_000) for _ in range(2)]
+        cash = [rng.randint(0, 100_000) for _ in range(2)]
+        counted = sum((3 * pence + 2) // 4 for pence in lifetime) + sum(cash)
+        savings = 1_600_000 + i % 2 - counted
+        adults = [
+            {
+                "employment_income": 5_000_000,
+                "lifetime_isa_balance": balance,
+                "cash_isa_balance": cash_balance,
+            }
+            for balance, cash_balance in zip(lifetime, cash)
+        ]
+        homes.append(({"savings": savings}, *adults))
+        within.append(i % 2 == 0)
+    eligible = couples(homes).calculate(
+        "high_value_council_tax_surcharge_deferral_eligible", YEAR
+    )
+    np.testing.assert_array_equal(eligible, within)
