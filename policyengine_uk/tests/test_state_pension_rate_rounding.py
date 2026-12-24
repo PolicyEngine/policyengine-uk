@@ -303,8 +303,7 @@ def test_without_rounding_the_projection_is_the_unrounded_uprating():
         level = weekly(parameters, path, LAST_PUBLISHED)
         for year in PROJECTED:
             level *= 1 + triple_lock(parameters, year)
-            # Each year's product is kept to £0.000001.
-            assert weekly(parameters, path, year) == pytest.approx(level, abs=1e-5)
+            assert weekly(parameters, path, year) == pytest.approx(level, abs=1e-8)
 
 
 # 7. A changed triple lock rate or index moves the projection.

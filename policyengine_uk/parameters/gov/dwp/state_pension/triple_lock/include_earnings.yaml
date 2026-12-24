@@ -11,7 +11,7 @@ values:
   # earnings (earnings_path_guarantee). Announced at Budget 2026, not yet law.
   2030-04-01: false
 metadata:
-  documentation: Changes take effect through Scenario(parameter_changes=...), which rebuilds the uprating rates; a reform dictionary changes this parameter but not the rates.
+  documentation: A change rebuilds the uprating rates, whether it comes through Scenario(parameter_changes=...) or a reform dictionary.
   unit: bool
   label: Include average earnings in triple lock
   reference:
