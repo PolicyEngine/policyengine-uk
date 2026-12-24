@@ -40,6 +40,9 @@ class uc_benefit_cap_reduction(Variable):
         welfare_benefits = benunit("uc_benefit_cap_welfare_benefits", period)
         excess = max_(welfare_benefits - benunit("uc_benefit_cap", period), 0)
         reduction = max_(excess - benunit("uc_childcare_element", period), 0)
-        has_award = benunit("universal_credit_pre_benefit_cap", period) > 0
+        award = benunit("universal_credit_pre_benefit_cap", period)
         share = benunit("benefit_cap_share_of_year_in_operation", period)
-        return where(has_award, reduction * share, 0)
+        # In a part year the cap can take at most that share of the award, so
+        # limit the reduction to the award before taking the share.
+        part_year = min_(reduction, award) * share
+        return where(award > 0, where(share < 1, part_year, reduction), 0)
