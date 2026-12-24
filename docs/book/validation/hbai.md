@@ -24,7 +24,7 @@ The table below shows how the HBAI income components map to PolicyEngine variabl
 | Usual net earnings from employment |`employment_income` |
 | Profit or loss from self-employment (losses are treated as a negative income) | `self_employment_income`, less `trading_loss`|
 | Income received from dividends (from FYE 2022) |`dividend_income`|
-| State support - all benefits and tax credits |`hbai_benefits`, less its student support (`childcare_grant`, `parents_learning_allowance`, `adult_dependants_grant`, `travel_grant`, `disabled_students_allowance` and `bursary_fund_16_to_19`), plus `council_tax_benefit` and `scottish_child_payment`|
+| State support - all benefits and tax credits |`hbai_benefits`, less `healthy_start_vouchers_in_income` (counted below as income in kind) and its student support (`childcare_grant`, `parents_learning_allowance`, `adult_dependants_grant`, `travel_grant`, `disabled_students_allowance` and `bursary_fund_16_to_19`), plus `council_tax_benefit` and `scottish_child_payment`|
 | Income from occupational and private pensions |`private_pension_income` (includes occupational pension income)|
 | Investment income |`dividend_income`, `savings_interest_income`, `other_investment_income`, `property_income_after_finance_costs`|
 | Maintenance payments |`maintenance_income`, `spousal_maintenance_income`|
@@ -111,11 +111,11 @@ Each of the variables above is either derived from other variables, or is a dire
 | `dividend_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
 | `hbai_benefits` | Various | Different benefits use different uprating indices, mostly gov.economic_assumptions.indices.obr.consumer_price_index |
 | `private_pension_income` | gov.economic_assumptions.indices.obr.private_pension_index | Uprated based on OBR private pension index |
-| `savings_interest_income` | gov.economic_assumptions.indices.obr.per_capita.gdp, or gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income | Uprated based on OBR per capita GDP projections. A dataset that declares the `obr_savings_income_2022_2025` rule uses the OBR's savings income forecast per person from 2022-23 to 2025-26. |
+| `savings_interest_income` | gov.economic_assumptions.indices.obr.per_capita.gdp, or gov.economic_assumptions.yoy_growth.obr.per_capita.savings_income | A projected dataset uses OBR per capita GDP. If it declares the `obr_savings_income_2022_2025` rule, it uses the OBR's savings income forecast per person from 2022-23 to 2025-26. A single-household calculation uses gov.economic_assumptions.indices.ons.household_interest_income. |
 | `property_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
 | `maintenance_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
 | `spousal_maintenance_income` | gov.economic_assumptions.indices.obr.per_capita.gdp | Uprated based on OBR per capita GDP projections |
-| `student_payments` | Not uprated directly | Currently no specific uprating for student payments |
+| `education_maintenance_allowance` | Not uprated directly | Calculated from the scheme's rules and the facts supplied for the person |
 | `free_school_meals` | gov.economic_assumptions.indices.obr.consumer_price_index | Uprated based on CPI inflation |
 | `free_school_fruit_veg` | gov.economic_assumptions.indices.obr.consumer_price_index | Uprated based on CPI inflation |
 | `free_school_milk` | gov.economic_assumptions.indices.obr.consumer_price_index | Uprated based on CPI inflation |
