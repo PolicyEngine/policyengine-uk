@@ -165,7 +165,15 @@ STATUTORY_PAY = [
 # Family benefits counted in gross income, held at zero so the oracle knows
 # each family's gross income.
 OTHER_FAMILY_BENEFITS = ["child_tax_credit", "working_tax_credit", "child_benefit"]
-SYSTEM = CountryTaxBenefitSystem()
+
+
+@lru_cache(maxsize=None)
+def module_system():
+    """This module's own tax-benefit system, which some tests change and
+    restore. It is built on first use, not at import: a system built at import
+    stays in every pytest worker for the whole run (see "Garbage collection" in
+    conftest.py)."""
+    return CountryTaxBenefitSystem()
 
 
 def for_years(situation, years):
@@ -465,7 +473,7 @@ def aggregate(individual, persons, couple, benunit_count, each_member):
 def test_non_dependant_deduction_invariants(population, year, explicit_uc_claimants):
     sim, persons = build(population, year, explicit_uc_claimants=explicit_uc_claimants)
     r = calculate(sim, year)
-    p = SYSTEM.parameters(str(year))
+    p = module_system().parameters(str(year))
     hb = p.gov.dwp.housing_benefit.non_dep_deduction
     hb_lowest, hb_top = hb.amount.amounts[0] * WEEKS, hb.amount.amounts[-1] * WEEKS
     # Each applicant's scheme follows its own family; the applicant is each
@@ -811,7 +819,7 @@ def test_band_edges_are_inclusive(scale_name, years):
     country = "ENGLAND" if scale_name == "HOUSING_BENEFIT" else scale_name
     edges_by_year = {}
     for year in years:
-        p = SYSTEM.parameters(str(year))
+        p = module_system().parameters(str(year))
         if scale_name == "HOUSING_BENEFIT":
             scale = p.gov.dwp.housing_benefit.non_dep_deduction.amount
         else:
@@ -887,7 +895,7 @@ def test_ctr_scales_match_enacted_sums():
             # PolicyEngine UK reads parameters at 30 April from 2015; earlier
             # years are read at that date directly.
             instant = str(year) if year >= 2015 else f"{year}-04-30"
-            node = SYSTEM.parameters(instant)
+            node = module_system().parameters(instant)
             for part in entry["parameter"].split("."):
                 node = getattr(node, part)
             assert list(node.thresholds) == pytest.approx(row["thresholds"]), (
@@ -945,12 +953,12 @@ def capped_universal_credit(sim, year):
     return universal_credit_award(sim.populations["benunit"], year)
 
 
-def core_simulation(situation, year, system=SYSTEM, trace=False):
+def core_simulation(situation, year, system=None, trace=False):
     """A simulation on a tax-benefit system built once for the module."""
     from policyengine_core.simulations import Simulation as CoreSimulation
 
     return CoreSimulation(
-        tax_benefit_system=system,
+        tax_benefit_system=module_system() if system is None else system,
         situation=situation,
         default_input_period=year,
         default_calculation_period=year,
@@ -1024,14 +1032,14 @@ def test_capped_universal_credit_matches_the_model(families, year):
         return np.asarray(sim.calculate("universal_credit", year))
 
     current_law = check()
-    floor = SYSTEM.parameters.get_child(PROTECTED_FLOOR)
+    floor = module_system().parameters.get_child(PROTECTED_FLOOR)
     floor.update(period=str(year), value=0.85)
-    SYSTEM.reset_parameter_caches()
+    module_system().reset_parameter_caches()
     try:
         floored = check()
     finally:
         floor.update(period=str(year), value=0.0)
-        SYSTEM.reset_parameter_caches()
+        module_system().reset_parameter_caches()
     assert np.all(floored >= current_law - 0.01)
 
 
@@ -1065,16 +1073,17 @@ def scaled_award_system():
                 type("universal_credit", (current_law,), dict(formula=formula))
             )
 
-    return ScaledAward(SYSTEM)
+    return ScaledAward(module_system())
 
 
 @pytest.fixture(scope="module", autouse=True)
 def release_scaled_award_system():
-    # The system also keeps its last simulation alive. Clear the cache after
-    # this module's last test, so the system doesn't stay in memory for the
-    # rest of the test process.
+    # A system also keeps its last simulation alive. Clear the caches after
+    # this module's last test, so neither system stays in memory for the rest
+    # of the test process.
     yield
     scaled_award_system.cache_clear()
+    module_system.cache_clear()
 
 
 AWARD_YEAR = 2025
@@ -1212,7 +1221,9 @@ def test_deduction_follows_a_reformed_award(households):
         )
     # Reg 74(1)(a), (2): the non-dependant works 20 hours and has no other
     # income, so the deduction is the band of wages plus the award.
-    scale = SYSTEM.parameters(str(year)).gov.dwp.housing_benefit.non_dep_deduction
+    scale = (
+        module_system().parameters(str(year)).gov.dwp.housing_benefit.non_dep_deduction
+    )
     deductions = np.asarray(
         reformed.calculate("housing_benefit_non_dep_deductions", year)
     )
