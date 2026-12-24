@@ -243,9 +243,9 @@
     # allowance, 1,430 x 20% = 286. The profit adds 3,461.70. Class 4
     # charged: 145.80.
     council_tax_reduction_tax_deduction: 3_607.50
-    # 15,000 - 3,607.50, plus Universal Credit 7,190.20 and Child Benefit
-    # (27.05 + 17.90) x 52 = 2,337.40. The interest is not counted.
-    council_tax_reduction_applicable_income: 20_920.10
+    # 15,000 - 3,607.50, plus Universal Credit 7,190.20. The interest and the
+    # Child Benefit are not counted (reg 57(1) lists neither).
+    council_tax_reduction_applicable_income: 18_582.70
 
 - name: Scotland's working-age scheme counted Class 2 in the notional deduction before 2024-25
   period: 2023
@@ -888,9 +888,8 @@
     # 19,152.21.
     CB_HITC: [560, 0, 0]
     council_tax_reduction_tax_deduction: 19_152.21
-    # The model counts the pay and the Child Benefit: 64,999 + 2,337.40 -
-    # 19,152.21.
-    council_tax_reduction_applicable_income: 48_184.19
+    # The model counts the pay and not the Child Benefit: 64,999 - 19,152.21.
+    council_tax_reduction_applicable_income: 45_846.79
     council_tax_reduction_devolved_working_age: true
 
 - name: Scotland's working-age deduction passes a Child Benefit charge step through at pay of 65,000
@@ -925,8 +924,8 @@
     # gives 24 of that.
     CB_HITC: [584, 0, 0]
     council_tax_reduction_tax_deduction: 19_176.65
-    # 65,000 + 2,337.40 - 19,176.65.
-    council_tax_reduction_applicable_income: 48_160.75
+    # 65,000 - 19,176.65.
+    council_tax_reduction_applicable_income: 45_823.35
     council_tax_reduction_devolved_working_age: true
 
 - name: A pound of untaxed interest leaves a pensioner's supplied tax unchanged
@@ -995,7 +994,8 @@
   # Paras 61(3)(b) and 62. The 6,000 profit bears no notional tax or
   # contributions, and the 8,000 pension alone is below 12,570. The tax
   # charged is 20% x (14,000 - 12,570) = 286. The bill is Westminster's Band F
-  # charge for 2026-27.
+  # charge for 2026-27. The couple's allowance is 150.15 x 52 = 7,807.80, so
+  # the reduction is 1,513.56 - 20% x (14,000 - 7,807.80) = 275.12.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1021,6 +1021,7 @@
   output:
     income_tax: [286, 0]
     council_tax_reduction_tax_deduction: 0
+    council_tax_reduction: 275.12
 
 - name: Westminster allows a blind trader only the personal allowance against profit
   # Para 62(1)(b) of the default scheme: ITA 2007 ss. 35 to 37. Tax

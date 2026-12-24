@@ -105,7 +105,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "never negative, plus T(E, U) when the claim includes wages "
         "but no trade, or T(E, S, U) otherwise. Setting U, or a disregarded "
         "pension, to nil keeps the income-tested reliefs of T(E) or T(E, S), "
-        "so it cannot create a relief. This is the tax on other income "
+        "so it cannot create a relief. The tax on earnings and on other "
+        "income together cannot exceed T, which a supplied amount can set "
+        "below the calculated tax. T(E, U) or T(E, S, U) is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -397,9 +399,12 @@ class council_tax_reduction_tax_deduction(Variable):
             tax_on_other_counted_income = zeros
             england_and_wales_notional = zeros
         notional = where(scotland, scottish_notional, england_and_wales_notional)
-        pensioner_deduction = (
-            tax_on_employed_earnings + tax_on_other_counted_income + notional + class_1
+        # A supplied assessment can disagree with the calculated one. The
+        # schemes disregard tax payable, so never deduct more than that.
+        income_tax_payable = min_(
+            tax_on_employed_earnings + tax_on_other_counted_income, max_(0, tax)
         )
+        pensioner_deduction = income_tax_payable + notional + class_1
 
         return select(
             [with_universal_credit, without_universal_credit, pensioner_scheme],
