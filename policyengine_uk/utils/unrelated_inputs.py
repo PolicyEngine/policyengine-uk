@@ -25,7 +25,7 @@ from contextvars import ContextVar
 
 import numpy as np
 from policyengine_core.enums import EnumArray
-from policyengine_core.errors import CycleError
+from policyengine_core.errors import CycleError, SpiralError
 from policyengine_core.periods import period as period_
 
 ATTRIBUTE = "_unrelated_omissions"
@@ -114,7 +114,8 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
                         rows[list(indices)] = True
                 # Each axis cell repeats the prototype in row order.
                 rows = np.tile(rows, population.count // prototypes)
-                missing = ~np.isin(household, household[rows])
+                # A group without members belongs to no household.
+                missing = ~np.isin(household, household[rows]) & (household >= 0)
                 if missing.any() and not missing.all():
                     omissions["default", stored] = missing
             if omissions:
@@ -246,8 +247,13 @@ def _value_without_input(simulation, variable, holder, period):
     period: its formula, or else an earlier input grown by its index or
     carried over, as core does. None where it would be the default, which is
     what the stored input already holds."""
-    simulation._check_for_cycle(variable.name, period)
-    value = simulation._run_formula(variable, holder.population, period)
+    try:
+        simulation._check_for_cycle(variable.name, period)
+        value = simulation._run_formula(variable, holder.population, period)
+    except SpiralError:
+        # As core does: a variable that looks back through itself without
+        # finding an input is its default.
+        return None
     if value is None:
         # Which other periods hold inputs decides this, so an input set for
         # any of them can change it.
