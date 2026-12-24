@@ -49,6 +49,10 @@ def add_uk_total_growth(parameters: ParameterNode) -> ParameterNode:
                     ),
                     "values": values,
                     "metadata": {
+                        # Anchor the index at 1 on 1 January of the year
+                        # before, so it includes the first growth, as the
+                        # index of the column it sums does (#2692).
+                        "index_base_year": first - 1,
                         "unit": "/1",
                         "label": label,
                     },
