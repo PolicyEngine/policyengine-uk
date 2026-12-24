@@ -16,6 +16,8 @@ stops:
   - best_start_expected_babies
   - best_start_foods_pregnancy_paid_weeks
   - best_start_pregnancy_weeks
+  - is_before_child_benefit_terminal_date
+  - is_in_child_benefit_extension_period
   - lifetime_isa_withdrawals
   - lifetime_isa_withdrawals_towards_first_home
   - tax_free_childcare_on_adoption_leave
@@ -503,8 +505,6 @@ known_faults:
     - ema_qualifying_bonus_count
     - is_about_to_start_paid_work
     - is_approved_foster_parent_without_placement
-    - is_before_child_benefit_terminal_date
-    - is_in_child_benefit_extension_period
     - is_in_child_tax_credit_extension_period
     - is_in_first_year_of_apprenticeship
     - is_newly_self_employed

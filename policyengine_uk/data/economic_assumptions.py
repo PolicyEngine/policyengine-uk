@@ -228,7 +228,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # belongs to the year its first assessment period starts (#1912). A pregnancy
 # and a Lifetime ISA withdrawal happen once, so their inputs pay or charge only
 # in the year they are given for. A start-up period, an adopter's first year, a
-# foster child under 1 and leave from work last about a year at most. An input here that has no formula reads as its
+# foster child under 1 and leave from work last about a year at most. Child
+# Benefit after leaving education lasts some weeks. An input here that has no formula reads as its
 # default in any other year (Simulation._run_formula).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
@@ -237,6 +238,8 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "best_start_pregnancy_weeks",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "is_before_child_benefit_terminal_date",
+        "is_in_child_benefit_extension_period",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
         "tax_free_childcare_on_adoption_leave",
