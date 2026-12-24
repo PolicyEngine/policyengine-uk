@@ -1,7 +1,7 @@
 # Model baseline
 
 ```{note}
-PolicyEngine UK models the UK tax and benefit system as of 2025, incorporating major reforms from 2020-2025. This page documents the key policy changes by year, working backwards from 2025, showing how each reform is implemented in the codebase.
+PolicyEngine UK models the UK tax and benefit system year by year, including the 2026-27 rates. This page documents announced policy to 2030-31 and the key policy changes from 2025 back to 2020, showing how each reform is implemented in the codebase. A fiscal year takes most parameters' values on 30 April, so many changes made later in a year first reach the next year's results.
 ```
 
 ## Announced policy to 2030-31
@@ -20,17 +20,17 @@ The government increased the [employer National Insurance rate from 13.8% to 15%
 
 ### Universal Credit rebalancing
 
-Parliament passed legislation to implement Universal Credit rebalancing reforms, with the [rebalancing switch activated in fiscal year 2025-26](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/rebalancing/active.yaml#L3). The reforms include [graduated standard allowance uplifts](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/rebalancing/standard_allowance_uplift.yaml) above inflation: 2.3% in 2026-27, 3.1% in 2027-28, 4.0% in 2028-29, and 4.8% in 2029-30. A [new health element of £217.26](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/rebalancing/new_claimant_health_element.yaml#L3) applies to most new claimants in fiscal year 2026-27, while existing health-element claimants keep the combined value of their standard allowance and health element at least in line with CPI.
+Parliament passed legislation to implement Universal Credit rebalancing reforms, with a [rebalancing switch](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/rebalancing/active.yaml#L3) that is on in the baseline. The reforms take effect in fiscal year 2026-27. They include [graduated standard allowance uplifts](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/rebalancing/standard_allowance_uplift.yaml) above inflation: 2.3% in 2026-27, 3.1% in 2027-28, 4.0% in 2028-29, and 4.8% in 2029-30. A [new health element of £217.26](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/rebalancing/new_claimant_health_element.yaml#L3) applies to most new claimants from fiscal year 2026-27, while existing health-element claimants keep the combined value of their standard allowance and health element at least in line with CPI.
 
 ### Benefit uprating
 
-Annual benefit uprating applied 4.1% increases to state pensions and 1.7% to working-age benefits, implemented through the [standard uprating mechanism](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/benefit_uprating_cpi.yaml).
+Annual benefit uprating applied 4.1% increases to state pensions and 1.7% to working-age benefits. The parameter files hold the published 2025-26 rates. The [benefit uprating index](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/benefit_uprating_cpi.yaml) projects working-age benefits after their last published rates, and the triple lock projects state pensions.
 
 ## 2024 reforms
 
-### Autumn Statement 2023
+### National Insurance cuts from April 2024
 
-The government announced further National Insurance cuts, reducing the [employee main rate from 10% to 8%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employee/main.yaml) and the [self-employed Class 4 rate from 9% to 6%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_4/rates/main.yaml) in fiscal year 2024-25. [Class 2 National Insurance contributions were abolished](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/hmrc/national_insurance/class_2/flat_rate.yaml#L51-L56) for self-employed people, with the flat rate set to £0 in fiscal year 2024-25.
+The National Insurance Contributions (Reduction in Rates) Act 2024 cut the [employee main rate from 10% to 8%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employee/main.yaml) and the [self-employed Class 4 rate from 9% to 6%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_4/rates/main.yaml) in fiscal year 2024-25. The 2023 Act of the same name, from Autumn Statement 2023, [abolished compulsory Class 2 National Insurance contributions](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/hmrc/national_insurance/class_2/flat_rate.yaml#L51-L56) for self-employed people, with the flat rate set to £0 in fiscal year 2024-25.
 
 ### Capital gains tax changes (Autumn Budget 2024)
 
@@ -42,7 +42,7 @@ The government increased the [child benefit high income tax charge threshold fro
 
 ### Autumn Statement 2023 (Employee NI cut)
 
-An initial National Insurance cut reduced the [employee main rate from 12% to 10%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employee/main.yaml) in fiscal year 2024-25.
+The first National Insurance cut reduced the [employee main rate from 12% to 10%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employee/main.yaml) from 6 January 2024. The model reads each year's rate at 30 April, so 2023-24 keeps 12% and 2024-25 has 8%.
 
 ## 2023 reforms
 
@@ -54,15 +54,15 @@ The government reduced the [additional rate income tax threshold from £150,000 
 
 ### Spring Statement 2022
 
-The government announced an increase in the [National Insurance primary threshold from £9,880 to £12,570](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/thresholds/primary_threshold.yaml), aligning it with the personal allowance in fiscal year 2022-23.
+The government announced an increase in the [National Insurance primary threshold from £9,880 to £12,570](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/thresholds/primary_threshold.yaml), aligning it with the personal allowance from 6 July 2022. The model reads the threshold at 30 April, so 2022-23 keeps £9,880 and £12,570 applies from 2023-24.
 
 ### Autumn Budget 2021 (Health and Social Care Levy)
 
-The Health and Social Care Levy Act 2021 raised the [employee main rate from 12% to 13.25%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employee/main.yaml) and the [employer rate from 13.8% to 15.05%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employer.yaml) for fiscal year 2022-23. The Health and Social Care Levy (Repeal) Act 2022 restored 12% and 13.8% for earnings paid from 6 November 2022. The model reads each fiscal year's rates at 30 April, so 2022-23 carries the levy rates for the whole year ([#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807)).
+The Health and Social Care Levy Act 2021 raised the [employee main rate from 12% to 13.25%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employee/main.yaml) and the [employer rate from 13.8% to 15.05%](https://github.com/PolicyEngine/policyengine-uk/blob/e1601dbe4feb15e71d0d59b7a57f9d860741c068/policyengine_uk/parameters/gov/hmrc/national_insurance/class_1/rates/employer.yaml) for fiscal year 2022-23. The Health and Social Care Levy (Repeal) Act 2022 restored 12% and 13.8% for earnings paid from 6 November 2022. The model reads these two rates at 30 April, so 2022-23 carries the levy rates for the whole year ([#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807)). The employee rate above the upper earnings limit does change in November 2022, and people marked as full-year category A directors pay HMRC's annual director rates for 2022-23.
 
 ### Mini-Budget 2022 (September)
 
-The government announced increases to [stamp duty nil rate thresholds](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/hmrc/stamp_duty/residential/purchase/main/subsequent.yaml), raising the main threshold from £125,000 to £250,000 and the first-time buyer threshold to £425,000.
+The government announced increases to [stamp duty nil rate thresholds](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/hmrc/stamp_duty/residential/purchase/main/subsequent.yaml), raising the main threshold from £125,000 to £250,000 and the first-time buyer threshold from £300,000 to £425,000. The model reads the thresholds at 30 April, so they apply in 2023-24 and 2024-25.
 
 ### Cost of living support
 
@@ -76,25 +76,25 @@ Following the energy crisis, the government introduced an [Energy Price Guarante
 
 ### Autumn Budget 2021
 
-The government reduced the [Universal Credit taper rate from 63% to 55%](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/means_test/reduction_rate.yaml#L5) and increased [work allowances by £500 annually](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/means_test/work_allowance.yaml#L39) in fiscal year 2021-22.
+The government reduced the [Universal Credit taper rate from 63% to 55%](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/means_test/reduction_rate.yaml#L5) and increased [work allowances by £500 annually](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/means_test/work_allowance.yaml#L39) from 24 November 2021. The model reads both at 30 April, so they apply from 2022-23.
 
 ### End of COVID-19 support
 
-The government ended the [Universal Credit £20 weekly uplift](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml) in fiscal year 2021-22, with rates reducing from the elevated 2020-21 levels.
+The government ended the [Universal Credit £20 weekly uplift](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml) in October 2021. The model reads the standard allowance at 30 April, so 2021-22 keeps the uplift for the whole year.
 
 ### Stamp duty holiday extension
 
-The government extended the stamp duty holiday with [phased withdrawal of the nil rate increases](https://www.legislation.gov.uk/ukpga/2021/26/section/87/enacted) during fiscal year 2021-22.
+The government extended the stamp duty holiday with [phased withdrawal of the nil rate increases](https://www.legislation.gov.uk/ukpga/2021/26/section/87/enacted) during fiscal year 2021-22. The model reads the thresholds at 30 April, so 2021-22 has the £500,000 nil rate for the whole year.
 
 ## 2020 reforms
 
 ### Summer Economic Update (July 2020)
 
-The government introduced a [stamp duty holiday with nil rates up to £500,000](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/hmrc/stamp_duty/residential/purchase/main/subsequent.yaml#L26) in fiscal year 2020-21 to support the housing market.
+The government introduced a [stamp duty holiday with nil rates up to £500,000](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/hmrc/stamp_duty/residential/purchase/main/subsequent.yaml#L26) from 8 July 2020 to support the housing market. The model reads the thresholds at 30 April, so 2020-21 keeps the £125,000 nil rate.
 
 ### COVID-19 response (March 2020)
 
-Emergency measures included a [£20 weekly increase to Universal Credit standard allowances](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml#L8) and other working-age benefits in fiscal year 2020-21.
+Emergency measures included a [£20 weekly increase to Universal Credit standard allowances](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/standard_allowance/amount.yaml#L8) and a similar increase to the Working Tax Credit basic element in fiscal year 2020-21.
 
 ## Current baseline (2025)
 
@@ -107,7 +107,7 @@ Key features:
 - **National Insurance**: 8% employee rate, 15% employer rate, 6% self-employed rate
 - **Capital gains tax**: 18%/24% main rates with £3,000 annual exempt amount; 14% on Business Asset Disposal Relief gains, 18%/24% on residential property gains and a flat 32% on carried interest
 - **Universal Credit**: 55% taper rate with rebalancing reforms active
-- **Benefits**: Standard uprating with targeted cost of living support for 2022
+- **Benefits**: Standard uprating with targeted cost of living support for 2022-23 and 2023-24
 
 ## What is not modelled
 
@@ -116,15 +116,15 @@ The model does not include several announced reforms and tax policies that are e
 ```
 
 Notable exclusions:
-- **PIP reform announced in Autumn Statement 2023**: The government announced reforms to Personal Independence Payment assessments and eligibility criteria, phasing out 25% of claimants between 2025-29. These reforms are [defined as a scenario](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/scenarios/pip_reform.py) but not included in the baseline model
+- **PIP reform**: An illustrative cut that removes Personal Independence Payment from a share of claimants, rising from 0% in 2025 to 25% in 2029, is [defined as a scenario](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/scenarios/pip_reform.py) but is not in the baseline model
 - **Non-domiciled taxation changes**: Remittance basis abolition and four-year exemption regime from fiscal year 2025-26 are not modelled
 - **Non-UK resident stamp duty surcharge**: 2% additional rate from fiscal year 2021-22 is not modelled
-- **Some devolved tax policies**: Beyond property transaction taxes, other devolved policies may have limited coverage
+- **Some devolved policies**: The model covers Scottish and Welsh income tax rates, property transaction taxes and Scottish benefits such as the Scottish Child Payment; other devolved policies may have limited coverage
 
-All parameter values include references to primary legislation and can be found in the [PolicyEngine UK parameters directory](https://github.com/PolicyEngine/policyengine-uk/tree/master/policyengine_uk/parameters).
+Parameter values can be found in the [PolicyEngine UK parameters directory](https://github.com/PolicyEngine/policyengine-uk/tree/main/policyengine_uk/parameters). Most files cite legislation or another source.
 
 ## Parameter cache ownership
 
 The UK tax-benefit system initializes Core state and installs parameter trees through Core's public operations. The existing `reset_parameter_caches()` method clears dated views on the system, the root and descendant parameter nodes without replacing the live tree or its leaves. Parameter processing retains its statutory timelines, baseline, structural reform nodes and rollback behavior; this change does not alter policy values or reform timing.
 
-The selected operations are available at the existing Core minimum version, 3.32.27, and in the locked 3.33.2 release, so this parameter-only migration does not change the dependency or lockfile. It implements part of [issue #2175](https://github.com/PolicyEngine/policyengine-uk/issues/2175). Supplied-input tracking, model-value provenance and clone, deletion and rebuild compatibility remain separate work. Those compatibility paths are retained, including the distinction between an amount supplied by a user and one stored by the model.
+The selected operations are available at the Core minimum version set in `pyproject.toml`. This parameter-only migration implements part of [issue #2175](https://github.com/PolicyEngine/policyengine-uk/issues/2175). Supplied-input tracking, model-value provenance and clone, deletion and rebuild compatibility remain separate work. Those compatibility paths are retained, including the distinction between an amount supplied by a user and one stored by the model.
