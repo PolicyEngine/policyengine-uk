@@ -1754,8 +1754,10 @@
     housing_benefit_special_earnings_disregard_eligible: false
     housing_benefit_special_earnings_disregard: 520
 - name: Working-age couple who receive PIP keep the £20 disregard when patient-attributed carers remove the premium
-  # Receipt of PIP gives the disability premium (SR 2006/405 Sch 4 para 13(1)(a)
-  # and SI 2006/213 Sch 3 para 13(1)(a)), whoever cares for the couple.
+  # The shared premium supplies the £20 here. The model gives no disability
+  # premium for a PIP award alone, though receipt of PIP gives one in law
+  # (SR 2006/405 Sch 4 para 13(1)(a)) unless the claimant has limited capability
+  # for work (para 13(9)).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1783,6 +1785,7 @@
   output:
     housing_benefit_pension_age_regulations_apply: false
     is_couple: true
+    disability_premium: 0
     severe_disability_premium: 8_949.20
     housing_benefit_severe_disability_premium: 0
     housing_benefit_special_earnings_disregard_eligible: true
@@ -1810,3 +1813,32 @@
     disability_premium: 0
     housing_benefit_special_earnings_disregard_eligible: true
     housing_benefit_special_earnings_disregard: 1_040
+- name: Working-age couple in an unknown country get no £20 disregard from a pension-age premium
+  # The supplied amount is not in their applicable amount, so it doesn't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+      person2:
+        age: 58
+    benunits:
+      benunit:
+        members: [person1, person2]
+        pension_age_severe_disability_premium: 100
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: UNKNOWN
+        region: UNKNOWN
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_couple: true
+    disability_premium: 0
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 100
+    benefits_premiums: 0
+    housing_benefit_special_earnings_disregard_eligible: false
+    housing_benefit_special_earnings_disregard: 520

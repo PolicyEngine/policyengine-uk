@@ -1009,27 +1009,19 @@ def test_working_age_hospital_premium_reaches_a_natural_2025_paid_award_delta():
     ) == pytest.approx(2_802.02, abs=0.01)
 
 
-def test_working_age_hospital_premium_raises_the_earnings_disregard_in_the_award():
-    """SI 2006/213 Sch 4 para 3(1)-(2): £20 a week off earnings, not £10.
+def _hospital_couple_award(earner, pension, year=2025):
+    """A council tenant couple who both qualify only through a hospital stay.
 
-    Applicable amount: (144.65 couple + 82.90 premium) * 52 = 11,832.60.
-    Income: 12,000 earnings - 20 * 52 + 6,000 pension = 16,960.
-    Award: 20,800 rent - 65% * (16,960 - 11,832.60) = 17,467.19.
-    A £10 disregard would give 17,129.19, which is £6.50 a week less.
-    Both incomes are below the personal allowance and the earnings are below
-    the primary threshold, so there is no tax or National Insurance.
-
-    The claimant, person2, has limited capability for work, so Sch 3 para 13(9)
-    gives no disability premium. The model has no input for that rule. The
-    earner works 15 hours, so Sch 4 para 17 adds no further disregard.
+    The claimant, person2, has the pension and limited capability for work, so
+    Sch 3 para 13(9) gives no disability premium. The model has no input for
+    that rule. person1 earns.
     """
-    year = 2025
     situation = _working_age_situation(year=year)
     situation["people"]["person1"].pop("pip_dl_category")
     situation["people"]["person1"].update(
-        {"employment_income": {year: 12_000}, "weekly_hours": {year: 15}}
+        {name: {year: value} for name, value in earner.items()}
     )
-    situation["people"]["person2"]["private_pension_income"] = {year: 6_000}
+    situation["people"]["person2"]["private_pension_income"] = {year: pension}
     for person in situation["people"].values():
         person[HOSPITAL_FLAGS[1]] = {year: True}
     situation["benunits"]["benunit"]["claims_all_entitled_benefits"] = {year: False}
@@ -1043,15 +1035,100 @@ def test_working_age_hospital_premium_raises_the_earnings_disregard_in_the_award
     assert not value("housing_benefit_on_passporting_benefit")
     assert value("disability_premium") == 0
     assert value("severe_disability_premium") == 0
+    # (144.65 couple + 82.90 premium) * 52.
+    assert value("housing_benefit_applicable_amount") == pytest.approx(
+        11_832.60, abs=0.01
+    )
+    return value
+
+
+def test_working_age_hospital_premium_raises_the_earnings_disregard_in_the_award():
+    """SI 2006/213 Sch 4 para 3(1)-(2): £20 a week off earnings, not £10.
+
+    Income: 12,000 earnings - 20 * 52 + 6,000 pension = 16,960.
+    Award: 20,800 rent - 65% * (16,960 - 11,832.60) = 17,467.19.
+    A £10 disregard would give 17,129.19, which is £6.50 a week less.
+    Both incomes are below the personal allowance and the earnings are below
+    the primary threshold, so there is no tax or National Insurance. The
+    earner works 15 hours, so Sch 4 para 17 adds no further disregard.
+    """
+    value = _hospital_couple_award(
+        {"employment_income": 12_000, "weekly_hours": 15}, pension=6_000
+    )
     for variable, expected in {
         "housing_benefit_severe_disability_premium": 4_310.80,
-        "housing_benefit_applicable_amount": 11_832.60,
         "housing_benefit_net_earnings": 12_000,
         "housing_benefit_applicable_income_disregard": 1_040,
         "housing_benefit_applicable_income": 16_960,
         "housing_benefit": 17_467.19,
     }.items():
         assert value(variable) == pytest.approx(expected, abs=0.01), variable
+
+
+@pytest.mark.parametrize(
+    "profit, disregard, award",
+    [
+        # £30 a week covers £20 but not £20 + £17.10, so £20 comes off:
+        # 20,800 - 65% * (12,000 + 1,560 - 1,040 - 11,832.60) = 20,353.19.
+        # With £10 off, £30 covered £10 + £17.10 and the award was 20,593.17.
+        (1_560, 1_040, 20_353.19),
+        # £40 a week covers both, so £37.10 comes off:
+        # 20,800 - 65% * (12,000 + 2,080 - 1,929.20 - 11,832.60) = 20,593.17.
+        (2_080, 1_929.20, 20_593.17),
+    ],
+    ids=["too-low-for-the-hours-disregard", "covers-the-hours-disregard"],
+)
+def test_low_earnings_can_lose_the_hours_disregard_to_the_higher_standard_one(
+    profit, disregard, award
+):
+    """Sch 4 para 17(3): the £17.10 needs earnings that cover both amounts."""
+    value = _hospital_couple_award(
+        {"self_employment_income": profit, "weekly_hours": 30}, pension=12_000
+    )
+    assert value("housing_benefit_net_earnings") == pytest.approx(profit, abs=0.01)
+    assert value("housing_benefit_applicable_income_disregard") == pytest.approx(
+        disregard, abs=0.01
+    )
+    assert value("housing_benefit") == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize("year", [2004, 2007, 2014])
+@pytest.mark.parametrize("premium", [0, 100])
+def test_years_before_the_premium_rates_still_answer_from_supplied_premiums(
+    year, premium
+):
+    situation = _working_age_situation(year=year)
+    situation["people"]["person1"].pop("pip_dl_category")
+    for person in situation["people"].values():
+        person["is_claimant_or_partner"] = {year: True}
+        person["is_blind"] = {year: False}
+        for benefit in (
+            "sda",
+            "attendance_allowance",
+            "dla_sc",
+            "dla_m",
+            "pip_dl",
+            "pip_m",
+            "child_disability_payment",
+            "adult_disability_payment",
+            "armed_forces_independence_payment",
+        ):
+            person[benefit] = {year: 0}
+    situation["benunits"]["benunit"].update(
+        {
+            "housing_benefit_pension_age_regulations_apply": {year: False},
+            "disability_premium": {year: premium},
+            "severe_disability_premium": {year: 0},
+            "carer_premium": {year: 0},
+            "working_tax_credit": {year: 0},
+            "WTC_disabled_element": {year: 0},
+            "WTC_severely_disabled_element": {year: 0},
+        }
+    )
+    eligible = Simulation(situation=situation).calculate(
+        "housing_benefit_special_earnings_disregard_eligible", year
+    )
+    assert bool(np.asarray(eligible)[0]) == (premium > 0)
 
 
 @pytest.mark.parametrize(
