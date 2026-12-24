@@ -96,6 +96,18 @@ def computed_frame(simulation):
     return simulation.to_input_dataframe(include_computed_variables=True)
 
 
+def dictionary_frame(simulation):
+    """The computed input dictionary, as the frame a simulation loads."""
+    columns = simulation.to_input_dict(include_computed_variables=True)
+    return pd.DataFrame(
+        {
+            f"{name}__{when}": amounts
+            for name, periods in columns.items()
+            for when, amounts in periods.items()
+        }
+    )
+
+
 def test_additional_only_export_keeps_the_native_8320_pension():
     original = native_simulation()
     # Do not calculate basic/new/the aggregate before exporting: that would
@@ -149,6 +161,44 @@ def test_without_a_supplied_split_the_existing_cap_split_round_trips():
     np.testing.assert_allclose(
         values(reloaded, "state_pension"), [TOTAL], atol=0.01, rtol=0
     )
+
+
+@pytest.mark.parametrize("first", COMPONENTS)
+def test_a_dictionary_of_one_component_keeps_the_native_8320_pension(first):
+    original = native_simulation()
+    # Calculate one component only, as in the frame test above. With only the
+    # additional pension in the dictionary, the reload pays 8320 + 3913 = 12233.
+    values(original, first)
+    exported = dictionary_frame(original)
+    for name, amount in zip(COMPONENTS, PARTS):
+        np.testing.assert_allclose(
+            exported[f"{name}__{DATA_YEAR}"], [amount], atol=0.01, rtol=0
+        )
+    reloaded = Microsimulation(dataset=exported)
+    np.testing.assert_allclose(
+        values(reloaded, "state_pension"), [TOTAL], atol=0.01, rtol=0
+    )
+    assert_same_pensions(original, reloaded)
+
+
+def test_a_dictionary_adds_no_component_when_none_was_calculated():
+    original = native_simulation()
+    exported = original.to_input_dict(include_computed_variables=True)
+    assert not set(COMPONENTS) & set(exported)
+
+
+def test_the_default_dictionary_reads_inputs_without_calculating(monkeypatch):
+    original = native_simulation()
+    expected = original.to_input_dict()
+    values(original, ADDON)
+
+    def no_calculation(*args, **kwargs):
+        pytest.fail("the default supplied-only export must not calculate")
+
+    monkeypatch.setattr(original, "calculate", no_calculation)
+    exported = original.to_input_dict()
+    assert exported == expected
+    assert not set(COMPONENTS) & set(exported)
 
 
 def test_a_genuine_component_override_remains_authoritative():

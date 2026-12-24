@@ -2007,6 +2007,22 @@ class Simulation(CoreSimulation):
         )
         return frame
 
+    def to_input_dict(self, include_computed_variables: bool = False) -> dict:
+        """Export the simulation's inputs as a dictionary, as policyengine-core
+        does: person-level values by variable and period.
+
+        Args:
+            include_computed_variables: If True, export every stored value,
+                calculated ones included. Complete annual State Pension
+                components first, as ``to_input_dataframe`` does, which may
+                calculate and store values.
+        """
+        if include_computed_variables:
+            self._complete_state_pension_components_for_export()
+        return super().to_input_dict(
+            include_computed_variables=include_computed_variables
+        )
+
     def build_from_dataset(self, dataset: Dataset) -> None:
         """Build simulation from a Dataset object.
 
