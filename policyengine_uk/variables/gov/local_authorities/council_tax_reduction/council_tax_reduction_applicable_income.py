@@ -103,9 +103,10 @@ class council_tax_reduction_applicable_income(Variable):
         "(rent_a_room_income_tax_without_earnings). This covers all home "
         "letting on the Universal Credit route and disregarded payments from "
         "non-dependants under the other working-age rules. Where the "
-        "London working-age disregard applies without Universal Credit, "
-        "paragraphs 61 and 62 replace the actual tax and contributions on "
-        "self-employed profit with notional amounts."
+        "London working-age disregard applies without Universal Credit, and "
+        "in Westminster without Universal Credit, paragraphs 61 and 62 "
+        "replace the actual tax and contributions on self-employed profit "
+        "with notional amounts."
     )
     definition_period = YEAR
     unit = GBP
@@ -315,6 +316,15 @@ class council_tax_reduction_applicable_income(Variable):
             applicant_family,
         )
         benefits += counts_universal_credit * benunit("universal_credit", period)
+        # Oxford before Appendix 3: the model does not hold the council's
+        # student income rules (Annex 8), so it adds back what student income
+        # took off the award.
+        benefits += where(
+            uses_pre_appendix_3_oxford_ctr(benunit, period, parameters),
+            counts_universal_credit
+            * benunit("uc_award_lost_to_student_income", period),
+            0,
+        )
         # This income leaves out Child Benefit in Great Britain. Only Oxford
         # counts it, for applicants with Universal Credit under Appendix 3
         # (oxford_council_tax_reduction_universal_credit_other_income).
