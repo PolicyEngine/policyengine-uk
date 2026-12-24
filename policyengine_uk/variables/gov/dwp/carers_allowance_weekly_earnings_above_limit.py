@@ -55,7 +55,7 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
             and not holder.variable.is_neutralized
             and calculated_by(person, name, period, carers_allowance_earnings)
         ):
-            net, trading = earnings_components(person, period, parameters)
+            net, trading = earnings_components(person, period, parameters, weekly=True)
             # The February in an April-to-April tax year falls in year + 1.
             days = 365 + isleap(period.start.year + 1)
             weekly = (net - trading) / WEEKS_IN_YEAR + trading * 7 / days

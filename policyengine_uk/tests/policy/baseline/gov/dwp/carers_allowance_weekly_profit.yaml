@@ -147,3 +147,16 @@
     # £1002.03 / 52 + £6869.31 x 7 / 365 = £151.009999473...
     # Float32 stores the profit as £6869.31005859375, enough to cross.
     carers_allowance_weekly_earnings_above_limit: 0
+
+- name: Recover both contributions before adding them for the weekly test
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    employment_income: 3950.52
+    self_employment_income: 4532.52
+    employee_pension_contributions: 101.04
+    personal_pension_contributions: 305.04
+  output:
+    # £3900 / 52 + £4380 x 7 / 365 = £75 + £84 exactly.
+    carers_allowance_weekly_earnings_above_limit: 8

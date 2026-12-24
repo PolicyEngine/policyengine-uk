@@ -71,7 +71,7 @@ class carers_allowance_earnings(Variable):
         return annual
 
 
-def earnings_components(person, period, parameters):
+def earnings_components(person, period, parameters, *, weekly=False):
     """Annual net earnings and the part attributable to trading, in float64."""
     p = parameters(period).gov.hmrc
     income_tax = p.income_tax
@@ -83,7 +83,8 @@ def earnings_components(person, period, parameters):
     # subtraction can put net earnings just below a whole weekly penny.
     # Employment: PAYE on the pay alone (reg. 10(4)(a)).
     pay = exact_amount(person("employment_income", period))
-    employee_pension = exact_amount(person("employee_pension_contributions", period))
+    employee = person("employee_pension_contributions", period)
+    employee_pension = exact_amount(employee)
     taxable_pay = max_(0, pay - employee_pension)
     pay_tax = calc_main_income_tax(
         person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
@@ -135,9 +136,19 @@ def earnings_components(person, period, parameters):
     pension_share = parameters(
         period
     ).gov.dwp.carers_allowance.pension_contribution_deduction_rate
-    pension_deduction = pension_share * exact_amount(
-        person("pension_contributions", period)
-    )
+    total = person("pension_contributions", period)
+    contributions = exact_amount(total)
+    if weekly:
+        # Adding two float32 inputs can move the sum more than half a
+        # spacing away from a penny. Recover each input before addition
+        # when the total is their sum. Keep a different total authoritative.
+        personal = person("personal_pension_contributions", period)
+        contributions = where(
+            total == employee + personal,
+            employee_pension + exact_amount(personal),
+            contributions,
+        )
+    pension_deduction = pension_share * contributions
     annual = max_(
         0,
         pay
