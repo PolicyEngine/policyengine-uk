@@ -55,7 +55,8 @@ change does not extend coverage back to the 2023 pilot.
 The existing caring-hours, reported-receipt and take-up conditions remain.
 A [minimum age of 16](benefit-minimum-ages.md) also applies. The model takes the
 cared-for person to get a qualifying benefit unless
-`cares_for_severely_disabled_person` is false. Education and the full
+`cares_for_severely_disabled_person` is false; a reported award still counts.
+Education and the full
 claim-status rules are separate gaps. Earnings above the limit remove
 underlying CSP entitlement before the overlapping-benefit calculation. This
 differs from an overlapping benefit reducing an otherwise entitled person's

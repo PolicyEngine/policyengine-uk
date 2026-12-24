@@ -55,9 +55,12 @@ earnings index.
 
 | Aspect | Resolution Foundation | PolicyEngine UK |
 |-------|------------------------|-----------------|
-| Approach | Uses HMRC/DWP outturn take-up rates and aligns simulated caseloads to published totals via calibration. | Similar: the data build draws `would_claim_*` flags for Universal Credit, Pension Credit, Child Benefit and some other programmes, and reweights households towards published caseloads. Take-up of Housing Benefit, Income Support, tax credits and Council Tax Reduction follows reported receipt. No formula reads the take-up rate parameters in this repo. See the [take-up analysis plan](./takeup-analysis-plan.md). |
+| Approach | Uses HMRC/DWP outturn take-up rates and aligns simulated caseloads to published totals via calibration. | Similar: the data build draws `would_claim_*` flags for Universal Credit, Pension Credit, Child Benefit and some other programmes, and reweights households towards published caseloads. Take-up of Housing Benefit, Income Support, tax credits and Council Tax Reduction follows reported receipt. No formula reads this repo's take-up rate parameters for these programmes. See the [take-up analysis plan](./takeup-analysis-plan.md). |
 
 ### Calibration / reweighting
+
+The PolicyEngine column describes the Enhanced FRS build in
+`policyengine-uk-data`.
 
 | Aspect | Resolution Foundation | PolicyEngine UK |
 |-------|------------------------|-----------------|

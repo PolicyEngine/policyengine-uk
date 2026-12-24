@@ -61,7 +61,8 @@ also require a reported award (Housing Benefit for specified or temporary
 accommodation does not). In years when tax credits are active it does
 turn on `would_claim_CTC` for families that report no Child Tax Credit, but
 every Child Tax Credit element, `CTC_child_element` among them, checks
-`is_CTC_eligible`, so such a family gets no `tax_credits`. The same eligibility
+`is_CTC_eligible`, so such a family gets no Child Tax Credit, and its
+`tax_credits` holds only any Working Tax Credit. The same eligibility
 tests mean that a hand-entered family reporting none of the seven benefits
 can receive, of these five benefits, only Council Tax Reduction, pension-age
 Housing Benefit and Housing Benefit for specified or temporary accommodation.
