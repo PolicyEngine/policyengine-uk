@@ -32,7 +32,7 @@ IDENTIFIERS = {
     "person_household_id",
 }
 
-# These name one of several equals, so one of them has to come first. The
+# These name one of several equals of the same age, so one of them has to come first. The
 # amounts are those that follow the first of two twins.
 ON_PURPOSE = {
     "adult_index",
@@ -368,7 +368,7 @@ def changed_by_order(seed, count, year, equal_ages, skip):
     listed, relisted = simulate(tables, year), simulate(shuffled, year)
     changed = {}
     for name, variable in system.variables.items():
-        if name in IDENTIFIERS | ON_PURPOSE | TOO_SLOW | skip:
+        if name in IDENTIFIERS | TOO_SLOW | skip:
             continue
         entity = variable.entity.key
         period = f"{year}-06" if variable.definition_period == "month" else str(year)
@@ -393,7 +393,7 @@ def test_order_changes_nothing_where_ages_differ():
 
 @pytest.mark.parametrize("year", [2018, 2026])
 def test_order_changes_nothing_where_ages_are_equal(year):
-    skip = KNOWN_FAILURES | KNOWN_FAILURES_AT_EQUAL_AGES
+    skip = ON_PURPOSE | KNOWN_FAILURES | KNOWN_FAILURES_AT_EQUAL_AGES
     changed = changed_by_order(year, 150, year, True, skip=skip)
     assert changed == {}
 
