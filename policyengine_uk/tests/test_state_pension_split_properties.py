@@ -179,7 +179,9 @@ def edit(sim, action, name, row):
         missing = [part for part in (SHARE, ADDON) if recorded(sim, part) is None]
         if len(missing) == 1:
             # Check the invalid intermediate state, then finish removing the pair.
-            if recorded(sim, "basic_state_pension") is None and not getattr(
+            # A supplied component is read as it is. A computed dictionary of a
+            # partly calculated pension supplies all three.
+            if all(recorded(sim, part) is None for part in COMPONENTS) and not getattr(
                 getattr(sim.tax_benefit_system.parameters(d).gov, "abolitions", None),
                 "additional_state_pension",
                 False,
