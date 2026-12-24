@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import uk_or_scottish_basic_rate
 
 
 class council_tax_reduction_scotland_self_employment_deductions(Variable):
@@ -66,14 +67,7 @@ class council_tax_reduction_scotland_self_employment_deductions(Variable):
     def formula(person, period, parameters):
         profit = max_(0, person("self_employment_income", period))
         rates = parameters(period).gov.hmrc.income_tax.rates
-        # The Scottish basic rate is the band after the starter rate.
-        scottish_bands = parameters.gov.hmrc.income_tax.rates.scotland.rates
-        scottish_basic_rate = scottish_bands.brackets[1].rate(period.start)
-        basic_rate = where(
-            person("pays_scottish_income_tax", period),
-            scottish_basic_rate,
-            rates.uk.rates[0],
-        )
+        basic_rate = uk_or_scottish_basic_rate(person, period, rates)
         # "less only the personal relief": no blind person's or marriage
         # allowance, and no married couple's allowance.
         notional_tax = basic_rate * max_(
