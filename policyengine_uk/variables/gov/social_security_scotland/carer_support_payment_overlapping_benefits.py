@@ -19,4 +19,4 @@ class carer_support_payment_overlapping_benefits(Variable):
             period
         ).gov.social_security_scotland.carer_support_payment.overlapping_benefits
         # A negative input for one benefit doesn't offset another.
-        return sum(max_(person(benefit, period), 0) for benefit in benefits)
+        return sum(max_(add(person, period, [benefit]), 0) for benefit in benefits)
