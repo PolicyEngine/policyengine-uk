@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_unit import has_sixteen_year_old_dependant
 
 
 class northern_ireland_benefit_cap_payment(Variable):
@@ -42,17 +41,19 @@ class northern_ireland_benefit_cap_payment(Variable):
         in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
         # The two caps already count a 16-year-old dependant for the whole
         # year, so the payments do too.
-        has_sixteen_year_old = has_sixteen_year_old_dependant(benunit, period)
         # Nobody is responsible under Universal Credit for a child the local
         # authority looks after (SR 2025/60 regulation 18(6)(b)).
         person = benunit.members
         age = person("age", period)
+        sixteen = (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
         has_universal_credit_sixteen_year_old = benunit.any(
-            (age >= 16)
-            & (age < 17)
-            & ~person("is_claimant_or_partner", period)
+            sixteen
             & ~person("is_uc_assessed_claimant", period)
             & ~person("is_looked_after_by_local_authority", period)
+            & ~person("receives_benefits_in_own_right", period)
+        )
+        has_sixteen_year_old = benunit.any(
+            sixteen & ~person("is_child_or_young_person_placed_with_family", period)
         )
         has_housing_benefit_child = (
             benunit.any(
