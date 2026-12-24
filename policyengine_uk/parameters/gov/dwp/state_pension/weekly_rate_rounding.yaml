@@ -1,4 +1,4 @@
-description: The full new State Pension and basic State Pension weekly rates are projected each April from the previous year's rate and rounded to the nearest multiple of this amount; zero leaves them unrounded.
+description: The full new, basic and Category D State Pension weekly rates are projected each April from the previous year's rate and rounded to the nearest multiple of this amount; zero leaves them unrounded.
 values:
   2011-01-01: 0.05
 metadata:

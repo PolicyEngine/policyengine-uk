@@ -358,7 +358,9 @@ def excluded_on_first_day(case, result):
     Universal Credit award. That day a Housing Benefit or income-related ESA
     award the claim ends still runs (SI 2014/1230 reg. 8(2A)), but the claim
     has already ended a claimant's or partner's Child Tax Credit (reg.
-    8(2)(a)) and, in Northern Ireland, a report of a rate rebate alone (SR
+    8(2)(a)), their Working Tax Credit unless every Universal Credit claimant
+    has reached the qualifying age for State Pension Credit (reg. 8(2B)) and,
+    in Northern Ireland, a report of a rate rebate alone (SR
     2016/226 reg. 6(2); housing_benefit_report_is_rate_rebate_only)."""
     flags = []
     index = 0
@@ -367,6 +369,14 @@ def excluded_on_first_day(case, result):
         family_closed = bool(result["legacy_benefits_closed"][f])
         pension_age = bool(result["meets_pension_credit_age_conditions"][f])
         claims = bool(result["claims_universal_credit"][f])
+        uc_claimants = [
+            i for i in members if result["is_uc_single_or_joint_claimant"][i]
+        ]
+        # With no identified claimant, all() would hold of nobody.
+        keeps_wtc_on_claim = bool(uc_claimants) and all(
+            result["has_attained_state_pension_credit_qualifying_age"][i]
+            for i in uc_claimants
+        )
 
         def is_open(i, name):
             if fam["people"][i - index].get(name, 0) <= 0:
@@ -387,11 +397,10 @@ def excluded_on_first_day(case, result):
                 return pension_age or not (family_closed or rate_rebate_ended)
             if family_closed:
                 return False
-            return not (
-                name == "child_tax_credit_reported"
-                and claims
-                and result["is_claimant_or_partner"][i]
+            claim_ends_award = claims and (
+                name == "child_tax_credit_reported" or not keeps_wtc_on_claim
             )
+            return not (claim_ends_award and result["is_claimant_or_partner"][i])
 
         couple = [i for i in members if result["is_uc_assessed_claimant"][i]]
         couple_tax_credits = any(

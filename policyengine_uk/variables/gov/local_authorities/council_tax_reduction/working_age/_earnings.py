@@ -146,9 +146,9 @@ def working_age_earnings(person, period, parameters):
       maternity and paternity pay, and self-employed profit, less the income
       tax and National Insurance paid in respect of them and relievable
       pension contributions, with no minimum income floor. Miscellaneous
-      income, which the Universal Credit model counts as earnings, is
-      unearned income here (reg 57(1)(o)), so it comes out net of any tax
-      Universal Credit deducted on it.
+      income, which the Universal Credit model counts as earnings before the
+      trading allowance, is unearned income here (reg 57(1)(o)), so all of it
+      comes out, net of any tax Universal Credit deducted on it.
     Without Universal Credit:
     - employed earnings are pay and statutory sick, maternity and paternity
       pay, less the income tax and primary Class 1 contributions in respect of
@@ -171,7 +171,7 @@ def working_age_earnings(person, period, parameters):
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
-    miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
+    miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
     # UC then deducted tax on pay alone, even if a reform excluded other income.
     _, use_report = uc_payroll_report(person, period, parameters)
