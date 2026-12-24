@@ -11,62 +11,75 @@ from policyengine_uk.variables.household.income._householder_rent import (
 )
 
 
-def commercial_households(benunit, period, payer):
-    """Identify the receiving claim and the people it can disregard."""
-    person = benunit.members
-    head = person("is_resolved_household_head", period)
-    receives = benunit.any(head & person("is_claimant_or_partner", period))
-    # A payer in the head's unit cannot exempt the whole of that unit.
-    other_unit = ~person.benunit("benunit_contains_household_head", period)
-    lodgers = payer | (
-        other_unit
-        & person.benunit.any(payer)
-        & ~close_relative_of_householder(person, period)
-    )
-    return receives, lodgers
+def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household):
+    """Whether a resident bars the premium once the rent rules leave people out.
 
-
-def premium_after_rent_test(benunit, period, parameters, payer):
-    """Apply residence and payment exclusions together, relative to each claim."""
+    ``blocks`` takes the people to leave out and returns whether anyone else
+    bars the premium. ``payer`` marks the people who pay the household head
+    rent on terms the programme accepts. ``payers_household`` also leaves out
+    the other people in a payer's benefit unit, for the head's claim.
+    """
     person = benunit.members
-    receives, lodgers = commercial_households(benunit, period, payer)
-    pays = benunit.any(payer & person("is_claimant_or_partner", period))
-    head_family = benunit("benunit_contains_household_head", period)
-    landlord = benunit.project(head_family)
-    sharer = ~head_family & benunit("liable_for_share_of_household_rent", period)
     residence = benunit("non_dependant_normally_resides_with", period)
     values = residence.possible_values
     outside = outside_joint_occupiers(benunit, period)
     head_only = outside & benunit.project(residence == values.HOUSEHOLD_HEAD_FAMILY)
-    others_only = outside & benunit.project(
-        rent_shared_with_another_family(benunit, period)
-        & (residence == values.OTHER_JOINT_OCCUPIERS)
+    sharers_only = (
+        outside
+        & benunit.project(rent_shared_with_another_family(benunit, period))
+        & benunit.project(residence == values.OTHER_JOINT_OCCUPIERS)
     )
+    nobody = payer & False
+    blocked = blocks(nobody)
+    if not (payer | head_only | sharers_only).any():
+        return blocked
+    head = person("is_resolved_household_head", period)
+    couple = person("is_claimant_or_partner", period)
+    head_family = benunit("benunit_contains_household_head", period)
+    head_unit = benunit.project(head_family)
+    lodgers = payer
+    if payers_household:
+        lodgers = payer | (
+            ~head_unit
+            & person.benunit.any(payer)
+            & ~close_relative_of_householder(person, period)
+        )
+    # Rent paid to the head leaves the payer out for the head's claim only.
+    receives = person.household.any(couple & head)
+    pays = benunit.any(couple & payer)
+    sharer = benunit("liable_for_share_of_household_rent", period) & ~head_family
+    # A lodger's claim leaves out the landlord's household. Another lodger who
+    # pays the same landlord doesn't reside with them, because each is
+    # separately liable to the landlord.
+    landlord = head_unit | payer
+    for applies, excluded in (
+        (head_family, sharers_only | (receives & lodgers)),
+        (pays & ~head_family & ~sharer, landlord),
+        (sharer & ~pays, head_only),
+        (sharer & pays, landlord | head_only),
+    ):
+        if applies.any() and excluded.any():
+            blocked = where(applies, blocks(excluded), blocked)
+    return blocked
 
-    def blocked(excluded):
+
+def premium_after_rent_rules(benunit, period, parameters, payer, *, payers_household):
+    """The shared premium, plus the premium that only the rent rules allow.
+
+    Leaving people out can only lift the bar, so where it changes nothing the
+    shared premium stands, including one supplied as an input.
+    """
+
+    def blocks(excluded):
         return severe_disability_non_dependant(
             benunit, period, parameters, excluded=excluded
         )
 
-    # Only the head or their partner receives the rent. A joint tenant
-    # can separately pay for a room and live with a different set of people.
-    head_exclusions = others_only | (
-        person.household.any(benunit.project(receives)) & lodgers
+    lifted = blocks(payer & False) & ~blocked_after_rent_rules(
+        benunit, period, blocks, payer, payers_household=payers_household
     )
-    blocker = where(
-        head_family,
-        blocked(head_exclusions),
-        where(
-            sharer,
-            where(pays, blocked(landlord | head_only), blocked(head_only)),
-            where(
-                pays,
-                blocked(landlord),
-                benunit("has_non_dependant_for_severe_disability_premium", period),
-            ),
-        ),
-    )
-    return (
-        benunit("severe_disability_premium_before_non_dependant_test", period)
-        * ~blocker
+    return where(
+        lifted,
+        benunit("severe_disability_premium_before_non_dependant_test", period),
+        benunit("severe_disability_premium", period),
     )

@@ -15,6 +15,9 @@
     benunits:
       family:
         income_support_severe_disability_premium: 4310.80
+        # 52 x (£92.05 personal allowance + £43.20 disability premium + £82.90)
+        income_support_applicable_amount: 11343.80
+        severe_disability_premium: 0
 
 - name: A commercial lodger leaves the Housing Benefit premium intact
   period: 2025
@@ -32,9 +35,12 @@
     benunits:
       family:
         housing_benefit_severe_disability_premium_before_hospital_rules: 4310.80
+        # 52 x (£92.05 personal allowance + £43.20 disability premium + £82.90)
+        housing_benefit_applicable_amount: 11343.80
+        severe_disability_premium: 0
 
 # One qualifying single claimant without a carer gets 52 x £82.90 in 2025.
-# These are components before any HB hospital adjustment, not awards.
+# These are parts of the applicable amount, not awards.
 
 - name: A commercial lodger and partner leave the premium intact
   period: 2025
@@ -442,3 +448,214 @@
       unit0:
         income_support_severe_disability_premium: 0
         housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+# Income Support leaves out a lodger's whole household (reg 3(2A)(c)). Housing
+# Benefit leaves out the person who pays, not an adult child who doesn't
+# (reg 3(2)(e)(i)).
+- name: A lodger's adult son who pays nothing bars the Housing Benefit premium only
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      lodger: {age: 38, rent_paid_as_lodger: 1040}
+      son: {age: 19}
+    benunits:
+      family: {members: [host]}
+      room: {members: [lodger, son]}
+    households:
+      home: {members: [host, lodger, son]}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+        housing_benefit_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_applies: false
+
+- name: A landlord's adult son does not bar a lodger's premium in either benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      landlord: {age: 60}
+      son: {age: 24}
+      lodger: {age: 40, pip_dl_category: STANDARD, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [landlord, son]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [landlord, son, lodger]}
+  output:
+    benunits:
+      room:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.8
+
+- name: A landlord who is a close relative bars the lodger's premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      landlord: {age: 60}
+      lodger: {age: 40, pip_dl_category: STANDARD, rent_paid_as_lodger: 1040, householder_relationship: CLOSE_RELATIVE}
+    benunits:
+      family: {members: [landlord]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [landlord, lodger]}
+  output:
+    benunits:
+      room:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+- name: Two lodgers with the same landlord do not bar each other's premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      landlord: {age: 60}
+      lodger: {age: 40, pip_dl_category: STANDARD, rent_paid_as_lodger: 1040}
+      other: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [landlord]}
+      room: {members: [lodger]}
+      second: {members: [other]}
+    households:
+      home: {members: [landlord, lodger, other]}
+  output:
+    benunits:
+      room:
+        income_support_severe_disability_premium: 4310.8
+        housing_benefit_severe_disability_premium_before_hospital_rules: 4310.8
+
+- name: Another resident who pays the landlord nothing bars the lodger's premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      landlord: {age: 60}
+      lodger: {age: 40, pip_dl_category: STANDARD, rent_paid_as_lodger: 1040}
+      other: {age: 30}
+    benunits:
+      family: {members: [landlord]}
+      room: {members: [lodger]}
+      second: {members: [other]}
+    households:
+      home: {members: [landlord, lodger, other]}
+  output:
+    benunits:
+      room:
+        income_support_severe_disability_premium: 0
+        housing_benefit_severe_disability_premium_before_hospital_rules: 0
+
+- name: A pensioner's lodger leaves the Housing Benefit premium and not the shared one
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 72, aa_category: LOWER}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, lodger]}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium: 4310.8
+        benefits_premiums: 4310.8
+        pension_age_severe_disability_premium: 0
+
+- name: A Northern Ireland pensioner's lodger leaves the premium in the applicable amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 72, aa_category: LOWER}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, lodger], country: NORTHERN_IRELAND}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium: 4310.8
+        benefits_premiums: 4310.8
+
+# Schedule 3 paragraph 14(5) treats the partner in hospital as still receiving
+# PIP, and paragraph 20(6)(b)(i) then pays one rate.
+- name: A couple who qualify through a hospital stay keep the premium with a lodger
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      partner: {age: 40, would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host, partner]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, partner, lodger]}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium: 4310.8
+
+- name: A hospital stay does not lift the bar of a resident who pays nothing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      partner: {age: 40, would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+      other: {age: 30}
+    benunits:
+      family: {members: [host, partner]}
+      room: {members: [lodger]}
+      third: {members: [other]}
+    households:
+      home: {members: [host, partner, lodger, other]}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium: 0
+
+# Schedule 4 paragraph 3(2) follows the premium in the applicable amount.
+- name: The premium with a lodger also brings the 20 pound earnings disregard
+  period: 2025
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD, is_disabled_for_benefits: false}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host]}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, lodger]}
+  output:
+    housing_benefit_special_earnings_disregard_eligible: [true, false]
+
+- name: A supplied premium stands where no rent rule applies
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      adult: {age: 30}
+    benunits:
+      family: {members: [host], severe_disability_premium: 1000}
+      other: {members: [adult]}
+    households:
+      home: {members: [host, adult]}
+  output:
+    benunits:
+      family:
+        income_support_severe_disability_premium: 1000
+        housing_benefit_severe_disability_premium: 1000
