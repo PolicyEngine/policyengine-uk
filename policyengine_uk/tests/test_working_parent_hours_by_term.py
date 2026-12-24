@@ -203,6 +203,28 @@ def test_a_supplied_share_keeps_the_september_2017_hours():
     assert result[TOTAL][1] == pytest.approx(4_468.80, abs=0.01)
 
 
+def test_a_supplied_input_leaves_other_households_alone():
+    """A toddler's £10,963.00 for 2025-26 is the same beside a household that
+    supplies a yearly amount, and with the share the model works out supplied.
+    A baby born on 1 November 2024 has two terms at 30 hours: £11.54 x 38 x 30
+    x 2 / 3 = £8,770.40."""
+    toddler, baby = child(date(2024, 4, 6), 2025), child(date(2024, 11, 1), 2025)
+    other = dict(child(date(2021, 1, 15), 2025), universal_childcare_entitlement=3_000)
+    result, _ = simulate(
+        2025, [("LONDON", [[PARENT, toddler]]), ("LONDON", [[PARENT, other]])], [TOTAL]
+    )
+    assert result[TOTAL][1] == pytest.approx(10_963.00, abs=0.01)
+    result, _ = simulate(
+        2025,
+        [
+            ("LONDON", [[PARENT, dict(toddler, **{SHARE: 1})]]),
+            ("LONDON", [[PARENT, dict(baby, **{SHARE: 2 / 3})]]),
+        ],
+        [TOTAL],
+    )
+    assert result[TOTAL] == pytest.approx([0, 10_963.00, 0, 8_770.40], abs=0.01)
+
+
 def test_a_single_day_key_warns():
     path = "gov.dfe.extended_childcare_entitlement.hours[1].amount"
     with pytest.warns(UserWarning, match="once for each school term"):
