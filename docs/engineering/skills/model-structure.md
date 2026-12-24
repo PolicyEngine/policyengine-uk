@@ -42,7 +42,10 @@ and semantic review.
 
 An amount of money under `parameters/gov` needs one of three things: a value for
 the current tax year, uprating, or a `held_flat` line in its metadata that says
-why it stands still. Write the reason, not just that it is held:
+why it stands still. The value in force this year has to be dated this year: one
+from years ago doesn't count because a later change is also stated. The line can
+sit on the parameter, on its scale, or on a node above it, where it covers
+everything below. Write the reason, not just that it is held:
 
 ```yaml
 metadata:

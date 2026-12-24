@@ -2,10 +2,12 @@
 
 An amount of money in the parameters needs one of three things:
 
-1. a value dated in or after the current tax year (from 1 January, as some
-   series are keyed to the calendar year their tax year starts in);
+1. a value for the current tax year: the one in force when the year ends is
+   dated in it (from 1 January, as some series are keyed to the calendar year
+   their tax year starts in);
 2. uprating, through its ``uprating`` metadata or a script that projects it;
-3. a ``held_flat`` line in its metadata that says why it stands still.
+3. a ``held_flat`` line that says why it stands still, in its own metadata or
+   that of its scale or a node above it.
 
 The parameters that had none of them when this test was written are listed by
 name in ``money_parameters_standing_still.yaml``. The list is where the model
@@ -34,27 +36,47 @@ CURRENT_TAX_YEAR = 2026
 MOVE_ON_AFTER = datetime.date(CURRENT_TAX_YEAR + 1, 6, 30)
 
 EXCEPTIONS_FILE = Path(__file__).parent / "money_parameters_standing_still.yaml"
-MONEY_UNITS = ("currency-GBP", "GBP")
+MONEY_UNITS = ("currency-GBP", "GBP")  # and rates such as currency-GBP/kWh
 # Amounts of money whose YAML states no unit.
 MONEY_WITHOUT_A_UNIT = ("gov.dwp.benefit_cap.",)
-# The model's years: 2015 to 2040 are the ones it annualises.
-FIRST_YEAR, LAST_YEAR = 2015, 2040
+# The last year the model gives every parameter a value of its own.
+LAST_YEAR = 2040
 
 
-def leaves(node):
-    """Every (parameter, unit) below a node, a scale's brackets included."""
+def leaves(node, unit=None, held=None):
+    """Every (parameter, unit, reason held flat) below a node.
+
+    A leaf without a unit or reason of its own takes the nearest one above it.
+    """
+    unit = node.metadata.get("unit", unit)
+    held = node.metadata.get("held_flat", held)
     for child in node.children.values():
         if isinstance(child, Parameter):
-            yield child, child.metadata.get("unit")
+            yield from leaf_of(child, unit, held)
         elif isinstance(child, ParameterScale):
+            # Core gives brackets a scale's `threshold_unit` and `amount_unit`.
+            # A plain `unit` is the amount's, never the threshold's or rate's.
+            amount_unit = child.metadata.get("unit", unit)
             for bracket in child.brackets:
                 for key, leaf in bracket.children.items():
-                    # Core gives brackets a scale's `threshold_unit` and
-                    # `amount_unit`. A plain `unit` is the amount's.
-                    default = child.metadata.get("unit") if key == "amount" else None
-                    yield leaf, leaf.metadata.get("unit", default)
+                    yield from leaf_of(
+                        leaf,
+                        amount_unit if key == "amount" else None,
+                        child.metadata.get("held_flat", held),
+                    )
         else:
-            yield from leaves(child)
+            yield from leaves(child, unit, held)
+
+
+def leaf_of(leaf, unit, held):
+    metadata = leaf.metadata
+    yield leaf, metadata.get("unit", unit), metadata.get("held_flat", held)
+
+
+def is_money(name, unit):
+    return str(unit).split("/")[0].strip() in MONEY_UNITS or name.startswith(
+        MONEY_WITHOUT_A_UNIT
+    )
 
 
 def is_an_amount(value):
@@ -67,11 +89,11 @@ def is_an_amount(value):
     )
 
 
-def is_projected(parameter, last_year):
-    """Whether the processed parameter has uprating or moves after last_year."""
+def is_projected(parameter, tax_year):
+    """Whether the processed parameter has uprating, or moves from tax_year on."""
     if parameter.metadata.get("uprating"):
         return True
-    years = range(max(last_year + 1, FIRST_YEAR), LAST_YEAR + 1)
+    years = range(tax_year, LAST_YEAR + 1)
     return len({parameter(f"{year}-04-30") for year in years}) > 1
 
 
@@ -81,21 +103,30 @@ def standing_still(stated, processed, tax_year):
     ``stated`` is the tree as the YAML files give it, with each value at its
     own date. ``processed`` is the tree the model uses.
     """
-    projected = {leaf.name: leaf for leaf, _ in leaves(processed)}
+    projected = {leaf.name: leaf for leaf, _, _ in leaves(processed)}
     names = set()
-    for leaf, unit in leaves(stated):
-        if unit not in MONEY_UNITS and not leaf.name.startswith(MONEY_WITHOUT_A_UNIT):
+    for leaf, unit, held in leaves(stated):
+        if not is_money(leaf.name, unit):
+            continue
+        started = [
+            entry
+            for entry in leaf.values_list
+            if entry.instant_str <= f"{tax_year + 1}-04-05"
+        ]
+        # Not started yet.
+        if not started:
+            continue
+        current = max(started, key=lambda entry: entry.instant_str)
+        # An amount now at zero, or null, was ended on purpose.
+        if not is_an_amount(current.value):
+            continue
+        if current.instant_str >= f"{tax_year}-01-01":
+            continue
+        if isinstance(held, str) and held.strip():
             continue
         last = max(leaf.values_list, key=lambda entry: entry.instant_str)
-        # An amount that ends at zero, or at null, was ended on purpose.
-        if not is_an_amount(last.value):
-            continue
-        if last.instant_str >= f"{tax_year}-01-01":
-            continue
-        reason = leaf.metadata.get("held_flat")
-        if isinstance(reason, str) and reason.strip():
-            continue
-        if is_projected(projected.get(leaf.name, leaf), int(last.instant_str[:4])):
+        # A later stated value isn't a projection of this year's.
+        if last is current and is_projected(projected.get(leaf.name, leaf), tax_year):
             continue
         names.add(leaf.name)
     return names
@@ -165,7 +196,8 @@ def test_a_stopped_amount_is_named():
     [
         money({"2025-04-06": 11, "2026-04-06": 12}),
         money({"2026-01-01": 12}),
-        money({"2025-04-06": 11, "2030-04-06": 11}),
+        money({"2027-04-06": 11}),
+        money({"2026-10-01": 11, "2027-02-01": 12, "2030-04-06": 13}),
         money({"2025-04-06": 11}, uprating="gov.index"),
         money({"2025-04-06": 11}, held_flat="Regulation 1 fixes the sum."),
         # Ended, or never an amount.
@@ -184,6 +216,28 @@ def test_an_amount_with_one_of_the_three_passes(parameter):
 @pytest.mark.parametrize("reason", ["", "  ", None, True])
 def test_a_reason_has_to_say_something(reason):
     parameter = money({"2025-04-06": 11}, held_flat=reason)
+    assert names_of(fee=parameter) == {"gov.fee"}
+
+
+def test_a_later_value_is_not_this_year_s():
+    assert names_of(fee=money({"2020-04-06": 10, "2035-04-06": 11})) == {"gov.fee"}
+    assert names_of(fee=money({"2020-04-06": 10, "2027-04-06": 11})) == {"gov.fee"}
+
+
+def test_a_unit_or_reason_on_a_node_covers_what_is_below_it():
+    node = {
+        "metadata": {"unit": "currency-GBP"},
+        "single": {"values": {"2020-04-06": 5}},
+        "share": {"values": {"2020-04-06": 0.5}, "metadata": {"unit": "/1"}},
+        "deeper": {"couple": {"values": {"2020-04-06": 10}}},
+    }
+    assert names_of(fee=node) == {"gov.fee.single", "gov.fee.deeper.couple"}
+    node["metadata"]["held_flat"] = "Regulation 1 fixes the sums."
+    assert names_of(fee=node) == set()
+
+
+def test_a_price_per_unit_is_money():
+    parameter = {"values": {"2020-04-06": 5}, "metadata": {"unit": "currency-GBP/kWh"}}
     assert names_of(fee=parameter) == {"gov.fee"}
 
 
@@ -209,3 +263,27 @@ def test_scales_are_read_bracket_by_bracket():
         "metadata": {"type": "single_amount", "unit": "currency-GBP"},
     }
     assert names_of(tax=tax, fee=fee) == {"gov.tax[1].threshold", "gov.fee[0].amount"}
+    for scale in (tax, fee):
+        scale["metadata"]["held_flat"] = "The Act fixes the bands."
+    assert names_of(tax=tax, fee=fee) == set()
+
+
+def test_a_projection_that_ended_before_this_year_does_not_count():
+    stated = tree(limit=money({"2020-04-06": 196}))
+    processed = tree(limit=money({"2020-04-06": 196, "2022-01-01": 212}))
+    assert standing_still(stated, processed, 2026) == {"gov.limit"}
+
+
+def test_known_parameters_with_a_unit_above_them_are_read(stopped):
+    """Real nodes that state the unit once for all their children."""
+    money_names = {
+        leaf.name
+        for leaf, unit, _ in leaves(system.parameters.gov)
+        if is_money(leaf.name, unit)
+    }
+    assert {
+        "gov.dwp.pension_credit.guarantee_credit.minimum_guarantee.SINGLE",
+        "gov.dwp.universal_credit.means_test.work_allowance.with_housing",
+        "gov.local_authorities.council_tax.band_d.amounts.BARNET",
+    } <= money_names
+    assert "gov.dwp.pension_credit.earnings_disregard.standard.SINGLE" in stopped
