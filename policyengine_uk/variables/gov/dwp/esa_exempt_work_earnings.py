@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import average_employee_additional_rate
-from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.income_tax import (
+    calc_main_income_tax,
+    uk_or_scottish_basic_rate,
+)
 from policyengine_uk.utils.single_precision import whole_pence
 
 
@@ -76,7 +79,6 @@ class esa_exempt_work_earnings(Variable):
         p = parameters(period)
         income_tax = p.gov.hmrc.income_tax
         rates = income_tax.rates
-        scottish = person("pays_scottish_income_tax", period)
         allowances = add(
             person, period, ["personal_allowance", "blind_persons_allowance"]
         )
@@ -95,16 +97,10 @@ class esa_exempt_work_earnings(Variable):
         )
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
-        # rate on the profit less the personal reliefs. The UK basic rate is
-        # the first UK band; the Scottish basic rate is the first Scottish
-        # band, or the second once the starter rate came in on 6 April 2018.
+        # rate on the profit less the personal reliefs.
         # Welsh PAYE applies to pay, but reg. 99 names only a Scottish
         # exception to the UK basic rate for trading profits.
-        scottish_rates = rates.scotland.rates.rates
-        scottish_basic_rate = (
-            scottish_rates[1] if period.start.year >= 2018 else scottish_rates[0]
-        )
-        basic_rate = where(scottish, scottish_basic_rate, rates.uk.rates[0])
+        basic_rate = uk_or_scottish_basic_rate(person, period, rates)
         notional_tax = basic_rate * max_(0, profit - allowances)
         # Reg 99(3)(b): Class 4 at the main rate on the chargeable income
         # between the profits limits. Chargeable income (reg 99(4)) is the
