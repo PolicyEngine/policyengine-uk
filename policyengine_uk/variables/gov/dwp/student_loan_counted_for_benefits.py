@@ -14,8 +14,8 @@ class student_loan_counted_for_benefits(Variable):
         "2013 regs. 68(5) and 69). For a postgraduate master's or doctoral "
         "loan, enter 30% of that maximum (reg. 69(1A)). Leave out tuition fee "
         "loans and special support loans, which are not for maintenance (reg. "
-        "68(7); DWP Advice for Decision Making H6006 and H6131). Council Tax "
-        "Reduction in Oxford counts the same amount. So does Scotland's, but "
+        "68(7); DWP Advice for Decision Making H6006 and H6131). Scotland's "
+        "Council Tax Reduction counts the same amount, but "
         "its rules don't name a doctoral loan (SSI 2021/249 regs. 59 and 60), "
         "so the model counts too much there for a student with one. It stays "
         "nil until a user or dataset sets it. The model doesn't derive it "
@@ -29,7 +29,6 @@ class student_loan_counted_for_benefits(Variable):
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/68",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/69",
         "https://www.gov.uk/government/publications/advice-for-decision-making-staff-guide",
-        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/59",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/60",
     )
