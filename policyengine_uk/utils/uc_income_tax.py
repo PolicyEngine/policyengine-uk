@@ -89,10 +89,13 @@ def uc_payroll_report(person, period, parameters):
     ):
         if component == "taxable_miscellaneous_income":
             # Unearned miscellaneous income is outside the estimate, as a
-            # pension is, so it leaves the report usable.
-            eligible &= person(
+            # pension is, so it leaves the report usable. Both amounts are
+            # stored to about seven figures, so a difference under half a
+            # penny is rounding and not other earnings.
+            other_earnings = person(
                 component, period
-            ) == uc_taxable_unearned_miscellaneous_income(person, period)
+            ) - uc_taxable_unearned_miscellaneous_income(person, period)
+            eligible &= np.abs(other_earnings) < 0.005
         elif component != "taxable_employment_income":
             eligible &= person(component, period) == 0
     return reported, eligible
