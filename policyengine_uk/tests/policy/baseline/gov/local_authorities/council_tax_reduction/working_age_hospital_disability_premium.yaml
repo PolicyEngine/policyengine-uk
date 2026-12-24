@@ -5,7 +5,8 @@
 #   SSI 2012/303 Sch 1 para 10(1)(a)(iii).
 # - Wales: WSI 2013/3029 Sch 7 para 10(1)(a)(iii) and (iv).
 # - No premium where the applicant has limited capability for work: paras 12(8),
-#   10(9) and 10(8).
+#   10(9) and 10(8). In Scotland a partner's counts too where the partner has
+#   Universal Credit or shares an award.
 #
 # Weekly amounts for 2026-27 (SSI 2026/56 reg 14; WSI 2026/13 reg 11):
 #   disability premium 44.85 single, 64.00 couple;
@@ -16,50 +17,7 @@
 # enhanced disability premium is due. No amount here comes from a model run.
 
 - name: Scotland, a single applicant keeps the premium when a hospital stay stops Adult Disability Payment
-  # The applicable amount is (95.55 + 44.85) * 52 = 7,300.80. The son earns
-  # 384.62 a week, so his non-dependant deduction is 10.95 * 52 = 569.40.
-  # 2,000 - 569.40 - 20% * (9,000 - 7,300.80) = 1,090.76.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      parent:
-        age: 60
-        private_pension_income: 9_000
-        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
-      son:
-        age: 40
-        current_education: NOT_IN_EDUCATION
-        employment_income: 20_000
-        weekly_hours: 30
-    benunits:
-      parent_unit:
-        members: [parent]
-        would_claim_uc: false
-        would_claim_council_tax_reduction: true
-      son_unit:
-        members: [son]
-        would_claim_uc: false
-        income_support: 0
-        jsa_income: 0
-        esa_income: 0
-        pension_credit: 0
-    households:
-      household:
-        members: [parent, son]
-        country: SCOTLAND
-        region: SCOTLAND
-        local_authority: GLASGOW_CITY
-        tenure_type: OWNED_OUTRIGHT
-        council_tax: 2_000
-        savings: 0
-  output:
-    disability_premium: [0, 0]
-    council_tax_reduction_working_age_adult_premiums: [2_332.20, 0]
-    council_tax_reduction_non_dep_deductions: [569.40, 0]
-    council_tax_reduction: 1_090.76
-
-- name: Scotland, a single applicant keeps the premium when a hospital stay stops Disability Living Allowance care
+  # The applicable amount is (95.55 + 44.85) * 52 = 7,300.80.
   # 2,000 - 20% * (9,000 - 7,300.80) = 1,660.16.
   period: 2026
   absolute_error_margin: 0.01
@@ -68,7 +26,7 @@
       person:
         age: 60
         private_pension_income: 9_000
-        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
     benunits:
       benunit: &claims_council_tax_reduction_only
         members: [person]
@@ -83,6 +41,25 @@
         tenure_type: OWNED_OUTRIGHT
         council_tax: 2_000
         savings: 0
+  output:
+    disability_premium: 0
+    council_tax_reduction_working_age_adult_premiums: 2_332.20
+    council_tax_reduction_working_age_applicable_amount: 7_300.80
+    council_tax_reduction: 1_660.16
+
+- name: Scotland, a single applicant keeps the premium when a hospital stay stops Disability Living Allowance care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        private_pension_income: 9_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_scottish_home
   output:
     council_tax_reduction_working_age_adult_premiums: 2_332.20
     council_tax_reduction_working_age_applicable_amount: 7_300.80
@@ -451,3 +428,189 @@
         savings: 0
   output:
     council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Scotland, an applicant with Universal Credit keeps the premium for a partner who has no part in the award
+  # SSI 2021/249 Sch 1 para 12(8)(b) looks at a partner's limited capability for
+  # work only where the partner has the award or shares it. The applicable amount
+  # is (150.15 + 64.00) * 52 = 11,135.80, and 20 * 52 of earnings is disregarded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: &universal_credit_worker
+        age: 60
+        employment_income: 11_500
+        weekly_hours: 15
+        is_council_tax_reduction_applicant: true
+      patient: &patient_outside_the_award
+        age: 58
+        uc_is_ineligible_partner: true
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: &couple_with_universal_credit
+        members: [worker, patient]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      household: &scottish_council_tenants
+        members: [worker, patient]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_200
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_adult_premiums: 3_328
+    council_tax_reduction_working_age_applicable_amount: 11_135.80
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+
+- name: Scotland, a couple with nobody named can choose the partner with Universal Credit as applicant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *universal_credit_worker
+        is_council_tax_reduction_applicant: false
+      patient: *patient_outside_the_award
+    benunits:
+      benunit: *couple_with_universal_credit
+    households:
+      household: *scottish_council_tenants
+  output:
+    council_tax_reduction_working_age_adult_premiums: 3_328
+
+- name: Scotland, a patient who applies while their partner has Universal Credit gets no premium
+  # Para 12(9)(a)(i) uses the Universal Credit meaning of limited capability for
+  # work where either of them has an award, and that treats a patient as having it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *universal_credit_worker
+        is_council_tax_reduction_applicant: false
+      patient:
+        <<: *patient_outside_the_award
+        is_council_tax_reduction_applicant: true
+    benunits:
+      benunit: *couple_with_universal_credit
+    households:
+      household: *scottish_council_tenants
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Scotland, a couple with a joint Universal Credit award get no premium for a partner in hospital
+  # Para 12(8)(b).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *universal_credit_worker
+      patient:
+        age: 58
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple_with_universal_credit
+    households:
+      household: *scottish_council_tenants
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Scotland, a couple get no premium where only the patient has Universal Credit
+  # Para 12(8)(b).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *universal_credit_worker
+        uc_is_ineligible_partner: true
+      patient:
+        age: 58
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple_with_universal_credit
+    households:
+      household: *scottish_council_tenants
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Scotland, an applicant whose own limited capability for work is assessed in Universal Credit gets no premium
+  # Para 12(8)(a).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *universal_credit_worker
+        uc_limited_capability_for_work: true
+      patient:
+        <<: *patient_outside_the_award
+        uc_limited_capability_for_work: false
+    benunits:
+      benunit: *couple_with_universal_credit
+    households:
+      household: *scottish_council_tenants
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Wales, a carer couple can lose the £17.10 disregard, and the premium is worth more
+  # The worker earns 27.50 a week. The carer, who is the patient, earns 9.00.
+  # Without the premium the disregard is 9 + 10 for the couple's carer, and their
+  # 36.50 covers that and 17.10: 36.10 * 52 = 1,877.20. With it the disregard is
+  # 20, and 36.50 doesn't cover 37.10: 1,040. No one pays tax.
+  # The applicable amount is (159.85 + 64.00 + 48.15) * 52 = 14,144.
+  # Income is 1,898 - 1,040 + 18,000 = 18,858.
+  # 2,000 - 20% * (18,858 - 14,144) = 1,057.20, up from
+  # 2,000 - 20% * (1,898 - 1,877.20 + 18,000 - 10,816) = 559.04.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        self_employment_income: 1_430
+        weekly_hours: 30
+        private_pension_income: 6_000
+      patient:
+        age: 58
+        self_employment_income: 468
+        weekly_hours: 5
+        private_pension_income: 12_000
+        receives_carers_allowance: true
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+    council_tax_reduction_working_age_applicable_amount: 14_144
+    council_tax_reduction: 1_057.20
+
+- name: Wales, a patient's own 16 hours of work do not bring the £17.10 disregard
+  # Sch 8 para 18(2)(b)(iv) needs remunerative work, and regulation 10(7) says that
+  # someone absent from work because they are ill isn't in it.
+  # 2,000 - 20% * (11,000 - 1,040 - 7,628.40) = 1,533.68.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        employment_income: 11_000
+        weekly_hours: 16
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_welsh_home
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+    council_tax_reduction: 1_533.68
