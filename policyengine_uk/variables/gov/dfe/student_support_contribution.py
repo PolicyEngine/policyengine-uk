@@ -37,7 +37,7 @@ class student_support_contribution(Variable):
             - exact_amount(person("pension_contributions_relief", period)),
         )
         partner_income = exact_amount(person("student_support_partner_income", period))
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("student_support_is_claimant_or_partner", period)
         over_independent_age = (
             person("age", period) >= dfe.maintenance_loans.independent_student_age
         )
@@ -70,7 +70,6 @@ class student_support_contribution(Variable):
             "maintenance_loan_in_higher_education", period
         )
         partner_counts = person.benunit("is_married", period) | over_independent_age
-        shares = where(
-            student & partner_counts, max_(1, person.benunit.sum(student)), 1
-        )
+        shares_income = student & partner_counts
+        shares = where(shares_income, person.benunit.sum(shares_income), 1)
         return min_(steps, p.maximum) / shares

@@ -232,6 +232,26 @@ def test_a_student_in_their_parents_benefit_unit():
     np.testing.assert_allclose(adult, [0, 1_231], atol=0.002)
 
 
+def test_a_couple_far_apart_in_age():
+    # £3,545 - (£12,746 - £8,746) / 2 = £1,545.
+    student = {"age": 30, "maintenance_loan_in_higher_education": True}
+    partner = {"age": 51, "employment_income": 12_746}
+    families = [([student, partner], {"is_couple": True}, {})]
+    _, adult = awards(families)
+    np.testing.assert_allclose(adult, [1_545], atol=0.002)
+
+
+def test_an_unmarried_student_under_25_does_not_share_the_contribution():
+    # The partner of 23 has no partner in law, so nothing is split (Sch. 4
+    # paras 1 and 10): £2,024 - £466.
+    student = {"age": 23, "maintenance_loan_in_higher_education": True}
+    members, _, household = family(
+        student, {"age": 26, "savings_interest_income": 45_000}
+    )
+    learning, _ = awards([(members, {"is_married": False}, household)])
+    np.testing.assert_allclose(learning, [1_558], atol=0.002)
+
+
 def test_two_students_share_a_contribution_from_one_income():
     # £45,000 - £1,130 is 466 steps over £39,796: £2,024 - £233 = £1,791.
     student = {"maintenance_loan_in_higher_education": True}

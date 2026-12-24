@@ -24,7 +24,7 @@ class student_support_partner_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        claimant_or_partner = person("student_support_is_claimant_or_partner", period)
         # Add the exact pence that the stored 32-bit amounts stand for.
         residual_income = max_(
             0,

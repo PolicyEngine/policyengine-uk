@@ -35,7 +35,13 @@ class student_support_dependants_income(Variable):
         child_income = child_net_income * person(
             "is_dependent_child_for_student_support", period
         )
-        children_income = person.benunit.sum(child_income) - child_income
+        # A student living with their parents has brothers and sisters there, not
+        # children.
+        children_income = where(
+            person("student_support_is_claimant_or_partner", period),
+            person.benunit.sum(child_income),
+            0,
+        )
         other_adult_income = person(
             "adult_dependants_grant_has_other_adult_dependant", period
         ) * max_(
