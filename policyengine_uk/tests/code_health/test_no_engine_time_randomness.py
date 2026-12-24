@@ -299,7 +299,7 @@ EXEMPT = {
         ("<module>", "hash library"): 1,
         ("fetch", "hash use"): 1,
     },
-    # Formula: hash of household_id (salt 0) that orders households of equal
+    # Formula: hash of household_id (salt 4) that orders households of equal
     # wealth, so that their deciles do not follow id order. It sets no input
     # and is compared with no rate: it only breaks ties in a ranking.
     "variables/household/wealth/household_wealth_decile.py": {

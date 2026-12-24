@@ -1,10 +1,13 @@
 """Wealth ranks split ties by a fixed hash of household_id (#2579, #2617)."""
 
+import itertools
+
 import numpy as np
 import pytest
 
 from policyengine_uk.utils.stochastic import splitmix64_uniform
 from policyengine_uk.variables.household.wealth.household_wealth_decile import (
+    WEALTH_TIE_SALT,
     household_wealth_decile,
 )
 
@@ -16,7 +19,7 @@ def ids_in_hash_order(count):
     expected deciles row by row.
     """
     ids = np.arange(count * 20)
-    return ids[np.argsort(splitmix64_uniform(ids, salt=0))][:count]
+    return ids[np.argsort(splitmix64_uniform(ids, salt=WEALTH_TIE_SALT))][:count]
 
 
 class FakeHousehold:
@@ -88,8 +91,7 @@ def test_zero_total_weight_still_raises():
 
 def test_tied_households_keep_their_decile_when_rows_are_shuffled():
     # A direct call of the formula. A simulation built from data holds its
-    # households in household_id order, whatever the order of the rows. The
-    # weights are whole numbers, so their total has no rounding.
+    # households in household_id order, whatever the order of the rows.
     ids = np.arange(1000, 1050) * 7
     wealth = [0] * 15 + list(range(1, 36))
     household = FakeHousehold(wealth, [1] * 50, [1] * 50, ids)
@@ -127,3 +129,44 @@ def test_zero_weight_household_gets_a_decile_of_at_least_1():
 
         assert result.min() >= 1
         assert result[2] == 10
+
+
+def test_fractional_weights_give_the_same_deciles_in_any_row_order():
+    # In float64, 0.1 + 0.2 is just over 0.3, so adding the weights in row order
+    # moved a household at a decile's edge when the rows moved.
+    ids = np.array([3, 1, 2, 0])
+    weights = np.array([0.1, 0.2, 0.3, 0.4])
+    results = set()
+    for order in itertools.permutations(range(4)):
+        rows = list(order)
+        household = FakeHousehold([0] * 4, weights[rows], [1] * 4, ids[rows])
+        result = household_wealth_decile.formula(household, 2026, None)
+        results.add(tuple(result[np.argsort(ids[rows])]))
+    assert len(results) == 1
+
+
+def test_ids_that_share_a_hash_are_ranked_by_id():
+    # The hash keeps 53 bits and holds values near 1 at one number, so two ids
+    # can share it. These two do.
+    pair = np.array([11_531_661, 14_944_483])
+    hashes = splitmix64_uniform(pair, salt=WEALTH_TIE_SALT)
+    assert hashes[0] == hashes[1] and pair[0] < pair[1]
+    for ids, expected in ((pair, [5, 10]), (pair[::-1], [10, 5])):
+        household = FakeHousehold([0, 0], [1, 1], [1, 1], ids)
+        result = household_wealth_decile.formula(household, 2026, None)
+        np.testing.assert_array_equal(result, expected)
+
+
+@pytest.mark.parametrize("salt", range(WEALTH_TIE_SALT))
+def test_tie_order_is_independent_of_the_models_draws(salt):
+    # The draws for Universal Credit deductions, the Warm Home Discount,
+    # birthdays and student loans use salts 0 to 3 on identifiers that can equal
+    # household_id. With an order that follows a draw, the households whose draw
+    # is under 0.4 would all fall in the bottom four deciles.
+    ids = np.arange(5_000)
+    household = FakeHousehold([0] * 5_000, [1] * 5_000, [1] * 5_000, ids)
+    decile = household_wealth_decile.formula(household, 2026, None)
+    drawn = splitmix64_uniform(ids, salt=salt) < 0.4
+    for number in range(1, 11):
+        # 500 households in each decile: four standard errors are 0.088.
+        assert abs(drawn[decile == number].mean() - 0.4) < 0.09
