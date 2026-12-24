@@ -40,7 +40,9 @@ legal jurisdiction follows the land, not the purchaser's residence; the
 model has no separate purchased-property-location input.
 
 The model's first-time-buyer relief covers Schedule 6ZA from 22 November
-2017. The separate relief for qualifying purchases from 25 March 2010 through
+2017 (`first.relief_applies`). A reform that raises only the relief's price limit
+gives no relief before then, so annual 2015 to 2017 pay the ordinary charge.
+The separate relief for qualifying purchases from 25 March 2010 through
 24 March 2012 remains unmodelled. The ordinary historical rates do not cover
 that relief, disadvantaged-area relief, linked transactions, contractual
 transitional elections, or distinct corporate, non-resident and short-lease

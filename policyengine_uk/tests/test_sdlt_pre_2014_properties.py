@@ -21,6 +21,7 @@ from hypothesis import strategies as st
 from policyengine_core.parameters import ParameterNode
 
 import policyengine_uk
+from policyengine_uk import Simulation
 from policyengine_uk.variables.gov.hmrc.main_residence_sdlt_if_first_purchase import (
     main_residence_sdlt_if_first_purchase,
 )
@@ -253,6 +254,54 @@ def test_raising_the_first_buyer_limit_alone_gives_no_relief_in_2014(
         [12_750],
         rtol=0,
         atol=1e-8,
+    )
+
+
+@pytest.mark.parametrize(
+    "variable",
+    [
+        "sdlt_on_residential_property_transactions",
+        "main_residence_sdlt_if_first_purchase",
+    ],
+)
+@pytest.mark.parametrize(
+    "year, tax",
+    [
+        # 3% of the whole 425,000.
+        (2014, 12_750),
+        # 2% x 125,000 + 5% x 175,000. The year's rules are those of 30 April,
+        # and the relief began on 22 November 2017.
+        (2015, 11_250),
+        (2016, 11_250),
+        (2017, 11_250),
+        # 5% of the 125,000 above 300,000.
+        (2018, 6_250),
+    ],
+)
+def test_a_reform_of_the_first_buyer_limit_gives_no_relief_before_it_began(
+    year, tax, variable
+):
+    # The model carries the relief's rates back to 2015, so the raw parameters
+    # above don't cover those years.
+    limit = "gov.hmrc.stamp_duty.residential.purchase.main.first.max"
+    situation = {
+        "people": {"buyer": {"age": {year: 40}}},
+        "benunits": {"benunit": {"members": ["buyer"]}},
+        "households": {
+            "household": {
+                "members": ["buyer"],
+                "region": {year: "LONDON"},
+                "main_residence_value": {year: 425_000},
+                "main_residential_property_purchased": {year: 425_000},
+                "main_residential_property_purchased_is_first_home": {year: True},
+            }
+        },
+    }
+    simulation = Simulation(
+        situation=situation, reform={limit: {"2014-01-01.2030-12-31": 550_000}}
+    )
+    np.testing.assert_allclose(
+        simulation.calculate(variable, year), [tax], rtol=0, atol=0.01
     )
 
 
