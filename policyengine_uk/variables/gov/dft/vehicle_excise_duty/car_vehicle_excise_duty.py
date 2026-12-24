@@ -77,11 +77,11 @@ class car_vehicle_excise_duty(Variable):
             min_(emissions, p.band_k_max_emissions),
             emissions,
         )
-        # Cars registered before April 2017 had their own first-licence table.
-        # The band K cap applies to later licences only.
+        # Until April 2017 a first licence had a table of its own. The band K
+        # cap applies to later licences only.
         graduated_rate = max_(
             where(
-                licence_year == 0,
+                (licence_year == 0) & p.graduated_first_year_applies,
                 p.graduated_first_year.calc(emissions, right=True),
                 p.graduated.calc(graduated_emissions, right=True),
             )
@@ -96,13 +96,12 @@ class car_vehicle_excise_duty(Variable):
         charge = select(
             [modern, graduated], [modern_rate, graduated_rate], default=engine_rate
         )
-        # While zero emission cars were exempt, expensive ones registered from
-        # April 2017 still paid a rate of their own from the second licence.
-        exempt_zero_emission = zero_emission & p.zero_emission_exempt
+        # From April 2017 to March 2020 expensive zero emission cars paid a rate
+        # of their own from the second licence, outside the exemption.
+        charge = where(zero_emission & p.zero_emission_exempt, 0, charge)
+        own_rate = p.zero_emission_expensive_car_rate
         charge = where(
-            exempt_zero_emission,
-            (modern & expensive) * p.zero_emission_expensive_car_rate,
-            charge,
+            zero_emission & modern & expensive & (own_rate > 0), own_rate, charge
         )
         exempt = person("car_is_ved_exempt", period)
         return where((registration < year_end) & ~exempt, charge, 0)

@@ -253,6 +253,29 @@ def test_reform_of_an_earlier_year():
     assert cars(2016, first, scenario) == [185, 1]
 
 
+def test_ending_the_exemption_keeps_the_rate_for_expensive_electric_cars():
+    """Paragraph 1GE(4) set £310 in its own right; others would pay £140."""
+    scenario = Scenario(
+        parameter_changes={
+            "gov.dft.vehicle_excise_duty.zero_emission_exempt": {"2018": False}
+        }
+    )
+    rows = [car("2017-06-01", 0, "ELECTRIC", price) for price in (45_000, 30_000)]
+    assert cars(2018, rows, scenario) == [310, 140]
+
+
+def test_delaying_the_april_2017_change_does_not_revive_the_old_first_table():
+    """Paragraph 1B has had one table since 1 April 2017: £255 at 160 g/km."""
+
+    def delay(simulation):
+        simulation.tax_benefit_system.parameters.gov.dft.vehicle_excise_duty.modern_registration_start.update(
+            start="2015-01-01", value=[2030, 1, 1]
+        )
+
+    scenario = Scenario(simulation_modifier=delay)
+    assert cars(2024, [car("2024-05-01", 160)], scenario) == [255]
+
+
 @pytest.mark.parametrize("year", YEARS)
 def test_drawn_cars_match_the_act(year):
     """200 drawn cars each year against the Act read directly."""
