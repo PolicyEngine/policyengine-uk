@@ -1,0 +1,65 @@
+# SI 1992/558 article 3 (England and Wales), WSI 2026/8 regulation 29 (Wales
+# from April 2026) and SI 1997/728 Schedule 1 (Scotland).
+- name: A severely mentally impaired adult who lives alone in England pays nothing
+  # Class U. Without the exemption: 2,502.59 x 75% = 1,876.94.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax_band: D
+  output:
+    is_council_tax_exempt_dwelling: true
+    simulated_council_tax: 2502.59
+    simulated_council_tax_less_discounts: 0
+
+- name: A 17-year-old who lives alone in Scotland pays nothing
+  # Paragraph 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 17
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax_band: D
+  output:
+    simulated_council_tax: 1626.05
+    simulated_council_tax_less_discounts: 0
+
+- name: A severely mentally impaired parent with a child is exempt in Scotland but not in England
+  # Paragraph 10 takes any mix. Class U says "occupied only by" impaired
+  # people, so the parent, the one resident adult, gets 1,800 x 75% = 1,350
+  # before any disregard.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 40, council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED}
+      child_1: {age: 10}
+      parent_2: {age: 40, council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED}
+      child_2: {age: 10}
+    benunits:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2]}
+    households:
+      scotland: {members: [parent_1, child_1], region: SCOTLAND}
+      england: {members: [parent_2, child_2], region: SOUTH_EAST}
+  output:
+    is_council_tax_exempt_dwelling: [true, false]
