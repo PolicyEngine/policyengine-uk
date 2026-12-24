@@ -454,3 +454,31 @@
     is_claimant_or_partner: true
     gift_aid_grossed_up: 100
     income_tax: 86
+- name: Payroll Giving, pension contributions and Gift Aid are each deducted once
+  # Reg 3(1) and 4(5): (800 - 300) + (20,000 - 700) = 19,800.
+  # Reg 3(7)(b) and (c): 19,800 - 1,000 pension - 80 / 0.8 Gift Aid = 18,700.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 20000
+        payroll_giving: 700
+        other_investment_income: 800
+        personal_pension_contributions: 600
+        employee_pension_contributions_reported: 400
+        gift_aid: 80
+    benunits:
+      family:
+        members: &id019
+        - claimant
+        would_claim_uc: false
+    households:
+      home:
+        members: *id019
+  output:
+    tax_credits_current_year_income: 18700
+    tax_credits_applicable_income: 18700
+    pension_contributions: 1000
+    gift_aid_grossed_up: 100
