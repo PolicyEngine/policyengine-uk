@@ -23,7 +23,7 @@
         is_married: true
         claims_married_couples_allowance: true
   output:
-    married_couples_allowance: [11_700, 0]
+    married_couples_allowance_from_claim: [11_700, 0]
     capped_mcad: [1_170, 0]
     income_tax: [2_316, 4_286]
 
@@ -38,7 +38,7 @@
         <<: *claiming_couple
         married_couples_allowance_goes_to_husband: false
   output:
-    married_couples_allowance: [0, 11_700]
+    married_couples_allowance_from_claim: [0, 11_700]
 
 - name: Case 3, the higher earner gets it in a same-sex couple.
   period: 2026
@@ -51,7 +51,7 @@
     benunits:
       couple: *claiming_couple
   output:
-    married_couples_allowance: [0, 11_700]
+    married_couples_allowance_from_claim: [0, 11_700]
 
 - name: Case 4, income above the limit reduces the allowance by half the excess.
   # 11,700 - (44,200 - 39,200) / 2 = 9,200.
@@ -65,7 +65,7 @@
     benunits:
       couple: *claiming_couple
   output:
-    married_couples_allowance: [9_200, 0]
+    married_couples_allowance_from_claim: [9_200, 0]
 
 - name: Case 5, the allowance does not fall below the minimum.
   # 11,700 - (60,000 - 39,200) / 2 = 1,300, below 4,530.
@@ -79,7 +79,7 @@
     benunits:
       couple: *claiming_couple
   output:
-    married_couples_allowance: [4_530, 0]
+    married_couples_allowance_from_claim: [4_530, 0]
 
 - name: Case 6, one spouse must have been born before 6 April 1935.
   # Born on 5 April 1935 in the first couple and 6 April 1935 in the second.
@@ -115,7 +115,7 @@
       household_2:
         members: [husband_2, wife_2]
   output:
-    married_couples_allowance: [11_700, 0, 0, 0]
+    married_couples_allowance_from_claim: [11_700, 0, 0, 0]
 
 - name: Case 7, an unmarried couple gets nothing.
   period: 2026
@@ -128,7 +128,7 @@
         <<: *claiming_couple
         is_married: false
   output:
-    married_couples_allowance: [0, 0]
+    married_couples_allowance_from_claim: [0, 0]
 
 - name: Case 8, a couple that is not entered as claiming gets nothing.
   period: 2026
@@ -141,7 +141,7 @@
         members: [husband, wife]
         is_married: true
   output:
-    married_couples_allowance: [0, 0]
+    married_couples_allowance_from_claim: [0, 0]
 
 - name: Case 9, a couple that claims it does not also use Marriage Allowance.
   # (30,000 - 12,570) x 20% - 1,170 = 2,316.
@@ -171,7 +171,7 @@
     benunits:
       couple: *claiming_couple
   output:
-    married_couples_allowance: [10_120, 0]
+    married_couples_allowance_from_claim: [10_120, 0]
 
 - name: Case 11, one couple's claim leaves another's entered amount alone.
   period: 2026
@@ -195,4 +195,135 @@
       other_home:
         members: [other_husband, other_wife]
   output:
-    married_couples_allowance: [11_700, 0, 4_360, 0]
+    married_couples_allowance: [0, 0, 4_360, 0]
+    married_couples_allowance_from_claim: [11_700, 0, 0, 0]
+
+- name: Case 12, a couple with equal incomes that has not chosen gets nothing under the newer rules (s. 46(2)(e)).
+  # (30,000 - 12,570) x 20% = 3,486 each.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: *husband
+      wife:
+        <<: *wife
+        private_pension_income: 30_000
+    benunits:
+      couple:
+        <<: *claiming_couple
+        married_couples_allowance_goes_to_husband: false
+  output:
+    married_couples_allowance_from_claim: [0, 0]
+    income_tax: [3_486, 3_486]
+
+- name: Case 13, a couple with equal incomes that has named the younger one enters the amount for her.
+  # 3,486 - 10% x 11,700 = 2,316.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: *husband
+      wife:
+        <<: *wife
+        private_pension_income: 30_000
+        married_couples_allowance: 11_700
+    benunits:
+      couple:
+        <<: *claiming_couple
+        married_couples_allowance_goes_to_husband: false
+  output:
+    married_couples_allowance_from_claim: [0, 0]
+    income_tax: [3_486, 2_316]
+
+- name: Case 14, a penny more income is enough to get it under the newer rules.
+  period: 2026
+  input:
+    people:
+      husband: *husband
+      wife:
+        <<: *wife
+        private_pension_income: 30_000.01
+    benunits:
+      couple:
+        <<: *claiming_couple
+        married_couples_allowance_goes_to_husband: false
+  output:
+    married_couples_allowance_from_claim: [0, 11_700]
+
+- name: Case 15, equal incomes do not matter for a marriage before 5 December 2005.
+  period: 2026
+  input:
+    people:
+      husband: *husband
+      wife:
+        <<: *wife
+        private_pension_income: 30_000
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance_from_claim: [11_700, 0]
+
+- name: Case 16, a civil partnership between a man and a woman follows the newer rules.
+  # Entered with married_couples_allowance_goes_to_husband false. Hers:
+  # (34,000 - 12,570) x 20% - 1,170 = 3,116.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      man: *husband
+      woman: *wife
+    benunits:
+      couple:
+        members: [man, woman]
+        is_married: true
+        claims_married_couples_allowance: true
+        married_couples_allowance_goes_to_husband: false
+  output:
+    married_couples_allowance_from_claim: [0, 11_700]
+    income_tax: [3_486, 3_116]
+
+- name: Case 17, an amount entered for the same year leaves another couple's claim alone.
+  # The first husband: 3,486 - 1,170. The other: 3,486 - 436.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: *husband
+      wife: *wife
+      other_husband:
+        <<: *husband
+        married_couples_allowance: 4_360
+      other_wife: *wife
+    benunits:
+      couple: *claiming_couple
+      other_couple:
+        members: [other_husband, other_wife]
+        is_married: true
+    households:
+      home:
+        members: [husband, wife]
+      other_home:
+        members: [other_husband, other_wife]
+  output:
+    married_couples_allowance_from_claim: [11_700, 0, 0, 0]
+    income_tax: [2_316, 4_286, 3_050, 4_286]
+
+- name: Case 18, a claim that gives nothing still rules out Marriage Allowance (s. 55B(2)(d)).
+  # Both were born after 5 April 1935. (30,000 - 12,570) x 20% = 3,486.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband:
+        age: 80
+        gender: MALE
+        private_pension_income: 30_000
+      wife:
+        age: 78
+        gender: FEMALE
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance_from_claim: [0, 0]
+    makes_marriage_allowance_election: [false, false]
+    income_tax: [3_486, 0]

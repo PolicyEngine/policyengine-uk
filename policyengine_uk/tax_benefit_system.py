@@ -67,6 +67,7 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprati
     add_statutory_uprating_inputs,
 )
 from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
+    add_married_and_blind_allowance_indexation,
     add_threshold_indexation,
 )
 from policyengine_uk.parameters.gov.economic_assumptions.lag_average_earnings import (
@@ -154,6 +155,7 @@ GENERATION_STEPS = (
     project_savings_credit_threshold,
     project_pension_age_allowances,
     add_threshold_indexation,
+    add_married_and_blind_allowance_indexation,
     add_uc_standard_allowance_uprating,
     add_uc_health_element_uprating,
     add_lsr_deprecation_aliases,
