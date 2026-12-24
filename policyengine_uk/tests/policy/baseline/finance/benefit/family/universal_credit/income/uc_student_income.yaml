@@ -89,8 +89,8 @@
     uc_unearned_income: 1_200
 
 - name: A student with no assessment period of student income has none
-  # Reg. 68(1): a course that begins and ends in one assessment period, or falls
-  # in the long vacation, gives no student income.
+  # Someone enters 0 periods, as for a year in which only the long vacation
+  # falls (reg. 68(1)(c)(i)).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -186,3 +186,239 @@
     meets_uc_education_condition: [true, true]
     uc_unearned_income: 4_010
     universal_credit: 4_736.08
+
+- name: A course that begins and ends in one assessment period counts in that period
+  # Reg. 68(1)(a) counts the period in which the course begins. Paragraph (c)(ii)
+  # leaves out only another period in which it ends. £2,600 - £110 = £2,490.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 2_600
+        uc_student_income_assessment_periods: 1
+    benunits:
+      benunit:
+        members: [student]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [2_490]
+
+- name: Student income takes no more than the award in the periods in which it counts
+  # Pay £26,000, less £2,686 income tax and £1,074.40 National Insurance:
+  # £22,239.60. Maximum amount (£424.90 + 2 x £303.94) x 12 = £12,393.36. Award
+  # before student income: £12,393.36 - 55% x (£22,239.60 - £8,520) = £4,847.58,
+  # £403.97 a period. Student income of £5,010 is £556.67 in each of 9 periods, so
+  # nothing is left in those 9. The other 3 are paid in full: £4,847.58 x 3 / 12 =
+  # £1,211.90.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        employment_income: 26_000
+        student_loan_counted_for_benefits: 6_000
+      child1:
+        age: 5
+      child2:
+        age: 8
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [5_010, 0, 0]
+    uc_unearned_income: 5_010
+    uc_student_income_reduction: 3_635.69
+    universal_credit: 1_211.90
+
+- name: Student income in one assessment period leaves the other eleven alone
+  # Pay £19,500, less £1,386 and £554.40: £17,559.60. Award before student
+  # income: £12,393.36 - 55% x (£17,559.60 - £8,520) = £7,421.58, £618.47 a
+  # period. £2,490 of a grant counts in one period and uses up its award:
+  # £7,421.58 x 11 / 12 = £6,803.12.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        employment_income: 19_500
+        student_grant_counted_for_benefits: 2_600
+        uc_student_income_assessment_periods: 1
+      child1:
+        age: 5
+      child2:
+        age: 8
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_unearned_income: 2_490
+    universal_credit: 6_803.12
+
+- name: Two students with different numbers of periods
+  # The award before student income is £666.97 a period, the standard allowance
+  # for joint claimants. One student has £5,490 / 9 - £110 = £500 in each of 9
+  # periods, the other £1,530 / 3 - £110 = £400 in each of 3 of those. 3 periods
+  # at nil, 6 at £166.97 and 3 at £666.97: £3,002.73.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 5_490
+      partner:
+        age: 33
+        student_grant_counted_for_benefits: 1_530
+        uc_student_income_assessment_periods: 3
+    benunits:
+      benunit:
+        members: [student, partner]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, partner]
+        country: ENGLAND
+        savings: 0
+  output:
+    uc_student_income: [4_500, 1_200]
+    universal_credit: 3_002.73
+
+- name: The benefit cap can take the same award with or without student income
+  # Maximum amount £12,393.36 + £21,000 of housing costs = £33,393.36, less
+  # £1,610 of student income = £31,783.36. With Child Benefit of £2,337.40 the
+  # family is over the £25,323 cap in London either way, so the payment is
+  # £25,323 - £2,337.40 = £22,985.60 either way.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        employment_income: 0
+        student_grant_counted_for_benefits: 2_600
+      child1:
+        age: 5
+      child2:
+        age: 8
+    benunits:
+      benunit:
+        members: [student, child1, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 21_000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child1, child2]
+        country: ENGLAND
+        savings: 0
+        region: LONDON
+  output:
+    universal_credit_pre_benefit_cap: 31_783.36
+    universal_credit: 22_985.60
+    uc_award_lost_to_student_income: 0
+
+- name: Student income that equals the award leaves none, to the penny
+  # Pay £25,010, less £2,488 income tax and £995.20 National Insurance:
+  # £21,526.80. Award before student income: £12,393.36 - 55% x (£21,526.80 -
+  # £8,520) = £5,239.62. Over 12 periods a loan of £6,559.62 counts for
+  # £6,559.62 - £1,320 = £5,239.62. A penny less leaves a penny of award.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student0:
+        age: 35
+        employment_income: 25_010
+        student_loan_counted_for_benefits: 6_559.61
+        uc_student_income_assessment_periods: 12
+      younger0:
+        age: 5
+      older0:
+        age: 8
+      student1:
+        age: 35
+        employment_income: 25_010
+        student_loan_counted_for_benefits: 6_559.62
+        uc_student_income_assessment_periods: 12
+      younger1:
+        age: 5
+      older1:
+        age: 8
+      student2:
+        age: 35
+        employment_income: 25_010
+        student_loan_counted_for_benefits: 6_559.63
+        uc_student_income_assessment_periods: 12
+      younger2:
+        age: 5
+      older2:
+        age: 8
+    benunits:
+      benunit0:
+        members: [student0, younger0, older0]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+      benunit1:
+        members: [student1, younger1, older1]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+      benunit2:
+        members: [student2, younger2, older2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household0:
+        members: [student0, younger0, older0]
+        country: ENGLAND
+        savings: 0
+      household1:
+        members: [student1, younger1, older1]
+        country: ENGLAND
+        savings: 0
+      household2:
+        members: [student2, younger2, older2]
+        country: ENGLAND
+        savings: 0
+  output:
+    is_uc_entitled: [true, false, false]
+    student_income_ends_uc_award: [false, true, true]
