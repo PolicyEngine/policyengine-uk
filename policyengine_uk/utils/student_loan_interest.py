@@ -6,7 +6,7 @@ each rate here is the mean of the rates for the twelve months from April to
 March.
 """
 
-from policyengine_core.model_api import max_
+from policyengine_core.model_api import max_, min_, where
 
 
 def average_over_tax_year(monthly_rate, period):
@@ -35,3 +35,17 @@ def standard_interest_rate(gov, date):
         march_year = year if month >= 9 else year - 1
         growth = gov.economic_assumptions.yoy_growth.obr.rpi(f"{march_year}-01-01")
     return max_(0, growth)
+
+
+def apply_market_rate_cap(rate, gov, date):
+    """``rate`` on ``date`` after the cap that follows market rates.
+
+    SI 2009/470 reg. 20BA(2), from December 2023, caps only a rate at least 0.1
+    percentage points above the cap. The earlier reg. 20B capped any higher rate.
+    """
+    p = gov.hmrc.student_loans.interest_rates
+    cap = p.market_rate_cap(date)
+    # Rates are sums of rounded numbers. Without the tolerance, one exactly at
+    # the trigger could fall just short of it.
+    excess = p.market_rate_cap_trigger(date) - 1e-6
+    return where(rate - cap >= excess, min_(rate, cap), rate)

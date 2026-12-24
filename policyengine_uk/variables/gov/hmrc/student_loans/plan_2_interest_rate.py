@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.student_loan_interest import (
+    apply_market_rate_cap,
     average_over_tax_year,
     standard_interest_rate,
 )
@@ -14,6 +15,9 @@ class plan_2_interest_rate(Variable):
     documentation = (
         "Income-contingent interest rate for Plan 2 student loans. "
         "RPI only below lower threshold, tapered to RPI+3% at upper threshold. "
+        "This is the rate for a UK borrower whose course has ended: a borrower "
+        "still on the course is charged RPI+3% at any income, which the model "
+        "does not cover. "
         "RPI is the rise to the March before the academic year. Caps apply in "
         "some months, and the value is the average over the tax year."
     )
@@ -47,6 +51,6 @@ class plan_2_interest_rate(Variable):
             # Reg. 21A(4A) caps only the rates above RPI.
             capped = min_(rate, caps.plan_2_and_postgraduate_cap(date))
             rate = where(additional_rate > 0, capped, rate)
-            return min_(rate, caps.market_rate_cap(date))
+            return apply_market_rate_cap(rate, gov, date)
 
         return average_over_tax_year(monthly_rate, period)

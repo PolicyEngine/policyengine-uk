@@ -15,7 +15,7 @@ class plan_1_interest_rate(Variable):
         "the academic year and the Bank of England base rate + 1%. The value "
         "is the average over the tax year. The base rate is a calendar-year "
         "average, so the value can differ from the average of the rates "
-        "charged by up to 0.2 percentage points."
+        "charged, by up to 0.13 percentage points in 2015-16 to 2025-26."
     )
     definition_period = YEAR
     unit = "/1"
