@@ -4,6 +4,7 @@ from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     _tax_on_other_counted_income,
+    estimate_beside_a_report,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -36,6 +37,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     STATUTORY_PAY,
     london_disregard_schemes,
     london_payroll_report,
+    london_trade_deductions,
 )
 from policyengine_uk.variables.household.demographic.country import Country
 
@@ -329,9 +331,12 @@ class council_tax_reduction_tax_deduction(Variable):
                 if london_report.any():
                     # The estimate stays for anyone without a report.
                     without_report = members & ~london_report
+                    adjustment = estimate_beside_a_report(
+                        person, period, parameters, members, london_report
+                    )
                     deductible_tax = where(
                         london,
-                        benunit.sum(estimated * without_report)
+                        benunit.sum((estimated + adjustment) * without_report)
                         - tax_on_disregarded_non_dependant_rent(
                             benunit, period, without_report
                         ),
@@ -360,20 +365,7 @@ class council_tax_reduction_tax_deduction(Variable):
                 deductible_tax = where(
                     london_trade, deductible_tax - profit_tax, deductible_tax
                 )
-                # The default scheme, which Westminster mirrors, allows only the
-                # personal allowance in para 62(1)(b), as Scotland does. The
-                # other three also allow the blind person's allowance and the
-                # marriage reliefs.
-                trade_deductions = where(
-                    westminster,
-                    total(
-                        person(
-                            "council_tax_reduction_scotland_self_employment_deductions",
-                            period,
-                        )
-                    ),
-                    total(person("pension_credit_self_employment_deductions", period)),
-                )
+                trade_deductions = total(london_trade_deductions(person, period))
                 contributions = where(
                     london_trade, contributions + trade_deductions, contributions
                 )
