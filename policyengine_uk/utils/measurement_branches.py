@@ -175,6 +175,13 @@ def measurement_branch(
     Only the caller holds the branch: it is not kept in ``simulation.branches``,
     so the next measurement starts afresh.
     """
+    # Work out a source's waiting health elements once, on the source, so that
+    # its branches do not each repeat the work. This source can be a baseline
+    # that nobody has calculated since it was reset or changed.
+    if simulation._rebalanced_awards_stale and not simulation._cgt_calculation_depth:
+        from policyengine_uk.scenarios.uc_reform import refresh_rebalanced_awards
+
+        refresh_rebalanced_awards(simulation)
     # get_branch returns an existing branch of the requested name without
     # honouring clone_system, and neutralising on a shared system would
     # permanently disable the response for the simulation. Take a name nothing
