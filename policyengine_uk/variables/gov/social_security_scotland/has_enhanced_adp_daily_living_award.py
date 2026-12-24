@@ -3,6 +3,17 @@ from policyengine_uk.model_api import *
 
 class has_enhanced_adp_daily_living_award(Variable):
     label = "Enhanced Adult Disability Payment daily living award"
+    documentation = (
+        "The model counts an award of the Adult Disability Payment daily living "
+        "component at the enhanced rate when the year's "
+        "amount (adp_daily_living) reaches 52 × (enhanced weekly rate − weekly "
+        "tolerance), with the tolerance in "
+        "gov.dwp.disability_premia.top_rate_amount_tolerance. The amount "
+        "follows from the category, at 52 weeks, unless an amount is entered. "
+        "An entered amount decides the rate even when adp_daily_living_category "
+        "is entered too, so the amount for an award that ran for only part of "
+        "the year can miss the rate."
+    )
     entity = Person
     definition_period = YEAR
     value_type = bool

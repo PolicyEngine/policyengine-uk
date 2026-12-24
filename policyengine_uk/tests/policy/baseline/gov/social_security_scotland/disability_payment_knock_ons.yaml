@@ -73,6 +73,49 @@
     is_member_of_couple_who_cannot_share_bedroom: [true, false, false, false]
     is_child_who_cannot_share_bedroom: [false, false, true, false]
 
+- name: Middle-rate Child Disability Payment care gives a member of a couple a bedroom of their own
+  period: 2026
+  input:
+    people:
+      partner_with_middle_care:
+        age: 18
+        has_transferred_to_cdp: true
+        cdp_care_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner_with_lower_care:
+        age: 18
+        has_transferred_to_cdp: true
+        cdp_care_category: LOWER
+        cannot_reasonably_share_bedroom_due_to_disability: true
+    benunits:
+      couple:
+        members: [partner_with_middle_care, partner_with_lower_care]
+    households:
+      home:
+        members: [partner_with_middle_care, partner_with_lower_care]
+        country: SCOTLAND
+  output:
+    # UC Sch 4 para 12(6A)(a)(ia) and HB Regs 2006 reg 2(1), "member of a
+    # couple who cannot share a bedroom": CDP care at the middle or highest
+    # rate. SSI 2021/174 reg 4(1B)(d): CDP can run to age 19 while the person
+    # awaits an ADP decision.
+    is_member_of_couple_who_cannot_share_bedroom: [true, false]
+
+- name: Scottish Adult Disability Living Allowance entered as a DLA care category counts for bedrooms
+  # The model has no variable for the Scottish payment, so the award goes in as
+  # dla_sc_category. The second renter gets the lowest rate.
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND]
+    age: [30, 30]
+    dla_sc_category: [MIDDLE, LOWER]
+    has_non_resident_overnight_carer: [true, true]
+    is_uc_single_or_joint_claimant: [true, true]
+  output:
+    # UC Sch 4 paras 12(3)(a)(ib) and 29(5)(ab).
+    meets_lha_overnight_care_condition: [true, false]
+    is_lha_shared_accommodation_rate_specified_renter: [false, true]
+
 - name: Scottish care components at any rate exempt a claimant from non-dependant deductions
   period: 2026
   input:
