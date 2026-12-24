@@ -322,7 +322,10 @@ from policyengine_uk.utils.income_tax import (
     income_tax_base,
     listed_statutory_marriage_allowance_value,
     scottish_property_tax_scale,
+    scottish_rates_on_uk_limits,
     statutory_marriage_allowance_value,
+    uses_scottish_income_tax,
+    uses_scottish_rates_on_uk_limits,
     uses_welsh_income_tax,
     welsh_income_tax_scale,
 )
@@ -529,7 +532,10 @@ def _inputs(person, period, income_tax):
         pension=values("pension_contributions_relief"),
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
-        scottish=np.asarray(person("pays_scottish_income_tax", period)),
+        scottish=np.asarray(uses_scottish_income_tax(person, period)),
+        scottish_on_uk_limits=np.asarray(
+            uses_scottish_rates_on_uk_limits(person, period)
+        ),
         welsh=np.asarray(uses_welsh_income_tax(person, period)),
         savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=statutory_values(
@@ -600,6 +606,19 @@ def _build(inputs, income_tax):
             [
                 np.where(welsh, welsh_step, uk_step)
                 for welsh_step, uk_step in zip(welsh_schedule[1], uk_schedule[1])
+            ],
+        )
+    scottish_on_uk_limits = columns.get(
+        "scottish_on_uk_limits", np.zeros_like(savings, dtype=bool)
+    )
+    if scottish_on_uk_limits.any():
+        # The limits are the UK ones, so only the rate steps differ.
+        scottish_steps = _schedule(scottish_rates_on_uk_limits(rates), gift)[1]
+        uk_schedule = (
+            uk_schedule[0],
+            [
+                np.where(scottish_on_uk_limits, scottish_step, uk_step)
+                for scottish_step, uk_step in zip(scottish_steps, uk_schedule[1])
             ],
         )
     c = SimpleNamespace(
