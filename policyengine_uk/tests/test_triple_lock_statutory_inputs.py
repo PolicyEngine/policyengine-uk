@@ -581,6 +581,31 @@ def test_without_the_triple_lock_the_pension_follows_earnings():
     assert uprating(no_triple_lock, 2027) == uprating(triple_lock, 2027)
 
 
+@pytest.mark.parametrize("route", ["scenario", "reform dictionary"])
+def test_a_freeze_and_then_an_earnings_link_is_not_made_up(route):
+    """With the triple lock off from April 2030 and no rise that year, the
+    pension follows earnings from there: £265.70, then x 1.025 = £272.3425 and
+    £272.35 x 1.026 = £279.4311, to the nearest 5p. The baseline's earnings
+    path guarantee is part of the triple lock, so it doesn't make up the
+    freeze."""
+    changes = {
+        f"{TRIPLE_LOCK}.active": {"year:2030-01-01:100": False},
+        f"{TRIPLE_LOCK}.outturn": {"2030": 0},
+    }
+    if route == "scenario":
+        parameters = parameters_under(changes)
+    else:
+        simulation = Simulation(situation=PENSIONER, reform=changes)
+        parameters = simulation.tax_benefit_system.parameters
+    years = range(2030, 2033)
+    assert [uprating(parameters, year) for year in years] == (
+        pytest.approx([0, 0.025, 0.026])
+    )
+    assert [new_state_pension_weekly(parameters, year) for year in years] == (
+        pytest.approx([265.70, 272.35, 279.45], abs=1e-9)
+    )
+
+
 def test_no_economic_assumptions_leaves_only_the_floor():
     simulation = Simulation(situation=PENSIONER, scenario=no_economic_assumptions)
     parameters = simulation.tax_benefit_system.parameters
