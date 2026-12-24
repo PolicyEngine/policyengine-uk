@@ -15,9 +15,9 @@ class child_maintenance_service_weekly_rate_after_shared_care_available(Variable
     default_value = False
     label = "Child Maintenance Service weekly rate after shared care available"
     documentation = (
-        "Whether the weekly rate is available and the nights of shared care are "
-        "reported as a whole number that a year can hold. False means "
-        "unavailable, not no maintenance liability."
+        "Whether the weekly rate is available and the nights of shared care, as "
+        "stored, are a whole number from 0 to 366. False means unavailable, not "
+        "no maintenance liability."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/7",
