@@ -253,34 +253,39 @@ def valued_person_capital(
                 round_up,
             )
         if source in CALCULATED_PERSON_SOURCES:
-            calculate = CALCULATED_PERSON_SOURCES[source]
-            # A holder can predate a reform; the system owns the active formula.
-            variable = person.simulation.tax_benefit_system.get_variable(source)
-            if (
-                not variable.is_neutralized
-                and variable.get_formula(period) is calculate
-                and supplied_input(person, source, period) is None
-            ):
-                applicable = None
-                if variable.defined_for is not None:
-                    # Core keeps the formula's result only where the
-                    # defined_for variable is above zero and stores the
-                    # default elsewhere, and runs no formula when it is
-                    # above zero for nobody; do the same.
-                    applicable = (
-                        person.simulation.calculate(
-                            variable.defined_for, period, map_to=variable.entity.key
-                        )
-                        > 0
-                    )
-                if applicable is None or applicable.any():
-                    exact = calculate(person, period, parameters)
-                    if applicable is not None:
-                        exact = np.where(applicable, exact, value)
-                    value = exact
+            value = calculated_person_value(person, source, period, parameters, value)
             value = round_to_penny(value, capital.round_down, round_up)
         total = total + benunit.sum(value * counted)
     return total
+
+
+def calculated_person_value(person, source, period, parameters, value):
+    """Each person's amount of a source in ``CALCULATED_PERSON_SOURCES``, worked
+    out again in float64, or ``value`` where the baseline formula did not give
+    it (an explicit input, a replacement formula or a neutralized variable)."""
+    calculate = CALCULATED_PERSON_SOURCES[source]
+    # A holder can predate a reform; the system owns the active formula.
+    variable = person.simulation.tax_benefit_system.get_variable(source)
+    if (
+        variable.is_neutralized
+        or variable.get_formula(period) is not calculate
+        or supplied_input(person, source, period) is not None
+    ):
+        return value
+    if variable.defined_for is None:
+        return calculate(person, period, parameters)
+    # Core keeps the formula's result only where the defined_for variable is
+    # above zero and stores the default elsewhere, and runs no formula when it
+    # is above zero for nobody; do the same.
+    applicable = (
+        person.simulation.calculate(
+            variable.defined_for, period, map_to=variable.entity.key
+        )
+        > 0
+    )
+    if not applicable.any():
+        return value
+    return np.where(applicable, calculate(person, period, parameters), value)
 
 
 def lifetime_isa_surrender_value(person, period, parameters):
