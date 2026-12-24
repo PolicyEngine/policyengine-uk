@@ -22,8 +22,8 @@ A file without a date in its name is today's text (24 December 2026). `made` is 
 
 **Tobacco duty** (Tobacco Products Duty Act 1979 Schedule 1, `ukpga-1979-7-schedule-1@...`)
 - Rates change on Budget night, mostly at 6 pm; the Finance Act sections give the day. Latest: 26 November 2025 and 1 October 2026 (Finance Act 2026 ss. 90 and 91). Heated tobacco has its own rate from 1 July 2019.
-- Trap: the text dated 17 November 2020 still shows the March 2020 rates. The right ones for 16 November 2020 to 27 October 2021 are in Finance Act 2021 s. 103 and SI 2020/1256.
+- Trap: the text dated 17 November 2020 still shows the March 2020 rates. The right ones for 16 November 2020 to 27 October 2021 are in the file dated 11 June 2021, Finance Act 2021 s. 103 and SI 2020/1256.
 - HMRC's `historical-tobacco-duty-rates.txt`, `alcohol-bulletin-historic-duty-rates.txt` and `excise-duty-hydrocarbon-oils-rates.txt` give the rates by date in one table each.
 - `budget-2025-annex-a...` and `annex-a-rates-and-allowances.txt` (Budget 2026) list rates announced for later years.
 
-**Missing.** The law has no rate for the share of spending that is reduced-rated. Budget 2026 papers in PDF were left out.
+**Missing.** The law has no rate for the share of spending that is reduced-rated. Budget 2026 papers in PDF were left out. HMRC's VAT notices on children's clothes, books and energy-saving materials were not found at the addresses tried.

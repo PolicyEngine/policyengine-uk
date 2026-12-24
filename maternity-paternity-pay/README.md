@@ -20,13 +20,14 @@
 - £500: reg. 5(1), unchanged from April 2015 to today. Benefits that open it: reg. 5(2). First-child rule and its exceptions: reg. 5A (added in 2011 through SI 2010/2760 and SI 2011/100).
 - Since 6 April 2017 any child tax credit with a child or disability element counts (reg. 5(2)(e)).
 - Since 10 December 2018 it is for England and Wales only; Scotland has Best Start Grants (`one-year-facts` folder).
-- 8 June 2023: a new exception where the first child was over 12 months old when the family became responsible (reg. 5A(3)(d), SI 2023/545).
+- 6 April 2018: a child who came to the family when over 12 months old no longer blocks the grant (reg. 5A(3)(d), SI 2018/307).
+- 8 June 2023: people given leave after leaving Afghanistan, Ukraine and some others get one grant even with an older child (reg. 5A(8) to (10), SI 2023/545).
 - Claim from 11 weeks before the due week to 6 months after the birth; 3 months before 18 October 2018 (SI 1987/1968 Schedule 4 paragraph 8, SI 2018/989).
 
-**Official tables.** HMRC's "rates and thresholds for employers" for every year from 2015-16 to 2026-27; DWP's benefit rates from 2019-20 to 2027-28 (proposed).
+**Official tables.** HMRC's "rates and thresholds for employers" for every year from 2016-17 to 2026-27; DWP's benefit rates from 2019-20 to 2027-28 (proposed).
 
 **Maternity Allowance.** ss. 35 and 35A of the same Act.
 
 **Northern Ireland.** Act: Parts XII and XIIZA of `ukpga-1992-7`. SR 2002/378 and SR 2002/380 are there only as first made, so the amounts in 380 are from 2002. The maternity pay regulations (SR 1987/30) have no text on the site. Grant: SR 2005/506 regs 5 and 5A.
 
-**Missing.** DWP rate pages before 2019-20 are PDFs only.
+**Missing.** DWP rate pages before 2019-20 are PDFs only. HMRC's 2015-16 page came back empty.

@@ -12,7 +12,7 @@ Law: Education (Student Support) Regulations 2011, SI 2011/1986. A file dated 1 
 - Highest loan under 80A (A, B, C, D): 2016/17 £6,904, £10,702, £9,391, £8,200; 2024/25 £8,610, £13,348, £11,713, £10,227; 2025/26 £8,877, £13,762, £12,076, £10,544; 2026/27 £9,118, £14,135, £12,403, £10,830.
 - The £25,000 and £42,875 steps are the same in every year from 2016/17 to 2026/27.
 
-**Special support.** Conditions: reg. 61 (Part 5 chapter 7): lone parents, disabled students and others who can claim benefits.
+**Special support.** The test is in reg. 61(2) (Part 5 chapter 7): the student is in a group that can get Income Support, or is treated as liable for rent for Housing Benefit, or meets certain heads of regs 14(1) or 25(3) of the Universal Credit Regulations. Students from August 2016 get no grant (reg. 61(A1)) but the higher loan in reg. 80B.
 
 **Part-time loan** (Part 11B, from 1 August 2018)
 - reg. 157B: courses begun since 1 August 2018, under 60, at least 25% of full-time, not distance learning.

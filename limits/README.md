@@ -26,4 +26,4 @@ Files named `...@date.txt` hold the text from that date until the next one liste
 
 **Other files.** Minimum wage rates from October 2015: SI 2015/621 regs 4, 4A and 4B. The 30 hours rules before 2023: SI 2016/1257. UC individual threshold: reg. 90.
 
-**Missing.** Row 3: the Welsh childcare offer's £100,000 test is in Welsh Government guidance on gov.wales, which was out of bounds. `anaw-2019-1-section-1.txt` is only the Act behind it. Youth minimum wage rates have no text for October 2015. Sections 12A and 12B (savings allowance) have no text dated 6 April 2016; use the 2017 file.
+**Missing.** Row 3: the Welsh childcare offer's £100,000 test is in Welsh Government guidance on gov.wales, which was out of bounds. `anaw-2019-1-section-1.txt` is only the Act behind it. Reg. 4A (youth minimum wage) has no text for October 2015: at that time those rates were in reg. 4 itself. Sections 12A and 12B (savings allowance) have no text dated 6 April 2016; use the 2017 file.

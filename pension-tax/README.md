@@ -4,7 +4,7 @@
 
 Relief on contributions
 - Who and how much: sections 188 (under 75), 189 (relevant earnings), 190 (the higher of earnings and £3,600). Relief at source: 192. Net pay: 193. By claim: 194. Employers: 196.
-- Low earners in net pay schemes: section 193A, added by `ukpga-2023-30-section-25@enacted`. HMRC pays basic rate tax on contributions that got no relief, for tax years from 2024-25; the payment itself is taxable earnings. `low-earners-pension-payment-what-you-need-to-know.txt` says how it works. `uksi-2026-671@made` changes the net pay rules in 2026.
+- Low earners in net pay schemes: section 193A, added by `ukpga-2023-30-section-25@enacted`. As enacted, it paid basic rate tax on contributions of people with total income under the personal allowance, and counted the payment as earnings. **`uksi-2026-671@made` replaced this from 14 July 2026** (today's text: `ukpga-2004-12-section-193A.txt`). HMRC now pays the gap between the relief a person got and the relief they would have got under relief at source, so some people above the allowance qualify, and the payment is no longer treated as earnings. `low-earners-pension-payment-what-you-need-to-know.txt` (December 2026) says payments cover tax years from 2024-25 and don't affect taxable income or benefits.
 
 Annual allowance
 - Amount: section 228. £40,000 to 2022-23, £60,000 from 2023-24 (`ukpga-2023-30-section-20@enacted`). **The file for 228@2023-04-06 still prints £40,000** because the Act passed in July 2023; use 228@2024-04-06 for 2023-24.
@@ -27,4 +27,6 @@ Automatic enrolment (Pensions Act 2008, `ukpga-2008-30-section-N`)
 - Least contribution: section 20. 8% of those earnings, with 3% from the employer.
 - `ukpga-2023-44@enacted` gives a power to lower the age and the lower limit.
 
-Missing: the regulations that phased contributions in before April 2019 (2%, then 5%); section 20 gives only the final 8%. The regulations under the 2026 Act aren't here, and I saw none. Sections 228ZA, 228ZB and 228C have no text before 2016, ITEPA section 308C none for 2015, and ITEPA has no section 637O.
+Section 29 phased it in: 2% (1% from the employer) to 5 April 2018, then 5% (2%) to 5 April 2019 (dates in `uksi-2010-4-regulation-5@2018-04-06.txt`).
+
+Missing: the regulations under the 2026 Act aren't here, and I saw none. Sections 228ZA, 228ZB and 228C have no text before 2016, ITEPA section 308C none for 2015, and ITEPA has no section 637O.

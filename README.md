@@ -3,7 +3,8 @@
 Plain text of UK legislation and GOV.UK pages, for sessions that check or build rules in this repository and can't open the sites themselves. It isn't part of the model, and the branch is removed when that work is over.
 
 - `INDEX.tsv`: folder, file, address, date of the version, what it answers. A version equal to the one before isn't stored twice: its row names the file that holds it.
-- One folder for each subject. Its `README.md` says which file answers which question, when each rule changed, and what is missing. A folder without a README is still being filled.
+- `LEADS.md`: differences between these texts and the model that the collection turned up. Test each before you act on it.
+- One folder for each subject. Its `README.md` says which file answers which question, when each rule changed, and what is missing.
 - A name ending in `@2023-04-06` is the text in force on that day. Weekly benefit rates start on the first Monday on or after 6 April, so a version of 6 April can still show last year's rate: look at the next version too.
 - Fetched on 24 December 2026. The text on the official site decides.
 

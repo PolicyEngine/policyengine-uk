@@ -13,4 +13,4 @@ Law: Tax Credits (Definition and Calculation of Income) Regulations 2002, SI 200
 
 **Trap.** The text of reg. 4(1)(h) from 2023 names adoption pay twice. That is how the site gives it.
 
-**Missing.** Reg. 2 (definitions): the site has no dated text for it, only "404".
+**Definitions** (reg. 2): today's text of Part 1, `uksi-2002-2006-part-1.txt`. The site gives no dated text for it.
