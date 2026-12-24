@@ -3,10 +3,33 @@ values:
   '2023-08-01': 19.08
   '2025-02-01': 18.76
   '2026-02-01': 19.45
+  # Announced at Budget 2026 for the next Finance Bill.
+  '2027-02-01':
+    value: 20.34
+    metadata:
+      reference:
+      - title: HMRC, Alcohol Duty uprating and Small Producer Relief changes (rates from 1 February 2027)
+        href: https://www.gov.uk/government/publications/changes-to-alcohol-duty-rates-from-1-february-2027/alcohol-duty-uprating-and-small-producer-relief-changes
+      - title: HM Treasury, Budget 2026 Overview of Tax Legislation and Rates, Annex A
+        href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
 metadata:
   unit: currency-GBP
   period: year
   label: alcohol duty draught other rate per litre of pure alcohol
+  # A projection after 1 February 2027. Government policy, as the OBR's
+  # forecast reflects it, is that the duty keeps pace with RPI, and Annex A
+  # gives the February 2027 rates "until 1 February 2028". Each 1 February
+  # applies that calendar year's RPI growth to the rate before it, rounded to
+  # the nearest penny.
+  uprating:
+    parameter: gov.economic_assumptions.indices.obr.rpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-02-01"
+    rounding:
+      type: nearest
+      interval: 0.01
   reference:
   - title: Finance (No. 2) Act 2023, Schedule 7
     href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/7

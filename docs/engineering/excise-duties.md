@@ -80,8 +80,17 @@ Schedule 7 strength bands, Schedule 8 draught rates, the sparkling-cider 5.5%
 boundary, and the temporary wine-strength easement ending on 1 February 2025.
 Small producer relief and demand responses are excluded.
 
+The rates from 1 February 2027 are those HMRC announced at Budget 2026, up 4.55%
+with RPI. Annex A of that Budget gives them "until 1 February 2028", and the
+government's policy is that the duty keeps pace with RPI, so later rates are a
+projection: each 1 February applies that calendar year's RPI growth from the OBR
+forecast, rounded to the nearest penny. The rates announced for February 2025,
+2026 and 2027 rose by 3.7%, 3.7% and 4.55%, closer on average to the same
+calendar year's growth (4.13%, 3.59%, 4.32%) than to the year before's (3.59%,
+4.13%, 3.59%).
+
 The result `alcohol_duty` sums the six product-duty outputs. In 2026/27,
-100 litres of 5% beer gives £112.90 with no draught relief, or £97.25 when all of
+100 litres of 5% beer gives £113.80 with no draught relief, or £98.03 when all of
 it qualifies for draught relief.
 
 Sources: [HMRC Alcohol Duty rates](https://www.gov.uk/guidance/alcohol-duty-rates)
