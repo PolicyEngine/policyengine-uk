@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import add_with_statutory_marriage_allowance
+from policyengine_uk.utils.income_tax import (
+    add_exact_with_statutory_marriage_allowance,
+)
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class net_income_before_trade_loss_relief(Variable):
@@ -21,12 +24,14 @@ class net_income_before_trade_loss_relief(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period)
-        income = add_with_statutory_marriage_allowance(
+        # A person whose income is exactly a limit must not be a fraction of a
+        # penny above it, so add the amounts the stored numbers stand for.
+        income = add_exact_with_statutory_marriage_allowance(
             person,
             period,
             p.gov.hmrc.income_tax.adjusted_net_income_components,
             "adjusted_net_income_components",
         )
         if p.gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
-            income += person("basic_income", period)
+            income = income + exact_amount(person("basic_income", period))
         return income

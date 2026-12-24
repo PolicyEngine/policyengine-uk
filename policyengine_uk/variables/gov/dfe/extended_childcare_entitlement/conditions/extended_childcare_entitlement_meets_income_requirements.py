@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class extended_childcare_entitlement_meets_income_requirements(Variable):
@@ -21,7 +22,6 @@ class extended_childcare_entitlement_meets_income_requirements(Variable):
 
         # Calculate eligible income by summing countable sources
         yearly_eligible_income = add(person, period, p.income.countable_sources)
-        quarterly_income = yearly_eligible_income / 4
 
         # Get minimum wage rate using existing variable
         min_wage_rate = person("minimum_wage", period)
@@ -29,10 +29,16 @@ class extended_childcare_entitlement_meets_income_requirements(Variable):
         # Reg 18(1): expected income over the three-month relevant period must
         # be equal to or greater than the minimum weekly income (16 hours at
         # the person's minimum wage) times the number of weeks (13).
-        required_threshold = min_wage_rate * p.minimum_weekly_hours * 13
+        # Compare over the year's four periods, to the penny: income that equals
+        # the minimum in pounds and pence can come out a fraction of a penny
+        # below it.
+        required_threshold = min_wage_rate * p.minimum_weekly_hours * 13 * 4
+        meets_minimum_income = whole_pence(yearly_eligible_income) >= whole_pence(
+            required_threshold
+        )
 
         # Regs 14(3)(c)(i) and 15(3)(b)(i): the person must not expect adjusted
         # net income to exceed the limit.
         ani = person("adjusted_net_income", period)
 
-        return (quarterly_income >= required_threshold) & (ani <= p.income.limit)
+        return meets_minimum_income & (ani <= p.income.limit)

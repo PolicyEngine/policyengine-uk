@@ -1,0 +1,297 @@
+"""A person whose amounts add up to exactly a limit falls on the law's side.
+
+The model stores amounts as 32-bit numbers. Pay of £75,516.70, a pension of
+£19,529.60 and interest of £4,953.70 are exactly £100,000, but their 32-bit sum
+is £100,000.0078. Every expected value here follows from the pounds and pence.
+"""
+
+import numpy as np
+import pytest
+from policyengine_core.reforms import Reform
+
+from policyengine_uk import Simulation
+
+THREE_INCOMES = (
+    "employment_income",
+    "private_pension_income",
+    "savings_interest_income",
+)
+
+
+def simulate(year, families, reform=None):
+    """One simulation of separate households. A family is a pair: its members'
+    inputs, and its household's inputs."""
+    people, benunits, households = {}, {}, {}
+    for number, (members, household) in enumerate(families):
+        names = [f"person_{number}_{place}" for place in range(len(members))]
+        for name, member in zip(names, members):
+            inputs = {"age": 40, **member}
+            people[name] = {key: {year: value} for key, value in inputs.items()}
+        benunits[f"benunit_{number}"] = {"members": names}
+        households[f"household_{number}"] = {
+            "members": names,
+            "region": {year: household.get("region", "LONDON")},
+            **{k: {year: v} for k, v in household.items() if k != "region"},
+        }
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
+    )
+
+
+def of_first_members(simulation, variable, year, families):
+    values = np.asarray(simulation.calculate(variable, year))
+    starts = np.cumsum([0] + [len(members) for members, _ in families[:-1]])
+    return values[starts]
+
+
+def splits(pence, count=60):
+    """Split an amount in pence over three inputs, in ``count`` fixed ways."""
+    found = []
+    for step in range(1, count + 1):
+        first = pence * (step * 37 % 101) // 101
+        second = (pence - first) * (step * 53 % 97) // 97
+        found.append((first, second, pence - first - second))
+    return found
+
+
+def three_incomes(pence):
+    return [
+        dict(zip(THREE_INCOMES, (part / 100 for part in split)))
+        for split in splits(pence)
+    ]
+
+
+CHILD = {"age": 3}
+
+
+@pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
+@pytest.mark.parametrize("year", [2018, 2026])
+def test_income_of_exactly_100_000_does_not_exceed_the_childcare_limit(year, region):
+    # "does not exceed £100,000": £99,999.99 and £100,000 pass, £100,000.01 fails.
+    known = {
+        "employment_income": 75_516.70,
+        "private_pension_income": 19_529.60,
+        "savings_interest_income": 4_953.70,
+    }
+    families, expected = [([known, CHILD], {"region": region})], [True]
+    for pence, within in ((9_999_999, True), (10_000_000, True), (10_000_001, False)):
+        for incomes in three_incomes(pence):
+            families.append(([incomes, CHILD], {"region": region}))
+            # Pay below the minimum wage for 16 hours fails the other test:
+            # £7.83 (2018) or £12.71 (2026) x 16 x 52.
+            minimum = {2018: 6_514.56, 2026: 10_574.72}[year]
+            expected.append(within and incomes["employment_income"] >= minimum)
+    simulation = simulate(year, families)
+    for variable in (
+        "tax_free_childcare_meets_income_requirements",
+        "extended_childcare_entitlement_meets_income_requirements",
+    ):
+        result = of_first_members(simulation, variable, year, families)
+        np.testing.assert_array_equal(result, expected, err_msg=variable)
+
+
+def test_gift_aid_brings_income_down_to_exactly_100_000():
+    # A gift of £x is £1.25x gross, so pay of £100,000 plus that is exactly
+    # £100,000 of adjusted net income.
+    families, expected = [], []
+    for gift_pence in range(40_004, 1_200_000, 19_996):
+        for pence, within in ((-1, True), (0, True), (1, False)):
+            pay = 10_000_000 + gift_pence * 5 // 4 + pence
+            member = {"employment_income": pay / 100, "gift_aid": gift_pence / 100}
+            families.append(([member, CHILD], {}))
+            expected.append(within)
+    simulation = simulate(2026, families)
+    result = of_first_members(
+        simulation, "tax_free_childcare_meets_income_requirements", 2026, families
+    )
+    np.testing.assert_array_equal(result, expected)
+
+
+def test_a_reformed_limit_holds_at_the_exact_amount():
+    reform = Reform.from_dict(
+        {
+            "gov.hmrc.tax_free_childcare.income.income_limit": {
+                "2026-01-01.2027-12-31": 120_000
+            }
+        },
+        country_id="uk",
+    )
+    families, expected = [], []
+    for pence, within in ((12_000_000, True), (12_000_001, False)):
+        for incomes in three_incomes(pence):
+            families.append(([incomes, CHILD], {}))
+            expected.append(within and incomes["employment_income"] >= 10_574.72)
+    simulation = simulate(2026, families, reform)
+    result = of_first_members(
+        simulation, "tax_free_childcare_meets_income_requirements", 2026, families
+    )
+    np.testing.assert_array_equal(result, expected)
+
+
+def test_a_loss_and_another_family_leave_the_exact_limit_alone():
+    # Pay £110,000.55 less a loss of £10,000.55 is £100,000. The second family,
+    # with no income, is not eligible.
+    families = [
+        (
+            [
+                {"employment_income": pay, "trading_loss": 10_000.55},
+                CHILD,
+            ],
+            {},
+        )
+        for pay in (110_000.54, 110_000.55, 110_000.56)
+    ] + [([{"employment_income": 0}, CHILD], {})]
+    simulation = simulate(2026, families)
+    income = of_first_members(simulation, "adjusted_net_income", 2026, families)
+    np.testing.assert_array_equal(
+        income, np.array([99_999.99, 100_000, 100_000.01, 0], dtype=np.float32)
+    )
+
+
+def test_tax_charges_and_allowances_at_the_exact_limit():
+    def person(pay, pension, third, name="property_income", **inputs):
+        return (
+            [
+                {
+                    "employment_income": pay,
+                    "private_pension_income": pension,
+                    name: third,
+                    **inputs,
+                }
+            ],
+            {},
+        )
+
+    families = [
+        # £50,270 and £125,140: no income above the limit, so £1,000 and £500.
+        person(23_090.80, 20_749.40, 6_429.80),
+        person(14_633.70, 108_095.70, 2_410.60),
+        # £200,000 of threshold income, and £270,000 with the employer's
+        # contributions: not above £200,000, so no taper of the £60,000.
+        person(26_808.40, 168_572.70, 4_618.90, employer_pension_contributions=70_000),
+        # £200,000.01: tapered by half of £10,000.01, rounded down.
+        person(164_588.70, 25_141.10, 10_270.21, employer_pension_contributions=70_000),
+    ]
+    simulation = simulate(2026, families)
+    allowance = of_first_members(simulation, "savings_allowance", 2026, families)
+    np.testing.assert_array_equal(allowance[:2], [1_000, 500])
+    annual = of_first_members(simulation, "pension_annual_allowance", 2026, families)
+    np.testing.assert_array_equal(annual[2:], [60_000, 55_000])
+
+
+def test_child_benefit_charge_at_the_exact_step():
+    # £60,200 is one whole £200 above £60,000, so the charge is 1%, and a penny
+    # less is none. One child: £27.05 x 52 = £1,406 in whole pounds, 1% is £14.
+    families = [
+        (
+            [
+                {
+                    "employment_income": 16_668.90,
+                    "private_pension_income": 39_011.90,
+                    "savings_interest_income": interest,
+                },
+                CHILD,
+            ],
+            {},
+        )
+        for interest in (4_519.19, 4_519.20, 4_519.21)
+    ]
+    simulation = simulate(2026, families)
+    charge = of_first_members(simulation, "CB_HITC", 2026, families)
+    np.testing.assert_array_equal(charge, [0, 14, 14])
+
+
+def test_winter_fuel_payment_charge_at_the_exact_limit():
+    # Total income of £35,000 does not exceed £35,000; £35,000.01 does.
+    families = [
+        (
+            [
+                {
+                    "age": 75,
+                    "state_pension_reported": 28_803.00,
+                    "private_pension_income": 4_399.70,
+                    "savings_interest_income": interest,
+                }
+            ],
+            {},
+        )
+        for interest in (1_797.29, 1_797.30, 1_797.31)
+    ]
+    simulation = simulate(2025, families)
+    charge = of_first_members(simulation, "winter_fuel_payment_charge", 2025, families)
+    np.testing.assert_array_equal(charge, [0, 0, 200])
+
+
+@pytest.mark.parametrize(
+    "year, minimum_wage_pence",
+    [(2018, 783), (2019, 821), (2020, 872), (2021, 891), (2023, 1042), (2024, 1144)],
+)
+def test_pay_of_exactly_the_minimum_income_is_enough(year, minimum_wage_pence):
+    # 16 hours a week at the minimum wage for 52 weeks "or more".
+    minimum = minimum_wage_pence * 16 * 52
+    welsh = year >= 2019
+    families, expected = [], []
+    for pence, enough in ((-1, False), (0, True), (1, True)):
+        total = minimum + pence
+        for step in range(0, 100, 4):
+            pay = total - total * step // 100
+            member = {
+                "employment_income": pay / 100,
+                "self_employment_income": (total - pay) / 100,
+            }
+            families.append(([member, CHILD], {"region": "WALES"}))
+            expected.append(enough)
+    simulation = simulate(year, families)
+    variables = [
+        "tax_free_childcare_meets_income_requirements",
+        "extended_childcare_entitlement_meets_income_requirements",
+    ] + ["wales_childcare_offer_parent_condition"] * welsh
+    for variable in variables:
+        result = of_first_members(simulation, variable, year, families)
+        np.testing.assert_array_equal(result, expected, err_msg=variable)
+
+
+@pytest.mark.parametrize("year, threshold", [(2020, 7_248), (2026, 10_572)])
+def test_a_couple_earning_exactly_the_threshold_is_exempt_from_the_cap(year, threshold):
+    # 16 hours at £8.72 (2020) or £12.71 (2026) x 52 / 12, rounded down to
+    # £604 or £881 a month. Nobody here earns enough to pay tax or National
+    # Insurance, so earned income is the pay itself.
+    families = [
+        (
+            [
+                {"employment_income": first / 100},
+                {
+                    "employment_income": second / 100,
+                    "statutory_sick_pay": third / 100,
+                },
+            ],
+            {},
+        )
+        for pence in (-1, 0, 1)
+        for first, second, third in splits(threshold * 100 + pence)
+    ]
+    simulation = simulate(year, families)
+    exempt = simulation.calculate("is_uc_benefit_cap_exempt_earnings", year)
+    np.testing.assert_array_equal(exempt, [False] * 60 + [True] * 120)
+
+
+def test_the_benefit_cap_spares_a_couple_earning_exactly_the_threshold():
+    # £8,700.10 + £1,329.00 + £542.90 = £10,572.00.
+    children = [{"age": age} for age in (5, 6, 7, 8)]
+    home = {"rent": 24_000, "tenure_type": "RENT_PRIVATELY"}
+    families = [
+        (
+            [
+                {"employment_income": pay},
+                {"employment_income": 1_329.00, "statutory_sick_pay": 542.90},
+                *children,
+            ],
+            home,
+        )
+        for pay in (8_700.09, 8_700.10)
+    ]
+    simulation = simulate(2026, families)
+    reduction = simulation.calculate("benefit_cap_reduction", 2026)
+    assert reduction[0] > 0
+    assert reduction[1] == 0

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class is_uc_benefit_cap_exempt_earnings(Variable):
@@ -49,6 +50,8 @@ class is_uc_benefit_cap_exempt_earnings(Variable):
         uc_earned = benunit.sum(
             person("uc_individual_earned_income_before_mif", period) * claimant
         )
-        return uc_earned >= benunit(
-            "uc_benefit_cap_earnings_exception_threshold", period
+        # Compare to the penny: earnings that add up to the threshold in pounds
+        # and pence can come out a fraction of a penny below it.
+        return whole_pence(uc_earned) >= whole_pence(
+            benunit("uc_benefit_cap_earnings_exception_threshold", period)
         )

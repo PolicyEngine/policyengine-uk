@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import whole_pence
 
 
 class tax_free_childcare_meets_income_requirements(Variable):
@@ -27,7 +28,12 @@ class tax_free_childcare_meets_income_requirements(Variable):
         required_threshold = (
             min_wage_rate * p.minimum_weekly_hours * p.income.declaration_period_weeks
         )
-        meets_minimum_income = expected_income >= required_threshold
+        # Compare over a year, to the penny: income that equals the minimum in
+        # pounds and pence can come out a fraction of a penny below it.
+        periods = WEEKS_IN_YEAR / p.income.declaration_period_weeks
+        meets_minimum_income = whole_pence(expected_income * periods) >= whole_pence(
+            required_threshold * periods
+        )
         in_start_up_period = person(
             "tax_free_childcare_self_employment_start_up_period",
             period,
