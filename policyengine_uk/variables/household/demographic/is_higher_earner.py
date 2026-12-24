@@ -18,5 +18,8 @@ class is_higher_earner(Variable):
         # Age is its own key. Scaled down and added to income, it is lost in
         # 32-bit rounding once income reaches a few hundred pounds.
         everyone = np.ones(person.count, dtype=bool)
-        rank = rank_members(person, period, everyone, -income, -person("age", period))
+        no_award = person("child_benefit_reported", period) <= 0
+        rank = rank_members(
+            person, period, everyone, -income, no_award, -person("age", period)
+        )
         return rank == 0
