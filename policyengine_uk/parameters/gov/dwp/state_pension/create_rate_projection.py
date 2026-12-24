@@ -14,6 +14,11 @@ April 2011 and every full new rate from April 2017
 (``tests/test_triple_lock_outturn.py``). Rounding always up or always down to
 5p, or to the nearest 10p, misses at least five of those years each.
 
+Category D is also subject to the earnings review and rounding discretion
+under s.150A(1)(b), (2), (4) and (8). Its amount uses the same projection
+from its last stated rate; DWP's proposed 2027-28 Category D rate provides
+a comparison before that year's Up-rating Order is enacted.
+
 A partial award rises by the same percentage as the rounded full rate
 (HL10770: the rounding "results in a percentage rate which is applied to
 each individual's existing pension payment"), which is what
@@ -57,7 +62,7 @@ from policyengine_uk.parameters.gov.dwp.state_pension.triple_lock.create_triple_
     uprating_instant,
 )
 
-PROJECTED_RATES = ("new_state_pension", "basic_state_pension")
+PROJECTED_RATES = ("new_state_pension", "basic_state_pension", "category_d")
 # Drops float noise in the uprated amount (well under 1e-9 of a pound) and
 # keeps every digit an exact product of the inputs has.
 PRODUCT_PRECISION = Decimal("0.000001")
@@ -116,7 +121,7 @@ def project_weekly_rate(rate: Parameter, index: Parameter, rounding: Parameter) 
 
 
 def project_state_pension_rates(parameters: ParameterNode) -> ParameterNode:
-    """Project the full new and basic State Pension weekly rates."""
+    """Project the full new, basic and Category D State Pension weekly rates."""
     state_pension = parameters.gov.dwp.state_pension
     for scheme in PROJECTED_RATES:
         rate = state_pension.get_child(f"{scheme}.amount")
