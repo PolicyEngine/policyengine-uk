@@ -28,7 +28,13 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "later child born after 1 April 2017, and names no exceptions. Newham "
         "left it out from 2017-18 to 2025-26 for a third or later child born "
         "on or after 6 April 2017, unless a Child Tax Credit exception "
-        "applied. Neither limit removes a premium. Merton and Westminster set "
+        "applied. Its para 26(1)(bb) also kept the amount for a child in a "
+        "family with not more than one other. From 28 November 2018 one of "
+        "the exceptions it takes (Child Tax Credit Regulations 2002, reg "
+        "9(1)(b)) covers every first and second child, so their amounts stay "
+        "in a larger family. Before that date the exception was narrower, and "
+        "the model assumes the same result for 2017-18 and 2018-19. "
+        "Neither limit removes a premium. Merton and Westminster set "
         "no limit. "
         "The limits count only children in the applicant's family for Council "
         "Tax Reduction, oldest first, so a child placed for adoption takes no "
@@ -58,6 +64,7 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "https://www.westminster.gov.uk/sites/default/files/media/documents/council-tax-support-scheme-for-2026-27.pdf",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3",
         "https://www.legislation.gov.uk/ukpga/2002/21/section/9",
+        "https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2025-04-06",
     )
 
     def formula(benunit, period, parameters):
@@ -83,6 +90,9 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         order = born + 0.5 * person("is_CTC_child_limit_own_exception", period)
         position = person.get_rank(benunit, order, condition=child) + 1
 
+        # In Newham the first and second child keep their amounts in a family of
+        # three or more by the exception in reg 9(1)(b) of the Child Tax Credit
+        # Regulations, which para 26(1)(bb)(ii) of its scheme takes in.
         def within_limit(p):
             return (position <= p.child_limit) | (born < p.child_limit_born_from)
 
