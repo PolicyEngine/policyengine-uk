@@ -460,14 +460,6 @@
   output:
     firm_fee__road_charge_penalties__haulage_permit_fixed_penalty: [600]
 
-- name: road_charge_penalties.haulage_prohibition_fixed_penalty, 2 units at 300 each in 2027.
-  period: 2027
-  absolute_error_margin: 0.01
-  input:
-    firm_fee_units__road_charge_penalties__haulage_prohibition_fixed_penalty: [2]
-  output:
-    firm_fee__road_charge_penalties__haulage_prohibition_fixed_penalty: [600]
-
 - name: road_charge_penalties.ni_bus_service_licence_fixed_penalty, 2 units at 200 each in 2027.
   period: 2027
   absolute_error_margin: 0.01

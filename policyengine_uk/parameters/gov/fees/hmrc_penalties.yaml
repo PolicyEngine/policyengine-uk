@@ -2893,9 +2893,9 @@ alcohol_wholesaler_contravention:
       unit: currency-GBP
       label: "Alcohol wholesaler registration contravention penalty"
 reserved_investor_fund_information_failure:
-  description: "The penalty on the operator of a co-ownership contractual scheme (including a Reserved Investor Fund) for each failure, without reasonable excuse, to give information under regs 35, 36 or 37: £100 (SI 2025/200 reg 40(2)), up to £1,000 in total (reg 40(3), not modelled: enter failures up to the cap). The £3,000 penalties in reg 40(1), (4) and (5) are maxima and are not coded. The regulations are in force from 19 March 2025 (reg 1)."
+  description: "The penalty on the operator of a Reserved Investor Fund for each failure, without reasonable excuse, to give information under regs 35, 36 or 37: £100 (SI 2025/200 reg 40(2)), up to £1,000 for failures in connection with the same accounting period (reg 40(3), not modelled: enter failures up to the cap). The £3,000 penalties in reg 40(1), (4) and (5) are maxima and are not coded. The regulations are in force from 19 March 2025 (reg 1)."
   metadata:
-    label: "Co-ownership contractual scheme information failure penalty"
+    label: "Reserved Investor Fund information failure penalty"
     fee:
       shape: flat
       total: firm_penalties_and_awards
@@ -2903,7 +2903,7 @@ reserved_investor_fund_information_failure:
       nations: UK
       units:
         input:
-          label: "Co-ownership contractual scheme information failures"
+          label: "Reserved Investor Fund information failures"
           unit: penalty
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -2912,9 +2912,9 @@ reserved_investor_fund_information_failure:
       2025-03-19: true
     metadata:
       unit: bool
-      label: "Co-ownership contractual scheme information failure penalty in force"
+      label: "Reserved Investor Fund information failure penalty in force"
   amount:
-    description: "Co-ownership contractual scheme information failure penalty."
+    description: "Reserved Investor Fund information failure penalty."
     values:
       2025-03-19:
         value: 100
@@ -2924,7 +2924,7 @@ reserved_investor_fund_information_failure:
               href: https://www.legislation.gov.uk/uksi/2025/200/regulation/40/made
     metadata:
       unit: currency-GBP
-      label: "Co-ownership contractual scheme information failure penalty"
+      label: "Reserved Investor Fund information failure penalty"
 mgd_late_return_initial:
   description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
   metadata:
@@ -3076,7 +3076,7 @@ mgd_late_payment_first_default:
       nations: UK
       units:
         input:
-          label: "Machine games duty in first payment defaults of a penalty period, in pounds"
+          label: "Machine games duty in first further payment defaults in a penalty period, in pounds"
           unit: currency-GBP
   in_force:
     description: Whether the model has a verified rate for this charge.
@@ -3111,7 +3111,7 @@ mgd_late_payment_second_default:
       nations: UK
       units:
         input:
-          label: "Machine games duty in second payment defaults of a penalty period, in pounds"
+          label: "Machine games duty in second further payment defaults in a penalty period, in pounds"
           unit: currency-GBP
   in_force:
     description: Whether the model has a verified rate for this charge.
@@ -3146,7 +3146,7 @@ mgd_late_payment_third_or_later_default:
       nations: UK
       units:
         input:
-          label: "Machine games duty in third or later payment defaults of a penalty period, in pounds"
+          label: "Machine games duty in third or later further payment defaults in a penalty period, in pounds"
           unit: currency-GBP
   in_force:
     description: Whether the model has a verified rate for this charge.
