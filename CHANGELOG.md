@@ -1,3 +1,29 @@
+## [3.17.0] - 2026-12-23
+
+### Added
+
+- Added a sourced comparison of LSE's 2020 carbon-tax methods with PolicyEngine's formulation, with numerical validation still open.
+- Added a historical HMRC Child Benefit benchmark with financial-year costs and source assumptions.
+
+### Fixed
+
+- Applied the Carer's Allowance full-time education exclusion using an explicit programme-specific status input.
+
+
+## [3.16.2] - 2026-12-23
+
+### Changed
+
+- Clarify that the Universal Credit take-up rate parameter is informational and does not affect award calculations.
+
+### Fixed
+
+- Exempt Universal Credit claimants receiving War Widow's, War Widower's or surviving civil partner pensions from the benefit cap.
+- Applied the Tax-Free Childcare income conditions to the applicant and any partner, including households without parent flags. Use explicitly qualified regulation 12 temporary absence for both work and minimum-income exceptions while retaining the adjusted net income limit. Legacy leave or statutory-pay facts and regulation 14 childcare-connection status alone do not satisfy those eligibility conditions.
+- Correct 2015–16 ordinary wage tax parameters and the Personal Savings Allowance start date, while retaining existing dividend parameters pending the coupled historical tax-credit rules.
+- Included LCW-only parents in extended childcare eligibility using the existing Universal Credit capability flags, including their documented disability-benefit proxy.
+
+
 ## [3.16.1] - 2026-12-23
 
 ### Changed
