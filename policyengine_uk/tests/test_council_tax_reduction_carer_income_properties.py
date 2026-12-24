@@ -44,7 +44,14 @@ over State Pension age:
    Under the general rules it changes Council Tax Reduction income only by
    the change in the deduction for income tax and National Insurance, and in
    a family with no earnings it changes neither that income nor the
-   reduction. The supplement never lowers the reduction.
+   reduction when each person's actual Personal Allowance and Marriage
+   Allowance entitlement and debit are unchanged. The pensioner tax
+   counterfactual preserves those no-earnings baseline facts: removing the
+   supplement cannot create a new income-tested relief. A taxable supplement
+   can make a Marriage Allowance election worthwhile, reducing the donor's
+   Personal Allowance and creating deductible tax on counted pension
+   (ITA 2007 s 55B(6); SSI 2012/319 reg 31(12)). The supplement never lowers
+   the reduction.
 3. Differential: Council Tax Reduction and Housing Benefit assess the same
    carer income. Where Guarantee Credit does not passport Housing Benefit,
    Housing Benefit applicable income, before its disregard, childcare element
@@ -198,6 +205,14 @@ PERSON_VARIABLES = [
     INCOME_TAX,
     "national_insurance",
 ]
+# Read each person's actual relief facts before comparing benefit units.
+# Retain the debit as well as the receipt so an election-direction swap cannot
+# disappear in a benefit-unit total (ITA 2007 s 55B(1), (6)).
+INCOME_TESTED_RELIEF_FACTS = (
+    "personal_allowance",
+    "marriage_allowance",
+    "marriage_allowance_relinquished",
+)
 CLAIMS = (True, False)
 # A Scottish pensioner carer with no State Pension: across the private pension
 # grid this family moves between the general rules and savings credit only.
@@ -336,7 +351,24 @@ def grid(families, reform=None):
     # formula.
     g["devolved"] = g["council_tax_reduction_devolved_working_age"].astype(bool)
     g["shared"] = ~g["devolved"]
+    # These are actual individual PA/MA facts, independent of the CTR result.
+    g["relief_facts"] = np.column_stack(
+        [
+            simulation.calculate(variable, YEAR)
+            for variable in INCOME_TESTED_RELIEF_FACTS
+        ]
+    ).copy()
+    g["person_benunit"] = simulation.populations["benunit"].members_entity_id.copy()
     return g
+
+
+def unchanged_income_tested_reliefs(g, without):
+    """A grid cell qualifies only if every member's actual PA/MA facts agree."""
+    np.testing.assert_array_equal(g["person_benunit"], without["person_benunit"])
+    changed = np.any(g["relief_facts"] != without["relief_facts"], axis=1)
+    changed_by_benunit = np.zeros(g["shared"].size, dtype=bool)
+    np.logical_or.at(changed_by_benunit, g["person_benunit"], changed)
+    return ~changed_by_benunit.reshape(g["shared"].shape)
 
 
 def partial(g, i):
@@ -465,6 +497,7 @@ def test_council_tax_reduction_income_ignores_the_scottish_carer_supplement(
 ):
     g = grid(families)
     without = grid(families, reform=NO_SCOTTISH_CARER_SUPPLEMENT)
+    same_reliefs = unchanged_income_tested_reliefs(g, without)
     for i, fam in enumerate(families):
         # The carer claims in column 0; the supplement is paid where some
         # Carer Support Payment is paid.
@@ -534,12 +567,20 @@ def test_council_tax_reduction_income_ignores_the_scottish_carer_supplement(
         # routes (whose income follows invariant 4).
         assert np.all(award >= award_without - 0.01), fam
         if not has_earnings:
-            assert np.allclose(income[general], income_without[general], atol=0.01), (
+            # The supplement can change an actual MA election and the donor's
+            # PA debit. The pensioner counterfactual retains those facts; only
+            # unchanged individual facts imply the no-earnings invariance.
+            unchanged = general & same_reliefs[i]
+            assert np.allclose(
+                income[unchanged], income_without[unchanged], atol=0.01
+            ), (
                 fam,
                 income[general],
                 income_without[general],
             )
-            assert np.allclose(award[general], award_without[general], atol=0.01), fam
+            assert np.allclose(award[unchanged], award_without[unchanged], atol=0.01), (
+                fam
+            )
         # Without a claim there is no supplement, so nothing moves.
         assert np.allclose(
             income[:, 1][shared[:, 1]], income_without[:, 1][shared[:, 1]], atol=0.01
@@ -607,3 +648,102 @@ def test_council_tax_reduction_income_on_the_pension_credit_routes(families):
             income[savings_only],
             expected[savings_only],
         )
+
+
+# The exact second family of the CI counterexample. At £8,000 private pension,
+# the taxable supplement makes a transfer from the other pensioner worthwhile.
+MARRIAGE_ALLOWANCE_DONOR_CARER = dict(
+    pension_age=True,
+    adults=[
+        dict(age=81, state_pension=0.0),
+        dict(age=67, state_pension=11_713.697603691182),
+    ],
+    carer=0,
+    by_hours=False,
+    country="SCOTLAND",
+    council_tax=500.0,
+)
+
+
+def test_pensioner_supplement_preserves_tax_on_the_marriage_allowance_donor():
+    """SSI 2012/319 reg31(12) deducts the donor's tax on counted State Pension.
+
+    ITA 2007 s55B(4)-(6) transfers £1,260 and cuts the donor's £12,570 PA.
+    The donor's £403.6976 taxable State Pension bears the Scottish starter
+    rate,19%. The recipient's credit covers their own tax in full. Without
+    the supplement both incomes are below PA and there is no election.
+    """
+    family = MARRIAGE_ALLOWANCE_DONOR_CARER
+    g = grid([family])
+    without = grid([family], reform=NO_SCOTTISH_CARER_SUPPLEMENT)
+    pension_index = int(np.flatnonzero(PENSIONS == 8_000)[0])
+    cell = (0, pension_index, 0)
+    members = g["person_benunit"] == np.ravel_multi_index(cell, g["shared"].shape)
+    np.testing.assert_array_equal(
+        g["relief_facts"][members], [[12_570, 1_260, 0], [11_310, 0, 1_260]]
+    )
+    np.testing.assert_array_equal(
+        without["relief_facts"][members], [[12_570, 0, 0], [12_570, 0, 0]]
+    )
+    assert not unchanged_income_tested_reliefs(g, without)[cell]
+    assert g["general_rules"][cell] and without["general_rules"][cell]
+    expected_tax = (family["adults"][1]["state_pension"] - (12_570 - 1_260)) * 0.19
+    counted_income = (
+        8_000 + family["adults"][1]["state_pension"] + CARER_SUPPORT_PAYMENT
+    )
+    for result in (g, without):
+        np.testing.assert_allclose(
+            result["income_before_tax"][cell], counted_income, atol=0.01, rtol=0
+        )
+    np.testing.assert_allclose(g[CTR_TAX][cell], expected_tax, atol=0.01, rtol=0)
+    assert without[CTR_TAX][cell] == 0
+    np.testing.assert_allclose(
+        g["council_tax_reduction_applicable_income"][cell],
+        counted_income - expected_tax,
+        atol=0.01,
+        rtol=0,
+    )
+    np.testing.assert_allclose(
+        without["council_tax_reduction_applicable_income"][cell],
+        counted_income,
+        atol=0.01,
+        rtol=0,
+    )
+    for result in (g, without):
+        assert 0 < result["council_tax_benefit"][cell] < family["council_tax"]
+    np.testing.assert_allclose(
+        g["council_tax_benefit"][cell] - without["council_tax_benefit"][cell],
+        WITHDRAWAL_RATE * expected_tax,
+        atol=0.01,
+        rtol=0,
+    )
+
+
+def test_no_earnings_supplement_invariance_when_individual_reliefs_are_unchanged():
+    """No-election and unchanged-election cells retain the original invariant."""
+    for family in (
+        SAVINGS_CREDIT_CARER,
+        {**MARRIAGE_ALLOWANCE_DONOR_CARER, "council_tax": 2_000.0},
+    ):
+        g = grid([family])
+        without = grid([family], reform=NO_SCOTTISH_CARER_SUPPLEMENT)
+        same = unchanged_income_tested_reliefs(g, without)
+        general = g["general_rules"] & without["general_rules"] & g["shared"]
+        compared = general & same
+        assert compared.any()
+        if family is SAVINGS_CREDIT_CARER:
+            assert same.all()
+            np.testing.assert_array_equal(g["relief_facts"][:, 1:], 0)
+        else:
+            # Both runs elect at £10,000: keep this couple in the comparison.
+            cell = (0, int(np.flatnonzero(PENSIONS == 10_000)[0]), 0)
+            assert compared[cell]
+            assert g[CTR_TAX][cell] > 0
+            assert 0 < g["council_tax_benefit"][cell] < family["council_tax"]
+        for variable in (
+            "council_tax_reduction_applicable_income",
+            "council_tax_benefit",
+        ):
+            np.testing.assert_allclose(
+                g[variable][compared], without[variable][compared], atol=0.01, rtol=0
+            )
