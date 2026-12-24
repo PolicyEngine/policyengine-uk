@@ -39,3 +39,52 @@
   output:
     # State Pension Credit Regulations 2002 Sch VI para 4(1)(a)(viiia).
     pension_credit_earnings_disregard: 20 * 52
+
+- name: Scottish care components meet the benefit test for a bedroom of one's own
+  period: 2026
+  input:
+    people:
+      partner_with_daily_living:
+        age: 35
+        adp_daily_living_category: STANDARD
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      partner_with_mobility_only:
+        age: 35
+        adp_mobility_category: ENHANCED
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      child_with_middle_care:
+        age: 10
+        cdp_care_category: MIDDLE
+        cannot_reasonably_share_bedroom_due_to_disability: true
+      child_with_lower_care:
+        age: 8
+        cdp_care_category: LOWER
+        cannot_reasonably_share_bedroom_due_to_disability: true
+    benunits:
+      family:
+        members: [partner_with_daily_living, partner_with_mobility_only, child_with_middle_care, child_with_lower_care]
+    households:
+      home:
+        members: [partner_with_daily_living, partner_with_mobility_only, child_with_middle_care, child_with_lower_care]
+        country: SCOTLAND
+  output:
+    # UC Sch 4 para 12(6A)(a) and (6)(a), and HB Regs 2006 reg 2(1): the daily
+    # living component at either rate, and CDP care at the middle or highest rate.
+    is_member_of_couple_who_cannot_share_bedroom: [true, false, false, false]
+    is_child_who_cannot_share_bedroom: [false, false, true, false]
+
+- name: Scottish care components at any rate exempt a claimant from non-dependant deductions
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND, SCOTLAND]
+    age: [40, 40, 18]
+    adp_daily_living_category: [STANDARD, NONE, NONE]
+    adp_mobility_category: [NONE, ENHANCED, NONE]
+    has_transferred_to_cdp: [false, false, true]
+    cdp_care_category: [NONE, NONE, LOWER]
+  output:
+    # HB Regs 2006 reg 74(6)(b)(iia) and (iiia); SSI 2021/249 reg 90(6)(b)(iii)
+    # and (vi). Neither names the mobility component. SSI 2021/174 reg 4(1B)(d):
+    # CDP can run to age 19 while the person awaits an ADP decision.
+    housing_benefit_non_dep_deductions_claimant_exempt: [true, false, true]
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false, true]
