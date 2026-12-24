@@ -8,7 +8,11 @@ class widowed_parents_allowance(Variable):
     documentation = (
         "Widowed Parent's Allowance under SSCBA 1992 s.39A, paid to a "
         "surviving spouse or civil partner with a dependent child whose "
-        "partner died before 6 April 2017. Unlike Bereavement Support "
+        "partner died before 6 April 2017 and, from 30 August 2018, to a "
+        "surviving unmarried partner too. It is the reported award by "
+        "default, or the award worked out from entered facts when "
+        "widowed_parents_allowance_use_assessed_award is true; the model "
+        "never adds the two. Unlike Bereavement Support "
         "Payment, it is taxable (ITEPA 2003 s.577; any increase for a child, "
         "exempt under s.645, is not separated), it is Universal Credit "
         "unearned income (UC Regs 2013 reg. 66(1)(b)(vi)), it counts towards "
@@ -31,4 +35,9 @@ class widowed_parents_allowance(Variable):
         "https://www.legislation.gov.uk/ukpga/2012/5/section/96",
     )
 
-    adds = ["widowed_parents_allowance_reported"]
+    def formula(person, period, parameters):
+        return where(
+            person("widowed_parents_allowance_use_assessed_award", period),
+            person("widowed_parents_allowance_calculated", period),
+            person("widowed_parents_allowance_reported", period),
+        )

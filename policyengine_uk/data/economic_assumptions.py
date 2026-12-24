@@ -229,6 +229,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # an assessed contributory JSA claim, and the instalments of a Bereavement
 # Support Payment award, are paid once, in the year they are given for (#3217).
 # So are the weeks of an assessed Maternity Allowance award (#218).
+# The weeks of an assessed Widowed Parent's Allowance award belong to one year
+# too, because the child it is paid for may have grown up by the next (#465).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "bsp_higher_instalments",
@@ -245,6 +247,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
         "unused_pension_annual_allowance",
+        "widowed_parents_allowance_assessed_payable_weeks",
     }
 )
 # The facts that decide whether and how the weeks and instalments above pay. A
@@ -264,6 +267,12 @@ ASSESSED_AWARD_FACTS = frozenset(
         "maternity_allowance_assessed_basis",
         "maternity_allowance_assessed_weeks_in_work",
         "maternity_allowance_use_assessed_award",
+        "widowed_parents_allowance_assessed_conditions_met",
+        "widowed_parents_allowance_assessed_contribution_share",
+        "widowed_parents_allowance_assessed_partner_death_date",
+        "widowed_parents_allowance_assessed_partner_unmarried",
+        "widowed_parents_allowance_assessed_weekly_additional_pension",
+        "widowed_parents_allowance_use_assessed_award",
         "would_claim_jsa_contrib",
     }
 )

@@ -1160,7 +1160,7 @@ budget_terms:
     name: Widowed Parent's Allowance
     budget: benefit
     kind: programme
-    notes: Not yet in the coverage list.
+    notes: Reported amounts by default; an award can be worked out from entered facts instead. Not yet in the coverage list.
 
   - variable: iidb
     name: Industrial Injuries Disablement Benefit

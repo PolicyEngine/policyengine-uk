@@ -1,13 +1,14 @@
-# Bereavement support: BSP formula and historical WPA (planned)
+# Bereavement support: BSP formula and historical WPA
 
 ```{warning}
 **Partial financial calculation; reported by default.** PolicyEngine UK
 preserves all reported BSP cash and can add explicitly disjoint calculated
 payments for one independently qualified award. See the
 [BSP calculation contract](bsp-calculation.md) for the current inputs, rates
-and limits. Automatic eligibility, claim/death/remedial calendars and population
-mapping remain unimplemented. This page retains the broader proposed extension
-covering BSP and historical Widowed Parent's Allowance (WPA), tracking
+and limits. Widowed Parent's Allowance (WPA) is reported by default too, and can
+be [worked out from entered facts](#phase-2-historical-wpa). Automatic
+eligibility and population mapping remain unimplemented. This page retains the
+broader proposed extension, tracking
 [#466](https://github.com/PolicyEngine/policyengine-uk/issues/466) and
 [#465](https://github.com/PolicyEngine/policyengine-uk/issues/465).
 The data notes cover both the
@@ -229,7 +230,7 @@ been £350, £3,500, £100 and £2,500 since April 2017, and the
 [Social Security Benefits Up-rating Order 2026][uprating-2026]
 (SI 2026/148), art 19, says each of them "remains unchanged".
 
-### Phase 2: historical WPA under the same formula
+### Phase 2: historical WPA
 
 Widowed Parent's Allowance (under [Social Security Contributions and
 Benefits Act 1992 s. 39A][sscba-39a]) is paid for deaths before 6 April
@@ -244,18 +245,47 @@ Benefits Act 1992 s. 39A][sscba-39a]) is paid for deaths before 6 April
 - Is uprated each April (£156.65 a week from April 2026, SI 2026/148
   art 18).
 - Was replaced by BSP for deaths from 6 April 2017.
+- Has covered survivors who lived with the partner without being married
+  or civil partners since the 2023 Remedial Order, but for no week before
+  30 August 2018 ([SI 2023/134 art. 1(3)](https://www.legislation.gov.uk/uksi/2023/134/article/1)).
 
-For historical analyses the model should:
+`widowed_parents_allowance` pays `widowed_parents_allowance_reported` by
+default. To have the model work out the award, set
+`widowed_parents_allowance_use_assessed_award` to `true` and enter these facts
+for the person. The calculated award then replaces the reported amount, even
+when it is zero; the model never adds the two. No dataset supplies the facts, so
+population results use reported amounts.
 
-- Add `wpa_eligible` (Person, YEAR): the partner died before 6 April
-  2017 (but not a woman's husband before 9 April 2001), the partner met
-  the contribution conditions, and the survivor is under State Pension
-  age, has not married or formed a new partnership since the death,
-  and is entitled to Child Benefit for a qualifying child or is pregnant (SSCBA 1992
-  s. 39A).
-- Replace the `adds` of `widowed_parents_allowance` (Person, YEAR) with
-  a formula reading the WPA rate parameter (which would need
-  backfilling under `gov/dwp/wpa/rate.yaml`).
+| Input, after `widowed_parents_allowance_assessed_` | Meaning | Default |
+| --- | --- | --- |
+| `partner_death_date` | The date the partner died. | none, which pays nothing |
+| `partner_unmarried` | The two lived together without being married or civil partners. | `false` |
+| `conditions_met` | The child, State Pension age, new partner, claim and first National Insurance contribution conditions are met in the weeks entered. | `false` |
+| `payable_weeks` | Weeks in the model year for which the allowance is due. | `0` |
+| `contribution_share` | The partner's qualifying years as a share of those needed for the full rate. | `1` |
+| `weekly_additional_pension` | Any weekly additional State Pension paid on top. | `0` |
+
+The award is the payable weeks times the weekly rate, where the weekly rate is
+`gov.dwp.wpa.rate` times the contribution share, plus the additional pension.
+Under a 25% share only the additional pension is paid
+([SI 1979/642 reg. 6](https://www.legislation.gov.uk/uksi/1979/642/regulation/6)).
+The model tests the date of death against the two limits above. It drops weeks
+before the death and, for an unmarried survivor, weeks before 30 August 2018, so
+it counts 31 whole weeks in 2018-19 at most. It counts a week in the year the
+allowance is due for, not the year DWP paid arrears.
+
+Enter the payable weeks for each year: a year with no number of its own pays
+nothing, because the child may have grown up. The other facts keep their latest
+earlier value.
+
+For example, a parent whose husband died on 10 May 2016 with a full National
+Insurance record gets 52 × £156.65 = £8,145.80 in 2026-27.
+
+The model doesn't work out the conditions behind `conditions_met` from the rest
+of the household. It doesn't settle which of two survivors is entitled, add the
+old increases for children, round the weekly rate to the penny, or take the
+allowance off another contributory benefit, apart from Carer's Allowance and
+Carer Support Payment.
 
 WPA is closed to deaths from 6 April 2017, but new claims for earlier
 deaths are still possible
@@ -269,7 +299,7 @@ older datasets they sit inside `bsp_reported` (see above), so the
 model treats them as BSP. They count in household net income, but not
 in income tax or the means-test rules that read WPA. Datasets that fill
 `widowed_parents_allowance_reported` distinguish those reported amounts
-from BSP; the gap left is a rule-based amount for reforms.
+from BSP.
 
 ### Phase 3: data-side bereavement inputs
 

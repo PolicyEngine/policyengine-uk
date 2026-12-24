@@ -1,0 +1,12 @@
+description: Widowed Parent's Allowance covers only deaths before this date, given as year, month and day. Bereavement Support Payment covers later ones.
+values:
+  0001-01-01: [2017, 4, 6]
+metadata:
+  unit: date
+  period: year
+  label: Widowed Parent's Allowance bereavement end date
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 39A(1)(a)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/39A
+    - title: Widowed Parent's Allowance (GOV.UK)
+      href: https://www.gov.uk/widowed-parents-allowance

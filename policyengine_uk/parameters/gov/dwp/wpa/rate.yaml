@@ -1,0 +1,30 @@
+description: Weekly Widowed Parent's Allowance where the partner who died had a full National Insurance record, before any additional pension.
+metadata:
+  economy: false
+  period: week
+  unit: currency-GBP
+  label: Widowed Parent's Allowance rate
+  # An Up-rating Order amount (Social Security Administration Act 1992 s150).
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 39C(1A)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/39C
+    - title: The Rate of Bereavement Benefits Regulations 2010, regulation 3
+      href: https://www.legislation.gov.uk/uksi/2010/2818/regulation/3
+    - title: Benefit and pension rates 2026 to 2027 (DWP, gov.uk)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2026-to-2027/proposed-benefit-and-pension-rates-2026-to-2027
+values:
+  # 2015-16 to 2018-19 and 2022-23: regulation 3 at 30 April of that year.
+  # 2018-19 to 2026-27: DWP Benefit and pension rates (gov.uk).
+  2015-04-01: 112.55
+  2016-04-01: 112.55
+  2017-04-01: 113.7
+  2018-04-01: 117.1
+  2019-04-01: 119.9
+  2020-04-01: 121.95
+  2021-04-01: 122.55
+  2022-04-01: 126.35
+  2023-04-01: 139.1
+  2024-04-01: 148.4
+  2025-04-01: 150.9
+  2026-04-01: 156.65

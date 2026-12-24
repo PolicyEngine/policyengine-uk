@@ -1529,6 +1529,18 @@ parameters:
       2024: 311.68
       2025: 316.98
       2026: 338.58
+  gov.dwp.wpa.rate:
+    row: "Bereavement Benefits | Widowed Parent's Allowance"
+    values:
+      2018: 117.1
+      2019: 119.9
+      2020: 121.95
+      2021: 122.55
+      2022: 126.35
+      2023: 139.1
+      2024: 148.4
+      2025: 150.9
+      2026: 156.65
 housing_benefit_non_dependant_deductions:  # gov.dwp.housing_benefit.non_dep_deduction.amount
   2019:
     lower_edges: [143, 209, 272, 363, 451]

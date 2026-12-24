@@ -1,0 +1,10 @@
+description: Smallest share of the needed National Insurance years that pays any basic Widowed Parent's Allowance.
+metadata:
+  economy: false
+  unit: /1
+  label: Widowed Parent's Allowance minimum contribution share
+  reference:
+    - title: The Social Security (Widow's Benefit and Retirement Pensions) Regulations 1979, regulation 6(1) and (3B)
+      href: https://www.legislation.gov.uk/uksi/1979/642/regulation/6
+values:
+  2015-04-01: 0.25

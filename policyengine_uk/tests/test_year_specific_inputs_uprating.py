@@ -318,6 +318,50 @@ def test_resetting_uprating_keeps_each_years_maternity_allowance_facts():
         ).item() == pytest.approx(award, abs=0.01)
 
 
+WPA_WEEKS = "widowed_parents_allowance_assessed_payable_weeks"
+WPA_FACTS = {
+    "widowed_parents_allowance_use_assessed_award": True,
+    "widowed_parents_allowance_assessed_conditions_met": True,
+    "widowed_parents_allowance_assessed_partner_death_date": "2016-05-10",
+}
+
+
+def test_a_projected_dataset_pays_widowed_parents_allowance_weeks_once():
+    # 2026-27: £156.65 x 52 = £8,145.80. A later year needs its own weeks,
+    # because the child may have grown up.
+    source = _with_person_facts(_observation(2026, WPA_WEEKS, 52), WPA_FACTS)
+    simulation = Simulation(
+        dataset=extend_single_year_dataset(source, parameters, end_year=2028)
+    )
+
+    award = "widowed_parents_allowance"
+    assert simulation.calculate(award, 2026).item() == pytest.approx(8_145.80, abs=0.01)
+    for year in (2027, 2028):
+        assert simulation.calculate(f"{award}_use_assessed_award", year).item()
+        assert simulation.calculate(award, year).item() == 0
+
+
+def test_resetting_uprating_keeps_each_years_widowed_parents_allowance_facts():
+    # 2025-26: £150.90 x 52 = £7,846.80. 2026-27, with £10 a week of additional
+    # pension and 30 weeks: (£156.65 + £10) x 30 = £4,999.50.
+    pension = "widowed_parents_allowance_assessed_weekly_additional_pension"
+    dataset = UKMultiYearDataset(
+        datasets=[
+            _with_person_facts(
+                _observation(2025, WPA_WEEKS, 52), {**WPA_FACTS, pension: 0.0}
+            ),
+            _with_person_facts(_observation(2026, WPA_WEEKS, 30), {pension: 10.0}),
+        ]
+    )
+    dataset.reset_uprating()
+    simulation = Simulation(dataset=apply_uprating(dataset, parameters))
+
+    for year, award in ((2025, 7_846.80), (2026, 4_999.50)):
+        assert simulation.calculate(
+            "widowed_parents_allowance", year
+        ).item() == pytest.approx(award, abs=0.01)
+
+
 def test_no_assessed_award_fact_is_uprated():
     # reset_uprating undoes uprating, so a fact that it keeps must have none.
     mapped = {

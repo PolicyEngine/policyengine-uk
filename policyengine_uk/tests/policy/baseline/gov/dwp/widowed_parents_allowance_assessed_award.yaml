@@ -1,0 +1,227 @@
+# Widowed Parent's Allowance worked out from entered facts (SSCBA 1992 ss. 39A
+# and 39C; SI 1979/642 reg. 6; SI 2023/134). Weekly rate: £112.55 in 2015-16
+# and 2016-17, £113.70 in 2017-18, £117.10 in 2018-19, £119.90 in 2019-20 and
+# £156.65 in 2026-27 (SI 2010/2818 reg. 3; DWP Benefit and pension rates).
+
+- name: Case 1, a full year at the full rate is taxable and Universal Credit unearned income.
+  period: 2026
+  absolute_error_margin: 0.01
+  # 156.65 x 52 = 8,145.80.
+  input:
+    widowed_parents_allowance_use_assessed_award: true
+    widowed_parents_allowance_assessed_conditions_met: true
+    widowed_parents_allowance_assessed_partner_death_date: '2016-05-10'
+    widowed_parents_allowance_assessed_payable_weeks: 52
+  output:
+    widowed_parents_allowance_calculated: 8_145.80
+    widowed_parents_allowance: 8_145.80
+    # ITEPA 2003 s. 577(1).
+    social_security_income: 8_145.80
+    # UC Regs 2013 reg. 66(1)(b)(vi).
+    uc_unearned_income: 8_145.80
+
+- name: Case 2, a death on 5 April 2017 counts and one on 6 April 2017 does not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    widowed_parents_allowance_use_assessed_award: [true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, true]
+    widowed_parents_allowance_assessed_partner_death_date: ['2017-04-05', '2017-04-06']
+    widowed_parents_allowance_assessed_payable_weeks: [52, 52]
+  output:
+    widowed_parents_allowance: [8_145.80, 0]
+
+- name: Case 3, nothing is paid without a date of death.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    widowed_parents_allowance_use_assessed_award: true
+    widowed_parents_allowance_assessed_conditions_met: true
+    widowed_parents_allowance_assessed_payable_weeks: 52
+  output:
+    widowed_parents_allowance: 0
+
+- name: Case 4, nothing is paid where the other conditions are not met.
+  period: 2026
+  absolute_error_margin: 0.01
+  # For instance, no Child Benefit for a child.
+  input:
+    widowed_parents_allowance_use_assessed_award: true
+    widowed_parents_allowance_assessed_conditions_met: false
+    widowed_parents_allowance_assessed_partner_death_date: '2016-05-10'
+    widowed_parents_allowance_assessed_payable_weeks: 52
+  output:
+    widowed_parents_allowance: 0
+
+- name: Case 5, an incomplete National Insurance record cuts the rate, down to 25% of it.
+  period: 2026
+  absolute_error_margin: 0.01
+  # 73%: 156.65 x 0.73 x 52 = 5,946.43. 25%: 156.65 x 0.25 x 52 = 2,036.45.
+  # 24% is under the minimum. A share over 1 counts as 1, and a negative one
+  # pays nothing.
+  input:
+    widowed_parents_allowance_use_assessed_award: [true, true, true, true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, true, true, true, true]
+    widowed_parents_allowance_assessed_partner_death_date: ['2016-05-10', '2016-05-10', '2016-05-10', '2016-05-10', '2016-05-10']
+    widowed_parents_allowance_assessed_contribution_share: [0.73, 0.25, 0.24, 1.5, -0.5]
+    widowed_parents_allowance_assessed_payable_weeks: [52, 52, 52, 52, 52]
+  output:
+    widowed_parents_allowance: [5_946.43, 2_036.45, 0, 8_145.80, 0]
+
+- name: Case 6, additional pension is paid on top, even with no basic allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  # (156.65 + 20.50) x 52 = 9,211.80. SI 1979/642 reg. 6(2) pays the additional
+  # pension alone where the share is under 25%: 20.50 x 52 = 1,066. A negative
+  # entry takes nothing off.
+  input:
+    widowed_parents_allowance_use_assessed_award: [true, true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, true, true]
+    widowed_parents_allowance_assessed_partner_death_date: ['2016-05-10', '2016-05-10', '2016-05-10']
+    widowed_parents_allowance_assessed_contribution_share: [1, 0.24, 1]
+    widowed_parents_allowance_assessed_weekly_additional_pension: [20.50, 20.50, -20.50]
+    widowed_parents_allowance_assessed_payable_weeks: [52, 52, 52]
+  output:
+    widowed_parents_allowance: [9_211.80, 1_066, 8_145.80]
+
+- name: Case 7, a woman whose husband died before 9 April 2001 is not covered, but a man whose wife did is.
+  period: 2019
+  absolute_error_margin: 0.01
+  # Section 39A(1A). 119.90 x 52 = 6,234.80. The fourth person is a woman who
+  # was not married to her partner, so he was not her husband.
+  input:
+    gender: [FEMALE, FEMALE, MALE, FEMALE]
+    widowed_parents_allowance_use_assessed_award: [true, true, true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, true, true, true]
+    widowed_parents_allowance_assessed_partner_death_date: ['2001-04-08', '2001-04-09', '2001-04-08', '2001-04-08']
+    widowed_parents_allowance_assessed_partner_unmarried: [false, false, false, true]
+    widowed_parents_allowance_assessed_payable_weeks: [52, 52, 52, 52]
+  output:
+    widowed_parents_allowance: [0, 6_234.80, 6_234.80, 6_234.80]
+
+- name: Case 8, an unmarried partner gets nothing in 2017-18.
+  period: 2017
+  absolute_error_margin: 0.01
+  # 113.70 x 52 = 5,912.40 for the married one.
+  input:
+    widowed_parents_allowance_use_assessed_award: [true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, true]
+    widowed_parents_allowance_assessed_partner_death_date: ['2016-05-10', '2016-05-10']
+    widowed_parents_allowance_assessed_partner_unmarried: [false, true]
+    widowed_parents_allowance_assessed_payable_weeks: [52, 52]
+  output:
+    widowed_parents_allowance: [5_912.40, 0]
+
+- name: Case 9, an unmarried partner is paid from 30 August 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  # 30 August 2018 to 5 April 2019 is 219 days, or 31 whole weeks.
+  # 117.10 x 31 = 3,630.10. The married one gets 117.10 x 52 = 6,089.20.
+  input:
+    widowed_parents_allowance_use_assessed_award: [true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, true]
+    widowed_parents_allowance_assessed_partner_death_date: ['2016-05-10', '2016-05-10']
+    widowed_parents_allowance_assessed_partner_unmarried: [false, true]
+    widowed_parents_allowance_assessed_payable_weeks: [52, 52]
+  output:
+    widowed_parents_allowance: [6_089.20, 3_630.10]
+
+- name: Case 10, an unmarried partner is paid for all of 2019-20.
+  period: 2019
+  absolute_error_margin: 0.01
+  # 119.90 x 52 = 6,234.80.
+  input:
+    widowed_parents_allowance_use_assessed_award: true
+    widowed_parents_allowance_assessed_conditions_met: true
+    widowed_parents_allowance_assessed_partner_death_date: '2016-05-10'
+    widowed_parents_allowance_assessed_partner_unmarried: true
+    widowed_parents_allowance_assessed_payable_weeks: 52
+  output:
+    widowed_parents_allowance: 6_234.80
+
+- name: Case 11, no week before the death is paid.
+  period: 2016
+  absolute_error_margin: 0.01
+  # 1 March to 5 April 2017 is 36 days, or 5 whole weeks. 112.55 x 5 = 562.75.
+  input:
+    widowed_parents_allowance_use_assessed_award: true
+    widowed_parents_allowance_assessed_conditions_met: true
+    widowed_parents_allowance_assessed_partner_death_date: '2017-03-01'
+    widowed_parents_allowance_assessed_payable_weeks: 52
+  output:
+    widowed_parents_allowance: 562.75
+
+- name: Case 12, only the weeks entered are paid, from none to 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  # 156.65 x 20 = 3,133.
+  input:
+    widowed_parents_allowance_use_assessed_award: [true, true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, true, true]
+    widowed_parents_allowance_assessed_partner_death_date: ['2016-05-10', '2016-05-10', '2016-05-10']
+    widowed_parents_allowance_assessed_payable_weeks: [20, 60, -3]
+  output:
+    widowed_parents_allowance: [3_133, 8_145.80, 0]
+
+- name: Case 13, the reported amount stays the default whatever facts are entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    widowed_parents_allowance_reported: 5_000
+    widowed_parents_allowance_assessed_conditions_met: true
+    widowed_parents_allowance_assessed_partner_death_date: '2016-05-10'
+    widowed_parents_allowance_assessed_payable_weeks: 52
+  output:
+    widowed_parents_allowance_calculated: 0
+    widowed_parents_allowance: 5_000
+
+- name: Case 14, the calculated award replaces the reported amount and is not added to it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    widowed_parents_allowance_reported: [5_000, 5_000]
+    widowed_parents_allowance_use_assessed_award: [true, true]
+    widowed_parents_allowance_assessed_conditions_met: [true, false]
+    widowed_parents_allowance_assessed_partner_death_date: ['2016-05-10', '2016-05-10']
+    widowed_parents_allowance_assessed_payable_weeks: [52, 52]
+  output:
+    widowed_parents_allowance: [8_145.80, 0]
+
+- name: Case 15, the rates go back to 2015-16.
+  period: 2015
+  absolute_error_margin: 0.01
+  # 112.55 x 52 = 5,852.60.
+  input:
+    widowed_parents_allowance_use_assessed_award: true
+    widowed_parents_allowance_assessed_conditions_met: true
+    widowed_parents_allowance_assessed_partner_death_date: '2014-05-10'
+    widowed_parents_allowance_assessed_payable_weeks: 52
+  output:
+    widowed_parents_allowance: 5_852.60
+
+- name: Case 16, a widowed parent on £20,000 pays basic rate tax on the award.
+  period: 2026
+  absolute_error_margin: 0.01
+  # Tax: (20,000 + 8,145.80 - 12,570) x 20% = 3,115.16.
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 20_000
+        widowed_parents_allowance_use_assessed_award: true
+        widowed_parents_allowance_assessed_conditions_met: true
+        widowed_parents_allowance_assessed_partner_death_date: '2016-05-10'
+        widowed_parents_allowance_assessed_payable_weeks: 52
+      child:
+        age: 10
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        country: ENGLAND
+  output:
+    widowed_parents_allowance: [8_145.80, 0]
+    income_tax: [3_115.16, 0]

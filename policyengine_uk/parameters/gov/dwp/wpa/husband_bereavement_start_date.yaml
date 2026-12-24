@@ -1,0 +1,10 @@
+description: Widowed Parent's Allowance covers a woman whose husband died only if he died on or after this date, given as year, month and day. Widowed Mother's Allowance covers earlier deaths.
+values:
+  0001-01-01: [2001, 4, 9]
+metadata:
+  unit: date
+  period: year
+  label: Widowed Parent's Allowance husband bereavement start date
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 39A(1A)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/39A

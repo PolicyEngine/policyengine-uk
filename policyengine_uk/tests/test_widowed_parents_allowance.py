@@ -15,9 +15,12 @@ import numpy as np
 import pandas as pd
 import pytest
 import yaml
+from policyengine_core import periods
 
 from policyengine_uk import Microsimulation, Simulation, parameters
 from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.utils.income_tax_allocation import _held_error
+from policyengine_uk.utils.scenario import Scenario
 
 UPRATING_INDICES = Path(__file__).parents[1] / "data" / "uprating_indices.yaml"
 CPI_GROWTH = "gov.economic_assumptions.yoy_growth.obr.consumer_price_index"
@@ -114,6 +117,63 @@ def test_universal_credit_falls_by_the_allowance_and_not_by_bsp():
         pytest.approx(-amount, abs=0.01)
     )
     assert uc({"bsp_reported": amount}) == pytest.approx(base, abs=0.01)
+
+
+def test_a_rate_reform_moves_the_calculated_award_and_not_a_reported_one():
+    # £10 a week more is £520 over 52 weeks.
+    assessed = {
+        "widowed_parents_allowance_use_assessed_award": True,
+        "widowed_parents_allowance_assessed_conditions_met": True,
+        "widowed_parents_allowance_assessed_partner_death_date": "2016-05-10",
+        "widowed_parents_allowance_assessed_payable_weeks": 52,
+    }
+    reported = {"widowed_parents_allowance_reported": 8_000}
+
+    def award(facts, scenario=None):
+        sim = Simulation(
+            situation={
+                "people": {
+                    "parent": {"age": 40, **{k: {2026: v} for k, v in facts.items()}}
+                }
+            },
+            scenario=scenario,
+        )
+        return sim.calculate("widowed_parents_allowance", 2026).item()
+
+    reform = Scenario(
+        parameter_changes={"gov.dwp.wpa.rate": {2026: WEEKLY_RATE_2026 + 10}}
+    )
+    assert award(assessed, reform) - award(assessed) == pytest.approx(520, abs=0.01)
+    assert award(reported, reform) == award(reported) == 8_000
+
+
+def test_a_reported_award_keeps_its_rounding_bound_in_the_marriage_allowance_test():
+    # The Marriage Allowance rate test keeps room below its limits for a person
+    # whose income it cannot trace to entries in whole pence. A reported award
+    # is such an entry; a calculated one is not.
+    def bound(inputs):
+        sim = single_parent(inputs)
+        income_tax = sim.tax_benefit_system.parameters("2026").gov.hmrc.income_tax
+        return _held_error(
+            sim.populations["person"],
+            periods.period(2026),
+            income_tax,
+            "social_security_income",
+            {},
+        )[0]
+
+    assert bound({"widowed_parents_allowance_reported": 8_145.80}) < 0.01
+    assert (
+        bound(
+            {
+                "widowed_parents_allowance_use_assessed_award": True,
+                "widowed_parents_allowance_assessed_conditions_met": True,
+                "widowed_parents_allowance_assessed_partner_death_date": "2016-05-10",
+                "widowed_parents_allowance_assessed_payable_weeks": 52,
+            }
+        )
+        > 1
+    )
 
 
 def test_projected_widowed_parents_allowance_grows_with_cpi():

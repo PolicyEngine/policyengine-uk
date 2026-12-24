@@ -412,6 +412,14 @@ SUMS = {
         False,
         (),
     ),
+    # The reported award, unless the person selects one worked out from entered
+    # facts. Those people keep the room.
+    "widowed_parents_allowance": (
+        ("widowed_parents_allowance_reported",),
+        (),
+        False,
+        (),
+    ),
 }
 # The Personal Allowance is a whole number of pounds (``np.ceil`` in its
 # formula), which float32 holds exactly. Float32 rounding of adjusted net
