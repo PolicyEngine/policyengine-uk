@@ -1,10 +1,14 @@
 description: Weekly amount of each Universal Credit carer element that Oxford City Council ignores in the income of a working-age Council Tax Reduction applicant who receives Universal Credit.
 values:
+  # The council's 2025-26 Appendix 3 does not ignore any of the carer element.
+  2025-04-01: 0
   2026-04-01: 48.15
 metadata:
   unit: currency-GBP
   period: week
   label: Oxford Council Tax Reduction Universal Credit carer element disregard
   reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Appendix 3 (the income ignored)
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027, Appendix 3 ("£48.15 of the Universal Credit carer element")
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
+    bsp_initial_payment_in_award,
+)
 
 
 class oxford_council_tax_reduction_universal_credit_other_income(Variable):
@@ -21,19 +24,29 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "It leaves out Universal Credit's assumed yield from capital "
         "(uc_tariff_income) and income derived from capital, which the "
         "council treats as capital (Part 1 para 30 and Annex 7). It also "
-        "leaves out miscellaneous income, which the model already counts in "
-        "DWP's net earned income (uc_individual_earned_income_before_mif; "
-        "#1961). The model counts the "
+        "leaves out the miscellaneous income that the model already counts in "
+        "DWP's net earned income (uc_individual_earned_income_before_mif) and "
+        "counts the rest (uc_unearned_miscellaneous_income). It takes off the "
+        "part of bsp it knows is the first month's "
+        "Bereavement Support Payment. The council lists that payment as "
+        "capital it ignores for 52 weeks (Appendix 6), and the model takes "
+        "it that it is not income either. It takes off £46.40 a week of "
+        "each Carer's Allowance award in 2025-26, when the council ignores "
+        "that much "
+        "(carers_allowance_disregard). The model counts the "
         "applicant's and partner's income, as in "
         "council_tax_reduction_applicable_income: a household head who applies "
         "alone counts only their own, and the benefit unit's awards belong to "
-        "its claimant and partner. The model does not count student loans or "
-        "grants, which the council counts under Annex 8 with its own "
-        "disregards."
+        "its claimant and partner. The model counts student loans and "
+        "grants under Annex 8, with the council's own disregards "
+        "(oxford_council_tax_reduction_student_income)."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/3",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4",
@@ -58,9 +71,19 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         income = 0
         for source in p.other_income_sources:
             if person.entity.get_variable(source).entity.is_person:
-                income = income + benunit.sum(
-                    person(source, period) * applicant_or_partner
-                )
+                amount = person(source, period)
+                if source == "bsp":
+                    # Appendix 6 lists the first month's payment as capital
+                    # and ignores it for 52 weeks from receipt. We read that as
+                    # meaning it is not income.
+                    amount = amount - bsp_initial_payment_in_award(person, period)
+                if source == "carers_allowance":
+                    # The 2025-26 Appendix 3 ignores £46.40 a week of Carer's
+                    # Allowance. It does not name Carer Support Payment.
+                    amount = max_(
+                        0, amount - p.carers_allowance_disregard * WEEKS_IN_YEAR
+                    )
+                income = income + benunit.sum(amount * applicant_or_partner)
             else:
                 income = income + benunit(source, period) * applicant_family
         return income

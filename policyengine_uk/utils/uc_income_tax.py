@@ -5,7 +5,7 @@ take the same slice of the same tax computation.
 """
 
 import numpy as np
-from policyengine_core.model_api import add, max_
+from policyengine_core.model_api import add, max_, min_
 
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
@@ -47,6 +47,28 @@ def _taxable_earnings_components(p, include_trade):
     return [name for name in components if name not in exclusions]
 
 
+def uc_taxable_unearned_miscellaneous_income(person, period):
+    """The part of taxable_miscellaneous_income that is UC unearned income.
+
+    The trading allowance relieves only income charged under ITTOIA 2005 Part
+    5 Chapter 8, which the unearned part leaves out, so all of the relief
+    comes off the rest.
+    """
+    return min_(
+        person("uc_unearned_miscellaneous_income", period),
+        max_(0, person("taxable_miscellaneous_income", period)),
+    )
+
+
+def _taxable_earnings(person, period, p, include_trade):
+    """Taxable earnings for UC, without unearned miscellaneous income."""
+    components = _taxable_earnings_components(p, include_trade)
+    earnings = add(person, period, components)
+    if "taxable_miscellaneous_income" in components:
+        earnings = earnings - uc_taxable_unearned_miscellaneous_income(person, period)
+    return earnings
+
+
 def uc_payroll_report(person, period, parameters):
     """Return payroll tax and the people for whom it replaces the UC estimate."""
     reported = person("employment_income_tax_paid", period)
@@ -65,7 +87,13 @@ def uc_payroll_report(person, period, parameters):
     for component in _taxable_earnings_components(
         parameters(period), include_trade=False
     ):
-        if component != "taxable_employment_income":
+        if component == "taxable_miscellaneous_income":
+            # Unearned miscellaneous income is outside the estimate, as a
+            # pension is, so it leaves the report usable.
+            eligible &= person(
+                component, period
+            ) == uc_taxable_unearned_miscellaneous_income(person, period)
+        elif component != "taxable_employment_income":
             eligible &= person(component, period) == 0
     return reported, eligible
 
@@ -87,8 +115,8 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     # and other non-savings income (as in ITA 2007 s. 16), property
     # income above the rest of it (as in s. 16A from 2027-28), and other
     # non-savings income (private pensions, State Pension, taxable
-    # benefits) above earnings. So tax on other income never comes off
-    # earnings. Under RTI, DWP deducts the PAYE actually taken on the job,
+    # benefits, unearned miscellaneous income) above earnings. So tax on
+    # other income never comes off earnings. Under RTI, DWP deducts the PAYE actually taken on the job,
     # which can include tax on a State Pension coded against it; the
     # model leaves that out.
     p = parameters(period)
@@ -103,7 +131,7 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
         for variable in exclusions
         if variable in income_tax.adjusted_net_income_components
     ]
-    earnings = add(person, period, _taxable_earnings_components(p, include_trade))
+    earnings = _taxable_earnings(person, period, p, include_trade)
     # The slice follows the order non-savings, savings, dividends, not the
     # least-tax share of the reliefs and allowances (ITA 2007 s. 25(2)):
     # the model follows PAYE coding, which sets the allowances against the

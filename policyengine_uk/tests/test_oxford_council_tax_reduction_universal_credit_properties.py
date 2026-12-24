@@ -12,8 +12,9 @@ Credit; Part 1 para 30 and Annex 7 treat income derived from capital as
 capital. Paragraphs 14 to 27, whose para 18 deducts half of pension
 contributions, apply only to applicants without Universal Credit. DWP's net
 earned income deducts relievable pension contributions in full (UC Regs 2013
-reg 55(5)(a)). The model holds the 2026-27 scheme and applies Appendix 3
-from April 2026.
+reg 55(5)(a)). The 2025 to 2026 scheme uses the same income rule with higher
+bands, ignores £46.40 a week of Carer's Allowance and ignores neither element.
+The model holds these two schemes and applies Appendix 3 from April 2025.
 
 Invariants, for any generated population of working-age Oxford families (one
 or two adults, earnings, occupational pension contributions, spousal and
@@ -53,16 +54,20 @@ applicant has a Universal Credit award:
    Merton, Kingston upon Thames, Newham and Westminster assess the same
    family, recovered from each council's award (they, like Oxford, count the
    award before deductions for debts).
-7. Earlier years: in 2025, before the scheme the model holds, the reduction
-   of such a family is the band of its paragraphs 14 to 27 income less Child
-   Benefit, with no tariff income, as the model gave before PolicyEngine
-   encoded Appendix 3.
+7. Earlier years: in 2024, before the schemes the model holds, the reduction
+   of such a family is the band of its paragraphs 14 to 27 income, which
+   leaves out Child Benefit, with no tariff income. The model carries back the
+   2025-26 bands. This checks which income the model uses, not Oxford's
+   2024-25 scheme, which had lower bands and another income rule.
 8. Each receipt counts once: more of a receipt Oxford counts as other income
    raises other income by the whole amount, a carer support payment above
    DWP's cap included, and leaves DWP's net earned income unchanged. More
    miscellaneous income, which the model counts in DWP's net earned income,
    leaves other income unchanged; more interest, dividends or rent changes
    neither; and a child's receipts never change other income.
+9. 2025-26: the income is DWP's net earned income plus other income, at
+   HMRC's 2025-26 Child Benefit rates, plus the whole award before deductions
+   for debts, and the reduction is its band in the 2025-26 table.
 
 The YAML cases in policy/baseline/gov/local_authorities/oxford/
 council_tax_reduction/ pin the paragraphs 14 to 27 route and the hand-worked
@@ -79,7 +84,8 @@ from policyengine_uk import Simulation
 from policyengine_uk.system import system
 
 YEAR = 2026
-EARLIER_YEAR = 2025
+SCHEME_2025 = 2025
+EARLIER_YEAR = 2024
 PROPERTY_SETTINGS = settings(
     max_examples=5,
     deadline=None,
@@ -97,6 +103,8 @@ WEEKS = 52
 # in the lower one, as the parameter's thresholds at 480.01, 530.01, 580.01
 # and 660.01 place them.
 BANDS = [(480.01, 1.0), (530.01, 0.75), (580.01, 0.5), (660.01, 0.25)]
+# The 2025-26 scheme's table (Part 1 para 9 and Appendix 3).
+BANDS_2025 = [(500.01, 1.0), (575.01, 0.75), (650.01, 0.5), (700.01, 0.25)]
 CARER_DISREGARD = 48.15
 DISABLED_CHILD_DISREGARD = 84.46
 # DWP's 2026-27 disabled child additions, 164.79 and 514.71 a month, weekly.
@@ -104,6 +112,7 @@ DISABLED_CHILD_ADDITION = {"lower": 164.79 * 12 / 52, "higher": 514.71 * 12 / 52
 # HMRC's 2026-27 Child Benefit, a week: the eldest child and each other child.
 # Earnings here stay below the High Income Child Benefit Charge threshold.
 CHILD_BENEFIT = (27.05, 17.90)
+CHILD_BENEFIT_2025 = (26.05, 17.25)
 # Float32 storage: amounts of tens of thousands carry errors of about 0.004.
 TOLERANCE = 0.05
 # The receipts and capital the pound-for-pound invariant adds.
@@ -205,8 +214,8 @@ def calculate(units, variables, reform=None, year=YEAR, **kwargs):
     return {v: np.asarray(sim.calculate(v, year), dtype=float) for v in variables}
 
 
-def band_rate(weekly_income):
-    for top, rate in BANDS:
+def band_rate(weekly_income, bands=BANDS):
+    for top, rate in bands:
         if weekly_income < top:
             return rate
     return 0.0
@@ -219,19 +228,16 @@ def has_award(values, i):
     )
 
 
-def child_benefit(unit):
+def child_benefit(unit, rates=CHILD_BENEFIT):
     """A year of Child Benefit for the family's children, at HMRC's rates."""
-    weekly = [
-        CHILD_BENEFIT[0] if k == 0 else CHILD_BENEFIT[1]
-        for k in range(len(unit["children"]))
-    ]
+    weekly = [rates[0] if k == 0 else rates[1] for k in range(len(unit["children"]))]
     return sum(weekly) * WEEKS
 
 
-def other_income(unit):
+def other_income(unit, child_benefit_rates=CHILD_BENEFIT):
     """Appendix 3's other income from the family's own receipts: Child
     Benefit and child and spousal maintenance, but no interest (Annex 7)."""
-    return child_benefit(unit) + sum(
+    return child_benefit(unit, child_benefit_rates) + sum(
         adult["maintenance_income"] + adult["spousal_maintenance_income"]
         for adult in unit["adults"]
     )
@@ -449,6 +455,44 @@ def test_appendix_3_income_and_band(units):
         )
         assert abs(values["oxford_council_tax_reduction"][i] - expected) < TOLERANCE, (
             case
+        )
+
+
+@PROPERTY_SETTINGS
+@given(st.lists(families(), min_size=1, max_size=8))
+@example(units=example_families())
+@example(units=couple_and_debt_families())
+def test_appendix_3_income_and_band_in_2025_26(units):
+    values = calculate(units, INCOME_VARIABLES, year=SCHEME_2025)
+    for i, unit in enumerate(units):
+        if not has_award(values, i):
+            continue
+        # Invariant 9: no element disregard comes off the award.
+        income = (
+            values["uc_earned_income_before_work_allowance"][i]
+            + other_income(unit, CHILD_BENEFIT_2025)
+            + values["universal_credit"][i]
+            + values["uc_deductions"][i]
+        )
+        assert (
+            abs(
+                values["oxford_council_tax_reduction_universal_credit_income"][i]
+                - income
+            )
+            < TOLERANCE
+        ), unit
+        liability = (
+            values["council_tax_reduction_maximum_eligible_liability"][i]
+            * values["council_tax_reduction_joint_liability_share"][i]
+        )
+        weekly = values["oxford_council_tax_reduction_universal_credit_income"][i]
+        expected = max(
+            0.0,
+            liability * band_rate(weekly / WEEKS, BANDS_2025)
+            - values["oxford_council_tax_reduction_non_dep_deductions"][i],
+        )
+        assert abs(values["oxford_council_tax_reduction"][i] - expected) < TOLERANCE, (
+            unit
         )
 
 
@@ -675,7 +719,6 @@ EARLIER_VARIABLES = [
     "universal_credit",
     "council_tax_reduction_head_applies_alone",
     "council_tax_reduction_applicable_income",
-    "child_benefit",
     "council_tax_reduction_maximum_eligible_liability",
     "council_tax_reduction_joint_liability_share",
     "oxford_council_tax_reduction_non_dep_deductions",
@@ -691,24 +734,17 @@ def test_earlier_years_keep_the_paragraphs_14_to_27_income(units):
     for i, unit in enumerate(units):
         if not has_award(values, i):
             continue
-        # Invariant 7: before April 2026 an applicant with an award keeps the
-        # paragraphs 14 to 27 income, less Child Benefit, with no tariff
-        # income from capital.
-        weekly = (
-            max(
-                0.0,
-                values["council_tax_reduction_applicable_income"][i]
-                - values["child_benefit"][i],
-            )
-            / WEEKS
-        )
+        # Invariant 7: before April 2025 an applicant with an award keeps the
+        # paragraphs 14 to 27 income, which leaves out Child Benefit, with no
+        # tariff income from capital.
+        weekly = values["council_tax_reduction_applicable_income"][i] / WEEKS
         liability = (
             values["council_tax_reduction_maximum_eligible_liability"][i]
             * values["council_tax_reduction_joint_liability_share"][i]
         )
         expected = max(
             0.0,
-            liability * band_rate(weekly)
+            liability * band_rate(weekly, BANDS_2025)
             - values["oxford_council_tax_reduction_non_dep_deductions"][i],
         )
         assert abs(values["oxford_council_tax_reduction"][i] - expected) < TOLERANCE, (

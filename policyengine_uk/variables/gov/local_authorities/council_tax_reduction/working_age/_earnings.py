@@ -3,6 +3,7 @@ from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_li
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
     uc_payroll_report,
+    uc_taxable_unearned_miscellaneous_income,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
@@ -111,20 +112,27 @@ def _self_employed_net_profit(person, period, parameters, london):
 
 
 def _pay_and_miscellaneous_tax(person, period):
-    """Income tax and primary Class 1 on pay, and income tax on
-    miscellaneous income.
+    """Income tax and primary Class 1 on pay, and income tax on the
+    miscellaneous income that Universal Credit counts as earnings.
 
     The Universal Credit split of a person's income tax
     (uc_income_tax_on_earnings, less the part on any trade) covers pay,
-    statutory sick, maternity and paternity pay and Part 5 miscellaneous
-    income together. The schemes count miscellaneous income as unearned
-    income (SSI 2021/249 reg 57(1)(o); WSI 2013/3029 Sch 6 para 17), so that
-    tax is shared between pay and miscellaneous income pro rata. Primary
-    Class 1 falls on pay only and comes off it in full.
-    Returns (tax on pay, Class 1 on pay, tax on miscellaneous income).
+    statutory sick, maternity and paternity pay and the miscellaneous income
+    that Universal Credit counts as earnings together. The schemes count
+    miscellaneous income as unearned income (SSI 2021/249 reg 57(1)(o); WSI
+    2013/3029 Sch 6 para 17), so that tax is shared between pay and that
+    miscellaneous income pro rata. The split leaves out the miscellaneous
+    income that Universal Credit counts as unearned
+    (uc_unearned_miscellaneous_income), as it does a pension. Primary Class 1
+    falls on pay only and comes off it in full.
+    Returns (tax on pay, Class 1 on pay, tax on that miscellaneous income).
     """
     pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
-    miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
+    miscellaneous = max_(
+        0,
+        person("taxable_miscellaneous_income", period)
+        - uc_taxable_unearned_miscellaneous_income(person, period),
+    )
     income_tax = person("uc_income_tax_on_earnings", period) - person(
         "uc_income_tax_on_trade", period
     )
@@ -152,10 +160,11 @@ def working_age_earnings(person, period, parameters):
       regs 49 and 51(2)): employed earnings including statutory sick,
       maternity and paternity pay, and self-employed profit, less the income
       tax and National Insurance paid in respect of them and relievable
-      pension contributions, with no minimum income floor. Miscellaneous
-      income, which the Universal Credit model counts as earnings, is
-      unearned income here (reg 57(1)(o)), so it comes out net of any tax
-      Universal Credit deducted on it.
+      pension contributions, with no minimum income floor. The miscellaneous
+      income that the Universal Credit model counts as earnings, before the
+      trading allowance, is unearned income here (reg 57(1)(o)), so all of it
+      comes out, net of any tax Universal Credit deducted on it. The rest was
+      never in those earnings.
     Without Universal Credit:
     - employed earnings are pay and statutory sick, maternity and paternity
       pay, less the income tax and primary Class 1 contributions in respect of
@@ -178,7 +187,9 @@ def working_age_earnings(person, period, parameters):
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
-    miscellaneous = max_(0, person("taxable_miscellaneous_income", period))
+    miscellaneous = person(
+        "miscellaneous_income_before_trading_allowance", period
+    ) - person("uc_unearned_miscellaneous_income", period)
     # A qualifying payroll report replaces the whole non-trade estimate.
     # UC then deducted tax on pay alone, even if a reform excluded other income.
     _, use_report = uc_payroll_report(person, period, parameters)
@@ -230,9 +241,10 @@ def working_age_unearned_income_tax(person, period, parameters):
     social security benefits. uc_income_tax_on_earnings (earnings being the
     lowest slice) bears those reductions first, so the formula takes them off
     earned_income_tax too. Less the tax on earnings, the rest is tax on
-    pensions and benefits, shared pro rata with the taxable ones the schemes
-    do not count (the Scottish Carer Supplement). The tax on miscellaneous
-    income, which the schemes count as unearned income, is added
+    pensions, benefits and the miscellaneous income Universal Credit counts as
+    unearned, shared pro rata with the taxable ones the schemes do not count
+    (the Scottish Carer Supplement). The tax on the other miscellaneous
+    income, which the schemes also count as unearned income, is added
     (_pay_and_miscellaneous_tax).
     """
     other_non_savings_tax = max_(
@@ -243,7 +255,7 @@ def working_age_unearned_income_tax(person, period, parameters):
     )
     base = add(
         person, period, ["taxable_pension_income", "taxable_social_security_income"]
-    )
+    ) + uc_taxable_unearned_miscellaneous_income(person, period)
     not_counted = add(person, period, NOT_COUNTED_TAXABLE_UNEARNED)
     counted_share = np.divide(
         max_(0, base - not_counted),

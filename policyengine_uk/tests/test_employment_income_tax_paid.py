@@ -584,6 +584,16 @@ def test_working_age_council_tax_reduction_follows_uc_earnings(region, estimated
         assert earnings == pytest.approx(expected, abs=0.01)
 
 
+# Oxford bands a 2025 applicant with Universal Credit on Appendix 3's income.
+# Before April 2025 the model uses the income these tests check. They switch
+# Appendix 3 off in 2025 to reach it with the 2025-26 rates.
+APPENDIX_3_OFF = {
+    "gov.local_authorities.oxford.council_tax_reduction.universal_credit.in_effect": {
+        "2025": False
+    }
+}
+
+
 def oxford_2025(people, housing=0):
     family = situation(
         people,
@@ -601,20 +611,21 @@ def oxford_2025(people, housing=0):
         council_tax={2025: 1_800},
         savings={2025: 0},
     )
-    return Simulation(situation=family)
+    return Simulation(situation=family, reform=deepcopy(APPENDIX_3_OFF))
 
 
 def oxford_awards(sim):
-    # Before Appendix 3 Oxford counts UC but excludes Child Benefit for banding.
+    # With Appendix 3 off the model counts UC but excludes Child Benefit for
+    # banding. The 2025-26 bands give 100% up to £500 a week and 75% to £575.
     income = amount(sim, "council_tax_reduction_applicable_income", 2025)
     return (
         amount(sim, "universal_credit", 2025),
-        income - amount(sim, "child_benefit", 2025),
+        income,
         amount(sim, "oxford_council_tax_reduction", 2025),
     )
 
 
-def test_oxford_before_april_2026_deducts_the_payroll_tax_used_for_uc():
+def test_oxford_without_appendix_3_deducts_the_payroll_tax_used_for_uc():
     # A £400 increase in withholding raises UC by £220 and lowers income by £180.
     for report, uc, band_income in (
         (966, 7_631.74, 24_771.34),
@@ -652,7 +663,7 @@ def test_oxford_uses_payroll_even_when_earnings_taper_uc_to_nil(
     assert (
         *oxford_awards(sim),
         amount(sim, "council_tax_reduction_tax_deduction", 2025),
-    ) == pytest.approx((uc, band_income, 900, 1_514.40 + report), abs=0.01)
+    ) == pytest.approx((uc, band_income, 1_350, 1_514.40 + report), abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -677,7 +688,7 @@ def test_oxford_keeps_payroll_when_family_forgoes_uc_for_tax_free_childcare(
     assert (
         *oxford_awards(sim),
         amount(sim, "council_tax_reduction_tax_deduction", 2025),
-    ) == pytest.approx((0, band_income, 900, 2_034.40 + report), abs=0.01)
+    ) == pytest.approx((0, band_income, 1_350, 2_034.40 + report), abs=0.01)
 
 
 @pytest.mark.parametrize("report", [0, 100])
@@ -695,7 +706,7 @@ def test_oxford_payroll_cannot_reduce_a_partners_income(report):
         housing=10_200,
     )
     # Oxford deducts half the partner's pension contributions, exhausting pay.
-    assert oxford_awards(sim) == pytest.approx((8_843.70, 25_013.70, 1_350), abs=0.01)
+    assert oxford_awards(sim) == pytest.approx((8_843.70, 25_013.70, 1_800), abs=0.01)
 
 
 class earnings_after_a_branch_payroll_report(Variable):

@@ -1,0 +1,188 @@
+# Student income for Universal Credit (Universal Credit Regulations 2013 regs.
+# 66(1)(e) and 68 to 71). Reg. 71 divides the countable loan and grant for the
+# course year by the assessment periods in which the student has student
+# income, and deducts £110 from each. Over n periods that comes to the yearly
+# amount less n x £110, never below nil.
+#
+# Award amounts are DWP's monthly rates for 2026 to 2027: standard allowance
+# £424.90 for a single claimant aged 25 or over, and £303.94 for a child born
+# on or after 6 April 2017.
+
+- name: DWP's example of a teaching bursary over 8 assessment periods
+  # DWP Advice for Decision Making H6119: £6,760 of a bursary counts over 8
+  # assessment periods. £6,760 / 8 = £845, less £110 = £735 in each: £5,880.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 6_760
+        uc_student_income_assessment_periods: 8
+    benunits:
+      benunit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    uc_student_income: [5_880]
+    uc_unearned_income: 5_880
+
+- name: A maintenance loan spreads over 9 assessment periods unless the user says otherwise
+  # £5,000 - 9 x £110 = £4,010.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_loan_counted_for_benefits: 5_000
+    benunits:
+      benunit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    uc_student_income: [4_010]
+    uc_unearned_income: 4_010
+
+- name: A loan and a countable grant share one disregard
+  # Reg. 71 step 1(a) adds the two before step 4 deducts £110: £5,000 + £900 -
+  # 9 x £110 = £4,910. Two disregards would leave £4,010.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_loan_counted_for_benefits: 5_000
+        student_grant_counted_for_benefits: 900
+    benunits:
+      benunit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    uc_student_income: [4_910]
+
+- name: A grant below the disregard counts for nothing
+  # £900 / 9 = £100 a period, under £110.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 900
+        private_pension_income: 1_200
+    benunits:
+      benunit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    uc_student_income: [0]
+    uc_unearned_income: 1_200
+
+- name: A student with no assessment period of student income has none
+  # Reg. 68(1): a course that begins and ends in one assessment period, or falls
+  # in the long vacation, gives no student income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 2_600
+        uc_student_income_assessment_periods: 0
+    benunits:
+      benunit:
+        members: [student]
+    households:
+      household:
+        members: [student]
+  output:
+    uc_student_income: [0]
+
+- name: Each student in a couple gets the disregard
+  # Reg. 71 works out each person's student income, and reg. 22(1)(a) adds joint
+  # claimants' unearned income: 2 x (£2,600 - 9 x £110) = £3,220.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 2_600
+      partner:
+        age: 33
+        student_grant_counted_for_benefits: 2_600
+    benunits:
+      benunit:
+        members: [student, partner]
+    households:
+      household:
+        members: [student, partner]
+  output:
+    uc_student_income: [1_610, 1_610]
+    uc_unearned_income: 3_220
+
+- name: A dependent child's grant is not the claimant's income
+  # The child is not a claimant, so reg. 22(1)(a) leaves their income out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+      child:
+        age: 17
+        current_education: UPPER_SECONDARY
+        student_grant_counted_for_benefits: 2_600
+    benunits:
+      benunit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    uc_unearned_income: 0
+
+- name: A full-time student with a child keeps an award less their student income
+  # Responsibility for a child excepts the student from the education condition
+  # (reg. 14(1)(c)). They cannot get a loan, and hold a £5,000 scholarship for
+  # living costs. Maximum amount: (£424.90 + £303.94) x 12 = £8,746.08. Student
+  # income: £5,000 - 9 x £110 = £4,010. Award: £4,736.08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 30
+        is_parent: true
+        current_education: TERTIARY
+        is_in_full_time_education: true
+        student_grant_counted_for_benefits: 5_000
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        savings: 0
+  output:
+    uc_receiving_education: [true, false]
+    meets_uc_education_condition: [true, true]
+    uc_unearned_income: 4_010
+    universal_credit: 4_736.08

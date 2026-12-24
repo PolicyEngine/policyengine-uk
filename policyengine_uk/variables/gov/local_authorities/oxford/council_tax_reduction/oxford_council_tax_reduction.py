@@ -15,7 +15,11 @@ class oxford_council_tax_reduction(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/3",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4",
     )
 
@@ -54,19 +58,28 @@ class oxford_council_tax_reduction(Variable):
             / ctr.means_test.tariff_income_step
         )
 
+        # Applicable income leaves out Child Benefit, as Appendix 5 requires.
+        # Paragraph 26 of the 2025-26 scheme also counts the Universal Credit
+        # that an applicant could claim but has not claimed. The model does
+        # not, so it can give such an applicant too high a reduction. The
+        # 2026-27 paragraph 26 does not name Universal Credit.
         annual_income = benunit("council_tax_reduction_applicable_income", period)
-        # Applicable income counts Child Benefit only where the applicant is
-        # the benefit unit's claimant, so only then is it taken off again.
-        child_benefit = benunit("child_benefit", period) * ~benunit(
-            "council_tax_reduction_head_applies_alone", period
+        # Annex 8 counts the applicant's and partner's student loans and
+        # grants, with or without Universal Credit. Applicable income does not
+        # include them. The Appendix 3 income below has its own entry for them
+        # (universal_credit.other_income_sources).
+        person = benunit.members
+        annual_income = annual_income + benunit.sum(
+            person("oxford_council_tax_reduction_student_income", period)
+            * person("is_council_tax_reduction_applicant_or_partner", period)
         )
-        weekly_income = max_(0, annual_income - child_benefit) / WEEKS_IN_YEAR
+        weekly_income = annual_income / WEEKS_IN_YEAR
         weekly_income += where(has_uc_award, 0, weekly_tariff_income)
         # Oxford City Council assesses an applicant without Universal Credit
         # under paragraphs 14 to 27, and one with it under Appendix 3, on
         # DWP's net earned income, the award and other income (scheme para.
-        # 9). The model holds the 2026-27 scheme, and universal_credit.
-        # in_effect turns Appendix 3 on from April 2026. Before then an
+        # 9). universal_credit.in_effect turns Appendix 3 on from April 2025,
+        # when the first scheme the model holds starts. Before then an
         # applicant with an award keeps the income above, without Oxford's
         # tariff income.
         appendix_3 = has_uc_award & ctr.universal_credit.in_effect
