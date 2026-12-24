@@ -1,0 +1,37 @@
+https://www.legislation.gov.uk/uksi/1996/207/regulation/102/2015-04-15
+PART VIII
+INCOME AND CAPITAL
+Chapter IV
+Self-Employed Earners
+Deduction of tax and contributions for self-employed earners
+102)
+1)
+Subject to paragraph (2), the amount to be deducted in respect of income tax under regulation 101(1)(b)(i), (4)(b)(i) or (10)(a)(i) (calculation of net profit of self-employed earners) is to be calculated—
+a)
+on the basis of the amount of chargeable income; and
+b)
+as if that income were assessable to income tax at the basic rate of tax less only the personal allowance to which the claimant is entitled under sections 35 and 38 to 40 of the Income Tax Act 2007 (personal reliefs) as is appropriate to their circumstances.
+2)
+If the period determined under regulation 95 is less than a year, the earnings to which the basic rate of tax is to be applied and the amount of the personal allowance deductible under paragraph (1) is to be calculated on a pro rata basis.
+3)
+Subject to paragraph (4), the amount to be deducted in respect of national insurance contributions under regulation 101(1)(b)(i), (4)(b)(ii) or (10)(a)(ii) is to be the total of—
+a)
+the amount of Class 2 contributions payable under section 11(2) or, as the case may be, 11(8) of the Benefits Act at the rate applicable at the date of claim except where the claimant’s chargeable income is less than the amount specified in section 11(4) of that Act (small profits threshold) for the tax year in which the date of claim falls; and
+b)
+the amount of Class 4 contributions (if any) which would be payable under section 15 of that Act (Class 4 contributions recoverable under the Income Tax Acts) at the percentage rate applicable at the date of claim on so much of the chargeable income as exceeds the lower limit but does not exceed the upper limit of profits and gains applicable for the tax year in which the date of claim falls.
+4)
+If the period determined under regulation 95 is less than a year—
+a)
+the amount specified for the tax year referred to in paragraph (3)(a) is to be reduced pro rata; and
+b)
+the limits referred to in paragraph (3)(b) are to be reduced pro rata.
+5)
+In this regulation “chargeable income” means—
+a)
+except where sub-paragraph (b) applies, the earnings derived from the employment less any expenses deducted under regulation 101(4)(a) or, as the case may be, (5); and
+b)
+in the case of employment as a child minder, one-third of the earnings of that employment.
+Words in reg. 102(3)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations 2015 (S.I. 2015/478), regs. 1(4), 29(c)
+Word in reg. 102(3)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations 2015 (S.I. 2015/478), regs. 1(4), 29(b)
+Word in reg. 102(3)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations 2015 (S.I. 2015/478), regs. 1(4), 29(a)
+Reg. 102 substituted (29.10.2013) by The Social Security (Miscellaneous Amendments) (No. 3) Regulations 2013 (S.I. 2013/2536), regs. 1(1), 6(12)

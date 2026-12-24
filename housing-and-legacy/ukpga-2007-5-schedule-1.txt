@@ -1,0 +1,215 @@
+https://www.legislation.gov.uk/ukpga/2007/5/schedule/1
+SCHEDULES
+SCHEDULE 1
+Employment and support allowance: additional conditions
+Section 1
+Part 1
+...
+Conditions relating to national insurance
+(1)
+1)
+The first condition is that—
+(a)
+the claimant has actually paid Class 1 or Class 2 contributions in respect of one of the last two complete tax years (“the base tax year”) before the beginning of the relevant benefit year,
+(b)
+those contributions must have been paid before the relevant benefit week, and
+c)
+the claimant's earnings determined in accordance with sub-paragraph (2) must be not less than the base tax year's lower earnings limit multiplied by 26.
+2)
+The earnings referred to in sub-paragraph (1)(c) are the aggregate of—
+a)
+the claimant's relevant earnings for the base tax year upon which primary Class 1 contributions have been paid or treated as paid, and
+b)
+the claimant's earnings factors derived from Class 2 contributions.
+3)
+Regulations may make provision for the purposes of sub-paragraph (2)(a) for determining the claimant's relevant earnings for the base tax year.
+3A)
+Regulations under sub-paragraph (3) may, in particular, make provision—
+a)
+for making that determination by reference to the amount of a person's earnings for periods comprised in the base tax year;
+b)
+for determining the amount of a person's earnings for any such period by—
+i)
+first determining the amount of the earnings for the period in accordance with regulations made for the purposes of section 3(2) of the Contributions and Benefits Act, and
+ii)
+then disregarding so much of the amount found in accordance with sub-paragraph (i) as exceeded the base tax year's lower earnings limit (or the prescribed equivalent).
+4)
+Regulations may—
+(a)
+provide for the condition set out in sub-paragraph (1) to be taken to be satisfied in the case of persons—
+i)
+who have been entitled to any prescribed description of benefit during any prescribed period or at any prescribed time , or
+ii)
+who satisfy other prescribed conditions
+(b)
+with a view to securing any relaxation of the requirements of that condition in relation to persons who have been so entitled, provide for that condition to apply in relation to them subject to prescribed modifications.
+5)
+In sub-paragraph (4), “benefit” means—
+za)
+universal credit,
+(a)
+any benefit within the meaning of section 122(1) of the Contributions and Benefits Act,
+(b)
+any benefit under Parts 7 to 12 of that Act,
+(c)
+credits under regulations under section 22(5) of that Act,
+ca)
+credits under section 23A of that Act,
+(d)
+a contributory allowance an employment and support allowance, and
+(e)
+working tax credit.
+2)
+(1)
+The second condition is that—
+(a)
+the claimant has in respect of the last two complete tax years before the beginning of the relevant benefit year either paid or been credited with Class 1 or Class 2 contributions or been credited with earnings, and
+(b)
+the earnings factor derived as mentioned in sub-paragraph (2) must be not less in each of those years than the year's lower earnings limit multiplied by 50.
+(2)
+The earnings factor referred to in sub-paragraph (1)(b) is the aggregate of the claimant's earnings factors derived—
+(a)
+from so much of his earnings as did not exceed the upper earnings limit for the year and upon which primary Class 1 contributions have been paid or treated as paid or from earnings credited, and
+(b)
+from Class 2 contributions.
+(3)
+Where primary Class 1 contributions have been paid or treated as paid on any part of a person's earnings, sub-paragraph (2)(a) shall have effect as if such contributions had been paid or treated as paid on so much of the earnings as did not exceed the upper earnings limit for the year.
+(3)
+1)
+For the purposes of paragraphs 1 and 2—
+(a)
+“benefit year” means a period which is a benefit year for the purposes of Part 2 of the Contributions and Benefits Act or such other period as may be prescribed for the purposes of this Part of this Schedule;
+(b)
+“Class 1 contributions”, “Class 2 contributions” and “primary Class 1 contributions” have the same meaning as in the Contributions and Benefits Act (see section 1 of that Act);
+(c)
+“earnings” shall be construed in accordance with sections 3, 4 and 112 of that Act;
+(d)
+“earnings factor” shall be construed in accordance with sections 22 and 23 of that Act;
+(e)
+“lower earnings limit” and “upper earnings limit” shall be construed in accordance with section 5 of that Act and references to the lower or upper earnings limit of a tax year are to whatever is (or was) the limit in force for that year under that section;
+f)
+“relevant benefit year” is the benefit year which includes the beginning of the period of limited capability for work which includes the relevant benefit week;
+(g)
+“tax year” means the 12 months beginning with 6th April in any year.
+2)
+Regulations may provide for sub-paragraph (1)(f) to have effect in prescribed circumstances with prescribed modifications in the case of—
+(a)
+a person who has previously ceased to be entitled to a contributory allowance an employment and support allowance;
+(b)
+a person who has made a claim for an employment and support allowance in connection with which he failed to satisfy one or both of the conditions in paragraphs 1 and 2.
+Condition relating to youth
+(4)
+(1)
+The third condition is that —
+a)
+the claimant was under 20 or, in prescribed cases, 25 when the relevant period of limited capability for work began,
+b)
+he is not receiving full-time education,
+c)
+he satisfies such conditions as may be prescribed with respect to residence or presence in Great Britain (or both), and
+d)
+there has been a day in the relevant period of limited capability for work—
+(i)
+which was a day on which he was aged at least 16, and
+(ii)
+which was preceded by a period of 196 consecutive days throughout which he had limited capability for work.
+2)
+In sub-paragraph (1), “relevant period of limited capability for work” means the period of limited capability for work which includes the relevant benefit week.
+3)
+Regulations may prescribe circumstances in which sub-paragraph (1)(a) does not apply in the case of a person who has previously ceased to be entitled to an employment and support allowance to which he was entitled by virtue of satisfying the condition set out in sub-paragraph (1).
+4)
+Regulations may make provision about when, for the purposes of sub-paragraph (1)(b), a person is, or is not, to be treated as receiving full-time education.
+“Relevant benefit week”
+5)
+In this Part of this Schedule, “relevant benefit week” means the week in relation to which the question of entitlement to an employment and support allowance is being considered.
+Part 2
+Income-related allowance
+6)
+1)
+The conditions are that the claimant—
+a)
+has an income which does not exceed the applicable amount or has no income;
+b)
+does not have capital which, or a prescribed part of which, exceeds the prescribed amount;
+c)
+is not entitled to state pension credit;
+d)
+is not a member of a couple the other member of which is entitled to an income-related allowance, state pension credit, income support or an income-based jobseeker's allowance;
+e)
+is not engaged in remunerative work;
+f)
+is not a member of a couple the other member of which is engaged in remunerative work;
+g)
+is not receiving education.
+2)
+Where the claimant is a member of a couple, the income and capital of the other member of the couple shall, except in prescribed circumstances, be treated for the purpose of this paragraph as income and capital of the claimant.
+3)
+Regulations may prescribe circumstances in which, for the purposes of sub-paragraph (1)(e) and (f)—
+a)
+a person who is not engaged in remunerative work is to be treated as engaged in remunerative work, or
+b)
+a person who is engaged in remunerative work is to be treated as not engaged in remunerative work.
+4)
+Regulations may—
+a)
+make provision about when, for the purposes of sub-paragraph (1)(g), a person is, or is not, to be treated as receiving education;
+b)
+prescribe circumstances in which sub-paragraph (1)(g) does not apply.
+5)
+In this paragraph—
+“applicable amount” means the amount which, in the claimant's case, is the applicable amount for the purposes of section 4(1);
+“couple” means—
+two people who are married to, or civil partners of, each other and are members of the same household; or
+two people who are not married to, or civil partners of, each other but are living together as if they were a married couple or civil partners otherwise than in prescribed circumstances;
+“education” has such meaning as may be prescribed;
+“income-based jobseeker's allowance” has the same meaning as in the Jobseekers Act 1995 (c. 18);
+“remunerative work” has such meaning as may be prescribed.
+6)
+....
+7)
+Regulations may make provision for the preceding provisions of this paragraph to have effect with prescribed modifications in a case where—
+a)
+the claimant is a husband or wife by virtue of a marriage entered into under a law which permits polygamy,
+b)
+either party to the marriage has for the time being any spouse additional to the other party, and
+c)
+the claimant, the other party to the marriage and the additional spouse are members of the same household.
+8)
+Regulations may make provision for the purposes of this paragraph as to circumstances in which people are to be treated as being or not being members of the same household.
+Sch. 1 para. 1(5)(ca) inserted (26.9.2007) by Pensions Act 2007 (c. 22), s. 30(3), Sch. 1 para. 11
+Sch. 1 para. 1(4) in force at 18.3.2008 for specified purposes by S.I. 2008/787, art. 2(1)
+Sch. 1 para. 3(2) in force at 18.3.2008 for specified purposes by S.I. 2008/787, art. 2(1)
+Sch. 1 para. 4(1)(a) (c) (3) (4) in force at 18.3.2008 for specified purposes by S.I. 2008/787, art. 2(1)
+Sch. 1 para. 6(1)(b) (2)-(4) (7) (8) in force at 18.3.2008 for specified purposes by S.I. 2008/787, art. 2(1)
+Sch. 1 para. 6(5) in force at 18.3.2008 for specified purposes by S.I. 2008/787, art. 2(1)
+Sch. 1 para. 3(1)(f) modified (27.10.2008) by Employment and Support Allowance Regulations 2008 (S.I. 2008/794), regs. 1(a), 13
+Sch. 1 para. 4(1)(a) excluded (27.10.2008) by Employment and Support Allowance Regulations 2008 (S.I. 2008/794), regs. 1(a), 10
+Sch. 1 para. 6(1)(g) excluded (27.10.2008) by Employment and Support Allowance Regulations 2008 (S.I. 2008/794), regs. 1(a), 18
+Sch. 1 para. 6(1)(g) excluded (27.10.2008) by Employment and Support Allowance Regulations 2008 (S.I. 2008/794), regs. 1(a), 33(2)(c)
+Sch. 1 para. 1(1)-(3) (5) in force at 27.10.2008 by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 1(4) in force at 27.10.2008 in so far as not already in force by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 2 in force at 27.10.2008 by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 3(1) in force at 27.10.2008 by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 3(2) in force at 27.10.2008 in so far as not already in force by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 4(1)(a) (c) (3) (4) in force at 27.10.2008 in so far as not already in force by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 4(1)(b) (d) (2) in force at 27.10.2008 by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 5 in force at 27.10.2008 by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 6(1)(a) (c)-(g) (5) (6) in force at 27.10.2008 by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 6(1)(b) (2)-(4) (7) (8) in force at 27.10.2008 in so far as not already in force by S.I. 2008/787, art. 2(4)(d)
+Sch. 1 para. 1(2)-(3A) substituted for Sch. 1 para. 1(2)(3) (1.10.2010 for specified purposes, 1.11.2010 in so far as not already in force) by Welfare Reform Act 2009 (c. 24), ss. 13(4), 61(3); S.I. 2010/2377, art. 2(1)(c), (2)(c)
+Word in Sch. 1 para. 1(1)(a) substituted (1.11.2010) by Welfare Reform Act 2009 (c. 24), ss. 13(2), 61(3); S.I. 2010/2377, art. 2(2)(b)
+Sch. 1 para. 1(1)(c) substituted (1.11.2010) by Welfare Reform Act 2009 (c. 24), ss. 13(3), 61(3); S.I. 2010/2377, art. 2(2)(b)
+Words in Sch. 1 para. 1(4)(a) substituted (29.11.2011) by Welfare Reform Act 2009 (c. 24), ss. 13(5)(a), 61(3); S.I. 2011/2857, art. 2(b)
+Words in Sch. 1 para. 1(4)(a) inserted (29.11.2011) by Welfare Reform Act 2009 (c. 24), ss. 13(5)(b), 61(3); S.I. 2011/2857, art. 2(b)
+Sch. 1 para. 3(1)(f) modified (29.4.2013) by The Employment and Support Allowance Regulations 2013 (S.I. 2013/379), regs. 1(2), 14 (with reg. 1(3))
+Sch. 1 para. 4(1)(a) excluded (29.4.2013) by The Employment and Support Allowance Regulations 2013 (S.I. 2013/379), regs. 1(2), 11 (with reg. 1(3))
+Sch. 1 para. 1(5)(za) inserted (29.4.2013) by Welfare Reform Act 2012 (c. 5), s. 150(3), Sch. 2 para. 65; S.I. 2013/983, art. 3(1)(b)(i)
+Sch. 1 para. 6(6) omitted (E.W.) (13.3.2014) by virtue of The Marriage (Same Sex Couples) Act 2013 (Consequential and Contrary Provisions and Scotland) Order 2014 (S.I. 2014/560), art. 1(2), Sch. 1 para. 32(3)
+Words in Sch. 1 para. 6(5) substituted (E.W.) (13.3.2014) by The Marriage (Same Sex Couples) Act 2013 (Consequential and Contrary Provisions and Scotland) Order 2014 (S.I. 2014/560), art. 1(2), Sch. 1 para. 32(2)
+Words in Sch. 1 para. 6(5) substituted (S.) (16.12.2014) by The Marriage and Civil Partnership (Scotland) Act 2014 and Civil Partnership Act 2004 (Consequential Provisions and Modifications) Order 2014 (S.I. 2014/3229), art. 1(2), Sch. 5 para. 17(2)
+Sch. 1 para. 6(6) omitted (S.) (16.12.2014) by virtue of The Marriage and Civil Partnership (Scotland) Act 2014 and Civil Partnership Act 2004 (Consequential Provisions and Modifications) Order 2014 (S.I. 2014/3229), art. 1(2), Sch. 5 para. 17(3)
+Words in Sch. 1 para. 6(5) substituted (2.12.2019) by The Civil Partnership (Opposite-sex Couples) Regulations 2019 (S.I. 2019/1458), reg. 1(2), Sch. 3 para. 30
+Words in Sch. 1 para. 1(5)(d) substituted (29.4.2013 for specified purposes, 1.7.2013 and 29.7.2013 for specified purposes, 28.10.2013 for specified purposes, 25.11.2013 for specified purposes, 24.2.2014 and 7.4.2014 for specified purposes, 23.6.2014 and further specified dates for specified purposes, 15.9.2014 and further specified dates for specified purposes, 26.11.2014 for specified purposes, 28.1.2015 for specified purposes, 16.2.2015 and further specified dates for specified purposes, 18.3.2015 and further specified dates for specified purposes, 21.9.2015 and further specified dates for specified purposes, 2.12.2015 for specified purposes, 27.1.2016 and 24.2.2016 for specified purposes, 23.3.2016 and 27.4.2016 for specified purposes, 1.2.2019 for specified purposes, 1.12.2025 for specified purposes, 1.4.2026 for specified purposes, 1.7.2026 for specified purposes) by Welfare Reform Act 2012 (c. 5), s. 150(3), Sch. 3 para. 26(f); S.I. 2013/983, arts. 4(1)(b), 5, Sch. 1 (with arts. 6, 9(1), 22, Sch. 4) (as amended: (1.7.2013) by S.I. 2013/1511; (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (15.9.2014) by S.I. 2014/2321; (17.11.2014) by S.I. 2014/3067; (21.11.2014) by S.I. 2014/3094; (19.1.2015) by S.I. 2015/32 (as amended (10.2.2015) by S.I. 2015/101); (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.11.2015) by S.I. 2015/1930; (6.4.2017) by S.I. 2017/483; (2.2.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2013/1511, art. 4, Sch. (as amended or modified: (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2657, art. 4, Sch. (with art. 6) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2846, art. 4, Sch. (with art. 5) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (23.5.2016) by S.I. 2016/596); S.I. 2014/209, art. 4, Sch. (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2014/1583, art. 4, Sch. (as amended or modified: (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (19.5.2017) by S.I. 2017/664); S.I. 2014/2321, art. 4 (as amended or modified: (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2014/3094, art. 4 (with art. 6) (as amended (25.7.2022) by S.I. 2022/752); S.I. 2015/33, art. 4 (with art. 6) (as amended: (11.2.2015) by S.I. 2015/101; (10.3.2015) by S.I. 2015/634; (6.4.2017) by S.I. 2017/483; (11.4.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37); (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/101, art. 4 (with art. 2(2)-(4)) (as amended or modified: (10.3.2015) by S.I. 2015/534; (17.3.2015) by S.I. 2015/740; (20.7.2015) by S.I. 2015/1537; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/634, art. 4 (with art. 6) (as amended: (17.3.2015) by S.I. 2015/740; (6.4.2017) by S.I. 2017/376; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/1537, art. 4 (as modified: (23.11.2015) by S.I. 2015/1930; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/1930, art. 4; S.I. 2016/33, art. 4, Sch.; S.I. 2016/407, art. 4, Sch.; S.I. 2019/167, art. 4(5)-(7) (with art. 4(8)-(12)); S.I. 2025/1148, arts. 2, 3A, 4 (with art. 3)
+Words in Sch. 1 para. 3(2)(a) substituted (29.4.2013 for specified purposes, 1.7.2013 and 29.7.2013 for specified purposes, 28.10.2013 for specified purposes, 25.11.2013 for specified purposes, 24.2.2014 and 7.4.2014 for specified purposes, 23.6.2014 and further specified dates for specified purposes, 15.9.2014 and further specified dates for specified purposes, 26.11.2014 for specified purposes, 28.1.2015 for specified purposes, 16.2.2015 and further specified dates for specified purposes, 18.3.2015 and further specified dates for specified purposes, 21.9.2015 and further specified dates for specified purposes, 2.12.2015 for specified purposes, 27.1.2016 and 24.2.2016 for specified purposes, 23.3.2016 and 27.4.2016 for specified purposes, 1.2.2019 for specified purposes, 1.12.2025 for specified purposes, 1.4.2026 for specified purposes, 1.7.2026 for specified purposes) by Welfare Reform Act 2012 (c. 5), s. 150(3), Sch. 3 para. 26(f); S.I. 2013/983, arts. 4(1)(b), 5, Sch. 1 (with arts. 6, 9(1), 22, Sch. 4) (as amended: (1.7.2013) by S.I. 2013/1511; (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (15.9.2014) by S.I. 2014/2321; (17.11.2014) by S.I. 2014/3067; (21.11.2014) by S.I. 2014/3094; (19.1.2015) by S.I. 2015/32 (as amended (10.2.2015) by S.I. 2015/101); (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.11.2015) by S.I. 2015/1930; (6.4.2017) by S.I. 2017/483; (2.2.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2013/1511, art. 4, Sch. (as amended or modified: (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2657, art. 4, Sch. (with art. 6) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2846, art. 4, Sch. (with art. 5) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (23.5.2016) by S.I. 2016/596); S.I. 2014/209, art. 4, Sch. (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2014/1583, art. 4, Sch. (as amended or modified: (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (19.5.2017) by S.I. 2017/664); S.I. 2014/2321, art. 4 (as amended or modified: (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2014/3094, art. 4 (with art. 6) (as amended (25.7.2022) by S.I. 2022/752); S.I. 2015/33, art. 4 (with art. 6) (as amended: (11.2.2015) by S.I. 2015/101; (10.3.2015) by S.I. 2015/634; (6.4.2017) by S.I. 2017/483; (11.4.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37); (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/101, art. 4 (with art. 2(2)-(4)) (as amended or modified: (10.3.2015) by S.I. 2015/534; (17.3.2015) by S.I. 2015/740; (20.7.2015) by S.I. 2015/1537; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/634, art. 4 (with art. 6) (as amended: (17.3.2015) by S.I. 2015/740; (6.4.2017) by S.I. 2017/376; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/1537, art. 4 (as modified: (23.11.2015) by S.I. 2015/1930; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/1930, art. 4; S.I. 2016/33, art. 4, Sch.; S.I. 2016/407, art. 4, Sch.; S.I. 2019/167, art. 4(5)-(7) (with art. 4(8)-(12)); S.I. 2025/1148, arts. 2, 3A, 4 (with art. 3)
+Sch. 1 Pt. 1 heading repealed (29.4.2013 for specified purposes, 1.7.2013 and 29.7.2013 for specified purposes, 28.10.2013 for specified purposes, 25.11.2013 for specified purposes, 24.2.2014 and 7.4.2014 for specified purposes, 23.6.2014 and further specified dates for specified purposes, 15.9.2014 and further specified dates for specified purposes, 26.11.2014 for specified purposes, 28.1.2015 for specified purposes, 16.2.2015 and further specified dates for specified purposes, 18.3.2015 and further specified dates for specified purposes, 21.9.2015 and further specified dates for specified purposes, 2.12.2015 for specified purposes, 27.1.2016 and 24.2.2016 for specified purposes, 23.3.2016 and 27.4.2016 for specified purposes, 1.2.2019 for specified purposes, 1.12.2025 for specified purposes, 1.4.2026 for specified purposes, 1.7.2026 for specified purposes) by Welfare Reform Act 2012 (c. 5), s. 150(3), Sch. 14 Pt. 1; S.I. 2013/983, arts. 4(1)(c), 5, Sch. 1 (with arts. 6, 9(1), 22, Sch. 4) (as amended: (1.7.2013) by S.I. 2013/1511; (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (15.9.2014) by S.I. 2014/2321; (17.11.2014) by S.I. 2014/3067; (21.11.2014) by S.I. 2014/3094; (19.1.2015) by S.I. 2015/32 (as amended (10.2.2015) by S.I. 2015/101); (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.11.2015) by S.I. 2015/1930; (6.4.2017) by S.I. 2017/483; (2.2.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2013/1511, art. 4, Sch. (as amended or modified: (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2657, art. 4, Sch. (with art. 6) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2846, art. 4, Sch. (with art. 5) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (23.5.2016) by S.I. 2016/596); S.I. 2014/209, art. 4, Sch. (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2014/1583, art. 4, Sch. (as amended or modified: (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (19.5.2017) by S.I. 2017/664); S.I. 2014/2321, art. 4 (as amended or modified: (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2014/3094, art. 4 (with art. 6) (as amended (25.7.2022) by S.I. 2022/752); S.I. 2015/33, art. 4 (with art. 6) (as amended: (11.2.2015) by S.I. 2015/101; (10.3.2015) by S.I. 2015/634; (6.4.2017) by S.I. 2017/483; (11.4.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37); (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/101, art. 4 (with art. 2(2)-(4)) (as amended or modified: (10.3.2015) by S.I. 2015/534; (17.3.2015) by S.I. 2015/740; (20.7.2015) by S.I. 2015/1537; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/634, art. 4 (with art. 6) (as amended: (17.3.2015) by S.I. 2015/740; (6.4.2017) by S.I. 2017/376; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/1537, art. 4 (as modified: (23.11.2015) by S.I. 2015/1930; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/1930, art. 4; S.I. 2016/33, art. 4, Sch.; S.I. 2016/407, art. 4, Sch.; S.I. 2019/167, art. 4(5)-(7) (with art. 4(8)-(12)); S.I. 2025/1148, arts. 2, 3A, 4 (with art. 3)
+Sch. 1 Pt. 2 repealed (29.4.2013 for specified purposes, 1.7.2013 and 29.7.2013 for specified purposes, 28.10.2013 for specified purposes, 25.11.2013 for specified purposes, 24.2.2014 and 7.4.2014 for specified purposes, 23.6.2014 and further specified dates for specified purposes, 15.9.2014 and further specified dates for specified purposes, 26.11.2014 for specified purposes, 28.1.2015 for specified purposes, 16.2.2015 and further specified dates for specified purposes, 18.3.2015 and further specified dates for specified purposes, 21.9.2015 and further specified dates for specified purposes, 2.12.2015 for specified purposes, 27.1.2016 and 24.2.2016 for specified purposes, 23.3.2016 and 27.4.2016 for specified purposes, 1.2.2019 for specified purposes, 1.12.2025 for specified purposes, 1.4.2026 for specified purposes, 1.7.2026 for specified purposes) by Welfare Reform Act 2012 (c. 5), s. 150(3), Sch. 14 Pt. 1; S.I. 2013/983, arts. 4(1)(c), 5, Sch. 1 (with arts. 6, 9(1), 22, Sch. 4) (as amended: (1.7.2013) by S.I. 2013/1511; (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (15.9.2014) by S.I. 2014/2321; (17.11.2014) by S.I. 2014/3067; (21.11.2014) by S.I. 2014/3094; (19.1.2015) by S.I. 2015/32 (as amended (10.2.2015) by S.I. 2015/101); (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.11.2015) by S.I. 2015/1930; (6.4.2017) by S.I. 2017/483; (2.2.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2013/1511, art. 4, Sch. (as amended or modified: (29.10.2013) by S.I. 2013/2657; (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2657, art. 4, Sch. (with art. 6) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2013/2846, art. 4, Sch. (with art. 5) (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (23.5.2016) by S.I. 2016/596); S.I. 2014/209, art. 4, Sch. (as amended or modified: (16.6.2014) by S.I. 2014/1452; (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; and (25.1.2017) by S.I. 2017/57); S.I. 2014/1583, art. 4, Sch. (as amended or modified: (30.6.2014) by S.I. 2014/1661; (28.7.2014) by S.I. 2014/1923; (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; and (19.5.2017) by S.I. 2017/664); S.I. 2014/2321, art. 4 (as amended or modified: (17.11.2014) by S.I. 2014/3067; (19.1.2015) by S.I. 2015/32; (10.3.2015) by S.I. 2015/634; (20.7.2015) by S.I. 2015/1537; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2014/3094, art. 4 (with art. 6) (as amended (25.7.2022) by S.I. 2022/752); S.I. 2015/33, art. 4 (with art. 6) (as amended: (11.2.2015) by S.I. 2015/101; (10.3.2015) by S.I. 2015/634; (6.4.2017) by S.I. 2017/483; (11.4.2018) by S.I. 2018/138; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37); (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/101, art. 4 (with art. 2(2)-(4)) (as amended or modified: (10.3.2015) by S.I. 2015/534; (17.3.2015) by S.I. 2015/740; (20.7.2015) by S.I. 2015/1537; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/634, art. 4 (with art. 6) (as amended: (17.3.2015) by S.I. 2015/740; (6.4.2017) by S.I. 2017/376; (16.1.2019) by S.I. 2019/10; (15.1.2019) by S.I. 2019/37; (31.1.2019) by S.I. 2019/167; (30.3.2022) by S.I. 2022/302; and (25.7.2022) by S.I. 2022/752); S.I. 2015/1537, art. 4 (as modified: (23.11.2015) by S.I. 2015/1930; (14.1.2016) by S.I. 2016/33; (21.3.2016) by S.I. 2016/407; (23.5.2016) by S.I. 2016/596; (29.9.2016) by S.I. 2016/963; (25.1.2017) by S.I. 2017/57; (24.4.2017) by S.I. 2017/584; and (19.5.2017) by S.I. 2017/664); S.I. 2015/1930, art. 4; S.I. 2016/33, art. 4, Sch.; S.I. 2016/407, art. 4, Sch.; S.I. 2019/167, art. 4(5)-(7) (with art. 4(8)-(12)); S.I. 2025/1148, arts. 2, 3A, 4 (with art. 3)

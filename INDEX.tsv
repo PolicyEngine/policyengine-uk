@@ -6945,11 +6945,6 @@ universal-credit	uksi-2022-260@made.txt	https://www.legislation.gov.uk/uksi/2022
 universal-credit	uksi-2023-543@made.txt	https://www.legislation.gov.uk/uksi/2023/543/made	made	Miscellaneous changes 2023
 universal-credit	uksi-2026-395@made.txt	https://www.legislation.gov.uk/uksi/2026/395/made	made	Changes under the 2025 Act 2026
 universal-credit	uksi-2026-681@made.txt	https://www.legislation.gov.uk/uksi/2026/681/made	made	Carer reassessment capital disregard 2026
-universal-credit	uksi-2026-978@made.txt	https://www.legislation.gov.uk/uksi/2026/978/made	made	Cited by the model with NI SR 2026/157
-universal-credit	uksi-2025-969@made.txt	https://www.legislation.gov.uk/uksi/2025/969/made	made	Cited by the model, 2025
-universal-credit	uksi-2024-869@made.txt	https://www.legislation.gov.uk/uksi/2024/869/made	made	Cited by the model, 2024
-universal-credit	uksi-2025-1148@made.txt	https://www.legislation.gov.uk/uksi/2025/1148/made	made	Cited by the model, article 3A
-universal-credit	uksi-2026-753@made.txt	https://www.legislation.gov.uk/uksi/2026/753/made	made	Cited by the model, 2026
 universal-credit	uksi-2017-725@made.txt	https://www.legislation.gov.uk/uksi/2017/725/made	made	LMI loans commence: owner-occupiers
 universal-credit	uksi-2017-725-regulation-3.txt	https://www.legislation.gov.uk/uksi/2017/725/regulation/3	-	Loans for mortgage interest: who can get one
 universal-credit	uksi-2013-380-schedule-6@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2013/380/schedule/6/2015-04-15	2015-04-15	Deductions from awards to third parties, overall limits
@@ -8068,3 +8063,638 @@ housing-and-legacy	uksi-2007-2868@made.txt	https://www.legislation.gov.uk/uksi/2
 housing-and-legacy	uksi-2010-2835@made.txt	https://www.legislation.gov.uk/uksi/2010/2835/made	made	LHA caps 2011, four bedrooms, 30th percentile
 housing-and-legacy	uksi-2010-2836@made.txt	https://www.legislation.gov.uk/uksi/2010/2836/made	made	Rent officers: LHA caps 2011
 housing-and-legacy	uksi-2012-646@made.txt	https://www.legislation.gov.uk/uksi/2012/646/made	made	LHA yearly rates from 2013
+housing-and-legacy	uksi-1987-1967-schedule-2@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2015-04-15	2015-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2016-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2016-04-15	2016-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2017-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2017-04-15	2017-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2018-04-15	2018-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2019-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2019-04-15	2019-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2020-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2020-04-15	2020-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2021-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2021-04-15	2021-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2022-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2022-04-15	2022-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2023-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2023-04-15	2023-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2024-04-15	2024-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2025-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2025-04-15	2025-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2026-04-15	2026-04-15	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1987-1967-schedule-2@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/2	-	Income Support amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2015-04-15	2015-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2016-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2016-04-15	2016-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2017-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2017-04-15	2017-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2018-04-15	2018-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2019-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2019-04-15	2019-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2020-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2020-04-15	2020-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2021-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2021-04-15	2021-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2022-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2022-04-15	2022-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2023-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2023-04-15	2023-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2024-04-15	2024-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2025-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2025-04-15	2025-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1/2026-04-15	2026-04-15	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-1996-207-schedule-1@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/1	-	JSA applicable amounts and premiums by year
+housing-and-legacy	uksi-2008-794-schedule-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2015-04-15	2015-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2016-04-15	2016-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2017-04-15	2017-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2018-04-15	2018-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2019-04-15	2019-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2020-04-15	2020-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2021-04-15	2021-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2022-04-15	2022-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2023-04-15	2023-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2024-04-15	2024-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2025-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2025-04-15	2025-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4/2026-04-15	2026-04-15	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-2008-794-schedule-4@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/4	-	ESA amounts, premiums, components by year
+housing-and-legacy	uksi-1996-207-regulation-79@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/79/2015-04-15	2015-04-15	Contributory JSA weekly amounts by year
+housing-and-legacy	uksi-1996-207-regulation-79@2016-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/79/2016-04-15	2016-04-15	Contributory JSA weekly amounts by year
+housing-and-legacy	uksi-1996-207-regulation-79@2016-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/79/2017-04-15	2017-04-15	Contributory JSA weekly amounts by year
+housing-and-legacy	uksi-1996-207-regulation-79@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/79/2026-04-15	2026-04-15	Contributory JSA weekly amounts by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2015-04-15	2015-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2016-04-15	2016-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2017-04-15	2017-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2018-04-15	2018-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2019-04-15	2019-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2020-04-15	2020-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2021-04-15	2021-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2022-04-15	2022-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2023-04-15	2023-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2024-04-15	2024-04-15	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-schedule-2@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/schedule/2/2025-04-05	2025-04-05	Working Tax Credit element rates by year
+housing-and-legacy	uksi-2002-2005-regulation-20@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2015-04-15	2015-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2016-04-15	2016-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2017-04-15	2017-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2018-04-15	2018-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2019-04-15	2019-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2020-04-15	2020-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2021-04-15	2021-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2022-04-15	2022-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2023-04-15	2023-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2024-04-15	2024-04-15	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2005-regulation-20@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/20/2025-04-05	2025-04-05	Working Tax Credit maximum rates, childcare 70% and caps
+housing-and-legacy	uksi-2002-2007-regulation-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2015-04-15	2015-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2016-04-15	2016-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2017-04-15	2017-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2018-04-15	2018-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2019-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2019-04-15	2019-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2020-04-15	2020-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2021-04-15	2021-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2022-04-15	2022-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2023-04-15	2023-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2024-04-15	2024-04-15	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-7@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2025-04-05	2025-04-05	Child Tax Credit: family, child, disability elements by year
+housing-and-legacy	uksi-2002-2007-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2015-04-15	2015-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2016-04-15	2016-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2017-04-15	2017-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2018-04-15	2018-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2019-04-15	2019-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2020-04-15	2020-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2021-04-15	2021-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2022-04-15	2022-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2023-04-15	2023-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2024-04-15	2024-04-15	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2007-regulation-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/8/2025-04-05	2025-04-05	Child Tax Credit maximum rate
+housing-and-legacy	uksi-2002-2008-regulation-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2015-04-15	2015-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2016-04-15	2016-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2017-04-15	2017-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2018-04-15	2018-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2019-04-15	2019-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2020-04-15	2020-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2021-04-15	2021-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2022-04-15	2022-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2023-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2023-04-15	2023-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2024-04-15	2024-04-15	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-3@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/3/2025-04-05	2025-04-05	Tax credits: threshold and taper rules
+housing-and-legacy	uksi-2002-2008-regulation-5@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2015-04-15	2015-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2016-04-15	2016-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2017-04-15	2017-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2018-04-15	2018-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2019-04-15	2019-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2020-04-15	2020-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2021-04-15	2021-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2022-04-15	2022-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2023-04-15	2023-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2024-04-15	2024-04-15	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-5@2016-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/5/2025-04-05	2025-04-05	Tax credits: income changes ignored
+housing-and-legacy	uksi-2002-2008-regulation-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2015-04-15	2015-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2016-04-15	2016-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2017-04-15	2017-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2018-04-15	2018-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2019-04-15	2019-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2020-04-15	2020-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2021-04-15	2021-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2022-04-15	2022-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2023-04-15	2023-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2024-04-15	2024-04-15	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-7@2025-04-05.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/7/2025-04-05	2025-04-05	Tax credits: WTC reduction by income, 41%
+housing-and-legacy	uksi-2002-2008-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2015-04-15	2015-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2016-04-15	2016-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2017-04-15	2017-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2018-04-15	2018-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2019-04-15	2019-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2020-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2020-04-15	2020-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2021-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2021-04-15	2021-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2022-04-15	2022-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2022-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2023-04-15	2023-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2024-04-15	2024-04-15	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2025-04-05	2025-04-05	Tax credits: CTC reduction by income
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2015-04-15	2015-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2016-04-15	2016-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2017-04-15	2017-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2018-04-15	2018-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2019-04-15	2019-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2020-04-15	2020-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2021-04-15	2021-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2022-04-15	2022-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2023-04-15	2023-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2024-04-15	2024-04-15	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/9/2025-04-05	2025-04-05	Tax credits: reduction detail
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2015-04-15	2015-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2016-04-15	2016-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2017-04-15	2017-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2018-04-15	2018-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2019-04-15	2019-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2020-04-15	2020-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2021-04-15	2021-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2022-04-15	2022-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2023-04-15	2023-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2024-04-15	2024-04-15	Tax credits: reduction rules
+housing-and-legacy	uksi-2002-2008-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2008/regulation/4/2025-04-05	2025-04-05	Tax credits: reduction rules
+housing-and-legacy	uksi-2015-451@made.txt	https://www.legislation.gov.uk/uksi/2015/451/made	made	Tax credit up-rating 2015
+housing-and-legacy	uksi-2017-406@made.txt	https://www.legislation.gov.uk/uksi/2017/406/made	made	Tax credit up-rating 2017
+housing-and-legacy	uksi-2018-344@made.txt	https://www.legislation.gov.uk/uksi/2018/344/made	made	Tax credit up-rating 2018
+housing-and-legacy	uksi-2019-252@made.txt	https://www.legislation.gov.uk/uksi/2019/252/made	made	Tax credit up-rating 2019
+housing-and-legacy	uksi-2016-360@made.txt	https://www.legislation.gov.uk/uksi/2016/360/made	made	Tax credit up-rating 2016
+housing-and-legacy	uksi-2002-2005-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/4/2015-04-15	2015-04-15	WTC work and hours
+housing-and-legacy	uksi-2002-2005-regulation-4@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/4/2020-05-15	2020-05-15	WTC work and hours
+housing-and-legacy	uksi-2002-2005-regulation-4@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/4/2024-04-15	2024-04-15	WTC work and hours
+housing-and-legacy	uksi-2002-2005-regulation-4@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/4/2025-04-05	2025-04-05	WTC work and hours
+housing-and-legacy	uksi-2002-2005-regulation-5@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/5/2015-04-15	2015-04-15	WTC time off
+housing-and-legacy	uksi-2002-2005-regulation-5@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/5/2020-05-15	2020-05-15	WTC time off
+housing-and-legacy	uksi-2002-2005-regulation-5@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/5/2024-04-15	2024-04-15	WTC time off
+housing-and-legacy	uksi-2002-2005-regulation-5@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/5/2025-04-05	2025-04-05	WTC time off
+housing-and-legacy	uksi-2002-2005-regulation-6@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/6/2015-04-15	2015-04-15	WTC seasonal
+housing-and-legacy	uksi-2002-2005-regulation-6@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/6/2020-05-15	2020-05-15	WTC seasonal
+housing-and-legacy	uksi-2002-2005-regulation-6@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/6/2024-04-15	2024-04-15	WTC seasonal
+housing-and-legacy	uksi-2002-2005-regulation-6@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/6/2025-04-05	2025-04-05	WTC seasonal
+housing-and-legacy	uksi-2002-2005-regulation-7D@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/7D/2015-04-15	2015-04-15	WTC ceasing work
+housing-and-legacy	uksi-2002-2005-regulation-7D@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/7D/2020-05-15	2020-05-15	WTC ceasing work
+housing-and-legacy	uksi-2002-2005-regulation-7D@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/7D/2024-04-15	2024-04-15	WTC ceasing work
+housing-and-legacy	uksi-2002-2005-regulation-7D@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/7D/2025-04-05	2025-04-05	WTC ceasing work
+housing-and-legacy	uksi-2002-2005-regulation-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/9/2015-04-15	2015-04-15	WTC disability
+housing-and-legacy	uksi-2002-2005-regulation-9@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/9/2020-05-15	2020-05-15	WTC disability
+housing-and-legacy	uksi-2002-2005-regulation-9@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/9/2024-04-15	2024-04-15	WTC disability
+housing-and-legacy	uksi-2002-2005-regulation-9@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/9/2025-04-05	2025-04-05	WTC disability
+housing-and-legacy	uksi-2002-2005-regulation-10@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/10/2015-04-15	2015-04-15	WTC second adult
+housing-and-legacy	uksi-2002-2005-regulation-10@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/10/2020-05-15	2020-05-15	WTC second adult
+housing-and-legacy	uksi-2002-2005-regulation-10@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/10/2024-04-15	2024-04-15	WTC second adult
+housing-and-legacy	uksi-2002-2005-regulation-10@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/10/2025-04-05	2025-04-05	WTC second adult
+housing-and-legacy	uksi-2002-2005-regulation-11@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/11/2015-04-15	2015-04-15	WTC couple
+housing-and-legacy	uksi-2002-2005-regulation-11@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/11/2020-05-15	2020-05-15	WTC couple
+housing-and-legacy	uksi-2002-2005-regulation-11@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/11/2024-04-15	2024-04-15	WTC couple
+housing-and-legacy	uksi-2002-2005-regulation-11@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/11/2025-04-05	2025-04-05	WTC couple
+housing-and-legacy	uksi-2002-2005-regulation-12@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/12/2015-04-15	2015-04-15	WTC lone parent
+housing-and-legacy	uksi-2002-2005-regulation-12@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/12/2020-05-15	2020-05-15	WTC lone parent
+housing-and-legacy	uksi-2002-2005-regulation-12@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/12/2024-04-15	2024-04-15	WTC lone parent
+housing-and-legacy	uksi-2002-2005-regulation-12@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/12/2025-04-05	2025-04-05	WTC lone parent
+housing-and-legacy	uksi-2002-2005-regulation-13@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/13/2015-04-15	2015-04-15	WTC 30 hour
+housing-and-legacy	uksi-2002-2005-regulation-13@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/13/2020-05-15	2020-05-15	WTC 30 hour
+housing-and-legacy	uksi-2002-2005-regulation-13@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/13/2024-04-15	2024-04-15	WTC 30 hour
+housing-and-legacy	uksi-2002-2005-regulation-13@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/13/2025-04-05	2025-04-05	WTC 30 hour
+housing-and-legacy	uksi-2002-2005-regulation-14@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/14/2015-04-15	2015-04-15	WTC childcare charge
+housing-and-legacy	uksi-2002-2005-regulation-14@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/14/2020-05-15	2020-05-15	WTC childcare charge
+housing-and-legacy	uksi-2002-2005-regulation-14@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/14/2024-04-15	2024-04-15	WTC childcare charge
+housing-and-legacy	uksi-2002-2005-regulation-14@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/14/2025-04-05	2025-04-05	WTC childcare charge
+housing-and-legacy	uksi-2002-2005-regulation-15@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/15/2015-04-15	2015-04-15	WTC childcare average
+housing-and-legacy	uksi-2002-2005-regulation-15@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/15/2020-05-15	2020-05-15	WTC childcare average
+housing-and-legacy	uksi-2002-2005-regulation-15@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/15/2024-04-15	2024-04-15	WTC childcare average
+housing-and-legacy	uksi-2002-2005-regulation-15@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/15/2025-04-05	2025-04-05	WTC childcare average
+housing-and-legacy	uksi-2002-2005-regulation-17@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/17/2015-04-15	2015-04-15	WTC severe disability
+housing-and-legacy	uksi-2002-2005-regulation-17@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/17/2020-05-15	2020-05-15	WTC severe disability
+housing-and-legacy	uksi-2002-2005-regulation-17@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/17/2024-04-15	2024-04-15	WTC severe disability
+housing-and-legacy	uksi-2002-2005-regulation-17@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/17/2025-04-05	2025-04-05	WTC severe disability
+housing-and-legacy	uksi-2002-2005-regulation-18@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/18/2015-04-15	2015-04-15	WTC 50 plus
+housing-and-legacy	uksi-2002-2005-regulation-18@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/18/2020-05-15	2020-05-15	WTC 50 plus
+housing-and-legacy	uksi-2002-2005-regulation-18@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/18/2024-04-15	2024-04-15	WTC 50 plus
+housing-and-legacy	uksi-2002-2005-regulation-18@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2005/regulation/18/2025-04-05	2025-04-05	WTC 50 plus
+housing-and-legacy	uksi-2002-2007-regulation-2@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/2/2015-04-15	2015-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-2@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/2/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-2@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/2/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-2@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/2/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-2@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/2/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/3/2015-04-15	2015-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-3@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/3/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-3@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/3/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-3@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/3/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-3@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/3/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/4/2015-04-15	2015-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/4/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/4/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/4/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-4@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/4/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-5@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/5/2015-04-15	2015-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-5@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/5/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-5@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/5/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-5@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/5/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-5@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/5/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-9@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-9@2018-11-28.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-9@2018-11-28.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-9@2018-11-28.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-10@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/10/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-10@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/10/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-10@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/10/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-10@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/10/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-11@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/11/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-11@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/11/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-11@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/11/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-11@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/11/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-12@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/12/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-12@2018-11-28.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/12/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-12@2018-11-28.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/12/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-12@2018-11-28.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/12/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-13@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/13/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-13@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/13/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-13@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/13/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-13@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/13/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-14@2017-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/14/2017-04-15	2017-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-14@2018-11-28.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/14/2018-11-28	2018-11-28	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-14@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/14/2024-04-15	2024-04-15	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	uksi-2002-2007-regulation-14@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2002/2007/regulation/14/2025-04-05	2025-04-05	CTC: responsibility, two-child limit and exceptions
+housing-and-legacy	ukpga-2002-21-section-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/1/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/1/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-1@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/1/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/3/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/3/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-3@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/3/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-5@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/5/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-5@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/5/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-5@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/5/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-6@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/6/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-6@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/6/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-6@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/6/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-7@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/7/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-7@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/7/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-7@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/7/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-8@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/8/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-8@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/8/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-8@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/8/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-9@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/9/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-9@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/9/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-9@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/9/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-10@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/10/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-10@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/10/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-10@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/10/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-11@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/11/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-11@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/11/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-11@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/11/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-12@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/12/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-12@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/12/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-12@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/12/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-13@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/13/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-13@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/13/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-13@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/13/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-14@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/14/2015-04-15	2015-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-14@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/14/2017-04-15	2017-04-15	Tax Credits Act: claims, income test, rates
+housing-and-legacy	ukpga-2002-21-section-14@2025-04-05.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/14/2025-04-05	2025-04-05	Tax Credits Act: claims, income test, rates
+housing-and-legacy	uksi-2019-167@made.txt	https://www.legislation.gov.uk/uksi/2019/167/made	made	Tax credits abolished: dates
+housing-and-legacy	uksi-2019-167.txt	https://www.legislation.gov.uk/uksi/2019/167	-	Tax credits abolished: dates
+housing-and-legacy	uksi-2024-604@made.txt	https://www.legislation.gov.uk/uksi/2024/604/made	made	Pension age tax credit closure, cited by the model
+housing-and-legacy	uksi-2014-845@made.txt	https://www.legislation.gov.uk/uksi/2014/845/made	made	Tax credit up-rating 2014
+housing-and-legacy	uksi-1987-1967-regulation-2@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/2/2015-04-15	2015-04-15	Income Support: definitions
+housing-and-legacy	uksi-1987-1967-regulation-2@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/2/2026-04-15	2026-04-15	Income Support: definitions
+housing-and-legacy	uksi-1987-1967-regulation-4ZA@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/4ZA/2015-04-15	2015-04-15	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-regulation-4ZA@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/4ZA/2026-04-15	2026-04-15	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-regulation-5@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/5/2015-04-15	2015-04-15	Income Support: remunerative work
+housing-and-legacy	uksi-1987-1967-regulation-5@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/5/2026-04-15	2026-04-15	Income Support: remunerative work
+housing-and-legacy	uksi-1987-1967-regulation-6@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/6/2015-04-15	2015-04-15	Income Support: not in work
+housing-and-legacy	uksi-1987-1967-regulation-6@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/6/2026-04-15	2026-04-15	Income Support: not in work
+housing-and-legacy	uksi-1987-1967-regulation-14@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/14/2015-04-15	2015-04-15	Income Support: child
+housing-and-legacy	uksi-1987-1967-regulation-14@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/14/2026-04-15	2026-04-15	Income Support: child
+housing-and-legacy	uksi-1987-1967-regulation-15@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/15/2015-04-15	2015-04-15	Income Support: responsible
+housing-and-legacy	uksi-1987-1967-regulation-15@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/15/2026-04-15	2026-04-15	Income Support: responsible
+housing-and-legacy	uksi-1987-1967-regulation-16@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/16/2015-04-15	2015-04-15	Income Support: household
+housing-and-legacy	uksi-1987-1967-regulation-16@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/16/2026-04-15	2026-04-15	Income Support: household
+housing-and-legacy	uksi-1987-1967-regulation-17@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/17/2015-04-15	2015-04-15	Income Support: applicable amounts
+housing-and-legacy	uksi-1987-1967-regulation-17@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/17/2026-04-15	2026-04-15	Income Support: applicable amounts
+housing-and-legacy	uksi-1987-1967-regulation-18@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/18/2015-04-15	2015-04-15	Income Support: polygamous
+housing-and-legacy	uksi-1987-1967-regulation-18@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/18/2026-04-15	2026-04-15	Income Support: polygamous
+housing-and-legacy	uksi-1987-1967-regulation-23@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/23/2015-04-15	2015-04-15	Income Support: income of family
+housing-and-legacy	uksi-1987-1967-regulation-23@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/23/2026-04-15	2026-04-15	Income Support: income of family
+housing-and-legacy	uksi-1987-1967-regulation-28@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/28/2015-04-15	2015-04-15	Income Support: income
+housing-and-legacy	uksi-1987-1967-regulation-28@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/28/2026-04-15	2026-04-15	Income Support: income
+housing-and-legacy	uksi-1987-1967-regulation-29@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/29/2015-04-15	2015-04-15	Income Support: weekly
+housing-and-legacy	uksi-1987-1967-regulation-29@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/29/2026-04-15	2026-04-15	Income Support: weekly
+housing-and-legacy	uksi-1987-1967-regulation-31@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/31/2015-04-15	2015-04-15	Income Support: when income is paid
+housing-and-legacy	uksi-1987-1967-regulation-31@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/31/2026-04-15	2026-04-15	Income Support: when income is paid
+housing-and-legacy	uksi-1987-1967-regulation-32@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/32/2015-04-15	2015-04-15	Income Support: weekly amount
+housing-and-legacy	uksi-1987-1967-regulation-32@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/32/2026-04-15	2026-04-15	Income Support: weekly amount
+housing-and-legacy	uksi-1987-1967-regulation-35@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/35/2015-04-15	2015-04-15	Income Support: earnings
+housing-and-legacy	uksi-1987-1967-regulation-35@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/35/2026-04-15	2026-04-15	Income Support: earnings
+housing-and-legacy	uksi-1987-1967-regulation-36@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/36/2015-04-15	2015-04-15	Income Support: net earnings
+housing-and-legacy	uksi-1987-1967-regulation-36@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/36/2026-04-15	2026-04-15	Income Support: net earnings
+housing-and-legacy	uksi-1987-1967-regulation-37@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/37/2015-04-15	2015-04-15	Income Support: self-employed
+housing-and-legacy	uksi-1987-1967-regulation-37@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/37/2026-04-15	2026-04-15	Income Support: self-employed
+housing-and-legacy	uksi-1987-1967-regulation-38@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/38/2015-04-15	2015-04-15	Income Support: net profit
+housing-and-legacy	uksi-1987-1967-regulation-38@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/38/2026-04-15	2026-04-15	Income Support: net profit
+housing-and-legacy	uksi-1987-1967-regulation-39@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/39/2015-04-15	2015-04-15	Income Support: tax on self-employed
+housing-and-legacy	uksi-1987-1967-regulation-39@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/39/2026-04-15	2026-04-15	Income Support: tax on self-employed
+housing-and-legacy	uksi-1987-1967-regulation-40@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/40/2015-04-15	2015-04-15	Income Support: other income
+housing-and-legacy	uksi-1987-1967-regulation-40@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/40/2026-04-15	2026-04-15	Income Support: other income
+housing-and-legacy	uksi-1987-1967-regulation-41@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/41/2015-04-15	2015-04-15	Income Support: capital as income
+housing-and-legacy	uksi-1987-1967-regulation-41@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/41/2026-04-15	2026-04-15	Income Support: capital as income
+housing-and-legacy	uksi-1987-1967-regulation-42@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/42/2015-04-15	2015-04-15	Income Support: notional income
+housing-and-legacy	uksi-1987-1967-regulation-42@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/42/2026-04-15	2026-04-15	Income Support: notional income
+housing-and-legacy	uksi-1987-1967-regulation-45@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/45/2015-04-15	2015-04-15	Income Support: capital limit
+housing-and-legacy	uksi-1987-1967-regulation-45@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/45/2026-04-15	2026-04-15	Income Support: capital limit
+housing-and-legacy	uksi-1987-1967-regulation-46@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/46/2015-04-15	2015-04-15	Income Support: capital
+housing-and-legacy	uksi-1987-1967-regulation-46@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/46/2026-04-15	2026-04-15	Income Support: capital
+housing-and-legacy	uksi-1987-1967-regulation-48@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/48/2015-04-15	2015-04-15	Income Support: income as capital
+housing-and-legacy	uksi-1987-1967-regulation-48@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/48/2026-04-15	2026-04-15	Income Support: income as capital
+housing-and-legacy	uksi-1987-1967-regulation-49@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/49/2015-04-15	2015-04-15	Income Support: valuation
+housing-and-legacy	uksi-1987-1967-regulation-49@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/49/2026-04-15	2026-04-15	Income Support: valuation
+housing-and-legacy	uksi-1987-1967-regulation-51@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/51/2015-04-15	2015-04-15	Income Support: notional capital
+housing-and-legacy	uksi-1987-1967-regulation-51@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/51/2026-04-15	2026-04-15	Income Support: notional capital
+housing-and-legacy	uksi-1987-1967-regulation-52@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/52/2015-04-15	2015-04-15	Income Support: joint capital
+housing-and-legacy	uksi-1987-1967-regulation-52@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/52/2026-04-15	2026-04-15	Income Support: joint capital
+housing-and-legacy	uksi-1987-1967-regulation-53@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/53/2015-04-15	2015-04-15	Income Support: tariff income
+housing-and-legacy	uksi-1987-1967-regulation-53@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/regulation/53/2026-04-15	2026-04-15	Income Support: tariff income
+housing-and-legacy	uksi-1987-1967-schedule-1B@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/1B/2015-04-15	2015-04-15	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-schedule-1B@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/1B/2018-04-15	2018-04-15	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-schedule-1B@2020-05-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/1B/2020-05-15	2020-05-15	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-schedule-1B@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/1B/2024-04-15	2024-04-15	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-schedule-1B@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/1B/2026-04-15	2026-04-15	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-schedule-1B@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/1B	-	Income Support: who can claim
+housing-and-legacy	uksi-1987-1967-schedule-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/2015-04-15	2015-04-15	Income Support: earnings disregards
+housing-and-legacy	uksi-1987-1967-schedule-8@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/2018-04-15	2018-04-15	Income Support: earnings disregards
+housing-and-legacy	uksi-1987-1967-schedule-8@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/2020-05-15	2020-05-15	Income Support: earnings disregards
+housing-and-legacy	uksi-1987-1967-schedule-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/2024-04-15	2024-04-15	Income Support: earnings disregards
+housing-and-legacy	uksi-1987-1967-schedule-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/8/2026-04-15	2026-04-15	Income Support: earnings disregards
+housing-and-legacy	uksi-1987-1967-schedule-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/8	-	Income Support: earnings disregards
+housing-and-legacy	uksi-1987-1967-schedule-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/2015-04-15	2015-04-15	Income Support: income disregards
+housing-and-legacy	uksi-1987-1967-schedule-9@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/2018-04-15	2018-04-15	Income Support: income disregards
+housing-and-legacy	uksi-1987-1967-schedule-9@2020-05-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/2020-05-15	2020-05-15	Income Support: income disregards
+housing-and-legacy	uksi-1987-1967-schedule-9@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/2024-04-15	2024-04-15	Income Support: income disregards
+housing-and-legacy	uksi-1987-1967-schedule-9@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/2026-04-15	2026-04-15	Income Support: income disregards
+housing-and-legacy	uksi-1987-1967-schedule-9@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/9	-	Income Support: income disregards
+housing-and-legacy	uksi-1987-1967-schedule-10@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/10/2015-04-15	2015-04-15	Income Support: capital disregards
+housing-and-legacy	uksi-1987-1967-schedule-10@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/10/2018-04-15	2018-04-15	Income Support: capital disregards
+housing-and-legacy	uksi-1987-1967-schedule-10@2020-05-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/10/2020-05-15	2020-05-15	Income Support: capital disregards
+housing-and-legacy	uksi-1987-1967-schedule-10@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/10/2024-04-15	2024-04-15	Income Support: capital disregards
+housing-and-legacy	uksi-1987-1967-schedule-10@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/10/2026-04-15	2026-04-15	Income Support: capital disregards
+housing-and-legacy	uksi-1987-1967-schedule-10@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/10	-	Income Support: capital disregards
+housing-and-legacy	uksi-1987-1967-schedule-3@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/3/2015-04-15	2015-04-15	Income Support: housing costs
+housing-and-legacy	uksi-1987-1967-schedule-3@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1987/1967/schedule/3/2018-04-15	2018-04-15	Income Support: housing costs
+housing-and-legacy	uksi-1996-207-regulation-1@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/1/2015-04-15	2015-04-15	JSA: definitions
+housing-and-legacy	uksi-1996-207-regulation-1@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/1/2026-04-15	2026-04-15	JSA: definitions
+housing-and-legacy	uksi-1996-207-regulation-51@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/51/2015-04-15	2015-04-15	JSA: remunerative work
+housing-and-legacy	uksi-1996-207-regulation-51@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/51/2026-04-15	2026-04-15	JSA: remunerative work
+housing-and-legacy	uksi-1996-207-regulation-52@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/52/2015-04-15	2015-04-15	JSA: treated as working
+housing-and-legacy	uksi-1996-207-regulation-52@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/52/2026-04-15	2026-04-15	JSA: treated as working
+housing-and-legacy	uksi-1996-207-regulation-53@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/53/2015-04-15	2015-04-15	JSA: not working
+housing-and-legacy	uksi-1996-207-regulation-53@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/53/2026-04-15	2026-04-15	JSA: not working
+housing-and-legacy	uksi-1996-207-regulation-76@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/76/2015-04-15	2015-04-15	JSA: person under 18
+housing-and-legacy	uksi-1996-207-regulation-76@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/76/2026-04-15	2026-04-15	JSA: person under 18
+housing-and-legacy	uksi-1996-207-regulation-78@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/78/2015-04-15	2015-04-15	JSA: household
+housing-and-legacy	uksi-1996-207-regulation-78@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/78/2026-04-15	2026-04-15	JSA: household
+housing-and-legacy	uksi-1996-207-regulation-80@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/80/2015-04-15	2015-04-15	JSA: deductions from contributory JSA for earnings
+housing-and-legacy	uksi-1996-207-regulation-80@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/80/2026-04-15	2026-04-15	JSA: deductions from contributory JSA for earnings
+housing-and-legacy	uksi-1996-207-regulation-81@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/81/2015-04-15	2015-04-15	JSA: pension deduction
+housing-and-legacy	uksi-1996-207-regulation-81@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/81/2026-04-15	2026-04-15	JSA: pension deduction
+housing-and-legacy	uksi-1996-207-regulation-83@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/83/2015-04-15	2015-04-15	JSA: applicable amounts
+housing-and-legacy	uksi-1996-207-regulation-83@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/83/2026-04-15	2026-04-15	JSA: applicable amounts
+housing-and-legacy	uksi-1996-207-regulation-86A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/86A/2015-04-15	2015-04-15	JSA: joint claim amounts
+housing-and-legacy	uksi-1996-207-regulation-86A@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/86A/2026-04-15	2026-04-15	JSA: joint claim amounts
+housing-and-legacy	uksi-1996-207-regulation-88@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/88/2015-04-15	2015-04-15	JSA: income of family
+housing-and-legacy	uksi-1996-207-regulation-88@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/88/2026-04-15	2026-04-15	JSA: income of family
+housing-and-legacy	uksi-1996-207-regulation-92@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/92/2015-04-15	2015-04-15	JSA: weekly income
+housing-and-legacy	uksi-1996-207-regulation-92@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/92/2026-04-15	2026-04-15	JSA: weekly income
+housing-and-legacy	uksi-1996-207-regulation-99@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/99/2015-04-15	2015-04-15	JSA: net earnings
+housing-and-legacy	uksi-1996-207-regulation-99@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/99/2026-04-15	2026-04-15	JSA: net earnings
+housing-and-legacy	uksi-1996-207-regulation-102@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/102/2015-04-15	2015-04-15	JSA: self-employed net profit
+housing-and-legacy	uksi-1996-207-regulation-102@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/102/2026-04-15	2026-04-15	JSA: self-employed net profit
+housing-and-legacy	uksi-1996-207-regulation-103@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/103/2015-04-15	2015-04-15	JSA: other income
+housing-and-legacy	uksi-1996-207-regulation-103@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/103/2026-04-15	2026-04-15	JSA: other income
+housing-and-legacy	uksi-1996-207-regulation-107@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/107/2015-04-15	2015-04-15	JSA: capital limit
+housing-and-legacy	uksi-1996-207-regulation-107@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/107/2026-04-15	2026-04-15	JSA: capital limit
+housing-and-legacy	uksi-1996-207-regulation-108@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/108/2015-04-15	2015-04-15	JSA: capital
+housing-and-legacy	uksi-1996-207-regulation-108@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/108/2026-04-15	2026-04-15	JSA: capital
+housing-and-legacy	uksi-1996-207-regulation-111@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/111/2015-04-15	2015-04-15	JSA: valuation
+housing-and-legacy	uksi-1996-207-regulation-111@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/111/2026-04-15	2026-04-15	JSA: valuation
+housing-and-legacy	uksi-1996-207-regulation-113@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/113/2015-04-15	2015-04-15	JSA: notional capital
+housing-and-legacy	uksi-1996-207-regulation-113@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/113/2026-04-15	2026-04-15	JSA: notional capital
+housing-and-legacy	uksi-1996-207-regulation-116@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/116/2015-04-15	2015-04-15	JSA: tariff income
+housing-and-legacy	uksi-1996-207-regulation-116@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/regulation/116/2026-04-15	2026-04-15	JSA: tariff income
+housing-and-legacy	uksi-1996-207-schedule-6@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6/2015-04-15	2015-04-15	JSA: earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6/2018-04-15	2018-04-15	JSA: earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6/2020-05-15	2020-05-15	JSA: earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6/2024-04-15	2024-04-15	JSA: earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6/2026-04-15	2026-04-15	JSA: earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6	-	JSA: earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6A@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6A/2015-04-15	2015-04-15	JSA: joint claim earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6A@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6A/2018-04-15	2018-04-15	JSA: joint claim earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6A@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6A/2020-05-15	2020-05-15	JSA: joint claim earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6A@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6A/2024-04-15	2024-04-15	JSA: joint claim earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6A@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6A/2026-04-15	2026-04-15	JSA: joint claim earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-6A@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/6A	-	JSA: joint claim earnings disregards
+housing-and-legacy	uksi-1996-207-schedule-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/7/2015-04-15	2015-04-15	JSA: income disregards
+housing-and-legacy	uksi-1996-207-schedule-7@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/7/2018-04-15	2018-04-15	JSA: income disregards
+housing-and-legacy	uksi-1996-207-schedule-7@2020-05-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/7/2020-05-15	2020-05-15	JSA: income disregards
+housing-and-legacy	uksi-1996-207-schedule-7@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/7/2024-04-15	2024-04-15	JSA: income disregards
+housing-and-legacy	uksi-1996-207-schedule-7@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/7/2026-04-15	2026-04-15	JSA: income disregards
+housing-and-legacy	uksi-1996-207-schedule-7@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/7	-	JSA: income disregards
+housing-and-legacy	uksi-1996-207-schedule-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/8/2015-04-15	2015-04-15	JSA: capital disregards
+housing-and-legacy	uksi-1996-207-schedule-8@2018-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/8/2018-04-15	2018-04-15	JSA: capital disregards
+housing-and-legacy	uksi-1996-207-schedule-8@2020-05-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/8/2020-05-15	2020-05-15	JSA: capital disregards
+housing-and-legacy	uksi-1996-207-schedule-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/8/2024-04-15	2024-04-15	JSA: capital disregards
+housing-and-legacy	uksi-1996-207-schedule-8@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/8/2026-04-15	2026-04-15	JSA: capital disregards
+housing-and-legacy	uksi-1996-207-schedule-8@2026-04-15.txt	https://www.legislation.gov.uk/uksi/1996/207/schedule/8	-	JSA: capital disregards
+housing-and-legacy	uksi-2008-794-regulation-2@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/2/2015-04-15	2015-04-15	ESA: definitions
+housing-and-legacy	uksi-2008-794-regulation-2@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/2/2026-04-15	2026-04-15	ESA: definitions
+housing-and-legacy	uksi-2008-794-regulation-41@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/41/2015-04-15	2015-04-15	ESA: work
+housing-and-legacy	uksi-2008-794-regulation-41@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/41/2026-04-15	2026-04-15	ESA: work
+housing-and-legacy	uksi-2008-794-regulation-42@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/42/2015-04-15	2015-04-15	ESA: partner in work
+housing-and-legacy	uksi-2008-794-regulation-42@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/42/2026-04-15	2026-04-15	ESA: partner in work
+housing-and-legacy	uksi-2008-794-regulation-43@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/43/2015-04-15	2015-04-15	ESA: work conditions
+housing-and-legacy	uksi-2008-794-regulation-43@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/43/2026-04-15	2026-04-15	ESA: work conditions
+housing-and-legacy	uksi-2008-794-regulation-67@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/67/2015-04-15	2015-04-15	ESA: applicable amounts
+housing-and-legacy	uksi-2008-794-regulation-67@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/67/2026-04-15	2026-04-15	ESA: applicable amounts
+housing-and-legacy	uksi-2008-794-regulation-68@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/68/2015-04-15	2015-04-15	ESA: polygamous
+housing-and-legacy	uksi-2008-794-regulation-68@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/68/2026-04-15	2026-04-15	ESA: polygamous
+housing-and-legacy	uksi-2008-794-regulation-71@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/71/2015-04-15	2015-04-15	ESA: person income
+housing-and-legacy	uksi-2008-794-regulation-71@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/71/2026-04-15	2026-04-15	ESA: person income
+housing-and-legacy	uksi-2008-794-regulation-83@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/83/2015-04-15	2015-04-15	ESA: income of family
+housing-and-legacy	uksi-2008-794-regulation-83@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/83/2026-04-15	2026-04-15	ESA: income of family
+housing-and-legacy	uksi-2008-794-regulation-91@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/91/2015-04-15	2015-04-15	ESA: weekly income
+housing-and-legacy	uksi-2008-794-regulation-91@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/91/2026-04-15	2026-04-15	ESA: weekly income
+housing-and-legacy	uksi-2008-794-regulation-96@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/96/2015-04-15	2015-04-15	ESA: net earnings
+housing-and-legacy	uksi-2008-794-regulation-96@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/96/2026-04-15	2026-04-15	ESA: net earnings
+housing-and-legacy	uksi-2008-794-regulation-99@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/99/2015-04-15	2015-04-15	ESA: self-employed net profit
+housing-and-legacy	uksi-2008-794-regulation-99@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/99/2026-04-15	2026-04-15	ESA: self-employed net profit
+housing-and-legacy	uksi-2008-794-regulation-104@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/104/2015-04-15	2015-04-15	ESA: other income
+housing-and-legacy	uksi-2008-794-regulation-104@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/104/2026-04-15	2026-04-15	ESA: other income
+housing-and-legacy	uksi-2008-794-regulation-110@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/110/2015-04-15	2015-04-15	ESA: capital limit
+housing-and-legacy	uksi-2008-794-regulation-110@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/110/2026-04-15	2026-04-15	ESA: capital limit
+housing-and-legacy	uksi-2008-794-regulation-111@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/111/2015-04-15	2015-04-15	ESA: capital
+housing-and-legacy	uksi-2008-794-regulation-111@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/111/2026-04-15	2026-04-15	ESA: capital
+housing-and-legacy	uksi-2008-794-regulation-113@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/113/2015-04-15	2015-04-15	ESA: valuation
+housing-and-legacy	uksi-2008-794-regulation-113@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/113/2026-04-15	2026-04-15	ESA: valuation
+housing-and-legacy	uksi-2008-794-regulation-115@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/115/2015-04-15	2015-04-15	ESA: notional capital
+housing-and-legacy	uksi-2008-794-regulation-115@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/115/2026-04-15	2026-04-15	ESA: notional capital
+housing-and-legacy	uksi-2008-794-regulation-118@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/118/2015-04-15	2015-04-15	ESA: tariff income
+housing-and-legacy	uksi-2008-794-regulation-118@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/regulation/118/2026-04-15	2026-04-15	ESA: tariff income
+housing-and-legacy	uksi-2008-794-schedule-7@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/7/2015-04-15	2015-04-15	ESA: earnings disregards
+housing-and-legacy	uksi-2008-794-schedule-7@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/7/2018-04-15	2018-04-15	ESA: earnings disregards
+housing-and-legacy	uksi-2008-794-schedule-7@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/7/2020-05-15	2020-05-15	ESA: earnings disregards
+housing-and-legacy	uksi-2008-794-schedule-7@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/7/2024-04-15	2024-04-15	ESA: earnings disregards
+housing-and-legacy	uksi-2008-794-schedule-7@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/7/2026-04-15	2026-04-15	ESA: earnings disregards
+housing-and-legacy	uksi-2008-794-schedule-7@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/7	-	ESA: earnings disregards
+housing-and-legacy	uksi-2008-794-schedule-8@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/8/2015-04-15	2015-04-15	ESA: income disregards
+housing-and-legacy	uksi-2008-794-schedule-8@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/8/2018-04-15	2018-04-15	ESA: income disregards
+housing-and-legacy	uksi-2008-794-schedule-8@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/8/2020-05-15	2020-05-15	ESA: income disregards
+housing-and-legacy	uksi-2008-794-schedule-8@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/8/2024-04-15	2024-04-15	ESA: income disregards
+housing-and-legacy	uksi-2008-794-schedule-8@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/8/2026-04-15	2026-04-15	ESA: income disregards
+housing-and-legacy	uksi-2008-794-schedule-8.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/8	-	ESA: income disregards
+housing-and-legacy	uksi-2008-794-schedule-9@2015-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/9/2015-04-15	2015-04-15	ESA: capital disregards
+housing-and-legacy	uksi-2008-794-schedule-9@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/9/2018-04-15	2018-04-15	ESA: capital disregards
+housing-and-legacy	uksi-2008-794-schedule-9@2020-05-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/9/2020-05-15	2020-05-15	ESA: capital disregards
+housing-and-legacy	uksi-2008-794-schedule-9@2024-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/9/2024-04-15	2024-04-15	ESA: capital disregards
+housing-and-legacy	uksi-2008-794-schedule-9@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/9/2026-04-15	2026-04-15	ESA: capital disregards
+housing-and-legacy	uksi-2008-794-schedule-9.txt	https://www.legislation.gov.uk/uksi/2008/794/schedule/9	-	ESA: capital disregards
+housing-and-legacy	ukpga-2007-5-schedule-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/2015-04-15	2015-04-15	ESA Act: conditions, income-related
+housing-and-legacy	ukpga-2007-5-schedule-1@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/schedule/1/2017-04-15	2017-04-15	ESA Act: conditions, income-related
+housing-and-legacy	ukpga-2007-5-schedule-1.txt	https://www.legislation.gov.uk/ukpga/2007/5/schedule/1	-	ESA Act: conditions, income-related
+housing-and-legacy	ukpga-2007-5-section-2@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/2/2015-04-15	2015-04-15	ESA Act: contributory amount, components
+housing-and-legacy	ukpga-2007-5-section-2@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/2/2017-04-15	2017-04-15	ESA Act: contributory amount, components
+housing-and-legacy	ukpga-2007-5-section-2.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/2	-	ESA Act: contributory amount, components
+housing-and-legacy	ukpga-2007-5-section-4@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/4/2015-04-15	2015-04-15	ESA Act: income-related amount
+housing-and-legacy	ukpga-2007-5-section-4@2017-04-15.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/4/2017-04-15	2017-04-15	ESA Act: income-related amount
+housing-and-legacy	ukpga-2007-5-section-4.txt	https://www.legislation.gov.uk/ukpga/2007/5/section/4	-	ESA Act: income-related amount
+housing-and-legacy	ukpga-1995-18-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1995/18/section/3/2015-04-15	2015-04-15	JSA Act: income-based conditions
+housing-and-legacy	ukpga-1995-18-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1995/18/section/3/2017-04-15	2017-04-15	JSA Act: income-based conditions
+housing-and-legacy	ukpga-1995-18-section-3@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1995/18/section/3	-	JSA Act: income-based conditions
+housing-and-legacy	ukpga-1995-18-section-4@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1995/18/section/4/2015-04-15	2015-04-15	JSA Act: amount payable
+housing-and-legacy	ukpga-1995-18-section-4@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1995/18/section/4/2017-04-15	2017-04-15	JSA Act: amount payable
+housing-and-legacy	ukpga-1995-18-section-4.txt	https://www.legislation.gov.uk/ukpga/1995/18/section/4	-	JSA Act: amount payable
+housing-and-legacy	ukpga-1992-4-section-124@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/124/2015-04-15	2015-04-15	Income Support: the Act
+housing-and-legacy	ukpga-1992-4-section-124@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/124/2017-04-15	2017-04-15	Income Support: the Act
+housing-and-legacy	ukpga-1992-4-section-124.txt	https://www.legislation.gov.uk/ukpga/1992/4/section/124	-	Income Support: the Act
+housing-and-legacy	uksi-2017-581@made.txt	https://www.legislation.gov.uk/uksi/2017/581/made	made	Bereavement premium or consequential 2017
+housing-and-legacy	nisr-2006-405-schedule-4@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/4/2015-04-15	2015-04-15	NI HB working age: applicable amounts
+housing-and-legacy	nisr-2006-405-schedule-4@2017-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/4/2017-05-15	2017-05-15	NI HB working age: applicable amounts
+housing-and-legacy	nisr-2006-405-schedule-4@2020-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/4/2020-05-15	2020-05-15	NI HB working age: applicable amounts
+housing-and-legacy	nisr-2006-405-schedule-4@2023-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/4/2023-05-15	2023-05-15	NI HB working age: applicable amounts
+housing-and-legacy	nisr-2006-405-schedule-4@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/4/2026-04-15	2026-04-15	NI HB working age: applicable amounts
+housing-and-legacy	nisr-2006-405-schedule-4.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/4	-	NI HB working age: applicable amounts
+housing-and-legacy	nisr-2006-406-schedule-4@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/4/2015-04-15	2015-04-15	NI HB pension age: applicable amounts
+housing-and-legacy	nisr-2006-406-schedule-4@2017-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/4/2017-05-15	2017-05-15	NI HB pension age: applicable amounts
+housing-and-legacy	nisr-2006-406-schedule-4@2020-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/4/2020-05-15	2020-05-15	NI HB pension age: applicable amounts
+housing-and-legacy	nisr-2006-406-schedule-4@2023-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/4/2023-05-15	2023-05-15	NI HB pension age: applicable amounts
+housing-and-legacy	nisr-2006-406-schedule-4@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/4/2026-04-15	2026-04-15	NI HB pension age: applicable amounts
+housing-and-legacy	nisr-2006-406-schedule-4.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/4	-	NI HB pension age: applicable amounts
+housing-and-legacy	nisr-2006-405-schedule-5@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/5/2015-04-15	2015-04-15	NI HB working age: earnings disregards
+housing-and-legacy	nisr-2006-405-schedule-5@2017-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/5/2017-05-15	2017-05-15	NI HB working age: earnings disregards
+housing-and-legacy	nisr-2006-405-schedule-5@2020-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/5/2020-05-15	2020-05-15	NI HB working age: earnings disregards
+housing-and-legacy	nisr-2006-405-schedule-5@2023-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/5/2023-05-15	2023-05-15	NI HB working age: earnings disregards
+housing-and-legacy	nisr-2006-405-schedule-5@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/5/2026-04-15	2026-04-15	NI HB working age: earnings disregards
+housing-and-legacy	nisr-2006-405-schedule-5.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/5	-	NI HB working age: earnings disregards
+housing-and-legacy	nisr-2006-406-schedule-5@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/5/2015-04-15	2015-04-15	NI HB pension age: earnings disregards
+housing-and-legacy	nisr-2006-406-schedule-5@2017-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/5/2017-05-15	2017-05-15	NI HB pension age: earnings disregards
+housing-and-legacy	nisr-2006-406-schedule-5@2020-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/5/2020-05-15	2020-05-15	NI HB pension age: earnings disregards
+housing-and-legacy	nisr-2006-406-schedule-5@2023-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/5/2023-05-15	2023-05-15	NI HB pension age: earnings disregards
+housing-and-legacy	nisr-2006-406-schedule-5@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/5/2026-04-15	2026-04-15	NI HB pension age: earnings disregards
+housing-and-legacy	nisr-2006-406-schedule-5.txt	https://www.legislation.gov.uk/nisr/2006/406/schedule/5	-	NI HB pension age: earnings disregards
+housing-and-legacy	nisr-2006-405-regulation-72@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/72/2015-04-15	2015-04-15	NI HB non-dependant deductions
+housing-and-legacy	nisr-2006-405-regulation-72@2017-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/72/2017-05-15	2017-05-15	NI HB non-dependant deductions
+housing-and-legacy	nisr-2006-405-regulation-72@2020-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/72/2020-05-15	2020-05-15	NI HB non-dependant deductions
+housing-and-legacy	nisr-2006-405-regulation-72@2023-05-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/72/2023-05-15	2023-05-15	NI HB non-dependant deductions
+housing-and-legacy	nisr-2006-405-regulation-72@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/72/2026-04-15	2026-04-15	NI HB non-dependant deductions
+housing-and-legacy	nisr-2006-405-regulation-72.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/72	-	NI HB non-dependant deductions
+housing-and-legacy	nisr-2006-406-regulation-53@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/53/2015-04-15	2015-04-15	NI HB pension age non-dependant deductions
+housing-and-legacy	nisr-2006-406-regulation-53@2017-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/53/2017-05-15	2017-05-15	NI HB pension age non-dependant deductions
+housing-and-legacy	nisr-2006-406-regulation-53@2020-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/53/2020-05-15	2020-05-15	NI HB pension age non-dependant deductions
+housing-and-legacy	nisr-2006-406-regulation-53@2023-05-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/53/2023-05-15	2023-05-15	NI HB pension age non-dependant deductions
+housing-and-legacy	nisr-2006-406-regulation-53@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/53/2026-04-15	2026-04-15	NI HB pension age non-dependant deductions
+housing-and-legacy	nisr-2006-406-regulation-53.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/53	-	NI HB pension age non-dependant deductions
+housing-and-legacy	nisr-2006-405-schedule-3.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/3	-	NI rent decisions
+housing-and-legacy	nisr-2006-405-schedule-6.txt	https://www.legislation.gov.uk/nisr/2006/405/schedule/6	-	NI income disregards
+housing-and-legacy	nisr-2006-405-regulation-13@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/13/2015-04-15	2015-04-15	NI HB working age, regulation 13
+housing-and-legacy	nisr-2006-405-regulation-13@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/13/2026-04-15	2026-04-15	NI HB working age, regulation 13
+housing-and-legacy	nisr-2006-405-regulation-13C@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/13C/2015-04-15	2015-04-15	NI HB working age, regulation 13C
+housing-and-legacy	nisr-2006-405-regulation-13C@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/13C/2026-04-15	2026-04-15	NI HB working age, regulation 13C
+housing-and-legacy	nisr-2006-405-regulation-14C@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/14C/2015-04-15	2015-04-15	NI HB working age, regulation 14C
+housing-and-legacy	nisr-2006-405-regulation-14C@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/14C/2026-04-15	2026-04-15	NI HB working age, regulation 14C
+housing-and-legacy	nisr-2006-405-regulation-14D@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/14D/2015-04-15	2015-04-15	NI HB working age, regulation 14D
+housing-and-legacy	nisr-2006-405-regulation-14D@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/14D/2026-04-15	2026-04-15	NI HB working age, regulation 14D
+housing-and-legacy	nisr-2006-405-regulation-22@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/22/2015-04-15	2015-04-15	NI HB working age, regulation 22
+housing-and-legacy	nisr-2006-405-regulation-22@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/22/2026-04-15	2026-04-15	NI HB working age, regulation 22
+housing-and-legacy	nisr-2006-405-regulation-24@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/24/2015-04-15	2015-04-15	NI HB working age, regulation 24
+housing-and-legacy	nisr-2006-405-regulation-24@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/24/2026-04-15	2026-04-15	NI HB working age, regulation 24
+housing-and-legacy	nisr-2006-405-regulation-25@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/25/2015-04-15	2015-04-15	NI HB working age, regulation 25
+housing-and-legacy	nisr-2006-405-regulation-25@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/25/2026-04-15	2026-04-15	NI HB working age, regulation 25
+housing-and-legacy	nisr-2006-405-regulation-38@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/38/2015-04-15	2015-04-15	NI HB working age, regulation 38
+housing-and-legacy	nisr-2006-405-regulation-38@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/38/2026-04-15	2026-04-15	NI HB working age, regulation 38
+housing-and-legacy	nisr-2006-405-regulation-44@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/44/2015-04-15	2015-04-15	NI HB working age, regulation 44
+housing-and-legacy	nisr-2006-405-regulation-44@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/44/2026-04-15	2026-04-15	NI HB working age, regulation 44
+housing-and-legacy	nisr-2006-405-regulation-49@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/49/2015-04-15	2015-04-15	NI HB working age, regulation 49
+housing-and-legacy	nisr-2006-405-regulation-49@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/49/2026-04-15	2026-04-15	NI HB working age, regulation 49
+housing-and-legacy	nisr-2006-405-regulation-73@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/73/2015-04-15	2015-04-15	NI HB working age, regulation 73
+housing-and-legacy	nisr-2006-405-regulation-73@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/405/regulation/73/2026-04-15	2026-04-15	NI HB working age, regulation 73
+housing-and-legacy	nisr-2006-406-regulation-13C@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/13C/2015-04-15	2015-04-15	NI HB pension age, regulation 13C
+housing-and-legacy	nisr-2006-406-regulation-13C@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/13C/2026-04-15	2026-04-15	NI HB pension age, regulation 13C
+housing-and-legacy	nisr-2006-406-regulation-14D@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/14D/2015-04-15	2015-04-15	NI HB pension age, regulation 14D
+housing-and-legacy	nisr-2006-406-regulation-14D@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/14D/2026-04-15	2026-04-15	NI HB pension age, regulation 14D
+housing-and-legacy	nisr-2006-406-regulation-21@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/21/2015-04-15	2015-04-15	NI HB pension age, regulation 21
+housing-and-legacy	nisr-2006-406-regulation-21@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/21/2026-04-15	2026-04-15	NI HB pension age, regulation 21
+housing-and-legacy	nisr-2006-406-regulation-25@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/25/2015-04-15	2015-04-15	NI HB pension age, regulation 25
+housing-and-legacy	nisr-2006-406-regulation-25@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/25/2026-04-15	2026-04-15	NI HB pension age, regulation 25
+housing-and-legacy	nisr-2006-406-regulation-27@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/27/2015-04-15	2015-04-15	NI HB pension age, regulation 27
+housing-and-legacy	nisr-2006-406-regulation-27@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/27/2026-04-15	2026-04-15	NI HB pension age, regulation 27
+housing-and-legacy	nisr-2006-406-regulation-28@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/28/2015-04-15	2015-04-15	NI HB pension age, regulation 28
+housing-and-legacy	nisr-2006-406-regulation-28@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/28/2026-04-15	2026-04-15	NI HB pension age, regulation 28
+housing-and-legacy	nisr-2006-406-regulation-29@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/29/2015-04-15	2015-04-15	NI HB pension age, regulation 29
+housing-and-legacy	nisr-2006-406-regulation-29@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/29/2026-04-15	2026-04-15	NI HB pension age, regulation 29
+housing-and-legacy	nisr-2006-406-regulation-41@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/41/2015-04-15	2015-04-15	NI HB pension age, regulation 41
+housing-and-legacy	nisr-2006-406-regulation-41@2026-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/41/2026-04-15	2026-04-15	NI HB pension age, regulation 41
+housing-and-legacy	nisr-2006-406-regulation-54@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/54/2015-04-15	2015-04-15	NI HB pension age, regulation 54
+housing-and-legacy	nisr-2006-406-regulation-54@2015-04-15.txt	https://www.legislation.gov.uk/nisr/2006/406/regulation/54/2026-04-15	2026-04-15	NI HB pension age, regulation 54
+housing-and-legacy	nisr-2016-310@made.txt	https://www.legislation.gov.uk/nisr/2016/310/made	made	NI family premium ends
+housing-and-legacy	nisr-2016-326@made.txt	https://www.legislation.gov.uk/nisr/2016/326/made	made	NI size criteria
+housing-and-legacy	nisr-2017-242@made.txt	https://www.legislation.gov.uk/nisr/2017/242/made	made	NI cited by the model
+housing-and-legacy	nisr-2021-118@made.txt	https://www.legislation.gov.uk/nisr/2021/118/made	made	NI shared room exceptions 2021
+housing-and-legacy	nisr-2021-70@made.txt	https://www.legislation.gov.uk/nisr/2021/70/made	made	NI HB pension age 2021
+housing-and-legacy	nisr-2008-101@made.txt	https://www.legislation.gov.uk/nisr/2008/101/made	made	NI LHA
+universal-credit	uksi-2013-376-regulation-36@2023-07-15.txt	https://www.legislation.gov.uk/uksi/2013/376/regulation/36/2023-07-15	2023-07-15	Amounts after the June 2023 childcare rise
+universal-credit	uksi-2013-376-schedule-5A@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2013/376/schedule/5A/2026-04-15	2026-04-15	Who else is a pre-2026 claimant
+universal-credit	uksi-2013-376-schedule-5A@2026-04-15.txt	https://www.legislation.gov.uk/uksi/2013/376/schedule/5A	-	Who else is a pre-2026 claimant
+universal-credit	uksi-2013-376-regulation-34@2016-04-05.txt	https://www.legislation.gov.uk/uksi/2013/376/regulation/34/2016-04-05	2016-04-05	Childcare rate just before April 2016
+universal-credit	ukpga-2016-7-section-17.txt	https://www.legislation.gov.uk/ukpga/2016/7/section/17	-	2016 Act: conditionality for carers, cited by the model
+universal-credit	uksi-2025-387@made.txt	https://www.legislation.gov.uk/uksi/2025/387/made	made	Deductions 2025: child maintenance order of priority
+universal-credit	uksi-2013-376-regulation-54A@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2018-04-15	2018-04-15	Surplus earnings and the £2,500 amount
+universal-credit	uksi-2013-376-regulation-54A@2018-04-15.txt	https://www.legislation.gov.uk/uksi/2013/376/regulation/54A/2021-07-15	2021-07-15	Surplus earnings and the £2,500 amount
+universal-credit	universal-credit-and-earnings.txt	https://www.gov.uk/guidance/universal-credit-and-earnings	today	Earnings, work allowances, taper, surplus earnings
+universal-credit	universal-credit-and-rented-housing-guide-for-landlords.txt	https://www.gov.uk/government/publications/universal-credit-and-landlords/universal-credit-and-rented-housing-guide-for-landlords	today	Landlord guide: rent, size criteria, deductions for arrears
+universal-credit	find-out-about-money-taken-off-your-universal-credit-payment.txt	https://www.gov.uk/guidance/find-out-about-money-taken-off-your-universal-credit-payment	today	Deductions and the 15 percent limit
+universal-credit	help-with-childcare-costs.txt	https://www.gov.uk/help-with-childcare-costs	today	Childcare costs in Universal Credit
+universal-credit	universal-credit-advance-hardship-payment.txt	https://www.gov.uk/universal-credit-advance-hardship-payment	today	Advances and hardship payments
+universal-credit	uksi-2013-383-regulation-15.txt	https://www.legislation.gov.uk/uksi/2013/383/regulation/15	-	Budgeting advance maximum amounts
+universal-credit	uksi-2017-252@made.txt	https://www.legislation.gov.uk/uksi/2017/252/made	made	Rent help stopped for ages 18 to 21, 2017
+universal-credit	uksi-2018-1129-regulation-3@made.txt	https://www.legislation.gov.uk/uksi/2018/1129/regulation/3/made	made	Two-child changes of 28 November 2018
+universal-credit	uksi-2020-371-regulation-2@made.txt	https://www.legislation.gov.uk/uksi/2020/371/regulation/2/made	made	Minimum income floor eased in the pandemic
+universal-credit	ukpga-2012-5-section-40.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/40	-	Definitions in the 2012 Act
+universal-credit	ukpga-2012-5-section-19.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/19	-	Claimants with no work requirements
+universal-credit	ukpga-2012-5-section-20.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/20	-	Claimants with interviews only
+universal-credit	ukpga-2012-5-section-22.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/22	-	Claimants with all requirements
+housing-and-legacy	uksi-2025-1148@made.txt	https://www.legislation.gov.uk/uksi/2025/1148/made	made	When Income Support, JSA, ESA and tax credits rules end
+housing-and-legacy	uksi-2025-1148.txt	https://www.legislation.gov.uk/uksi/2025/1148	-	When Income Support, JSA, ESA and tax credits rules end
+housing-and-legacy	uksi-2026-409@made.txt	https://www.legislation.gov.uk/uksi/2026/409/made	made	Income-related ESA ends 1 July 2026
+housing-and-legacy	nisr-2026-115@made.txt	https://www.legislation.gov.uk/nisr/2026/115/made	made	NI: income-related ESA end date
+housing-and-legacy	nisr-2025-176.txt	https://www.legislation.gov.uk/nisr/2025/176	-	NI: end of old benefits
+housing-and-legacy	uksi-2013-983.txt	https://www.legislation.gov.uk/uksi/2013/983	-	UC commencement No. 9: old benefits abolished, article 4
+housing-and-legacy	ukpga-2012-5-section-33.txt	https://www.legislation.gov.uk/ukpga/2012/5/section/33	-	2012 Act: old benefits abolished
+housing-and-legacy	ukpga-2002-21-section-48@2015-04-15.txt	https://www.legislation.gov.uk/ukpga/2002/21/section/48/2015-04-15	2015-04-15	Tax Credits Act definitions
+housing-and-legacy	a132025-the-welfare-reform-act-2012.txt	https://www.gov.uk/government/publications/housing-benefit-adjudication-circulars-2025/a132025-the-welfare-reform-act-2012	today	Old benefits abolished: circular
+housing-and-legacy	uksi-2026-246@made.txt	https://www.legislation.gov.uk/uksi/2026/246/made	made	Cited by the model for JSA, ESA 2026
+housing-and-legacy	uksi-2026-316@made.txt	https://www.legislation.gov.uk/uksi/2026/316/made	made	Two-child limit removed from Housing Benefit, 6 April 2026
+housing-and-legacy	nisr-2026-68@made.txt	https://www.legislation.gov.uk/nisr/2026/68/made	made	NI: two-child limit removed from Housing Benefit
+housing-and-legacy	nisr-2024-119@made.txt	https://www.legislation.gov.uk/nisr/2024/119/made	made	NI: two-child limit ends for pension-age Housing Benefit
+housing-and-legacy	uksi-2017-1187@made.txt	https://www.legislation.gov.uk/uksi/2017/1187/made	made	Pension-age amounts merged, December 2018
+housing-and-legacy	uksi-2018-281-schedule-2@made.txt	https://www.legislation.gov.uk/uksi/2018/281/schedule/2/made	made	Housing Benefit non-dependants, 2018 order
+housing-and-legacy	uksi-2006-213-regulation-74@2018-05-15.txt	https://www.legislation.gov.uk/uksi/2006/213/regulation/74/2018-05-15	2018-05-15	Working-age non-dependant deductions 2018-19
+housing-and-legacy	uksi-2006-213-regulation-74@2018-12-15.txt	https://www.legislation.gov.uk/uksi/2006/213/regulation/74/2018-12-15	2018-12-15	Working-age non-dependant deductions 2018-19

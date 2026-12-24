@@ -1,0 +1,170 @@
+https://www.legislation.gov.uk/nisr/2006/406/regulation/27/2015-04-15
+PART VI
+Assessment of income and capital
+SECTION 2
+Income
+Meaning of “income”
+27)
+(1)
+For the purposes of these Regulations, “income” means income of any of the following descriptions—
+(a)
+earnings;
+(b)
+working tax credit;
+(c)
+retirement pension income within the meaning of section 16(1) of the State Pension Credit Act;
+(d)
+income from annuity contracts (other than retirement pension income);
+(e)
+a guaranteed income payment;
+(f)
+a payment made under article 21(1)(c) of the Armed Forces and Reserve Forces (Compensation Scheme) Order 2005 in any case where Article 23(2)(c) applies ;
+(g)
+income from capital, other than capital disregarded under Part I of Schedule 7;
+(h)
+social security benefits, other than retirement pension income or any of the following benefits—
+(i)
+disability living allowance;
+ia)
+armed forces independence payment;
+(ii)
+attendance allowance payable under section 64 of the Act;
+(iii)
+an increase of disablement pension under section 104 or 105 of the Act;
+(iv)
+a payment under regulations made in exercise of the power conferred by paragraph 4(2)(b) of Schedule 8 to the Act;
+(v)
+child benefit;
+(vi)
+any guardian’s allowance payable under section 77 of the Act;
+(vii)
+any increase for a dependant, other than the claimant’s partner, payable in accordance with Part IV of the Act;
+(viii)
+any social fund payment made under Part VIII of the Act;
+(ix)
+Christmas bonus payable under Part X of the Act;
+(x)
+housing benefit;
+(xi)
+bereavement payment;
+(xii)
+statutory sick pay;
+(xiii)
+statutory maternity pay;
+xiv)
+...statutory paternity pay payable under Part XIIZA of the Act;
+xiva)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(xv)
+statutory adoption pay payable under Part XIIZB of the Act;
+xva)
+statutory shared parental pay payable under Part 12ZC of the Act;
+(xvi)
+any benefit similar to those mentioned in the preceding provisions of this paragraph payable under legislation having effect in Great Britain;
+(i)
+all foreign social security benefits which are similar to the social security benefits prescribed above;
+j)
+a payment made—
+i)
+under Article 30 of the Naval, Military and Air Forces etc. (Disablement and Death) Service Pensions Order 2006, in any case where Article 30(1)(b) applies, or
+ii)
+under Article 12 of that Order, in any case where Article 12(8)(b) applies;
+(k)
+a pension paid to victims of National Socialist persecution under any special provision made by the law of the Federal Republic of Germany, or any part of it, or of the Republic of Austria;
+(l)
+payments under a scheme made under the Pneumoconiosis, etc., (Workers’ Compensation) (Northern Ireland) Order 1979;
+(m)
+payments made towards the maintenance of the claimant by his spouse, civil partner, former spouse or former civil partner or towards the maintenance of the claimant’s partner by his spouse, civil partner, former spouse or former civil partner, including payments made—
+(i)
+under a court order;
+(ii)
+under an agreement for maintenance, or
+(iii)
+voluntarily;
+(n)
+payments due from any person in respect of board and lodging accommodation provided by the claimant;
+o)
+royalties or other sums paid as a consideration for the use of, or the right to use, any copyright, design, patent or trade mark;
+p)
+any payment in respect of any—
+i)
+book registered under the Public Lending Right Scheme 1982, or
+ii)
+work made under any international public lending right scheme that is analogous to the Public Lending Right Scheme 1982;
+(q)
+any payment, other than a payment ordered by a court or made in settlement of a claim, made by or on behalf of a former employer of a person on account of the early retirement of that person on grounds of ill-health or disability;
+(r)
+any sum payable by way of pension out of money provided under the Civil List Act 1837, the Civil List Act 1937, the Civil List Act 1952, the Civil List Act 1972 or the Civil List Act 1975;
+(s)
+any income in lieu of that specified in sub-paragraphs (a) to (p);
+(t)
+any payment of rent or, as the case may be, rates made to a claimant who—
+(i)
+owns the freehold or leasehold interest in any property or is a tenant of any property;
+(ii)
+occupies part of the property, and
+(iii)
+has an agreement with another person allowing that person to occupy that property on payment of rent or, as the case may be, rates;
+(u)
+any payment made at regular intervals under an equity release scheme; and
+(v)
+PPF periodic payments within the meaning of section 17(1) of the State Pension Credit Act.
+2)
+For the purposes of these Regulations and subject to regulation 42(2), a claimant’s capital shall be treated as if it were a weekly income of—
+a)
+£1 for each £500 in excess of £10,000; and
+b)
+£1 for any excess which is not a complete £500.
+(3)
+Where the payment of any social security benefit prescribed under paragraph (1) is subject to any deduction (other than an adjustment specified in paragraph (4)) the amount to be taken into account under paragraph (1) shall be the amount before the deduction is made.
+(4)
+The adjustments specified in this paragraph are those made in accordance with—
+(a)
+the Social Security (Overlapping Benefits) Regulations (Northern Ireland) 1979;
+(b)
+the Social Security (Hospital In-Patients) Regulations (Northern Ireland) 2005;
+(c)
+section 30DD or section 30E of the Act (reductions in incapacity benefit in respect of pensions and councillor’s allowances).
+d)
+section 3 of the Welfare Reform Act (deductions from contributory employment and support allowance in respect of pensions and councillor’s allowances).
+(5)
+Where an award of any working tax credit or child tax credit under the Tax Credits Act is subject to a deduction by way of recovery of an overpayment of working tax credit or child tax credit which arose in a previous tax year the amount to be taken into account under paragraph (1) shall be the amount of working tax credit or child tax credit awarded less the amount of that deduction.
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+7)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(8)
+In paragraph (1)(u), “equity release scheme” means a loan—
+(a)
+made between a person (“the lender”) and the claimant;
+(b)
+by means of which a sum of money is advanced by the lender to the claimant by way of payments at regular intervals; and
+(c)
+which is secured on a dwelling in which the claimant owns an estate or interest and which he occupies as his home.
+S.I. 2005/439
+Section 64 was amended by Article 63(1) of the Welfare Reform and Pensions (Northern Ireland) Order 1999 (S.I. 1999/3147 (N.I. 11))
+Section 77 was amended by Schedule 6 to the Tax Credits Act 2002, paragraph 88 of Schedule 24 to the Civil Partnership Act 2004 and paragraph 30 of Schedule 1 to the Child Benefit Act 2005
+Bereavement payment was introduced by Article 51(1) of the Welfare Reform and Pensions (Northern Ireland) Order 1999
+Part XIIZB was inserted by Article 6 of the Employment (Northern Ireland) Order 2002
+S.I. 1979/925 (N.I. 9); amended by Article 22 of the Social Security (Northern Ireland) Order 1985 (S.I. 1985/1209 (N.I. 16))
+1837 c. 2
+1937 c. 32
+1952 c. 37
+1972 c. 7
+1975 c. 82
+Section 17(1) was amended by paragraph 3(3) of the Schedule to S.R. 2006 No. 37
+S.R. 1979 No. 242
+Section 30DD was inserted by Article 60 of the Welfare Reform and Pensions (Northern Ireland) Order 1999 and section 30E was inserted by Article 5(1) of the Social Security (Incapacity for Work) (Northern Ireland) Order 1994 (S.I. 1994/1898 (N.I. 12))
+Reg. 27 in operation at 20.11.2006, see reg. 1(1)
+Pt. VI applied (with modifications) (1.4.2007) by The Rate Relief (Qualifying Age) Regulations (Northern Ireland) 2007 (S.R. 2007/203), regs. 1(1), 19(1)
+Reg. 27(4)(d) added (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 4(5)
+Words in reg. 27(1)(f) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments No. 7) Regulations (Northern Ireland) 2008 (S.R. 2008/498), regs. 1(1), 6(4)(a)
+Reg. 27(1)(j) substituted (5.1.2009) by The Social Security (Miscellaneous Amendments No. 7) Regulations (Northern Ireland) 2008 (S.R. 2008/498), regs. 1(1), 6(4)(b)
+Reg. 27(1)(o)(p) substituted (6.4.2009 for specified purposes) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/92), regs. 1(3), 7(3)
+Reg. 27(2) substituted (2.11.2009) by The Social Security (Deemed Income from Capital) Regulations (Northern Ireland) 2009 (S.R. 2009/262), regs. 1(1), 3(2)(a)
+Reg. 27(6)(7) omitted (2.11.2009) by virtue of The Social Security (Deemed Income from Capital) Regulations (Northern Ireland) 2009 (S.R. 2009/262), regs. 1(1), 3(2)(b)
+words in Reg. 27(1)(h) substituted (2.4.2012) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2012 (S.R. 2012/121), regs. 1(2), 7(3)
+Reg. 27(1)(h)(ia) inserted (24.12.2013) by The Armed Forces and Reserve Forces Compensation Scheme (Consequential Provisions: Subordinate Legislation) (Northern Ireland) Order 2013 (S.I. 2013/3021), arts. 1, 27(3)
+Reg. 27(1)(h)(xva) inserted (15.3.2015) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order (Northern Ireland) 2015 (S.R. 2015/146), arts. 1(2), 16(4)(c)
+Word in reg. 27(1)(h)(xiv) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order (Northern Ireland) 2015 (S.R. 2015/146), arts. 1(3), 16(4)(a) (with art. 25)
+Reg. 27(1)(h)(xiva) omitted (5.4.2015) by virtue of The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order (Northern Ireland) 2015 (S.R. 2015/146), arts. 1(3), 16(4)(b) (with art. 25)

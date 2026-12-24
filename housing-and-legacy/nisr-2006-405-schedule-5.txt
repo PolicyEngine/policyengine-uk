@@ -1,0 +1,335 @@
+https://www.legislation.gov.uk/nisr/2006/405/schedule/5
+SCHEDULE 5
+Sums to be disregarded in the calculation of earnings
+Regulations 33(2) and 35(2)
+1)
+In the case of a claimant who has been engaged in remunerative work as an employed earner or, had the employment been in Northern Ireland, would have been so engaged—
+(a)
+where—
+(i)
+the employment has been terminated because of retirement, and
+(ii)
+on retirement he is entitled to a retirement pension under the Act, or is not so entitled solely because of his failure to satisfy the contribution conditions,
+any earnings paid or due to be paid in respect of that employment, but only for a period commencing on the day immediately after the date on which the employment was terminated;
+aa)
+where—
+i)
+the employment has been terminated because of retirement; and
+ii)
+on retirement he is entitled to a state pension under Part 1 of the Pensions Act (Northern Ireland) 2015, or is not so entitled solely because he does not have the minimum number of qualifying years,
+any earnings paid or due to be paid in respect of that employment, but only for a period commencing on the day immediately after the date the employment was terminated;
+b)
+where before the first day of entitlement to housing benefit the employment has been terminated otherwise than because of retirement, any earnings paid or due to be paid in respect of that employment except—
+i)
+any payment of the nature described in—
+aa)
+regulation 32(1)(e), or
+bb)
+Article 60, 96 or 100 of the Employment Rights (Northern Ireland) Order 1996 (guarantee payments, suspension from work on medical or maternity grounds); and
+ii)
+any award, sum or payment of the nature described in—
+aa)
+regulation 32(1)(g), (h), or (j) (in so far as it relates to regulation 32(1)(g) or (h)), or
+bb)
+Article 66 or 102 of the Employment Rights (Northern Ireland) Order 1996 (guarantee payments and suspension from work: complaints to industrial tribunals),
+including any payment made following the settlement of a complaint to an industrial tribunal or of court proceedings;
+c)
+where before the first day of entitlement to housing benefit—
+i)
+the employment had not been terminated, but
+ii)
+the claimant is not engaged in remunerative work,
+any earnings paid or due to be paid in respect of that employment except any payment or remuneration of the nature described in paragraph 1(b)(i) or (ii)(bb) or regulation 32(1)(i) or (j) in so far as it relates to regulation 32(1)(i)) or (k).
+2)
+In the case of a claimant who, before the first day of entitlement to housing benefit—
+(a)
+has been engaged in part-time employment as an employed earner or, where the employment has been outside Northern Ireland, would have been so engaged had the employment been in Northern Ireland; and
+(b)
+has ceased to be engaged in that employment, whether or not that employment has been terminated,
+any earnings paid or due to be paid in respect of that employment except—
+(i)
+where that employment has been terminated, any payment of the nature described in paragraph 1(b)(i) or (ii)(bb) ;
+(ii)
+where that employment has not been terminated, any payment or remuneration of the nature described in paragraph 1(b)(i) or (ii)(bb) or regulation 32(1)(i) or (j) in so far as it relates to regulation 32(1)(i)) or (k).
+2A)
+In the case of a claimant who has been engaged in remunerative work or part-time employment as a self-employed earner or, had the employment been in Northern Ireland would have been so engaged and who has ceased to be so employed, from the date of the cessation of his employment any earnings derived from that employment except earnings to which regulation 34(3) and (4) applies.
+3)
+(1)
+In a case to which this paragraph applies and paragraph 4 does not apply, £20; but notwithstanding regulation 22 if this paragraph applies to a claimant it shall not apply to his partner except where, and to the extent that, the earnings of the claimant which are to be disregarded under this paragraph are less than £20.
+(2)
+This paragraph applies where the claimant’s applicable amount includes an amount by way of the disability premium , severe disability premium... or support component under Schedule 4 or where the claimant or the claimant's partner is a member of the work-related activity group.
+(3)
+This paragraph applies where—
+a)
+the claimant is a member of a couple and his applicable amount includes an amount by way of the disability premium under Schedule 4; and
+(b)
+he or his partner has not attained the qualifying age for state pension credit and at least one is engaged in employment.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4)
+In a case where the claimant is a lone parent, £25.
+5)
+(1)
+In a case to which neither paragraph 3 nor paragraph 4 applies to the claimant, and subject to sub-paragraph (2), where the claimant’s applicable amount includes an amount by way of the carer premium under Schedule 4, £20 of the earnings of the person who is, or at any time in the preceding 8 weeks was, in receipt of carer’s allowance or carer support payment or treated in accordance with paragraph 17(2) of that Schedule as being in receipt of carer’s allowance or carer support payment.
+(2)
+Where the carer premium is awarded in respect of the claimant and of any partner of his, their earnings shall for the purposes of this paragraph be aggregated, but the amount to be disregarded in accordance with sub-paragraph (1) shall not exceed £20 of the aggregated amount.
+6)
+Where the carer premium is awarded in respect of a claimant who is a member of a couple and whose earnings are less than £20, but is not awarded in respect of the other member of the couple, and that other member is engaged in an employment—
+(a)
+specified in paragraph 8(1), so much of the other member’s earnings as would not when aggregated with the amount disregarded under paragraph 5 exceed £20;
+(b)
+other than one specified in paragraph 8(1), so much of the other member’s earnings from such other employment up to £10 as would not when aggregated with the amount disregarded under paragraph 5 exceed £20.
+7)
+In a case where paragraphs 3, 5, 6 and 8 do not apply to the claimant and he is one of a couple and a member of that couple is in employment, £10; but, notwithstanding regulation 22, if this paragraph applies to a claimant it shall not apply to his partner except where, and to the extent that, the earnings of the claimant which are to be disregarded under this paragraph are less than £10.
+8)
+(1)
+In a case where paragraphs 3, 4, 5 and 6 do not apply to the claimant, £20 of earnings derived from one or more employments as—
+(a)
+a part-time fire and rescue officer employed by the Northern Ireland Fire and Rescue Service Board established under Article 3 of the Fire and Rescue Services (Northern Ireland) Order 2006;
+(b)
+an auxiliary coastguard in respect of coast rescue activities;
+(c)
+a person engaged part-time in the manning or launching of a lifeboat;
+(d)
+a member of any territorial or reserve force prescribed in Part I of Schedule 6 to the Social Security (Contributions) Regulations 2001;
+(e)
+a person in the army whose service is restricted to part-time service in Northern Ireland pursuant to section 1 of the Army Act 1992, regulations made under section 2 of the Armed Forces Act 1966, or the terms of his commission;
+(f)
+a part-time member of the Police Service of Northern Ireland Reserve appointed under section 37 of the Police (Northern Ireland) Act 2000 or a part-time police reserve trainee appointed under section 40 of that Act,
+but, notwithstanding regulation 22, if this paragraph applies to a claimant it shall not apply to his partner except to the extent specified in sub-paragraph (2).
+(2)
+If the claimant’s partner is engaged in employment—
+(a)
+specified in sub-paragraph (1), so much of his earnings as would not in aggregate with the amount of the claimant’s earnings disregarded under this paragraph exceed £20;
+(b)
+other than one specified in sub-paragraph (1), so much of his earnings from that employment up to £10 as would not in aggregate with the claimant’s earnings disregarded under this paragraph exceed £20.
+9)
+Where the claimant is engaged in one or more employments specified in paragraph 8(1), but his earnings derived from such employments are less than £20 in any week and he is also engaged in any other employment so much of his earnings from that other employment, up to £5 if he is a single claimant, or up to £10 if he has a partner, as would not in aggregate with the amount of his earnings disregarded under paragraph 8 exceed £20.
+10)
+In a case to which none of the paragraphs 3 to 9 applies, £5.
+10A)
+1)
+Where—
+a)
+the claimant (or if the claimant is a member of a couple, at least one member of that couple) is a person to whom sub-paragraph (5) applies;
+b)
+the Department is satisfied that that person is undertaking exempt work as defined in sub-paragraph (6); and
+c)
+paragraph 12 does not apply,
+the amount specified in sub-paragraph (7) (“the specified amount”).
+2)
+Where this paragraph applies, paragraphs 3 to 10 do not apply; but in any case where the claimant is a lone parent, and the specified amount would be less than the amount specified in paragraph 4, then paragraph 4 applies instead of this paragraph.
+3)
+Notwithstanding regulation 22, if sub-paragraph (1) applies to one member of a couple (“A”) it shall not apply to the other member of that couple (“B”) except to the extent provided in sub-paragraph (4).
+4)
+Where A’s earnings are less than the specified amount, there shall also be disregarded so much of B’s earnings as would not when aggregated with A’s earnings exceed the specified amount; but the amount of B’s earnings which may be disregarded under this sub-paragraph is limited to a maximum of £20 unless the Department is satisfied that B is also undertaking exempt work.
+5)
+This sub-paragraph applies to a person who is—
+a)
+in receipt of a contributory employment and support allowance;
+b)
+in receipt of incapacity benefit;
+c)
+in receipt of severe disablement allowance; or
+d)
+being credited with earnings on the grounds of incapacity for work or limited capability for work under regulation 8B of the Social Security (Credits) Regulations (Northern Ireland) 1975.
+6)
+“Exempt work” means, as the case may be, work of the kind described in—
+a)
+regulation 45(2), (3) or (4) of the Employment and Support Allowance Regulations or regulation 39(1)(a), (b) or (c) of the Employment and Support Allowance Regulations 2016; or
+b)
+regulation 17(2), (3) or (4) of the Social Security (Incapacity for Work) (General) Regulations (Northern Ireland) 1995,
+and, in determining for the purposes of this paragraph whether a claimant or a member of a couple is undertaking any type of exempt work, it is immaterial whether that person or their partner is also undertaking other work.
+7)
+The specified amount is the amount of money mentioned in any provision referred to in sub-paragraph (6) by virtue of which the work referred to in sub-paragraph (1) is exempt (or, where more than one such provision is relevant and those provisions mention different amounts of money, the highest of those amounts).
+11)
+Any amount or the balance of any amount which would fall to be disregarded under paragraph 20 or 21 of Schedule 6 had the claimant’s income which does not consist of earnings been sufficient to entitle him to the full disregard thereunder.
+12)
+Where a claimant is on universal credit, income support , an income-based jobseeker’s allowance or an income-related employment and support allowance, his earnings.
+13)
+Any earnings derived from employment which are payable in a country outside the United Kingdom for such period during which there is a prohibition against the transfer to the United Kingdom of those earnings.
+14)
+Where a payment of earnings is made in a currency other than sterling, any banking charge or commission payable in converting that payment into sterling.
+15)
+Any earnings of a child or young person.
+16)
+In this Schedule “part-time employment” means employment in which the person is engaged on average for less than 16 hours a week.
+17)
+1)
+In a case where the claimant is a person who satisfies at least one of the conditions set out in sub-paragraph (2), and his net earnings equal or exceed the total of the amounts set out in sub-paragraph (3), the amount of his earnings that falls to be disregarded under paragraphs 3 to 10A of this Schedule shall be increased by £17∙10 £37.10.
+(2)
+The conditions of this sub-paragraph are that—
+(a)
+the claimant, or if he is a member of a couple, either the claimant or his partner, is a person to whom regulation 20(1)(c) of the Working Tax Credit Regulations applies;
+(b)
+the claimant—
+(i)
+is, or if he is a member of a couple, at least one member of that couple is, aged at least 25 and is engaged in remunerative work for on average not less than 30 hours per week;
+(ii)
+is a member of a couple and—
+(aa)
+at least one member of that couple is engaged in remunerative work for on average not less than 16 hours per week; and
+bb)
+his family includes at least one child or young person;
+(iii)
+is a lone parent who is engaged in remunerative work for on average not less than 16 hours per week, or
+iv)
+not being a member of a couple, is engaged in remunerative work for on average not less than 16 hours per week and—
+aa)
+the claimant’s applicable amount includes a disability premium under paragraph 12 or the support component under paragraph 24 of Schedule 4, or
+bb)
+the claimant is a member of the work-related activity group, or
+v)
+is a member of a couple and at least one member of that couple is engaged in remunerative work for on average not less than 16 hours per week and that member of the couple—
+aa)
+satisfies the qualifying conditions for the disability premium or the support component under paragraph 24 of Schedule 4, or
+bb)
+is a member of the work-related activity group.
+(c)
+the claimant is, or if he has a partner, one of them is, a person to whom regulation 18(3) of the Working Tax Credit Regulations (eligibility for 50 plus element) applies, or would apply if an application for working tax credit were to be made in his case.
+(3)
+The following are the amounts referred to in sub-paragraph (1)—
+(a)
+the amount to be disregarded from the claimant’s earnings under paragraphs 3 to 10A and 18 of this Schedule;
+(b)
+the amount of child care charges calculated as deductible under regulation 24(1)(c); and
+c)
+£17∙10 £37.10.
+(4)
+The provisions of regulation 6 shall apply in determining whether or not a person works for on average not less than 30 hours per week, but as if the reference to 16 hours in paragraph (1) of that regulation were a reference to 30 hours.
+18)
+1)
+Where—
+a)
+the claimant is resident in accommodation specified in paragraph 4 or paragraph 4A of Schedule 1 to the Universal Credit Regulations (Northern Ireland) 2016 (meaning of payments in respect of accommodation); and
+b)
+the claimant or, if the claimant has a partner, the claimant or their partner, is an employed earner or a self-employed earner,
+the amount specified in sub-paragraph (2); but, notwithstanding regulation 22 (calculation of income and capital of members of claimant’s family and of a polygamous marriage), if this paragraph applies to a claimant, where the claimant has a partner, it shall not apply to their partner except where, and to the extent that, the earnings of the claimant which are to be disregarded under this paragraph are less than the amount specified in sub-paragraph (2).
+2)
+Where the claimant—
+a)
+is a single claimant who—
+i)
+has not attained the age of 25 years, £61.41;
+ii)
+has attained the age of 25 years, £77.73;
+b)
+is a lone parent who—
+i)
+has not attained the age of 25 years, £61.41;
+ii)
+has attained the age of 25 years, £77.73;
+c)
+has a partner, where—
+i)
+the claimant and their partner have not attained the age of 18 years, £97.33;
+ii)
+the claimant or their partner has attained the age of 18 years but the claimant and their partner have not attained the age of 25 years, £61.53;
+iii)
+the claimant or their partner has attained the age of 25 years, £119.70.
+S.I. 2006/1254 (N.I. 9)
+S.I. 2001/1004
+1992 c. 39
+1966 c. 45; section 2 was amended by section 2 of the Army Act 1992
+2000 c. 32
+Sch. 5 para. 1 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 2 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 3 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 4 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 5 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 6 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 7 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 8 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 9 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 10 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 11 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 12 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 13 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 14 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 15 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 16 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 para. 17 in operation at 20.11.2006, see reg. 1(1)
+Sch. 5 applied (with modifications) (1.4.2007) by The Rate Relief (General) Regulations (Northern Ireland) 2007 (S.R. 2007/204), regs. 1(1), 19(2)
+Words in Sch. 5 para. 1(a) inserted (1.10.2007) by The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2007 (S.R. 2007/396), regs. 1(1), 9(11)(a)(i)
+Sch. 5 para. 1(b)(c) substituted (1.10.2007) by The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2007 (S.R. 2007/396), regs. 1(1), 9(11)(a)(ii)
+Words in Sch. 5 para. 2 substituted (1.10.2007) by The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2007 (S.R. 2007/396), regs. 1(1), 9(11)(b)(i)
+Words in Sch. 5 para. 2 inserted (1.10.2007) by The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2007 (S.R. 2007/396), regs. 1(1), 9(11)(b)(ii)
+Words in Sch. 5 para. 2(i) substituted (1.10.2007) by The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2007 (S.R. 2007/396), regs. 1(1), 9(11)(b)(iii)
+Words in Sch. 5 para. 2(ii) substituted (1.10.2007) by The Social Security (Miscellaneous Amendments No. 5) Regulations (Northern Ireland) 2007 (S.R. 2007/396), regs. 1(1), 9(11)(b)(iv)
+Sch. 5 para. 3(3)(a) substituted (19.5.2008) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2008 (S.R. 2008/179), regs. 1(1), 3(9)(a)(i)
+Sch. 5 para. 3(4)(5) omitted (19.5.2008) by virtue of The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2008 (S.R. 2008/179), regs. 1(1), 3(9)(a)(ii)
+Words in Sch. 5 para. 3(2) substituted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(18)(a)
+Words in Sch. 5 para. 12 substituted (27.10.2008) by The Housing Benefit (Employment and Support Allowance Consequential Provisions) Regulations (Northern Ireland) 2008 (S.R. 2008/378), regs. 1, 3(18)(b)
+Sch. 5 para. 2A inserted (6.4.2009) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/92), regs. 1(1), 6(10)(a)
+Sch. 5 para. 1(b)(i) substituted (2.11.2009) by The Social Security (Miscellaneous Amendments No. 4) Regulations (Northern Ireland) 2009 (S.R. 2009/338), regs. 1(3), 6(5)(a)
+Words in Sch. 5 para. 1(c) substituted (2.11.2009) by virtue of The Social Security (Miscellaneous Amendments No. 4) Regulations (Northern Ireland) 2009 (S.R. 2009/338), regs. 1(3), 6(5)(b)
+Words in Sch. 5 para. 2(b)(i) substituted (2.11.2009) by The Social Security (Miscellaneous Amendments No. 4) Regulations (Northern Ireland) 2009 (S.R. 2009/338), regs. 1(3), 6(5)(c)
+Words in Sch. 5 para. 2(b)(ii) substituted (2.11.2009) by virtue of The Social Security (Miscellaneous Amendments No. 4) Regulations (Northern Ireland) 2009 (S.R. 2009/338), regs. 1(3), 6(5)(b)
+Sum in Sch. 5 para. 17(1) substituted (1.4.2010 in so far as not already in operation, 5.4.2010 for specified purposes) by The Social Security Benefits Up-rating Order (Northern Ireland) 2010 (S.R. 2010/118), arts. 1(1)(j), 19(9)
+Words in Sch. 5 para. 17(1) substituted (1.4.2010 for specified purposes, 5.4.2010 in so far as not already in operation) by The Housing Benefit (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/382), regs. 1(2), 2(6)(b)
+Sum in Sch. 5 para. 17(3)(c) substituted (1.4.2010 in so far as not already in operation, 5.4.2010 for specified purposes) by The Social Security Benefits Up-rating Order (Northern Ireland) 2010 (S.R. 2010/118), arts. 1(1)(j), 19(9)
+Sch. 5 para. 10A inserted (1.4.2010 for specified purposes, 5.4.2010 in so far as not already in operation) by The Housing Benefit (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/382), regs. 1(2), 2(6)(a)
+Words in Sch. 5 para. 3(3)(b) substituted (6.4.2010) by The Social Security (Equalisation of State Pension Age) Regulations (Northern Ireland) 2010 (S.R. 2010/103), regs. 1(1), 8(4)
+Sch. 5 para. 17(1): sum confirmed (1.4.2011 for specified purposes, 4.4.2011 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2011 (S.R. 2011/119), arts. 1(1)(j), 20(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2011 for specified purposes, 4.4.2011 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2011 (S.R. 2011/119), arts. 1(1)(j), 20(9)
+Words in Sch. 5 para. 17(3)(a) substituted (1.5.2011) by The Housing Benefit (Miscellaneous Amendments) Regulations (Northern Ireland) 2011 (S.R. 2011/136), regs. 1(1), 4(8)
+Sch. 5 para. 17(1): sum confirmed (1.4.2012 for specified purposes, 2.4.2012 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2012 (S.R. 2012/116), arts. 1(1)(j), 20(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2012 for specified purposes, 2.4.2012 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2012 (S.R. 2012/116), arts. 1(1)(j), 20(9)
+Sch. 5 para. 17(1): sum confirmed (1.4.2013) by The Social Security Benefits Up-rating Order (Northern Ireland) 2013 (S.R. 2013/69), arts. 1(1)(a), 19(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2013) by The Social Security Benefits Up-rating Order (Northern Ireland) 2013 (S.R. 2013/69), arts. 1(1)(a), 19(9)
+Sch. 5 para. 17(1): sum confirmed (1.4.2014 for specified purposes, 7.4.2014 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2014 (S.R. 2014/78), arts. 1(1)(i), 19(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2014 for specified purposes, 7.4.2014 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2014 (S.R. 2014/78), arts. 1(1)(i), 19(9)
+Sch. 5 para. 17(1): sum confirmed (1.4.2015 for specified purposes, 6.4.2015 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2015 (S.R. 2015/124), arts. 1(1)(i), 19(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2015 for specified purposes, 6.4.2015 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2015 (S.R. 2015/124), arts. 1(1)(i), 19(9)
+Sch. 5 para. 1(aa) inserted (6.4.2016) by The Pensions (2015 Act) (Consequential, Supplementary and Incidental Amendments) Order (Northern Ireland) 2015 (S.R. 2015/411), arts. 1(b), 23(5)
+Sch. 5 para. 17(2)(b)(ii)(bb) substituted (5.9.2016) by The Housing Benefit (Abolition of the Family Premium and date of claim) (Amendment) Regulations (Northern Ireland) 2016 (S.R. 2016/310), regs. 1(1), 3(1)(d) (with reg. 5)
+Sch. 5 para. 17(1): sum confirmed (1.4.2017 for specified purposes, 3.4.2017 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2017 (S.R. 2017/56), arts. 1(1)(j), 22(10)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2017 for specified purposes, 3.4.2017 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2017 (S.R. 2017/56), arts. 1(1)(j), 22(10)
+Words in Sch. 5 para. 3(2) omitted (3.4.2017) by virtue of The Employment and Support Allowance (Consequential Amendments and Transitional and Savings Provisions) Regulations (Northern Ireland) 2017 (S.R. 2017/51), reg. 1, Sch. 1 para. 6(8)(a)(i) (with Sch. 2)
+Words in Sch. 5 para. 3(2) inserted (3.4.2017) by The Employment and Support Allowance (Consequential Amendments and Transitional and Savings Provisions) Regulations (Northern Ireland) 2017 (S.R. 2017/51), reg. 1, Sch. 1 para. 6(8)(a)(ii) (with Sch. 2)
+Sch. 5 para. 17(1): sum confirmed (25.9.2017) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2017 (S.R. 2017/187), arts. 1, 21(10), 28
+Sch. 5 para. 17(3)(c): sum confirmed (25.9.2017) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2017 (S.R. 2017/187), arts. 1, 21(10), 28
+Words in Sch. 5 para. 10A(6)(a) inserted (coming into operation in accordance with reg. 1(1) of the amending Rule) by The Universal Credit (Consequential, Supplementary, Incidental and Miscellaneous Provisions) Regulations (Northern Ireland) 2016 (S.R. 2016/236), regs. 1(1), 34(11)
+Sch. 5 para. 17(1): sum confirmed (24.3.2018) by The Social Security (2017 Benefits Up-rating) Order (Northern Ireland) 2018 (S.R. 2018/56), arts. 1, 21(10), 28
+Sch. 5 para. 17(3)(c): sum confirmed (24.3.2018) by The Social Security (2017 Benefits Up-rating) Order (Northern Ireland) 2018 (S.R. 2018/56), arts. 1, 21(10), 28
+Sch. 5 para. 17(1): sum confirmed (1.4.2018 in so far as not already in operation, 2.4.2018 for specified purposes) by The Social Security Benefits Up-rating Order (Northern Ireland) 2018 (S.R. 2018/58), arts. 1(1)(h), 23(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2018 in so far as not already in operation, 2.4.2018 for specified purposes) by The Social Security Benefits Up-rating Order (Northern Ireland) 2018 (S.R. 2018/58), arts. 1(1)(h), 23(9)
+Words in Sch. 5 para. 12 inserted (8.5.2018) by The Universal Credit (Persons Required to Provide Information, Miscellaneous Amendments and Saving and Transitional Provision) Regulations (Northern Ireland) 2018 (S.R. 2018/92), regs. 1(2), 4(7)
+Sch. 5 para. 17(2)(b)(iv)(v) substituted for Sch. 5 para. 17(2)(b)(iv) (18.9.2018) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2018 (S.R. 2018/149), regs. 1(1), 4(3)
+Sch. 5 para. 17(1): sum confirmed (29.9.2018) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2018 (S.R. 2018/167), arts. 1, 22(9), 29
+Sch. 5 para. 17(3)(c): sum confirmed (29.9.2018) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2018 (S.R. 2018/167), arts. 1, 22(9), 29
+Sch. 5 para. 17(1): sum confirmed (26.3.2019) by The Social Security (2018 Benefits Up-rating) Order (Northern Ireland) 2019 (S.R. 2019/46), arts. 1, 22(9), 29
+Sch. 5 para. 17(3)(c): sum confirmed (26.3.2019) by The Social Security (2018 Benefits Up-rating) Order (Northern Ireland) 2019 (S.R. 2019/46), arts. 1, 22(9), 29
+Sch. 5 para. 17(1): sum confirmed (1.4.2019) by The Social Security Benefits Up-rating Order (Northern Ireland) 2019 (S.R. 2019/58), arts. 1(1)(a), 23(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2019) by The Social Security Benefits Up-rating Order (Northern Ireland) 2019 (S.R. 2019/58), arts. 1(1)(a), 23(9)
+Sch. 5 para. 17(1): sum confirmed (27.9.2019) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2019 (S.R. 2019/188), arts. 1, 22(9), 29
+Sch. 5 para. 17(3)(c): sum confirmed (27.9.2019) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2019 (S.R. 2019/188), arts. 1, 22(9), 29
+Sum in Sch. 5 para. 17(1) substituted (temp.) (with effect in accordance with reg. 5(3) of the amending Rule) by virtue of The Social Security (Coronavirus) (Further Measures) Regulations (Northern Ireland) 2020 (S.R. 2020/53), regs. 1(1), 5(1)(a)
+Sum in Sch. 5 para. 17(3)(c) substituted (temp.) (with effect in accordance with reg. 5(3) of the amending Rule) by virtue of The Social Security (Coronavirus) (Further Measures) Regulations (Northern Ireland) 2020 (S.R. 2020/53), regs. 1(1), 5(1)(a)
+Sch. 5 para. 17(1): sum confirmed (1.4.2020 for specified purposes, 6.4.2020 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2020 (S.R. 2020/40), arts. 1(1)(i), 24(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2020 for specified purposes, 6.4.2020 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2020 (S.R. 2020/40), arts. 1(1)(i), 24(9)
+Sch. 5 para. 17(1): sum confirmed (1.4.2021 for specified purposes, 5.4.2021 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2021 (S.R. 2021/82), arts. 1(1)(j), 24(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2021 for specified purposes, 5.4.2021 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2021 (S.R. 2021/82), arts. 1(1)(j), 24(9)
+Sch. 5 para. 17(1): sum confirmed (1.4.2022 for specified purposes, 4.4.2022 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2022 (S.R. 2022/143), arts. 1(1)(j), 24(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2022 for specified purposes, 4.4.2022 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2022 (S.R. 2022/143), arts. 1(1)(j), 24(9)
+Sch. 5 para. 17(1): sum confirmed (28.9.2022) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2022 (S.R. 2022/231), arts. 1, 23(9), 33
+Sch. 5 para. 17(3)(c): sum confirmed (28.9.2022) by The Social Security Benefits Up-rating (No. 2) Order (Northern Ireland) 2022 (S.R. 2022/231), arts. 1, 23(9), 33
+Sch. 5 para. 17(1): sum confirmed (27.3.2023) by The Social Security (2022 Benefits Up-rating) Order (Northern Ireland) 2023 (S.R. 2023/27), arts. 1, 23(9), 33
+Sch. 5 para. 17(3)(c): sum confirmed (27.3.2023) by The Social Security (2022 Benefits Up-rating) Order (Northern Ireland) 2023 (S.R. 2023/27), arts. 1, 23(9), 33
+Sch. 5 para. 17(1): sum confirmed (1.4.2023 for specified purposes, 3.4.2023 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2023 (S.R. 2023/43), arts. 1(1)(j), 24(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2023 for specified purposes, 3.4.2023 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2023 (S.R. 2023/43), arts. 1(1)(j), 24(9)
+Sch. 5 para. 17(1): sum confirmed (26.9.2023) by The Social Security Benefits Up-rating (No. 3) Order (Northern Ireland) 2023 (S.R. 2023/150), arts. 1, 23(9), 33
+Sch. 5 para. 17(3)(c): sum confirmed (26.9.2023) by The Social Security Benefits Up-rating (No. 3) Order (Northern Ireland) 2023 (S.R. 2023/150), arts. 1, 23(9), 33
+Words in Sch. 5 para. 5(1) inserted (19.11.2023) by The Carer’s Assistance (Carer Support Payment) (Scotland) Regulations 2023 (Consequential Amendments) Order 2023 (S.I. 2023/1218), arts. 1(2), 42(5)
+Sch. 5 para. 17(1): sum confirmed (22.3.2024) by The Social Security (2023 Benefits Up-rating) Order (Northern Ireland) 2024 (S.R. 2024/69), arts. 1, 22(9), 32
+Sch. 5 para. 17(3)(c): sum confirmed (22.3.2024) by The Social Security (2023 Benefits Up-rating) Order (Northern Ireland) 2024 (S.R. 2024/69), arts. 1, 22(9), 32
+Sch. 5 para. 17(1): sum confirmed (1.4.2024) by The Social Security Benefits Up-rating Order (Northern Ireland) 2024 (S.R. 2024/73), arts. 1(1)(a), 23(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2024) by The Social Security Benefits Up-rating Order (Northern Ireland) 2024 (S.R. 2024/73), arts. 1(1)(a), 23(9)
+Sch. 5 para. 17(1): sum confirmed (1.4.2025 for specified purposes, 7.4.2025 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2025 (S.R. 2025/64), arts. 1(1)(h), 23(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2025 for specified purposes, 7.4.2025 in so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2025 (S.R. 2025/64), arts. 1(1)(h), 23(9)
+Sch. 5 para. 17(1): sum confirmed (1.4.2026 for specified purposes, 6.4.2026 in operation so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2026 (S.R. 2026/59), arts. 1(1)(h), 23(9)
+Sch. 5 para. 17(3)(c): sum confirmed (1.4.2026 for specified purposes, 6.4.2026 in operation so far as not already in operation) by The Social Security Benefits Up-rating Order (Northern Ireland) 2026 (S.R. 2026/59), arts. 1(1)(h), 23(9)
+Sch. 5 para. 18 inserted (5.10.2026) by The Housing Benefit (Earned Income Disregards) (Amendment) Regulations (Northern Ireland) 2026 (S.R. 2026/157), regs. 1(1), 2(4)(b)
+Words in Sch. 5 para. 17(3)(a) inserted (5.10.2026) by The Housing Benefit (Earned Income Disregards) (Amendment) Regulations (Northern Ireland) 2026 (S.R. 2026/157), regs. 1(1), 2(4)(a)
