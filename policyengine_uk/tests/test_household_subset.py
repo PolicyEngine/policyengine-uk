@@ -352,12 +352,13 @@ def test_every_formula_that_reads_beyond_its_households_is_listed():
 
 
 # Each function that walks up the parent_branch chain, by file, and what it
-# reads there: a calculation depth (Simulation.set_input) or branch names,
-# which are the same in a household subset, or an ancestor's labour supply
-# response (response_source), which a subset takes from the whole population
-# instead.
+# reads there: a calculation depth (Simulation.set_input), branch names or
+# whether the parent may differ from current law (its changed_from_baseline,
+# read by Simulation.drop_computed_arrays), which are the same in a household
+# subset, or an ancestor's labour supply response (response_source), which a
+# subset takes from the whole population instead.
 REVIEWED_ANCESTOR_WALKS = {
-    "simulation.py": {"set_input"},
+    "simulation.py": {"drop_computed_arrays", "set_input"},
     "utils/aggregate_impact/guard.py": {"_visible_branches"},
     "utils/labour_supply_responses.py": {"response_source"},
     "utils/supplied_inputs.py": {"_visible_branch_names"},
