@@ -636,3 +636,116 @@
   output:
     support_for_mortgage_interest_loan: 3_294
     support_for_mortgage_interest_eligible: true
+
+- name: Insurance for one week takes only that week's loan on an older benefit
+  # Regs. 11(1) step 4 and 14A(2): the loan is 3,660 / 52 = 70.38 a week, and
+  # 1,000 of insurance for one week takes that week's 70.38. 3,660 - 70.38.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 50
+    benunits:
+      claimant_family:
+        members: [claimant]
+        claimant_or_partner_esa_income: 4_000
+        would_claim_uc: false
+        support_for_mortgage_interest_loan_capital: 100_000
+        support_for_mortgage_interest_insurance_payments: 70.38
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_589.62
+    support_for_mortgage_interest_eligible: true
+
+- name: Insurance that covers a loan with a fraction of a penny leaves none
+  # 3.66% x 170,062.43 = 6,224.284938, or 6,224.28 to the penny.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 170_062.43
+        support_for_mortgage_interest_insurance_payments: 6_224.28
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: The year's loan is rounded once, to the penny
+  # 3.66% x 170,010 = 6,222.366. A month's loan is 518.5305, and insurance for
+  # eleven months is 5,703.8355, or 5,703.84: 518.526 is left.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 170_010
+        support_for_mortgage_interest_insurance_payments: 5_703.84
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 518.53
+    support_for_mortgage_interest_eligible: true
+
+- name: A penny left after insurance is a loan
+  # 3.66% x 100,000 = 3,660, less 3,659.99.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+        support_for_mortgage_interest_insurance_payments: 3_659.99
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0.01
+    support_for_mortgage_interest_eligible: true
+
+- name: Insurance does not come off a Pension Credit claimant's loan
+  # Reg. 14A covers Universal Credit and the older benefits. 3.66% x 100,000.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+        support_for_mortgage_interest_insurance_payments: 2_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_660
+    support_for_mortgage_interest_eligible: true
