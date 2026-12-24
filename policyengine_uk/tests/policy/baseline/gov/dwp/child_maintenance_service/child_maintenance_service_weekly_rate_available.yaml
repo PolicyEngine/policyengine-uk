@@ -257,3 +257,30 @@
     child_maintenance_service_basic_rate_component_available: false
     child_maintenance_service_weekly_rate_available: false
     child_maintenance_service_weekly_rate: 0
+
+# A benefit sets the rate, so the number of relevant other children is not used.
+- name: "Case 22, part of a relevant other child does not matter on a benefit route."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: FLAT_RATE_BENEFIT
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0.5
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 7
+
+- name: "Case 23, part of a relevant other child does not matter on the nil route."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: NIL_RATE
+    child_maintenance_service_qualifying_children: 1
+    child_maintenance_service_relevant_other_children: 0.5
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: true
+    child_maintenance_service_weekly_rate: 0
