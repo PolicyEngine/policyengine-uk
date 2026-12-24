@@ -245,6 +245,22 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "unused_pension_annual_allowance",
     }
 )
+# The facts that decide whether and how the weeks and instalments above pay. A
+# later year without them uses the latest earlier value, so uprating leaves them
+# alone. But reset_uprating keeps a later year's own, because the first year's
+# facts don't describe the later year's award (#3217). None of them is uprated.
+ASSESSED_AWARD_FACTS = frozenset(
+    {
+        "bsp_add_calculated_award",
+        "bsp_initial_payment_rate",
+        "bsp_initial_payment_year",
+        "jsa_contrib_assessed_conditions_met",
+        "jsa_contrib_assessed_weekly_net_earnings",
+        "jsa_contrib_assessed_weekly_pension",
+        "jsa_contrib_use_assessed_award",
+        "would_claim_jsa_contrib",
+    }
+)
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
@@ -1242,12 +1258,16 @@ def uprate_student_loan_plans(
 def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
-    """Reset to the first year without carrying year-specific observations."""
+    """Reset to the first year without carrying year-specific observations.
+
+    A later year keeps its own ``YEAR_SPECIFIC_INPUTS`` and
+    ``ASSESSED_AWARD_FACTS``. Without its own, it has none of the first and
+    the first year's value of the second.
+    """
+    kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
     for year, current in dataset.datasets.items():
         for name, table in zip(current.table_names, current.tables):
-            repeated = YEAR_SPECIFIC_INPUTS.intersection(
-                table.columns[table.columns.duplicated()]
-            )
+            repeated = kept.intersection(table.columns[table.columns.duplicated()])
             if repeated:
                 raise ValueError(
                     f"The {name} table for {year} stores {sorted(repeated)} "
@@ -1260,7 +1280,7 @@ def reset_uprating(
         year: current
         for year, current in dataset.datasets.items()
         if year != first_year
-        and any(YEAR_SPECIFIC_INPUTS.intersection(t.columns) for t in current.tables)
+        and any(kept.intersection(t.columns) for t in current.tables)
     }
     aligned = dataset
     if observed:
@@ -1281,10 +1301,10 @@ def reset_uprating(
         ):
             # Reset replaces the demographics. Never transplant a fitted split.
             target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
-            for column in YEAR_SPECIFIC_INPUTS:
+            for column in kept:
                 if column in source:
                     target[column] = getattr(aligned[year], name)[column]
-                elif column in target:
+                elif column in YEAR_SPECIFIC_INPUTS and column in target:
                     del target[column]
         resets[year] = reset
 
