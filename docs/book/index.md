@@ -4,7 +4,7 @@ This book contains an introduction to using PolicyEngine-UK to model UK taxes an
 
 We're grateful to the [UKMOD](https://www.iser.essex.ac.uk/research/projects/ukmod) team for publishing descriptions of their model; our ability to reference these descriptions accelerated OpenFisca UK's development. UKMOD is maintained, developed and managed by the Centre for Microsimulation and Policy Analysis at the Institute for Social and Economic Research (ISER), University of Essex.
 
-Code examples and outputs are re-run automatically on each new version of PolicyEngine-UK.
+The documentation build does not run the code examples, so stored outputs can be older than the current version of PolicyEngine-UK.
 
 ## Survey data
 
@@ -63,7 +63,7 @@ baseline = Microsimulation(dataset=ENHANCED_FRS)
 reformed = Microsimulation(dataset=ENHANCED_FRS, reform=reform)
 revenue = (
     reformed.calculate("gov_balance", 2025).sum()
-    - baseline.calc("gov_balance", 2025).sum()
+    - baseline.calculate("gov_balance", 2025).sum()
 )
 f"Revenue: £{round(revenue / 1e9, 1)}bn"
 ```
