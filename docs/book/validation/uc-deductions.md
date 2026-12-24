@@ -43,48 +43,98 @@ advance schedule.
 
 ## Which deductions follow the standard allowance
 
-| Deduction | Rule | When a reform raises the allowance |
+The model holds advances in cash and every other deduction as a share of the
+standard allowance. The rules for the main ones are:
+
+| Deduction | Amount DWP may take each month | When the allowance rises |
 |---|---|---|
-| Advances | Cash instalments ([SI 2013/383 regulation 10](https://www.legislation.gov.uk/uksi/2013/383/regulation/10)) | Unchanged |
-| Rent and service charge arrears | 10% to 20% of the allowance ([SI 2013/380 Schedule 6](https://www.legislation.gov.uk/uksi/2013/380/schedule/6) paragraph 7(5)) | Both limits rise in proportion. DWP may keep the same cash amount if it is still between them. The model keeps the same share |
-| Owner-occupiers' housing costs, fuel, water, eligible loans, integration loans | 5% of the allowance for each debt (Schedule 6 paragraphs 6(3), 8(4)(a), 9(6)(a), 11(4) and 12(4)) | Rises in proportion |
-| Current fuel and metered water use, taken beside a debt | DWP's estimate of the average monthly cost (Schedule 6 paragraphs 8(4)(b) and 9(6)(b)) | Unchanged |
-| Benefit overpayments | At most 15%, 25% or 40% of the allowance ([SI 2013/384 regulation 11(2)](https://www.legislation.gov.uk/uksi/2013/384/regulation/11)) | The limit rises in proportion |
-| Child maintenance | The flat rate and any fee, or £8.40 a week for arrears ([Schedule 7](https://www.legislation.gov.uk/uksi/2013/380/schedule/7) paragraphs 2(1) and 3(1)); £36.40 a month in [2024-25 and 2025-26](https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026) | Unchanged |
+| Advances | A cash amount agreed when the advance is taken out ([DWP deductions statistics](https://www.gov.uk/government/statistics/universal-credit-quarterly-statistics-29-april-2013-to-12-february-2026/universal-credit-deductions-statistics-march-2025-to-february-2026)), taken off the award under [SI 2013/383 regulation 10](https://www.legislation.gov.uk/uksi/2013/383/regulation/10) | Unchanged |
+| Rent and service charge arrears | 10% to 20% of the allowance ([SI 2013/380 Schedule 6](https://www.legislation.gov.uk/uksi/2013/380/schedule/6) paragraph 7(5)). DWP's [own maximum](https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026) was 20% in 2024-25 and is 15% in 2025-26 | The limits rise in proportion. The law does not fix the amount between them |
+| Arrears of gas or electricity, and of owner-occupiers' housing costs | 5% of the allowance for each (Schedule 6 paragraphs 8(4)(a) and 6(3)) | Rises in proportion |
+| Water arrears, eligible loans, integration loans | 5% of the allowance (Schedule 6 paragraphs 9(6)(a) and (7)(a), 11(4) and 12(4)) | Rises in proportion |
+| Current gas or electricity use, beside arrears | Up to DWP's estimate of the average monthly cost, and any green deal payment. The supplier must apply and the claimant must consent, unless the change is a reduction. Nothing is taken where the claimant pays another way, such as a prepayment meter (Schedule 6 paragraph 8(4)(b) and (4A)) | Not set by the allowance |
+| Current water use, beside arrears | DWP's estimate of the average monthly cost with a meter, the cost for the month without one (Schedule 6 paragraph 9(6)(b) and (7)(b)) | Not set by the allowance |
+| Benefit overpayments | Normally at most 15%, 25% or 40% of the allowance, depending on the case ([SI 2013/384 regulation 11(2)](https://www.legislation.gov.uk/uksi/2013/384/regulation/11)). DWP's own maximum is 15% in 2025-26 | The limit rises in proportion |
+| Child maintenance | The flat rate and any fee, or £8.40 a week for arrears where no maintenance is currently due ([Schedule 7](https://www.legislation.gov.uk/uksi/2013/380/schedule/7) paragraphs 2(1), 3(1) and 3(1A)); £36.40 a month in [2024-25 and 2025-26](https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026) | Not set by the allowance |
 
-The above-cap excess in `uc_deduction_rate` scales with the allowance. It is
-drawn from payments made in March to May 2025, under the 25% cap. Only last
-resort deductions for rent, service charge and fuel arrears could then exceed
-the cap. The law fixes each fuel deduction at 5% of the allowance and keeps
-those for rent and service charges between 10% and 20% of it. That the excess
-keeps its share when the allowance changes is therefore an assumption for rent
-and service charges. DWP's statistics count money taken
-towards a debt, so the model does not cover payments for current fuel or water
-use. DWP made child maintenance a last
-resort deduction with the 15% cap, for assessment periods starting on or after
-30 April 2025, which were first paid in June 2025
-([DWP deductions statistics](https://www.gov.uk/government/statistics/universal-credit-quarterly-statistics-29-april-2013-to-12-february-2026/universal-credit-deductions-statistics-march-2025-to-february-2026)).
+Paragraphs 3 and 4 of Schedule 6 set further limits. The law rounds each month's
+percentage to the nearest penny (paragraph 1(2)); the model does not. For rent,
+service charges and overpayments, the model's constant share is an assumption.
 
-The model has two gaps here. Child maintenance is part of the third party share
-and rises with the allowance, although the law fixes it. It also stays inside the
-15% cap, although it may now exceed it. DWP's tables do not separate child
-maintenance from other deductions, so the model can't tell which families pay
-it. DWP counted about 50,000 of these deductions a month under the 25% cap and
-expected about 60,000 under the 15% cap
-([Explanatory Memorandum to SI 2025/387](https://www.legislation.gov.uk/uksi/2025/387/pdfs/uksiem_20250387_en_001.pdf#page=4),
-paragraphs 5.14 and 5.15).
+### The part above the cap
 
-A benefit-capped family gains nothing from a higher allowance, because the cap
-reduction rises by the same amount. Its deductions can rise, and its payment then
-falls by as much:
+`uc_deduction_rate` adds a part on top of the cap, the above-cap excess. It is
+the family's latent rate less 25%. The latent rates are drawn from payments made
+in March to May 2025, under the 25% cap. DWP's
+[statistics](https://www.gov.uk/government/statistics/universal-credit-quarterly-statistics-29-april-2013-to-12-february-2026/universal-credit-deductions-statistics-march-2025-to-february-2026)
+say that only last resort deductions can exceed the cap: arrears of rent, service
+charges, gas and electricity, and child maintenance. Child maintenance joined
+them with the 15% cap, for assessment periods starting on or after 30 April 2025,
+which were first paid in June 2025. So the model takes the excess to stand for
+rent, service charge and fuel arrears.
 
-- a deduction the model holds as a share of the allowance rises in proportion;
+The model keeps the excess at the same share of the allowance when a reform
+changes the allowance. **This is an assumption, for fuel as well as for rent and
+service charges.** The law sets the whole fuel deduction at 5% of the allowance.
+It does not set the share left above the cap, which also depends on the family's
+other deductions. It stays the same if every deduction keeps its own share of the
+allowance. It also does if the other deductions fill the cap both before and after
+the change and the last resort deduction keeps its own share. It moves if a cash
+amount, such as an advance, leaves room under the cap.
+
+For example, take a 25% cap, an advance of £92 a month and one fuel debt, and let
+the allowance rise from £400 to £440 a month:
+
+| A month | £400 allowance | £440 allowance |
+|---|---|---|
+| Advance | £92.00 | £92.00 |
+| Fuel debt, 5% | £20.00 | £22.00 |
+| Both debts | £112.00 | £114.00 |
+| 25% cap | £100.00 | £110.00 |
+| Above the cap | £12.00 | £4.00 |
+| Above the cap in the model, 3% | £12.00 | £13.20 |
+| Taken in the model | £112.00 | £123.20 |
+
+The model takes £9.20 a month too much after the rise. (The family is entered
+with the £92 advance, an advance and third party combination, and a latent rate
+of 28%.) A family's latent rate is one total, so the model can't tell how much of
+a fuel or rent deduction is already under the cap.
+
+The model adds the same excess on top of whichever cap is in force. That is an
+assumption too: a last resort deduction that fitted under the 25% cap can be above
+the 15% cap.
+
+DWP's statistics describe a deduction as money taken off "towards reducing a
+debt". They do not say whether payments for current fuel or water use are
+counted, and the model has no separate amount for them.
+
+### Child maintenance
+
+Child maintenance is a
+[third party deduction](https://www.gov.uk/guidance/find-out-about-money-taken-off-your-universal-credit-payment),
+so in the model it is part of the third party share and rises with the allowance,
+although the law sets it as a sum of money. It also stays inside the 15% cap,
+although DWP now lets it exceed the cap
+([Explanatory Memorandum to SI 2025/387](https://www.legislation.gov.uk/uksi/2025/387/pdfs/uksiem_20250387_en_001.pdf#page=3),
+paragraph 5.10). DWP's statistics do not separate child maintenance from other
+third party deductions, so the model can't tell which families pay it. DWP put
+these deductions at about 50,000 a month under the 25% cap and expected about
+60,000 under the 15% cap (paragraphs 5.14 and 5.15).
+
+### Families under the benefit cap
+
+A family whose award the benefit cap already reduces gains nothing from a higher
+allowance, because the reduction rises by the same amount
+([SI 2013/376 regulation 81](https://www.legislation.gov.uk/uksi/2013/376/regulation/81)).
+In the model its deductions can rise, and its payment then falls by as much:
+
+- a deduction held as a share of the allowance rises in proportion;
 - where the family's debts exceed the 15% cap, more is taken, up to the new
   limit or what the debts call for, whichever is less.
 
-Nothing changes where the family's only deduction is a cash amount within the 15%
-cap, or where the deductions already take all of the award but the penny a
-month that must stay payable.
+What the family repays does not change where its only deduction is a cash amount
+within the 15% cap, or where the deductions already take all of the award but the
+penny a month that must stay payable (Schedule 6 paragraph 3(1)(a)).
 
 ## Awards a reform creates
 

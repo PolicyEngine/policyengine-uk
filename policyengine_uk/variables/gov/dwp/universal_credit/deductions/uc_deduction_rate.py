@@ -18,12 +18,12 @@ class uc_deduction_rate(Variable):
         "advance amount, or an explicitly supplied rate here, describes a "
         "known deduction and applies whatever the flag says. An explicitly "
         "supplied rate retains its existing precedence in the final award. "
-        "The above-cap excess stays a share of the allowance, because it stands "
-        "for last resort deductions for rent, service charge and fuel arrears. "
-        "SI 2013/380 Schedule 6 fixes each fuel deduction at 5% of the allowance "
-        "and keeps rent and service charge deductions between 10% and 20% of it. "
-        "The model assumes that a family's share stays the same when the "
-        "allowance changes."
+        "The above-cap excess stands for last resort deductions for rent, "
+        "service charge and fuel arrears. The model assumes that the excess stays "
+        "the same share of the allowance when the allowance changes. SI 2013/380 "
+        "Schedule 6 sets the whole deduction by the allowance (5% for each fuel "
+        "item, 10% to 20% for rent and service charges), not the part of it that "
+        "is above the cap."
     )
     entity = BenUnit
     definition_period = YEAR
@@ -59,12 +59,19 @@ class uc_deduction_rate(Variable):
             out=np.zeros_like(allowance),
             where=allowance > 0,
         )
-        # The excess comes from months under the 25% cap, when only last resort
-        # deductions could exceed it. The law limits them to shares of the
-        # standard allowance: 5% for each fuel debt, and from 10% to 20% for
-        # rent and service charges (SI 2013/380 Sch 6 paras 8(4)(a) and 7(5)).
-        # So the excess stays a rate; within 10% to 20%, keeping the same rate
-        # is an assumption. Child maintenance is a fixed sum (Sch 7), but it could
-        # exceed the cap only from 30 April 2025, after those months.
+        # The excess comes from payments made in March to May 2025, under the 25%
+        # cap, when only last resort deductions for rent, service charge and fuel
+        # arrears could exceed the cap. Child maintenance could exceed it only for
+        # assessment periods starting on or after 30 April 2025, first paid in
+        # June 2025.
+        #
+        # Keeping the excess at the same share of the allowance is an assumption,
+        # for fuel as well as for rent. The law sets the whole deduction by the
+        # allowance: 5% for each fuel item, 10% to 20% for rent and service charges
+        # (SI 2013/380 Sch 6 paras 8(4)(a) and 7(5)). It does not set the part
+        # above the cap, which also depends on the other deductions. With a £92
+        # advance, a 5% fuel debt and a 25% cap, that part is £12 a month at an
+        # allowance of £400 (£92 + £20 - £100) and £4 at £440 (£92 + £22 - £110).
+        # Kept at 3% of the allowance, it goes from £12 to £13.20.
         above_cap_excess = max_(latent - calibration_cap, 0)
         return min_(advance_rate + other_rate, law.cap) + above_cap_excess

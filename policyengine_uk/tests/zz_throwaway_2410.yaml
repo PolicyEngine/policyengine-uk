@@ -1,0 +1,46 @@
+- name: reviewer entry, allowance 400
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &a
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6_000
+    uc_advance_repayment_amount: 1_104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.deductions.cap: 0.25
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 1_248
+- name: reviewer entry, allowance 440
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *a
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1_262.40
+- name: both types, 2025 with the 25% cap, 440
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *a
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    uc_deductions: 1_478.40
+- name: both types, 2025 with the 15% cap in force, 400
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6_000
+    uc_advance_repayment_amount: 1_104
+    uc_latent_deduction_rate: 0.28
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_AND_THIRD_PARTY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 400
+  output:
+    uc_deductions: 864
