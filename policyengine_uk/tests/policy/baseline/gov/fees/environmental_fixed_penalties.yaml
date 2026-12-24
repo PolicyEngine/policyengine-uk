@@ -1180,3 +1180,82 @@
     firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_full: [0]
     firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_early: [0]
     firm_fee__environmental_fixed_penalties__wales_separated_waste_ban_late: [0]
+
+- name: environmental_fixed_penalties.offshore_environmental_2500_full, two units at 2,500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_2500_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__offshore_environmental_2500_full: [5000]
+
+- name: environmental_fixed_penalties.offshore_environmental_2500_early, two units at 1,666.67 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_2500_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__offshore_environmental_2500_early: [3333.34]
+
+- name: environmental_fixed_penalties.offshore_environmental_1000_full, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_1000_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__offshore_environmental_1000_full: [2000]
+
+- name: environmental_fixed_penalties.offshore_environmental_1000_early, two units at 666.67 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_1000_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__offshore_environmental_1000_early: [1333.34]
+
+- name: environmental_fixed_penalties.offshore_environmental_500_full, two units at 500 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_500_full: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__offshore_environmental_500_full: [1000]
+
+- name: environmental_fixed_penalties.offshore_environmental_500_early, two units at 333.33 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_500_early: [2]
+  output:
+    firm_fee__environmental_fixed_penalties__offshore_environmental_500_early: [666.66]
+
+- name: environmental_fixed_penalties, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_2500_full: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_2500_early: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_1000_full: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_1000_early: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_500_full: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_500_early: [1]
+  output:
+    firm_penalties_and_awards: [6666.67]
+
+- name: environmental_fixed_penalties, the industry-check rows read 0 before their first verified amount (2018).
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_2500_full: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_2500_early: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_1000_full: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_1000_early: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_500_full: [1]
+    firm_fee_units__environmental_fixed_penalties__offshore_environmental_500_early: [1]
+  output:
+    firm_fee__environmental_fixed_penalties__offshore_environmental_2500_full: [0]
+    firm_fee__environmental_fixed_penalties__offshore_environmental_2500_early: [0]
+    firm_fee__environmental_fixed_penalties__offshore_environmental_1000_full: [0]
+    firm_fee__environmental_fixed_penalties__offshore_environmental_1000_early: [0]
+    firm_fee__environmental_fixed_penalties__offshore_environmental_500_full: [0]
+    firm_fee__environmental_fixed_penalties__offshore_environmental_500_early: [0]

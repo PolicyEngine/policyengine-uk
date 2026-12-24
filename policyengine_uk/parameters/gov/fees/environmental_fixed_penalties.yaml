@@ -3212,3 +3212,201 @@ wales_separated_waste_ban_late:
     metadata:
       unit: currency-GBP
       label: "Wales separated waste burning or landfill fixed monetary penalty paid late"
+offshore_environmental_2500_full:
+  description: "Offshore environmental fixed monetary penalty, £2,500 tier (for example OPRC Regulations 1998 reg 7(1)(a); SI 2018/800 reg 4(3) and Schedule column 3): £2,500. The Secretary of State may decide whether to impose it or withdraw it, but has no power to set a lower sum; there is no late increase. Variable monetary penalties are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Offshore environmental fixed monetary penalty (£2,500 tier)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (Offshore Petroleum Regulator for Environment and Decommissioning)"
+      nations: UK
+      units:
+        input:
+          label: "Offshore £2,500 fixed monetary penalties paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-11-01: true
+    metadata:
+      unit: bool
+      label: "Offshore environmental fixed monetary penalty (£2,500 tier) in force"
+  amount:
+    description: "Offshore environmental fixed monetary penalty (£2,500 tier)."
+    values:
+      2018-11-01:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Offshore Environmental Civil Sanctions Regulations 2018 (SI 2018/800) regs 4 and 5 and Schedule, in force 1 October 2018; penalties only for acts or omissions on or after 1 November 2018 (reg 3)"
+              href: https://www.legislation.gov.uk/uksi/2018/800/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Offshore environmental fixed monetary penalty (£2,500 tier)"
+offshore_environmental_2500_early:
+  description: "Offshore environmental fixed monetary penalty, £2,500 tier, paid within 28 days of the notice of intent: two-thirds, £1,666.67 rounded to the penny (SI 2018/800 reg 5(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Offshore environmental fixed monetary penalty (£2,500 tier) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (Offshore Petroleum Regulator for Environment and Decommissioning)"
+      nations: UK
+      units:
+        input:
+          label: "Offshore £2,500 fixed monetary penalties paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-11-01: true
+    metadata:
+      unit: bool
+      label: "Offshore environmental fixed monetary penalty (£2,500 tier) paid early in force"
+  amount:
+    description: "Offshore environmental fixed monetary penalty (£2,500 tier) paid early."
+    values:
+      2018-11-01:
+        value: 1666.67
+        metadata:
+          reference:
+            - title: "Offshore Environmental Civil Sanctions Regulations 2018 (SI 2018/800) regs 4 and 5 and Schedule, in force 1 October 2018; penalties only for acts or omissions on or after 1 November 2018 (reg 3)"
+              href: https://www.legislation.gov.uk/uksi/2018/800/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Offshore environmental fixed monetary penalty (£2,500 tier) paid early"
+offshore_environmental_1000_full:
+  description: "Offshore environmental fixed monetary penalty, £1,000 tier (for example OPRC Regulations 1998 reg 7(1)(c); SI 2018/800 reg 4(3) and Schedule column 3): £1,000. The Secretary of State may decide whether to impose it or withdraw it, but has no power to set a lower sum; there is no late increase. Variable monetary penalties are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Offshore environmental fixed monetary penalty (£1,000 tier)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (Offshore Petroleum Regulator for Environment and Decommissioning)"
+      nations: UK
+      units:
+        input:
+          label: "Offshore £1,000 fixed monetary penalties paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-11-01: true
+    metadata:
+      unit: bool
+      label: "Offshore environmental fixed monetary penalty (£1,000 tier) in force"
+  amount:
+    description: "Offshore environmental fixed monetary penalty (£1,000 tier)."
+    values:
+      2018-11-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Offshore Environmental Civil Sanctions Regulations 2018 (SI 2018/800) regs 4 and 5 and Schedule, in force 1 October 2018; penalties only for acts or omissions on or after 1 November 2018 (reg 3)"
+              href: https://www.legislation.gov.uk/uksi/2018/800/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Offshore environmental fixed monetary penalty (£1,000 tier)"
+offshore_environmental_1000_early:
+  description: "Offshore environmental fixed monetary penalty, £1,000 tier, paid within 28 days of the notice of intent: two-thirds, £666.67 rounded to the penny (SI 2018/800 reg 5(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Offshore environmental fixed monetary penalty (£1,000 tier) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (Offshore Petroleum Regulator for Environment and Decommissioning)"
+      nations: UK
+      units:
+        input:
+          label: "Offshore £1,000 fixed monetary penalties paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-11-01: true
+    metadata:
+      unit: bool
+      label: "Offshore environmental fixed monetary penalty (£1,000 tier) paid early in force"
+  amount:
+    description: "Offshore environmental fixed monetary penalty (£1,000 tier) paid early."
+    values:
+      2018-11-01:
+        value: 666.67
+        metadata:
+          reference:
+            - title: "Offshore Environmental Civil Sanctions Regulations 2018 (SI 2018/800) regs 4 and 5 and Schedule, in force 1 October 2018; penalties only for acts or omissions on or after 1 November 2018 (reg 3)"
+              href: https://www.legislation.gov.uk/uksi/2018/800/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Offshore environmental fixed monetary penalty (£1,000 tier) paid early"
+offshore_environmental_500_full:
+  description: "Offshore environmental fixed monetary penalty, £500 tier (OPRC Regulations 1998 reg 7(1)(b); SI 2018/800 reg 4(3) and Schedule column 3): £500. The Secretary of State may decide whether to impose it or withdraw it, but has no power to set a lower sum; there is no late increase. Variable monetary penalties are not coded. Carried forward, not a forecast."
+  metadata:
+    label: "Offshore environmental fixed monetary penalty (£500 tier)"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (Offshore Petroleum Regulator for Environment and Decommissioning)"
+      nations: UK
+      units:
+        input:
+          label: "Offshore £500 fixed monetary penalties paid in full"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-11-01: true
+    metadata:
+      unit: bool
+      label: "Offshore environmental fixed monetary penalty (£500 tier) in force"
+  amount:
+    description: "Offshore environmental fixed monetary penalty (£500 tier)."
+    values:
+      2018-11-01:
+        value: 500
+        metadata:
+          reference:
+            - title: "Offshore Environmental Civil Sanctions Regulations 2018 (SI 2018/800) regs 4 and 5 and Schedule, in force 1 October 2018; penalties only for acts or omissions on or after 1 November 2018 (reg 3)"
+              href: https://www.legislation.gov.uk/uksi/2018/800/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Offshore environmental fixed monetary penalty (£500 tier)"
+offshore_environmental_500_early:
+  description: "Offshore environmental fixed monetary penalty, £500 tier, paid within 28 days of the notice of intent: two-thirds, £333.33 rounded to the penny (SI 2018/800 reg 5(4)). Carried forward, not a forecast."
+  metadata:
+    label: "Offshore environmental fixed monetary penalty (£500 tier) paid early"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Secretary of State (Offshore Petroleum Regulator for Environment and Decommissioning)"
+      nations: UK
+      units:
+        input:
+          label: "Offshore £500 fixed monetary penalties paid early"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2018-11-01: true
+    metadata:
+      unit: bool
+      label: "Offshore environmental fixed monetary penalty (£500 tier) paid early in force"
+  amount:
+    description: "Offshore environmental fixed monetary penalty (£500 tier) paid early."
+    values:
+      2018-11-01:
+        value: 333.33
+        metadata:
+          reference:
+            - title: "Offshore Environmental Civil Sanctions Regulations 2018 (SI 2018/800) regs 4 and 5 and Schedule, in force 1 October 2018; penalties only for acts or omissions on or after 1 November 2018 (reg 3)"
+              href: https://www.legislation.gov.uk/uksi/2018/800/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Offshore environmental fixed monetary penalty (£500 tier) paid early"
