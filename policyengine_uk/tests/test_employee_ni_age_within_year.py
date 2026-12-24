@@ -289,3 +289,23 @@ def test_esa_exempt_work_deducts_the_contributions_paid():
     assert weekly[0] == pytest.approx(
         (100_000 - 27_432 - main - additional) / 52, abs=0.01
     )
+
+
+def test_minimum_income_floor_class_1_follows_each_payday():
+    # With the option to deduct Class 1, the floor for 2025-26 is 35 hours a
+    # week at £12.21: 35 x 12.21 x 52 = £22,222.20. Class 1 on it is 8% x
+    # (22,222.20 - 12,570) = £772.18 a year, and seven paydays before 66 on
+    # 6 November 2025 bear 7/12 of that, £450.44.
+    simulation = simulate(
+        2025,
+        [
+            (D(1959, 11, 6), {"self_employment_income": 5_000}),
+            (D(1985, 7, 1), {"self_employment_income": 5_000}),
+        ],
+        reform={
+            "gov.dwp.universal_credit.means_test.minimum_income_floor"
+            ".self_employed_national_insurance": {"2025": False}
+        },
+    )
+    result = values(simulation, "uc_minimum_income_floor_national_insurance", 2025)
+    np.testing.assert_allclose(result, [450.44, 772.18], atol=0.01)

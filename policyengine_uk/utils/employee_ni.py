@@ -24,13 +24,6 @@ def employee_additional_rate(parameters, month):
     return class_1.employee_scale.components[2].rate
 
 
-def average_employee_additional_rate(parameters, period):
-    """Average the payday rates for annual pay spread evenly across months."""
-    months = period.get_subperiods(MONTH)
-    total = sum(employee_additional_rate(parameters, month) for month in months)
-    return total / len(months)
-
-
 def primary_class_1_on_pay(person, period, parameters, pay):
     """Primary Class 1 on annual pay spread evenly over the year's paydays,
     on those when the person's age makes it payable.
