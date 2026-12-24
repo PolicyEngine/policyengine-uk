@@ -336,6 +336,28 @@ def supplied_by(population, variable_name: str, period: Period) -> bool:
     )
 
 
+def rows_supplied(population, variable_name: str, period: Period) -> np.ndarray:
+    """The rows ``supplied_input`` speaks for: none if the variable was not
+    supplied for ``period``, and otherwise every row but those of households a
+    situation gave nothing (see ``utils.unrelated_inputs``)."""
+    if supplied_input(population, variable_name, period) is None:
+        return np.zeros(population.count, dtype=bool)
+    missing = unrelated_rows(
+        population.get_holder(variable_name), period, population.simulation.branch_name
+    )
+    return np.ones(population.count, dtype=bool) if missing is None else ~missing
+
+
+def rows_supplied_by(population, variable_name: str, period: Period) -> np.ndarray:
+    """``supplied_by`` row by row: whether the value read for ``period`` was
+    supplied for it or an earlier period to the row's household."""
+    rows = np.zeros(population.count, dtype=bool)
+    for supplied_period in supplied_input_periods(population, variable_name):
+        if supplied_period.start <= period.start:
+            rows |= rows_supplied(population, variable_name, supplied_period)
+    return rows
+
+
 def stored_as_input(population, variable_name: str, period: Period) -> bool:
     """Whether the value stored for ``variable_name`` and ``period``, on this
     branch or one it was made from, was set as an input: supplied, or the

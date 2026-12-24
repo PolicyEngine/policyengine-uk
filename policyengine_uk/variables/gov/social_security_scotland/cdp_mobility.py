@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_by
+from policyengine_uk.utils.supplied_inputs import rows_supplied_by
 
 
 class cdp_mobility(Variable):
@@ -15,16 +15,19 @@ class cdp_mobility(Variable):
             period
         ).gov.social_security_scotland.child_disability_payment.mobility
         variable = "cdp_mobility_category"
-        category = person(
-            variable if supplied_by(person, variable, period) else "dla_m_category",
-            period,
-        )
-        c = category.possible_values
+        # A household given no Child Disability Payment category keeps its
+        # Disability Living Allowance one.
+        own = rows_supplied_by(person, variable, period)
+        category = person(variable, period)
+        dla = person("dla_m_category", period)
+        c, d = category.possible_values, dla.possible_values
+        higher = where(own, category == c.HIGHER, dla == d.HIGHER)
+        lower = where(own, category == c.LOWER, dla == d.LOWER)
         age = person("age", period)
         weekly = select(
             [
-                (category == c.HIGHER) & (age >= p.higher_minimum_age),
-                (category == c.LOWER) & (age >= p.lower_minimum_age),
+                higher & (age >= p.higher_minimum_age),
+                lower & (age >= p.lower_minimum_age),
             ],
             [p.higher, p.lower],
         )

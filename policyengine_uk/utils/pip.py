@@ -5,6 +5,7 @@ from policyengine_core.periods import Period
 
 from policyengine_uk.model_api import select
 from policyengine_uk.utils.supplied_inputs import (
+    rows_supplied,
     supplied_input,
     supplied_input_periods,
 )
@@ -39,47 +40,51 @@ def pip_category(
 
     Points are decided per person: one person's points for a year leave
     another person's carried category alone. A category supplied for a year
-    is stored for the whole population, so it applies to everyone that year,
-    with NONE for anyone not given one, as before the points existed.
+    covers the households it was given to: anyone in them who was not given
+    one has NONE that year, and other households keep their own evidence.
     """
     category_variable = f"pip_{component}_category"
     points_variable = f"pip_{component}_points"
 
-    # ADP reads the legacy input, without using the PIP points thresholds.
-    if include_current_category:
-        current_category = supplied_input(person, category_variable, period)
-        if current_category is not None:
-            return np.asarray(current_category)
-
-    earlier_categories = [
-        p
-        for p in supplied_input_periods(person, category_variable)
-        if p.start < period.start
-    ]
-    category_period = earlier_categories[-1] if earlier_categories else None
+    # Each person's latest earlier category, and when it starts.
+    carried = np.full(person.count, PIPCategory.NONE.index)
+    carried_from = np.full(person.count, -np.inf)
+    for category_period in supplied_input_periods(person, category_variable):
+        if category_period.start >= period.start:
+            break
+        given = rows_supplied(person, category_variable, category_period)
+        category = np.asarray(
+            supplied_input(person, category_variable, category_period)
+        )
+        carried = np.where(given, category, carried)
+        carried_from = np.where(given, _start(category_period), carried_from)
 
     points = np.full(person.count, NOT_ASSESSED)
-    # Whether the person's latest points are for a later year than the
-    # latest earlier category (always, if there is no such category).
-    points_are_newer = np.zeros(person.count, dtype=bool)
+    assessed_from = np.full(person.count, -np.inf)
     for points_period in supplied_input_periods(person, points_variable):
         if points_period.start > period.start:
             break
         values = supplied_input(person, points_variable, points_period)
         assessed = values != NOT_ASSESSED
         points = np.where(assessed, values, points)
-        points_are_newer = np.where(
-            assessed,
-            category_period is None or points_period.start > category_period.start,
-            points_are_newer,
-        )
+        assessed_from = np.where(assessed, _start(points_period), assessed_from)
 
     from_points = select(
         [points >= thresholds.enhanced, points >= thresholds.standard],
         [PIPCategory.ENHANCED.index, PIPCategory.STANDARD.index],
         default=PIPCategory.NONE.index,
     )
-    if category_period is None:
-        return from_points
-    carried = np.asarray(supplied_input(person, category_variable, category_period))
-    return np.where(points_are_newer, from_points, carried)
+    category = np.where(assessed_from > carried_from, from_points, carried)
+
+    # ADP reads the legacy input, without using the PIP points thresholds.
+    if include_current_category:
+        current = supplied_input(person, category_variable, period)
+        if current is not None:
+            given = rows_supplied(person, category_variable, period)
+            category = np.where(given, np.asarray(current), category)
+    return category
+
+
+def _start(period: Period) -> int:
+    year, month, day = period.start
+    return year * 10_000 + month * 100 + day
