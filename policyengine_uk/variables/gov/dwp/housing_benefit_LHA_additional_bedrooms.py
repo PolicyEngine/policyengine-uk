@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit_LHA_allowed_bedrooms import (
     housing_benefit_other_occupiers,
 )
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     joint_tenant_outside_hb_family,
 )
@@ -54,11 +57,9 @@ class housing_benefit_LHA_additional_bedrooms(Variable):
         # private-sector joint tenants' size criteria on each tenant's own
         # household. A boarder's or lodger's own claim counts only their own
         # family.
-        liable_family = person.benunit.any(
-            person("is_liable_for_household_rent", period)
-        )
+        liable_family = person.benunit.any(liable_for_rent_or_site(person, period))
         other = overnight_care & ~liable_family
-        is_liable_claim = benunit.any(person("is_liable_for_household_rent", period))
+        is_liable_claim = benunit.any(liable_for_rent_or_site(person, period))
         # A non-dependant counts for each joint occupier they normally reside
         # with (see housing_benefit_other_occupiers).
         others = where(
