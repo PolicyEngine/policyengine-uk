@@ -1,4 +1,4 @@
-description: Number of adults to simulate a marginal tax rate for, in each household.
+description: Number of adults to simulate a marginal tax rate for, in each household. A modelling choice with no law behind it.
 values:
   0000-01-01: 2
 metadata:

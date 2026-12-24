@@ -1,0 +1,114 @@
+"""Every government parameter file with values cites a source (#380).
+
+A file needs a reference at some level: on the file, on one of its nested
+parameters or on a single dated value. An index.yaml that only names or
+configures a folder has no values, so it needs none. gov/contrib holds
+proposals rather than current policy, so it is left out.
+
+The files listed here have no reference yet. All but one hold a modelling choice
+or a switch that no law sets, and say so in their description. Housing Benefit
+take-up is the other: its description says that no formula reads it. Don't add a
+file for a rule or a published figure: give it a reference. Remove a file from
+the list when it gets one.
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+GOV_ROOT = Path(__file__).resolve().parents[2] / "parameters" / "gov"
+
+DATE_KEY = re.compile(r"\d{4}-\d{2}-\d{2}$")
+
+STILL_WITHOUT_A_REFERENCE = {
+    "dwp/housing_benefit/takeup.yaml",
+    "dwp/income_support/takeup.yaml",
+    "dwp/tax_credits/child_tax_credit/takeup.yaml",
+    "dwp/tax_credits/working_tax_credit/takeup.yaml",
+    "dwp/universal_credit/takeup_rate.yaml",
+    "dwp/winter_fuel_payment/eligibility/taxable_income_test/use_maximum_taxable_income.yaml",
+    "economic_assumptions/energy_prices/held_flat.yaml",
+    "hmrc/pensions/pensions_programs.yaml",
+    "hmrc/stamp_duty/abolish.yaml",
+    "simulation/capital_gains_responses/mtr_elasticity.yaml",
+    "simulation/capital_gains_responses/separate_badr_elasticity.yaml",
+    "simulation/labour_supply_responses/bounds/effective_wage_rate_change.yaml",
+    "simulation/labour_supply_responses/bounds/income_change.yaml",
+    "simulation/labour_supply_responses/income_elasticity.yaml",
+    "simulation/labour_supply_responses/substitution_elasticity.yaml",
+    "simulation/marginal_tax_rate_adults.yaml",
+    "simulation/marginal_tax_rate_delta.yaml",
+    "simulation/price_base_year.yaml",
+    "simulation/private_school_vat/private_school_factor.yaml",
+}
+
+
+def _mappings(node):
+    """Every mapping in a parsed file, at any depth."""
+    if isinstance(node, dict):
+        yield node
+        for child in node.values():
+            yield from _mappings(child)
+    elif isinstance(node, list):
+        for child in node:
+            yield from _mappings(child)
+
+
+def _lacks_a_reference(text):
+    # BaseLoader leaves date keys as strings, including the timeless year 0000.
+    mappings = list(_mappings(yaml.load(text, Loader=yaml.BaseLoader)))
+    has_values = any(DATE_KEY.match(key) for mapping in mappings for key in mapping)
+    return has_values and not any(mapping.get("reference") for mapping in mappings)
+
+
+def test_no_other_parameter_file_lacks_a_reference():
+    paths = [
+        path
+        for path in sorted(GOV_ROOT.rglob("*.yaml"))
+        if path.relative_to(GOV_ROOT).parts[0] != "contrib"
+    ]
+    assert paths
+    lacking = {
+        path.relative_to(GOV_ROOT).as_posix()
+        for path in paths
+        if _lacks_a_reference(path.read_text(encoding="utf-8"))
+    }
+    new = sorted(lacking - STILL_WITHOUT_A_REFERENCE)
+    assert not new, (
+        "these parameter files have values but no reference: "
+        f"{new}. Add metadata.reference with the title and link of an official "
+        "source that gives the values."
+    )
+
+
+@pytest.mark.parametrize(
+    "text, lacks",
+    [
+        ("values:\n  0000-01-01: 1\n", True),
+        ("BELFAST:\n  2022-01-01: 1\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: []\n", True),
+        ("values:\n  2026-04-06: 1\nmetadata:\n  reference: https://a.uk\n", False),
+        (
+            "values:\n  2026-04-06:\n    value: 1\n    reference: https://a.uk\n",
+            False,
+        ),
+        (
+            "brackets:\n- rate: {values: {2026-04-06: 1}, reference: https://a.uk}\n",
+            False,
+        ),
+        ("metadata:\n  label: Ofgem\n", False),
+    ],
+    ids=[
+        "timeless-value",
+        "nested-value",
+        "empty-reference",
+        "reference-on-the-file",
+        "reference-on-a-value",
+        "reference-in-a-bracket",
+        "index-without-values",
+    ],
+)
+def test_the_check_reads_values_and_references_at_every_level(text, lacks):
+    assert _lacks_a_reference(text) is lacks
