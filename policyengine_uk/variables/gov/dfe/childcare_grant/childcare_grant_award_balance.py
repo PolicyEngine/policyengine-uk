@@ -11,7 +11,8 @@ class childcare_grant_award_balance(Variable):
         "income is the reported assessment, or childcare_grant_household_income "
         "where none is reported, or the model's estimate where neither is. The "
         "household contribution, which the law takes off when household income "
-        "including the student's own is above £39,796, is not modelled."
+        "including the student's own is above £39,796, is not modelled, so a "
+        "student with a high income of their own can be given too much."
     )
     definition_period = YEAR
     unit = GBP
