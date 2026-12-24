@@ -258,13 +258,16 @@ def listed_statutory_marriage_allowance_value(person, period, name, list_name):
 
 def add_exact_with_statutory_marriage_allowance(person, period, names, list_name):
     """The same sum, added in 64 bits from the amounts the stored 32-bit
-    numbers stand for, so that whole pennies add up to whole pennies."""
-    return sum(
-        exact_amount_if_unique(
-            add_with_statutory_marriage_allowance(person, period, [name], list_name)
-        )
+    numbers stand for, so that whole pennies add up to whole pennies. A reform
+    can list a yes-or-no variable, which Core's sum treats in its own way, so
+    a list with one keeps that sum."""
+    amounts = [
+        add_with_statutory_marriage_allowance(person, period, [name], list_name)
         for name in names
-    )
+    ]
+    if any(np.asarray(amount).dtype == bool for amount in amounts):
+        return add_with_statutory_marriage_allowance(person, period, names, list_name)
+    return sum(exact_amount_if_unique(amount) for amount in amounts)
 
 
 def add_with_statutory_marriage_allowance(person, period, names, list_name):
