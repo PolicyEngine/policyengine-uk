@@ -1,0 +1,25 @@
+description: >
+  Variables added up as household income for the surcharge deferral income
+  test. The government has not defined "annual household income". The
+  consultation calls £35,000 consistent with the threshold for Winter Fuel
+  Payments, which is tested on total income for Income Tax, so the model adds
+  up total_income over the household's members. That leaves out income that is
+  not taxed, such as Attendance Allowance, Personal Independence Payment,
+  Pension Credit and ISA income. The OBR's costing used net income:
+  hbai_household_net_income is the closest measure here. Don't list
+  household_net_income, which deducts the surcharge itself and so would depend
+  on its own result once deferred amounts are deducted.
+values:
+  2028-01-01:
+    - total_income
+metadata:
+  unit: list
+  period: year
+  label: High Value Council Tax Surcharge deferral income sources
+  reference:
+    - title: High Value Council Tax Surcharge consultation (19 May 2026), Supporting those with limited ability to pay
+      href: https://www.gov.uk/government/consultations/high-value-council-tax-surcharge/high-value-council-tax-surcharge
+    - title: Income Tax (Earnings and Pensions) Act 2003 s. 681I, inserted by Finance Act 2026 Sch. 10 para. 1 (Winter Fuel Payment charge threshold)
+      href: https://www.legislation.gov.uk/ukpga/2026/11/schedule/10
+    - title: OBR, Costing of high value council tax surcharge (2 April 2026), para. 1.13
+      href: https://obr.uk/docs/dlm_uploads/Supplementary-forecast-information-high-value-council-tax-surcharge-costing.pdf

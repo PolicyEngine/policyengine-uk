@@ -1,0 +1,369 @@
+# Deferral of the High Value Council Tax Surcharge. The government's response of
+# 28 October 2026 confirms that a household can defer if its income is £35,000
+# or less, or its capital savings are £16,000 or less, or a member meets the
+# disability criteria. Every home here is worth £2.3m in 2028, about £2.18m in
+# 2026 prices, so the charge owed is £2,500.
+
+- name: Income of exactly £35,000 qualifies whatever the savings, and the charge stays in the surcharge
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 35_000
+    savings: 500_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+    high_value_council_tax_surcharge_liability: 2_500
+    high_value_council_tax_surcharge: 2_500
+
+- name: Income just above £35,000 and savings just above £16,000 do not qualify
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 35_001
+    savings: 16_001
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+    high_value_council_tax_surcharge: 2_500
+
+- name: Savings of exactly £16,000 qualify whatever the income
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 16_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+- name: A stocks and shares ISA counts in the savings test
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 10_000
+    stocks_and_shares_isa: 400_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: A cash ISA counts in the savings test
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 10_000
+    cash_isa: 6_001
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+# £17,000 less 10% is £15,300, within £16,000.
+- name: Directly held shares are valued less 10% for selling costs
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    directly_held_shares: 17_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+# £300,000 less 10% less £260,000 is £10,000; with £5,000 saved, £15,000.
+- name: A second home counts less 10% and the debt secured on it, within the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 5_000
+    other_residential_property_value: 300_000
+    other_residential_property_secured_debt: 260_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+# £300,000 less 10% less £250,000 is £20,000; with £5,000 saved, £25,000.
+- name: A second home counts less 10% and the debt secured on it, above the limit
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 5_000
+    other_residential_property_value: 300_000
+    other_residential_property_secured_debt: 250_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: Requiring both tests shuts out a household that passes only the income test
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.require_both_tests: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 20_000
+    savings: 16_001
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: Requiring both tests keeps a household that passes both
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.require_both_tests: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 35_000
+    savings: 16_000
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+- name: A severely disabled member qualifies the household whatever its income and savings
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 100_000
+    is_severely_disabled_for_benefits: true
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+
+- name: Switching off the disability route leaves the income and savings tests
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.disability_route: false
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 100_000
+    is_severely_disabled_for_benefits: true
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: A tenant owes no surcharge and has nothing to defer
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: RENT_PRIVATELY
+    main_residence_value: 2_300_000
+    employment_income: 20_000
+    savings: 0
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: An owner outside England owes no surcharge and has nothing to defer
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: WALES
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 20_000
+    savings: 0
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: An owner of a home below the first band has nothing to defer
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 1_500_000
+    employment_income: 20_000
+    savings: 0
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: Nothing is owed or deferred before 2028
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 20_000
+    savings: 0
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+    high_value_council_tax_surcharge: 0
+
+- name: A deferred charge stays in tax totals by default
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    main_residential_property_purchased: 0
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    high_value_council_tax_surcharge_deferred: 2_500
+    high_value_council_tax_surcharge: 2_500
+    household_tax: 2_500
+    gov_tax: 2_500
+
+- name: The switch takes the deferred charge out of tax totals
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    main_residential_property_purchased: 0
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    high_value_council_tax_surcharge_liability: 2_500
+    high_value_council_tax_surcharge_deferred: 2_500
+    high_value_council_tax_surcharge: 0
+    household_tax: 0
+    gov_tax: 0
+
+- name: The switch leaves a household that cannot defer unchanged
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    savings: 100_000
+    employment_income: 150_000
+  output:
+    high_value_council_tax_surcharge_liability: 2_500
+    high_value_council_tax_surcharge_deferred: 0
+    high_value_council_tax_surcharge: 2_500
+
+# £2,500 x 0.75 = £1,875 deferred, £625 paid.
+- name: Take-up of 75% defers three quarters of the charge on average
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.take_up: 0.75
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    main_residential_property_purchased: 0
+    council_tax: 0
+    household_owns_tv: false
+  output:
+    high_value_council_tax_surcharge_liability: 2_500
+    high_value_council_tax_surcharge_deferred: 1_875
+    high_value_council_tax_surcharge: 625
+    household_tax: 625
+    gov_tax: 625
+
+# OBR, 2 April 2026, para. 1.13: net income under £30,000 and 75% take-up, with
+# no savings test and no disability route.
+- name: The OBR's costing assumption takes a household with net income under £30,000
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.income.limit: 30_000
+    gov.hmrc.council_tax.high_value_surcharge.deferral.income.sources: [hbai_household_net_income]
+    gov.hmrc.council_tax.high_value_surcharge.deferral.capital.limit: 1_000_000_000_000
+    gov.hmrc.council_tax.high_value_surcharge.deferral.require_both_tests: true
+    gov.hmrc.council_tax.high_value_surcharge.deferral.disability_route: false
+    gov.hmrc.council_tax.high_value_surcharge.deferral.take_up: 0.75
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 150_000
+    savings: 100_000
+    hbai_household_net_income: 29_999
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 1_875
+
+- name: The OBR's costing assumption leaves out a household with net income above £30,000
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.income.limit: 30_000
+    gov.hmrc.council_tax.high_value_surcharge.deferral.income.sources: [hbai_household_net_income]
+    gov.hmrc.council_tax.high_value_surcharge.deferral.capital.limit: 1_000_000_000_000
+    gov.hmrc.council_tax.high_value_surcharge.deferral.require_both_tests: true
+    gov.hmrc.council_tax.high_value_surcharge.deferral.disability_route: false
+    gov.hmrc.council_tax.high_value_surcharge.deferral.take_up: 0.75
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    employment_income: 0
+    savings: 0
+    is_severely_disabled_for_benefits: true
+    hbai_household_net_income: 30_001
+  output:
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+
+- name: The income test adds up the income of everyone in the household
+  period: 2028
+  input:
+    people:
+      first:
+        age: 60
+        employment_income: 20_000
+      second:
+        age: 60
+        employment_income: 20_000
+    benunits:
+      benunit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        region: LONDON
+        tenure_type: OWNED_OUTRIGHT
+        main_residence_value: 2_300_000
+        savings: 20_000
+  output:
+    # £20,000 + £20,000 = £40,000, above £35,000; £20,000 saved, above £16,000.
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0

@@ -1,0 +1,18 @@
+description: >
+  Share of the surcharge owed by eligible households that they defer. The
+  government has published no rate for the scheme it confirmed: its Budget 2026
+  costing says only that "a proportion of eligible taxpayers" will use it. The
+  value of 1 is therefore an assumption that every eligible household defers,
+  which makes the deferred amount the most a household can defer. The OBR's
+  costing of 2 April 2026 assumed 0.75 for a narrower group.
+values:
+  2028-01-01: 1
+metadata:
+  unit: /1
+  period: year
+  label: High Value Council Tax Surcharge deferral take-up
+  reference:
+    - title: Budget 2026 policy costings (28 October 2026), p. 102
+      href: https://assets.publishing.service.gov.uk/media/6ae1883fe4367e5c8b0467df/AB26_Policy_Costing.pdf#page=102
+    - title: OBR, Costing of high value council tax surcharge (2 April 2026), para. 1.13
+      href: https://obr.uk/docs/dlm_uploads/Supplementary-forecast-information-high-value-council-tax-surcharge-costing.pdf
