@@ -12,9 +12,11 @@ class school_travel_compulsory_school_age(Variable):
     quantity_type = STOCK
     reference = "https://www.legislation.gov.uk/ukpga/1996/56/schedule/35B"
     documentation = (
-        "YES, NO, UNKNOWN; certified status at the explicit assessment date. YES "
-        "is invalid below five and from 17, and NO is invalid from six to 14, "
-        "because the verified date of birth rules them out."
+        "YES, NO, UNKNOWN; certified status at the explicit assessment date. An "
+        "answer that the verified date of birth rules out on that date is "
+        "invalid. For a child who turns 16 in August or September, the school's "
+        "term dates decide which June they can leave in, so either answer "
+        "stands between those two dates."
     )
 
     def formula(person, period, parameters):
