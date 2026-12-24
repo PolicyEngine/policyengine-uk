@@ -166,6 +166,34 @@ def test_payment_ends_after_2027_28():
         assert (simulation.calculate(PAYMENT, year)[0] > 0) == paid
 
 
+@pytest.mark.parametrize(
+    "unit,award", [(ON_UC, "universal_credit"), (ON_HB, "housing_benefit")]
+)
+def test_payment_follows_the_award_paid_not_child_benefit_itself(unit, award):
+    """A pound more Child Benefit takes a pound off the capped award, and the
+    payment gives it back. With the award held, it doesn't move, which is how
+    the aggregate impact check tells it from a copy of Child Benefit."""
+    year = 2026 if award == "universal_credit" else 2023
+    # The cap takes part of each award, so there is still some to lose.
+    if award == "housing_benefit":
+        unit = dict(unit, children=[9, 10], rent=15_000)
+
+    def payment(extra, held=None):
+        simulation = Simulation(situation=situation(year, [unit]))
+        simulation.set_input("child_benefit", year, child_benefit + extra)
+        if held is not None:
+            simulation.set_input(award, year, held)
+        return simulation.calculate(PAYMENT, year)[0], simulation.calculate(award, year)
+
+    baseline = Simulation(situation=situation(year, [unit]))
+    child_benefit = np.asarray(baseline.calculate("child_benefit", year))
+    paid, held = payment(0)
+    more, _ = payment(100)
+    assert more - paid == pytest.approx(100, abs=0.02)
+    fixed, _ = payment(100, held=np.asarray(held))
+    assert fixed == pytest.approx(paid, abs=0.02)
+
+
 def test_no_payment_when_a_reform_removes_the_cap():
     reform = Reform.from_dict(
         {"gov.dwp.benefit_cap.non_single.outside_london": {"2026": 1_000_000}},

@@ -74,16 +74,41 @@ class northern_ireland_benefit_cap_payment(Variable):
             "meets_northern_ireland_benefit_cap_payment_continuing_claimant_condition",
             period,
         )
+        # What the cap took off: the award before the cap less the award paid.
+        # It reads the paid award because the payment replaces money missing
+        # from it: another benefit that rises raises the payment only by
+        # lowering that award. The cap's own reduction is the upper limit, so
+        # an entered or reformed award doesn't raise the payment.
+        housing_benefit_loss = benunit(
+            "housing_benefit_pre_benefit_cap", period
+        ) - benunit("housing_benefit", period)
+        housing_benefit_reduction = max_(
+            min_(
+                benunit("housing_benefit_benefit_cap_reduction", period),
+                housing_benefit_loss,
+            ),
+            0,
+        )
+        universal_credit_loss = (
+            benunit("universal_credit_pre_benefit_cap", period)
+            - benunit("uc_deductions", period)
+            - benunit("universal_credit", period)
+        )
+        universal_credit_reduction = max_(
+            min_(
+                benunit("uc_benefit_cap_reduction_after_floor", period),
+                universal_credit_loss,
+            ),
+            0,
+        )
         housing_benefit_payment = (
-            benunit("housing_benefit_benefit_cap_reduction", period)
+            housing_benefit_reduction
             * has_housing_benefit_child
             * meets_entry_condition
             * p.housing_benefit
         )
         universal_credit_payment = (
-            benunit("uc_benefit_cap_reduction_after_floor", period)
-            * has_universal_credit_child
-            * p.universal_credit
+            universal_credit_reduction * has_universal_credit_child * p.universal_credit
         )
         return where(
             in_northern_ireland, housing_benefit_payment + universal_credit_payment, 0
