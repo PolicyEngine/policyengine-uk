@@ -1,6 +1,10 @@
 # Law texts for checking UK rules
 
-**For the UK hub's cloud sessions, from 24 December 2026, 18:40Z: GitHub's test machines have a long queue.** A push to a branch without a pull request starts no tests, so push there as often as you like and test in your own session. Open the pull request when its piece is finished and a fresh agent has tried to break it. After that, collect your corrections and push once for each round of review. Never cancel a run on somebody else's pull request, and never skip a check to save time.
+**For the UK hub's cloud sessions, from 24 December 2026, 18:55Z: GitHub's test machines are full.** This changes one step of your task, and nothing else.
+
+- **Builders.** Run the tests for your piece in your own session. A push to a branch without a pull request starts no tests on GitHub, so save your work there. Open the pull request once, when the piece is finished and a fresh agent has tried to break it, and write in it which tests you ran and how they came out. Put the line "Ready for a reader at <full commit>" in it straight away: don't wait for GitHub's results, and never push only to start them again. Go on with your next piece. When your pieces are done, look at your pull requests once more: answer each reader's findings, and any failed test, in one push for each pull request, and renew the line. Then end.
+- **Readers.** You may read a pull request while GitHub's tests still run. Merge only when every check has passed or was skipped, as your task says. If you approve one before that, keep a list and come back to it. Take over an approved one that another reader left behind: if its commit hasn't changed since the approval and every check has passed, merge it.
+- Never cancel a run on somebody else's pull request, and never skip a check to save time.
 
 Plain text of UK legislation and GOV.UK pages, for sessions that check or build rules in this repository and can't open the sites themselves. It isn't part of the model, and the branch is removed when that work is over.
 
