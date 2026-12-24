@@ -5,8 +5,8 @@
 (CMS) rates for 2026, with shared care, from assessed facts that the caller
 supplies: see [Child Maintenance Service weekly
 rates](../dwp/child-maintenance-service-basic-rate.md). It does not work out
-an award from a household's own income, and no dataset supplies the facts. This
-page sets out the wider scope, tracked in
+an award from a household's own income, and the facts are unreported unless
+someone enters them. This page sets out the wider scope, tracked in
 [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669).
 ```
 
@@ -132,8 +132,9 @@ not supply it keep today's results.
 
 The rates and shared care below are in the engine for assessed cases in 2026,
 under `gov/dwp/child_maintenance_service`. The default rate, variations, other
-maintenance arrangements and the step from a household's income to an
-assessment are not.
+maintenance arrangements, nights in different bands for different children, the
+split between carers and the step from a household's income to an assessment are
+not.
 
 Derive the CMS weekly amount when the inputs are available, from the paying
 parent's gross weekly income
