@@ -1998,8 +1998,9 @@
 - name: The same head in her own benefit unit gets the same council tax reduction
   # The control: the head is her own benefit unit's claimant, so both
   # measures count her rent: 4,160, income 16,160 and CTR 1,243.20 as above.
-  # The couple's unit counts the baby's Child Benefit, 27.05 x 52 = 1,406.60;
-  # neither parent is liable for the council tax, so they get no reduction.
+  # The couple's only award is the baby's Child Benefit, which council tax
+  # reduction leaves out (SI 2012/2886 Sch 8 para 66). Neither parent is
+  # liable for the council tax, so they get no reduction.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -2040,7 +2041,7 @@
     council_tax_reduction_head_applies_alone: [false, false]
     legacy_benefits_home_letting_income: [4_160, 0]
     council_tax_reduction_home_letting_income: [4_160, 0]
-    council_tax_reduction_applicable_income: [16_160, 1_406.60]
+    council_tax_reduction_applicable_income: [16_160, 0]
     council_tax_reduction: 1_243.20
 
 - name: A household head applying alone does not count the young couple's rent from letting part of the home

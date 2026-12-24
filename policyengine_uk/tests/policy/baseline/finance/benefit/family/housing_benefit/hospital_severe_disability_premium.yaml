@@ -1657,3 +1657,188 @@
     - false
     severe_disability_premium: 8949.2
     housing_benefit_severe_disability_premium: 0
+
+# Earnings disregard: SI 2006/213 Sch 4 para 3(1)-(2) and SR 2006/405 Sch 5
+# para 3(1)-(2) give £20 a week (£1,040 over 52 weeks) where the applicable
+# amount includes the severe disability premium. Another couple gets £10 a
+# week (£520).
+- name: Working-age ENGLAND couple with the hospital premium get the £20 earnings disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      person2:
+        age: 43
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_couple: true
+    disability_premium: 0
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 4_474.60
+    housing_benefit_special_earnings_disregard_eligible: true
+    housing_benefit_special_earnings_disregard: 1_040
+- name: Working-age NORTHERN_IRELAND couple with the hospital premium get the £20 earnings disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      person2:
+        age: 43
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_couple: true
+    disability_premium: 0
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 4_474.60
+    housing_benefit_special_earnings_disregard_eligible: true
+    housing_benefit_special_earnings_disregard: 1_040
+- name: Working-age couple with no hospital facts keep the £10 earnings disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 43
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: NORTH_WEST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_couple: true
+    disability_premium: 0
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 0
+    housing_benefit_special_earnings_disregard_eligible: false
+    housing_benefit_special_earnings_disregard: 520
+- name: Working-age couple who receive PIP keep the £20 disregard when patient-attributed carers remove the premium
+  # The shared premium supplies the £20 here. The model gives no disability
+  # premium for a PIP award alone, though receipt of PIP gives one in law
+  # (SR 2006/405 Sch 4 para 13(1)(a)) unless the claimant has limited capability
+  # for work (para 13(9)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        pip_dl_category: STANDARD
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+      person2:
+        age: 58
+        pip_dl_category: STANDARD
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person1, person2]
+        would_claim_uc: false
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_240
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_couple: true
+    disability_premium: 0
+    severe_disability_premium: 8_949.20
+    housing_benefit_severe_disability_premium: 0
+    housing_benefit_special_earnings_disregard_eligible: true
+    housing_benefit_special_earnings_disregard: 1_040
+- name: Working-age couple in an unknown country keep the £20 disregard from the shared premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 43
+    benunits:
+      benunit:
+        members: [person1, person2]
+        severe_disability_premium: 100
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: UNKNOWN
+        region: UNKNOWN
+  output:
+    disability_premium: 0
+    housing_benefit_special_earnings_disregard_eligible: true
+    housing_benefit_special_earnings_disregard: 1_040
+- name: Working-age couple in an unknown country get no £20 disregard from a pension-age premium
+  # The supplied amount is not in their applicable amount, so it doesn't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+      person2:
+        age: 58
+    benunits:
+      benunit:
+        members: [person1, person2]
+        pension_age_severe_disability_premium: 100
+        housing_benefit_net_earnings: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        country: UNKNOWN
+        region: UNKNOWN
+  output:
+    housing_benefit_pension_age_regulations_apply: false
+    is_couple: true
+    disability_premium: 0
+    severe_disability_premium: 0
+    housing_benefit_severe_disability_premium: 100
+    benefits_premiums: 0
+    housing_benefit_special_earnings_disregard_eligible: false
+    housing_benefit_special_earnings_disregard: 520

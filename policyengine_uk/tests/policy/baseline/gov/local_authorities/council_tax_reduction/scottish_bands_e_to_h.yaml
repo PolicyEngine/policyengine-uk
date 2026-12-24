@@ -850,3 +850,84 @@
   output:
     council_tax_reduction: 244.44
     ebr_council_tax_rebate: 150
+
+- name: Income that uses up the separate reduction brings no Household Energy Payment
+  # Single, band F: 1,935.18 - 1,935.18 / 1.125 = 215.02, and (17,767.10 -
+  # 16,692) x 20% = 215.02. The ordinary reduction ends at a lower income.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 17_767.10
+    households:
+      household:
+        members: [person]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_935.18
+        savings: 0
+  output:
+    council_tax_reduction: 0
+    household_energy_payment: 0
+
+- name: Income that uses up the separate reduction brings no 2022 Council Tax Rebate
+  # The household above. The figures are the same in 2022-23.
+  period: 2022
+  absolute_error_margin: 0
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_income: 17_767.10
+    households:
+      household:
+        members: [person]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax_band: F
+        council_tax: 1_935.18
+        savings: 0
+  output:
+    council_tax_reduction: 0
+    ebr_council_tax_rebate: 0
+
+- name: Income that uses up the ordinary reduction brings no Household Energy Payment
+  # Wales, which has no separate reduction and pays this to a home in band F only
+  # with a reduction: (10,593.60 - 4,968.60) x 20% = 1,125, the whole bill.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_applicable_amount: 4_968.60
+        council_tax_reduction_working_age_applicable_income: 10_593.60
+    households:
+      household:
+        members: [person]
+        country: WALES
+        region: WALES
+        council_tax_band: F
+        council_tax: 1_125
+        savings: 0
+  output:
+    council_tax_reduction: 0
+    household_energy_payment: 0
