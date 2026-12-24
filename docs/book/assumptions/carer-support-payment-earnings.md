@@ -60,8 +60,27 @@ which income funded them. The total contribution controls the deduction.
 Any excess deduction against one source reduces the other. The model adds
 the two weekly amounts before dropping a fraction of a penny. For example,
 £4,000 of pay and £3,852.52 of profit in 2024–25 count as £150.80 a week.
-A supplied annual net amount has no breakdown and retains the 52-week
-conversion. CSP continues to use the annual amount throughout.
+For this weekly test the model recovers the pennies of each pension
+contribution before it adds them, so someone with pay alone and both kinds
+of contribution can count for a penny a week more than the stored annual
+amount divided by 52.
+
+An annual net amount that is entered, or that a reform works out in its own
+way, has no split between pay and profit. All of it is divided by 52, for
+everyone in the simulation. A reform works it out in its own way when it
+changes the formula, the people it applies to, what it adds up or its default
+value, or neutralises it. A reform of a rate, an allowance or the earnings
+limit keeps the split. CSP continues to use the annual amount throughout.
+
+Dividing profit by the days of the year never makes a trader's weekly
+earnings higher, so a carer's own award before the couple rule never falls.
+What a couple receives can. Where both partners care for the same person,
+one of them has the award. The model gives it to the partner with the larger
+award and, between equal awards, to one with a reported award, then the head,
+then the elder. A trader who now has an award can take the place of their
+partner, and a State Pension or another overlapping benefit then comes off
+it. The couple in the tests loses all of its £4,258.80 a year in this way. A
+real couple could choose the other partner.
 
 ## Coverage and other conditions
 

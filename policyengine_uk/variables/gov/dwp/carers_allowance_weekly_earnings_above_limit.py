@@ -2,8 +2,7 @@ from calendar import isleap
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
-from policyengine_uk.utils.formula_origin import calculated_by
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.dwp.carers_allowance_earnings import (
     carers_allowance_earnings,
     earnings_components,
@@ -21,9 +20,11 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
         "and trading profit over the days of the tax year. Regulation 5 of the "
         "Computation of Earnings Regulations disregards a fraction of a penny "
         "when that favours the claimant, and the model does so once, in the "
-        "weekly total. Any excess means the person is gainfully employed; "
-        "where the Budget 2026 earnings taper applies, the allowance tapers "
-        "away on it instead of stopping."
+        "weekly total. An annual net amount that is entered, or that a reform "
+        "works out in its own way, has no split between pay and profit, so "
+        "all of it is spread over 52 weeks. Any excess means the person is "
+        "gainfully employed; where the Budget 2026 earnings taper applies, the "
+        "allowance tapers away on it instead of stopping."
     )
     definition_period = YEAR
     unit = GBP
@@ -56,15 +57,11 @@ class carers_allowance_weekly_earnings_above_limit(Variable):
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.dwp.carers_allowance.earnings_limit
-        # A supplied or replaced annual amount has no split between pay and
-        # profit, so all of it is spread over 52 weeks.
-        name = "carers_allowance_earnings"
-        annual = person(name, period)
-        if (
-            is_supplied_input(person, name, period, annual)
-            or person.get_holder(name).variable.is_neutralized
-            or not calculated_by(person, name, period, carers_allowance_earnings)
-        ):
+        # An annual amount that is entered, or that a reform works out in its
+        # own way (a formula, defined_for, a sum, or nothing), has no split
+        # between pay and profit, so all of it is spread over 52 weeks.
+        if replaces_definition(person, carers_allowance_earnings, period):
+            annual = person("carers_allowance_earnings", period)
             weekly = exact_amount(annual) / WEEKS_IN_YEAR
         else:
             net, trading = earnings_components(person, period, parameters, weekly=True)

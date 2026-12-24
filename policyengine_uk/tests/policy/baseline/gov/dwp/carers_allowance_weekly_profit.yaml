@@ -160,3 +160,130 @@
   output:
     # £3900 / 52 + £4380 x 7 / 365 = £75 + £84 exactly.
     carers_allowance_weekly_earnings_above_limit: 8
+
+- name: Pay alone with both kinds of pension contribution can be a penny over the limit
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    country: ENGLAND
+    care_hours: 40
+    employment_income: 10422.76
+    employee_pension_contributions: 1042.28
+    personal_pension_contributions: 4098.20
+  output:
+    # £10422.76 - (£1042.28 + £4098.20) / 2 = £7852.52, and / 52 = £151.01.
+    carers_allowance_weekly_earnings_above_limit: 0.01
+    carers_allowance: 0
+
+# Two partners care for the same person, so one of them has the award. Equal
+# awards go to the head of the benefit unit, whose State Pension of £10,000
+# leaves nothing of £4,258.80.
+- name: A trader's new award can replace the award that a partner was paid
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 71
+        care_hours: 40
+        self_employment_income: 7852.52
+        state_pension: 10000
+      partner:
+        age: 60
+        care_hours: 40
+    benunits:
+      benunit:
+        members: [head, partner]
+    households:
+      household:
+        members: [head, partner]
+        country: ENGLAND
+  output:
+    carers_allowance_weekly_earnings_above_limit: [0, 0]
+    carers_allowance_pre_overlap: [4258.80, 0]
+    carers_allowance: [0, 0]
+
+- name: Partners who care for different people each keep their own award
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 71
+        care_hours: 40
+        self_employment_income: 7852.52
+        state_pension: 10000
+      partner:
+        age: 60
+        care_hours: 40
+    benunits:
+      benunit:
+        members: [head, partner]
+        partners_care_for_same_severely_disabled_person: false
+    households:
+      household:
+        members: [head, partner]
+        country: ENGLAND
+  output:
+    carers_allowance_pre_overlap: [4258.80, 4258.80]
+    carers_allowance: [0, 4258.80]
+
+# Universal Credit before Carer's Allowance: 12 x (£424.90 + £209.34) + £6,000 of
+# housing costs - 55% x £10,608.52 = £7,776.19 (no work allowance).
+# £10,608.52 x 7 / 365 = £203.45 a week, under the £204 limit. The award of
+# 52 x £86.45 comes off Universal Credit in full, and it is taxable:
+# 20% x (£10,608.52 + £4,495.40 - £12,570) = £506.78.
+- name: A trader's new award on Universal Credit brings income tax and no more money
+  period: 2026
+  absolute_error_margin: 0.006
+  input:
+    people:
+      trader:
+        age: 45
+        care_hours: 40
+        self_employment_income: 10608.52
+    benunits:
+      benunit:
+        members: [trader]
+        would_claim_uc: true
+        uc_housing_costs_element: 6000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [trader]
+        country: ENGLAND
+        region: NORTH_WEST
+        council_tax: 0
+  output:
+    carers_allowance: 4495.40
+    income_tax: 506.78
+    universal_credit: 3280.79
+
+# The same trader with the year's profit spread over 52 weeks: £204.01 a week.
+- name: The same trader without the award keeps their Universal Credit and pays no tax
+  period: 2026
+  absolute_error_margin: 0.006
+  input:
+    people:
+      trader:
+        age: 45
+        care_hours: 40
+        self_employment_income: 10608.52
+        carers_allowance_earnings: 10608.52
+    benunits:
+      benunit:
+        members: [trader]
+        would_claim_uc: true
+        uc_housing_costs_element: 6000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [trader]
+        country: ENGLAND
+        region: NORTH_WEST
+        council_tax: 0
+  output:
+    carers_allowance: 0
+    income_tax: 0
+    universal_credit: 7776.19
