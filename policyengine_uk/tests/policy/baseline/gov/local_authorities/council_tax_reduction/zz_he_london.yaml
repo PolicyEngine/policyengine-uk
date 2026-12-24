@@ -1,0 +1,152 @@
+- name: Merton only liable partner has LCW
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 17
+        is_hbai_adult: true
+        employment_income: 12000
+        weekly_hours: 15
+      patient:
+        age: 21
+        is_hbai_adult: true
+        is_household_head: true
+        esa_contrib: 6000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [worker, patient]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [worker, patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction: 169.56
+
+- name: Merton PIP patient with ESA, nobody named
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        private_pension_income: 11000
+      patient:
+        age: 58
+        private_pension_income: 6000
+        has_own_esa_award: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [worker, patient]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [worker, patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction: 161.56
+
+- name: Merton PIP, older partner named
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        private_pension_income: 11000
+        is_council_tax_reduction_applicant: true
+      patient:
+        age: 58
+        private_pension_income: 6000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [worker, patient]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [worker, patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction: 161.56
+
+- name: Merton PIP, nobody named
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        private_pension_income: 11000
+      patient:
+        age: 58
+        private_pension_income: 6000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [worker, patient]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [worker, patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction: 827.16
+
+- name: Merton DLA, older partner named
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        private_pension_income: 11000
+        is_council_tax_reduction_applicant: true
+      patient:
+        age: 58
+        private_pension_income: 6000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [worker, patient]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [worker, patient]
+        country: ENGLAND
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction: 827.16
+
