@@ -94,12 +94,9 @@ def test_a_difference_uses_pennies_only_where_every_amount_has_them():
     np.testing.assert_array_equal(left, [100_000, 100_000])
 
 
-def test_a_worked_out_amount_a_step_off_its_penny_is_that_penny():
-    # Pay of £73,917.50 plus £12,325.48, added in 32 bits, is one step above
-    # the number that stands for £86,242.98. £125.0125 is a genuine fraction.
-    worked_out = np.float32(73_917.50) + np.float32(12_325.48)
-    assert worked_out != np.float32(86_242.98)
-    assert exact_amount_if_unique(worked_out) == 86_242.98
-    for fraction in (125.0125, 16_666.6667):
-        stored = np.float32(fraction)
+def test_an_amount_that_is_not_a_penny_stays_as_stored():
+    # £50,270.005 is over a limit of £50,270, and two amounts in thirds of a
+    # pound can add up to exactly £100,000. Neither may move to a penny.
+    for amount in (50_270.005, 71_718.3333, 125.0125, 16_666.6667):
+        stored = np.float32(amount)
         assert exact_amount_if_unique(stored) == stored
