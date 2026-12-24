@@ -199,3 +199,61 @@
     child_maintenance_service_assessed_route: UNREPORTED
     child_maintenance_service_shared_care_nights: -1
     child_maintenance_service_weekly_rate_available: false
+
+- name: "Case 18, a negative part of a relevant other child is not none."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: -0.1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+    child_maintenance_service_weekly_rate: 0
+
+- name: "Case 19, a number of qualifying children must be whole."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 156
+    child_maintenance_service_qualifying_children: 1.9
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_weekly_rate_available: false
+    child_maintenance_service_weekly_rate: 0
+
+- name: "Case 20, the basic rate needs whole numbers of children too."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 1.9
+    child_maintenance_service_relevant_other_children: 0
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+    child_maintenance_service_weekly_rate_available: false
+    child_maintenance_service_weekly_rate: 0
+
+- name: "Case 21, a negative part of a relevant other child on the basic rate."
+  period: 2026
+  absolute_error_margin: 0.001
+  relative_error_margin: 0
+  input:
+    child_maintenance_service_assessed_route: INCOME
+    child_maintenance_service_assessed_gross_weekly_income: 600
+    child_maintenance_service_qualifying_children: 2
+    child_maintenance_service_relevant_other_children: -0.1
+    country: "ENGLAND"
+  output:
+    child_maintenance_service_basic_rate_component_available: false
+    child_maintenance_service_weekly_rate_available: false
+    child_maintenance_service_weekly_rate: 0
