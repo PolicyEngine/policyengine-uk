@@ -331,7 +331,7 @@
     council_tax_reduction_working_age_adult_premiums: 0
 
 - name: A partner's award of Employment and Support Allowance does not take the premium away
-  # The model does not know who applies, so it asks for both to have an award.
+  # Nobody is named as the applicant, so the worker can apply.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -614,3 +614,279 @@
   output:
     council_tax_reduction_working_age_earnings_disregard: 1_040
     council_tax_reduction: 1_533.68
+
+# Who can apply. Only a person liable for the council tax can, and a partner under
+# 18 isn't liable (Local Government Finance Act 1992 s.6(5)). Without the premium
+# the couple keep 12,000 - 520 + 6,000 = 17,480 of income:
+#   Scotland: 2,000 - 20% * (17,480 - 150.15 * 52) = 65.56.
+#   Wales: 2,000 - 20% * (17,480 - 159.85 * 52) = 166.44.
+# is_hbai_adult says that neither of them is a dependent child.
+
+- name: Scotland, a partner aged 17 can't apply, so the only liable partner's limited capability for work rules the premium out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: &partner_aged_17
+        age: 17
+        is_hbai_adult: true
+        employment_income: 12_000
+        weekly_hours: 15
+      patient: &liable_patient_with_esa
+        age: 21
+        is_hbai_adult: true
+        is_household_head: true
+        esa_contrib: 6_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    is_couple: true
+    council_tax_reduction_liable_person: [false, true]
+    council_tax_reduction_applicant_has_limited_capability_for_work: true
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction_working_age_earnings_disregard: 520
+    council_tax_reduction: 65.56
+
+- name: Wales, a partner aged 17 can't apply, so the only liable partner's limited capability for work rules the premium out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *partner_aged_17
+      patient: *liable_patient_with_esa
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_applicant_has_limited_capability_for_work: true
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction_working_age_earnings_disregard: 520
+    council_tax_reduction: 166.44
+
+- name: Naming the only liable partner changes nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *partner_aged_17
+      patient:
+        <<: *liable_patient_with_esa
+        is_council_tax_reduction_applicant: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 65.56
+
+- name: Naming a partner aged 17 changes nothing, because they aren't liable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *partner_aged_17
+        is_council_tax_reduction_applicant: true
+      patient: *liable_patient_with_esa
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 65.56
+
+- name: Scotland, no premium either where the partner aged 17 is the patient
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *partner_aged_17
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      patient:
+        <<: *liable_patient_with_esa
+        would_receive_aa_or_dla_care_but_for_hospital_stay: false
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 65.56
+
+- name: The limited capability for work of a partner aged 17 doesn't take the premium away
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *partner_aged_17
+        has_own_esa_award: true
+      patient:
+        age: 21
+        is_hbai_adult: true
+        is_household_head: true
+        private_pension_income: 6_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    council_tax_reduction_applicant_has_limited_capability_for_work: false
+    council_tax_reduction_working_age_adult_premiums: 3_328
+    council_tax_reduction: 835.16
+
+# Personal Independence Payment in Wales. WSI 2013/3029 Sch 7 para 10(1)(a)(iv)
+# needs a stay by "the applicant", where (iii), on Attendance Allowance and
+# Disability Living Allowance, has "the applicant or the applicant's partner".
+# So the patient must be the applicant, and must not have limited capability for
+# work.
+
+- name: Wales, no premium where the applicant's partner is the patient and Personal Independence Payment stopped
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: &named_part_time_worker
+        <<: *part_time_worker
+        is_council_tax_reduction_applicant: true
+      patient: *patient_with_pension
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction_working_age_earnings_disregard: 520
+    council_tax_reduction: 166.44
+
+- name: Wales, the premium is due where the patient applies and Personal Independence Payment stopped
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *part_time_worker
+      patient:
+        <<: *patient_with_pension
+        is_council_tax_reduction_applicant: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 3_328
+    council_tax_reduction: 936.04
+
+- name: Wales, neither partner can bring the premium where the Personal Independence Payment patient has limited capability for work
+  # The patient is ruled out by para 10(8), and the worker isn't the patient.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *part_time_worker
+      patient:
+        <<: *patient_with_pension
+        has_own_esa_award: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_applicant_has_limited_capability_for_work: true
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 166.44
+
+- name: Wales, the worker's limited capability for work doesn't matter where the Personal Independence Payment patient can apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        <<: *part_time_worker
+        has_own_esa_award: true
+      patient: *patient_with_pension
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_applicant_has_limited_capability_for_work: false
+    council_tax_reduction_working_age_adult_premiums: 3_328
+
+- name: Wales, a Personal Independence Payment patient aged 17 can't apply, so there is no premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: &liable_worker_aged_21
+        age: 21
+        is_hbai_adult: true
+        is_household_head: true
+        employment_income: 12_000
+        weekly_hours: 15
+      patient: &patient_aged_17
+        age: 17
+        is_hbai_adult: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    is_couple: true
+    council_tax_reduction_working_age_adult_premiums: 0
+
+- name: Scotland, a patient aged 17 brings their liable partner the premium
+  # SSI 2021/249 Sch 1 para 12(1)(a)(iii) to (iiic) cover the partner's stay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *liable_worker_aged_21
+      patient: *patient_aged_17
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 3_328
+
+- name: Wales, a partner's stay counts where Disability Living Allowance care stopped, whoever applies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *named_part_time_worker
+      patient:
+        age: 58
+        private_pension_income: 6_000
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 3_328
+    council_tax_reduction: 936.04
+
+- name: Scotland, a partner's stay counts whichever payment stopped and whoever applies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *named_part_time_worker
+      patient: *patient_with_pension
+    benunits:
+      benunit: *couple_claims_council_tax_reduction_only
+    households:
+      household: *scottish_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 3_328
+    council_tax_reduction: 835.16

@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
-    working_age_applicant_or_partner,
+    applicants_with_hospital_premium,
+    possible_applicants,
 )
 
 
@@ -23,32 +24,33 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
         "premium that is due on other grounds. "
         "Enter it where it is known. Otherwise the model takes it from the "
         "applicant's own award of Employment and Support Allowance "
-        "(has_own_esa_award). Where is_council_tax_reduction_applicant does not "
-        "say which partner applies, a couple counts only where both have an "
-        "award. An applicant who has only National Insurance credits for "
-        "limited capability for work needs this input, because the same "
-        "credits also cover weeks of statutory sick pay."
+        "(has_own_esa_award). Only a person liable for the council tax can "
+        "apply. Where is_council_tax_reduction_applicant does not name one, a "
+        "couple may choose. The model then looks at each liable partner whose "
+        "application would meet the premium's hospital condition, or at each "
+        "liable partner if there is none, and the answer is yes only where all "
+        "of them have an award. An applicant who has only National Insurance "
+        "credits for limited capability for work needs this input, because the "
+        "same credits also cover weeks of statutory sick pay."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/12",
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/10/2022-03-31",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/10",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/13/paragraph/1",
         "https://www.legislation.gov.uk/uksi/2012/2886/appendix/3/regulation/10/made",
         "https://www.legislation.gov.uk/ukpga/2007/5/section/1",
     )
 
     def formula(benunit, period, parameters):
-        person = benunit.members
-        applicant_or_partner = working_age_applicant_or_partner(person, period)
-        named = (
-            applicant_or_partner
-            & person("council_tax_reduction_liable_person", period)
-            & person("is_council_tax_reduction_applicant", period)
+        with_premium = applicants_with_hospital_premium(benunit, period)
+        applicant = where(
+            benunit.project(benunit.any(with_premium)),
+            with_premium,
+            possible_applicants(benunit, period),
         )
-        one_named = benunit.project(benunit.sum(named) == 1)
-        applicant = applicant_or_partner & (named | ~one_named)
-        has_award = applicant & person("has_own_esa_award", period)
+        has_award = applicant & benunit.members("has_own_esa_award", period)
         return benunit.any(has_award) & (
             benunit.sum(has_award) == benunit.sum(applicant)
         )
