@@ -221,6 +221,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # itself must delete them too, or use extend_single_year_dataset; otherwise the
 # copy keeps the earlier year's value. Unused annual allowance comes from a
 # moving window of three prior tax years (Finance Act 2004 s. 228A) (#2523).
+# The assessment phase of an ESA award usually lasts 13 weeks, so a person in it
+# one year is not assumed to be in it the next (#2004).
 # A Childcare Grant assessment applies to one academic year. Without a
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
@@ -235,6 +237,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "bsp_standard_instalments",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "is_in_esa_assessment_phase",
         "jsa_contrib_assessed_payable_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",

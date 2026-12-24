@@ -90,12 +90,16 @@ def is_on_legacy_income_related_benefit(person, period):
 
 
 def lives_elsewhere(person, period):
-    """Whether someone listed in the household no longer lives there. A
-    patient for more than 52 weeks is "not residing with" the claimant (HB
-    Regs 2006 reg 74(7)(f); CTR Sch 1 para 8(7)(d)) and does not normally
-    live in the accommodation (UC Regs 2013 Sch 4 paras 9(2) and 11(6)). No
-    deduction is due for them, and they need no bedroom."""
-    return person("is_hospital_patient_for_over_52_weeks", period)
+    """Whether someone listed in the household has their home somewhere else.
+    A patient for more than 52 weeks is "not residing with" the claimant (HB
+    Regs 2006 reg 74(7)(f); CTR Sch 1 para 8(7)(d)), and another person may
+    stay there while their "normal home is elsewhere" (reg 74(7)(a); para
+    8(7)(a)). Neither normally lives in the accommodation (UC Regs 2013 Sch 4
+    paras 9(2) and 11(6)). No deduction is due for them, and they need no
+    bedroom."""
+    return person("is_hospital_patient_for_over_52_weeks", period) | person(
+        "has_normal_home_elsewhere", period
+    )
 
 
 def deduction_per_family(benunit, period, deductions, both_members_of_couple):

@@ -16,16 +16,18 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
         "Modelled exemptions: a full-time student (SI 2006/213 reg 74(7)(c)-(e); "
         "SI 2006/214 reg 55(7)(e)); a non-dependant on State Pension Credit "
         "(reg 74(10); reg 55(9)); and a non-dependant under 25 on Income "
-        "Support or income-based JSA, or entitled to Universal Credit "
+        "Support, income-based JSA or income-related ESA in its assessment "
+        "phase (is_in_esa_assessment_phase), or entitled to Universal Credit "
         "calculated on no earned income (reg 74(8); reg 55(8)); the "
         "claimant's son, daughter or step-child who is away on armed forces "
         "operations (reg 74(7)(g); reg 55(7)(g); "
-        "is_away_on_armed_forces_operations); and a hospital patient of more "
+        "is_away_on_armed_forces_operations); a hospital patient of more "
         "than 52 weeks (reg 74(7)(f); reg 55(7)(f); "
-        "is_hospital_patient_for_over_52_weeks). Not modelled: "
-        "a working student's summer vacation (reg 74(7)(d)), under-25s on "
-        "assessment-phase income-related ESA (no ESA group input), youth "
-        "training allowances, a normal home elsewhere, and absence in prison."
+        "is_hospital_patient_for_over_52_weeks); and someone whose normal "
+        "home is elsewhere (reg 74(7)(a); reg 55(7)(a); "
+        "has_normal_home_elsewhere). Not modelled: "
+        "a working student's summer vacation (reg 74(7)(d)), youth training "
+        "allowances, and absence in prison."
     )
     definition_period = YEAR
     reference = (
@@ -39,12 +41,18 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
         full_time_student = is_full_time_student_non_dep(person, period)
-        # IS, income-based JSA and SPC count for the person they are payable
-        # to (reg 2(1), (3)); Universal Credit for both joint claimants.
+        # IS, income-based JSA, income-related ESA and SPC count for the
+        # person they are payable to (reg 2(1), (3), (3A)); Universal Credit
+        # for both joint claimants.
         on_pension_credit = person("is_on_pension_credit", period)
         on_legacy_income_related_benefit = person(
             "is_on_income_support", period
         ) | person("is_on_income_based_jsa", period)
+        # Reg 74(8)(a), pension-age reg 55(8): only an award with no support
+        # component, for someone outside the work-related activity group.
+        on_assessment_phase_esa = person("is_on_income_related_esa", period) & person(
+            "is_in_esa_assessment_phase", period
+        )
         # Read entitlement before the cap and debt deductions for the claimants
         # the award assesses. DWP can reduce the payment to nil while
         # entitlement still qualifies for the exemption.
@@ -74,6 +82,7 @@ class housing_benefit_non_dep_deduction_exempt(Variable):
                 under_age_limit
                 & (
                     on_legacy_income_related_benefit
+                    | on_assessment_phase_esa
                     | universal_credit_without_earned_income
                 )
             )

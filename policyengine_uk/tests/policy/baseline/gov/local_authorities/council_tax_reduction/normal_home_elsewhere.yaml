@@ -1,0 +1,119 @@
+# Council Tax Reduction makes no deduction for a non-dependant whose normal
+# home is elsewhere: SI 2012/2885 Sch 1 para 8(7)(a) (England, pension age),
+# SSI 2012/319 reg 48(7)(a) and SSI 2021/249 reg 90(7)(a) (Scotland), WSI
+# 2013/3029 Sch 1 para 3(7)(a) and Sch 6 para 5(7)(a) (Wales), Merton para
+# 30(7)(a), Kingston upon Thames para 30A(7)(a), Newham para 30B(7)(a) and
+# Oxford para 47. Westminster's published scheme describes a non-dependant as
+# an adult living with the claimant.
+#
+# The daughter earns 600 a week. Living there she would bring 13.30 a week in
+# England, 13.90 in Scotland and 16.80 in Wales in 2026-27.
+
+- name: England's pension-age scheme makes no deduction for a daughter whose normal home is elsewhere
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pensioner_and_daughter
+    people:
+      parent:
+        age: 70
+      daughter:
+        age: 40
+        council_tax_reduction_non_dep_gross_income: 31_200
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        has_normal_home_elsewhere: true
+    benunits:
+      parent_unit:
+        members: [parent]
+      daughter_unit:
+        members: [daughter]
+        would_claim_uc: false
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households:
+      home: &english_home
+        members: [parent, daughter]
+        country: ENGLAND
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Scotland makes no deduction for the daughter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pensioner_and_daughter
+    households:
+      home:
+        <<: *english_home
+        country: SCOTLAND
+        local_authority: GLASGOW_CITY
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Wales makes no deduction for the daughter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pensioner_and_daughter
+    households:
+      home:
+        <<: *english_home
+        country: WALES
+        local_authority: CARDIFF
+  output:
+    council_tax_reduction_non_dep_deduction_exempt: [false, true]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: Merton makes no deduction for a son whose normal home is elsewhere
+  # At home, 13.30 * 52 = 691.60 on 30,000 / 52 = 576.92 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &merton_parent_and_son
+    people:
+      parent:
+        age: 45
+        is_household_head: true
+        is_claimant_or_partner: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        employment_income: 30_000
+        weekly_hours: 37.5
+        has_normal_home_elsewhere: true
+    benunits:
+      family:
+        members: [parent, son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: true
+    households:
+      home: &merton_home
+        members: [parent, son]
+        country: ENGLAND
+        local_authority: MERTON
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    merton_council_tax_reduction_non_dep_deductions: 0
+    council_tax_reduction: 1_800
+
+- name: Oxford makes no deduction for the same son
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *merton_parent_and_son
+    households:
+      home:
+        <<: *merton_home
+        local_authority: OXFORD
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    oxford_council_tax_reduction_non_dep_deductions: 0
+    council_tax_reduction: 1_800

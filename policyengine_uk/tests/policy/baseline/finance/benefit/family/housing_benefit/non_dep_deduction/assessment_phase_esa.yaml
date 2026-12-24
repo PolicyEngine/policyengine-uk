@@ -1,0 +1,72 @@
+# HB reg 74(8)(a) and pension-age reg 55(8): no deduction for a non-dependant
+# under 25 on income-related ESA whose award has no support component and who is
+# not in the work-related activity group, which is the assessment phase.
+#
+# The lowest deduction in 2018-19 is 15.25 a week, 793 a year. The son's ESA is
+# the 2018-19 rate for a single person under 25: 57.90 * 52 = 3,010.80.
+
+- name: A claimant keeps full Housing Benefit while a son of 22 is in the ESA assessment phase
+  period: 2018
+  absolute_error_margin: 0.01
+  input: &council_tenant
+    people:
+      claimant:
+        age: 45
+        is_household_head: true
+      son:
+        age: 22
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_in_esa_assessment_phase: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+        would_claim_uc: false
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+        universal_credit_pre_benefit_cap: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+        child_benefit: 0
+        income_support: 0
+        jsa_income: 0
+        esa_income: 3_010.80
+        pension_credit: 0
+    households:
+      home:
+        members: [claimant, son]
+        region: SOUTH_EAST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_000
+  output:
+    is_on_income_related_esa: [false, true]
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    housing_benefit_non_dep_deductions: [0, 0]
+    housing_benefit: [5_000, 0]
+
+- name: The same son brings the lowest deduction once the assessment phase ends
+  # 5,000 - 793 = 4,207.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    <<: *council_tenant
+    people:
+      claimant:
+        age: 45
+        is_household_head: true
+      son:
+        age: 22
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_in_esa_assessment_phase: false
+  output:
+    is_on_income_related_esa: [false, true]
+    housing_benefit_non_dep_deduction_exempt: [false, false]
+    housing_benefit_non_dep_deductions: [793, 0]
+    housing_benefit: [4_207, 0]

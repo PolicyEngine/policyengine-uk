@@ -1,0 +1,167 @@
+# A claimant's daughter stays during the week for work, and her normal home is
+# elsewhere. There is no deduction for her: HB reg 74(7)(a), pension-age reg
+# 55(7)(a), and NI regs 72(7)(a) and 53(7)(a). She does not occupy the dwelling
+# as her home, so she has no bedroom (reg 13D(3) and (12)). In Universal Credit
+# she does not normally live in the accommodation, so she is not a
+# non-dependant (UC Regs 2013 Sch 4 para 9(2)).
+
+- name: A pension-age claimant has no deduction for a daughter whose normal home is elsewhere
+  # The daughter earns 31,200 / 52 = 600 a week, in the 2026-27 band from 485,
+  # 119.85 a week (6,232.20 a year). Rent is 160 a week, below the Maidstone
+  # one-bedroom rate of 172.60. Income is set to nil, as it is for a claimant
+  # on Guarantee Credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pension_age_claimant
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+      daughter:
+        age: 40
+        employment_income: 31_200
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        has_normal_home_elsewhere: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+        housing_benefit_eligible: true
+        would_claim_housing_benefit: true
+        housing_benefit_applicable_amount: 0
+        housing_benefit_applicable_income: 0
+      daughter_unit:
+        members: [daughter]
+        would_claim_uc: false
+        would_claim_housing_benefit: false
+        universal_credit_pre_benefit_cap: 0
+        child_tax_credit: 0
+        working_tax_credit: 0
+        child_benefit: 0
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households:
+      home:
+        members: [claimant, daughter]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 8_320
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [1, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    housing_benefit_non_dep_deductions: [0, 0]
+    housing_benefit: [8_320, 0]
+
+- name: The same daughter living at home brings the deduction and a bedroom
+  # 8,320 - 6,232.20 = 2,087.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_age_claimant
+    people:
+      claimant:
+        age: 70
+        is_household_head: true
+      daughter:
+        age: 40
+        employment_income: 31_200
+        weekly_hours: 40
+        current_education: NOT_IN_EDUCATION
+        has_normal_home_elsewhere: false
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 1]
+    housing_benefit_non_dep_deduction_exempt: [false, false]
+    housing_benefit_non_dep_deductions: [6_232.20, 0]
+    housing_benefit: [2_087.80, 0]
+
+- name: Northern Ireland makes no deduction for the daughter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension_age_claimant
+    households:
+      home:
+        members: [claimant, daughter]
+        region: NORTHERN_IRELAND
+        brma: BELFAST
+        tenure_type: RENT_PRIVATELY
+        rent: 5_000
+  output:
+    housing_benefit_non_dep_deduction_exempt: [false, true]
+    housing_benefit_non_dep_deductions: [0, 0]
+
+- name: A single renter aged 30 keeps the one-bedroom rate in Housing Benefit while a sister stays
+  # Reg 74(7)(a) speaks of a non-dependant who "resides with the claimant", so
+  # reg 13D(2)(a)(i) does not give the shared accommodation rate. In Universal
+  # Credit she is not a non-dependant, so Sch 4 paras 27 and 28 give it.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        is_household_head: true
+      sister:
+        age: 33
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        has_normal_home_elsewhere: true
+    benunits:
+      claimant_unit:
+        members: [claimant]
+      sister_unit:
+        members: [sister]
+        would_claim_uc: false
+    households:
+      home:
+        members: [claimant, sister]
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+        tenure_type: RENT_PRIVATELY
+        rent: 5_000
+  output:
+    housing_benefit_has_non_dependant: [true, false]
+    housing_benefit_LHA_allowed_bedrooms: [1, 1]
+    housing_benefit_LHA_category: [B, A]
+    LHA_category: [A, A]
+
+- name: Universal Credit makes no housing cost contribution and gives no bedroom for the daughter
+  # The rent is below the one-bedroom rate. 424.90 * 12 + 6,000 = 11,098.80.
+  # The contribution would be 96.55 * 12 = 1,158.60.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      daughter:
+        age: 40
+        is_claimant_or_partner: true
+        employment_income: 31_200
+        has_normal_home_elsewhere: true
+    benunits:
+      renter_family:
+        members: [renter]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      daughter_family:
+        members: [daughter]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, daughter]
+        rent: 6_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    LHA_allowed_bedrooms: [1, 1]
+    lha_renter_has_non_dependant: [false, false]
+    uc_non_dep_deductions: [0, 0]
+    uc_housing_costs_element: [6_000, 0]
+    universal_credit: [11_098.80, 0]

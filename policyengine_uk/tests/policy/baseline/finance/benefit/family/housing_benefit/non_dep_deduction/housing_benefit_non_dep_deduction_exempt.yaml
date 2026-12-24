@@ -87,7 +87,43 @@
     esa_income: 1_000
   output:
     # reg 74(8)(a) exempts only ESA(IR) without the support component and
-    # outside the work-related activity group; the model has no ESA group input.
+    # outside the work-related activity group: the assessment phase
+    # (is_in_esa_assessment_phase), which is false unless supplied.
+    housing_benefit_non_dep_deduction_exempt: false
+
+- name: Assessment-phase income-related ESA under 25 is exempt
+  period: 2018
+  input:
+    age: 24
+    would_claim_uc: false
+    current_education: NOT_IN_EDUCATION
+    esa_income: 1_000
+    is_in_esa_assessment_phase: true
+  output:
+    is_on_income_related_esa: true
+    housing_benefit_non_dep_deduction_exempt: true
+
+- name: Assessment-phase income-related ESA at 25 is not exempt
+  period: 2018
+  input:
+    age: 25
+    would_claim_uc: false
+    current_education: NOT_IN_EDUCATION
+    esa_income: 1_000
+    is_in_esa_assessment_phase: true
+  output:
+    housing_benefit_non_dep_deduction_exempt: false
+
+- name: The assessment phase without an income-related award does not exempt
+  # Someone on new-style ESA only is not on income-related ESA.
+  period: 2018
+  input:
+    age: 24
+    would_claim_uc: false
+    current_education: NOT_IN_EDUCATION
+    esa_income: 0
+    is_in_esa_assessment_phase: true
+  output:
     housing_benefit_non_dep_deduction_exempt: false
 
 - name: Universal Credit without earned income under 25 is exempt
