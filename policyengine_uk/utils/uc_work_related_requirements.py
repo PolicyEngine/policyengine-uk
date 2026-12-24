@@ -32,3 +32,19 @@ def other_member_of_single_claim(person, period):
     return person("uc_is_ineligible_partner", period) & person.benunit(
         "uc_member_of_couple_claims_as_single_person", period
     )
+
+
+def award_includes_lcwra_element(benunit, period):
+    """Whether an award includes the element for limited capability for work
+    and work-related activity (LCWRA), whatever the element's amount."""
+    person = benunit.members
+    # Reg. 27(1): the element is "in respect of the fact that a claimant
+    # has limited capability for work and work-related activity".
+    claimant = person(
+        "is_uc_assessed_claimant", period
+    ) & ~other_member_of_single_claim(person, period)
+    limited_capability = claimant & person("uc_limited_capability_for_WRA", period)
+    # Reg. 27(4)(a): "In the case of joint claimants, where each of them
+    # has limited capability for work and work-related activity, the
+    # award is only to include one LCWRA element".
+    return benunit.any(limited_capability)

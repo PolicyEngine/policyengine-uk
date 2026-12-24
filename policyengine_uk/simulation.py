@@ -420,6 +420,10 @@ class Simulation(CoreSimulation):
     # rebalancing worked out the health elements it stores. The next outermost
     # calculation works them out again (uc_reform.refresh_rebalanced_awards).
     _rebalanced_awards_stale: bool = False
+    # The (branch, period) of each Universal Credit new-claimant status that
+    # the rebalancing drew for data that supplies none. A status stored there
+    # by other code takes its slot off (_record_input).
+    _drawn_new_claimant_statuses: frozenset = frozenset()
 
     def __init__(
         self,
@@ -877,6 +881,8 @@ class Simulation(CoreSimulation):
 
     def build_from_populations(self, populations) -> None:
         previous = getattr(self, "populations", {})
+        maker = populations[self.tax_benefit_system.person_entity.key].simulation
+        drawn = getattr(maker, "_drawn_new_claimant_statuses", frozenset())
         previous_holders = {
             name: holder
             for population in previous.values()
@@ -896,6 +902,7 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        self._drawn_new_claimant_statuses = drawn
         unchanged = {
             name
             for population in populations.values()
@@ -1199,6 +1206,14 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        # Whatever stored this input, a holder's own set_input included, it
+        # replaced any value of the model's there, even an equal one. Code
+        # that stores a model value records it afterwards.
+        model_values = getattr(self, "_model_values", None)
+        if model_values:
+            model_values.pop((variable, branch, period), None)
+        if variable == "uc_receives_new_claimant_health_element":
+            self._drawn_new_claimant_statuses -= {(branch, period)}
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
