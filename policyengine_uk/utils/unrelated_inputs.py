@@ -232,6 +232,19 @@ def unrelated_rows(holder, period, branch_name):
     return omissions.get((holder._branch_storing(period, branch_name), period))
 
 
+def people_not_given(simulation, variable_name, period):
+    """The people in households a situation gave no value for the input the
+    engine reads, or None if it covers everyone."""
+    holder = simulation.get_holder(variable_name)
+    missing = unrelated_rows(holder, period, simulation.branch_name)
+    if missing is None:
+        return None
+    rows = _household_of_rows(simulation, holder.population.entity.key)
+    households = np.zeros(simulation.populations["household"].count, dtype=bool)
+    households[rows[missing]] = True
+    return households[_household_of_rows(simulation, "person")]
+
+
 def has_omissions(holder) -> bool:
     return bool(getattr(holder, ATTRIBUTE, None))
 
