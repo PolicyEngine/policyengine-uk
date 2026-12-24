@@ -1,4 +1,4 @@
-description: Income-based Jobseeker's Allowance for persons aged over 25.
+description: Income-based Jobseeker's Allowance for persons aged 25 or over.
 values:
   # 2023-24 to 2026-27: DWP Benefit and pension rates (gov.uk), each
   # year's rate as listed in that year's publication.
@@ -16,7 +16,7 @@ values:
   2026-04-01: 95.55
 metadata:
   period: week
-  label: Income-based JSA (over 25)
+  label: Income-based JSA (25 or over)
   uprating: gov.benefit_uprating_cpi
   unit: currency-GBP
   reference:
