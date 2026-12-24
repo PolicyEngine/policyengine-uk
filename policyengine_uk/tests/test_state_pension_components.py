@@ -51,7 +51,9 @@ def person_table(people: list, ages=None) -> pd.DataFrame:
     )
 
 
-def year_dataset(people: list, year: int, ages=None) -> UKSingleYearDataset:
+def year_dataset(
+    people: list, year: int, ages=None, *, person_inputs=None
+) -> UKSingleYearDataset:
     """One person per household."""
     ids = np.arange(len(people))
     household = pd.DataFrame(
@@ -65,16 +67,18 @@ def year_dataset(people: list, year: int, ages=None) -> UKSingleYearDataset:
         }
     )
     return UKSingleYearDataset(
-        person=person_table(people, ages),
+        person=person_table(people, ages).assign(**(person_inputs or {})),
         benunit=pd.DataFrame({"benunit_id": ids}),
         household=household,
         fiscal_year=year,
     )
 
 
-def projected_simulation(people: list) -> Microsimulation:
+def projected_simulation(people: list, *, person_inputs=None) -> Microsimulation:
     """Data for 2024-25, projected forward as survey data is: ages held fixed."""
-    return Microsimulation(dataset=year_dataset(people, DATA_YEAR))
+    return Microsimulation(
+        dataset=year_dataset(people, DATA_YEAR, person_inputs=person_inputs)
+    )
 
 
 def flat_rates(sim, year: int) -> dict:
@@ -261,6 +265,32 @@ def test_unchanged_type_splits_at_its_own_flat_rate(person, pension_type):
         total = sum(calculate(sim, v, year)[0] for v in COMPONENTS)
         assert total == approx(uprated_reported(sim, year, pension_type, weekly))
         assert calculate(sim, "state_pension_age_addition", year)[0] == addition
+
+
+@pytest.mark.parametrize(
+    "share, addon, expected",
+    [(0.8, 33.90, 2_676.11), (0.6, 67.80, 2_718.42)],
+)
+def test_projected_state_pension_split_changes_pension_credit(share, addon, expected):
+    # Both splits pay £169.50 a week in 2024. In 2025 the full basic rate
+    # rises to £176.45 and additional pension rises by 1.7% (SI 2025/295
+    # art 4(2)-(3)). Neither pension reaches the £198.27 Savings Credit
+    # threshold (State Pension Credit Act 2002 s 3, State Pension Credit
+    # Regulations 2002 reg 7). The guarantee pays the single rate less
+    # pension income (Act s 2(2)(b), reg 6(1)(b)).
+    # 52 × (£227.10 − 0.8 × £176.45 − £33.90 × 1.017) = £2,676.11
+    # 52 × (£227.10 − 0.6 × £176.45 − £67.80 × 1.017) = £2,718.42
+    sim = projected_simulation(
+        [{"age": 75, "male": True, "months": 3, "weekly": 169.50}],
+        person_inputs={
+            "state_pension_split_type": "BASIC",
+            "state_pension_flat_share": share,
+            "state_pension_addon_weekly_base": addon,
+        },
+    )
+    sim.set_input("would_claim_pc", 2025, [True])
+    award = calculate(sim, "pension_credit", 2025)[0]
+    assert award == pytest.approx(expected, abs=0.01)
 
 
 def test_nothing_is_paid_once_the_record_falls_below_state_pension_age():
@@ -931,6 +961,105 @@ def test_dated_reform_after_the_data_year_is_unchanged_by_the_baseline_split():
     assert calculate(sim, "state_pension", 2027)[0] == approx(
         expected["flat"] + expected["additional"]
     )
+
+
+@pytest.mark.parametrize("composition", ["singletons", "married_pairs"])
+@pytest.mark.parametrize("cap", [2.261527994036541e-210, 0.0], ids=["tiny", "zero"])
+def test_tiny_new_cap_constructor_preserves_public_components(cap, composition):
+    """A finite cap must stay finite through public counterfactual construction.
+
+    These are the original finite records from the rate-reform property failure,
+    also paired into lawful married benefit units. All are below State Pension
+    age; changing the flat rate must leave the seven-year add-on oracle intact.
+    """
+    people = [
+        {"age": 55, "weekly": 200.0, "male": True, "months": 1.5848689724912486e-117},
+        {"age": 58, "weekly": 0.0, "male": True, "months": 0.0},
+        {"age": 55, "weekly": 0.0, "male": False, "months": 0.0},
+        {"age": 55, "weekly": 0.0, "male": False, "months": 0.0},
+    ]
+
+    def dataset():
+        person = person_table(people)
+        ids = np.arange(len(people))
+        if composition == "married_pairs":
+            person["person_benunit_id"] = [0, 0, 1, 1]
+            person["person_household_id"] = [0, 0, 1, 1]
+            person["marital_status"] = "MARRIED"
+            ids = np.arange(2)
+        benunit = pd.DataFrame({"benunit_id": ids})
+        if composition == "married_pairs":
+            benunit["is_married"] = True
+        household = pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": np.ones(len(ids)),
+                "region": "LONDON",
+                "tenure_type": "OWNED_OUTRIGHT",
+                "rent": 0.0,
+                "council_tax": 0.0,
+            }
+        )
+        return UKSingleYearDataset(
+            person=person, benunit=benunit, household=household, fiscal_year=DATA_YEAR
+        )
+
+    baseline = Microsimulation(dataset=dataset())
+    reform = {
+        BSP: {"2000-01-01.2100-12-31": 0.0},
+        NSP: {"2000-01-01.2100-12-31": cap},
+    }
+    reformed = Microsimulation(dataset=dataset(), reform=reform)
+    for year in YEARS:
+        assert np.allclose(
+            calculate(reformed, "additional_state_pension", year),
+            calculate(baseline, "additional_state_pension", year),
+            rtol=1e-12,
+            atol=1e-9,
+        ), year
+        for variable in COMPONENTS + ["state_pension", "net_income"]:
+            assert np.all(np.isfinite(calculate(reformed, variable, year))), variable
+        assert np.all(calculate(reformed, "state_pension", year) == 0)
+        # The married pairs reach the Marriage Allowance election, whose
+        # branches hold net income.
+        spouses = calculate(reformed, "is_marriage_allowance_spouse", year)
+        assert np.all(spouses == (composition == "married_pairs"))
+
+
+@pytest.mark.parametrize("cap", [2.261527994036541e-210, 0.0], ids=["tiny", "zero"])
+def test_tiny_basic_cap_constructor_preserves_positive_add_on(cap):
+    """A BASIC pensioner's positive add-on survives a tiny or zero flat rate.
+
+    The report contains the 25p age addition under SSCBA 1992 s. 79. The
+    £80.25 above the £169.50 basic rate and the age addition follows
+    September CPI even when the reformed basic rate is tiny or zero.
+    """
+    person = {"age": 90, "male": True, "months": 3, "weekly": 250}
+    baseline = projected_simulation([person])
+    reformed = Microsimulation(
+        dataset=year_dataset([person], DATA_YEAR),
+        reform={BSP: {"2000-01-01.2100-12-31": cap}},
+    )
+    for year in YEARS:
+        additional = calculate(reformed, "additional_state_pension", year)
+        assert np.all(additional > 0)
+        assert np.allclose(
+            additional,
+            calculate(baseline, "additional_state_pension", year),
+            rtol=1e-12,
+            atol=1e-9,
+        ), year
+        assert additional[0] == approx(
+            (250 - 0.25 - LEGISLATED[(DATA_YEAR, "BASIC")])
+            * WEEKS_IN_YEAR
+            * add_on_uprating(reformed, year)
+        )
+        for variable in COMPONENTS + ["state_pension", "net_income"]:
+            assert np.all(np.isfinite(calculate(reformed, variable, year))), variable
+        assert calculate(reformed, "new_state_pension", year)[0] == 0
+        assert calculate(reformed, "basic_state_pension", year)[0] == pytest.approx(
+            cap * WEEKS_IN_YEAR, abs=0.01
+        )
 
 
 # The age addition (PolicyEngine/policyengine-uk#2139).

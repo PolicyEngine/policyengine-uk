@@ -1180,8 +1180,10 @@ def publishable_guard(guard: dict) -> dict:
     no count and no share. A count of households where the check could not
     hold a head (``households_not_held``) below ``MIN_CELL`` goes too.
     Messages already say "fewer than 10". The heads the check could not hold
-    (``heads_not_held``) and the ``not_finite`` flags hold no figures, so
-    they stay.
+    (``heads_not_held``, ``heads_not_held_at_baseline``) and the
+    ``not_finite`` flags hold no figures, so they stay. A count below
+    ``MIN_CELL`` of households where a variable is not finite at baseline
+    (``not_finite_at_baseline``) goes too.
     """
     out = dict(guard)
     components = []
@@ -1226,8 +1228,9 @@ def publishable_guard(guard: dict) -> dict:
         row = dict(row)
         if small(units.get(row.get("variable")) or 0):
             row["coefficient"] = None
-            # A container that is not finite has a detail with no figures.
-            if row.get("status") != "pass" and not row.get("not_finite"):
+            # A container that is not finite, or a double count the check
+            # skipped, has a detail with no figures.
+            if row.get("status") == "fail" and not row.get("not_finite"):
                 row["detail"] = (
                     f"{row['contained_in']} no longer moves one for one with "
                     f"{row['variable']} (fewer than {MIN_CELL} units): the model "
@@ -1237,7 +1240,56 @@ def publishable_guard(guard: dict) -> dict:
         double_counts.append(row)
     if "double_counts" in guard:
         out["double_counts"] = double_counts
+    if "not_finite_at_baseline" in guard:
+        out["not_finite_at_baseline"] = [
+            {
+                **item,
+                "households": None if small(item["households"]) else item["households"],
+            }
+            for item in guard["not_finite_at_baseline"]
+        ]
     return out
+
+
+def component_guard_diagnostic(row: Mapping, partition: Partition) -> dict:
+    """A failed component's public identifiers and suppressed aggregate counts.
+
+    This is an assertion message, not a change to the guard's verdict. Only
+    plain strings from the trusted partition and fixed enums may be printed;
+    values from unrecognised types are never coerced or represented.
+    """
+    components = set(partition.component_variables())
+    totals = set(partition.totals)
+    heads = {head.variable for head in partition.heads} | totals
+
+    def public_identifier(value, allowed):
+        return value if type(value) is str and value in allowed else "unknown"
+
+    def public_count(value):
+        # counted_once creates built-in integer counts; reject booleans,
+        # subclasses and other objects without invoking their conversions.
+        if type(value) is not int or value < 0 or small(value):
+            return None
+        return value
+
+    row = row if type(row) is dict else {}
+    problems = row.get("problems")
+    problems = problems if type(problems) in (list, tuple) else ()
+    kinds = {"own_head", "contains", "moves", "rises", "model_total"}
+    return {
+        "variable": public_identifier(row.get("variable"), components),
+        "status": public_identifier(row.get("status"), {"pass", "fail", "skipped"}),
+        "problems": [
+            {
+                "total": public_identifier(problem.get("total"), totals),
+                "head": public_identifier(problem.get("head"), heads),
+                "kind": public_identifier(problem.get("kind"), kinds),
+                "households": public_count(problem.get("households")),
+            }
+            for problem in problems
+            if type(problem) is dict
+        ],
+    }
 
 
 def record_guard_checks(rec: Recorder, guard: dict) -> None:
@@ -1283,10 +1335,21 @@ def record_guard_checks(rec: Recorder, guard: dict) -> None:
         rec.check(
             f"double_count_present:{result['variable']}",
             f"{result['variable']} is still contained in {result['contained_in']}",
-            result["status"] == "pass",
+            None if result["status"] == "skipped" else result["status"] == "pass",
             result["detail"],
             section="counted_once",
         )
+    # A variable not finite at baseline fails a finite: check, which blocks
+    # whatever the base did: its own for a head, else finite:metrics.
+    for item in guard.get("not_finite_at_baseline") or []:
+        detail = f"{fiscal_year_label(guard['year'])}: {item['message']}"
+        scope = f"counted_once:{guard['year']}:{item['variable']}"
+        if item["head"] is None:
+            check_id, label = "finite:metrics", "Every reported figure is finite"
+        else:
+            check_id = f"finite:{item['head']}"
+            label = f"{item['label']} is finite for every unit"
+        rec.check(check_id, label, False, detail, section="finite", scope=scope)
     if "reset_reproduces_baseline" in guard:
         rec.check(
             "counted_once:reset_reproduces_baseline",

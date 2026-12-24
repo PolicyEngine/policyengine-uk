@@ -268,6 +268,74 @@
     council_tax_reduction_working_age_passported: true
     simulated_council_tax_reduction_benunit: 1_800
 
+- name: Scotland, a passported claimant's adult son still brings a non-dependant deduction
+  # Reg 79(1): the maximum reduction is the liability less the reg 90
+  # deductions. The son is 25 and not in remunerative work, so reg 90(1)(b)
+  # deducts £5.55 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 50
+        employment_income: 3_000
+        council_tax_benefit_reported: 100
+        is_claimant_or_partner: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+    benunits:
+      benunit:
+        members: [claimant, son]
+        would_claim_uc: false
+        esa_income: 5_000
+    households:
+      household:
+        members: [claimant, son]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_passported: true
+    council_tax_reduction_working_age_applicable_income: 0
+    council_tax_reduction_non_dep_deductions: 5.55 * 52
+    simulated_council_tax_reduction_benunit: 1_800 - 5.55 * 52
+
+- name: Wales, a passported claimant's adult son still brings a non-dependant deduction
+  # Sch 6 para 4(1): the maximum reduction is the liability less the para 5
+  # deductions. The son is 25 and not in remunerative work, so para 5(1)(b)
+  # deducts £6.70 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 50
+        employment_income: 3_000
+        council_tax_benefit_reported: 100
+        is_claimant_or_partner: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+    benunits:
+      benunit:
+        members: [claimant, son]
+        would_claim_uc: false
+        esa_income: 5_000
+    households:
+      household:
+        members: [claimant, son]
+        region: WALES
+        country: WALES
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_working_age_passported: true
+    council_tax_reduction_working_age_applicable_income: 0
+    council_tax_reduction_non_dep_deductions: 6.70 * 52
+    simulated_council_tax_reduction_benunit: 1_800 - 6.70 * 52
+
 - name: Scotland, a passported claimant still faces the capital limit
   # Reg 13(1)(a) keeps the capital condition; reg 13(11) deems only the income
   # conditions met.
@@ -456,6 +524,43 @@
     council_tax_reduction_working_age_earnings_disregard: 520
     council_tax_reduction_working_age_applicable_income: 17_827
     simulated_council_tax_reduction_benunit: 397.80
+
+- name: Wales, a Step 6 reduction larger than the tax on earnings comes off the tax on the pension
+  # Taxable income 13,000 + 3,000 - 12,570 = 3,430, so the tax before Step 6 is
+  # 686, and the lowest slice, the earnings, bears 430 x 20% = 86 of it. The
+  # partner's 1,260 of Marriage Allowance takes 252 off at Step 6, earnings
+  # first, so the tax on earnings is nil and the pension bears the other 434.
+  # Income: 13,000 - 34.40 Class 1 - 520 + 3,000 - 434 = 15,011.60; applicable
+  # amount 159.85 x 52 = 8,312.20; award 1,800 - 0.2 x 6,699.40 = 460.12.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 40
+        employment_income: 13_000
+        private_pension_income: 3_000
+        weekly_hours: 20
+        council_tax_benefit_reported: 100
+      partner:
+        age: 40
+    benunits:
+      benunit:
+        members: [earner, partner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [earner, partner]
+        region: WALES
+        country: WALES
+        council_tax: 1_800
+        savings: 0
+  output:
+    marriage_allowance: [1_260, 0]
+    uc_income_tax_on_earnings: [0, 0]
+    council_tax_reduction_working_age_unearned_income_tax: 434
+    council_tax_reduction_working_age_applicable_income: 15_011.60
+    simulated_council_tax_reduction_benunit: 460.12
 
 - name: Wales, the £17.10 needs the disabled member of a couple to be the one in work
   # Sch 8 para 18(2)(b)(v): the disabled claimant does not work, so only the
@@ -1377,9 +1482,48 @@
     council_tax_reduction_working_age_childcare_deduction: 9_100
     council_tax_reduction: 1_891.35
 
+- name: Scotland 2022-23 without UC, two children with charges take the weekly cap
+  # SSI 2021/249 reg 38(2)(c), (2)(d) and (4)(b): the model applies the
+  # £300 weekly maximum to the whole childcare deduction. Both children
+  # have relevant charges: min(10,000 + 10,000, 300 x 52) = 15,600.
+  # The parent works 30 hours and earns enough to cover the deduction.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 30_000
+        weekly_hours: 30
+        council_tax_benefit_reported: 100
+      young_child:
+        age: 5
+        childcare_expenses: 10_000
+      older_child:
+        age: 10
+        childcare_expenses: 10_000
+    benunits:
+      benunit:
+        members: [parent, young_child, older_child]
+        would_claim_uc: false
+        would_claim_tfc: false
+    households:
+      household:
+        members: [parent, young_child, older_child]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 3_000
+        savings: 0
+  output:
+    council_tax_reduction_devolved_working_age: true
+    claims_universal_credit: false
+    universal_credit: 0
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_childcare_deduction: 15_600
+
 - name: Scotland without UC, the childcare cap counts only children with charges
-  # SSI 2021/249 reg 38(4): £175 a week where only one child has relevant
-  # childcare charges. Lone parent, children aged 5 and 10, £12,000 of
+  # SSI 2021/249 reg 38(2)(c), (2)(d) and (4): £175 a week where only one
+  # child has relevant childcare charges. Lone parent, children aged 5 and 10, £12,000 of
   # charges on the five-year-old only: cap 175 x 52 = 9,100. Earnings
   # 32,254.53 after tax and NI; disregard (25 + 17.10) x 52 = 2,189.20;
   # income 32,254.53 - 2,189.20 - 9,100 = 20,965.33. Applicable amount
@@ -1564,3 +1708,70 @@
   output:
     council_tax_reduction_working_age_applicable_income: 0
     council_tax_reduction: 1_800
+
+- name: Negative childcare expenses give no Welsh Council Tax Reduction deduction without UC
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 20
+        employment_income: 14_000
+        council_tax_benefit_reported: 100
+      child:
+        age: 4
+        childcare_expenses: -520
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+        country: WALES
+        council_tax: 2_400
+  output:
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_childcare_deduction: 0
+
+- name: Scotland removes gross miscellaneous income when UC used payroll tax on wages alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.hmrc.income_tax.earned_taxable_income_exclusions:
+      - taxable_savings_interest_income
+      - taxable_dividend_income
+      - taxable_property_income
+      - received_allowances_earned_income
+      - taxable_miscellaneous_income
+    people:
+      parent:
+        age: 40
+        employment_income: 17_570
+        employment_income_tax_paid: 800
+        miscellaneous_income: 4_000
+        miscellaneous_income_trading_allowance_deduction: 0
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child]
+        region: SCOTLAND
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 3_000
+        savings: 0
+  output:
+    uc_individual_earned_income_before_mif: [20_370, 0]
+    universal_credit: 1_414.74
+    # Scotland counts the £4,000 separately under reg 57(1)(o).
+    # Only the £800 payroll tax and £400 Class 1 come off wages.
+    council_tax_reduction_working_age_person_earned_income: [16_370, 0]
+    council_tax_reduction: 926.37

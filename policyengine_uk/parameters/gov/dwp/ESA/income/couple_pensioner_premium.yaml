@@ -1,0 +1,23 @@
+description: Weekly pensioner premium for a couple receiving income-related ESA, before deducting any support or work-related activity component.
+metadata:
+  label: Income-related ESA couple pensioner premium
+  period: week
+  unit: currency-GBP
+  reference:
+    - title: Employment and Support Allowance Regulations 2008, Schedule 4, paragraphs 5 and 11(1)(b)
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/4
+    - title: Social Security Benefits (Adjustment of Amounts and Thresholds) Regulations 2016, regulation 7(2)(b) (the 2016 amount)
+      href: https://www.legislation.gov.uk/uksi/2016/242/regulation/7
+values:
+  2015-04-01: 116.00
+  2016-04-01: 122.70
+  2017-04-01: 128.40
+  2018-04-01: 133.95
+  2019-04-01: 140.40
+  2020-04-01: 148.40
+  2021-04-01: 152.90
+  2022-04-01: 157.65
+  2023-04-01: 173.55
+  2024-04-01: 190.70
+  2025-04-01: 201.95
+  2026-04-01: 213.10

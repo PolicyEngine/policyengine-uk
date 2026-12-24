@@ -41,8 +41,10 @@ scheme, whose applicable amount can be lower.
    report no Child Tax Credit, so none has an award.
 3. A pensioner with no child and capital up to £10,000 gets no child amount,
    family premium or tariff income, and a working-age family gets no child
-   amount or family premium, so their applicable amount and applicable income
-   match main. Their awards match main too, except that Scottish and Welsh
+   amount or family premium under the pensioner rules. For the comparison
+   households, their applicable amount and applicable income match main.
+   We exclude lone parents where Schedule 7 changes their earnings disregard.
+   Their awards match main too, except that Scottish and Welsh
    working-age families take theirs from the working-age route
    (council_tax_reduction_devolved_working_age). An English working-age family
    also gets no tariff income here, because its local scheme sets its own.
@@ -280,8 +282,7 @@ def test_northern_ireland_gets_no_new_amounts():
 
 
 # Pensioners with no child and capital up to £10,000, and working-age
-# families with and without children and capital, in each nation, including
-# English working-age families under the five local schemes the model runs.
+# families with and without children and capital in each nation.
 UNCHANGED_HOUSEHOLDS = [
     spec
     for country in sorted(AUTHORITIES)
@@ -318,29 +319,36 @@ UNCHANGED_HOUSEHOLDS = [
         },
         {"country": country, "age": 25, "income": 9_000, "savings": 8_000},
     )
-] + [
-    {
-        "country": "ENGLAND",
-        "local_authority": authority,
-        "age": 40,
-        "children": [7],
-        "income": 12_000,
-        "savings": 14_000,
-    }
-    for authority in (
-        "MERTON",
-        "KINGSTON_UPON_THAMES",
-        "NEWHAM",
-        "WESTMINSTER",
-        "OXFORD",
-    )
 ]
+
+
+def unchanged_lone_parents(year):
+    # The model applies the £25 weekly disregard in Schedule 7 para 5
+    # from 2023–24 in Newham and 2025–26 in Merton and Kingston.
+    authorities = []
+    if year < 2025:
+        authorities.extend(["MERTON", "KINGSTON_UPON_THAMES"])
+    if year < 2023:
+        authorities.append("NEWHAM")
+    return [
+        {
+            "country": "ENGLAND",
+            "local_authority": authority,
+            "age": 40,
+            "children": [7],
+            "income": 12_000,
+            "savings": 14_000,
+        }
+        for authority in [*authorities, "WESTMINSTER", "OXFORD"]
+    ]
+
+
 DIFFERENTIAL_OUTPUTS = (
     "council_tax_reduction_applicable_amount",
     "council_tax_reduction_applicable_income",
     "council_tax_benefit",
 )
-# We computed these on main at 9dd44e142 for UNCHANGED_HOUSEHOLDS, in order:
+# Main at 9dd44e142, for UNCHANGED_HOUSEHOLDS then unchanged_lone_parents:
 # applicable amount, applicable income and council_tax_benefit. In Scotland
 # and Wales the working-age families with savings of 12,000, 16,000 and 8,000
 # have working-age tariff income of 1 a week for each 250, or part, over
@@ -350,6 +358,9 @@ DIFFERENTIAL_OUTPUTS = (
 # tariff income, over the personal allowance and child amounts. For example, the
 # Welsh family with savings of 8,000 in 2026 has 9,000 - 5 * 52 + 416 = 9,156
 # against 101.85 * 52 = 5,296.20, so an award of 1,228.04.
+#
+# Three 2019 Scottish rows use 2019-20's Scottish limits, which main lacked;
+# the notes beside them give the arithmetic.
 ORIGIN_MAIN = {
     2019: [
         (9_412, 12_000, 1_482.4),
@@ -359,10 +370,22 @@ ORIGIN_MAIN = {
         (5_972.2, 22_574.64, 0),
         (3_801.2, 8_955.84, 0),
         (9_412, 12_000, 1_482.4),
-        (14_071.2, 17_170, 1_380.24),
+        # Scottish taxpayers pay 19% on the first 2,049 of taxable income in
+        # 2019-20 and 20% up to 12,444 (S5M-15879), where main used 2018-19's
+        # 2,000 and 12,150. This couple's 5,500 of taxable income pays 19%
+        # rather than 20% on 49 more, so the tax falls by 0.49 and the award
+        # by 20% of that.
+        (14_071.2, 17_170.49, 1_380.14),
         (9_412, 9_592.34, 1_963.93),
-        (3_801.2, 16_080.24, 889.22),
-        (5_972.2, 24_674.64, 460.78),
+        # The same 0.49 on this parent's 2,500 of taxable income.
+        (3_801.2, 16_080.73, 889.13),
+        # The Scottish couple on 25,000 of pay. The Marriage Allowance comes
+        # off the tax at Step 6, so taxable income stays 12,500 and its last
+        # 56 reach the 21% band from 12,444: 389.31 + 2,079 + 11.76 - 250 =
+        # 2,230.07 of tax. At 2018-19's limits the tax was 2,233.50, so income
+        # rises by 3.43 and the award falls by 20% of that. With the allowance
+        # off taxable income the tax would be 2,229.51.
+        (5_972.2, 24_674.57, 460.79),
         (3_801.2, 9_371.84, 937.87),
         (9_412, 12_000, 1_482.4),
         (14_071.2, 17_150, 1_384.24),
@@ -398,7 +421,6 @@ ORIGIN_MAIN = {
         (4_706, 13_331.2, 274.96),
         (4_706, 13_331.2, 0),
         (4_706, 13_331.2, 0),
-        (4_706, 13_331.2, 0),
         (4_706, 13_331.2, 2_000),
     ],
     2026: [
@@ -420,9 +442,6 @@ ORIGIN_MAIN = {
         (4_968.6, 16_974.2, 1_329.96),
         (7_807.8, 26_189, 1_034.31),
         (4_968.6, 9_416, 1_228.04),
-        (4_968.6, 13_406.6, 312.4),
-        (4_968.6, 13_406.6, 0),
-        (4_968.6, 13_406.6, 0),
         (4_968.6, 13_406.6, 0),
         (4_968.6, 13_406.6, 2_000),
     ],
@@ -431,6 +450,7 @@ ORIGIN_MAIN = {
 
 @pytest.mark.parametrize("year", sorted(ORIGIN_MAIN))
 def test_matches_origin_main_on_unchanged_households(year):
-    result = calculate(UNCHANGED_HOUSEHOLDS, year, DIFFERENTIAL_OUTPUTS)
+    households = UNCHANGED_HOUSEHOLDS + unchanged_lone_parents(year)
+    result = calculate(households, year, DIFFERENTIAL_OUTPUTS)
     observed = np.stack([result[name] for name in DIFFERENTIAL_OUTPUTS], axis=1)
     np.testing.assert_allclose(observed, ORIGIN_MAIN[year], atol=0.01, rtol=0)
