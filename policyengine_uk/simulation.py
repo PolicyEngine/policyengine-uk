@@ -57,8 +57,12 @@ from policyengine_uk.data.economic_assumptions import (
     ASSESSED_AWARD_COUNTS,
     ASSESSED_AWARD_FACTS,
     BEREAVEMENT_SPLIT_INPUTS,
+    JSA_ASSESSED_SWITCH,
+    JSA_REPORT,
     STORED_HOUSEHOLD_TOTALS,
     extend_single_year_dataset,
+    keep_own_jsa_reports,
+    own_jsa_reports,
     reset_growthfactor_uprating,
     stored_total_uprating,
     uprating_input_fingerprint,
@@ -134,6 +138,17 @@ from policyengine_uk.utils.state_pension import (
     SPLIT_INPUTS,
     has_reformed_pension_type,
     record_split_omissions,
+)
+from policyengine_uk.utils.unrelated_inputs import (
+    after_move,
+    before_move,
+    carries_filled_rows,
+    fill_rows,
+    forget_omission,
+    has_omissions,
+    record_unrelated_omissions,
+    unrelated_rows,
+    value_without_input,
 )
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
@@ -1003,6 +1018,7 @@ class Simulation(CoreSimulation):
             getattr(self, "_construction_reform_state", None)
         )
         copy_model_values(self, clone)
+        clone._filling_unrelated_rows = set()
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
         clone._cgt_input_provenance = copy.deepcopy(
             getattr(self, "_cgt_input_provenance", {})
@@ -1200,6 +1216,7 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        forget_omission(self.get_holder(variable), branch, period)
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1766,6 +1783,9 @@ class Simulation(CoreSimulation):
         # defaults there, a value core never stored (a later year holds the
         # input), so its record was never shown; the caller calculated nothing.
         self._forget_cgt_default_records(period=self.default_input_period)
+        # Last, so that building the simulation calculates none of the values
+        # an input was not given for.
+        record_unrelated_omissions(self, situation, builder)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -2102,6 +2122,10 @@ class Simulation(CoreSimulation):
             .union(ASSESSED_AWARD_FACTS)
             .intersection(data)
         )
+        # The JSA report is projected from the first year, except for the later
+        # reports of someone who has used an assessed award.
+        if JSA_ASSESSED_SWITCH in data and JSA_REPORT in data:
+            kept_by_year.append(JSA_REPORT)
         # Match them on the original IDs. Core stores only their low 32 bits,
         # and casting a large float directly can lose even those.
         supplied_ids = {}
@@ -2135,11 +2159,12 @@ class Simulation(CoreSimulation):
         # The export below only sees the first year. Keep the values Core
         # actually stored, so a later value neither disappears nor causes
         # the first year's default to become a supplied input.
-        supplied = {}
+        supplied, reports, given = {}, {}, {}
         for name in kept_by_year:
             if name not in self.input_variables:
                 continue
-            self.input_variables.remove(name)
+            if name != JSA_REPORT:
+                self.input_variables.remove(name)
             holder = self.get_holder(name)
             base_ids = supplied_ids[period_(first_time_period)]
             absent = holder.default_array()
@@ -2150,13 +2175,27 @@ class Simulation(CoreSimulation):
                 # The rebuild keeps the first year's people. Only a period
                 # without stored IDs implicitly uses their original order.
                 ids = supplied_ids.get(period)
+                present = np.ones(len(absent), dtype=bool)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
-                    values = np.where(positions >= 0, values[positions], absent)
+                    present = positions >= 0
+                    values = np.where(present, values[positions], absent)
+                if name == JSA_REPORT:
+                    if period.start > period_(first_time_period).start:
+                        reports[period], given[period] = values, present
+                    continue
                 if name in ASSESSED_AWARD_FACTS:
                     # Someone without a record in a later year keeps the fact.
                     absent = values
                 supplied[name, period] = values
+        own_reports = own_jsa_reports(
+            {
+                period: values
+                for (name, period), values in supplied.items()
+                if name == JSA_ASSESSED_SWITCH
+            },
+            given,
+        )
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
@@ -2171,12 +2210,27 @@ class Simulation(CoreSimulation):
                 values = supplied.pop((name, period_(year)), None)
                 if values is not None:
                     multi_year_dataset[year].person[name] = values
+        projected = {
+            year: period_(year)
+            for year in multi_year_dataset.years
+            if period_(year) in own_reports
+        }
+        if projected:
+            keep_own_jsa_reports(
+                multi_year_dataset,
+                {year: own_reports.pop(period) for year, period in projected.items()},
+                {year: reports[period] for year, period in projected.items()},
+                self.tax_benefit_system.parameters,
+            )
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
         # Values outside the projection horizon still apply from their own year.
         for (name, period), values in supplied.items():
             self.set_input(name, period, values)
+        for period, own in own_reports.items():
+            others = self.populations["person"](JSA_REPORT, period)
+            self.set_input(JSA_REPORT, period, np.where(own, reports[period], others))
         self._restore_cgt_extension_provenance(multi_year_dataset)
 
     def build_from_single_year_dataset(self, dataset: UKSingleYearDataset) -> None:
@@ -2495,15 +2549,18 @@ class Simulation(CoreSimulation):
             variable_donor: Variable to move values from.
             variable_target: Variable to move values to.
         """
+        # The write covers the whole array, but a household that a situation
+        # gave no donor value keeps what it was given for the recipient.
+        kept = before_move(self, variable_donor, variable_target)
         if (
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
             self._move_default_values(variable_donor, variable_target)
-            return
-
-        for simulation in list(self.branches.values()) + [self]:
-            simulation._move_cgt_values(variable_donor, variable_target)
+        else:
+            for simulation in list(self.branches.values()) + [self]:
+                simulation._move_cgt_values(variable_donor, variable_target)
+        after_move(self, variable_target, kept)
 
     def _move_default_values(self, variable_donor: str, variable_target: str) -> None:
         """Move ordinary default slots using snapshots and actual input stores."""
@@ -2680,7 +2737,63 @@ class Simulation(CoreSimulation):
                         self.calculate(name, source)
                     if split:
                         return self.calculate(variable_name, source)
+        value = self._value_with_unrelated_rows(variable_name, period)
+        if value is not None:
+            return value
         return super()._calculate(variable_name, period)
+
+    def _value_with_unrelated_rows(self, variable_name: str, period: Period):
+        """The input a situation gave some households, with the others' rows
+        worked out as if it had not been entered. None where the engine's own
+        answer stands (see ``policyengine_uk.utils.unrelated_inputs``)."""
+        population = self.get_variable_population(variable_name)
+        holder = population._holders.get(variable_name)
+        if holder is None or not has_omissions(holder):
+            return None
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if (
+            period.unit != variable.definition_period
+            or variable.is_neutralized
+            or self._abolished(variable_name, period)
+        ):
+            return None
+        stored = holder.get_array(period, self.branch_name)
+        missing = unrelated_rows(holder, period, self.branch_name)
+        if stored is not None and missing is None:
+            return None
+        if stored is None and not carries_filled_rows(self, variable, holder, period):
+            return None
+        filling = self.__dict__.setdefault("_filling_unrelated_rows", set())
+        if (variable_name, period) in filling:
+            return None
+        # Core skips the fast cache for a mapped or traced read.
+        kept = (getattr(self, "_fast_cache", None) or {}).get((variable_name, period))
+        if kept is not None:
+            return kept
+        state = self._calculation_start()
+        filling.add((variable_name, period))
+        try:
+            value = value_without_input(self, variable, holder, period)
+        finally:
+            filling.discard((variable_name, period))
+            # A formula that reads its own earlier years ends in a spiral when
+            # none holds an input. Core then deletes what every calculation on
+            # the stack stored, which must not take the entered input.
+            if stored is not None and self.invalidated_caches:
+                self.invalidated_caches.discard((variable_name, period))
+        if stored is None:
+            if value is None:
+                return None
+        else:
+            # Without a value to fill in, the default stored there stands.
+            value = stored if value is None else fill_rows(missing, value, stored)
+        # The holder keeps the input as entered, so only the fast cache holds
+        # this. Number it as a store, so that what reads it counts as later
+        # and an input that changes it drops both.
+        holder._record_store(period, next_sequence_number())
+        if hasattr(self, "_fast_cache") and self._may_keep(state):
+            self._fast_cache[(variable_name, period)] = value
+        return value
 
     def calculate(
         self,
