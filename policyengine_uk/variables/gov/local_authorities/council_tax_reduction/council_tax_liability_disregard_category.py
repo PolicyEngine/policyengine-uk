@@ -13,7 +13,7 @@ class council_tax_liability_disregard_category(Variable):
     possible_values = CouncilTaxLiabilityDisregardCategory
     default_value = CouncilTaxLiabilityDisregardCategory.UNKNOWN
     entity = Person
-    label = "Qualified English council tax liability disregard"
+    label = "Qualified council tax disregard"
     definition_period = YEAR
     set_input = set_input_dispatch_by_period
     documentation = (
@@ -37,9 +37,12 @@ class council_tax_liability_disregard_category(Variable):
         "members. All-disregarded primary groups retain their liability. "
         "An UNKNOWN non-primary partner keeps the existing inclusion "
         "assumption. The annual category describes the whole modeled year "
-        "and supplied values carry forward until updated. This does not "
-        "change a discount, dwelling exemption, benefit scheme's student "
-        "exclusion, or another country's rules."
+        "and supplied values carry forward until updated. It also leaves the "
+        "person out of the council tax discount count through "
+        "is_disregarded_for_council_tax_discount; in Scotland, and in Wales "
+        "from April 2026, verify the status under that nation's own "
+        "instruments. It does not change a dwelling exemption, a benefit "
+        "scheme's student exclusion, or liability outside England."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/1992/14/section/6",

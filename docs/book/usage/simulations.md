@@ -1057,6 +1057,11 @@ statutory qualification:
 - `UNKNOWN` means the qualification is not established. The model imputes none
   of these categories.
 
+A disregarded person is also left out of the count behind
+`council_tax_discount_rate`, in England, Wales and Scotland. For the statutory
+disregards with no category here, such as a resident carer, set
+`has_other_council_tax_discount_disregard` to true.
+
 Within the highest applicable interest class, the model removes disregarded
 people only when every primary member's category is known and the group contains
 both disregarded and ordinary members. All-disregarded primary groups stay

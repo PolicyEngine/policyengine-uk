@@ -1,0 +1,20 @@
+from policyengine_uk.model_api import *
+
+
+class has_other_council_tax_discount_disregard(Variable):
+    value_type = bool
+    entity = Person
+    label = "Disregarded for the council tax discount in another category"
+    documentation = (
+        "Whether this resident is disregarded for the council tax discount in "
+        "a category that the model can't work out: one other than severe "
+        "mental impairment, student or apprentice status, or an adult for "
+        "whom Child Benefit is payable. Resident carers, hospital and care "
+        "home residents and recent school leavers are examples. It stays "
+        "false until a user or dataset sets it, once the category's full "
+        "conditions are verified. It doesn't change who is liable."
+    )
+    definition_period = YEAR
+    default_value = False
+    set_input = set_input_dispatch_by_period
+    reference = "https://www.legislation.gov.uk/ukpga/1992/14/schedule/1"

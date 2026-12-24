@@ -1,0 +1,101 @@
+# LGFA 1992 s.11 and Schedule 1 (s.79 for Scotland; the 2026 Regulations for
+# Wales from April 2026). Maidstone's 2026-27 Band D amount is £2,502.59.
+- name: An adult living with a verified student gets the 25% discount
+  # One counted resident: 2,502.59 x 0.75 = 1,876.94.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+      student:
+        age: 20
+        council_tax_liability_disregard_category: STUDENTS_ETC
+    benunits:
+      adult_unit:
+        members: [adult]
+      student_unit:
+        members: [student]
+    households:
+      household:
+        members: [adult, student]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax_band: D
+  output:
+    is_disregarded_for_council_tax_discount: [false, true]
+    council_tax_discount_rate: 0.25
+    simulated_council_tax_less_discounts: 1876.94
+
+- name: A couple who are both severely mentally impaired in Scotland get twice the 25% discount
+  # Edinburgh's 2026-27 Band D amount: 1,626.05 x 0.5 = 813.03.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1:
+        age: 60
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+      adult_2:
+        age: 62
+        council_tax_liability_disregard_category: SEVERELY_MENTALLY_IMPAIRED
+    benunits:
+      benunit:
+        members: [adult_1, adult_2]
+    households:
+      household:
+        members: [adult_1, adult_2]
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax_band: D
+  output:
+    council_tax_discount_rate: 0.5
+    simulated_council_tax_less_discounts: 813.03
+
+- name: A lone parent keeps the 25% discount when a child still at school turns 18
+  # Schedule 1 paragraph 3: Child Benefit is payable for the 18-year-old.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      child:
+        age: 18
+        current_education: UPPER_SECONDARY
+    benunits:
+      benunit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax_band: D
+  output:
+    is_child_benefit_payable_for_person: [false, true]
+    council_tax_discount_rate: 0.25
+    simulated_council_tax_less_discounts: 1876.94
+
+- name: A resident carer set as disregarded is left out of the count
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult:
+        age: 70
+      carer:
+        age: 40
+        has_other_council_tax_discount_disregard: true
+    benunits:
+      adult_unit:
+        members: [adult]
+      carer_unit:
+        members: [carer]
+    households:
+      household:
+        members: [adult, carer]
+        region: WALES
+        council_tax_band: D
+  output:
+    council_tax_discount_rate: 0.25

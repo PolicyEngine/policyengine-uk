@@ -52,16 +52,20 @@ class council_tax_discount_rate(Variable):
         "as an individual aged 18 or over who has their sole or main residence "
         "in the dwelling, so counting residents as adults aged 18 or over is "
         "the statutory test rather than an approximation.\n\n"
-        "WHAT IS APPROXIMATED. The disregarded-person categories (students, "
-        "the severely mentally impaired, carers, and others) in Schedule 1 to "
-        "the Act, and in Part 3 of the 2026 Regulations for Wales, are NOT "
-        "yet modelled. Residents are therefore treated as never disregarded. "
-        "This overstates the number of counting residents, so this variable "
-        "understates discounts for households containing disregarded adults: a "
-        "household of two adults where one is disregarded should receive the "
-        "25 per cent discount and receives none here, and a household whose "
-        "only adults are all disregarded should receive 50 per cent and "
-        "receives none here. Adding the disregards will change these results."
+        "DISREGARDED RESIDENTS. A resident for whom "
+        "is_disregarded_for_council_tax_discount is true is left out of the "
+        "count: section 11(1) and (5) and Schedule 1 to the Act, section 79 "
+        "for Scotland, and Part 3 of the 2026 Regulations for Wales. Where "
+        "there are residents and every one is disregarded, the discount is "
+        "twice the appropriate percentage in all three nations. That case is "
+        "separate from a dwelling with no resident.\n\n"
+        "WHAT IS APPROXIMATED. Students, apprentices and severely mentally "
+        "impaired people count as residents until their status is supplied, "
+        "and so does anyone in another category, such as a resident carer, "
+        "until has_other_council_tax_discount_disregard is supplied. Dwelling exemptions are not modelled, so a home "
+        "occupied only by students, only by severely mentally impaired people "
+        "or only by under-18s gets a discount here where the law may charge "
+        "nothing."
     )
     definition_period = YEAR
     unit = "/1"
@@ -69,11 +73,15 @@ class council_tax_discount_rate(Variable):
     def formula(household, period, parameters):
         # LGFA 1992 s.6(5) (England and Wales) and s.99(1) (Scotland): a
         # resident is an individual aged 18 or over whose sole or main
-        # residence is the dwelling. Disregards are not modelled, so every
-        # resident adult is counted (see documentation).
+        # residence is the dwelling.
         discounts = parameters(period).gov.local_authorities.council_tax.discounts
         age = household.members("age", period)
-        residents = household.sum(age >= discounts.resident_minimum_age)
+        resident = age >= discounts.resident_minimum_age
+        disregarded = household.members(
+            "is_disregarded_for_council_tax_discount", period
+        )
+        residents = household.sum(resident)
+        counted = household.sum(resident & ~disregarded)
         country = household("country", period).decode_to_str()
 
         # The appropriate percentage and the no-resident multiple are both
@@ -81,6 +89,8 @@ class council_tax_discount_rate(Variable):
         # multiple does not (see documentation).
         single_rate = np.zeros_like(residents, dtype=float)
         no_resident_rate = np.zeros_like(residents, dtype=float)
+        all_disregarded_rate = np.zeros_like(residents, dtype=float)
+        all_disregarded_multiple = float(discounts.all_disregarded_multiple)
         for key, nation in (
             ("ENGLAND", "england"),
             ("WALES", "wales"),
@@ -92,12 +102,17 @@ class council_tax_discount_rate(Variable):
             no_resident_rate = np.where(
                 country == key, multiple * percentage, no_resident_rate
             )
+            all_disregarded_rate = np.where(
+                country == key,
+                all_disregarded_multiple * percentage,
+                all_disregarded_rate,
+            )
 
         # s.11(1)/(2) for England, s.79(1)/(2) for Scotland, reg. 3 of the 2026
         # Regulations for Wales. Northern Ireland keeps the zero initialised
         # above, as it levies domestic rates rather than council tax.
-        return where(
-            residents == 0,
-            no_resident_rate,
-            where(residents == 1, single_rate, 0),
+        return select(
+            [residents == 0, counted == 0, counted == 1],
+            [no_resident_rate, all_disregarded_rate, single_rate],
+            default=0,
         )
