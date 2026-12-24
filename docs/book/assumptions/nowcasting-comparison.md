@@ -3,7 +3,8 @@
 The Resolution Foundation (RF) publishes a UK microsimulation nowcast as
 part of its [Living Standards Outlook][lso] and pre-budget previews. RF
 documents its methodology in the LSO appendix; PolicyEngine's approach is
-spread across this repo, `policyengine-uk-data`, and the parameters under
+spread across this repo, the data builds (`policyengine-uk-data` for the
+Enhanced FRS and Microcosm for Microcosm UK), and the parameters under
 [`gov/economic_assumptions/`](./growthfactors.md). This page summarises
 how the two approaches differ at a high level so users can interpret
 discrepancies between the two nowcasts.
@@ -54,7 +55,7 @@ earnings index.
 
 | Aspect | Resolution Foundation | PolicyEngine UK |
 |-------|------------------------|-----------------|
-| Approach | Uses HMRC/DWP outturn take-up rates and aligns simulated caseloads to published totals via calibration. | Same: each means-tested benefit has a `*_takeup_rate` parameter populated stochastically into `would_claim_*` flags in `policyengine-uk-data`, and the reweighting step in `policyengine-uk-data` enforces caseload alignment. |
+| Approach | Uses HMRC/DWP outturn take-up rates and aligns simulated caseloads to published totals via calibration. | Similar: the data build draws `would_claim_*` flags for Universal Credit, Pension Credit, Child Benefit and some other programmes, and reweights households towards published caseloads. Take-up of Housing Benefit, Income Support, tax credits and Council Tax Reduction follows reported receipt. No formula reads the take-up rate parameters in this repo. See the [take-up analysis plan](./takeup-analysis-plan.md). |
 
 ### Calibration / reweighting
 
@@ -69,7 +70,7 @@ earnings index.
 - **PolicyEngine**: 5+ years ahead using the OBR EFO supplemented by
   long-run equilibrium assumptions in `yoy_growth.yaml` (see
   [`growthfactors.md`](./growthfactors.md) and the
-  `gov/economic_assumptions/README.md` for the 2031+ construction).
+  `gov/economic_assumptions/README.md` for the 2032+ construction).
 
 ## Interpreting discrepancies
 
@@ -85,8 +86,9 @@ be:
 3. **Local-area targets** — PolicyEngine's calibration includes
    LA-level rent and council tax targets that the public RF nowcast does
    not, which can shift housing-cost and disposable-income distributions.
-4. **Long-run horizon** — beyond 2030 the divergence widens because the
-   two models use different long-run rules; treat post-2030 figures as
+4. **Long-run horizon** — beyond the OBR's forecast, which ends in 2031, the
+   divergence widens because the two models use different long-run rules;
+   treat post-2031 figures as
    illustrative rather than authoritative.
 
 ## References

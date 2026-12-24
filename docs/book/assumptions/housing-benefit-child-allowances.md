@@ -3,7 +3,8 @@
 PolicyEngine does not currently calculate ordinary child personal allowances in
 the Housing Benefit applicable amount. This omission applies before, during and
 after the historical two-child restriction. The model calculates an adult
-personal allowance from the benefit unit's composition and age, then adds the
+personal allowance from the benefit unit's composition, age and main-phase
+Employment and Support Allowance status, then adds the
 premiums selected by `benefits_premiums`, the child disability premiums and the
 protected family premium. It does not calculate an ordinary
 allowance for either the first two children or additional children. See

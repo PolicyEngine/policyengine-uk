@@ -146,7 +146,7 @@ p. 33).
 - **No change at the margin.** The response answers the rate on a person's
   last pound of gains. A reform to one band's rate does nothing for someone
   whose last pound falls in another band. Raising only the higher rate to 45%
-  raises the example person's tax from £47,280 to £65,642 with no response,
+  raises the example person's tax from £47,280 to £55,199 with no response,
   as their last pound of gains is taxed at the unchanged additional rate.
 
 The response answers changes in the rules. A simulation whose inputs change
