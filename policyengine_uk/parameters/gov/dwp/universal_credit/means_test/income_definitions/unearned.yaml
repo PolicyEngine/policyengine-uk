@@ -33,7 +33,7 @@ description: >
   Part 5 (sub-paragraph (m)) count through `uc_unearned_miscellaneous_income`,
   where the inputs say how much of `miscellaneous_income` they are; the rest
   of it counts as earnings. Payments from discretionary trusts
-  (sub-paragraph (j)) count through `discretionary_trust_payments` at the
+  (sub-paragraph (j)) count through `discretionary_trust_payments_received` at the
   amount paid, because the Income Tax Act 2007 s. 493(1) adds the tax
   treated as paid for income tax purposes only. Sub-paragraph
   (da) took effect on 11 April 2018, but the model counts a foreign state
@@ -101,7 +101,7 @@ values:
   - widowed_parents_allowance
   - uc_student_income
   - uc_unearned_miscellaneous_income
-  - discretionary_trust_payments
+  - discretionary_trust_payments_received
   2014-06-16:
   - carers_allowance
   - jsa_contrib
@@ -115,7 +115,7 @@ values:
   - widowed_parents_allowance
   - uc_student_income
   - uc_unearned_miscellaneous_income
-  - discretionary_trust_payments
+  - discretionary_trust_payments_received
   - incapacity_benefit
   - sda
   2023-11-19:
@@ -132,6 +132,6 @@ values:
   - widowed_parents_allowance
   - uc_student_income
   - uc_unearned_miscellaneous_income
-  - discretionary_trust_payments
+  - discretionary_trust_payments_received
   - incapacity_benefit
   - sda
