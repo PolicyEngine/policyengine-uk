@@ -207,3 +207,17 @@ def test_reducing_the_allowance_does_not_bring_back_a_carer_benefit(year, pensio
     simulation = simulate([carer] * 4, year)
     for variable in ("carers_allowance", "carer_support_payment"):
         assert not simulation.calculate(variable, year).any()
+
+
+def test_a_small_award_comes_off_a_carer_benefit_once():
+    carer = {"age": 50, "care_hours": 40, "carers_allowance_reported": 1}
+    reform = {"gov.dwp.sda.maximum": {"2026": 20}}
+    simulation = simulate([{**carer, "sda_reported": 1}] * 4, 2026, reform=reform)
+    paid = simulation.calculate("carers_allowance", 2026) + simulation.calculate(
+        "carer_support_payment", 2026
+    )
+    assert list(paid) == pytest.approx([(86.45 - 20) * 52] * 4, abs=0.02)
+    entered = simulate([{**carer, "sda": 2_000}], 2026)
+    assert entered.calculate("carers_allowance", 2026)[0] == pytest.approx(
+        86.45 * 52 - 2_000, abs=0.02
+    )
