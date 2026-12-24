@@ -85,7 +85,8 @@ exist in the base year, while the other nations' plans for those intakes are
 already in the data. Plan 1 loans first paid before September 2006 (the 2005
 and earlier intakes) are written off at 65, later ones about 29 years after
 the course started. Take-up stays at a fixed 40%
-probability with a draw keyed on person ID. These routes and the write-off
+probability with a draw keyed on person ID, unless the dataset supplies
+`would_claim_student_loan`. These routes and the write-off
 ages decide only which new loans we assign. Existing holders keep their
 recorded plan and repayment, because the data hold no course or repayment
 dates that could establish a new plan or a cancellation.
@@ -170,7 +171,7 @@ We use the OBR's house price growth (October 2026 EFO, economy Table 1.16).
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 9.3% | 0.4% | 0.7% | 2.6% | 2.1% | 2.4% | 2.8% | 2.8% | 2.8% | 2.8% |
 
-We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_value`, `other_residential_property_value`
+We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_land_value`, `main_residence_value`, `other_residential_property_value`
 
 ## Mortgage interest
 
