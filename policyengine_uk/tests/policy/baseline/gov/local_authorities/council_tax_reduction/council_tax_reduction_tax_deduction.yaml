@@ -18,6 +18,14 @@
 #   the income tax and Class 1 deducted from earnings, and under reg 37, para
 #   30 and para 24 it prices self-employed profit notionally, as at working
 #   age.
+# - Westminster, Newham, Merton and Kingston upon Thames, working age without
+#   Universal Credit: para 52(3)(a) takes income tax and primary Class 1 off
+#   pay, and paras 61 and 62 price the tax and contributions on profit
+#   notionally. Westminster says its scheme mirrors the default scheme (SI
+#   2012/2886 Sch), whose paragraphs these are. Its para 62(1)(b) allows only
+#   the personal allowance (ITA 2007 ss. 35 to 37). The other three allow
+#   Part 3 Chapters 2, 3 and 3A. Oxford's para 18 takes income tax and Class 1
+#   off pay.
 # No provision says how to split one income tax liability. The model follows
 # the choice settled for Pension Credit on PolicyEngine/policyengine-uk#2019
 # (option (a)): the tax on earnings is the extra tax the earnings cause, with
@@ -964,3 +972,147 @@
   output:
     council_tax_reduction_income_tax_on_other_counted_income: 350
     council_tax_reduction_tax_deduction: 500
+
+- name: Westminster prices tax on a profit on its own and leaves a pension's tax in place
+  # SI 2012/2886 Sch paras 61(3)(b) and 62. The 6,000 profit is below the
+  # 12,570 personal allowance and the Class 4 lower limit, so it bears no
+  # notional tax or contributions. The pension bears 20% x (13,000 - 12,570)
+  # = 86. The tax charged is 20% x (19,000 - 12,570) = 1,286.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    private_pension_income: 13_000
+    self_employment_income: 6_000
+    would_claim_uc: false
+    region: LONDON
+    local_authority: WESTMINSTER
+  output:
+    income_tax: 1_286
+    council_tax_reduction_tax_deduction: 86
+
+- name: Westminster deducts no tax from a couple whose pension and profit each fit the allowance
+  # Paras 61(3)(b) and 62. The 6,000 profit bears no notional tax or
+  # contributions, and the 8,000 pension alone is below 12,570. The tax
+  # charged is 20% x (14,000 - 12,570) = 286. The bill is Westminster's Band F
+  # charge for 2026-27.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 60
+        private_pension_income: 8_000
+        self_employment_income: 6_000
+        weekly_hours: 12
+      partner:
+        age: 60
+    benunits:
+      benunit:
+        members: [trader, partner]
+        is_married: false
+        would_claim_uc: false
+    households:
+      household:
+        members: [trader, partner]
+        region: LONDON
+        local_authority: WESTMINSTER
+        council_tax: 1_513.56
+  output:
+    income_tax: [286, 0]
+    council_tax_reduction_tax_deduction: 0
+
+- name: Westminster allows a blind trader only the personal allowance against profit
+  # Para 62(1)(b) of the default scheme: ITA 2007 ss. 35 to 37. Tax
+  # 20% x (20,000 - 12,570) = 1,486 and Class 4 6% x 7,430 = 445.80.
+  # Merton's para 62(1)(b) also allows the 3,250 blind person's allowance:
+  # 20% x (7,430 - 3,250) = 836.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    self_employment_income: [20_000, 20_000]
+    blind_persons_allowance: [3_250, 3_250]
+    would_claim_uc: [false, false]
+    region: [LONDON, LONDON]
+    local_authority: [WESTMINSTER, MERTON]
+  output:
+    council_tax_reduction_tax_deduction: [1_931.80, 1_281.80]
+
+- name: Westminster allows no Marriage Allowance against profit
+  # Para 62(1)(b) again. The trader receives 1,260 from the partner, which
+  # cuts the tax charged by 252 to 1,234 but not the notional tax:
+  # 20% x (20,000 - 12,570) = 1,486, plus Class 4 of 445.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      trader:
+        age: 40
+        self_employment_income: 20_000
+      partner:
+        age: 40
+    benunits:
+      benunit:
+        members: [trader, partner]
+        would_claim_uc: false
+    households:
+      household:
+        members: [trader, partner]
+        region: LONDON
+        local_authority: WESTMINSTER
+  output:
+    marriage_allowance: [1_260, 0]
+    council_tax_reduction_tax_deduction: 1_931.80
+
+- name: Westminster deducts the tax added by wages when the worker also trades
+  # Paras 52(3)(a), 61 and 62. Pay is the top slice. It adds
+  # 20% x (30,000 - 12,570) - 20% x (15,000 - 12,570) = 3,486 - 486 = 3,000
+  # of tax, and Class 1 of 8% x (15,000 - 52 x 241.73) = 194.40. The profit
+  # and the pension are each below the allowance when assessed alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    employment_income: 15_000
+    self_employment_income: 5_000
+    private_pension_income: 10_000
+    would_claim_uc: false
+    region: LONDON
+    local_authority: WESTMINSTER
+  output:
+    council_tax_reduction_tax_deduction: 3_194.40
+
+- name: Westminster counted Class 2 in the notional deduction in 2023-24
+  # Para 62(3)(a). The pension uses the whole personal allowance, but para
+  # 62(1)(b) gives the profit an allowance of its own. Income tax
+  # 20% x (15,000 - 12,570) = 486, Class 4 9% x 2,430 = 218.70 and Class 2
+  # 3.45 x 52 = 179.40. The tax charged is 20% x 15,000 = 3,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    private_pension_income: 12_570
+    self_employment_income: 15_000
+    would_claim_uc: false
+    region: LONDON
+    local_authority: WESTMINSTER
+  output:
+    income_tax: 3_000
+    council_tax_reduction_tax_deduction: 884.10
+
+- name: English schemes without Universal Credit deduct no voluntary Class 3 contributions
+  # Para 52(3)(a) in the four London schemes and para 18 in Oxford. Tax on the
+  # pay is 20% x (20,000 - 12,570) = 1,486, and Class 1 is
+  # 8% x (20,000 - 52 x 241.73) = 594.40. The 900 of Class 3 stays in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000, 20_000, 20_000]
+    ni_class_3: [900, 900, 900, 900, 900]
+    would_claim_uc: [false, false, false, false, false]
+    region: [LONDON, LONDON, LONDON, LONDON, SOUTH_EAST]
+    local_authority: [WESTMINSTER, MERTON, NEWHAM, KINGSTON_UPON_THAMES, OXFORD]
+  output:
+    council_tax_reduction_tax_deduction: [2_080.40, 2_080.40, 2_080.40, 2_080.40, 2_080.40]

@@ -18,6 +18,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._lega
     applicant_has_universal_credit,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_oxford_working_age,
+    is_westminster_working_age,
     uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
@@ -131,16 +133,30 @@ class council_tax_reduction_tax_deduction(Variable):
         "For English and Welsh working-age claims and families outside "
         "Great Britain, the formula starts with the applicant's and partner's "
         "legacy_means_test_deducted_income_tax and National Insurance. "
-        "In Newham from 2023–24 and Merton and Kingston upon Thames from "
-        "2025–26, paragraphs 52, 61 and 62 apply to traders without "
-        "Universal Credit. Pay carries T less T(E) and primary Class 1. "
+        "In Westminster, in Newham from 2023–24 and in Merton and Kingston "
+        "upon Thames from 2025–26, paragraphs 52, 61 and 62 apply to "
+        "applicants without Universal Credit. Westminster says that its "
+        "scheme mirrors the default scheme (SI 2012/2886), whose paragraphs "
+        "have the same numbers. Pay "
+        "carries T less T(E) and primary Class 1, never voluntary Class 3. "
         "The model removes T(E) less T(E, S) from the legacy estimate so "
         "other income bears the tax due without pay or profit. It floors "
-        "the family's remaining tax at nil after the rent adjustment and "
-        "uses pension_credit_self_employment_deductions for the tax and "
-        "contributions on profit. Other families on the legacy calculation "
+        "the family's remaining tax at nil after the rent adjustment. For "
+        "the tax and contributions on profit it uses "
+        "pension_credit_self_employment_deductions in Newham, Merton and "
+        "Kingston upon Thames, whose paragraph 62 allows the reliefs of ITA "
+        "2007 Part 3 Chapters 2, 3 and 3A. The default scheme's paragraph 62 "
+        "allows only the personal allowance (ITA 2007 ss. 35 to 37), so "
+        "Westminster uses "
+        "council_tax_reduction_scotland_self_employment_deductions, which "
+        "allows the same. Other families on the legacy calculation "
         "deduct the adjusted tax floored at nil and all their National "
-        "Insurance. With an award of Universal Credit, those schemes do "
+        "Insurance, except that Oxford deducts no voluntary Class 3 where "
+        "the applicant has no Universal Credit (its paragraph 18 lists only "
+        "Class 1). For profit, Oxford's Annex 5 deducts appropriate income "
+        "tax and National Insurance without saying how to work them out, so "
+        "the formula deducts those charged. "
+        "With an award of Universal Credit, those schemes do "
         "not count rent from boarders, lodgers and "
         "sub-tenants in the home, so the formula first takes off the tax "
         "that rent would bear without earnings "
@@ -161,6 +177,12 @@ class council_tax_reduction_tax_deduction(Variable):
         "https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf",
         "https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026",
         "https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf",
+        "https://www.westminster.gov.uk/sites/default/files/media/documents/cabinet-public-pack-15-december-2025.pdf",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/52",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/61",
+        "https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/62",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/49",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/50",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/51",
@@ -243,14 +265,25 @@ class council_tax_reduction_tax_deduction(Variable):
                     payroll = total(where(use_report, reported, 0))
             deductible_tax = total(estimated) - uncounted_rent_tax
             contributions = total(person("national_insurance", period))
+            area = benunit.household("local_authority", period)
+            # Oxford para 18 takes only Class 1 off pay, and nothing in the
+            # scheme takes voluntary Class 3 off other income.
+            contributions = where(
+                is_oxford_working_age(area, country, pensioner) & ~has_universal_credit,
+                contributions - total(person("ni_class_3", period)),
+                contributions,
+            )
             areas, _ = london_disregard_schemes(benunit, period, parameters)
-            london_trade = (
-                np.logical_or.reduce(areas)
-                & ~has_universal_credit
-                & benunit.any(members & (person("self_employment_income", period) > 0))
+            westminster = is_westminster_working_age(area, country, pensioner)
+            london = (np.logical_or.reduce(areas) | westminster) & ~has_universal_credit
+            # Para 52(3)(a) takes only primary Class 1 off pay.
+            contributions = where(london, class_1, contributions)
+            london_trade = london & benunit.any(
+                members & (person("self_employment_income", period) > 0)
             )
             if london_trade.any():
-                # Merton, Newham and Kingston paras 52(3), 61 and 62.
+                # Merton, Newham, Kingston and Westminster paras 52(3), 61 and
+                # 62.
                 # Measure the tax on profit with pay set to nil. Removing it
                 # keeps the tax added by pay and the tax on other counted income.
                 profit_tax = total(
@@ -262,11 +295,22 @@ class council_tax_reduction_tax_deduction(Variable):
                 deductible_tax = where(
                     london_trade, deductible_tax - profit_tax, deductible_tax
                 )
-                trade_deductions = total(
-                    person("pension_credit_self_employment_deductions", period)
+                # The default scheme, which Westminster mirrors, allows only the
+                # personal allowance in para 62(1)(b), as Scotland does. The
+                # other three also allow the blind person's allowance and the
+                # marriage reliefs.
+                trade_deductions = where(
+                    westminster,
+                    total(
+                        person(
+                            "council_tax_reduction_scotland_self_employment_deductions",
+                            period,
+                        )
+                    ),
+                    total(person("pension_credit_self_employment_deductions", period)),
                 )
                 contributions = where(
-                    london_trade, class_1 + trade_deductions, contributions
+                    london_trade, contributions + trade_deductions, contributions
                 )
             legacy_deduction = max_(0, deductible_tax) + payroll + contributions
         else:
