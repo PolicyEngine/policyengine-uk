@@ -1,0 +1,26 @@
+description: >-
+  Whether Carer's Allowance and the Universal Credit carer element lift the
+  benefit cap in Great Britain. From 15 April 2013 they didn't, and Carer's
+  Allowance counted towards the cap. From 7 November 2016 they lift it and
+  Carer's Allowance no longer counts. Northern Ireland's cap treated carers
+  that way from its start on 31 May 2016, so this parameter doesn't apply
+  there. Annual formulas read the value on 30 April, so the exemption starts
+  in 2017-18.
+values:
+  2013-04-15: false
+  2016-11-07: true
+metadata:
+  label: Benefit cap exemption for carers in Great Britain
+  unit: bool
+  period: year
+  reference:
+    - title: The Housing Benefit Regulations 2006 regs 75F and 75G, as in force from 15 April 2013
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/75F/2013-04-15
+    - title: The Housing Benefit Regulations 2006 reg. 75F, as in force from 7 November 2016
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/75F/2016-11-07
+    - title: The Universal Credit Regulations 2013 regs 79(4) and 83, as in force from 29 April 2013
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/83/2013-04-29
+    - title: The Universal Credit Regulations 2013 reg. 83, as in force from 7 November 2016
+      href: https://www.legislation.gov.uk/uksi/2013/376/regulation/83/2016-11-07
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 regs 73F(1)(h) and 73G, as in force from 31 May 2016
+      href: https://www.legislation.gov.uk/nisr/2006/405/part/VIIIA/2016-05-31

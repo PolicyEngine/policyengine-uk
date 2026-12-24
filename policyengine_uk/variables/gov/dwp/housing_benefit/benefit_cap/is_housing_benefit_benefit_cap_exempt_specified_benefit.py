@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
     is_payee_of_couple_award,
@@ -38,8 +39,11 @@ YOUNG_PERSON_BENEFITS = [
     "pip",
     "adult_disability_payment",
     "armed_forces_independence_payment",
-    "is_entitled_to_carer_benefit",
 ]
+
+# Reg 75F(1)(h) and (ha), from 7 November 2016 in Great Britain; NI reg
+# 73F(1)(h) from the start of its cap (benefit_cap_exempts_carers).
+CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 
 
 class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
@@ -54,7 +58,9 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         "attendance allowance, a war pension or armed forces compensation, "
         "disability living allowance, personal independence payment, armed "
         "forces independence payment, or entitlement to carer's allowance or "
-        "carer support payment; or a Housing Benefit claimant is receiving "
+        "carer support payment, which gave no exemption in Great Britain "
+        "before 7 November 2016 "
+        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain); or a Housing Benefit claimant is receiving "
         "Universal Credit (reg. 75F(1)(g)), whose own cap applies instead. "
         "Housing Benefit has no claim by a member of a couple as a single "
         "person, so the partner's benefits always count. Another member of "
@@ -160,4 +166,8 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
                 claimant_or_partner | child_or_young_person,
             )
             | received_by(YOUNG_PERSON_BENEFITS, claimant_or_partner | young_person)
+            | (
+                received_by(CARER_BENEFITS, claimant_or_partner | young_person)
+                & benefit_cap_exempts_carers(benunit, period, parameters)
+            )
         )

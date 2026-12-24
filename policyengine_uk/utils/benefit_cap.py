@@ -53,3 +53,30 @@ def benefit_cap_couple(benunit, period):
         person("is_uc_assessed_claimant", period),
         person("is_claimant_or_partner", period),
     )
+
+
+def benefit_cap_exempts_carers(benunit, period, parameters):
+    """Whether carers are outside the benefit cap where the family lives.
+
+    Great Britain's cap counted Carer's Allowance, and gave carers no
+    exemption, until 7 November 2016 (HB Regs 2006 regs 75F and 75G and UC
+    Regs 2013 regs 79(4) and 83 as first in force). Northern Ireland's cap
+    exempted carers, and left Carer's Allowance out, from its start on 31 May
+    2016 (SR 2006/405 regs 73F(1)(h) and 73G). An unknown country follows
+    Great Britain.
+    """
+    exempt_in_great_britain = parameters(
+        period
+    ).gov.dwp.benefit_cap_carer_exemption_in_great_britain
+    country = benunit.household("country", period)
+    in_northern_ireland = country == country.possible_values.NORTHERN_IRELAND
+    return where(in_northern_ireland, True, exempt_in_great_britain)
+
+
+def counted_carers_allowance(benunit, period, parameters, couple):
+    """The couple's Carer's Allowance, where the cap counts it."""
+    exempt = benefit_cap_exempts_carers(benunit, period, parameters)
+    if exempt.all():
+        return benunit.empty_array()
+    paid = benunit.sum(benunit.members("carers_allowance", period) * couple)
+    return where(exempt, 0, paid)

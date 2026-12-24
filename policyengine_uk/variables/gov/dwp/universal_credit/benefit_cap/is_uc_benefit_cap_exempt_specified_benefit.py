@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import supplied_input
@@ -49,8 +50,11 @@ CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
 QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "pip",
     "adult_disability_payment",
-    "is_entitled_to_carer_benefit",
 ]
+
+# Reg 83(1)(i), (ia) and (j) apply in Great Britain from 7 November 2016
+# (benefit_cap_exempts_carers).
+CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 
 
 class is_uc_benefit_cap_exempt_specified_benefit(Variable):
@@ -76,7 +80,9 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         "such as a non-dependent adult, does not lift the cap with their own "
         "benefit. Working tax credit, which cannot be paid with Universal "
         "Credit, is Housing Benefit's exception (HB Regs 2006 reg. 75E), not "
-        "this one."
+        "this one. The carer element and carer's allowance gave no exemption "
+        "in Great Britain before 7 November 2016 "
+        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain)."
     )
     definition_period = YEAR
     reference = (
@@ -206,5 +212,8 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
             )
             | received_by(QUALIFYING_YOUNG_PERSON_BENEFITS, claimant | young_person)
             | lcwra_element
-            | carer_element
+            | (
+                (received_by(CARER_BENEFITS, claimant | young_person) | carer_element)
+                & benefit_cap_exempts_carers(benunit, period, parameters)
+            )
         )

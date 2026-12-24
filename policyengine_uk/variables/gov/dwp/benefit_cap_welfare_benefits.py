@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import benefit_cap_couple
+from policyengine_uk.utils.benefit_cap import (
+    benefit_cap_couple,
+    counted_carers_allowance,
+)
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.variables.gov.dwp.esa_income import (
     income_related_esa_award_on_reports,
@@ -86,7 +89,8 @@ class benefit_cap_welfare_benefits(Variable):
         "calculates Universal Credit's cap. A reform of this variable changes "
         "the Housing Benefit cap. To change the Universal Credit cap's basket, "
         "replace uc_benefit_cap_welfare_benefits. The total includes Maternity "
-        "Allowance and widowed parent's allowance. The model has no variable "
+        "Allowance and widowed parent's allowance, and in Great Britain up to "
+        "2016-17 Carer's Allowance. The model has no variable "
         "for three other welfare benefits Parliament lists in Welfare Reform "
         "Act 2012 s. 96(10): bereavement allowance, widow's pension and "
         "widowed mother's allowance."
@@ -138,4 +142,8 @@ class benefit_cap_welfare_benefits(Variable):
             "housing_benefit_widowed_parents_allowance_income", period
         )
         on_universal_credit = benunit("universal_credit_pre_benefit_cap", period) > 0
-        return total - where(on_universal_credit, 0, gross_wpa - counted_wpa)
+        return (
+            total
+            - where(on_universal_credit, 0, gross_wpa - counted_wpa)
+            + counted_carers_allowance(benunit, period, parameters, couple)
+        )
