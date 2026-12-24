@@ -152,7 +152,7 @@ def test_household_subset_exports_redraw_the_birthday_on_reload():
         check_reload(UKSingleYearDataset.from_simulation(branch, 2024))
 
 
-def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
+def test_rebuilt_dataset_export_keeps_the_birthday_it_loaded():
     data = observed()
     data.person = data.person.drop(columns=BIRTHDAY)
     with pytest.warns(StatePensionSplitIgnoredWarning):
@@ -160,9 +160,13 @@ def test_rebuilt_dataset_export_rechecks_a_missing_birthday():
         assert_retyped(sim)
     sim.build_from_multi_year_dataset(UKMultiYearDataset(datasets=[observed()]))
     np.testing.assert_array_equal(parts(sim, 2024)[:, 0], ALL_ADDITIONAL)
+    # The first build held no birthday. The rebuild supplied one, so the export
+    # carries it and the split still matches its type.
     exported = UKSingleYearDataset.from_simulation(sim, 2024)
-    assert BIRTHDAY not in exported.person
-    check_reload(exported)
+    assert exported.person[BIRTHDAY].tolist() == [9]
+    np.testing.assert_array_equal(
+        parts(from_year(exported), 2024)[:, 0], ALL_ADDITIONAL
+    )
 
 
 def test_reset_uprating_drops_a_later_split_with_its_demographics():
@@ -250,14 +254,8 @@ def test_an_edited_report_or_addon_is_checked_again_on_each_export(name, new):
     with pytest.warns(StatePensionSplitIgnoredWarning):
         check(Microsimulation(dataset=sim.to_input_dataframe()), expected)
     exported = UKSingleYearDataset.from_simulation(sim, 2024)
-    # The single-year exporter calculates only the original input names.
-    if name == NET and NET not in exported.person:
-        np.testing.assert_array_equal(
-            calculate(from_year(exported), "additional_state_pension", 2024), [1560] * 2
-        )
-    else:
-        with pytest.warns(StatePensionSplitIgnoredWarning):
-            check(from_year(exported), expected)
+    with pytest.warns(StatePensionSplitIgnoredWarning):
+        check(from_year(exported), expected)
 
 
 def test_export_of_an_incomplete_split_checks_the_inputs_that_arrive():
@@ -413,7 +411,7 @@ def test_a_split_does_not_extend_a_one_year_birthday_override(
             )
 
 
-def test_adopted_split_is_checked_again_if_the_export_omits_the_report():
+def test_adopted_split_is_exported_with_its_report_and_checked_again_without_it():
     data = basic_observations()
     data.person = data.person.drop(columns=REPORT).assign(
         **{FLAT_SHARE: 0, ADDON_WEEKLY: 0}, attends_private_school=False
@@ -424,8 +422,14 @@ def test_adopted_split_is_checked_again_if_the_export_omits_the_report():
     donor = Microsimulation(dataset=basic_observations())
     recipient.build_from_populations(donor.populations)
     assert calculate(recipient, "additional_state_pension", 2024)[0] == 1560
-    # This exporter uses the recipient's original column names. A split
-    # arriving without a report must never create a pension on reload.
+    # The donor's report comes with its split.
+    exported = UKSingleYearDataset.from_simulation(recipient, 2024)
+    assert exported.person[REPORT].tolist() == [5967, 5967]
+    np.testing.assert_array_equal(
+        parts(from_year(exported), 2024), parts(recipient, 2024)
+    )
+    # A split arriving without a report must never create a pension on reload.
+    recipient.delete_arrays(REPORT)
     for year in (2024, 2025):
         exported = UKSingleYearDataset.from_simulation(recipient, year)
         assert SPLIT.intersection(exported.person) == (SPLIT if year == 2024 else set())
