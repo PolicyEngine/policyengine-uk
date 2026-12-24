@@ -24,14 +24,26 @@ class council_tax_reduction_working_age_adult_premiums(Variable):
         "rate; where the household head applies alone, the conditions are her "
         "own, as in council_tax_reduction_premiums. The carer premium is paid "
         "for each qualifying applicant or partner, once where partners care "
-        "for the same person. The employment and support allowance components, and the "
-        "disability premium's exclusion for limited capability for work, are "
-        "not modelled."
+        "for the same person. "
+        "The disability premium also counts an applicant or partner whose "
+        "disability benefit stopped because of a hospital stay, unless the "
+        "family has Universal Credit or the applicant has limited capability "
+        "for work "
+        "(council_tax_reduction_applicant_has_limited_capability_for_work). "
+        "The hospital inputs cover the care and daily living components, not a "
+        "mobility component or lowest rate care component that stopped. They "
+        "do not record the rate, so they add no enhanced disability premium. "
+        "The model does not apply the exclusion for limited capability for "
+        "work to any other disability premium, and leaves out the employment "
+        "and support allowance components."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/12",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/17",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/10/2022-03-31",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/10",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/17",
     )
 

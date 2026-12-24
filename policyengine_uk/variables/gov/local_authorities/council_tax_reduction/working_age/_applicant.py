@@ -63,6 +63,48 @@ def working_age_lone_parent(benunit, period):
     )
 
 
+def _disability_benefit_stopped_in_hospital(benunit, period):
+    """Whether the disability premium is due because a hospital stay stopped
+    the applicant's or partner's disability benefit, in Scotland or Wales.
+
+    SSI 2021/249 Sch 1 para 12(1)(a)(iii) to (iiic); before April 2022, SSI
+    2012/303 Sch 1 para 10(1)(a)(iii); WSI 2013/3029 Sch 7 para 10(1)(a)(iii)
+    and (iv).
+    """
+    person = benunit.members
+    patient = working_age_applicant_or_partner(person, period) & (
+        person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+        | person(
+            "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+            period,
+        )
+    )
+    if not patient.any():
+        return benunit.any(patient)
+    # The patient must be under pension age (WSI 2013/3029 Sch 7 para 9; SSI
+    # 2021/249 Sch 1 para 11). Since 20 June 2022 Scotland asks this of only
+    # one member of a couple. The model keeps the stricter test because it
+    # cannot change an award: a couple with one member over pension age is in
+    # the working-age scheme only with Universal Credit, which rules the
+    # premium out below, or with a benefit that already gives the full
+    # reduction.
+    under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
+    # Limited capability for work rules the premium out (SSI 2021/249 Sch 1
+    # para 12(8); WSI 2013/3029 Sch 7 para 10(8)). A hospital patient on
+    # Universal Credit is treated as having it (UC Regs 2013 Sch 8 para 2).
+    # Welsh applicants on Universal Credit have no premiums at all.
+    excluded = benunit(
+        "council_tax_reduction_working_age_has_universal_credit", period
+    ) | benunit(
+        "council_tax_reduction_applicant_has_limited_capability_for_work", period
+    )
+    return (
+        benunit.any(patient & under_age)
+        & benunit("council_tax_reduction_devolved_working_age", period)
+        & ~excluded
+    )
+
+
 def working_age_adult_premium_conditions(benunit, period, parameters):
     """Whether the applicant's family qualifies for the disability, enhanced
     disability and severe disability premiums, and whether the severe
@@ -73,7 +115,9 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     (council_tax_reduction_enhanced_disability_premium) and severe disability
     premium family test (council_tax_reduction_severe_disability_premium).
     Where the household head applies alone, the conditions are the head's own
-    as a single person, as in council_tax_reduction_premiums.
+    as a single person, as in council_tax_reduction_premiums. In Scotland and
+    Wales the disability premium also counts a benefit that stopped in
+    hospital.
     """
     dwp = parameters(period).gov.dwp.disability_premia
     disability = benunit("disability_premium", period) > 0
@@ -118,7 +162,8 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         | (person("child_disability_payment", period) > 0)
     )
     return (
-        where(head_applies_alone, head_disabled, disability),
+        where(head_applies_alone, head_disabled, disability)
+        | _disability_benefit_stopped_in_hospital(benunit, period),
         where(
             head_applies_alone,
             head_has(
