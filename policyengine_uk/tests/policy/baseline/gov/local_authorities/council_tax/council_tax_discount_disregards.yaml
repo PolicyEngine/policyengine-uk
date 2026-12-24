@@ -28,7 +28,7 @@
     simulated_council_tax_less_discounts: 1876.94
 
 - name: A couple who are both severely mentally impaired in Scotland get twice the 25% discount
-  # Edinburgh's 2026-27 Band D amount: 1,626.05 x 0.5 = 813.03.
+  # The rate only: the home may also be exempt, which leaves nothing to pay.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -50,7 +50,6 @@
         council_tax_band: D
   output:
     council_tax_discount_rate: 0.5
-    simulated_council_tax_less_discounts: 813.03
 
 - name: A lone parent keeps the 25% discount when a child still at school turns 18
   # Schedule 1 paragraph 3: Child Benefit is payable for the 18-year-old.

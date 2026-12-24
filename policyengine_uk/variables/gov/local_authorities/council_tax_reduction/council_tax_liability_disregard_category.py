@@ -43,7 +43,7 @@ class council_tax_liability_disregard_category(Variable):
         "(SSI 2003/176), and in Wales from April 2026 (WSI 2026/8 "
         "regulations 10 and 12), verify the status under that nation's own "
         "instruments. Wales has had no youth trainee category since April "
-        "2003. It does not change a dwelling exemption, a benefit "
+        "2003. It does not change a benefit "
         "scheme's student exclusion, or liability outside England."
     )
     reference = (
