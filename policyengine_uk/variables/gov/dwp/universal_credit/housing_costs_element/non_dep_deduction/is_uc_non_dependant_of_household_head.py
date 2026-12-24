@@ -33,7 +33,10 @@ class is_uc_non_dependant_of_household_head(Variable):
         "one (see uc_non_dep_deductions). Someone who does not normally live "
         "in the accommodation is left out, such as a hospital patient of more "
         "than 52 weeks (is_hospital_patient_for_over_52_weeks): para 11(6) "
-        "excludes a non-dependant whose absence exceeds 6 months. The Housing "
+        "excludes a non-dependant whose absence exceeds 6 months. A patient's "
+        "child who stays in the home is still counted: a person is responsible "
+        "for a child who normally lives with them (reg 4(2)), so the renter "
+        "is responsible once the parent no longer lives there. The Housing "
         "Benefit and Council Tax "
         "Reduction "
         "formulas read is_non_dependant_of_household_head, which follows "
@@ -60,6 +63,9 @@ class is_uc_non_dependant_of_household_head(Variable):
             person("is_child_for_universal_credit", period)
             | person("is_qualifying_young_person_for_universal_credit", period)
         ) & ~claimant_or_partner
+        # This reads the parent before the patient test below: once a parent
+        # has left for good the renter whom the child lives with is
+        # responsible (reg 4(2)), and the child keeps their bedroom.
         # The model takes the claimant or partner of the child's own benefit
         # unit as responsible for them. They belong to the renter's extended
         # benefit unit only as non-dependants (para 9(1)(c)); a boarder or

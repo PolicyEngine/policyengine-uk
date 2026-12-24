@@ -54,6 +54,8 @@ from policyengine_uk.data.entity_contract import (
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
+    ASSESSED_AWARD_COUNTS,
+    ASSESSED_AWARD_FACTS,
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
     extend_single_year_dataset,
@@ -73,6 +75,7 @@ from policyengine_uk.data.savings_income_projection import (
     resolve_savings_income_projection,
 )
 from policyengine_uk.data.input_dataframe import (
+    DATA_YEAR_KEY,
     dataset_from_input_dataframe,
     hold_identifiers_in,
     with_identifiers_in_each_year,
@@ -416,6 +419,9 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
+    # Arguments only a subclass's constructor takes, for the baseline of its
+    # own type that a simulation with a reform builds.
+    _baseline_options: dict = {}
 
     def __init__(
         self,
@@ -582,12 +588,15 @@ class Simulation(CoreSimulation):
         self.input_variables = self.get_known_variables()
 
         if scenario is not None:
-            self.baseline = Simulation(
+            # Of this simulation's own type, as the clone below is, so a
+            # Microsimulation's baseline returns weighted results.
+            self.baseline = type(self)(
                 scenario=None,
                 situation=situation,
                 dataset=dataset,
                 trace=trace,
                 capital_gains_projection=capital_gains_projection,
+                **self._baseline_options,
             )
         else:
             # Finish framework input invalidation before copying the baseline.
@@ -1886,6 +1895,19 @@ class Simulation(CoreSimulation):
             df, self.tax_benefit_system, self.default_input_period
         )
         self.build_from_multi_year_dataset(dataset)
+        if DATA_YEAR_KEY in df.attrs:
+            replay_years = {
+                period_(time_period).start.year for _, time_period, _ in replayed
+            }
+            replay_contracts = contracts_for_years(
+                df.attrs.get(ISA_INCOME_CONTRACT_KEY, MISSING_CONTRACT), replay_years
+            )
+            self._isa_income_contracts.update(
+                {
+                    year: {**contract, "representation": "additive"}
+                    for year, contract in replay_contracts.items()
+                }
+            )
         # Identifiers for the years the frame names them in that hold no
         # data, and so are not years of the dataset.
         for variable, time_period, values in identifiers:
@@ -1893,9 +1915,15 @@ class Simulation(CoreSimulation):
         # A dataset holds whole years only. Set each variable that the frame
         # also gives for other periods, such as months, from its columns in
         # the frame's order: a year's value spreads over the months not yet
-        # set, so the order decides the months' values.
-        for variable in dict.fromkeys(name for name, _, _ in replayed):
-            self.delete_arrays(variable)
+        # set, so the order decides the months' values. An annual variable
+        # given for years before the data has only those years replayed, so
+        # its loaded years stay, frozen ones included.
+        for variable, time_period, _ in replayed:
+            self.delete_arrays(variable, time_period)
+        # Loaded savings amounts that stay are ordinary interest already.
+        loaded_savings = set(
+            self.get_holder(SAVINGS_INTEREST).get_input_periods(self.branch_name)
+        )
         for variable, time_period, values in replayed:
             if variable == SAVINGS_INTEREST:
                 continue
@@ -1914,6 +1942,7 @@ class Simulation(CoreSimulation):
                     + (1 if to_gross else -1) * self._isa_stored_exemption(stored),
                 )
                 for stored in holder.get_input_periods(self.branch_name)
+                if stored not in loaded_savings
             ]
             for stored, amount in translated:
                 self.set_input(SAVINGS_INTEREST, stored, amount)
@@ -2005,6 +2034,8 @@ class Simulation(CoreSimulation):
         frame.attrs[SAVINGS_INCOME_PROJECTION_KEY] = resolve_savings_income_projection(
             getattr(self, "_savings_income_projection", None), None
         )
+        if built_from_data(self):
+            frame.attrs[DATA_YEAR_KEY] = int(min(self.dataset.years))
         return frame
 
     def build_from_dataset(self, dataset: Dataset) -> None:
@@ -2063,10 +2094,17 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Match payroll reports on the original IDs. Core stores only their
-        # low 32 bits, and casting a large float directly can lose even those.
-        payroll = "employment_income_tax_paid"
-        payroll_ids = {}
+        # These inputs keep the years they were supplied for. A payroll report
+        # and an award count belong to one year, and an assessed fact applies
+        # until a later one replaces it.
+        kept_by_year = sorted(
+            ({"employment_income_tax_paid"} | ASSESSED_AWARD_COUNTS)
+            .union(ASSESSED_AWARD_FACTS)
+            .intersection(data)
+        )
+        # Match them on the original IDs. Core stores only their low 32 bits,
+        # and casting a large float directly can lose even those.
+        supplied_ids = {}
         for variable in data:
             for time_period in data[variable]:
                 if variable not in self.tax_benefit_system.variables:
@@ -2082,37 +2120,43 @@ class Simulation(CoreSimulation):
                     values = np.asarray(values)[order]
                 if variable in ENTITY_ID_VARIABLES and (
                     time_period == first_time_period
-                    or (variable == "person_id" and payroll in data)
+                    or (variable == "person_id" and kept_by_year)
                 ):
                     period = period_(time_period)
                     values = whole_identifiers(variable, values, period.start.year)
                     if variable == "person_id":
-                        payroll_ids[period] = values
+                        supplied_ids[period] = values
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
         self.input_variables = self.get_known_variables()
         self.dataset = dataset
 
-        # The export below only sees the first year. Keep the reports Core
-        # actually stored, so a later report neither disappears nor causes
+        # The export below only sees the first year. Keep the values Core
+        # actually stored, so a later value neither disappears nor causes
         # the first year's default to become a supplied input.
-        reports = {}
-        if payroll in self.input_variables:
-            self.input_variables.remove(payroll)
-            holder = self.get_holder(payroll)
-            base_ids = payroll_ids[period_(first_time_period)]
-            for period in holder.get_input_periods(self.branch_name):
-                report = holder.get_array(period, self.branch_name)
+        supplied = {}
+        for name in kept_by_year:
+            if name not in self.input_variables:
+                continue
+            self.input_variables.remove(name)
+            holder = self.get_holder(name)
+            base_ids = supplied_ids[period_(first_time_period)]
+            absent = holder.default_array()
+            for period in sorted(
+                holder.get_input_periods(self.branch_name), key=lambda p: p.start
+            ):
+                values = holder.get_array(period, self.branch_name)
                 # The rebuild keeps the first year's people. Only a period
                 # without stored IDs implicitly uses their original order.
-                ids = payroll_ids.get(period)
+                ids = supplied_ids.get(period)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
-                    report = np.where(
-                        positions >= 0, report[positions], holder.variable.default_value
-                    )
-                reports[period] = report
+                    values = np.where(positions >= 0, values[positions], absent)
+                if name in ASSESSED_AWARD_FACTS:
+                    # Someone without a record in a later year keeps the fact.
+                    absent = values
+                supplied[name, period] = values
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
@@ -2123,15 +2167,16 @@ class Simulation(CoreSimulation):
         )
         multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
         for year in multi_year_dataset.years:
-            report = reports.pop(period_(year), None)
-            if report is not None:
-                multi_year_dataset[year].person[payroll] = report
+            for name in kept_by_year:
+                values = supplied.pop((name, period_(year)), None)
+                if values is not None:
+                    multi_year_dataset[year].person[name] = values
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
-        # Reports outside the projection horizon still apply in their own year.
-        for period, report in reports.items():
-            self.set_input(payroll, period, report)
+        # Values outside the projection horizon still apply from their own year.
+        for (name, period), values in supplied.items():
+            self.set_input(name, period, values)
         self._restore_cgt_extension_provenance(multi_year_dataset)
 
     def build_from_single_year_dataset(self, dataset: UKSingleYearDataset) -> None:
