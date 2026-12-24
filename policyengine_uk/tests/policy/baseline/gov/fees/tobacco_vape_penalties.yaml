@@ -1,0 +1,301 @@
+# Worked cases for the tobacco_vape_penalties rows of the fee table. Expected sums come from the law, not the parameter files.
+
+- name: tobacco_vape_penalties.smoke_free_premises_scotland_full, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_premises_scotland_full: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_premises_scotland_full: [400]
+
+- name: tobacco_vape_penalties.smoke_free_premises_scotland_full, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_premises_scotland_full: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_premises_scotland_full: [0]
+
+- name: tobacco_vape_penalties.smoke_free_premises_scotland_discounted, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_premises_scotland_discounted: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_premises_scotland_discounted: [300]
+
+- name: tobacco_vape_penalties.smoke_free_premises_scotland_discounted, nothing for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__tobacco_vape_penalties__smoke_free_premises_scotland_discounted: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__smoke_free_premises_scotland_discounted: [0]
+
+- name: tobacco_vape_penalties.ni_unregistered_premises_paid_within_14_days, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_unregistered_premises_paid_within_14_days: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_unregistered_premises_paid_within_14_days: [375]
+
+- name: tobacco_vape_penalties.ni_unregistered_premises_paid_within_14_days, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_unregistered_premises_paid_within_14_days: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_unregistered_premises_paid_within_14_days: [0]
+
+- name: tobacco_vape_penalties.ni_underage_and_proxy_sales_paid_within_14_days, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_underage_and_proxy_sales_paid_within_14_days: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_underage_and_proxy_sales_paid_within_14_days: [375]
+
+- name: tobacco_vape_penalties.ni_underage_and_proxy_sales_paid_within_14_days, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_underage_and_proxy_sales_paid_within_14_days: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_underage_and_proxy_sales_paid_within_14_days: [0]
+
+- name: tobacco_vape_penalties.ni_notice_display_paid_within_14_days, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_notice_display_paid_within_14_days: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_notice_display_paid_within_14_days: [75]
+
+- name: tobacco_vape_penalties.ni_notice_display_paid_within_14_days, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_notice_display_paid_within_14_days: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_notice_display_paid_within_14_days: [0]
+
+- name: tobacco_vape_penalties.ni_failure_to_notify_paid_within_14_days, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_failure_to_notify_paid_within_14_days: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_failure_to_notify_paid_within_14_days: [75]
+
+- name: tobacco_vape_penalties.ni_failure_to_notify_paid_within_14_days, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__tobacco_vape_penalties__ni_failure_to_notify_paid_within_14_days: [2]
+  output:
+    firm_fee__tobacco_vape_penalties__ni_failure_to_notify_paid_within_14_days: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_a, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_a: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_a: [2500]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_a, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_a: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_a: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_b, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_b: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_b: [5000]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_b, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_b: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_b: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_c, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_c: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_c: [7500]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_c, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_c: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_c: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_d, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_d: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_d: [10000]
+
+- name: tobacco_vape_penalties.track_and_trace_first_category_d, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_first_category_d: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_first_category_d: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_a, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_a: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_a: [5000]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_a, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_a: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_a: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_b, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_b: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_b: [7500]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_b, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_b: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_b: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_c, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_c: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_c: [10000]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_c, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_c: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_c: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_d, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_d: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_d: [10000]
+
+- name: tobacco_vape_penalties.track_and_trace_second_category_d, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_second_category_d: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_second_category_d: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_a, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_a: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_a: [7500]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_a, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_a: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_a: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_b, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_b: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_b: [10000]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_b, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_b: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_b: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_c, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_c: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_c: [10000]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_c, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_c: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_c: [0]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_d, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_d: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_d: [10000]
+
+- name: tobacco_vape_penalties.track_and_trace_third_or_later_category_d, nothing in 2022, before it starts.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__tobacco_vape_penalties__track_and_trace_third_or_later_category_d: [1]
+  output:
+    firm_fee__tobacco_vape_penalties__track_and_trace_third_or_later_category_d: [0]
