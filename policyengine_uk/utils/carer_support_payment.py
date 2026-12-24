@@ -1,7 +1,9 @@
-"""Entitlement to Carer Support Payment in one place, for its two readers."""
+"""Entitlement to Carer Support Payment in one place, for all its readers."""
 
 import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR
+
+from policyengine_uk.utils.carers_allowance_taper import calculated_by_model
 
 
 def carer_support_payment_conditions(person, period, parameters):
@@ -50,3 +52,19 @@ def carer_support_payment_conditions(person, period, parameters):
         age < csp.education_bar_age_limit
     )
     return meets_other_conditions & ~barred, meets_other_conditions & barred
+
+
+def only_education_bars(person, period, parameters):
+    """Whether the education bar (reg 13) is all that makes each person's
+    carer_support_payment_pre_couple_limit nil. Nobody, where an input supplies
+    that amount or a reform works it out: it then already says who has a
+    candidate award, and the bar plays no part in it."""
+    # That variable reads this module, so import it here.
+    from policyengine_uk.variables.gov.social_security_scotland.carer_support_payment_pre_couple_limit import (
+        carer_support_payment_pre_couple_limit,
+    )
+
+    _, barred = carer_support_payment_conditions(person, period, parameters)
+    if calculated_by_model(person, period, carer_support_payment_pre_couple_limit):
+        return barred
+    return np.zeros_like(barred)
