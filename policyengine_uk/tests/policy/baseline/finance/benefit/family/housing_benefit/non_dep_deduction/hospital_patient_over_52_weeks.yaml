@@ -424,3 +424,157 @@
     # One each for the couple, the child and the child's overnight carer.
     LHA_allowed_bedrooms: 3
     housing_benefit_LHA_allowed_bedrooms: 3
+
+- name: A patient of 17 who has left education is a non-dependant and has no bedroom
+  # They are no one's child or qualifying young person, so both benefits have
+  # them as the renter's non-dependant (HB reg 3(1)-(2); UC Regs 2013 Sch 4 para
+  # 9(2)). A renter of 30 with no one else at home gets the shared rate: 444.83
+  # * 12 = 5,337.96. With them at home the two-bedroom rate applies: 905.00 *
+  # 12 = 10,860.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: &young_renter
+        age: 30
+        is_household_head: true
+        is_claimant_or_partner: true
+      teenager:
+        age: 17
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_child_or_qualifying_young_person_for_child_benefit: false
+        is_qualifying_young_person_for_universal_credit: false
+        is_hospital_patient_for_over_52_weeks: true
+    benunits: &renter_and_teenager
+      family:
+        members: [renter, teenager]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+    households: &teenagers_home
+      home:
+        members: [renter, teenager]
+        rent: 13_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
+    LHA_allowed_bedrooms: 1
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+    housing_benefit_has_non_dependant: false
+    housing_benefit_LHA_allowed_bedrooms: 1
+    housing_benefit_LHA_category: A
+
+- name: A patient of 18 can be a young person for Housing Benefit and a non-dependant for Universal Credit
+  # Until the Child Benefit terminal date they are the claimant's young person
+  # (HB reg 19), whose bedroom the input leaves alone. They are not a qualifying
+  # young person for Universal Credit (UC Regs 2013 reg 5), so they are a
+  # non-dependant there. With them away the renter of 30 has no non-dependant
+  # and no child to be responsible for, so Universal Credit pays the shared rate
+  # (Sch 4 para 28(2)-(4)), as in the case above: 444.83 * 12 = 5,337.96.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: *young_renter
+      teenager:
+        age: 18
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_child_or_qualifying_young_person_for_child_benefit: true
+        is_qualifying_young_person_for_universal_credit: false
+        is_hospital_patient_for_over_52_weeks: true
+    benunits: *renter_and_teenager
+    households: *teenagers_home
+  output:
+    is_benefit_unit_non_dependant_for_universal_credit: [false, false]
+    is_responsible_for_child_or_young_person_for_uc_or_housing_benefit: false
+    LHA_allowed_bedrooms: 1
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_category: C
+
+- name: A joint tenant's foster child of 17 who is a patient brings the other tenant no bedroom
+  # The first renter's claim counts the household's non-dependants. The foster
+  # child would be one of them (UC Regs 2013 Sch 4 para 9(2)(c) and (3)).
+  period: 2026
+  input:
+    people:
+      renter:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      friend:
+        age: 40
+        is_claimant_or_partner: true
+      foster_child:
+        age: 17
+        is_claimant_or_partner: false
+        is_looked_after_by_local_authority: true
+        current_education: NOT_IN_EDUCATION
+        is_qualifying_young_person_for_universal_credit: false
+        is_child_or_qualifying_young_person_for_child_benefit: false
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      renter_family: *uc_renter_family
+      friend_family:
+        members: [friend, foster_child]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, friend, foster_child]
+        rent: 13_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    benunits:
+      renter_family:
+        uc_non_dependants_counted: true
+        LHA_allowed_bedrooms: 1
+
+- name: Another family's claim leaves out a patient whom the patient's own claim counts
+  # The lodgers' child is a patient. The householder's size criteria leave the
+  # child out: one bedroom for the householder and one for the couple. The
+  # couple's own claim counts them and their child: the input does nothing for
+  # a claimant's own child.
+  period: 2026
+  input:
+    people:
+      householder:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      lodger:
+        age: 40
+        is_claimant_or_partner: true
+        rent_paid_as_lodger: 4_000
+      partner:
+        age: 40
+        is_claimant_or_partner: true
+      child:
+        age: 8
+        is_claimant_or_partner: false
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      householder_family:
+        members: [householder]
+        would_claim_uc: false
+      lodger_family:
+        members: [lodger, partner, child]
+        is_couple: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [householder, lodger, partner, child]
+        rent: 13_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    housing_benefit_LHA_allowed_bedrooms: [2, 2]
