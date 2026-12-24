@@ -53,12 +53,14 @@ Carer's Allowance route retained for Scotland in earlier model years. This
 change does not extend coverage back to the 2023 pilot.
 
 The existing caring-hours, reported-receipt and take-up conditions remain.
-Age, education, the cared-for person's qualifying-benefit conditions and the
-full claim-status rules are separate gaps. For education, the
-[regulation 13](https://www.legislation.gov.uk/ssi/2023/302/regulation/13) bar on
+The minimum age of 16 applies. The cared-for person's qualifying-benefit
+conditions and the full claim-status rules are separate gaps.
+[Regulation 13](https://www.legislation.gov.uk/ssi/2023/302/regulation/13) bars
 people under 20 in full-time education that is not advanced, or in approved
-training, applies only where `is_barred_from_carer_support_payment_by_education`
-is supplied. Earnings above the limit remove
+training. The model applies the bar where
+`is_barred_from_carer_support_payment_by_education` is supplied; it does not work
+out from other inputs whether a course or an exception counts. Earnings above
+the limit remove
 underlying CSP entitlement before the overlapping-benefit calculation. This
 differs from an overlapping benefit reducing an otherwise entitled person's
 payment to zero. The Scottish Carer Supplement is paid only when CSP is
