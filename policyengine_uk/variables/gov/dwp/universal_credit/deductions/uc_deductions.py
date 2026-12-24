@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import uc_grace_period_share
 from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
     allocate_uc_reductions,
 )
@@ -46,5 +47,6 @@ class uc_deductions(Variable):
             rate * standard_allowance * carries,
             benunit("uc_maximum_reduction", period),
             p.minimum_payable * MONTHS_IN_YEAR,
+            uc_grace_period_share(benunit, period, parameters),
         )
         return deductions

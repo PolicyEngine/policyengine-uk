@@ -18,7 +18,10 @@ class uc_benefit_cap_reduction(Variable):
         "uc_benefit_cap_reduction_after_floor, is the smaller of the two "
         "under current law. A binding protected floor can lower that amount "
         "further. That applied amount is the Universal Credit part of "
-        "benefit_cap_reduction."
+        "benefit_cap_reduction. Where a grace period covers part of the year "
+        "(reg. 82(1)(b), uc_benefit_cap_grace_period_months), this is still "
+        "a whole year's reduction, and the applied amount leaves out the "
+        "months the period covers."
     )
     definition_period = YEAR
     unit = GBP

@@ -1,0 +1,29 @@
+from policyengine_uk.model_api import *
+
+
+class housing_benefit_benefit_cap_grace_period_weeks(Variable):
+    value_type = int
+    entity = BenUnit
+    label = "Weeks of the year in a Housing Benefit benefit cap grace period"
+    documentation = (
+        "The number of this year's weeks in which the benefit cap does not "
+        "apply to Housing Benefit because the claimant or partner has "
+        "recently stopped work (HB Regs 2006 reg. 75E(1) and (3)). The "
+        "period is 39 weeks from the day after their last day of work. In at "
+        "least 50 of the 52 weeks before that last day they must have been "
+        "in work and not entitled to income support, jobseeker's allowance "
+        "or employment and support allowance (reg. 75E(4) and (5)). The "
+        "model does not hold a work history, so it does not test this. The "
+        "claimant and the partner can each have a period, so a couple's "
+        "weeks can come to more than 39: count a week that falls in both "
+        "once. The cap takes nothing in these weeks, and in the rest takes "
+        "what it would take from an even share of the year's award. The "
+        "weeks count only in the year they are entered for."
+    )
+    definition_period = YEAR
+    unit = "week"
+    default_value = 0
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/75E",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73E",
+    )

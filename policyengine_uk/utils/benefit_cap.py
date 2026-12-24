@@ -1,4 +1,5 @@
-"""The annual limits of the benefit cap, and whose benefits it counts.
+"""The annual limits of the benefit cap, whose benefits it counts, and the
+share of the year a grace period lifts it.
 
 Universal Credit and Housing Benefit apply the same four annual limits (UC
 Regs 2013 reg. 80A(2); HB Regs 2006 reg. 75CA(2)), each scheme deciding for
@@ -6,7 +7,9 @@ itself who is a single claimant. Both place a claimant in Greater London by
 the home they occupy (reg. 80A(3); reg. 75CA(3)).
 """
 
-from policyengine_core.model_api import select, where
+from policyengine_core.model_api import MONTHS_IN_YEAR, clip, min_, select, where
+
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 def benefit_cap_annual_limit(benunit, period, parameters, single_claimant_rate):
@@ -53,3 +56,30 @@ def benefit_cap_couple(benunit, period):
         person("is_uc_assessed_claimant", period),
         person("is_claimant_or_partner", period),
     )
+
+
+def grace_period_share(benunit, period, variable, periods_in_year):
+    """The share of the year a grace period lifts the cap, from ``variable``.
+
+    ``variable`` counts the months or weeks of this year. The engine carries
+    an input into later years that have none, and a grace period ends, so only
+    a count supplied for this year is used.
+    """
+    count = benunit(variable, period)
+    if not is_supplied_input(benunit, variable, period, count):
+        return benunit.empty_array()
+    return clip(count, 0, periods_in_year) / periods_in_year
+
+
+def uc_grace_period_share(benunit, period, parameters):
+    """The share of the year's assessment periods in a grace period (UC Regs
+    2013 reg. 82(1)(b)), at most one grace period's length."""
+    share = grace_period_share(
+        benunit, period, "uc_benefit_cap_grace_period_months", MONTHS_IN_YEAR
+    )
+    if not share.any():
+        return share
+    longest = parameters(
+        period
+    ).gov.dwp.universal_credit.benefit_cap.grace_period_months
+    return min_(share, longest / MONTHS_IN_YEAR)

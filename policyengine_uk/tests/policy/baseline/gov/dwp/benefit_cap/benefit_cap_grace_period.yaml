@@ -1,0 +1,566 @@
+# The benefit cap's grace period after work ends, entered as a part of the year.
+#
+# UC Regs 2013 reg 82(1)(b): the cap does not apply where "the assessment
+# period falls within a grace period or is an assessment period in which a
+# grace period begins or ends"; reg 82(2): a grace period is nine consecutive
+# months. HB Regs 2006 reg 75E(1), (3): the cap does not apply for 39
+# consecutive weeks from the day after the last day of work.
+#
+# The year's amounts are spread evenly. In the months or weeks the grace
+# period covers the cap takes nothing; in each other month it takes a twelfth
+# of a whole year's reduction, and in each other week one fifty-second.
+#
+# Annual limits outside London (UC reg 80A(2)(b)(ii), (a)(ii); HB reg
+# 75CA(2)): couple or lone parent 22,020; single without children 14,753.
+# Each case supplies the award before the cap and the capped total.
+
+- name: Case 1, nine months in a grace period leave three months of the cap.
+  # A lone parent who lost her job as the year began, with children of 8, 7 and
+  # 5 (all born after 5 April 2017) and social rent of 130 a week. 2026-27:
+  #   standard allowance 424.90 x 12         =  5,098.80
+  #   three child elements 303.94 x 3 x 12   = 10,941.84
+  #   housing costs 130 x 52                 =  6,760.00
+  #   Universal Credit before the cap        = 22,800.64
+  #   Child Benefit (27.05 + 2 x 17.90) x 52 =  3,268.20
+  #   welfare benefits                       = 26,068.84
+  # A whole year's reduction is 26,068.84 - 22,020 = 4,048.84. Three months
+  # of it is 1,012.21, and 22,800.64 - 1,012.21 = 21,788.43.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      first:
+        age: 8
+      second:
+        age: 7
+      third:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, first, second, third]
+        universal_credit_pre_benefit_cap: 22_800.64
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 26_068.84
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [parent, first, second, third]
+        region: NORTH_EAST
+  output:
+    is_uc_benefit_cap_exempt: false
+    uc_benefit_cap: 22_020
+    uc_benefit_cap_reduction: 4_048.84
+    uc_benefit_cap_reduction_after_floor: 1_012.21
+    benefit_cap_reduction: 1_012.21
+    universal_credit: 21_788.43
+
+- name: Case 2, with no months entered the cap applies all year.
+  # 22,800.64 - 4,048.84 = 18,751.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      first:
+        age: 8
+      second:
+        age: 7
+      third:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, first, second, third]
+        universal_credit_pre_benefit_cap: 22_800.64
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 26_068.84
+    households:
+      household:
+        members: [parent, first, second, third]
+        region: NORTH_EAST
+  output:
+    uc_benefit_cap_grace_period_months: 0
+    benefit_cap_reduction: 4_048.84
+    universal_credit: 18_751.80
+
+- name: Case 3, a year counts no more than the nine months of a grace period.
+  # As case 1, though 12 are entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      first:
+        age: 8
+      second:
+        age: 7
+      third:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, first, second, third]
+        universal_credit_pre_benefit_cap: 22_800.64
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 26_068.84
+        uc_benefit_cap_grace_period_months: 12
+    households:
+      household:
+        members: [parent, first, second, third]
+        region: NORTH_EAST
+  output:
+    benefit_cap_reduction: 1_012.21
+    universal_credit: 21_788.43
+
+- name: Case 4, a negative number of months counts as none.
+  # As case 2.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      first:
+        age: 8
+      second:
+        age: 7
+      third:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, first, second, third]
+        universal_credit_pre_benefit_cap: 22_800.64
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 26_068.84
+        uc_benefit_cap_grace_period_months: -3
+    households:
+      household:
+        members: [parent, first, second, third]
+        region: NORTH_EAST
+  output:
+    benefit_cap_reduction: 4_048.84
+    universal_credit: 18_751.80
+
+- name: Case 5, months entered for one year do not lift the cap in the next.
+  # The cap is the same in both years, and so are the amounts supplied.
+  # 2025: 1,012.21, as case 1. 2026 has no months of its own: 4,048.84.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2025: 34
+          2026: 35
+      first:
+        age:
+          2025: 7
+          2026: 8
+      second:
+        age:
+          2025: 6
+          2026: 7
+      third:
+        age:
+          2025: 4
+          2026: 5
+    benunits:
+      benunit:
+        members: [parent, first, second, third]
+        universal_credit_pre_benefit_cap:
+          2025: 22_800.64
+          2026: 22_800.64
+        housing_benefit_pre_benefit_cap:
+          2025: 0
+          2026: 0
+        benefit_cap_welfare_benefits:
+          2025: 26_068.84
+          2026: 26_068.84
+        uc_benefit_cap_grace_period_months:
+          2025: 9
+    households:
+      household:
+        members: [parent, first, second, third]
+        region:
+          2025: NORTH_EAST
+          2026: NORTH_EAST
+  output:
+    benefit_cap_reduction:
+      2025: 1_012.21
+      2026: 4_048.84
+
+- name: Case 6, a reduction above the award takes the award to nil only in the capped months.
+  # The excess, 30,000 - 22,020 = 7,980, is 665 a month and the award 100 a
+  # month. Three months lose 100 each and nine lose nothing.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        universal_credit_pre_benefit_cap: 1_200
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 30_000
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    uc_benefit_cap_reduction: 7_980
+    benefit_cap_reduction: 300
+    universal_credit: 900
+
+- name: Case 7, deductions come out of each month's own award.
+  # The award is 8,580 / 12 = 715 a month and the cap takes 7,980 / 12 = 665
+  # of it, leaving 50. Deductions of 25% of the couple's standard allowance
+  # are 0.25 x 628.10 = 157.025 a month. In a capped month they stop a penny
+  # short of the 50 left (SI 2013/380 Sch 6 para 3(1)(a)): 49.99. So
+  #   deductions    9 x 157.025 + 3 x 49.99 = 1,563.195
+  #   cap reduction 3 x 665                 = 1,995
+  #   paid          8,580 - 1,563.195 - 1,995 = 5,021.805.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        universal_credit_pre_benefit_cap: 8_580
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 30_000
+        uc_deduction_rate: 0.25
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    uc_deductions: 1_563.195
+    uc_benefit_cap_reduction_after_floor: 1_995
+    universal_credit: 5_021.805
+
+- name: Case 8, a protected floor limits each capped month.
+  # A reform's floor lets the cap and deductions take at most 1,200 a year,
+  # 100 a month. Each of the three capped months would lose 4,048.84 / 12 =
+  # 337.40, so each loses 100.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      first:
+        age: 8
+      second:
+        age: 7
+      third:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, first, second, third]
+        universal_credit_pre_benefit_cap: 22_800.64
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 26_068.84
+        uc_maximum_reduction: 1_200
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [parent, first, second, third]
+        region: NORTH_EAST
+  output:
+    uc_benefit_cap_reduction_after_floor: 300
+    universal_credit: 22_500.64
+
+- name: Case 9, a family the cap takes to nil has an award to deduct from in the uncapped months.
+  # The nine uncapped months leave an award, so deductions can apply.
+  # A draw of 0 assigns deductions to any family with an award.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        universal_credit_pre_benefit_cap: 100
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 30_000
+        uc_deduction_random_draw: 0
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    uc_has_deduction: true
+
+- name: Case 10, without the months the same family has no award to deduct from.
+  # The cap takes every month's award to nil, so nothing is left to deduct from.
+  # A draw of 0 assigns deductions to any family with an award.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        universal_credit_pre_benefit_cap: 100
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 30_000
+        uc_deduction_random_draw: 0
+        uc_benefit_cap_grace_period_months: 0
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    uc_has_deduction: false
+
+- name: Case 11, 39 weeks leave a quarter of the year's Housing Benefit reduction.
+  # Excess 25,000 - 14,753 = 10,247, above the 5,000 award. A whole year's
+  # reduction leaves 0.50 x 52 = 26 (HB reg 75D(2)), so it is 4,974. Thirteen
+  # of 52 weeks are capped: 4,974 / 4 = 1,243.50.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 25_000
+        working_tax_credit: 0
+        housing_benefit_benefit_cap_grace_period_weeks: 39
+    households:
+      household:
+        members: [claimant]
+        region: NORTH_EAST
+  output:
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap_reduction: 1_243.50
+    benefit_cap_reduction: 1_243.50
+    housing_benefit: 3_756.50
+
+- name: Case 12, a couple's two periods can cover the whole year.
+  # Reg 75E(4) reads "the claimant or the claimant's partner". One stops work
+  # as the year begins (weeks 1 to 39) and the other 20 weeks later (weeks 21
+  # to 59), so all 52 weeks are covered.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 30_000
+        working_tax_credit: 0
+        housing_benefit_benefit_cap_grace_period_weeks: 52
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    is_housing_benefit_benefit_cap_exempt: false
+    housing_benefit_benefit_cap_reduction: 0
+    housing_benefit: 5_000
+
+- name: Case 13, more weeks than the year has do not add to the award.
+  # As case 12.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+      partner:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant, partner]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 30_000
+        working_tax_credit: 0
+        housing_benefit_benefit_cap_grace_period_weeks: 60
+    households:
+      household:
+        members: [claimant, partner]
+        region: NORTH_EAST
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+    housing_benefit: 5_000
+
+- name: Case 14, a negative number of weeks counts as none.
+  # The whole year's 4,974, leaving 26.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 25_000
+        working_tax_credit: 0
+        housing_benefit_benefit_cap_grace_period_weeks: -10
+    households:
+      household:
+        members: [claimant]
+        region: NORTH_EAST
+  output:
+    housing_benefit_benefit_cap_reduction: 4_974
+    housing_benefit: 26
+
+- name: Case 15, weeks entered for one year do not lift the Housing Benefit cap in the next.
+  # 2024: 1,243.50, as case 11. 2025 has no weeks of its own: 4,974.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age:
+          2024: 30
+          2025: 31
+        is_claimant_or_partner:
+          2024: true
+          2025: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc:
+          2024: false
+          2025: false
+        would_claim_housing_benefit:
+          2024: true
+          2025: true
+        universal_credit_pre_benefit_cap:
+          2024: 0
+          2025: 0
+        housing_benefit_pre_benefit_cap:
+          2024: 5_000
+          2025: 5_000
+        benefit_cap_welfare_benefits:
+          2024: 25_000
+          2025: 25_000
+        working_tax_credit:
+          2024: 0
+          2025: 0
+        housing_benefit_benefit_cap_grace_period_weeks:
+          2024: 39
+    households:
+      household:
+        members: [claimant]
+        region:
+          2024: NORTH_EAST
+          2025: NORTH_EAST
+  output:
+    housing_benefit_benefit_cap_reduction:
+      2024: 1_243.50
+      2025: 4_974
+
+- name: Case 16, the Universal Credit months do not lift the Housing Benefit cap.
+  # The whole year's 4,974.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 25_000
+        working_tax_credit: 0
+        uc_benefit_cap_grace_period_months: 9
+    households:
+      household:
+        members: [claimant]
+        region: NORTH_EAST
+  output:
+    housing_benefit_benefit_cap_reduction: 4_974
+
+- name: Case 17, the Housing Benefit weeks do not lift the Universal Credit cap.
+  # The whole year's 4,048.84.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+      first:
+        age: 8
+      second:
+        age: 7
+      third:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, first, second, third]
+        universal_credit_pre_benefit_cap: 22_800.64
+        housing_benefit_pre_benefit_cap: 0
+        benefit_cap_welfare_benefits: 26_068.84
+        housing_benefit_benefit_cap_grace_period_weeks: 39
+    households:
+      household:
+        members: [parent, first, second, third]
+        region: NORTH_EAST
+  output:
+    benefit_cap_reduction: 4_048.84

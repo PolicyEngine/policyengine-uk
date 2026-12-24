@@ -226,10 +226,14 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
+# The part of a year that a benefit cap grace period covers is that year's
+# (#1818).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "housing_benefit_benefit_cap_grace_period_weeks",
+        "uc_benefit_cap_grace_period_months",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",

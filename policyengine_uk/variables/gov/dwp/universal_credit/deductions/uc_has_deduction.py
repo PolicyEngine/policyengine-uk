@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import uc_grace_period_share
 
 
 class uc_has_deduction(Variable):
@@ -8,7 +9,8 @@ class uc_has_deduction(Variable):
         "Credit award to repay debts (advances, government debt or third "
         "party deductions). Assigned from the DWP-published incidence of "
         "deductions among UC households, adjusted by region, to a unit "
-        "claiming UC with an award left after the benefit cap. A protected "
+        "claiming UC with an award left after the benefit cap in some month "
+        "of the year. A protected "
         "floor reform limits what the cap and deductions together take to "
         "the floor allowance, so a family the cap takes to nil under current "
         "law can keep an award there. A "
@@ -55,6 +57,12 @@ class uc_has_deduction(Variable):
         award = max_(
             benunit("universal_credit_pre_benefit_cap", period) - cap_reduction,
             0,
+        )
+        # The cap takes nothing in the months a grace period covers.
+        award = where(
+            uc_grace_period_share(benunit, period, parameters) > 0,
+            benunit("universal_credit_pre_benefit_cap", period),
+            award,
         )
         on_uc = (
             benunit("claims_universal_credit", period)
