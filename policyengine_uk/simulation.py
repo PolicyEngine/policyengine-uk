@@ -73,6 +73,7 @@ from policyengine_uk.data.savings_income_projection import (
     resolve_savings_income_projection,
 )
 from policyengine_uk.data.input_dataframe import (
+    DATA_YEAR_KEY,
     dataset_from_input_dataframe,
     hold_identifiers_in,
     with_identifiers_in_each_year,
@@ -416,6 +417,9 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
+    # Arguments only a subclass's constructor takes, for the baseline of its
+    # own type that a simulation with a reform builds.
+    _baseline_options: dict = {}
 
     def __init__(
         self,
@@ -582,12 +586,15 @@ class Simulation(CoreSimulation):
         self.input_variables = self.get_known_variables()
 
         if scenario is not None:
-            self.baseline = Simulation(
+            # Of this simulation's own type, as the clone below is, so a
+            # Microsimulation's baseline returns weighted results.
+            self.baseline = type(self)(
                 scenario=None,
                 situation=situation,
                 dataset=dataset,
                 trace=trace,
                 capital_gains_projection=capital_gains_projection,
+                **self._baseline_options,
             )
         else:
             # Finish framework input invalidation before copying the baseline.
@@ -1886,6 +1893,19 @@ class Simulation(CoreSimulation):
             df, self.tax_benefit_system, self.default_input_period
         )
         self.build_from_multi_year_dataset(dataset)
+        if DATA_YEAR_KEY in df.attrs:
+            replay_years = {
+                period_(time_period).start.year for _, time_period, _ in replayed
+            }
+            replay_contracts = contracts_for_years(
+                df.attrs.get(ISA_INCOME_CONTRACT_KEY, MISSING_CONTRACT), replay_years
+            )
+            self._isa_income_contracts.update(
+                {
+                    year: {**contract, "representation": "additive"}
+                    for year, contract in replay_contracts.items()
+                }
+            )
         # Identifiers for the years the frame names them in that hold no
         # data, and so are not years of the dataset.
         for variable, time_period, values in identifiers:
@@ -1893,9 +1913,15 @@ class Simulation(CoreSimulation):
         # A dataset holds whole years only. Set each variable that the frame
         # also gives for other periods, such as months, from its columns in
         # the frame's order: a year's value spreads over the months not yet
-        # set, so the order decides the months' values.
-        for variable in dict.fromkeys(name for name, _, _ in replayed):
-            self.delete_arrays(variable)
+        # set, so the order decides the months' values. An annual variable
+        # given for years before the data has only those years replayed, so
+        # its loaded years stay, frozen ones included.
+        for variable, time_period, _ in replayed:
+            self.delete_arrays(variable, time_period)
+        # Loaded savings amounts that stay are ordinary interest already.
+        loaded_savings = set(
+            self.get_holder(SAVINGS_INTEREST).get_input_periods(self.branch_name)
+        )
         for variable, time_period, values in replayed:
             if variable == SAVINGS_INTEREST:
                 continue
@@ -1914,6 +1940,7 @@ class Simulation(CoreSimulation):
                     + (1 if to_gross else -1) * self._isa_stored_exemption(stored),
                 )
                 for stored in holder.get_input_periods(self.branch_name)
+                if stored not in loaded_savings
             ]
             for stored, amount in translated:
                 self.set_input(SAVINGS_INTEREST, stored, amount)
@@ -2005,6 +2032,8 @@ class Simulation(CoreSimulation):
         frame.attrs[SAVINGS_INCOME_PROJECTION_KEY] = resolve_savings_income_projection(
             getattr(self, "_savings_income_projection", None), None
         )
+        if built_from_data(self):
+            frame.attrs[DATA_YEAR_KEY] = int(min(self.dataset.years))
         return frame
 
     def build_from_dataset(self, dataset: Dataset) -> None:

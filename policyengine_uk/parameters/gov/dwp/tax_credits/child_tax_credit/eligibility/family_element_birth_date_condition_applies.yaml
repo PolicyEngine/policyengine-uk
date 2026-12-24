@@ -1,5 +1,6 @@
-description: Whether the Child Tax Credit family element requires a responsible child or qualifying young person born before the family-element cutoff. The false 2015 value anchors existing model coverage, not legal commencement.
+description: Whether the Child Tax Credit family element requires a responsible child or qualifying young person born before the family-element cutoff. The condition did not apply at commencement on 6 April 2003. The 2015 anchor and 2017 condition are retained.
 values:
+  2003-04-06: false
   2015-01-01: false
   2017-04-06: true
 metadata:
@@ -7,6 +8,8 @@ metadata:
   period: year
   label: Child Tax Credit family element birth date condition applies
   reference:
+    - title: The Child Tax Credit Regulations 2002, regulations 1 and 7(2) as made
+      href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/made
     - title: The Child Tax Credit (Amendment) Regulations 2017, regulations 1 and 4(b)
       href: https://www.legislation.gov.uk/uksi/2017/387/regulation/4/made
     - title: The Child Tax Credit (Amendment) Regulations 2017, regulation 1

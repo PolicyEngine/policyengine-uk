@@ -1,0 +1,609 @@
+# Frozen independent legal oracles for employment-only, actual qualifying
+# payroll donations withheld by a PAYE payer (UC reg 55(5)(c); ITEPA s713).
+# Amounts use the inherited annual UK fiscal-year representation. They do not
+# certify a monthly RTI/PAYE payroll schedule. Primary references:
+# https://www.legislation.gov.uk/uksi/2013/376/regulation/55
+# https://www.legislation.gov.uk/ukpga/2003/1/section/713
+# https://www.legislation.gov.uk/ukpga/2007/3/section/24A
+# https://www.gov.uk/payroll-giving
+# https://www.gov.uk/government/publications/benefit-and-pension-rates-2024-to-2025/benefit-and-pension-rates-2024-to-2025
+
+- name: Case 1, zero payroll giving retains taxed earnings and positive Universal Credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+        payroll_giving: 0
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_000
+  output:
+    taxable_employment_income: 20_000
+    income_tax: 1_486
+    ni_class_1_employee: 594.40
+    adjusted_net_income: 20_000
+    adjusted_total_income: 20_000
+    uc_individual_earned_income_before_mif: 17_919.60
+    uc_earned_income: 17_919.60
+    universal_credit_pre_benefit_cap: 865.62
+    universal_credit: 865.62
+
+- name: Case 2, actual payroll giving lowers tax and UC earnings while preserving gross earnings consumers.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+        payroll_giving: 1_200
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_000
+  output:
+    taxable_employment_income: 18_800
+    income_tax: 1_246
+    ni_class_1_employee: 594.40
+    adjusted_net_income: 18_800
+    adjusted_total_income: 20_000
+    uc_individual_earned_income_before_mif: 16_959.60
+    uc_earned_income: 16_959.60
+    universal_credit_pre_benefit_cap: 1_393.62
+    universal_credit: 1_393.62
+    pension_credit_earnings: 20_000
+    housing_benefit_net_earnings: 18_159.60
+    tax_free_childcare_expected_declaration_period_income: 5_000
+
+- name: Case 3, each joint claimant keeps their own donation and tax deductions.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 40_000
+        payroll_giving: 0
+      person2:
+        age: 38
+        employment_income: 10_000
+        payroll_giving: 1_000
+    benunits:
+      family:
+        members: [person1, person2]
+        # Unmarried cohabitants make a joint UC claim without a spousal tax transfer.
+        # ITA 2007 s55C(1)(a): https://www.legislation.gov.uk/ukpga/2007/3/section/55C/2024-04-06
+        is_married: false
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 20_000
+  output:
+    taxable_employment_income: [40_000, 9_000]
+    income_tax: [5_486, 0]
+    ni_class_1_employee: [2_194.40, 0]
+    adjusted_net_income: [40_000, 9_000]
+    adjusted_total_income: [40_000, 10_000]
+    uc_individual_earned_income_before_mif: [32_319.60, 9_000]
+    uc_earned_income: 41_319.60
+    universal_credit_pre_benefit_cap: 4_685.42
+    universal_credit: 4_685.42
+
+- name: Case 4, a Gift Aid gift does not become a payroll giving deduction from UC earnings.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+        payroll_giving: 0
+        gift_aid: 1_000
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 6_000
+  output:
+    taxable_employment_income: 20_000
+    income_tax: 1_486
+    ni_class_1_employee: 594.40
+    adjusted_net_income: 18_750
+    uc_individual_earned_income_before_mif: 17_919.60
+    universal_credit: 865.62
+
+- name: Case 5, payroll giving restores the personal allowance through adjusted net income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 110_000
+        payroll_giving: 20_000
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    taxable_employment_income: 90_000
+    adjusted_net_income: 90_000
+    personal_allowance: 12_570
+    income_tax: 23_432
+    ni_class_1_employee: 4_210.60
+    adjusted_total_income: 110_000
+    tax_free_childcare_expected_declaration_period_income: 27_500
+
+- name: Case 6, the relief cap adds back payroll giving while adjusted net income remains reduced.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 240_000
+        payroll_giving: 40_000
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    taxable_employment_income: 200_000
+    adjusted_net_income: 200_000
+    personal_allowance: 0
+    income_tax: 76_203
+    ni_class_1_employee: 6_810.60
+    adjusted_total_income: 240_000
+    income_tax_relief_cap: 60_000
+
+- name: Case 7, a donation can consume all pay below the personal allowance without creating negative UC earnings.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 10_000
+        payroll_giving: 10_000
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: true
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    taxable_employment_income: 0
+    income_tax: 0
+    ni_class_1_employee: 0
+    adjusted_net_income: 0
+    adjusted_total_income: 10_000
+    uc_individual_earned_income_before_mif: 0
+    uc_earned_income: 0
+    universal_credit_pre_benefit_cap: 4_721.40
+    universal_credit: 4_721.40
+    tax_free_childcare_expected_declaration_period_income: 2_500
+
+- name: Case 8, tax credits deduct payroll giving while the childcare work-income test retains gross pay.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 17_000
+        payroll_giving: 1_000
+        child_tax_credit_reported: 1
+      person2:
+        age: 2
+        date_of_birth: 20220101
+    benunits:
+      family:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: LONDON
+  output:
+    taxable_employment_income: [16_000, 0]
+    income_tax: [686, 0]
+    ni_class_1_employee: [354.40, 0]
+    tax_credits_current_year_income: 16_000
+    tax_credits_applicable_income: 16_000
+    tax_free_childcare_expected_declaration_period_income: [4_250, 0]
+
+- name: Case 9, payroll giving is not a direct Pension Credit earnings disregard.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 10_000
+        payroll_giving: 1_000
+        state_pension: 0
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    taxable_employment_income: 9_000
+    income_tax: 0
+    ni_class_1_employee: 0
+    pension_credit_earnings: 10_000
+    pension_credit_earnings_disregard: 260
+    pension_credit_income: 9_740
+    guarantee_credit: 1_603.80
+    housing_benefit_net_earnings: 10_000
+
+# Addendum: final CTC under the inherited annual-rate model contract.
+# SI2002/2007reg7@2024: child3455+family545 =4000 annual maximum.
+# SI2002/2008reg8@2024: threshold19995, taper41%; SI2002/2006reg4(5): s713 deduction.
+# Without PG: 4000-.41*(25000-19995)=1947.95; withPG1200:2439.95; delta492.
+# This annual approximation does not certify HMRC's daily-rounding cash award.
+# https://www.legislation.gov.uk/uksi/2002/2007/regulation/7/2024-04-06
+# https://www.legislation.gov.uk/uksi/2002/2008/regulation/8/2024-04-06
+# https://www.legislation.gov.uk/uksi/2002/2006/regulation/4
+- name: Case 10, payroll giving increases a continuing claimant's positive annual-model Child Tax Credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        hours_worked: 624
+        employment_income: 25_000
+        payroll_giving: 1_200
+        child_tax_credit_reported: 1
+      person2:
+        age: 8
+        date_of_birth: 20160405
+    benunits:
+      family:
+        members: [person1, person2]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: LONDON
+  output:
+    weekly_hours: [12, 0]
+    income_tax: [2_246, 0]
+    ni_class_1_employee: [994.40, 0]
+    tax_credits_current_year_income: 23_800
+    CTC_maximum_rate: 4_000
+    working_tax_credit: 0
+    child_tax_credit: 2_439.95
+    tax_credits: 2_439.95
+
+# Addendum: the positive-net-pay AND current-loss helper rebuild branch.
+# FA2004s193(2): 400000-100000PG-20000netpay=280000 statutory total income.
+# ITA2007s24A(8): ATI280000+100000PG=380000; cap25%=95000; allowableloss95000.
+# FA2004s228ZA: thresholdincome185000; adjustedincome185000+20000+170000-20000=355000.
+# Threshold185000 does not exceed200000, so the annual allowance remains60000.
+# https://www.legislation.gov.uk/ukpga/2007/3/section/24A
+# https://www.legislation.gov.uk/ukpga/2004/12/section/193/2024-04-06
+# https://www.legislation.gov.uk/ukpga/2004/12/section/228ZA/2024-04-06
+# https://www.legislation.gov.uk/ukpga/2004/12/section/228/2024-04-06
+- name: Case 11, payroll giving is added back when net pay and a trading loss rebuild the pension income tests.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 400_000
+        payroll_giving: 100_000
+        employee_pension_contributions_reported: 20_000
+        employer_pension_contributions: 150_000
+        defined_benefit_pension_share: 0
+        trading_loss: 100_000
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    total_income_charged_to_tax: 280_000
+    adjusted_total_income: 380_000
+    income_tax_relief_cap: 95_000
+    trade_loss_relief_against_general_income: 95_000
+    adjusted_net_income: 185_000
+    pension_annual_allowance_threshold_income: 185_000
+    pension_annual_allowance_adjusted_income: 355_000
+    pension_annual_allowance: 60_000
+
+# Source-bound counterfactuals: ITEPA 2003 s713 and ITA 2007 s24A(8).
+# Actual total=240000-100000+150000=290000; ATI390000; loss cap97500;
+# net192500 and tax72828. Natural no-employment/no-giving total150000;
+# loss cap50000; net100000; PA12570 and tax27432. Employment tax45396.
+# Only counted private-pension income remains after zeroing earnings, so
+# residual uncounted-income tax is zero. This tests tax attribution:
+# Guarantee Credit is nil in both households; no positive paid effect is claimed.
+# https://www.legislation.gov.uk/ukpga/2003/1/section/713
+# https://www.legislation.gov.uk/ukpga/2007/3/section/24A
+- name: Case 12, earnings-zeroed tax branches remove payroll giving with its employment source.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 240_000
+        payroll_giving: 100_000
+        private_pension_income: 150_000
+        state_pension: 0
+        employee_pension_contributions_reported: 0
+        employer_pension_contributions: 0
+        personal_pension_contributions: 0
+        trading_loss: 100_000
+      person2:
+        age: 70
+        employment_income: 0
+        payroll_giving: 0
+        private_pension_income: 150_000
+        state_pension: 0
+        employee_pension_contributions_reported: 0
+        employer_pension_contributions: 0
+        personal_pension_contributions: 0
+        trading_loss: 100_000
+    benunits:
+      actual:
+        members: [person1]
+        is_married: false
+        would_claim_uc: false
+      natural_reference:
+        members: [person2]
+        is_married: false
+        would_claim_uc: false
+    households:
+      actual_home:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+      reference_home:
+        members: [person2]
+        country: ENGLAND
+        region: LONDON
+  output:
+    income_tax_before_winter_fuel_payment_charge: [72_828, 27_432]
+    adjusted_total_income: [390_000, 150_000]
+    trade_loss_relief_against_general_income: [97_500, 50_000]
+    pension_credit_income_tax_without_employment_income: [27_432, 27_432]
+    pension_credit_income_tax_without_earnings: [27_432, 27_432]
+    pension_credit_employment_income_tax: [45_396, 0]
+    pension_credit_self_employment_income_tax: [0, 0]
+    legacy_means_test_uncounted_income_tax_without_earnings: [0, 0]
+    legacy_means_test_deducted_income_tax: [72_828, 27_432]
+    guarantee_credit: [0, 0]
+
+# The donation is withheld from pay (ITEPA 2003 s. 713), so without pay there
+# is no donation to come off the company car benefit.
+# Tax with pay: 10,000 - 1,200 + 5,000 + 7,000 + 6,000 = 26,800;
+# (26,800 - 12,570) x 20% = 2,846.
+# Tax without pay: 5,000 + 7,000 + 6,000 = 18,000; (18,000 - 12,570) x 20% =
+# 1,086. The car and pension use 12,000 of the allowance, so all of it is tax
+# on the rent, which Pension Credit does not count.
+# Pay adds 2,846 - 1,086 = 1,760, which is 20% x (10,000 - 1,200).
+# Pension Credit income: 10,000 + 7,000 - 1,760 - 5 x 52 = 14,980.
+# If the donation stayed, tax without pay would be 846 and pay would add 2,000.
+# https://www.legislation.gov.uk/uksi/2002/1792/regulation/17
+# https://www.legislation.gov.uk/uksi/2002/1792/schedule/IV
+- name: Case 13, tax without pay leaves the company car benefit whole.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 10_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        private_pension_income: 7_000
+        property_income: 6_000
+        state_pension: 0
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    income_tax_before_winter_fuel_payment_charge: 2_846
+    pension_credit_income_tax_without_employment_income: 1_086
+    pension_credit_income_tax_without_earnings: 1_086
+    pension_credit_employment_income_tax: 1_760
+    legacy_means_test_uncounted_income_tax_without_earnings: 1_086
+    legacy_means_test_deducted_income_tax: 1_760
+    pension_credit_income: 14_980
+
+# As Case 13, but 1,500 of the rent comes from a Part 2 trust, which Pension
+# Credit counts (SPC Regs 2002 Sch. IV para. 18). Reg. 17(10)(a) then allows
+# the tax on that 1,500. Without pay: 5,000 + 7,000 + 1,500 = 13,500;
+# (13,500 - 12,570) x 20% = 186.
+# Pension Credit income: 10,000 + 7,000 + 1,500 - (1,760 + 186) - 260 = 16,294.
+# If the donation stayed, 12,300 would be within the allowance and the 1,500
+# would bear no tax.
+- name: Case 14, tax on trust rent leaves the company car benefit whole.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 10_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        private_pension_income: 7_000
+        property_income: 6_000
+        part_2_capital_income: 1_500
+        part_2_capital_value: 12_000
+        state_pension: 0
+    benunits:
+      family:
+        members: [person1]
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1]
+        country: ENGLAND
+        region: LONDON
+  output:
+    legacy_means_test_deducted_income_tax: 1_760
+    pension_credit_income: 16_294
+
+# The employee's tax without pay is supplied: 5,000 + 7,900 = 12,900;
+# (12,900 - 12,570) x 20% = 66. With pay: 12,900 + 10,000 - 1,200 = 21,700;
+# (21,700 - 12,570) x 20% = 1,826. Pay adds 1,760.
+# Nothing is supplied for the partner, so the model works out what the
+# employee's pay adds to the partner's tax. Both incomes exceed the personal
+# allowance with and without the pay, so a Marriage Allowance transfer saves
+# nothing (ITA 2007 ss. 55B and 55C). The partner's tax stays at
+# (14,070 - 12,570) x 20% = 300 and the pay adds nil.
+# If the donation stayed, the employee's 11,700 without pay would make a
+# transfer worthwhile, and 252 would count as tax on the employee's pay.
+- name: Case 15, a donation does not create a Marriage Allowance transfer when pay is removed.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 10_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        private_pension_income: 7_900
+        state_pension: 0
+        pension_credit_income_tax_without_employment_income: 66
+      person2:
+        age: 70
+        private_pension_income: 14_070
+        state_pension: 0
+    benunits:
+      family:
+        members: [person1, person2]
+        is_married: true
+        would_claim_uc: false
+    households:
+      household:
+        members: [person1, person2]
+        country: ENGLAND
+        region: LONDON
+  output:
+    income_tax_before_winter_fuel_payment_charge: [1_826, 300]
+    pension_credit_employment_income_tax: 1_760
+
+# PAYE deducts student loan repayments from earnings for Class 1 National
+# Insurance (SI 2009/470 regs. 41 and 44). The employer takes the donation
+# after National Insurance, so it does not reduce repayments:
+# 9% x (40,000 - 28,470) = 1,037.70, not 9% x (38,800 - 28,470) = 929.70.
+# Self Assessment uses total income after the donation (reg. 29(4)); the model
+# does not know who repays that way.
+# https://www.legislation.gov.uk/uksi/2009/470/regulation/41
+# https://www.legislation.gov.uk/uksi/2009/470/regulation/44
+# https://www.gov.uk/payroll-giving
+- name: Case 16, payroll giving does not reduce student loan repayments under PAYE.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        payroll_giving: 1_200
+        student_loan_plan: PLAN_2
+  output:
+    taxable_employment_income: 38_800
+    net_income: 38_800
+    student_loan_repayment: 1_037.70
+
+# The 5,000 company car benefit is taxed but is not Class 1 earnings, so
+# repayments still fall on pay of 40,000.
+- name: Case 17, student loan repayments leave out a company car but not the donation.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        payroll_giving: 1_200
+        company_car_benefit: 5_000
+        student_loan_plan: PLAN_2
+  output:
+    net_income: 43_800
+    student_loan_repayment: 1_037.70
+
+# Plan 2 interest uses the same Class 1 earnings for a PAYE borrower (SI
+# 2009/470 reg. 21A(11)(b)). Pay of 60,000 is above the higher threshold, so
+# the rate is RPI of about 4.33% plus 3%. The 25,000 left after the donation
+# is below the lower threshold and would bear RPI alone.
+# https://www.legislation.gov.uk/uksi/2009/470/regulation/21A
+- name: Case 18, payroll giving does not reduce the Plan 2 interest rate.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 60_000
+        payroll_giving: 35_000
+        student_loan_plan: PLAN_2
+  output:
+    plan_2_interest_rate: 0.0733

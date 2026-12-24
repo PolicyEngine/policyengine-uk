@@ -49,23 +49,8 @@ SKIPPED_FOLDERS = {"_build", ".ipynb_checkpoints"}
 # check them without survey data. They stay off the site until someone reruns
 # them against the current model.
 NOTEBOOKS_LEFT_OUT: dict[str, str] = {
-    "docs/book/programs/gov/dcms/bbc/tv-licence.ipynb": (
-        "Its fee table stops at the 2021 fee, and a cell hard-codes that fee "
-        "as the current value."
-    ),
-    "docs/book/programs/gov/dwp/PIP.ipynb": (
-        "Its enhanced mobility column shows the daily living standard rate, "
-        "and its daily living table runs a year behind the parameters."
-    ),
     "docs/book/programs/gov/dwp/universal-credit.ipynb": (
         "Each stored amount sits a year earlier than the parameters give it."
-    ),
-    "docs/book/programs/gov/hmrc/child-benefit.ipynb": (
-        "Its 2022 table uses 2021 rates, and its code imports IndividualSim, "
-        "which the package no longer has."
-    ),
-    "docs/book/programs/gov/hmrc/fuel-duty.ipynb": (
-        "Its stored schedule differs from the parameters from 2027."
     ),
     "docs/book/programs/gov/hmrc/income-tax.ipynb": (
         "Its worked examples and dividend chart disagree with the model, and "
@@ -77,14 +62,6 @@ NOTEBOOKS_LEFT_OUT: dict[str, str] = {
     ),
     "docs/book/programs/gov/ofgem/energy-price-guarantee.ipynb": (
         "Its price cap series predates the parameters' current figures."
-    ),
-    "docs/book/programs/gov/revenue_scotland/land-and-buildings-transaction-tax.ipynb": (
-        "Its second-homes line uses the supplement before 5 December 2024."
-    ),
-    "docs/book/programs/gov/wra/land-transaction-tax.ipynb": (
-        "Its chart shows main residential bands before 10 October 2022 and "
-        "higher rates before 11 December 2024, and its code fails on a bracket "
-        "whose latest threshold is null."
     ),
     "docs/book/validation/validation.ipynb": (
         "Its chart comes from an old run that needs survey data to check."
