@@ -456,6 +456,38 @@
   output:
     council_tax_reduction_local_working_age_child_amounts: [13_206.96, 8_804.64, 13_206.96, 8_804.64]
 
+- name: Newham counts the first two of three children born after its date
+  # Para 26(1)(bb)(ii) of Newham's scheme keeps the amount of a child with a Child
+  # Tax Credit exception, and reg 9(1)(b) of the Child Tax Credit Regulations gives
+  # one to every first or second child: 2 x 4,402.32 = 8,804.64, and with 52 x
+  # 92.05 = 4,786.60 for the parent, 13,591.24. That is above the 12,000 pension,
+  # so the award is the 80% maximum, 1,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, private_pension_income: 12_000}
+      c1: {age: 7, date_of_birth: 20170901}
+      c2: {age: 4}
+      c3: {age: 3}
+    benunits:
+      benunit:
+        members: [parent, c1, c2, c3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      household:
+        members: [parent, c1, c2, c3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: 8_804.64
+    council_tax_reduction_applicable_amount: 13_591.24
+    council_tax_reduction: 1_600
+
 - name: Newham counts an adopted third child, and Kingston upon Thames names no exceptions
   # Newham's para 26(1)(bb)(ii) takes the Child Tax Credit exceptions, which include
   # adoption. Newham: 3 x 4,402.32 = 13,206.96. Kingston: 2 x 4,402.32 = 8,804.64.
@@ -545,8 +577,10 @@
     council_tax_reduction: [2_000, 1_600]
 
 - name: Newham counts twins born second and third, and Kingston upon Thames one of them
-  # Newham takes Child Tax Credit's multiple birth exception: 3 x 4,402.32 =
-  # 13,206.96. Kingston: 2 x 4,402.32 = 8,804.64.
+  # The exception goes on every child of the birth except the first, so one twin
+  # has it, and that twin comes last in the order although listed first. Newham
+  # takes it from Child Tax Credit: 3 x 4,402.32 = 13,206.96. Kingston: 2 x
+  # 4,402.32 = 8,804.64.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -554,11 +588,11 @@
       k: {age: 40}
       k1: {age: 10}
       k2: {age: 4, child_limit_multiple_birth_exception: true}
-      k3: {age: 4, child_limit_multiple_birth_exception: true}
+      k3: {age: 4}
       n: {age: 40}
       n1: {age: 10}
       n2: {age: 4, child_limit_multiple_birth_exception: true}
-      n3: {age: 4, child_limit_multiple_birth_exception: true}
+      n3: {age: 4}
     benunits:
       k:
         members: [k, k1, k2, k3]
