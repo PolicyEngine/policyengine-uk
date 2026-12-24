@@ -7,8 +7,9 @@ SSI 2022/54 gives the same points for Adult Disability Payment.
 
 import pytest
 
+from policyengine_core.periods import period
 from policyengine_uk import Simulation
-from policyengine_uk.utils.pip import ACTIVITIES
+from policyengine_uk.utils.pip import ACTIVITIES, latest_descriptors
 
 # Points for descriptors a, b, c and so on, in the order of the Schedule.
 SCHEDULE = {
@@ -118,3 +119,42 @@ def test_earlier_descriptors_carry_forward_past_anothers_later_ones():
         "STANDARD",
         "ENHANCED",
     ]
+
+
+@pytest.mark.parametrize(
+    "component, evidence",
+    [
+        ("dl", {"pip_dl_communicating_verbally": {"2026": "E"}}),
+        ("m", {"pip_m_moving_around": {"2026": "E"}}),
+        ("dl", {"pip_dl_points": {"2026": 12}}),
+        ("m", {"pip_m_points": {"2026": 12}}),
+    ],
+)
+def test_a_category_for_one_person_covers_everyone_that_year(component, evidence):
+    # A has 12 points for 2026. A category input for a year is stored for the
+    # whole population, with NONE for anyone not given one.
+    category = f"pip_{component}_category"
+
+    def categories(a, year_of_bs_category):
+        simulation = _simulation(
+            {"a": a, "b": {category: {year_of_bs_category: "STANDARD"}}}
+        )
+        return list(simulation.calculate(category, 2026))
+
+    assert categories(evidence, "2026") == ["NONE", "STANDARD"]
+    # A category for each person, or one for an earlier or a later year, leaves
+    # A's award alone.
+    own = {**evidence, category: {"2026": "ENHANCED"}}
+    assert categories(own, "2026") == ["ENHANCED", "STANDARD"]
+    assert categories(evidence, "2025") == ["ENHANCED", "STANDARD"]
+    assert categories(evidence, "2027") == ["ENHANCED", "NONE"]
+
+
+@pytest.mark.parametrize("given", [{}, {"pip_dl_points": {"2026": 8}}])
+def test_no_descriptor_arrays_are_built_when_none_is_given(given):
+    person = _simulation({"person": given}).populations["person"]
+    assert latest_descriptors(person, period("2026"), "dl") == ({}, {})
+    # Nor for descriptors given only for a later year.
+    person = _simulation({"person": {"pip_dl_preparing_food": {"2027": "F"}}})
+    person = person.populations["person"]
+    assert latest_descriptors(person, period("2026"), "dl") == ({}, {})
