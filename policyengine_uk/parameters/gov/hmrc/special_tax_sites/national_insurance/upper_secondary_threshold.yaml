@@ -2,8 +2,9 @@ description: Upper secondary threshold for special tax site employees, a year. S
 values:
   2022-04-06: 25_000
 # National Insurance Contributions Act 2022 s.8(1) sets £25,000 for 2022-23 to
-# 2026-27 (SI 2026/231 added 2026-27). Later years carry it forward: an
-# assumption, not law.
+# 2026-27 (SI 2026/231 added 2026-27). HMRC's overview of tax legislation and
+# rates, Annex A (updated 5 November 2026), gives £481 a week for 2027-28, the
+# same value. Later years carry it forward: an assumption, not law.
 metadata:
   label: Special tax site upper secondary threshold
   unit: currency-GBP
@@ -13,3 +14,5 @@ metadata:
       href: https://www.legislation.gov.uk/ukpga/2022/9/section/1
     - title: National Insurance Contributions Act 2022 s.8(1) (£481 a week, £25,000 a year)
       href: https://www.legislation.gov.uk/ukpga/2022/9/section/8
+    - title: "HMRC, Budget 2026 overview of tax legislation and rates, Annex A (updated 5 November 2026): Freeport and Investment Zones Upper Secondary Threshold £481 a week in 2026-27 and 2027-28"
+      href: https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
