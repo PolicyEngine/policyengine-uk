@@ -292,3 +292,92 @@
         region: SCOTLAND
   output:
     adp_daily_living: [5959.20, 3988.40] # 114.60 × 52 and 76.70 × 52
+
+- name: PIP descriptors - activity points entered for another person leave a person's own points alone
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      assessed:
+        age: 40
+        pip_dl_communicating_verbally: E # 12
+        pip_m_moving_around: E # 12
+      scored:
+        age: 40
+        pip_dl_activity_points: 8
+        pip_m_activity_points: 8
+    benunits:
+      benunit_1:
+        members: [assessed]
+      benunit_2:
+        members: [scored]
+    households:
+      household_1:
+        members: [assessed]
+        region: LONDON
+      household_2:
+        members: [scored]
+        region: LONDON
+  output:
+    pip_dl: [5959.20, 3988.40] # 114.60 × 52 and 76.70 × 52
+    pip_m: [4160, 1575.60] # 80.00 × 52 and 30.30 × 52
+    receives_enhanced_pip_dl: [true, false]
+    receives_enhanced_disability_premium_qualifying_benefit: [true, false]
+
+- name: PIP descriptors - activity points entered for another person leave a person's own Adult Disability Payment alone
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      assessed:
+        age: 40
+        pip_dl_communicating_verbally: E # 12
+        pip_m_moving_around: E # 12
+      scored:
+        age: 40
+        pip_dl_activity_points: 8
+        pip_m_activity_points: 8
+    benunits:
+      benunit_1:
+        members: [assessed]
+      benunit_2:
+        members: [scored]
+    households:
+      household_1:
+        members: [assessed]
+        region: SCOTLAND
+      household_2:
+        members: [scored]
+        region: SCOTLAND
+  output:
+    adp_daily_living: [5959.20, 3988.40] # 114.60 × 52 and 76.70 × 52
+    adp_mobility: [4160, 1575.60] # 80.00 × 52 and 30.30 × 52
+
+- name: PIP descriptors - activity points entered for a year replace an earlier total
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_communicating_verbally:
+      2024: E # 12
+    pip_dl_points:
+      2025: 0
+    pip_dl_activity_points:
+      2026: 8
+  output:
+    pip_dl_category: STANDARD
+    pip_dl: 3988.40 # 76.70 × 52
+
+- name: PIP descriptors - activity points entered for an earlier year carry forward
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    age: 40
+    region: LONDON
+    pip_dl_activity_points:
+      2025: 8
+  output:
+    pip_dl_activity_points: 8
+    pip_dl_category: STANDARD
+    pip_dl: 3988.40 # 76.70 × 52

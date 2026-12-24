@@ -7,10 +7,15 @@ class pip_m_activity_points(Variable):
     documentation = (
         "The points of the descriptors given for the two mobility activities, "
         "added up. Each activity's latest descriptor for this or an earlier "
-        "year counts once, and an activity with none adds nothing. The value "
-        "is -1 if the person has no mobility descriptor at all. Someone whose "
+        "year counts once, and an activity with none adds nothing. Someone whose "
         "award uses the Adult Disability Payment schedule is scored on that "
-        "schedule. To enter a total, use pip_m_points."
+        "schedule. Points entered here for a person replace their descriptors "
+        "for that and earlier years, and carry forward until they have a "
+        "descriptor, or points entered here, for a later year. The value is -1 "
+        "if the person has neither. It also reads -1 for a person left out in a "
+        "year when points are entered here for someone else, but their award "
+        "still counts their own. To enter a total that comes before the "
+        "descriptors of the same year, use pip_m_points."
     )
     entity = Person
     definition_period = YEAR
