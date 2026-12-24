@@ -643,3 +643,192 @@
     firm_fee_units__scottish_ministers__s37_eia_per_km: [3]
   output:
     firm_fee__scottish_ministers__s37_eia_per_km: [0]
+
+- name: scottish_ministers.animal_health_fpn_level_1_full, 2 units at 100 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_1_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_1_full: [200]
+
+- name: scottish_ministers.animal_health_fpn_level_2_full, 2 units at 150 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_2_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_2_full: [300]
+
+- name: scottish_ministers.animal_health_fpn_level_3_full, 2 units at 200 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_3_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_3_full: [400]
+
+- name: scottish_ministers.animal_health_fpn_level_4_full, 2 units at 300 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_4_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_4_full: [600]
+
+- name: scottish_ministers.animal_health_fpn_level_5_full, 2 units at 500 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_5_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_5_full: [1000]
+
+- name: scottish_ministers.animal_health_fpn_level_6_full, 2 units at 750 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_6_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_6_full: [1500]
+
+- name: scottish_ministers.animal_health_fpn_level_7_full, 2 units at 1000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_7_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_7_full: [2000]
+
+- name: scottish_ministers.animal_health_fpn_level_1_early, 2 units at 75 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_1_early: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_1_early: [150]
+
+- name: scottish_ministers.animal_health_fpn_level_2_early, 2 units at 112.5 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_2_early: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_2_early: [225]
+
+- name: scottish_ministers.animal_health_fpn_level_3_early, 2 units at 150 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_3_early: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_3_early: [300]
+
+- name: scottish_ministers.animal_health_fpn_level_4_early, 2 units at 225 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_4_early: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_4_early: [450]
+
+- name: scottish_ministers.animal_health_fpn_level_5_early, 2 units at 375 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_5_early: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_5_early: [750]
+
+- name: scottish_ministers.animal_health_fpn_level_6_early, 2 units at 562.5 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_6_early: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_6_early: [1125]
+
+- name: scottish_ministers.animal_health_fpn_level_7_early, 2 units at 750 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_7_early: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_7_early: [1500]
+
+- name: scottish_ministers.animal_health_fpn_level_1_repeat, 2 units at 200 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_1_repeat: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_1_repeat: [400]
+
+- name: scottish_ministers.animal_health_fpn_level_2_repeat, 2 units at 300 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_2_repeat: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_2_repeat: [600]
+
+- name: scottish_ministers.animal_health_fpn_level_3_repeat, 2 units at 400 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_3_repeat: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_3_repeat: [800]
+
+- name: scottish_ministers.animal_health_fpn_level_4_repeat, 2 units at 600 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_4_repeat: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_4_repeat: [1200]
+
+- name: scottish_ministers.animal_health_fpn_level_5_repeat, 2 units at 1000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_5_repeat: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_5_repeat: [2000]
+
+- name: scottish_ministers.animal_health_fpn_level_1_full is 0 before it is in force (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_1_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_1_full: [0]
+
+- name: scottish_ministers.animal_health_fpn_level_1_full is 0 for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_ministers__animal_health_fpn_level_1_full: [2]
+  output:
+    firm_fee__scottish_ministers__animal_health_fpn_level_1_full: [0]

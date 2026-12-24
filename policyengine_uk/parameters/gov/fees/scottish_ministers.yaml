@@ -902,3 +902,636 @@ s37_eia_per_km:
       reference:
         - title: "The Electricity (Applications for Consent and Variation of Consent) (Fees) (Scotland) Amendment Regulations 2022 (SSI 2022/310)"
           href: https://www.legislation.gov.uk/ssi/2022/310/made
+# Animal health fixed penalty notices in Scotland (SSI 2026/67), read 24 December 2026.
+# Early sums are 75% of the Schedule 2 sum if paid within 14 days (reg 5(5)). A repeat notice
+# for the same requirement within 3 years at levels 1 to 5 is double (reg 5(7)); the
+# regulations do not say whether the 75% applies to a doubled sum, so repeats are coded at the
+# full doubled sum only. No notice may be given for a repeat at level 6 or 7, or a third
+# notice in 3 years (reg 3(3)).
+animal_health_fpn_level_1_full:
+  description: "Level 1 animal health fixed penalty in Scotland: £100 (SSI 2026/67 reg 5 and Sch 2), payable within 28 days. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 1"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 1 animal health fixed penalty notices paid after 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 1 in force"
+  amount:
+    description: "Animal health fixed penalty, level 1."
+    values:
+      2026-03-07:
+        value: 100
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5 and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 1"
+animal_health_fpn_level_2_full:
+  description: "Level 2 animal health fixed penalty in Scotland: £150 (SSI 2026/67 reg 5 and Sch 2), payable within 28 days. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 2"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 2 animal health fixed penalty notices paid after 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 2 in force"
+  amount:
+    description: "Animal health fixed penalty, level 2."
+    values:
+      2026-03-07:
+        value: 150
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5 and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 2"
+animal_health_fpn_level_3_full:
+  description: "Level 3 animal health fixed penalty in Scotland: £200 (SSI 2026/67 reg 5 and Sch 2), payable within 28 days. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 3"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 3 animal health fixed penalty notices paid after 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 3 in force"
+  amount:
+    description: "Animal health fixed penalty, level 3."
+    values:
+      2026-03-07:
+        value: 200
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5 and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 3"
+animal_health_fpn_level_4_full:
+  description: "Level 4 animal health fixed penalty in Scotland: £300 (SSI 2026/67 reg 5 and Sch 2), payable within 28 days. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 4"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 4 animal health fixed penalty notices paid after 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 4 in force"
+  amount:
+    description: "Animal health fixed penalty, level 4."
+    values:
+      2026-03-07:
+        value: 300
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5 and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 4"
+animal_health_fpn_level_5_full:
+  description: "Level 5 animal health fixed penalty in Scotland: £500 (SSI 2026/67 reg 5 and Sch 2), payable within 28 days. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 5"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 5 animal health fixed penalty notices paid after 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 5 in force"
+  amount:
+    description: "Animal health fixed penalty, level 5."
+    values:
+      2026-03-07:
+        value: 500
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5 and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 5"
+animal_health_fpn_level_6_full:
+  description: "Level 6 animal health fixed penalty in Scotland: £750 (SSI 2026/67 reg 5 and Sch 2), payable within 28 days. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 6"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 6 animal health fixed penalty notices paid after 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 6 in force"
+  amount:
+    description: "Animal health fixed penalty, level 6."
+    values:
+      2026-03-07:
+        value: 750
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5 and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 6"
+animal_health_fpn_level_7_full:
+  description: "Level 7 animal health fixed penalty in Scotland: £1,000 (SSI 2026/67 reg 5 and Sch 2), payable within 28 days. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 7"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 7 animal health fixed penalty notices paid after 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 7 in force"
+  amount:
+    description: "Animal health fixed penalty, level 7."
+    values:
+      2026-03-07:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5 and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 7"
+animal_health_fpn_level_1_early:
+  description: "Level 1 animal health fixed penalty paid within 14 days: 75% of £100, £75 (SSI 2026/67 reg 5(5)). A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 1, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 1 animal health fixed penalty notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 1, paid within 14 days in force"
+  amount:
+    description: "Animal health fixed penalty, level 1, paid within 14 days."
+    values:
+      2026-03-07:
+        value: 75
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(5) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 1, paid within 14 days"
+animal_health_fpn_level_2_early:
+  description: "Level 2 animal health fixed penalty paid within 14 days: 75% of £150, £112.50 (SSI 2026/67 reg 5(5)). A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 2, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 2 animal health fixed penalty notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 2, paid within 14 days in force"
+  amount:
+    description: "Animal health fixed penalty, level 2, paid within 14 days."
+    values:
+      2026-03-07:
+        value: 112.5
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(5) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 2, paid within 14 days"
+animal_health_fpn_level_3_early:
+  description: "Level 3 animal health fixed penalty paid within 14 days: 75% of £200, £150 (SSI 2026/67 reg 5(5)). A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 3, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 3 animal health fixed penalty notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 3, paid within 14 days in force"
+  amount:
+    description: "Animal health fixed penalty, level 3, paid within 14 days."
+    values:
+      2026-03-07:
+        value: 150
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(5) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 3, paid within 14 days"
+animal_health_fpn_level_4_early:
+  description: "Level 4 animal health fixed penalty paid within 14 days: 75% of £300, £225 (SSI 2026/67 reg 5(5)). A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 4, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 4 animal health fixed penalty notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 4, paid within 14 days in force"
+  amount:
+    description: "Animal health fixed penalty, level 4, paid within 14 days."
+    values:
+      2026-03-07:
+        value: 225
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(5) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 4, paid within 14 days"
+animal_health_fpn_level_5_early:
+  description: "Level 5 animal health fixed penalty paid within 14 days: 75% of £500, £375 (SSI 2026/67 reg 5(5)). A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 5, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 5 animal health fixed penalty notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 5, paid within 14 days in force"
+  amount:
+    description: "Animal health fixed penalty, level 5, paid within 14 days."
+    values:
+      2026-03-07:
+        value: 375
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(5) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 5, paid within 14 days"
+animal_health_fpn_level_6_early:
+  description: "Level 6 animal health fixed penalty paid within 14 days: 75% of £750, £562.50 (SSI 2026/67 reg 5(5)). A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 6, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 6 animal health fixed penalty notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 6, paid within 14 days in force"
+  amount:
+    description: "Animal health fixed penalty, level 6, paid within 14 days."
+    values:
+      2026-03-07:
+        value: 562.5
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(5) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 6, paid within 14 days"
+animal_health_fpn_level_7_early:
+  description: "Level 7 animal health fixed penalty paid within 14 days: 75% of £1,000, £750 (SSI 2026/67 reg 5(5)). A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 7, paid within 14 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 7 animal health fixed penalty notices paid within 14 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 7, paid within 14 days in force"
+  amount:
+    description: "Animal health fixed penalty, level 7, paid within 14 days."
+    values:
+      2026-03-07:
+        value: 750
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(5) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 7, paid within 14 days"
+animal_health_fpn_level_1_repeat:
+  description: "Level 1 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £200 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 1, repeat within 3 years"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 1 animal health fixed penalty notices that repeat a notice for the same requirement within 3 years"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 1, repeat within 3 years in force"
+  amount:
+    description: "Animal health fixed penalty, level 1, repeat within 3 years."
+    values:
+      2026-03-07:
+        value: 200
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(7) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 1, repeat within 3 years"
+animal_health_fpn_level_2_repeat:
+  description: "Level 2 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £300 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 2, repeat within 3 years"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 2 animal health fixed penalty notices that repeat a notice for the same requirement within 3 years"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 2, repeat within 3 years in force"
+  amount:
+    description: "Animal health fixed penalty, level 2, repeat within 3 years."
+    values:
+      2026-03-07:
+        value: 300
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(7) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 2, repeat within 3 years"
+animal_health_fpn_level_3_repeat:
+  description: "Level 3 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £400 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 3, repeat within 3 years"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 3 animal health fixed penalty notices that repeat a notice for the same requirement within 3 years"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 3, repeat within 3 years in force"
+  amount:
+    description: "Animal health fixed penalty, level 3, repeat within 3 years."
+    values:
+      2026-03-07:
+        value: 400
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(7) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 3, repeat within 3 years"
+animal_health_fpn_level_4_repeat:
+  description: "Level 4 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £600 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 4, repeat within 3 years"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 4 animal health fixed penalty notices that repeat a notice for the same requirement within 3 years"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 4, repeat within 3 years in force"
+  amount:
+    description: "Animal health fixed penalty, level 4, repeat within 3 years."
+    values:
+      2026-03-07:
+        value: 600
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(7) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 4, repeat within 3 years"
+animal_health_fpn_level_5_repeat:
+  description: "Level 5 animal health fixed penalty for a repeat within 3 years, same requirement and authority: double, £1,000 (SSI 2026/67 reg 5(7)). Whether the 75% early sum applies to a doubled sum is not stated, so none is coded. A person who has committed a listed animal health offence is liable; notices can be served on a body corporate (reg 3(5)), so a farm business, market, haulier or beekeeper. Schedule 1 sets the level for each breach; the officer chooses only whether to issue a notice. Carried forward, not a forecast."
+  metadata:
+    label: "Animal health fixed penalty, level 5, repeat within 3 years"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The enforcing authority (the Scottish Ministers or the council)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Level 5 animal health fixed penalty notices that repeat a notice for the same requirement within 3 years"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-03-07: true
+    metadata:
+      unit: bool
+      label: "Animal health fixed penalty, level 5, repeat within 3 years in force"
+  amount:
+    description: "Animal health fixed penalty, level 5, repeat within 3 years."
+    values:
+      2026-03-07:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Animal Health (Fixed Penalty Notices) (Scotland) Regulations 2026 (SSI 2026/67) reg 5(7) and Sch 2, as made; in force 7 March 2026"
+              href: https://www.legislation.gov.uk/ssi/2026/67/made
+    metadata:
+      unit: currency-GBP
+      label: "Animal health fixed penalty, level 5, repeat within 3 years"

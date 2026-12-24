@@ -44,3 +44,137 @@ hmo_licence_fee:
       reference:
         - title: "Housing (Scotland) Act 2006, Part 5"
           href: https://www.legislation.gov.uk/asp/2006/1/part/5
+# Road works and roads fixed penalties in Scotland, read 24 December 2026. SSI 2011/92 and
+# 2011/98 changed only the time limit for giving a notice; the sums are unchanged since 2008.
+road_works_fixed_penalty_full:
+  description: "Fixed penalty for the four road works notice offences in Scotland: £120 (SSI 2008/244 reg 7(1) and Sch 2), payable within 36 days. The notice goes to the undertaker, a utility or other business digging in the road. Carried forward, not a forecast."
+  metadata:
+    label: "Road works notice offence fixed penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Roads authorities (councils and the Scottish Ministers)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Road works fixed penalty notices in Scotland paid after 29 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Road works notice offence fixed penalty, Scotland in force"
+  amount:
+    description: "Road works notice offence fixed penalty, Scotland."
+    values:
+      2008-10-01:
+        value: 120
+        metadata:
+          reference:
+            - title: "Road Works (Fixed Penalty) (Scotland) Regulations 2008 (SSI 2008/244) reg 7 and Sch 2, revised text read 24 December 2026; in force 1 October 2008"
+              href: https://www.legislation.gov.uk/ssi/2008/244
+    metadata:
+      unit: currency-GBP
+      label: "Road works notice offence fixed penalty, Scotland"
+road_works_fixed_penalty_early:
+  description: "The discounted road works fixed penalty in Scotland, paid within 29 days: £80 (SSI 2008/244 reg 7(2) and Sch 2). The notice goes to the undertaker. Carried forward, not a forecast."
+  metadata:
+    label: "Road works notice offence fixed penalty, Scotland, paid within 29 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Roads authorities (councils and the Scottish Ministers)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Road works fixed penalty notices in Scotland paid within 29 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Road works notice offence fixed penalty, Scotland, paid within 29 days in force"
+  amount:
+    description: "Road works notice offence fixed penalty, Scotland, paid within 29 days."
+    values:
+      2008-10-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "Road Works (Fixed Penalty) (Scotland) Regulations 2008 (SSI 2008/244) reg 7 and Sch 2, revised text read 24 December 2026; in force 1 October 2008"
+              href: https://www.legislation.gov.uk/ssi/2008/244
+    metadata:
+      unit: currency-GBP
+      label: "Road works notice offence fixed penalty, Scotland, paid within 29 days"
+roads_act_fixed_penalty_full:
+  description: "Fixed penalty for the three Roads (Scotland) Act 1984 offences on skips, scaffolding and building materials on a road (ss.58(1) and 85(3)): £120 (SSI 2008/243 reg 6(1) and Sch 2), payable within 36 days. The skip owner or other person responsible is liable, which can be a skip hire firm, scaffolder or builder. Carried forward, not a forecast."
+  metadata:
+    label: "Skips, scaffolding and materials on a road fixed penalty, Scotland"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Roads authorities (councils and the Scottish Ministers)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Roads (Scotland) Act fixed penalty notices for skips, scaffolding or materials paid after 29 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Skips, scaffolding and materials on a road fixed penalty, Scotland in force"
+  amount:
+    description: "Skips, scaffolding and materials on a road fixed penalty, Scotland."
+    values:
+      2008-10-01:
+        value: 120
+        metadata:
+          reference:
+            - title: "Roads (Scotland) Act 1984 (Fixed Penalty) Regulations 2008 (SSI 2008/243) reg 6 and Sch 2, revised text read 24 December 2026; in force 1 October 2008"
+              href: https://www.legislation.gov.uk/ssi/2008/243
+    metadata:
+      unit: currency-GBP
+      label: "Skips, scaffolding and materials on a road fixed penalty, Scotland"
+roads_act_fixed_penalty_early:
+  description: "The discounted Roads (Scotland) Act fixed penalty, paid within 29 days: £80 (SSI 2008/243 reg 6(2) and Sch 2). Carried forward, not a forecast."
+  metadata:
+    label: "Skips, scaffolding and materials on a road fixed penalty, Scotland, paid within 29 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Roads authorities (councils and the Scottish Ministers)"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Roads (Scotland) Act fixed penalty notices for skips, scaffolding or materials paid within 29 days"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2008-10-01: true
+    metadata:
+      unit: bool
+      label: "Skips, scaffolding and materials on a road fixed penalty, Scotland, paid within 29 days in force"
+  amount:
+    description: "Skips, scaffolding and materials on a road fixed penalty, Scotland, paid within 29 days."
+    values:
+      2008-10-01:
+        value: 80
+        metadata:
+          reference:
+            - title: "Roads (Scotland) Act 1984 (Fixed Penalty) Regulations 2008 (SSI 2008/243) reg 6 and Sch 2, revised text read 24 December 2026; in force 1 October 2008"
+              href: https://www.legislation.gov.uk/ssi/2008/243
+    metadata:
+      unit: currency-GBP
+      label: "Skips, scaffolding and materials on a road fixed penalty, Scotland, paid within 29 days"
