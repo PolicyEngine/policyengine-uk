@@ -36,11 +36,6 @@ def simulate(year, families, reform=None):
     )
 
 
-def of_first_members(simulation, variable, year, families):
-    values = np.asarray(simulation.calculate(variable, year))
-    return values[np.cumsum([0] + [len(family[0]) for family in families[:-1]])]
-
-
 CLAIM = {"working_tax_credit_reported": 3_000}
 NO_UC = {"would_claim_uc": False, "would_claim_pc": False}
 # A year's basic and couple elements, and the 30 hour element (SI 2002/2005
