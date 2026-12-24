@@ -22,7 +22,19 @@ class council_tax_reduction_liable_person(Variable):
         "partner of another unit if liable_for_share_of_household_rent is "
         "set on that unit. An adult who is neither claimant nor partner "
         "counts as an independent joint tenant if explicitly marked as "
-        "liable for household rent."
+        "liable for household rent. In England, complete verified "
+        "council_tax_resident_interest facts replace that inference. The "
+        "first applicable resident class is reduced by the fully qualified "
+        "council_tax_liability_disregard_category only for a known mixed "
+        "primary group. All-disregarded primary groups retain liability. "
+        "Section 9 adds otherwise-nonliable resident partners except those "
+        "with a qualified disregard. Unknown interests preserve the legacy "
+        "inference; unknown primary categories prevent unproved removal. "
+        "Other countries and explicit final-liability inputs retain their "
+        "existing treatment. "
+        "From 1 April 2026, the Welsh partner exception in section 9(2A)(b) "
+        "refers to section 6(4C)'s Welsh disregard test; that separate test is "
+        "outside this England-only implementation."
     )
     definition_period = YEAR
     reference = (
@@ -42,6 +54,54 @@ class council_tax_reduction_liable_person(Variable):
         head_family = person.benunit.any(head)
         heads_partner = head_family & head_is_claimant_or_partner & claimant_or_partner
         sharer = shares_rent_with_head(person.benunit, period)
-        return (
+        legacy = (
             adult & (head | heads_partner | (sharer & claimant_or_partner))
         ) | is_independent_ctr_joint_tenant(person, period)
+        # Explicit interests identify the first applicable s6(2)(a)-(e)
+        # resident class; household tenure does not identify each owner.
+        country = person.household("country", period)
+        interest = person("council_tax_resident_interest", period)
+        interests = interest.possible_values
+        complete_interests = (
+            person.household.sum(adult & (interest == interests.UNKNOWN)) == 0
+        ) & (person.household.sum(adult) > 0)
+        use_verified_facts = (
+            country == country.possible_values.ENGLAND
+        ) & complete_interests
+        rank = np.select(
+            [
+                interest == interests.FREEHOLDER,
+                interest == interests.NON_INFERIOR_LEASEHOLDER,
+                interest == interests.STATUTORY_SECURE_OR_INTRODUCTORY_TENANT,
+                interest == interests.CONTRACTUAL_LICENSEE,
+                interest == interests.RESIDENT_ONLY,
+            ],
+            [1, 2, 3, 4, 5],
+            default=99,
+        )
+        first_rank = person.household.min(where(adult, rank, 99))
+        primary = adult & (rank == first_rank)
+        category = person("council_tax_liability_disregard_category", period)
+        categories = category.possible_values
+        disregarded = (category == categories.SEVERELY_MENTALLY_IMPAIRED) | (
+            category == categories.STUDENTS_ETC
+        )
+        primary_categories_known = (
+            person.household.sum(primary & (category == categories.UNKNOWN)) == 0
+        )
+        # S6(4) applies only to a mixed group. If every primary member is
+        # disregarded, s6(3) continues to make them jointly liable.
+        mixed_primary = (
+            primary_categories_known
+            & person.household.any(primary & disregarded)
+            & person.household.any(primary & (category == categories.NOT_DISREGARDED))
+        )
+        retained_primary = primary & ~(mixed_primary & disregarded)
+        # S9 adds a resident partner only where otherwise not liable. Its
+        # p2/p4 exception must not re-add a removed qualified partner, nor
+        # remove a person who retains their own primary liability.
+        partner_of_primary = person.benunit.any(retained_primary & claimant_or_partner)
+        added_partner = (
+            adult & claimant_or_partner & ~primary & partner_of_primary & ~disregarded
+        )
+        return where(use_verified_facts, retained_primary | added_partner, legacy)

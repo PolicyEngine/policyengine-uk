@@ -22,5 +22,5 @@ class main_residence_sdlt_if_other_purchase(Variable):
         return main_residence_sdlt(
             household("main_residence_value", period),
             first_home=False,
-            main=parameters(period).gov.hmrc.stamp_duty.residential.purchase.main,
+            residential=parameters(period).gov.hmrc.stamp_duty.residential,
         )
