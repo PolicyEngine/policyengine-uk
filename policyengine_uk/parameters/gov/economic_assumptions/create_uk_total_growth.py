@@ -13,13 +13,20 @@ which can start in different years: CPI's in 2009, population's in 2020. An
 index doesn't move up to the year it starts in, so a series adds no growth here
 in those years either. The combined index starts with the earlier of the two.
 Then the total grows as the column and the weights do, from any year and under
-any reform.
+any reform of their growth rates. A reform that sets the level of one of the
+two indices itself does not reach the combined index.
+
+Dataset projection grows the column and the weights by their growth rates in
+every year, also before their indices start, so it works out a total's growth
+from the same two rates and not from these series (growth_rate in
+policyengine_uk/data/economic_assumptions.py).
 """
 
 from policyengine_core.parameters import Parameter, ParameterNode
 
 from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
     index_start_year,
+    last_year,
 )
 
 # Each generated series: the per-household growth it combines with population
@@ -28,10 +35,6 @@ UK_TOTAL_GROWTH = {
     "per_capita_gdp": ("obr.per_capita.gdp", "UK total growth with per-capita GDP"),
     "consumer_price_index": ("obr.consumer_price_index", "UK total growth with CPI"),
 }
-
-
-def _last_year(parameter: Parameter) -> int:
-    return max(int(value.instant_str[:4]) for value in parameter.values_list)
 
 
 def _index_growth(parameter: Parameter, year: int) -> float:
@@ -48,7 +51,7 @@ def add_uk_total_growth(parameters: ParameterNode) -> ParameterNode:
         # A series that ends early holds its last rate, as the index pass reads
         # it.
         base = min(index_start_year(per_household), index_start_year(population))
-        last = max(_last_year(per_household), _last_year(population))
+        last = max(last_year(per_household), last_year(population))
         values = {
             f"{year}-01-01": (1 + _index_growth(per_household, year))
             * (1 + _index_growth(population, year))
