@@ -54,6 +54,8 @@ CURRENT_LAW_READS = {
     "salary_sacrifice_broad_base_haircut",
     "salary_sacrifice_pension_ni_excess",
     "ni_class_1a",
+    "employer_cost",
+    "employer_ni_fixed_employer_cost_change",
 }
 
 # The calls a formula may read current law with. A read of the deprecated

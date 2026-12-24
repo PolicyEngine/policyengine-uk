@@ -11,13 +11,29 @@ class baseline_employer_cost(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    documentation = (
+        "The baseline simulation's employer cost. A labour supply response is "
+        "this simulation's, so that comparing the two costs leaves out the pay "
+        "it adds or removes. Where final employment income is supplied to the "
+        "baseline, this is the baseline's own cost."
+    )
 
     def formula(person, period, parameters):
         if not person.simulation.compares_with_current_law:
             return 0
+        # Employment income supplied to the baseline replaces the parts it is
+        # rebuilt from below.
+        baseline = person.simulation.current_law_simulation()
+        baseline_pay = baseline.get_holder("employment_income")
+        if period in baseline_pay.get_input_periods(baseline.branch_name):
+            return person.current_law("employer_cost", period)
         prior_employment_income = person("employment_income_before_lsr", period)
         employment_income_behavioral_response = person(
             "employment_income_behavioral_response", period
+        )
+        # Nil unless the baseline is itself a reform that changed employer NI.
+        baseline_ni_response = person.current_law(
+            "employer_ni_fixed_employer_cost_change", period
         )
         benefits = add(
             person,
@@ -40,6 +56,7 @@ class baseline_employer_cost(Variable):
         ni_class_1_income = (
             prior_employment_income
             + employment_income_behavioral_response
+            + baseline_ni_response
             + sacrifice_pay
             + benefits
             + employer_pension_contributions

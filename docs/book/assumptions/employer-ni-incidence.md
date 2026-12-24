@@ -29,9 +29,10 @@ secondary Class 1 and Class 1A. It excludes the tax valuation of the benefits
 themselves. Class 1A does not depend on cash pay, so the solver subtracts the
 reform Class 1A liability from the baseline total cost, then solves the existing
 piecewise Class 1 cost equation. The cash-pay floor prevents negative pay.
-The formula returns zero without a baseline, at employee incidence zero, when
-the person's own Class 1 schedule and Class 1A liability are unchanged, or when
-prior cash pay is zero. A positive earner below a Class 1 threshold can still
+The simulation's own reform changes no pay without a baseline, at employee
+incidence zero, when the person's own Class 1 schedule and Class 1A liability are
+unchanged, or when prior cash pay is zero.
+A positive earner below a Class 1 threshold can still
 bear a Class 1A change, including an earner within the under-21 zero-rate band
 and one under 16, on whom an employer pays no secondary Class 1.
 
@@ -43,10 +44,17 @@ cap, so moving the cap from one amount to another changes no pay. Where a
 person's rate, threshold, pension exemption or Class 1A changes as well, the
 solver holds their whole employer cost fixed, the cap's effect included.
 
-The baseline cost is worked out from pay before any response. With current law
-as the baseline, that is the baseline's own pay. Where the baseline is itself a
-reform of employer National Insurance, its pay response is left out
-([#3252](https://github.com/PolicyEngine/policyengine-uk/issues/3252)).
+Where the baseline is itself a reform of employer National Insurance, its pay has
+already responded. The simulation's pay starts from there: the formula adds the
+baseline's own response to the simulation's, and the solver holds the baseline's
+cost after that response. A reform that leaves a person's charges as the baseline
+has them leaves their pay where the baseline has it, too. A labour supply
+response of the baseline's own is not carried into the simulation's pay or cost.
+
+Where final `employment_income` is supplied to the baseline simulation,
+`baseline_employer_cost` is that simulation's own `employer_cost`. The wage
+formula still works from pay before responses. It has no effect on the pay of a
+simulation whose final pay is supplied.
 
 `employment_income` adds this adjustment to `employment_income_before_lsr` and
 other earnings components. An input actually stored in the final

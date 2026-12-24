@@ -11,20 +11,32 @@ class employer_ni_fixed_employer_cost_change(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    current_law_read = True
+    documentation = (
+        "The change in pay from employer NI reform. It starts from the "
+        "baseline simulation's own change, which is nil unless the baseline is "
+        "itself a reform that changed employer NI."
+    )
 
     def formula(person, period, parameters):
+        if not person.simulation.compares_with_current_law:
+            return 0
+
+        # Pay in the baseline already includes this, so it stays in pay
+        # whatever this simulation's own reform does.
+        baseline_change = person.current_law(
+            "employer_ni_fixed_employer_cost_change", period
+        )
+
         employee_incidence = parameters(
             period
         ).gov.contrib.policyengine.employer_ni.employee_incidence
         if employee_incidence == 0:
-            return 0
-
-        if not person.simulation.compares_with_current_law:
-            return 0
+            return baseline_change
 
         # Compare the baseline and reformed charges first: where a reform
-        # leaves employer NI alone, no pay changes, and the only baseline
-        # value worked out is Class 1A.
+        # leaves employer NI alone, pay stays where the baseline has it, and
+        # the only other baseline value worked out is Class 1A.
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
@@ -53,7 +65,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
             baseline_class_1a != reform_class_1a
         )
         if not charge_changes.any():
-            return 0
+            return baseline_change
 
         # Calculate the earnings the baseline and reformed employer NI charge.
         prior_employment_income = person("employment_income_before_lsr", period)
@@ -81,9 +93,10 @@ class employer_ni_fixed_employer_cost_change(Variable):
         sacrifice_pay_r, ni_only_earnings_r = salary_sacrifice_cost_terms(
             person, period
         )
-        pay_before_sacrifice = (
+        pay_before_ni_responses = (
             prior_employment_income + employment_income_behavioral_response
         )
+        pay_before_sacrifice = pay_before_ni_responses + baseline_change
         ni_class_1_income = (
             pay_before_sacrifice
             + sacrifice_pay_b
@@ -126,7 +139,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         )
 
         # Find difference in employment income: the reformed pay before this
-        # change includes the reform's own salary sacrifice pay terms.
+        # change includes the baseline's own change and the reform's own salary
+        # sacrifice pay terms.
         previous_employment_income = pay_before_sacrifice + sacrifice_pay_r
         new_employment_income = (
             new_ni_class_1_income - benefits - employer_pension_contributions
@@ -142,9 +156,11 @@ class employer_ni_fixed_employer_cost_change(Variable):
         interpolated_pay_change = pay_change * employee_incidence
 
         # Statutory pay and pension contributions are not adjusted, so a person
-        # with no employment income has no pay to change.
-        return where(
-            charge_changes & (previous_employment_income > 0),
+        # with no employment income has no pay to change. Someone whose pay the
+        # baseline's own response cut to nil still has a job, so theirs can.
+        has_pay = pay_before_ni_responses + sacrifice_pay_r > 0
+        return baseline_change + where(
+            charge_changes & has_pay,
             interpolated_pay_change,
             0,
         )

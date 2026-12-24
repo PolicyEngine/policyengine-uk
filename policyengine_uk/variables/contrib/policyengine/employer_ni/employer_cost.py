@@ -14,6 +14,7 @@ class employer_cost(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
+    current_law_read = True
 
     def formula(person, period, parameters):
         benefits = add(
