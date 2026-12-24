@@ -5,6 +5,7 @@ that fall within the personal allowance. It does not count a tax saving as
 loss consumption or assume that Income Tax and Class 4 stocks are equal.
 """
 
+from fractions import Fraction
 from functools import lru_cache
 from unittest.mock import patch
 
@@ -13,6 +14,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from policyengine_core import periods
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.reforms import Reform
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
@@ -279,3 +281,374 @@ def test_each_year_is_worked_out_once():
 
     # Replaying each year's history would make this about four times.
     assert calculations(40) < 2.5 * calculations(20)
+
+
+def axis(name, person, year, low, high, count=2):
+    return {
+        "name": name,
+        "index": person,
+        "period": str(year),
+        "min": low,
+        "max": high,
+        "count": count,
+    }
+
+
+@pytest.mark.parametrize(
+    "ann, bob, axes",
+    [
+        # Ann's opening balance comes from an axis, and Bob's loss from his inputs.
+        (None, {}, [[axis("loss_relief", 0, 2025, 0, 7_000)]]),
+        # The reverse, and with the loss falling as the axis rises.
+        (7_000, {2024: 0}, [[axis("trading_loss", 1, 2024, 5_000, 10_000)]]),
+        (7_000, {2024: 0}, [[axis("trading_loss", 1, 2024, 5_000, 0)]]),
+        # Both from axes: beside each other, and across each other.
+        (
+            None,
+            {2024: 0},
+            [
+                [
+                    axis("loss_relief", 0, 2025, 0, 7_000),
+                    axis("trading_loss", 1, 2024, 0, 9_000),
+                ]
+            ],
+        ),
+        (
+            None,
+            {2024: 0},
+            [
+                [axis("employment_income", 0, 2024, 0, 9_000)],
+                [axis("loss_relief", 0, 2025, 0, 7_000)],
+                [axis("trading_loss", 1, 2024, 5_000, 0, count=1)],
+            ],
+        ),
+    ],
+)
+def test_an_axis_cannot_erase_another_persons_loss(ann, bob, axes):
+    situation = two_traders(ann, None)
+    situation["people"]["ann"].pop("trading_loss")
+    if bob:
+        situation["people"]["bob"]["trading_loss"] = bob
+    situation["axes"] = axes
+    with pytest.raises(ValueError, match="for bob, who has an earlier trading loss"):
+        Simulation(situation=situation)
+
+
+def test_an_axis_without_a_period_sets_the_default_years_balance():
+    situation = two_traders(None, None)
+    situation["people"]["bob"]["trading_loss"] = {2015: 10_000}
+    without_period = axis("loss_relief", 0, 2025, 0, 7_000)
+    del without_period["period"]
+    situation["axes"] = [[without_period]]
+    with pytest.raises(ValueError, match="for bob, who has an earlier trading loss"):
+        Simulation(situation=situation)
+
+
+def test_an_axis_may_leave_out_people_with_nothing_to_lose():
+    situation = two_traders(None, None)
+    # The axis replaces Bob's £10,000 loss with none.
+    situation["axes"] = [
+        [
+            axis("loss_relief", 0, 2025, 0, 7_000),
+            axis("trading_loss", 1, 2024, 0, 0),
+        ]
+    ]
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2025), [0, 0, 7_000, 0])
+    # A one-point axis stands at its minimum, whatever its maximum.
+    situation["axes"][0] = [
+        axis("loss_relief", 0, 2025, 7_000, 9_000, count=1),
+        axis("trading_loss", 1, 2024, 0, 10_000, count=1),
+    ]
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2025), [7_000, 0])
+
+
+def test_an_axis_can_give_the_missing_opening_balance():
+    situation = two_traders(7_000, None)
+    situation["axes"] = [[axis("loss_relief", 1, 2025, 0, 10_000)]]
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(
+        sim.calculate("loss_relief", 2026), [5_000, 0, 5_000, 8_000]
+    )
+
+
+def test_opening_balances_and_losses_may_be_text():
+    situation = two_traders("7000", None)
+    situation["people"]["bob"]["trading_loss"] = {2024: "0"}
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2025), [7_000, 0])
+    situation["people"]["bob"]["trading_loss"] = {2024: "10000"}
+    with pytest.raises(ValueError, match="for bob, who has an earlier trading loss"):
+        Simulation(situation=situation)
+
+
+@pytest.mark.parametrize("name", ["loss_relief", "trading_loss"])
+def test_two_spellings_of_a_year_cannot_erase_an_amount(name):
+    situation = two_traders(None, None)
+    situation["people"]["ann"][name] = {2024: 7_000}
+    situation["people"]["bob"][name] = {"year:2024": 3_000}
+    with pytest.raises(ValueError, match="Write 2024 for everyone"):
+        Simulation(situation=situation)
+
+
+def test_a_later_balance_may_omit_someone_whose_own_balance_was_zero():
+    # Bob's zero for 2025 already replaces his loss, so nothing is lost in 2026.
+    situation = two_traders(7_000, 0)
+    situation["people"]["ann"]["loss_relief"][2026] = 1_000
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2026), [1_000, 0])
+    situation["people"]["bob"]["loss_relief"] = {2025: 500}
+    with pytest.raises(ValueError, match="for bob, who has an earlier trading loss"):
+        Simulation(situation=situation)
+
+
+@pytest.mark.parametrize("others_loss", [0, 5_000])
+def test_a_loss_the_model_cannot_work_out_does_not_restore_a_used_one(others_loss):
+    situation = household_of(
+        {
+            "ann": {
+                "age": {2014: 40},
+                "loss_relief": {2014: 7_000},
+                "self_employment_income": {2014: 3_000, 2015: 8_000},
+                "trading_allowance_deduction": {2014: 0, 2015: 0},
+            },
+            "bob": {
+                "age": {2014: 40},
+                "loss_relief": {2014: 0},
+                "trading_loss": {2014: others_loss},
+            },
+        }
+    )
+    sim = Simulation(situation=situation)
+    # Ann's 3,000 profit used 3,000 of her 7,000, whatever Bob lost.
+    assert value(sim, "taxable_self_employment_income", 2014) == 0
+    assert value(sim, "loss_relief", 2015) == 4_000
+    assert value(sim, "taxable_self_employment_income", 2015) == 4_000
+
+
+def test_unknown_deductions_never_leave_a_loss_to_be_used_twice():
+    # The model has no parameters for a deduction from 2005 profits.
+    person = {
+        "age": {2005: 30},
+        "loss_relief": {2005: 7_000},
+        "self_employment_income": {2005: 3_000, 2006: 0},
+    }
+    with pytest.warns(UserWarning, match="before any deductions"):
+        assert value(simulation(person), "loss_relief", 2006) == 4_000
+
+
+def test_a_missing_parameter_in_a_complete_year_is_an_error():
+    sim = simulation({"age": {2016: 40}, "loss_relief": {2016: 7_000}})
+    formula = sim.tax_benefit_system.get_variable("loss_relief").get_formula(2017)
+
+    def missing(*args):
+        raise ParameterNotFoundError("a deduction", "2016-01-01")
+
+    with patch.dict(formula.__globals__, trading_profits_before_losses=missing):
+        with pytest.raises(ParameterNotFoundError):
+            value(sim, "loss_relief", 2017)
+
+
+@pytest.mark.parametrize("years", [40, 160])
+def test_the_history_is_searched_once(years):
+    """A loss in every year costs a fixed number of reads for each year."""
+    calendar = range(2025, 2025 + years)
+    sim = simulation(
+        {
+            "age": {2025: 40},
+            "trading_loss": dict.fromkeys(calendar, 5_000),
+            "trade_loss_relief_against_general_income": dict.fromkeys(calendar, 0),
+            "trading_allowance_deduction": dict.fromkeys(calendar, 0),
+            "miscellaneous_income_trading_allowance_deduction": dict.fromkeys(
+                calendar, 0
+            ),
+        }
+    )
+    end = 2025 + years
+    formula = sim.tax_benefit_system.get_variable("loss_relief").get_formula(end)
+    calls = {"supplied_input": 0, "supplied_input_periods": 0}
+
+    def counted(name):
+        original = formula.__globals__[name]
+
+        def call(*args):
+            calls[name] += 1
+            return original(*args)
+
+        return call
+
+    with patch.dict(formula.__globals__, {name: counted(name) for name in calls}):
+        assert value(sim, "loss_relief", end) == 5_000 * years
+        # Each year reads its own loss, and the search for the start reads one.
+        assert calls["supplied_input"] == years + 1
+        # The request and the first year each look for a balance and a loss.
+        assert calls["supplied_input_periods"] <= 4
+        before = dict(calls)
+        assert value(sim, "loss_relief", end - 1) == 5_000 * (years - 1)
+        assert calls == before
+
+
+LEDGER_YEARS = range(2010, 2041)
+
+
+def ledger(entries):
+    """One person's opening balances, taxable profits and general reliefs.
+
+    Written by hand from ITA 2007 ss. 24A, 64, 83 and 84, in exact fractions.
+    The model leaves out a loss made before 2015.
+    """
+    stock, rows = Fraction(0), {}
+    for year in LEDGER_YEARS:
+        entry = entries.get(year, {})
+        stock = Fraction(entry.get("opening", stock))
+        opening = stock
+        allowance = Fraction(entry.get("allowance", 0))
+        receipts = Fraction(entry.get("profit", 0))
+        pay = Fraction(entry.get("pay", 0))
+        profit = max(Fraction(0), receipts - allowance)
+        absorbed = min(stock, profit)
+        stock -= absorbed
+        loss = 0 if allowance else Fraction(entry.get("loss", 0))
+        if year < 2015:
+            loss = Fraction(0)
+        cap = max(Fraction(50_000), (pay + profit) / 4)
+        relief = min(loss, cap, pay + profit - absorbed)
+        stock += loss - relief
+        rows[year] = opening, profit - absorbed, relief
+    return rows
+
+
+ENTRY = st.fixed_dictionaries(
+    {},
+    optional={
+        "profit": st.integers(0, 20_000).map(lambda n: 4 * n),
+        "loss": st.integers(1, 40_000).map(lambda n: 4 * n),
+        "pay": st.integers(0, 75_000).map(lambda n: 4 * n),
+        "allowance": st.just(1_000),
+    },
+)
+BALANCE = st.integers(0, 20_000).map(lambda n: 4 * n)
+HISTORIES = st.lists(
+    st.dictionaries(st.sampled_from(LEDGER_YEARS), ENTRY, min_size=1, max_size=5),
+    min_size=1,
+    max_size=3,
+)
+
+
+def described(entries):
+    """A person's entries as inputs. Years without a loss or an opening
+    balance are left out; other amounts are given as zero."""
+
+    def given(name):
+        return {year: entry[name] for year, entry in entries.items() if name in entry}
+
+    def every_year(name):
+        return {year: entries.get(year, {}).get(name, 0) for year in LEDGER_YEARS}
+
+    return {
+        "age": {2010: 25},
+        "taxable_social_security_income": {2010: 0},
+        "self_employment_income": every_year("profit"),
+        "employment_income": every_year("pay"),
+        "trading_allowance_deduction": every_year("allowance"),
+        "trading_loss": given("loss"),
+        "loss_relief": given("opening"),
+    }
+
+
+@settings(max_examples=60, deadline=None, derandomize=True)
+@given(
+    histories=HISTORIES,
+    # Balances for everyone in a year, and perhaps one for a single person.
+    balances=st.dictionaries(
+        st.sampled_from(LEDGER_YEARS), st.tuples(BALANCE, BALANCE, BALANCE), max_size=2
+    ),
+    lone_balance=st.none()
+    | st.tuples(st.integers(0, 2), st.sampled_from(LEDGER_YEARS), BALANCE),
+    use_axis=st.sampled_from([True, True, False]),
+    axis_on=st.tuples(
+        st.sampled_from(["loss", "opening"]),
+        st.integers(0, 2),
+        st.sampled_from(LEDGER_YEARS),
+        st.integers(1, 10_000),
+    ),
+    first_request=st.sampled_from(LEDGER_YEARS),
+)
+def test_people_in_one_simulation_keep_their_own_ledgers(
+    histories, balances, lone_balance, use_axis, axis_on, first_request
+):
+    openings = [
+        (n, year, amounts[n])
+        for year, amounts in balances.items()
+        for n in range(len(histories))
+    ]
+    if lone_balance is not None:
+        n, year, amount = lone_balance
+        openings.append((n % len(histories), year, amount))
+    histories = [
+        {year: dict(entry) for year, entry in entries.items()} for entries in histories
+    ]
+    for n, year, amount in openings:
+        histories[n].setdefault(year, {})["opening"] = amount
+    names = [f"person{n}" for n in range(len(histories))]
+    situation = household_of(
+        {name: described(entries) for name, entries in zip(names, histories)}
+    )
+    cells = [histories]
+    if use_axis:
+        name, index, year, step = axis_on
+        index %= len(histories)
+        variable = {"loss": "trading_loss", "opening": "loss_relief"}[name]
+        situation["axes"] = [[axis(variable, index, year, 0, 8 * step, count=3)]]
+        cells = [
+            [
+                {**entries, year: {**entries.get(year, {}), name: amount}}
+                if n == index
+                else entries
+                for n, entries in enumerate(histories)
+            ]
+            for amount in (0, 4 * step, 8 * step)
+        ]
+    balance_years = {
+        year
+        for cell in cells
+        for entries in cell
+        for year, entry in entries.items()
+        if "opening" in entry
+    }
+    try:
+        with patch(
+            "policyengine_uk.simulation.CountryTaxBenefitSystem",
+            side_effect=model_template().clone,
+        ):
+            sim = Simulation(situation=situation)
+    except ValueError as error:
+        # Only where someone left out has an earlier loss or balance.
+        assert "who has an earlier trading loss" in str(error)
+        assert any(
+            "opening" not in entries.get(year, {})
+            and any(
+                when < year and (entry.get("loss") or entry.get("opening"))
+                for when, entry in entries.items()
+            )
+            for cell in cells
+            for entries in cell
+            for year in balance_years
+        )
+        return
+    sim.calculate("loss_relief", first_request)
+    expected = [ledger(entries) for cell in cells for entries in cell]
+    for year in reversed(LEDGER_YEARS):
+        # Profits and relief of a year with nothing in it are nil.
+        busy = any(year in entries for cell in cells for entries in cell)
+        variables = ["loss_relief"]
+        if busy and year >= 2015:
+            variables += [
+                "taxable_self_employment_income",
+                "trade_loss_relief_against_general_income",
+            ]
+        for column, variable in enumerate(variables):
+            assert sim.calculate(variable, year).tolist() == [
+                float(rows[year][column]) for rows in expected
+            ], (variable, year)
