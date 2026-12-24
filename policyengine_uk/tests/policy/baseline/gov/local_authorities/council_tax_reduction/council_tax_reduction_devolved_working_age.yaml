@@ -1776,3 +1776,173 @@
     # Only the £800 payroll tax and £400 Class 1 come off wages.
     council_tax_reduction_working_age_person_earned_income: [16_370, 0]
     council_tax_reduction: 926.37
+
+- name: Wales counts miscellaneous income before the trading allowance
+  # WSI 2013/3029 Sch 6 para 17(1) counts gross income other than earnings,
+  # and Sch 9 has no disregard for the trading allowance. £6,000 of casual
+  # income that is not pay for work and that only ITTOIA 2005 s. 687 charges.
+  # Tax is nil: £5,000 is within the £12,570 personal allowance. Applicable
+  # amount 101.85 x 52 = 5,296.20; award 2,000 - 0.2 x 703.80 = 1,859.24.
+  # Counting the taxable £5,000 would give the full £2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        miscellaneous_income: 6_000
+        income_not_otherwise_charged: 6_000
+        council_tax_benefit_reported: 100
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+        region: WALES
+        country: WALES
+        council_tax: 2_000
+        savings: 0
+  output:
+    taxable_miscellaneous_income: 5_000
+    council_tax_reduction_working_age_earned_income: 0
+    council_tax_reduction_working_age_unearned_income: 6_000
+    council_tax_reduction_working_age_applicable_income: 6_000
+    simulated_council_tax_reduction_benunit: 1_859.24
+
+- name: Wales, the trading allowance lowers only the tax on miscellaneous income
+  # £13,500 pay for 20 hours a week and £3,000 of casual income, £2,000 of it
+  # taxable. Income tax 0.2 x (15,500 - 12,570) = 586, of which 2,000/15,500,
+  # 75.61, is on the casual income and 510.39 on pay. Class 1 0.08 x (13,500
+  # - 12,570) = 74.40. Net pay 12,915.21, less £5 a week (260). The casual
+  # income counts in full (Sch 6 para 17(1)) less the tax on it (Sch 9 para
+  # 4): 3,000 - 75.61. Income 16,500 - 586 - 74.40 - 260 = 15,579.60;
+  # applicable amount 5,296.20; award 2,400 - 0.2 x 10,283.40 = 343.32.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 13_500
+        miscellaneous_income: 3_000
+        income_not_otherwise_charged: 3_000
+        weekly_hours: 20
+        council_tax_benefit_reported: 100
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+        region: WALES
+        country: WALES
+        council_tax: 2_400
+        savings: 0
+  output:
+    income_tax: 586
+    council_tax_reduction_working_age_earned_income: 12_915.21
+    council_tax_reduction_working_age_unearned_income: 3_000
+    council_tax_reduction_working_age_unearned_income_tax: 75.61
+    council_tax_reduction_working_age_applicable_income: 15_579.60
+    simulated_council_tax_reduction_benunit: 343.32
+
+- name: Scotland counts only the taxable part of miscellaneous income
+  # SSI 2021/249 reg 57(1)(o) counts income that "is taxable under Part 5" of
+  # ITTOIA 2005. The trading allowance takes £1,000 of the £6,000 out of tax
+  # (ss. 783AH to 783AJ). Applicable amount 95.55 x 52 = 4,968.60; award
+  # 2,000 - 0.2 x 31.40 = 1,993.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        miscellaneous_income: 6_000
+        income_not_otherwise_charged: 6_000
+        council_tax_benefit_reported: 100
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earned_income: 0
+    council_tax_reduction_working_age_unearned_income: 5_000
+    council_tax_reduction_working_age_applicable_income: 5_000
+    simulated_council_tax_reduction_benunit: 1_993.72
+
+- name: Scotland, untaxed miscellaneous income is not earnings with Universal Credit
+  # The same person with Universal Credit. The model's Universal Credit
+  # earnings hold the whole £6,000, so all of it comes out of Scottish
+  # earnings and reg 57(1)(o) counts the taxable £5,000. No child element, so
+  # no Universal Credit counts. Award 1,800 - 0.2 x 31.40 = 1,793.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        miscellaneous_income: 6_000
+        income_not_otherwise_charged: 6_000
+        council_tax_benefit_reported: 100
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: true
+    households:
+      household:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 1_800
+        rent: 6_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_has_universal_credit: true
+    uc_individual_earned_income_before_mif: 6_000
+    council_tax_reduction_working_age_earned_income: 0
+    council_tax_reduction_working_age_unearned_income: 5_000
+    council_tax_reduction_working_age_applicable_income: 5_000
+    simulated_council_tax_reduction_benunit: 1_793.72
+
+- name: Scotland before April 2022 counted miscellaneous income before the trading allowance
+  # SSI 2012/303 reg 39(1) counted gross income other than earnings for an
+  # applicant without Universal Credit. £6,000 of casual income, £5,000 of it
+  # taxable and within the personal allowance. Applicable amount 74.70 x 52 =
+  # 3,884.40; award 2,000 - 0.2 x 2,115.60 = 1,576.88.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        miscellaneous_income: 6_000
+        income_not_otherwise_charged: 6_000
+        council_tax_benefit_reported: 100
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        is_uc_entitled: false
+    households:
+      household:
+        members: [claimant]
+        region: SCOTLAND
+        country: SCOTLAND
+        council_tax: 2_000
+        savings: 0
+  output:
+    taxable_miscellaneous_income: 5_000
+    council_tax_reduction_working_age_has_universal_credit: false
+    council_tax_reduction_working_age_unearned_income: 6_000
+    council_tax_reduction_working_age_applicable_income: 6_000
+    simulated_council_tax_reduction_benunit: 1_576.88
