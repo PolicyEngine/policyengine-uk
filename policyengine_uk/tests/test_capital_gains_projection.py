@@ -33,11 +33,14 @@ from policyengine_uk.variables.gov.hmrc.capital_gains_tax.capital_gains_resident
 
 COMPONENTS = (
     "capital_gains_badr",
-    "capital_gains_investors_relief",
     "capital_gains_residential_property",
     "capital_gains_carried_interest",
 )
-INPUTS = ("capital_gains_before_response", *COMPONENTS)
+INPUTS = (
+    "capital_gains_before_response",
+    *COMPONENTS,
+    "capital_gains_investors_relief",
+)
 
 
 @pytest.fixture
