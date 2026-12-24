@@ -129,6 +129,87 @@
     council_tax_reduction_working_age_childcare_deduction: [2_600, 0]
     council_tax_reduction_applicable_income: [12_410.40, 15_010.40]
 
+- name: A fractional age gives the same reduction as the whole age and months
+  # Each child was born on 6 April 2011. Income is 12,410.40 as above and the
+  # applicable amount 9,538.36, so 1,500 - 20% x (12,410.40 - 9,538.36) =
+  # 925.59.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      b: {age: 15, months_since_last_birthday: 6, childcare_expenses: 2_600}
+      c: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      d: {age: 15.5, childcare_expenses: 2_600}
+    benunits:
+      whole: {members: [a, b], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      fractional: {members: [c, d], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      whole: {members: [a, b], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      fractional: {members: [c, d], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [2_600, 2_600]
+    council_tax_reduction_applicable_income: [12_410.40, 12_410.40]
+    council_tax_reduction: [925.59, 925.59]
+
+- name: Charges for a child of 15.5 count in the test for the extra 17.10
+  # Sch 7 para 18(3)(b). Profit of 2,600 is under 52 x (25 + 17.10) + 500 =
+  # 2,689.20, so only 1,300 is disregarded. 2,600 - 1,300 - 500 + 10,000 of
+  # pension = 10,800, and 1,500 - 20% x (10,800 - 9,538.36) = 1,247.67.
+  # Leaving the charges out would give 10,410.80 and 1,325.51.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, self_employment_income: 2_600, private_pension_income: 10_000, weekly_hours: 16}
+      b: {age: 15, months_since_last_birthday: 6, childcare_expenses: 500}
+      c: {age: 40, self_employment_income: 2_600, private_pension_income: 10_000, weekly_hours: 16}
+      d: {age: 15.5, childcare_expenses: 500}
+    benunits:
+      whole: {members: [a, b], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      fractional: {members: [c, d], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      whole: {members: [a, b], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      fractional: {members: [c, d], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction: [1_247.67, 1_247.67]
+    council_tax_reduction_working_age_earnings_disregard: [1_300, 1_300]
+    council_tax_reduction_applicable_income: [10_800, 10_800]
+
+- name: The age limits count completed years in each council
+  # A child of 15.9 is 15 and counts. One of 16.5 is 16 and counts only if
+  # blind or on a listed benefit (para 58(6)(b), Newham 58B(6)(b)). One of 17.5
+  # is past both limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      ac: {age: 15.9, childcare_expenses: 2_600}
+      b: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      bc: {age: 15.9, childcare_expenses: 2_600}
+      c: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      cc: {age: 16.5, current_education: UPPER_SECONDARY, childcare_expenses: 2_600}
+      d: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      dc: {age: 16.5, current_education: UPPER_SECONDARY, is_blind: true, childcare_expenses: 2_600}
+      e: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      ec: {age: 17.5, current_education: UPPER_SECONDARY, is_blind: true, childcare_expenses: 2_600}
+    benunits:
+      a: {members: [a, ac], would_claim_uc: false}
+      b: {members: [b, bc], would_claim_uc: false}
+      c: {members: [c, cc], would_claim_uc: false}
+      d: {members: [d, dc], would_claim_uc: false}
+      e: {members: [e, ec], would_claim_uc: false}
+    households:
+      a: {members: [a, ac], region: LONDON, local_authority: NEWHAM}
+      b: {members: [b, bc], region: LONDON, local_authority: KINGSTON_UPON_THAMES}
+      c: {members: [c, cc], region: LONDON, local_authority: MERTON}
+      d: {members: [d, dc], region: LONDON, local_authority: MERTON}
+      e: {members: [e, ec], region: LONDON, local_authority: MERTON}
+  output:
+    is_child_or_young_person_for_council_tax_reduction: [false, true, false, true, false, true, false, true, false, true]
+    council_tax_reduction_working_age_childcare_deduction: [2_600, 2_600, 0, 2_600, 0]
+
 - name: Childcare charges do not reduce a pension
   # Para 57(1)(c) takes the charges "from any earnings". Pay of 10,600 cannot
   # cover 15,600 for care and the 17.10, so 52 x 25 = 1,300 is disregarded and
