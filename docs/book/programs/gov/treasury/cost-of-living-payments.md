@@ -188,7 +188,8 @@ separate reduction for bands E to H (SSI 2021/249 regulations
 household in band E or above on either alone misses the payment, even if its
 award is reported in `council_tax_benefit_reported`, because the model replaces
 that report with its own calculation. Entering `council_tax_reduction` directly
-pays it.
+pays it. In a simulation of several households, enter it for each of them or run
+that household alone: the model reads zero for a household without an entry.
  `council_tax_band` defaults to band D, so a
 household whose survey record has no band qualifies.
 
