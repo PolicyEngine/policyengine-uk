@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
-from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
+from policyengine_uk.utils.part_2_tax import calculated_tax, tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -11,6 +11,7 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     PRE_CHARGE_TAX,
     assessed_tax,
     calculated_income_tax,
+    earnings_sources,
     employment_tax_change,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
@@ -22,6 +23,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
     pensioner_assessments,
     pensioner_income_tax_inputs,
+    tax_and_reliefs,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
@@ -100,7 +102,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "disregard the tax deducted from earnings and the tax payable on "
         "income taken into account, so the formula deducts T less T(E), "
         "never negative, plus T(E, U) when the claim includes wages "
-        "but no trade, or T(E, S, U) otherwise. This is the tax on other income "
+        "but no trade, or T(E, S, U) otherwise. Setting U, or a disregarded "
+        "pension, to nil keeps the income-tested reliefs of T(E) or T(E, S), "
+        "so it cannot create a relief. This is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -304,25 +308,34 @@ class council_tax_reduction_tax_deduction(Variable):
             deductible = person(
                 "council_tax_reduction_income_tax_on_other_counted_income", period
             )
-            # Marriage Allowance can move tax between partners. Apply the
-            # floor to the joint deduction after combining both effects.
+            # A supplied assessment can be less than the calculated tax on the
+            # income left out, so one partner's share can be negative. Apply
+            # the floor to the joint deduction.
             tax_on_other_counted_income = max_(0, total(deductible))
             counted, pension_disregard = ctr_part_2_income(benunit, period)
             if (pension_disregard > 0).any():
                 for assessment, claims in pensioner_assessments(
                     benunit, period, parameters, members
                 ):
+                    disregarded = pension_disregard * benunit.project(claims)
+                    if not (disregarded > 0).any():
+                        continue
+                    # Leaving out the pension cannot create a relief either.
+                    earnings = dict.fromkeys(
+                        earnings_sources(parameters, period, assessment),
+                        np.zeros(person.count),
+                    )
+                    _, _, reliefs = calculated_tax(
+                        person, period, earnings, tax_and_reliefs
+                    )
                     inputs = pensioner_income_tax_inputs(
-                        person, period, parameters, counted, assessment
+                        person, period, parameters, counted, assessment, reliefs
                     )
                     disregarded_pension_tax = tax_on_disregarded_income(
                         person,
                         period,
                         inputs,
-                        {
-                            "private_pension_income": pension_disregard
-                            * benunit.project(claims)
-                        },
+                        {"private_pension_income": disregarded},
                         deductible,
                     )
                     tax_on_other_counted_income -= min_(
