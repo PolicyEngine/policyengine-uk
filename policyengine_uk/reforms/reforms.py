@@ -18,7 +18,10 @@ def create_structural_reforms_from_parameters(parameters, period):
     reforms = [
         create_period_aware_marriage_tax_reform(parameters, period),
         create_period_aware_household_hitc_reform(parameters, period),
-        disable_simulated_benefits(parameters, period, _period_aware=True),
+        # disable_simulated_benefits and adjust_budgets set inputs as the
+        # simulation is built. The other reforms choose their formula in each
+        # year.
+        disable_simulated_benefits(parameters, period),
         adjust_budgets(parameters, period),
         create_period_aware_scottish_child_payment_reform(parameters, period),
     ]
@@ -33,10 +36,10 @@ def create_structural_reforms_from_parameters(parameters, period):
 
 
 def finite_parameter_activation(leaves, predicate):
-    """Inspect actual effective points, including raw early-year sentinels.
+    """Whether ``predicate`` holds for the parameters' values at any date.
 
-    Sampling starts only where every participating leaf has history. A missing
-    or null value there is unsupported, rather than an implicit off switch.
+    Checks each date on which one of them changes, from the first date they
+    all have a value. Raises if one has no value at a later date.
     """
     histories = [leaf.values_list for leaf in leaves]
     if any(not history for history in histories):
@@ -49,13 +52,12 @@ def finite_parameter_activation(leaves, predicate):
     for point in points:
         if point < first_covered:
             continue
-        # Parameter._get_at_instant accepts the stored string directly. The
-        # public callable would try to turn year 0000 into a datetime.date.
+        # Calling the parameter would turn the date into a datetime.date,
+        # which has no year 0, where a parameter's values can start.
         values = [leaf._get_at_instant(point) for leaf in leaves]
         if any(value is None for value in values):
             raise ValueError(f"Structural reform parameter has no value at {point}")
-        # Validate later points even after an earlier interval is active.
-        # An explicit null anywhere in covered history remains unsupported.
+        # Go on after the first date it holds, to check every later value.
         active_at_point = bool(predicate(values))
         available = active_at_point or available
     return available
@@ -68,10 +70,13 @@ def parameter_ever_true(parameters, path):
 
 
 def apply_period_aware_reform(system, reform, names, active):
-    """Route each replacement through the original dated Variable API.
+    """Apply ``reform`` so that each variable in ``names`` uses the reform's
+    definition in the years ``active`` allows, and the original in the others.
 
-    The contributed and original definitions must share storage and masking
-    metadata. Formula execution, including adds/subtracts, stays in Core.
+    Raises, before it changes ``system``, if the reform replaces an existing
+    variable that is not in ``names`` (it would then apply in every year), or
+    changes how Core stores or masks one that is. Variables the reform adds
+    exist in every year.
     """
     originals = {name: system.variables[name].clone() for name in names}
     trial = system.clone()

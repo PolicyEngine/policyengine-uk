@@ -531,8 +531,9 @@ REVIEWED_READERS = {
         # for uncovered couples, and covered spouses have no transferable
         # amount to cut. The split reads its pooled aggregate separately.
         "makes_marriage_allowance_election.py": 4,
-        # Two pooled-aggregate references, plus the expanded wrapper's
-        # apply_period_aware_reform name registration (source line 642).
+        # Register and route the pooled aggregate to the shared reader, and
+        # name the variable among those the expanded reform replaces only in
+        # its own years.
         "marriage_tax_reforms.py": 3,
         # Both calculations read the aggregate through income_tax_base.
         "savings_allowance.py": 1,

@@ -588,10 +588,9 @@ marriage_neutral_it_reform = create_marriage_neutral_income_tax_reform()
 
 
 def create_period_aware_marriage_tax_reform(parameters, period):
-    """Install only families with a real activation in their finite history.
-
-    This constructor dispatch differs from the public period-only factory:
-    an available route still chooses its policy separately in each year.
+    """The CPS reforms whose parameters switch them on in any year, each
+    applied only in the years they do. ``create_marriage_tax_reform`` reads
+    the parameters for ``period`` alone and applies the reforms in every year.
     """
     from policyengine_uk.reforms.reforms import (
         finite_parameter_activation,

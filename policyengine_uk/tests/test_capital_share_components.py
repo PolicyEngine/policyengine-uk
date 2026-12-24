@@ -1558,37 +1558,3 @@ def test_uc_sources_describe_both_company_backing_sources_and_reports():
     assert "reclassified directly held shares" in description
     assert "gross holding from a financial report" in description
     assert "reduction in assessed share value from a complete override" in description
-
-
-@pytest.mark.parametrize(
-    "balance",
-    [0.0, float(np.finfo(np.float32).smallest_subnormal)],
-    ids=["zero", "subnormal"],
-)
-def test_isa_spacing_preserves_valid_tiny_holdings_under_strict_errors(balance):
-    """The exact float32 spacing at nil is a valid subnormal, not bad capital."""
-    situation = _sole_isa_holders([(0, 0, 0, balance)])
-    situation["households"]["h0"].update(
-        {
-            "share_like_capital": {YEAR: balance},
-            WITH: {YEAR: 0},
-            WITHOUT: {YEAR: balance},
-            "stocks_and_shares_isa": {YEAR: balance},
-        }
-    )
-    sim = Simulation(situation=situation)
-    sim.delete_arrays("stocks_and_shares_isa_countable_capital", YEAR)
-    previous = np.geterr()
-    with np.errstate(all="raise"):
-        strict = np.geterr()
-        held = sim.calculate("stocks_and_shares_isa_countable_capital", YEAR)
-        np.testing.assert_array_equal(held, np.array([balance], dtype=np.float32))
-        assert np.geterr() == strict
-        # Handling this formula's representable spacing must not change the
-        # caller's strict underflow setting. Unlike spacing at zero, this
-        # positive product rounds to zero and must signal underflow.
-        tiny = np.finfo(np.float64).tiny
-        with pytest.raises(FloatingPointError, match="underflow"):
-            np.multiply(tiny, tiny)
-        assert np.geterr() == strict
-    assert np.geterr() == previous

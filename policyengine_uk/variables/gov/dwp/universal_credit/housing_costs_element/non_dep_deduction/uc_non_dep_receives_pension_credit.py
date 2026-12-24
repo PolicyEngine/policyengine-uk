@@ -1,5 +1,3 @@
-from contextlib import nullcontext
-
 from policyengine_uk.model_api import *
 
 
@@ -61,17 +59,10 @@ class uc_non_dep_receives_pension_credit(Variable):
             name += "_"
         branch = simulation.get_branch(name)
         try:
-            reported_view = getattr(
-                branch, "_disposable_reported_benefit_context", None
+            branch.set_input(
+                "uc_housing_costs_element", period, np.zeros(benunit.count)
             )
-            context = (
-                reported_view(period) if reported_view is not None else nullcontext()
-            )
-            with context:
-                branch.set_input(
-                    "uc_housing_costs_element", period, np.zeros(benunit.count)
-                )
-                pension_credit = branch.calculate("pension_credit", period)
+            pension_credit = branch.calculate("pension_credit", period)
         finally:
             # A later period or changed input must start from current inputs.
             del simulation.branches[name]

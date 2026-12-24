@@ -70,12 +70,7 @@ def retained_receipts(person, period, counted):
 def calculated_tax(person, period, inputs, output=PRE_CHARGE_TAX):
     """Calculate tax for a hypothetical set of receipts without changing the parent."""
     return person_variable_with_inputs(
-        person.simulation,
-        period,
-        inputs,
-        output,
-        recalculate=TAX_BASES_AND_LIABILITY,
-        _disposable=output is _capital_tax,
+        person.simulation, period, inputs, output, recalculate=TAX_BASES_AND_LIABILITY
     )
 
 

@@ -40,14 +40,12 @@ generated population of couples and singles:
 """
 
 import numpy as np
-import pandas as pd
 import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.periods import period as as_period
 
 from policyengine_uk import Simulation
-from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.scenario import Scenario
@@ -60,7 +58,6 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_all
     hold,
     holds,
     same_bits,
-    tax_position,
 )
 
 PROPERTY_SETTINGS = settings(
@@ -995,123 +992,3 @@ def test_removing_the_step_6_reduction_stops_the_automatic_election():
     np.testing.assert_allclose(
         simulation.calculate("uc_income_tax_on_earnings", year), [3486, 0, 0], atol=0.01
     )
-
-
-@pytest.mark.parametrize(
-    "fail_on",
-    (None, COMPARED_TAX, BRANCH_OUTPUTS[-1]),
-    ids=("all-outputs", "first-output-error", "last-output-error"),
-)
-def test_inactive_private_tax_position_keeps_held_values_until_disposal(
-    monkeypatch, fail_on
-):
-    dataset = UKSingleYearDataset(
-        person=pd.DataFrame(
-            {
-                "person_id": [1],
-                "person_benunit_id": [1],
-                "person_household_id": [1],
-                "age": [40.0],
-                "employment_income": [0.0],
-                "is_claimant_or_partner": [True],
-                "child_benefit_reported": [111.0],
-            }
-        ),
-        benunit=pd.DataFrame({"benunit_id": [1]}),
-        household=pd.DataFrame(
-            {
-                "household_id": [1],
-                "household_weight": [1.0],
-                "region": ["LONDON"],
-                "tenure_type": ["OWNED_OUTRIGHT"],
-                "rent": [0.0],
-                "council_tax": [0.0],
-            }
-        ),
-        fiscal_year=2025,
-    )
-    simulation = Simulation(
-        dataset=dataset,
-        reform={
-            "gov.contrib.policyengine.disable_simulated_benefits": {
-                "2026-04-06.2027-04-05": True
-            }
-        },
-    )
-    assert simulation._reported_benefit_inputs
-    when = as_period(2025)
-    held = {
-        "net_income": np.array([1_234.0], dtype=np.float32),
-        "adjusted_net_income": np.array([2_345.0], dtype=np.float32),
-    }
-    # Controlled counterfactual constants, not expected statutory amounts.
-    for variable, value in held.items():
-        simulation.get_holder(variable).put_in_cache(
-            value.copy(), when, simulation.branch_name, derived=True
-        )
-    inputs = simulation.to_input_dataframe().copy(deep=True)
-    branches = simulation.branches.copy()
-    get_branch = type(simulation).get_branch
-    run_formula = type(simulation)._run_formula
-    made, read = [], []
-
-    class ComparisonError(Exception):
-        pass
-
-    failure = ComparisonError("controlled private comparison failure")
-
-    def recording_get_branch(self, name="branch", clone_system=False):
-        branch = get_branch(self, name, clone_system)
-        if self is simulation and name.startswith("held_comparison"):
-            made.append(branch)
-        return branch
-
-    def inspect_output(self, variable, population, period):
-        if made and self is made[0] and variable.name in BRANCH_OUTPUTS:
-            # This runs after the real calculate() has selected the period's
-            # reported-input view. Stop at the first erased constant, without
-            # invoking the full tax/election solver to rediscover its value.
-            read.append(variable.name)
-            for name, value in held.items():
-                assert holds(self, name, period, value), (variable.name, name)
-                assert self.get_holder(name).is_derived(period, self.branch_name)
-            if variable.name == fail_on:
-                raise failure
-            return np.zeros(population.count, dtype=variable.dtype)
-        return run_formula(self, variable, population, period)
-
-    monkeypatch.setattr(type(simulation), "get_branch", recording_get_branch)
-    monkeypatch.setattr(type(simulation), "_run_formula", inspect_output)
-    try:
-        if fail_on is not None:
-            with pytest.raises(ComparisonError) as caught:
-                tax_position(
-                    simulation, "held_comparison", when, np.array([23.0]), held
-                )
-            assert caught.value is failure
-            assert read == BRANCH_OUTPUTS[: BRANCH_OUTPUTS.index(fail_on) + 1]
-        else:
-            result = tax_position(
-                simulation, "held_comparison", when, np.array([23.0]), held
-            )
-            assert read == BRANCH_OUTPUTS
-            assert list(result) == BRANCH_OUTPUTS
-            assert all(np.array_equal(value, [0]) for value in result.values())
-    finally:
-        assert len(made) == 1
-        assert simulation.branches.keys() == branches.keys()
-        assert all(
-            simulation.branches[name] is branch for name, branch in branches.items()
-        )
-        branch = made[0]
-        assert not any(
-            population._holders for population in branch.populations.values()
-        )
-        assert not branch._fast_cache
-        assert not getattr(branch, "_model_values", {})
-        for name, value in held.items():
-            np.testing.assert_array_equal(simulation.get_array(name, when), value)
-        np.testing.assert_array_equal(
-            simulation.calculate("child_benefit", 2026), [111]
-        )
-        pd.testing.assert_frame_equal(simulation.to_input_dataframe(), inputs)

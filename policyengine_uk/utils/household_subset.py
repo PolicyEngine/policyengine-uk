@@ -176,10 +176,6 @@ def _restricted_branch(simulation, name, positions, made, memo):
     made."""
     if id(simulation) in memo:
         return memo[id(simulation)]
-    # Alternate reported-benefit input arrays live outside holders that
-    # _restrict slices; fall back to the whole simulation when present.
-    if getattr(simulation, "_reported_benefit_inputs", None):
-        return None
     if any(
         holder._disk_storage is not None
         for population in simulation.populations.values()
