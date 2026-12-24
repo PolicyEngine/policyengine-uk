@@ -1243,7 +1243,7 @@ pillar_two_self_assessment_return_late_6_months:
       unit: currency-GBP
       label: "Pillar Two top-up tax self-assessment return or below-threshold notification late, three to six months"
 tax_strategy_not_published:
-  description: "The penalty for the failure to publish a qualifying group's, sub-group's, company's or partnership's tax strategy for a financial year, or to keep it accessible: £7,500 (FA 2016 Sch 19 paras 18(2), 21(2), 24(2) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty for the failure to publish a qualifying group's, sub-group's, company's or partnership's tax strategy for a financial year, or to keep it accessible: £7,500 (FA 2016 Sch 19 paras 18(2), 21(2), 24(2) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Applies to financial years beginning on or after 15 September 2016, the day the Act was passed (FA 2016 s.161(2))."
   metadata:
     label: "Tax strategy not published penalty"
     fee:
@@ -1259,24 +1259,24 @@ tax_strategy_not_published:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2016-09-15: true
     metadata:
       unit: bool
       label: "Tax strategy not published penalty in force"
   amount:
     description: "Tax strategy not published penalty."
     values:
-      2026-12-24:
+      2016-09-15:
         value: 7500
         metadata:
           reference:
-            - title: "Finance Act 2016 Schedule 19 paras 18(2), 21(2), 24(2) and 25, revised text read 24 December 2026"
+            - title: "Finance Act 2016 Schedule 19 paras 18(2), 21(2), 24(2) and 25; s.161(2)"
               href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/19
     metadata:
       unit: currency-GBP
       label: "Tax strategy not published penalty"
 tax_strategy_not_published_6_months:
-  description: "The penalty for a tax strategy still not published at the end of the 6 months after the last day it could have been: £7,500 (FA 2016 Sch 19 paras 18(5)(a), 21(5)(a), 24(5)(a) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty for a tax strategy still not published at the end of the 6 months after the last day it could have been: £7,500 (FA 2016 Sch 19 paras 18(5)(a), 21(5)(a), 24(5)(a) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Applies to financial years beginning on or after 15 September 2016, the day the Act was passed (FA 2016 s.161(2))."
   metadata:
     label: "Tax strategy not published penalty, 6 months"
     fee:
@@ -1292,24 +1292,24 @@ tax_strategy_not_published_6_months:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2016-09-15: true
     metadata:
       unit: bool
       label: "Tax strategy not published penalty, 6 months in force"
   amount:
     description: "Tax strategy not published penalty, 6 months."
     values:
-      2026-12-24:
+      2016-09-15:
         value: 7500
         metadata:
           reference:
-            - title: "Finance Act 2016 Schedule 19 paras 18(5)(a), 21(5)(a), 24(5)(a) and 25, revised text read 24 December 2026"
+            - title: "Finance Act 2016 Schedule 19 paras 18(5)(a), 21(5)(a), 24(5)(a) and 25; s.161(2)"
               href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/19
     metadata:
       unit: currency-GBP
       label: "Tax strategy not published penalty, 6 months"
 tax_strategy_not_published_monthly:
-  description: "The penalty for each further month at the end of which a tax strategy is still not published, after the 6-month penalty: £7,500 (FA 2016 Sch 19 paras 18(5)(b), 21(5)(b), 24(5)(b) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Dated from the day the revised text was read; earlier years read 0."
+  description: "The penalty for each further month at the end of which a tax strategy is still not published, after the 6-month penalty: £7,500 (FA 2016 Sch 19 paras 18(5)(b), 21(5)(b), 24(5)(b) and 25). On the head of the group or sub-group, the company or the partnership; only a reasonable excuse (para 28) removes it, and the Treasury may change the sum for inflation (para 32). Applies to financial years beginning on or after 15 September 2016, the day the Act was passed (FA 2016 s.161(2))."
   metadata:
     label: "Tax strategy not published penalty, each further month"
     fee:
@@ -1325,18 +1325,18 @@ tax_strategy_not_published_monthly:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      2016-09-15: true
     metadata:
       unit: bool
       label: "Tax strategy not published penalty, each further month in force"
   amount:
     description: "Tax strategy not published penalty, each further month."
     values:
-      2026-12-24:
+      2016-09-15:
         value: 7500
         metadata:
           reference:
-            - title: "Finance Act 2016 Schedule 19 paras 18(5)(b), 21(5)(b), 24(5)(b) and 25, revised text read 24 December 2026"
+            - title: "Finance Act 2016 Schedule 19 paras 18(5)(b), 21(5)(b), 24(5)(b) and 25; s.161(2)"
               href: https://www.legislation.gov.uk/ukpga/2016/24/schedule/19
     metadata:
       unit: currency-GBP
@@ -1474,7 +1474,7 @@ uncertain_tax_treatment_accounting:
       unit: currency-GBP
       label: "Uncertain tax treatment not notified penalty, accounting provision"
 excise_civil_penalty:
-  description: "The excise civil penalty for conduct that does not involve an amount of duty, such as breaching an excise rule: £250 (FA 1994 s.9(2)(b)). Where duty is involved the penalty is the greater of 5% of the duty and £250 (s.9(2)(a)), which is not coded. Vaping duty uses this section too. Dated from the day the revised text was read; earlier years read 0."
+  description: "The excise civil penalty for conduct that does not involve an amount of duty, such as breaching an excise rule: £250 (FA 1994 s.9(2)(b)). Where duty is involved the penalty is the greater of 5% of the duty and £250 (s.9(2)(a)), which is not coded. Vaping duty uses this section too. In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
   metadata:
     label: "Excise civil penalty"
     fee:
@@ -1490,24 +1490,24 @@ excise_civil_penalty:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      1995-01-01: true
     metadata:
       unit: bool
       label: "Excise civil penalty in force"
   amount:
     description: "Excise civil penalty."
     values:
-      2026-12-24:
+      1995-01-01:
         value: 250
         metadata:
           reference:
-            - title: "Finance Act 1994 s.9(2)(b), revised text read 24 December 2026"
+            - title: "Finance Act 1994 s.9(2)(b), in force 1 January 1995 (S.I. 1994/2679 art 3)"
               href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
     metadata:
       unit: currency-GBP
       label: "Excise civil penalty"
 excise_civil_penalty_daily:
-  description: "The daily excise civil penalty for each day after the first on which the conduct continues: £20 (FA 1994 s.9(3)(a)). Dated from the day the revised text was read; earlier years read 0."
+  description: "The daily excise civil penalty for each day after the first on which the conduct continues: £20 (FA 1994 s.9(3)(a)). In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
   metadata:
     label: "Excise civil penalty, each further day"
     fee:
@@ -1523,18 +1523,18 @@ excise_civil_penalty_daily:
     description: Whether the model has a verified amount for this charge.
     values:
       2000-01-01: false
-      2026-12-24: true
+      1995-01-01: true
     metadata:
       unit: bool
       label: "Excise civil penalty, each further day in force"
   amount:
     description: "Excise civil penalty, each further day."
     values:
-      2026-12-24:
+      1995-01-01:
         value: 20
         metadata:
           reference:
-            - title: "Finance Act 1994 s.9(3)(a), revised text read 24 December 2026"
+            - title: "Finance Act 1994 s.9(3)(a), in force 1 January 1995 (S.I. 1994/2679 art 3)"
               href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
     metadata:
       unit: currency-GBP
@@ -1671,3 +1671,432 @@ cbc_report_failure:
     metadata:
       unit: currency-GBP
       label: "Country-by-country report failure penalty"
+ated_late_return_initial:
+  description: "The penalty for a late annual tax on enveloped dwellings return: £100 (FA 2009 Sch 55 paras 2(1)(a) and 3, Table item 11A and 11B, from 17 July 2013). On the person liable to make the return; HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 5 and 6, at least £300 or 5% of the tax) are not coded."
+  metadata:
+    label: "Annual tax on enveloped dwellings late return penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late annual tax on enveloped dwellings returns"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings late return penalty in force"
+  amount:
+    description: "Annual tax on enveloped dwellings late return penalty."
+    values:
+      2013-07-17:
+        value: 100
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraphs 2 and 3, Table item 11A and 11B (inserted from 17 July 2013)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Annual tax on enveloped dwellings late return penalty"
+ated_late_return_daily:
+  description: "The daily penalty for an annual tax on enveloped dwellings return still late 3 months after the penalty date, if HMRC decide and give notice: £10 a day for up to 90 days (FA 2009 Sch 55 para 4, Table item 11A and 11B, from 17 July 2013)."
+  metadata:
+    label: "Annual tax on enveloped dwellings late return daily penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days of daily penalty on late annual tax on enveloped dwellings returns (up to 90 a return)"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings late return daily penalty in force"
+  amount:
+    description: "Annual tax on enveloped dwellings late return daily penalty."
+    values:
+      2013-07-17:
+        value: 10
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 4, Table item 11A and 11B (inserted from 17 July 2013)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55
+    metadata:
+      unit: currency-GBP
+      label: "Annual tax on enveloped dwellings late return daily penalty"
+ated_late_payment:
+  description: "The late payment penalty on annual tax on enveloped dwellings unpaid on the penalty date: 5% of the unpaid tax (FA 2009 Sch 56 para 3(2), Table item 10A, from 17 July 2013). HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Annual tax on enveloped dwellings late payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings unpaid on the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings late payment penalty in force"
+  rate:
+    description: "Annual tax on enveloped dwellings late payment penalty."
+    values:
+      2013-07-17:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(2), Table item 10A (inserted from 17 July 2013)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Annual tax on enveloped dwellings late payment penalty"
+ated_late_payment_5_months:
+  description: "The late payment penalty on annual tax on enveloped dwellings still unpaid 5 months after the penalty date: 5% of the tax still unpaid then (FA 2009 Sch 56 para 3(3), Table item 10A, from 17 July 2013). HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Annual tax on enveloped dwellings late payment penalty, 5 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings still unpaid 5 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings late payment penalty, 5 months in force"
+  rate:
+    description: "Annual tax on enveloped dwellings late payment penalty, 5 months."
+    values:
+      2013-07-17:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(3), Table item 10A (inserted from 17 July 2013)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Annual tax on enveloped dwellings late payment penalty, 5 months"
+ated_late_payment_11_months:
+  description: "The late payment penalty on annual tax on enveloped dwellings still unpaid 11 months after the penalty date: 5% of the tax still unpaid then (FA 2009 Sch 56 para 3(4), Table item 10A, from 17 July 2013). HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Annual tax on enveloped dwellings late payment penalty, 11 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings still unpaid 11 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings late payment penalty, 11 months in force"
+  rate:
+    description: "Annual tax on enveloped dwellings late payment penalty, 11 months."
+    values:
+      2013-07-17:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(4), Table item 10A (inserted from 17 July 2013)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Annual tax on enveloped dwellings late payment penalty, 11 months"
+sdil_late_payment:
+  description: "The late payment penalty on soft drinks industry levy unpaid on the penalty date: 5% of the unpaid tax (FA 2009 Sch 56 para 3(2), Table item 11ZA, from 6 April 2018). HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Soft drinks industry levy late payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy unpaid on the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy late payment penalty in force"
+  rate:
+    description: "Soft drinks industry levy late payment penalty."
+    values:
+      2018-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(2), Table item 11ZA (inserted from 6 April 2018)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Soft drinks industry levy late payment penalty"
+sdil_late_payment_5_months:
+  description: "The late payment penalty on soft drinks industry levy still unpaid 5 months after the penalty date: 5% of the tax still unpaid then (FA 2009 Sch 56 para 3(3), Table item 11ZA, from 6 April 2018). HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Soft drinks industry levy late payment penalty, 5 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy still unpaid 5 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy late payment penalty, 5 months in force"
+  rate:
+    description: "Soft drinks industry levy late payment penalty, 5 months."
+    values:
+      2018-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(3), Table item 11ZA (inserted from 6 April 2018)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Soft drinks industry levy late payment penalty, 5 months"
+sdil_late_payment_11_months:
+  description: "The late payment penalty on soft drinks industry levy still unpaid 11 months after the penalty date: 5% of the tax still unpaid then (FA 2009 Sch 56 para 3(4), Table item 11ZA, from 6 April 2018). HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Soft drinks industry levy late payment penalty, 11 months"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy still unpaid 11 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2018-04-06: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy late payment penalty, 11 months in force"
+  rate:
+    description: "Soft drinks industry levy late payment penalty, 11 months."
+    values:
+      2018-04-06:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraph 3(4), Table item 11ZA (inserted from 6 April 2018)"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56
+    metadata:
+      unit: /1
+      label: "Soft drinks industry levy late payment penalty, 11 months"
+ecl_late_return:
+  description: "The penalty the collection authority may impose for a late Economic Crime Levy return: £250 (SI 2022/269 reg 20(1)(a) and the Schedule), from 1 April 2022. Set by the collection authority (the FCA, the Gambling Commission or HMRC) on the person liable to pay the levy; only a reasonable excuse (reg 20(3)) removes it. The records penalty (up to £3,000) and the daily information penalty (up to £60) are maxima; the 5% penalties and the £250-or-5% choices are not coded."
+  metadata:
+    label: "Economic Crime Levy late return penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The appropriate collection authority (FCA, Gambling Commission or HMRC)"
+      nations: UK
+      units:
+        input:
+          label: "Economic Crime Levy penalties: a late Economic Crime Levy return"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Economic Crime Levy late return penalty in force"
+  amount:
+    description: "Economic Crime Levy late return penalty."
+    values:
+      2022-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Economic Crime (Anti-Money Laundering) Levy Regulations 2022 (SI 2022/269) reg 20(1)(a) and Schedule, inserted by S.I. 2023/369 with effect for the financial year beginning April 2022 and later years"
+              href: https://www.legislation.gov.uk/uksi/2022/269/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Economic Crime Levy late return penalty"
+ecl_late_payment:
+  description: "The penalty the collection authority may impose for late payment of the Economic Crime Levy: £250 (SI 2022/269 reg 20(1)(b) and the Schedule), from 1 April 2022. Set by the collection authority (the FCA, the Gambling Commission or HMRC) on the person liable to pay the levy; only a reasonable excuse (reg 20(3)) removes it. The records penalty (up to £3,000) and the daily information penalty (up to £60) are maxima; the 5% penalties and the £250-or-5% choices are not coded."
+  metadata:
+    label: "Economic Crime Levy late payment penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The appropriate collection authority (FCA, Gambling Commission or HMRC)"
+      nations: UK
+      units:
+        input:
+          label: "Economic Crime Levy penalties: late payment of the Economic Crime Levy"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Economic Crime Levy late payment penalty in force"
+  amount:
+    description: "Economic Crime Levy late payment penalty."
+    values:
+      2022-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Economic Crime (Anti-Money Laundering) Levy Regulations 2022 (SI 2022/269) reg 20(1)(b) and Schedule, inserted by S.I. 2023/369 with effect for the financial year beginning April 2022 and later years"
+              href: https://www.legislation.gov.uk/uksi/2022/269/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Economic Crime Levy late payment penalty"
+ecl_payment_30_days_late:
+  description: "The penalty the collection authority may impose for Economic Crime Levy still unpaid 30 days late: £250 (SI 2022/269 reg 20(1)(i) and the Schedule), from 1 April 2022. Set by the collection authority (the FCA, the Gambling Commission or HMRC) on the person liable to pay the levy; only a reasonable excuse (reg 20(3)) removes it. The records penalty (up to £3,000) and the daily information penalty (up to £60) are maxima; the 5% penalties and the £250-or-5% choices are not coded."
+  metadata:
+    label: "Economic Crime Levy late payment penalty, 30 days"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The appropriate collection authority (FCA, Gambling Commission or HMRC)"
+      nations: UK
+      units:
+        input:
+          label: "Economic Crime Levy penalties: Economic Crime Levy still unpaid 30 days late"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Economic Crime Levy late payment penalty, 30 days in force"
+  amount:
+    description: "Economic Crime Levy late payment penalty, 30 days."
+    values:
+      2022-04-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Economic Crime (Anti-Money Laundering) Levy Regulations 2022 (SI 2022/269) reg 20(1)(i) and Schedule, inserted by S.I. 2023/369 with effect for the financial year beginning April 2022 and later years"
+              href: https://www.legislation.gov.uk/uksi/2022/269/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Economic Crime Levy late payment penalty, 30 days"
+ecl_information_request:
+  description: "The penalty the collection authority may impose for not complying with an Economic Crime Levy information request: £300 (SI 2022/269 reg 20(1)(f) and the Schedule), from 1 April 2022. Set by the collection authority (the FCA, the Gambling Commission or HMRC) on the person liable to pay the levy; only a reasonable excuse (reg 20(3)) removes it. The records penalty (up to £3,000) and the daily information penalty (up to £60) are maxima; the 5% penalties and the £250-or-5% choices are not coded."
+  metadata:
+    label: "Economic Crime Levy information request penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "The appropriate collection authority (FCA, Gambling Commission or HMRC)"
+      nations: UK
+      units:
+        input:
+          label: "Economic Crime Levy penalties: not complying with an Economic Crime Levy information request"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Economic Crime Levy information request penalty in force"
+  amount:
+    description: "Economic Crime Levy information request penalty."
+    values:
+      2022-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Economic Crime (Anti-Money Laundering) Levy Regulations 2022 (SI 2022/269) reg 20(1)(f) and Schedule, inserted by S.I. 2023/369 with effect for the financial year beginning April 2022 and later years"
+              href: https://www.legislation.gov.uk/uksi/2022/269/schedule
+    metadata:
+      unit: currency-GBP
+      label: "Economic Crime Levy information request penalty"
+information_notice_failure:
+  description: "The penalty for failing to comply with an HMRC information notice or deliberately obstructing an inspection: £300 (FA 2008 Sch 36 para 39(2)), from 1 April 2009. Only a reasonable excuse (para 45) removes it. The further daily penalty of up to £60 (para 40) is a maximum and is not coded."
+  metadata:
+    label: "Information notice failure penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "HMRC information notice failures penalised"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-04-01: true
+    metadata:
+      unit: bool
+      label: "Information notice failure penalty in force"
+  amount:
+    description: "Information notice failure penalty."
+    values:
+      2009-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2008 Schedule 36 paragraph 39(2), in force 1 April 2009 (S.I. 2009/404 art 2)"
+              href: https://www.legislation.gov.uk/ukpga/2008/9/schedule/36/paragraph/39
+    metadata:
+      unit: currency-GBP
+      label: "Information notice failure penalty"
