@@ -111,7 +111,10 @@ from policyengine_uk.utils.measurement_branches import (
     drop_calculated_years,
     retained_input_variables,
 )
-from policyengine_uk.utils.subsample import subsample_simulation
+from policyengine_uk.utils.subsample import (
+    _copy_sharing_arrays,
+    subsample_simulation,
+)
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
     _visible_branch_names,
@@ -895,8 +898,21 @@ class Simulation(CoreSimulation):
         If another simulation made them, this one takes a copy of them, and of
         that simulation's dataset and what it records about the data
         (``_adopt_data_records``). Inputs set later on either simulation, and
-        later changes to its dataset, do not reach the other. ``baseline``
-        keeps the population it had.
+        later changes to its dataset, do not reach the other. Branches made of
+        the replaced populations are dropped.
+
+        ``baseline`` is replaced with a copy that holds the same populations,
+        and so the same inputs, and keeps its own policy
+        (``_rebuild_baseline``). Inputs that were set on either baseline alone,
+        this simulation's or the other's, are not kept: set them again on the
+        new baseline. Populations that no simulation made, which hold no
+        inputs yet, leave ``baseline`` as it was.
+
+        The stored Universal Credit health elements are worked out again
+        under each simulation's own policy, for the years in which both
+        simulations have the rebalancing switched on. In a year with it on in
+        only one of them, the element is the one the other left: its stored
+        amount, or none, and then the formula's amount for new claimants.
 
         Raises:
             ValueError: If the other simulation is a household subset
@@ -924,6 +940,7 @@ class Simulation(CoreSimulation):
         }
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
+        given = populations
         populations, adopted = copy_other_populations(self, populations)
         if donor is not None:
             self._check_branch_inputs(donor, adopted)
@@ -968,9 +985,44 @@ class Simulation(CoreSimulation):
         ):
             self._cgt_operation_inputs.clear()
             self._cgt_warned_unused = False
+            # They hold the replaced populations.
+            self.branches = {}
         if isinstance(donor, Simulation):
             self._adopt_data_records(donor)
+            if (
+                donor._rebalanced_awards_stale
+                or getattr(donor, "changed_from_baseline", False)
+                or getattr(self, "changed_from_baseline", False)
+            ):
+                # The health elements the donor stored may follow other rules
+                # than this simulation's, or inputs it has since changed.
+                self._mark_rebalanced_awards_stale()
         self._capture_cgt_supplied_inputs()
+        if donor is not None:
+            self._rebuild_baseline(given)
+
+    def _rebuild_baseline(self, populations) -> None:
+        """Give this simulation a baseline that holds ``populations``, which
+        it has just taken from another simulation.
+
+        The new baseline is a copy of the old one, with its policy and a
+        baseline of its own rebuilt in the same way. The old one is left as it
+        was, since another simulation (a clone of this one) can hold it too.
+        """
+        replaced = getattr(self, "baseline", None)
+        if replaced is None or replaced is self:
+            return
+        baseline = _copy_sharing_arrays(replaced)
+        if getattr(self, "parent_branch", None) is not None:
+            # An input is stored under the name of the branch it was set on.
+            # Read those this branch reads.
+            baseline.branch_name = self.branch_name
+            baseline.parent_branch = self.parent_branch
+        baseline.build_from_populations(populations)
+        # The populations came with the other simulation's variable
+        # definitions, which its reform may have changed.
+        baseline._bind_to_tax_benefit_system()
+        self.baseline = baseline
 
     def _check_branch_inputs(self, donor: CoreSimulation, adopted) -> None:
         """Refuse inputs copied from ``donor`` that this simulation would not
