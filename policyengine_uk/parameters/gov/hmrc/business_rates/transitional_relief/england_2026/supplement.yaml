@@ -18,6 +18,8 @@ values:
       reference:
         - title: MHCLG, Business Rates Information Letter 8/2026, annex para 3(a) (announced, not yet law)
           href: https://www.gov.uk/government/publications/82026-details-of-the-budget-package-and-the-multipliers-for-20272028/82026-details-of-the-budget-package-and-the-multipliers-for-20272028
+        - title: The Non-Domestic Rating (Chargeable Amounts) (England) (Amendment) Regulations 2027, draft laid 30 November 2026, reg 2(5) (announced, not yet law)
+          href: https://www.legislation.gov.uk/ukdsi/2027/9780348289411/contents
   2029-04-01:
     value: 0
     metadata:
