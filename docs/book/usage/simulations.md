@@ -262,10 +262,10 @@ For several scenarios on the same verified local H5 dataset, prepare the
 current-law baseline once and pass its opaque token to each consumer:
 
 ```python
-from policyengine_uk import Microsimulation, Scenario, Simulation
+from policyengine_uk import Microsimulation, Scenario
 
 source = "/absolute/path/to/verified-local.h5"
-prepared = Simulation.prepare_baseline(dataset=source)
+prepared = Microsimulation.prepare_baseline(dataset=source)
 scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
 reformed = Microsimulation(
     dataset=source,
@@ -275,16 +275,23 @@ reformed = Microsimulation(
 current_law_income = reformed.baseline.calculate("household_net_income", 2026)
 ```
 
-`reformed.baseline` is a plain `Simulation`, so `current_law_income` is an
-unweighted household array. Its sum is not a population total; apply the
-appropriate household weights for a population aggregate.
+`reformed.baseline` has the same class as `reformed`, as it does without a
+prepared baseline. Here it is a `Microsimulation`, so `current_law_income` is
+weighted and `current_law_income.sum()` is a population total. Don't apply the
+household weights yourself: that would count them twice. The baseline of a plain
+`Simulation` returns unweighted arrays.
 
-The factory builds the same canonical `Simulation` baseline that ordinary
-scenario construction uses. The inherited
-`Microsimulation.prepare_baseline(...)` factory does the same thing; its token
-can be used by either class. The reform simulation still builds its own data
-and applies its scenario normally. Only its separate current-law baseline is
-cloned from the preparation. There is no automatic global baseline cache.
+A token works only with the class that prepared it. Use
+`Microsimulation.prepare_baseline(...)` for `Microsimulation` scenarios and
+`Simulation.prepare_baseline(...)` for `Simulation` scenarios. Passing a token to
+the other class raises `ValueError`, because its baseline would be weighted where
+yours should not be, or the reverse.
+
+The factory builds the same baseline that ordinary scenario construction builds.
+It does not give the missing take-up warning; each reformed `Microsimulation`
+gives it as usual. The reform simulation still builds its own data and applies
+its scenario normally. Only its separate current-law baseline is cloned from the
+preparation. There is no automatic global baseline cache.
 
 Each use checks the resolved local path and the complete H5 file digest,
 including metadata, together with the model and Core code/version identities,

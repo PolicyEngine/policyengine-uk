@@ -457,6 +457,9 @@ class Simulation(CoreSimulation):
                 a tuple of these applied in order (see Scenario.from_reform)
             capital_gains_projection: Optional common baseline gains projection,
                 shared with the reform's baseline. Omit to retain GDP per capita.
+            prepared_baseline: The result of this class's ``prepare_baseline``
+                for the same dataset and options, reused as the baseline of a
+                simulation with a scenario or reform.
         """
         if prepared_baseline is not None:
             validate_prepared_baseline_request(
@@ -466,7 +469,7 @@ class Simulation(CoreSimulation):
                 has_scenario=scenario is not None or reform is not None,
                 trace=trace,
                 capital_gains_projection=capital_gains_projection,
-                baseline_class=Simulation,
+                baseline_class=type(self),
             )
         self._defer_uc_health_warning = True
         self._cgt_input_provenance = {}
@@ -621,7 +624,7 @@ class Simulation(CoreSimulation):
                     dataset=dataset,
                     trace=trace,
                     capital_gains_projection=capital_gains_projection,
-                    baseline_class=Simulation,
+                    baseline_class=type(self),
                 )
         else:
             # Finish framework input invalidation before copying the baseline.
@@ -672,13 +675,14 @@ class Simulation(CoreSimulation):
     ) -> PreparedBaseline:
         """Prepare a caller-owned current-law baseline for a local H5 source.
 
-        This factory always builds the canonical UK Simulation, including
-        when inherited by Microsimulation. Pass the result as
-        ``prepared_baseline`` to reformed Simulation or Microsimulation
-        consumers using the same file and construction options.
+        The baseline has the class this is called on. Pass the result as
+        ``prepared_baseline`` to reformed simulations of that same class, with
+        the same file and construction options; another class refuses it.
+        ``Microsimulation.prepare_baseline`` gives weighted results and
+        ``Simulation.prepare_baseline`` unweighted ones.
         """
         return prepare_current_law_baseline(
-            Simulation,
+            cls,
             dataset=dataset,
             trace=trace,
             capital_gains_projection=capital_gains_projection,

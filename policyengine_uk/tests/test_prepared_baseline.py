@@ -8,6 +8,7 @@ national performance measurement is used.
 from pathlib import Path
 import json
 import shutil
+import warnings
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 from importlib import metadata
@@ -41,7 +42,9 @@ OUTPUTS = (
 )
 
 
-def local_data(path: Path, families=None, *, gains=False, single_year=False) -> Path:
+def local_data(
+    path: Path, families=None, *, gains=False, single_year=False, weights=None
+) -> Path:
     """Synthetic families in five stored years or a single stored 2024 year."""
     families = [(30_000, True), (18_000, True)] if families is None else families
     people, units, homes, ages, parent_flags, earnings = [], [], [], [], [], []
@@ -78,7 +81,7 @@ def local_data(path: Path, families=None, *, gains=False, single_year=False) -> 
         household = pd.DataFrame(
             {
                 "household_id": home_ids,
-                "household_weight": [1.0] * len(home_ids),
+                "household_weight": weights or [1.0] * len(home_ids),
                 "region": ["LONDON"] * len(home_ids),
                 "tenure_type": ["OWNED_OUTRIGHT"] * len(home_ids),
                 "rent": [0.0] * len(home_ids),
@@ -295,7 +298,7 @@ def test_other_routes_match_fresh(tmp_path, name):
     np.testing.assert_array_equal(
         reused.household.ids, fresh_ids[1] if is_micro else fresh.household.ids
     )
-    assert type(reused.baseline) is Simulation
+    assert type(reused.baseline) is cls
     assert reused.changed_from_baseline and not reused.baseline.changed_from_baseline
     if name == "before_load_structural":
         assert (values(reused, "income_tax", 2026) == 0).all()
@@ -623,3 +626,75 @@ def test_single_year_projection_matches_fresh(tmp_path, name):
             values(reused, "employment_income", 2026),
             values(reused.baseline, "employment_income", 2026),
         )
+
+
+LOWER_ALLOWANCE = Scenario(parameter_changes={PERSONAL_ALLOWANCE: {"2026": 10_000}})
+
+
+@pytest.mark.parametrize(
+    "cls, total",
+    [(Simulation, 48_000), (Microsimulation, 100 * 30_000 + 2_000 * 18_000)],
+)
+def test_prepared_baseline_equals_one_built_on_the_spot(tmp_path, cls, total):
+    """Same class, values, weights and totals, for both classes."""
+    path = local_data(tmp_path / "weighted.h5", weights=[100.0, 2_000.0])
+    fresh = cls(dataset=path, scenario=LOWER_ALLOWANCE).baseline
+    prepared = cls.prepare_baseline(dataset=path)
+    reused = cls(
+        dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=prepared
+    ).baseline
+
+    assert type(reused) is type(fresh) is cls
+    assert type(reused.baseline) is type(fresh.baseline) is cls
+    assert reused.calculate("employment_income_before_lsr", 2025).sum() == total
+    for variable in (*OUTPUTS, "household_weight"):
+        for year in YEARS:
+            actual = reused.calculate(variable, year)
+            expected = fresh.calculate(variable, year)
+            assert type(actual) is type(expected)
+            np.testing.assert_array_equal(
+                np.asarray(actual), np.asarray(expected), strict=True
+            )
+            assert actual.sum() == expected.sum()
+            if cls is Microsimulation:
+                np.testing.assert_array_equal(
+                    np.asarray(actual.weights), np.asarray(expected.weights)
+                )
+
+
+@pytest.mark.parametrize(
+    "prepared_by, used_by",
+    [(Simulation, Microsimulation), (Microsimulation, Simulation)],
+)
+def test_token_of_the_other_class_is_refused(
+    tmp_path, monkeypatch, prepared_by, used_by
+):
+    path = local_data(tmp_path / "other-class.h5", weights=[100.0, 2_000.0])
+    prepared = prepared_by.prepare_baseline(dataset=path)
+    load = Mock(side_effect=AssertionError("the data was loaded before the refusal"))
+    monkeypatch.setattr(Simulation, "build_from_dataset_source", load)
+    with pytest.raises(ValueError, match=rf"with {used_by.__name__}\.prepare_baseline"):
+        used_by(dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=prepared)
+    load.assert_not_called()
+
+
+def test_only_the_reformed_simulation_gives_the_takeup_warning(tmp_path):
+    path = local_data(tmp_path / "takeup.h5")
+
+    def takeup_warnings(build):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            built = build()
+        return built, [w for w in caught if "take-up defaults" in str(w.message)]
+
+    prepared, given = takeup_warnings(
+        lambda: Microsimulation.prepare_baseline(dataset=path)
+    )
+    assert given == []
+    for token in (None, prepared):
+        _, given = takeup_warnings(
+            lambda: Microsimulation(
+                dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=token
+            )
+        )
+        assert len(given) == 1
