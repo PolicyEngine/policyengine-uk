@@ -11,7 +11,10 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         "(is_child_or_young_person_placed_with_family), or is an approved "
         "foster parent without a placement for at most 52 weeks "
         "(is_housing_benefit_approved_foster_parent_without_placement). "
-        "The model assumes there is a spare bedroom. Housing Benefit applies "
+        "Both routes require a spare bedroom. Without sleeping arrangements, "
+        "the model counts one bedroom per household member, even for couples, "
+        "except children placed with this family. It assumes a spare bedroom "
+        "when the bedroom count is unreported. Housing Benefit applies "
         "the dates for the extra bedroom and the young individual exemption "
         "separately."
     )
@@ -35,4 +38,12 @@ class is_housing_benefit_qualifying_parent_or_carer(Variable):
         between_placements = person("is_claimant_or_partner", period) & person(
             "is_housing_benefit_approved_foster_parent_without_placement", period
         )
-        return benunit.any(placed | between_placements)
+        # Reg 21(3) excludes only placements with this claimant or partner.
+        # Count the whole dwelling and assume no sharing, since the size
+        # criteria do not tell us which bedrooms people actually use.
+        bedrooms = benunit.household("num_bedrooms", period)
+        occupiers = benunit.household("household_count_people", period) - benunit.sum(
+            placed
+        )
+        spare_room = (bedrooms == 0) | (bedrooms > occupiers)
+        return benunit.any(placed | between_placements) & spare_room
