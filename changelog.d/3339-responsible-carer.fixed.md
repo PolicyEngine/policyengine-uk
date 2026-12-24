@@ -1,1 +1,1 @@
-Universal Credit no longer depends on which partner of the same age and hours is entered first: the responsible carer is the one without a business, then the one with the smaller business, then the head of the family.
+Between partners of the same age and hours, the default Universal Credit responsible carer is now the one with less or no self-employment, not the one entered first.

@@ -109,6 +109,38 @@ def test_the_smaller_business_is_nominated_when_both_trade(smaller, larger):
         assert result[EARNED]["second"] == pytest.approx(CARER_FLOOR, abs=0.01)
 
 
+@pytest.mark.parametrize(
+    "fact",
+    [
+        {"employment_income_before_lsr": 9_000},
+        {"employment_income": 9_000},
+        {"uc_limited_capability_for_WRA": True},
+        {"uc_limited_capability_for_work": True},
+        {"uc_is_in_startup_period": True},
+        {"is_carer_for_benefits": True},
+    ],
+    ids=lambda fact: next(iter(fact)),
+)
+def test_equal_profits_are_told_apart_by_work_and_the_floor(fact):
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, **fact}, trader, child_age=1)
+    results = in_every_order(people, [NOMINEE, AWARD])
+    assert all(nominee(result) == ["second"] for result in results)
+    assert [r[AWARD] for r in results] == pytest.approx([results[0][AWARD]] * 3)
+
+
+def test_a_marginal_rise_in_pay_does_not_move_the_nomination():
+    # The head is nominated between two traders on equal pay. A higher wage
+    # for the head must cost only the taper: 55% of pay under the allowance.
+    trader = {"self_employment_income": 6_000, "employment_income_before_lsr": 1_000}
+    people = family(
+        {**trader, "is_benunit_head": False}, {**trader, "is_benunit_head": True}
+    )
+    people["child"]["is_benunit_head"] = False
+    for result in in_every_order(people, ["marginal_tax_rate"]):
+        assert 0 <= result["marginal_tax_rate"]["second"] <= 0.56
+
+
 def test_partners_alike_in_everything_fall_back_on_the_family_head():
     people = family({"is_benunit_head": False}, {"is_benunit_head": True})
     people["child"]["is_benunit_head"] = False
