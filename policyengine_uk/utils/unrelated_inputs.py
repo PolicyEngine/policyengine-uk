@@ -32,10 +32,20 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from policyengine_core.enums import EnumArray
-from policyengine_core.errors import CycleError
+from policyengine_core.errors import CycleError, SpiralError
 from policyengine_core.periods import period as period_
 
 ATTRIBUTE = "_unrelated_omissions"
+
+# The State Pension split settles its inputs person by person, from its own
+# record (``utils.state_pension.split_amount_rows``).
+OWN_RECORD = frozenset(
+    {
+        "state_pension_addon_weekly_base",
+        "state_pension_flat_share",
+        "state_pension_split_type",
+    }
+)
 
 # Whether a calculation is already working out rows an input was not given for.
 _filling = ContextVar("filling_unrelated_rows", default=False)
@@ -67,6 +77,13 @@ def _household_of_rows(simulation, entity_key):
     result = np.full(population.count, -1)
     result[np.asarray(population.members_entity_id)] = households
     return result
+
+
+def _households_with(simulation, population, rows):
+    """The households that any of ``rows`` of ``population`` belong to."""
+    households = np.zeros(simulation.populations["household"].count, dtype=bool)
+    households[_household_of_rows(simulation, population.entity.key)[rows]] = True
+    return households
 
 
 def _given_rows(simulation, situation, builder, entity):
@@ -115,6 +132,8 @@ def record_unrelated_omissions(simulation, situation, builder) -> None:
             continue
         household = _household_of_rows(simulation, entity.key)
         for name, periods in given.items():
+            if name in OWN_RECORD:
+                continue
             holder = population.get_holder(name)
             omissions = {}
             for stored in holder.get_input_periods("default"):
@@ -250,22 +269,20 @@ def _value_without_input(simulation, variable, holder, period):
     period: its formula, or else an earlier input grown by its index or
     carried over, as core does. None where it would be the default, which is
     what the stored input already holds."""
-    simulation._check_for_cycle(variable.name, period)
-    value = simulation._run_formula(variable, holder.population, period)
+    try:
+        simulation._check_for_cycle(variable.name, period)
+        value = simulation._run_formula(variable, holder.population, period)
+    except SpiralError:
+        # As core does: a variable that looks back through itself without
+        # finding an input is its default.
+        return None
     if value is None:
         # Which other periods hold inputs decides this, so an input set for
         # any of them can change it.
         simulation._record_derived(variable.name)
-        source = _carried_from(simulation, variable, period)
-        if source is None:
+        value = _carried(simulation, variable, holder, period)
+        if value is None:
             return None
-        value = simulation.calculate(variable.name, source)
-        if variable.uprating is not None:
-            grown = value * simulation._index_growth(variable.uprating, source, period)
-            # A default other than nil, such as -1 for "not reported", is a
-            # marker, not an amount.
-            default = variable.default_value
-            value = np.where(value == default, value, grown) if default else grown
     value = simulation._cast_formula_result(value, variable)
     if variable.defined_for is not None:
         applies = simulation.calculate(
@@ -273,6 +290,32 @@ def _value_without_input(simulation, variable, holder, period):
         )
         value = _choose(applies > 0, value, holder.default_array())
     return value
+
+
+def _carried(simulation, variable, holder, period):
+    """Each household's own latest earlier input, grown or carried into
+    ``period``, with the default where it has none. None if no one has one.
+
+    Reads the inputs themselves: going back through ``calculate`` a year at a
+    time would end in core's spiral check after ten."""
+    source = _carried_from(simulation, variable, period)
+    if source is None:
+        return None
+    value = holder.default_array()
+    waiting = np.ones(holder.population.count, dtype=bool)
+    while source is not None and waiting.any():
+        missing = unrelated_rows(holder, source, simulation.branch_name)
+        given = waiting if missing is None else waiting & ~missing
+        if given.any():
+            amount = holder.get_array(source, simulation.branch_name)
+            if variable.uprating is not None:
+                amount = amount * simulation._index_growth(
+                    variable.uprating, source, period
+                )
+            value = _choose(given, amount, value)
+            waiting = waiting & ~given
+        source = _carried_from(simulation, variable, source)
+    return None if waiting.all() else value
 
 
 def _choose(condition, first, second):
@@ -301,12 +344,9 @@ def told_not_supplied(population, variable_name, period) -> bool:
         return False
     key = (variable_name, period)
     if key not in answers.asked:
-        rows = _household_of_rows(population.simulation, population.entity.key)
-        households = np.zeros(
-            population.simulation.populations["household"].count, dtype=bool
+        answers.asked[key] = _households_with(
+            population.simulation, population, missing
         )
-        households[rows[missing]] = True
-        answers.asked[key] = households
     return key in answers.not_supplied
 
 
@@ -317,21 +357,51 @@ def start_run(simulation, not_supplied=()):
     return answers, _answers.set(answers)
 
 
+def answers_when_filling(simulation, variable_name, period):
+    """What to tell the first run of a formula. Where it works out the rows of
+    households ``variable_name`` was not given for, that the variable was not
+    supplied: a formula that carries its own latest earlier input would
+    otherwise go back a year at a time through years they were not given."""
+    filling = simulation.__dict__.get("_filling_unrelated_rows")
+    if not filling or (variable_name, period) not in filling:
+        return ()
+    holder = simulation.get_holder(variable_name)
+    return [(variable_name, slot[1]) for slot in getattr(holder, ATTRIBUTE, None) or ()]
+
+
+def households_being_filled(simulation, variable_name, period):
+    """The households whose rows a run of the formula fills in, or None where
+    the run is an ordinary calculation."""
+    filling = simulation.__dict__.get("_filling_unrelated_rows")
+    if not filling or (variable_name, period) not in filling:
+        return None
+    holder = simulation.get_holder(variable_name)
+    missing = unrelated_rows(holder, period, simulation.branch_name)
+    if missing is None:
+        return None
+    return _households_with(simulation, holder.population, missing)
+
+
 def finish_run(token) -> None:
     _answers.reset(token)
 
 
-def separate_households(simulation, variable, first, answers, run):
+def separate_households(simulation, variable, first, answers, run, needed=None):
     """``first``, the result of the variable's formula, with the rows of each
     household that was not given an input the formula asked about replaced by
-    those of a run that is told so. ``run`` runs the formula again.
+    those of a run that is told so. ``run`` runs the formula again. Only the
+    households in ``needed`` matter, where it is given.
 
     ``Simulation._run_formula`` makes the first run itself: a call between
     the two would add to the depth of every formula's stack."""
     asked = dict(answers.asked)
     result = simulation._cast_formula_result(first, variable)
     rows = _household_of_rows(simulation, variable.entity.key)
-    done = ~np.logical_or.reduce(list(asked.values()))
+    done = np.ones(simulation.populations["household"].count, dtype=bool)
+    for key, missing in asked.items():
+        done &= missing == (key in answers.not_supplied)
+    if needed is not None:
+        done |= ~needed
     while not done.all():
         household = int(np.argmin(done))
         answers, token = start_run(

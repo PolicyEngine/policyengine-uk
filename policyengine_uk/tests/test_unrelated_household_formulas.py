@@ -203,3 +203,18 @@ def test_a_marker_for_not_reported_is_not_uprated():
     )
     assert capital[0] == -1
     assert capital[1] > 100
+
+
+def test_a_neighbour_enrolled_every_year_leaves_an_early_enrolment():
+    # More years than core lets a variable look back through itself.
+    simulation = simulate(
+        2026,
+        ([adult(current_education={2010: "TERTIARY"})], {}),
+        ([adult(current_education={y: "PRIMARY" for y in range(2010, 2027)})], {}),
+        ([adult()], {}),
+    )
+    assert simulation.calculate("current_education", 2026).tolist() == [
+        "TERTIARY",
+        "PRIMARY",
+        "NOT_IN_EDUCATION",
+    ]

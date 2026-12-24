@@ -135,12 +135,14 @@ from policyengine_uk.utils.state_pension import (
 )
 from policyengine_uk.utils.unrelated_inputs import (
     after_move,
+    answers_when_filling,
     before_move,
     carries_filled_rows,
     fill_rows,
     finish_run,
     forget_omission,
     has_omissions,
+    households_being_filled,
     record_unrelated_omissions,
     separate_households,
     start_run,
@@ -1179,7 +1181,9 @@ class Simulation(CoreSimulation):
             if stored is not None:
                 return stored
         if getattr(self, "_has_unrelated_omissions", False):
-            answers, token = start_run(self)
+            answers, token = start_run(
+                self, answers_when_filling(self, variable.name, period)
+            )
             try:
                 result = super()._run_formula(variable, population, period)
             finally:
@@ -1192,6 +1196,7 @@ class Simulation(CoreSimulation):
                     result,
                     answers,
                     lambda: run(variable, population, period),
+                    households_being_filled(self, variable.name, period),
                 )
         else:
             result = super()._run_formula(variable, population, period)
@@ -2746,6 +2751,11 @@ class Simulation(CoreSimulation):
             value = value_without_input(self, variable, holder, period)
         finally:
             filling.discard((variable_name, period))
+            # A formula that reads its own earlier years ends in a spiral when
+            # none holds an input. Core then deletes what every calculation on
+            # the stack stored, which must not take the entered input.
+            if stored is not None and self.invalidated_caches:
+                self.invalidated_caches.discard((variable_name, period))
         if stored is None:
             if value is None:
                 return None
