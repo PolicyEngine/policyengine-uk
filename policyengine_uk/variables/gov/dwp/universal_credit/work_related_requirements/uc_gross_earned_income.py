@@ -32,7 +32,7 @@ class uc_gross_earned_income(Variable):
         # contributions.
         other_paid_work = person(
             "miscellaneous_income_before_trading_allowance", period
-        ) - person("uc_unearned_miscellaneous_income", period)
+        )
         bi = parameters(period).gov.contrib.ubi_center.basic_income.interactions
         if bi.include_in_means_tests:
             other_paid_work = other_paid_work + person("basic_income", period)
