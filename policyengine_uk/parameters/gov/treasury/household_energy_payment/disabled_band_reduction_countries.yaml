@@ -1,4 +1,4 @@
-description: Countries where the model tests the Household Energy Payment on the band charged after the disabled band reduction, so that a band E home charged at band D qualifies. The Scottish and Welsh rules are not included, because their guidance has not been checked.
+description: Countries where the model tests the Household Energy Payment on the band charged after the disabled band reduction, so that a band E home charged at band D qualifies. The Scottish and Welsh rules are not included, because issue 3289 still needs their guidance to be read.
 values:
   0001-01-01:
     - ENGLAND

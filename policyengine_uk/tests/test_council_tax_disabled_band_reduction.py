@@ -137,7 +137,7 @@ def test_reforms_move_the_reduced_charge():
     ]
     for reform, taxes in [
         ({root + "disabled_band_reduction.band_a_ratio": {"2026": 0.5}}, [900, 1_800]),
-        ({root + "band_ratios.england.D": {"2026": 0.9}}, [1_000, 1_620]),
+        ({root + "band_ratios.england.D": {"2026": 0.9}}, [900, 1_620]),
         ({root + "band_ratios.scotland.E": {"2026": 1.5}}, [1_000, 1_800, 2_700]),
     ]:
         result = simulate(homes, 2026, reform).calculate(TAX, 2026)

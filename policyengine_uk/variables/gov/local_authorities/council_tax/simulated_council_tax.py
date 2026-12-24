@@ -38,6 +38,7 @@ class simulated_council_tax(Variable):
         names, index = np.unique(band, return_inverse=True)
         index = index.reshape(-1)
         ratio = np.ones_like(band_d, dtype=float)
+        ratio_d = np.ones_like(band_d, dtype=float)
         for key, node in (
             ("ENGLAND", ratios.england),
             ("WALES", ratios.wales),
@@ -46,16 +47,18 @@ class simulated_council_tax(Variable):
             table = node._children
             found = np.array([float(table.get(b, 1)) for b in names], dtype=float)
             ratio = np.where(country == key, found[index], ratio)
+            ratio_d = np.where(country == key, float(node.D), ratio_d)
 
         # There is no band below A: a qualifying band A home pays five ninths of
-        # Band D. A band B home, reduced to band A, pays the usual six ninths.
+        # the amount charged for band D. A band B home, reduced to band A, pays
+        # the usual six ninths.
         valuation_band = household("council_tax_band", period)
         reduced_from_band_a = household(
             "has_council_tax_disabled_band_reduction", period
         ) & (valuation_band == valuation_band.possible_values.A)
         ratio = where(
             reduced_from_band_a,
-            council_tax.disabled_band_reduction.band_a_ratio,
+            council_tax.disabled_band_reduction.band_a_ratio * ratio_d,
             ratio,
         )
 
