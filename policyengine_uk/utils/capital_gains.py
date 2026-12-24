@@ -126,6 +126,27 @@ def badr_gains_before_response(person, period) -> np.ndarray:
     return np.maximum(0, np.minimum(person("capital_gains_badr", period), gains))
 
 
+def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
+    """Carried interest charged to Income Tax rather than Capital Gains Tax.
+
+    From 2026-27 carried interest is the profits of a trade and no longer a
+    chargeable gain (ITTOIA 2005 s. 23I; TCGA 1992 s. 103KA). It stays inside
+    capital_gains, a component of it as before: what the person's other
+    schedules leave of their total gains before any response. It has no
+    realisation response, which is a response to the tax on gains. Nil while
+    gov.hmrc.income_tax.carried_interest.taxable_share is zero.
+    """
+    share = parameters(period).gov.hmrc.income_tax.carried_interest.taxable_share
+    carried = person("capital_gains_carried_interest", period)
+    if share == 0 or not np.any(carried > 0):
+        return np.zeros_like(carried)
+    gains = np.maximum(0, person("capital_gains_before_response", period))
+    relief_gains = np.clip(person("capital_gains_badr", period), 0, gains)
+    left = gains - relief_gains
+    left = left - np.clip(person("capital_gains_residential_property", period), 0, left)
+    return np.clip(carried, 0, left)
+
+
 class CapitalGainsResponseWarning(UserWarning):
     """An MTR elasticity applies alone, its period's retention-rate
     elasticities being at their defaults and so treated as zero."""

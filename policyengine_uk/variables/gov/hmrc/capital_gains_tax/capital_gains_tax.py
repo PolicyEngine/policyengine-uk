@@ -1,7 +1,10 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.capital_gains import badr_gains_before_response
+from policyengine_uk.utils.capital_gains import (
+    badr_gains_before_response,
+    income_taxed_carried_interest,
+)
 from policyengine_uk.utils.income_tax import effective_income_tax_allowances
 
 
@@ -31,7 +34,9 @@ class capital_gains_tax(Variable):
         "gains qualifying for Business Asset Disposal Relief or Investors' "
         "Relief (capital_gains_badr, a flat rate up to the lifetime limit), "
         "residential property gains (capital_gains_residential_property), "
-        "carried interest (capital_gains_carried_interest) and the remainder of "
+        "carried interest (capital_gains_carried_interest, to 2025-26 only: "
+        "from 2026-27 carried_interest_profits is charged to Income Tax "
+        "instead) and the remainder of "
         "capital_gains at the main rates. The three named inputs are components "
         "of capital_gains before any realisation response: relief gains move by "
         "their own response (capital_gains_badr_behavioural_response) and the "
@@ -72,7 +77,10 @@ class capital_gains_tax(Variable):
             0,
             person("net_income", period) - allowances_for_cgt_income,
         )
-        capital_gains = person("capital_gains", period)
+        # From 2026-27 carried interest is trading income, not a chargeable
+        # gain (TCGA 1992 s. 103KA), so it leaves the gains charged here.
+        income_taxed = income_taxed_carried_interest(person, period, parameters)
+        capital_gains = person("capital_gains", period) - income_taxed
         gains = max_(0, capital_gains)
         aea = cgt.annual_exempt_amount
         basic_rate_limit = it.rates.uk.thresholds[1] + basic_rate_band_extension
@@ -95,7 +103,7 @@ class capital_gains_tax(Variable):
         # each against what is left of the realised gains so inconsistent
         # inputs cannot exceed the total; the remainder is charged at the main
         # rates.
-        before_response = person("capital_gains_before_response", period)
+        before_response = person("capital_gains_before_response", period) - income_taxed
         response = person("capital_gains_behavioural_response", period)
         badr_response = person("capital_gains_badr_behavioural_response", period)
         after_response = before_response + response
@@ -131,7 +139,10 @@ class capital_gains_tax(Variable):
             gains - badr,
         )
         carried = min_(
-            component(person("capital_gains_carried_interest", period) * other_scale),
+            component(
+                (person("capital_gains_carried_interest", period) - income_taxed)
+                * other_scale
+            ),
             gains - badr - residential,
         )
         main = gains - badr - residential - carried

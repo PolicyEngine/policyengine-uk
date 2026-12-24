@@ -1,0 +1,192 @@
+"""Carried interest as trading income from 2026-27 (ITTOIA 2005 s. 23I).
+
+From 6 April 2026, 72.5% of qualifying carried interest is the profits of a
+trade, charged to Income Tax and Class 4 National Insurance. Before that it
+is a chargeable gain, at a flat 32% in 2025-26. The amounts are worked out by
+hand.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+SHARE = "gov.hmrc.income_tax.carried_interest.taxable_share"
+STATIC = {"gov.simulation.capital_gains_responses.elasticity": {"2026": 0}}
+TAXES = ("income_tax", "ni_class_4", "capital_gains_tax")
+
+
+def simulate(year, people, region="LONDON", benunits=None, reform=None):
+    names = [f"person_{i}" for i in range(len(people))]
+    return Simulation(
+        situation={
+            "people": {
+                name: {
+                    "age": {year: 45},
+                    **{key: {year: value} for key, value in person.items()},
+                }
+                for name, person in zip(names, people)
+            },
+            "benunits": {
+                f"benunit_{i}": {"members": members}
+                for i, members in enumerate(benunits or [[name] for name in names])
+            },
+            "households": {"household": {"members": names, "region": {year: region}}},
+        },
+        reform=reform,
+    )
+
+
+def manager(wages, carried, other_gains=0, **others):
+    return {
+        "employment_income": wages,
+        "capital_gains_before_response": carried + other_gains,
+        "capital_gains_carried_interest": carried,
+        **others,
+    }
+
+
+def taxes(simulation, year):
+    return {name: np.array(simulation.calculate(name, year)) for name in TAXES}
+
+
+@pytest.mark.parametrize("region", ["LONDON", "WALES", "NORTHERN_IRELAND"])
+def test_carried_interest_bears_income_tax_and_class_4_in_2026_27(region):
+    people = [
+        # £72,500 at 45%. Class 4 is held to 2% by regulation 100, since
+        # Class 1 on the wages passes the maximum: £37,700 x 2% + £22,230 x 2%.
+        manager(200_000, 100_000),
+        # £14,500 at 20%, and (£14,500 - £12,570) x 6%.
+        manager(30_000, 20_000),
+        manager(30_000, 0),
+        manager(200_000, 0),
+    ]
+    result = taxes(simulate(2026, people, region), 2026)
+    np.testing.assert_allclose(result["capital_gains_tax"], 0)
+    income_tax = result["income_tax"]
+    assert income_tax[0] - income_tax[3] == pytest.approx(32_625, abs=0.05)
+    assert income_tax[1] - income_tax[2] == pytest.approx(2_900, abs=0.05)
+    np.testing.assert_allclose(result["ni_class_4"], [1_198.6, 115.8, 0, 0], atol=0.02)
+
+
+def test_scottish_rates_apply():
+    people = [manager(200_000, 100_000), manager(200_000, 0)]
+    income_tax = simulate(2026, people, "SCOTLAND").calculate("income_tax", 2026)
+    # The Scottish top rate is 48%.
+    assert income_tax[0] - income_tax[1] == pytest.approx(34_800, abs=0.05)
+
+
+@pytest.mark.parametrize("year, tax", [(2015, 0.28), (2024, 0.28), (2025, 0.32)])
+def test_it_is_a_capital_gain_before_2026_27(year, tax):
+    exempt = {2015: 11_100, 2024: 3_000, 2025: 3_000}[year]
+    people = [manager(200_000, 100_000), manager(200_000, 0)]
+    result = taxes(simulate(year, people), year)
+    assert result["capital_gains_tax"][0] == pytest.approx((100_000 - exempt) * tax)
+    assert result["income_tax"][0] == result["income_tax"][1]
+    assert result["ni_class_4"][0] == 0
+
+
+def test_other_gains_keep_the_exempt_amount_and_lose_the_band():
+    people = [
+        # Taxable income is £37,430 + £29,000 of profits, over the £37,700
+        # limit, so the £10,000 - £3,000 of other gains bears 24%.
+        manager(50_000, 40_000, 10_000),
+        # Without carried interest, £270 of band is left at 18%.
+        manager(50_000, 0, 10_000),
+        # Relief gains: £17,000 at 18%.
+        manager(50_000, 40_000, 20_000, capital_gains_badr=20_000),
+    ]
+    result = taxes(simulate(2026, people), 2026)
+    np.testing.assert_allclose(
+        result["capital_gains_tax"],
+        [1_680, 270 * 0.18 + 6_730 * 0.24, 3_060],
+        atol=0.02,
+    )
+
+
+def test_it_tapers_the_allowance_of_the_person_who_receives_it():
+    # £90,000 + £36,250 is over £125,140, so no Personal Allowance is left.
+    # Taxable income of £126,250 bears £7,540 + £34,976 + £1,110 x 45%.
+    # The partner and the second family pay as they would without it.
+    people = [manager(90_000, 50_000), manager(30_000, 0), manager(30_000, 0)]
+    simulation = simulate(
+        2026, people, benunits=[["person_0", "person_1"], ["person_2"]]
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", 2026),
+        [7_540 + 34_976 + 499.5, 3_486, 3_486],
+        atol=0.05,
+    )
+
+
+def test_amounts_that_are_not_carried_interest_gains():
+    people = [
+        # Entered without matching gains, or below zero, it is ignored.
+        {"employment_income": 30_000, "capital_gains_carried_interest": 20_000},
+        manager(30_000, -5_000),
+        # Entered as more than the gains, it counts up to them.
+        {
+            "employment_income": 30_000,
+            "capital_gains_before_response": 10_000,
+            "capital_gains_carried_interest": 20_000,
+        },
+    ]
+    profits = simulate(2026, people).calculate("carried_interest_profits", 2026)
+    np.testing.assert_allclose(profits, [0, 0, 7_250], atol=0.01)
+
+
+def test_a_reform_to_the_share():
+    people = [manager(200_000, 100_000)]
+    # Count it in full, as for non-qualifying carried interest.
+    in_full = simulate(2026, people, reform={SHARE: {"2026": 1}, **STATIC})
+    assert in_full.calculate("carried_interest_profits", 2026)[0] == 100_000
+    # At zero it is a capital gain again: £97,000 x 32%.
+    as_gain = simulate(2026, people, reform={SHARE: {"2026": 0}, **STATIC})
+    assert as_gain.calculate("capital_gains_tax", 2026)[0] == pytest.approx(31_040)
+    assert as_gain.calculate("carried_interest_profits", 2026)[0] == 0
+
+
+def test_a_capital_gains_reform_moves_only_the_other_gains():
+    reform = {
+        "gov.hmrc.cgt.higher_rate": {"2026": 0.4},
+        "gov.hmrc.cgt.additional_rate": {"2026": 0.4},
+    }
+    people = [manager(200_000, 100_000, 50_000), manager(200_000, 0, 50_000)]
+    law = simulate(2026, people)
+    changed = simulate(2026, people, reform=reform)
+    response = changed.calculate("capital_gains_behavioural_response", 2026)
+    assert response[1] < 0
+    assert response[0] == pytest.approx(response[1], rel=1e-4)
+    np.testing.assert_allclose(
+        changed.calculate("carried_interest_profits", 2026), [72_500, 0]
+    )
+    for simulation, rate in ((law, 0.24), (changed, 0.4)):
+        np.testing.assert_allclose(
+            simulation.calculate("marginal_tax_rate_on_capital_gains", 2026),
+            [rate, rate],
+            atol=1e-3,
+        )
+
+
+def test_drawn_people_are_taxed_as_if_the_profits_were_a_trade():
+    """Income Tax and Class 4 match those on the same profits entered as
+    self-employment above the trading allowance's reach."""
+    rng = np.random.default_rng(23)
+    wages = rng.integers(0, 250_000, 100)
+    carried = rng.choice([0, 5_000, 17_338, 69_338, 400_000], 100)
+    received = simulate(2026, [manager(int(w), int(c)) for w, c in zip(wages, carried)])
+    traded = simulate(
+        2026,
+        [
+            {
+                "employment_income": int(w),
+                "self_employment_income": 0.725 * float(c),
+                "trading_allowance_deduction": 0,
+            }
+            for w, c in zip(wages, carried)
+        ],
+    )
+    for name in ("income_tax", "ni_class_4"):
+        np.testing.assert_allclose(
+            received.calculate(name, 2026), traded.calculate(name, 2026), atol=0.1
+        )

@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_core.simulations import *
 from policyengine_uk.utils.capital_gains import (
     badr_gains_before_response,
+    income_taxed_carried_interest,
     realisation_factors,
 )
 
@@ -16,7 +17,8 @@ class capital_gains_behavioural_response(Variable):
         "retention rate (1 by default) or the marginal tax rate. Gains "
         "qualifying for Business Asset Disposal Relief respond at their own "
         "elasticity (capital_gains_badr_behavioural_response); the rest at the "
-        "main one. Zero where the simulation has no baseline, applies its "
+        "main one, and carried interest taxed as income (from 2026-27) not at "
+        "all. Zero where the simulation has no baseline, applies its "
         "baseline's rules, or has no one with gains."
     )
     unit = GBP
@@ -29,7 +31,11 @@ class capital_gains_behavioural_response(Variable):
         main_factor, _ = factors
 
         capital_gains = person("capital_gains_before_response", period)
-        other_gains = capital_gains - badr_gains_before_response(person, period)
+        other_gains = (
+            capital_gains
+            - badr_gains_before_response(person, period)
+            - income_taxed_carried_interest(person, period, parameters)
+        )
         return other_gains * (main_factor - 1) + person(
             "capital_gains_badr_behavioural_response", period
         )
