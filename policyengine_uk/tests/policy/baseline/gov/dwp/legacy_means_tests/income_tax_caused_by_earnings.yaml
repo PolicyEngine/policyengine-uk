@@ -256,8 +256,8 @@
   # counted income.
   # - Income Support counts none of a's interest (reg 48(4)): income 0.
   # - Pension Credit counts none of it either (Sch IV para 18): income 0.
-  # - Council tax reduction counts the benefit unit's Child Benefit,
-  #   27.05 x 52 = 1,406.60, and nothing else of a's: income 1,406.60.
+  # - Council tax reduction leaves out the interest and the Child Benefit
+  #   (SI 2012/2886 Sch 8 para 66): income 0.
   # The household rents at 9,000 and pays council tax of 1,500; the family
   # claims no Universal Credit.
   period: 2026
@@ -289,7 +289,7 @@
     legacy_means_test_deducted_income_tax: [-703, 20_838, 0]
     income_support_applicable_income: [0]
     pension_credit_income: [0]
-    council_tax_reduction_applicable_income: [1_406.60]
+    council_tax_reduction_applicable_income: [0]
 
 - name: Housing Benefit's means test floors the counted member's negative deduction at nil
   # The same household with a child aged 5. It reports no Income Support
