@@ -81,7 +81,6 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         "https://www.legislation.gov.uk/nisr/2006/405/regulation/73F",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/19",
-        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73F",
         "https://www.gov.uk/benefit-cap/when-youre-not-affected",
     )
 

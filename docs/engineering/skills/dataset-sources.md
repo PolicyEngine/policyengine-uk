@@ -513,8 +513,8 @@ Producers must keep that cash disjoint from miscellaneous income or any other
 reported component. This model change supplies no automatic subtraction,
 private-release migration or imputation. Missing facts use false/zero defaults;
 they do not prove legal ineligibility. Projection does not determine later
-claim, payability or entitlement changes, and positive computed exposure outside
-2024–2026 requires authoritative direct cash until verified coverage is extended.
+claim, payability or entitlement changes. Positive computed exposure before 2024
+requires authoritative direct cash.
 
 The [programme page](../../book/programs/gov/hmrc/guardians-allowance.md) states
 which source-qualified facts and historical limits callers must establish.

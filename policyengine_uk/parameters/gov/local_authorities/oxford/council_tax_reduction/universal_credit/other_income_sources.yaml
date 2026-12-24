@@ -84,7 +84,9 @@ values:
     # payments as capital (Appendix 6). The formula takes a calculated first
     # month's payment off bsp. The model reads the rest of bsp, and afcs, as
     # regular payments.
+    # The council ignores Guardian's Allowance only in Appendix 5.
     - bsp
+    - guardians_allowance
     - afcs
     - war_widows_pension
     - armed_forces_independence_payment
