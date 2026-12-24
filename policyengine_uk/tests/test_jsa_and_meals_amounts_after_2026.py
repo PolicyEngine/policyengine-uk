@@ -80,8 +80,10 @@ def test_jsa_claimants_in_2027_28():
         "earns_too_much": (40, 26, 103.90),
         "no_weeks": (40, 0, 0),
         "over_26_weeks": (40, 30, 0),
+        "negative_weeks": (40, -5, 0),
+        "negative_earnings": (40, 26, -10),
     }
-    expected = [2571.40, 2035.80, 2051.40, 0, 0, 2571.40]
+    expected = [2571.40, 2035.80, 2051.40, 0, 0, 2571.40, 0, 2571.40]
     assert claim(2027, people) == pytest.approx(expected, abs=0.01)
 
 
