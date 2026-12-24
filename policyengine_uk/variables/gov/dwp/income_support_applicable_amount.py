@@ -7,7 +7,10 @@ class income_support_applicable_amount(Variable):
     label = "Applicable amount of Income Support"
     definition_period = YEAR
     unit = GBP
-    reference = "https://www.legislation.gov.uk/uksi/1987/1967/schedule/2"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/2",
+        "https://www.legislation.gov.uk/uksi/1987/1967/regulation/3",
+    )
 
     def formula(benunit, period, parameters):
         IS = parameters(period).gov.dwp.income_support
@@ -56,4 +59,9 @@ class income_support_applicable_amount(Variable):
         # IS Regs 1987 Sch 2 Part III: the pension-age HB and CTR schedules
         # never apply to Income Support.
         premiums = benunit("working_age_benefits_premiums", period)
+        # The shared premiums count a commercial lodger and a resident
+        # landlord as non-dependants, and regulation 3(2A) does not.
+        shared = benunit("severe_disability_premium", period)
+        severe = benunit("income_support_severe_disability_premium", period)
+        premiums = where(severe != shared, premiums - shared + severe, premiums)
         return personal_allowance + premiums
