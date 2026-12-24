@@ -56,6 +56,7 @@ from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
+    YEAR_SPECIFIC_INPUTS,
     extend_single_year_dataset,
     reset_growthfactor_uprating,
     stored_total_uprating,
@@ -1153,7 +1154,22 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
+    def _one_year_input_has_ended(self, variable, period) -> bool:
+        # Whether Core would carry an earlier year's value of a year-specific
+        # input into this period. An input entered for several years applies to
+        # each of them. Where the variable has a formula, its own or one a
+        # reform gives it, that formula decides.
+        if variable.name not in YEAR_SPECIFIC_INPUTS or not (
+            variable.is_input_variable()
+        ):
+            return False
+        source = latest_input(self, variable.name, period)
+        return source is not None and source.stop < period.start
+
     def _run_formula(self, variable, population, period):
+        if self._one_year_input_has_ended(variable, period):
+            self._record_derived(variable.name)
+            return self.get_holder(variable.name).default_array()
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:

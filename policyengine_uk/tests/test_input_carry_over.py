@@ -1,0 +1,288 @@
+"""Each input is judged on whether it carries into later years (#3286).
+
+Core copies an input entered for one year into each later year that has none.
+That suits a home or a disability, not a pregnancy or a withdrawal.
+input_carry_over.yaml holds the judgement for every plain input, and the ones it
+lists under `stops` apply only to the year they are entered for.
+
+Amounts worked by hand:
+
+- Lifetime ISA: 25% of a £20,000 withdrawal = £5,000; of £8,000 = £2,000.
+- Best Start Foods, 2026-27: 28 weeks at £5.60 = £156.80.
+- Pregnancy and Baby Payment, 2026-27: £796.65 for a first child. A later child,
+  and the supplement for a multiple birth, are £398.35 each, so twins bring
+  £796.65 + 2 x £398.35 = £1,593.35.
+"""
+
+from collections import Counter
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+from policyengine_core.model_api import Reform, Variable
+from policyengine_core.periods import YEAR
+
+from policyengine_uk import Simulation
+from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data.economic_assumptions import YEAR_SPECIFIC_INPUTS
+from policyengine_uk.entities import Person
+from policyengine_uk.system import system
+
+JUDGED = yaml.safe_load(
+    (Path(__file__).parent / "input_carry_over.yaml").read_text(encoding="utf-8")
+)
+STOPS = JUDGED["stops"]
+WITHDRAWN = "lifetime_isa_withdrawals"
+CHARGE = "lifetime_isa_withdrawal_charge"
+PREGNANT = "best_start_pregnancy_weeks"
+BABIES = "best_start_expected_babies"
+BABY_PAYMENT = "best_start_pregnancy_and_baby_payment"
+FOOD_WEEKS = "best_start_foods_pregnancy_paid_weeks"
+CONFINED = "uc_is_in_pregnancy_or_post_confinement_period"
+YEARS = (2026, 2027, 2028, 2029)
+
+
+def plain_inputs():
+    return {n for n, v in system.variables.items() if v.is_input_variable()}
+
+
+def test_every_input_is_judged_once():
+    groups = [STOPS, *JUDGED["carries"].values(), *JUDGED["known_faults"].values()]
+    counts = Counter(name for group in groups for name in group)
+    inputs = plain_inputs()
+    assert sorted(inputs - set(counts)) == [], (
+        "Decide whether each of these inputs should carry into later years, "
+        "and list it in input_carry_over.yaml, which says how."
+    )
+    assert sorted(set(counts) - inputs) == [], "These are not plain inputs."
+    assert [name for name, count in counts.items() if count > 1] == []
+
+
+def test_the_inputs_listed_as_stopping_are_the_ones_that_stop():
+    assert set(STOPS) == YEAR_SPECIFIC_INPUTS & plain_inputs()
+
+
+def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
+    """Family one holds the entries. Family two has none of them."""
+    first = ["claimant"] + (["partner"] if partner is not None else [])
+    people = {"claimant": {"age": {2026: 25}, **(person or {})}}
+    if partner is not None:
+        people["partner"] = {"age": {2026: 25}, **partner}
+    people["neighbour"] = {"age": {2026: 25}}
+    home = {"region": {2026: region}, "rent": {2026: 0}, "council_tax": {2026: 0}}
+    return {
+        "people": people,
+        "benunits": {
+            "one": {
+                "members": first,
+                "would_claim_uc": {2026: True},
+                **(benunit or {}),
+            },
+            "two": {"members": ["neighbour"], "would_claim_uc": {2026: True}},
+        },
+        "households": {
+            "home one": {"members": first, **home},
+            "home two": {"members": ["neighbour"], **home},
+        },
+    }
+
+
+def values(simulation, name, years=YEARS):
+    return {
+        year: [round(float(v), 2) for v in simulation.calculate(name, year)]
+        for year in years
+    }
+
+
+def entry(name):
+    """A value unlike the default."""
+    return True if system.variables[name].value_type is bool else 7
+
+
+@pytest.mark.parametrize("name", STOPS)
+@pytest.mark.parametrize("years", [YEARS, YEARS[::-1]], ids=["forwards", "backwards"])
+def test_a_stopped_input_applies_to_its_own_year(name, years):
+    variable = system.variables[name]
+    table = "person" if variable.entity.key == "person" else "benunit"
+    simulation = Simulation(situation=situation(**{table: {name: {2026: entry(name)}}}))
+    default = float(variable.default_value)
+    expected = {year: [default, default] for year in YEARS}
+    expected[2026] = [float(entry(name)), default]
+    assert values(simulation, name, years) == expected
+
+
+def test_a_withdrawal_is_charged_once():
+    simulation = Simulation(situation=situation({WITHDRAWN: {2026: 20_000}}))
+    assert values(simulation, CHARGE) == {
+        2026: [5_000, 0],
+        2027: [0, 0],
+        2028: [0, 0],
+        2029: [0, 0],
+    }
+
+
+def test_each_partners_withdrawal_is_charged_in_its_own_year():
+    simulation = Simulation(
+        situation=situation(
+            {WITHDRAWN: {2026: 20_000, 2028: 8_000}},
+            partner={WITHDRAWN: {2027: 8_000}},
+        )
+    )
+    assert values(simulation, CHARGE) == {
+        2026: [5_000, 0, 0],
+        2027: [0, 2_000, 0],
+        2028: [2_000, 0, 0],
+        2029: [0, 0, 0],
+    }
+
+
+def test_zero_entered_on_purpose_gives_the_same_as_nothing():
+    zero = Simulation(situation=situation({WITHDRAWN: {2026: 20_000, 2027: 0}}))
+    blank = Simulation(situation=situation({WITHDRAWN: {2026: 20_000}}))
+    assert values(zero, CHARGE) == values(blank, CHARGE)
+
+
+def test_a_withdrawal_entered_for_two_years_applies_to_both():
+    simulation = Simulation(situation=situation())
+    simulation.set_input(WITHDRAWN, "year:2026:2", [20_000, 0])
+    charges = values(simulation, CHARGE)
+    assert [charges[year][0] for year in YEARS] == [5_000, 5_000, 0, 0]
+
+
+def test_an_input_set_after_a_calculation_applies_to_its_own_year():
+    simulation = Simulation(situation=situation({WITHDRAWN: {2026: 20_000}}))
+    assert values(simulation, CHARGE)[2028] == [0, 0]
+    simulation.set_input(WITHDRAWN, 2028, [8_000, 0])
+    charges = values(simulation, CHARGE)
+    assert [charges[year][0] for year in YEARS] == [5_000, 0, 2_000, 0]
+
+
+def test_one_pregnancy_brings_one_payment():
+    simulation = Simulation(situation=situation({PREGNANT: {2026: 26}}))
+    payments = values(simulation, BABY_PAYMENT)
+    assert payments == {
+        2026: [796.65, 0],
+        2027: [0, 0],
+        2028: [0, 0],
+        2029: [0, 0],
+    }
+
+
+def test_twins_expected_once_are_not_expected_again():
+    simulation = Simulation(
+        situation=situation({PREGNANT: {2026: 26, 2028: 26}}, {BABIES: {2026: 2}})
+    )
+    single = Simulation(situation=situation({PREGNANT: {2028: 26}}))
+    payments = values(simulation, BABY_PAYMENT)
+    assert payments[2026] == [1_593.35, 0]
+    assert payments[2027] == [0, 0]
+    assert payments[2028] == values(single, BABY_PAYMENT)[2028]
+
+
+def test_weeks_of_best_start_foods_are_paid_once():
+    simulation = Simulation(situation=situation({FOOD_WEEKS: {2026: 28}}))
+    assert values(simulation, "best_start_foods") == {
+        2026: [156.8, 0],
+        2027: [0, 0],
+        2028: [0, 0],
+        2029: [0, 0],
+    }
+
+
+def test_the_minimum_income_floor_returns_after_a_pregnancy():
+    trader = {
+        "self_employment_income": {2026: 4_000},
+        "hours_worked": {2026: 1_900},
+        "employment_status": {2026: "FT_SELF_EMPLOYED"},
+    }
+    simulation = Simulation(
+        situation=situation({**trader, CONFINED: {2026: True}}, partner=trader)
+    )
+    # The partner, not pregnant, has the floor throughout.
+    assert values(simulation, "uc_mif_applies") == {
+        2026: [0, 1, 0],
+        2027: [1, 1, 0],
+        2028: [1, 1, 0],
+        2029: [1, 1, 0],
+    }
+
+
+def test_a_reform_its_baseline_and_copies_charge_a_withdrawal_once():
+    simulation = Simulation(
+        situation=situation({WITHDRAWN: {2026: 20_000}}),
+        reform={"gov.hmrc.income_tax.allowances.personal_allowance.amount": 13_000},
+    )
+    for copy in (
+        simulation,
+        simulation.baseline,
+        simulation.clone(),
+        simulation.get_branch("copy"),
+    ):
+        charges = values(copy, CHARGE)
+        assert [charges[year][0] for year in YEARS] == [5_000, 0, 0, 0]
+
+
+def test_a_reform_that_gives_a_stopped_input_a_formula_decides_its_value():
+    class lifetime_isa_withdrawals(Variable):
+        value_type = float
+        entity = Person
+        label = "Gross Lifetime ISA withdrawals"
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            return person.filled_array(8_000)
+
+    class withdraw_every_year(Reform):
+        def apply(self):
+            self.update_variable(lifetime_isa_withdrawals)
+
+    simulation = Simulation(
+        situation=situation({WITHDRAWN: {2026: 20_000}}), reform=withdraw_every_year
+    )
+    charges = values(simulation, CHARGE)
+    assert [charges[year][0] for year in YEARS] == [5_000, 2_000, 2_000, 2_000]
+
+
+def test_a_projected_dataset_leaves_the_stopped_inputs_in_their_year():
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [25],
+                WITHDRAWN: [20_000.0],
+                PREGNANT: [26],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1], "would_claim_uc": [True]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["SCOTLAND"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "rent": [0.0],
+                "council_tax": [0.0],
+            }
+        ),
+        fiscal_year=2026,
+    )
+    simulation = Simulation(dataset=dataset)
+    # 2032 is the last projected year. Core serves 2034 from what is stored.
+    years = (2026, 2027, 2032, 2034)
+    assert values(simulation, CHARGE, years) == {
+        2026: [5_000],
+        2027: [0],
+        2032: [0],
+        2034: [0],
+    }
+    payments = values(simulation, BABY_PAYMENT, years)
+    assert [payments[year][0] for year in years] == [796.65, 0, 0, 0]
+
+
+@pytest.mark.parametrize("name", STOPS)
+def test_the_stopped_inputs_stay_plain_inputs(name):
+    # The web app offers only plain inputs when a user adds a household fact.
+    assert system.variables[name].is_input_variable()
