@@ -40,7 +40,8 @@ class council_tax_reduction_applicable_income(Variable):
         "Carer's Allowance and Carer Support Payment count after any "
         "overlapping-benefit reduction. For Carer Support Payment at pension "
         "age that is a reading of SSI 2012/319 reg 27, which does not name "
-        "the reduction. "
+        "the reduction. An amount entered as carer_support_payment counts as "
+        "entered, whatever the country. "
         "We count no child maintenance. Scotland's working-age maintenance "
         "rule, like Universal Credit, requires a court order or agreement; "
         "we assume the input meets that condition. "
@@ -226,7 +227,8 @@ class council_tax_reduction_applicable_income(Variable):
             # payment: Sch 1 para 6(1)(ab) of the same scheme speaks of a
             # carer who would be in receipt of CSP but for reg 16(2). The
             # carer stays entitled, so keeps the carer premium (Sch 1 para
-            # 10(1); is_entitled_to_carer_benefit).
+            # 10(1); is_entitled_to_carer_benefit) while the person cared for
+            # still gets a qualifying benefit (Sch 1 para 6(2)).
             "carer_support_payment",
             "esa_contrib",
             "jsa_contrib",
