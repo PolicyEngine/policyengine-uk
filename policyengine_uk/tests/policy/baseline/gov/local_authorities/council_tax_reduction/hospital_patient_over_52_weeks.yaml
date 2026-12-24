@@ -226,3 +226,94 @@
   output:
     council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
     westminster_council_tax_reduction_non_dep_deductions: 0
+
+- name: A Scottish pensioner who applies alone has no deduction for a patient in the same benefit unit
+  # The son is the benefit unit's claimant, but the parent heads the household
+  # and applies for Council Tax Reduction alone, so he is the parent's
+  # non-dependant (council_tax_reduction_head_applies_alone).
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pensioner_applies_alone
+    people: &pensioner_and_claimant_son
+      parent: &pensioner_head
+        age: 70
+        state_pension: 13_000
+        is_household_head: true
+        is_claimant_or_partner: false
+      son: &claimant_son
+        age: 40
+        weekly_hours: 0
+        current_education: NOT_IN_EDUCATION
+        is_household_head: false
+        is_claimant_or_partner: true
+        is_hospital_patient_for_over_52_weeks: true
+    benunits: &one_unit
+      family:
+        members: [parent, son]
+        would_claim_uc: false
+        universal_credit_pre_benefit_cap: 0
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households: *scotland
+  output:
+    council_tax_reduction_head_applies_alone: true
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    council_tax_reduction_non_dep_deductions: 0
+    council_tax_reduction: 2_000
+
+- name: The same son at home in the pensioner's benefit unit brings the lowest deduction
+  # 2,000 - 5.55 * 52 = 1,711.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pensioner_applies_alone
+    people:
+      parent: *pensioner_head
+      son:
+        <<: *claimant_son
+        is_hospital_patient_for_over_52_weeks: false
+  output:
+    council_tax_reduction_non_dep_deductions: 288.60
+    council_tax_reduction: 1_711.40
+
+- name: An English pensioner who applies alone has no deduction for a patient in the same benefit unit
+  # Income tax is 20% * (13,000 - 12,570) = 86, so income is 12,914. It exceeds
+  # 238.00 * 52 = 12,376 by 538, and 20% of that is 107.60: 2,000 - 107.60 =
+  # 1,892.40. At home the son would take off a further 270.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pensioner_applies_alone
+    households:
+      home:
+        members: [parent, son]
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_non_dep_deductions: 0
+    council_tax_reduction: 1_892.40
+
+- name: Merton makes no deduction for a patient from a parent of working age who applies alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: false
+      son: *claimant_son
+    benunits: *one_unit
+    households:
+      home:
+        <<: *local_home
+        local_authority: MERTON
+  output:
+    council_tax_reduction_individual_non_dep_deduction_eligible: [false, true]
+    merton_council_tax_reduction_non_dep_deductions: 0
