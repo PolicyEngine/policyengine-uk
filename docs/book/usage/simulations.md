@@ -323,6 +323,12 @@ print(sim.calculate("income_tax", 2025))  # One value per person
 print(sim.calculate("council_tax", 2025))  # One value per household
 ```
 
+By default, `to_input_dataframe()` exports supplied inputs. Pass
+`include_computed_variables=True` to include stored calculated values as well.
+For annual State Pension, this option calculates all three components before
+exporting a partly calculated pension. Reloading these values treats them as
+supplied overrides; use the default export to recalculate from the supplied data.
+
 - `benunit_id__<year>` and `household_id__<year>` name each person's benefit
   unit and household. Without them, `person_benunit_id__<year>` and
   `person_household_id__<year>` name them; with neither, each person is a
@@ -330,12 +336,15 @@ print(sim.calculate("council_tax", 2025))  # One value per household
 - A benefit unit or household variable takes the value on its members' rows,
   which must all hold the same value.
 - Identifiers are whole numbers, and each person's `person_id` is their own.
-- The simulation's `dataset` is the `UKMultiYearDataset` the frame describes,
-  with a year for each year the frame gives values for (identifier columns
-  hold for every year, so they add none). Values for a month or another
-  period that is not one year are set on the simulation directly. A variable
-  given for both months and the year is set column by column in the frame's
-  order, since a year's value is spread over the months not already set.
+- Without an explicit source year, the simulation's `dataset` is the
+  `UKMultiYearDataset` the frame describes, with a year for each whole year
+  the frame gives values for (identifier columns hold for every year, so
+  they add none). With a declared source year, earlier inputs are retained
+  directly on the simulation instead of becoming earlier dataset years.
+  Values for a month or another period that is not one year are also set
+  directly. A variable given for both months and the year is set column by
+  column in the frame's order, since a year's value is spread over the
+  months not already set.
 - `to_input_dataframe()` gives the identifier columns for every year that one
   of its columns gives a whole year's value for, since a simulation built from
   the frame holds the identifiers in each of those years. So an exported frame
@@ -350,12 +359,46 @@ print(sim.calculate("council_tax", 2025))  # One value per household
   their year of age, then read the same people and groups there as in the
   simulation its exported frame loads back to.
 
+Frames exported from data-built simulations carry their source year in
+`frame.attrs["policyengine_uk.data_year"]`. Reloading the frame keeps that year,
+even when it also holds inputs for earlier years. Those earlier facts remain
+supplied inputs; they do not move the source year used by calculations such as
+the State Pension. Exports from situations do not invent a source-year
+declaration.
+
+pandas keeps the attribute when you select, drop or rename columns. If the
+frame then gives whole-year inputs for later years but none for its declared
+source year, as when an exported frame is cut to its later years, the loader
+takes the first of those later years as the source year and emits a
+`UserWarning` that names both years.
+
+`no_economic_assumptions` holds a frame's later years at the source year's
+amounts, as it does for a dataset. An input for a year before the source year
+keeps its own amount and does not change the later ones.
+
+A caller can explicitly declare a known source year on a frame. It must be an
+integer from 1 through 9999; malformed declarations raise an error. Without
+the attribute, the loader retains its existing inference from the earliest
+whole-year data, then identifier years or the default input year if necessary.
+After validating the frame, the loader emits a `UserWarning` when an unmarked
+frame has recognized nonidentifier inputs for more than one whole calendar year.
+The notice gives the earliest and latest years and the earliest year used for
+inference. It does not change the supplied values or identify the intended source
+year. Marked frames, frames with one annual data year, and frames with only
+monthly, identifier or unknown-column years do not trigger this notice.
+
+Preserve DataFrame attributes when serializing or transforming an exported
+frame. CSV and other formats that discard `attrs` do not retain this declaration
+or the existing ISA-income and savings-projection contracts automatically.
+Restore those attributes before reloading when preserving the source's
+declarations. The loader cannot recover metadata that a writer discarded.
+
 ```{important}
 The model stores `person_household_id` and `person_benunit_id` as 32-bit
 floats, which round identifiers of `2**24` (16,777,216) or more, so a frame
 exported from a simulation with large identifiers holds them rounded. The
 loader takes the groups from the exact `household_id` and `benunit_id` columns,
-which also keeps an exported frame saved as CSV loading correctly. It refuses a
+preserving group membership when the frame is saved as CSV. It refuses a
 frame that names its groups only with 32-bit float identifiers that large, and
 warns when it names them only with wider floats that large, which may have
 been rounded before they were saved.

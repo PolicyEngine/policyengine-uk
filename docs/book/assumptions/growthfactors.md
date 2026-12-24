@@ -131,15 +131,15 @@ We apply this to `non_cash_isa_cash_interest`, `other_investment_income` and `sa
 
 ## Council tax
 
-We project each country's council tax receipts with the OBR's October 2026 figures (Expenditure Table 5.1) from 2025-26 for England and Wales and from 2027-28 for Scotland. Earlier figures use MHCLG's council tax requirement for England, the Scottish Government's net amount billed and the Welsh Government's net collectable debit. For Scotland in 2025-26 and 2026-27, we estimate growth in billed liability from the average Band D rate times the number of Band D equivalents after Council Tax Reduction.
+The table shows the inputs to council tax uprating. We use the OBR's October 2026 receipts figures (Expenditure Table 5.1) from 2025-26 for England and Wales and from 2027-28 for Scotland. The 2023 and 2024 inputs use MHCLG's council tax requirement for England, the Scottish Government's net amount billed and the Welsh Government's net collectable debit. For Scotland in 2025-26 and 2026-27, the inputs combine published average Band D bill growth with household weight growth.
 
 | Fiscal year | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 |
 |-------------|------|------|------|------|------|------|------|------|------|
 | England | 6.6% | 6.5% | 7.0% | 6.1% | 5.2% | 5.6% | 5.5% | 5.4% | 5.3% |
-| Scotland | 6.4% | 2.4% | 9.9% | 7.7% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% |
+| Scotland | 6.4% | 2.4% | 9.2% | 7.4% | 3.9% | 3.9% | 3.9% | 3.9% | 3.9% |
 | Wales | 7.1% | 9.9% | 7.7% | 7.4% | 7.4% | 7.4% | 7.4% | 7.4% | 7.4% |
 
-Receipts are the Band D level times the tax base, the number of Band D equivalent dwellings, so they grow with the number of homes as well as with bills. Household weights grow with population, so each household's `council_tax` grows by its country's receipts growth divided by population growth: (1 + receipts growth) / (1 + population growth) − 1. Each country's weighted total then grows with its receipts. Northern Ireland has no council tax (it has domestic rates), so any `council_tax` a dataset gives its households is held flat. A person's `council_tax_benefit_reported` grows by the same factor as their household's `council_tax`, so a reported reduction keeps its share of the bill.
+Household weights grow with population. The projection divides each country's growth factor by the household weight growth factor to get the factor for individual bills. Where the inputs follow receipts, this makes the weighted total grow with receipts. The two Scottish Band D inputs make Scottish bills grow by 8.83% in 2025-26 and 7.14% in 2026-27. Northern Ireland has no council tax (it has domestic rates), so any `council_tax` a dataset gives its households is held flat. A person's `council_tax_benefit_reported` grows by the same factor as their household's `council_tax`, so a reported reduction keeps its share of the bill.
 
 For a Scottish freeze, set `gov.contrib.scotland.council_tax_growth_limit.in_effect` to true for the fiscal year. To cap the rise, also set `maximum_bill_growth` under that parameter group to the maximum nominal rate after adjusting for household weight growth. These settings apply when the model projects a dataset's stored bills and reported reductions.
 
@@ -155,12 +155,12 @@ A Northern Ireland household's rates bill equals its home's capital value times 
 
 ## Water and sewerage
 
-We project `water_and_sewerage_charges` by country. Households in England and Wales follow the average household bill from Ofwat. Households in Scotland follow Scottish Water's charges, which Scottish Water sets within limits from the Water Industry Commission for Scotland. Both series end at 2029-30 and keep that rate in later years. Northern Ireland has no domestic water charges, so any a dataset gives its households stay flat. These country routes run to the end of the dataset projection in 2032. From 2033 policyengine-core grows every household's charges by the Ofwat index the variable declares, in Scotland and Northern Ireland too. That index grows to 2074, the last year any growth series covers, so charges hold from 2075.
+We project `water_and_sewerage_charges` by country. Households in England and Wales follow the average household bill from Ofwat. Households in Scotland follow Scottish Water's charges, which Scottish Water sets within limits from the Water Industry Commission for Scotland. The England and Wales series ends at 2029-30 and keeps that rate in later years. The Scottish series runs to 2032-33. Northern Ireland has no domestic water charges, so any a dataset gives its households stay flat. These country routes run to the end of the dataset projection in 2032. From 2033 policyengine-core grows every household's charges by the Ofwat index the variable declares, in Scotland and Northern Ireland too. That index grows to 2074, the last year any growth series covers, so charges hold from 2075.
 
-| Fiscal year | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 |
-|-------------------|------|------|------|------|------|------|------|------|
-| England and Wales | 5.2% | 9.2% | 4.4% | 27.0% | 5.4% | 6.2% | 6.2% | 5.0% |
-| Scotland | 4.2% | 5.0% | 8.8% | 9.9% | 8.7% | 3.9% | 3.9% | 4.1% |
+| Fiscal year | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 |
+|-------------------|------|------|------|------|------|------|------|------|------|------|------|
+| England and Wales | 5.2% | 9.2% | 4.4% | 27.0% | 5.4% | 6.2% | 6.2% | 5.0% | 5.0% | 5.0% | 5.0% |
+| Scotland | 4.2% | 5.0% | 8.8% | 9.9% | 8.7% | 5.7% | 4.6% | 4.4% | 4.5% | 4.5% | 4.5% |
 
 ## House prices
 
