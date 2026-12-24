@@ -162,3 +162,79 @@
   output:
     uc_individual_earned_income_before_mif: 14_657.60
     uc_unearned_income: 2_600
+
+- name: Pence in the royalties do not stop a payroll report being used
+  # Royalties 1,000.04 and odd jobs 800, which the trading allowance relieves
+  # in full. The taxable 1,000.04 is all royalties, so the report of 700
+  # stands, though 1,800.04 less 800 is not stored as exactly 1,000.04.
+  # Earned income 15,600 + 800 - 700 - 242.40 = 15,457.60. Maximum amount
+  # (424.90 + 303.94) x 12 = 8,746.08. Award 8,746.08 - 55% x (15,457.60 -
+  # 8,520) - 1,000.04 = 8,746.08 - 3,815.68 - 1,000.04 = 3,930.36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 15_600
+        employment_income_tax_paid: 700
+        miscellaneous_income: 1_800.04
+        miscellaneous_income_from_royalties: 1_000.04
+        income_not_otherwise_charged: 800
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child]
+        country: ENGLAND
+        region: SOUTH_EAST
+        council_tax: 0
+        savings: 0
+  output:
+    uc_individual_earned_income_before_mif: [15_457.60, 0]
+    uc_unearned_income: 1_000.04
+    universal_credit: 3_930.36
+
+- name: A payroll report made usable by royalties can raise Universal Credit
+  # Counted as earnings, royalties of 100 make the model keep its own estimate:
+  # 15,700 - 20% x (15,700 - 12,570) - 242.40 = 14,831.60, and an award of
+  # 8,746.08 - 55% x 6,311.60 = 5,274.70. As unearned income they leave the
+  # employer's 900 usable: 15,600 - 900 - 242.40 = 14,457.60. Award 8,746.08 -
+  # 55% x (14,457.60 - 8,520) - 100 = 8,746.08 - 3,265.68 - 100 = 5,380.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_600
+        employment_income_tax_paid: 900
+        miscellaneous_income: 100
+        miscellaneous_income_from_royalties: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child]
+        country: ENGLAND
+        region: SOUTH_EAST
+        council_tax: 0
+        savings: 0
+  output:
+    uc_individual_earned_income_before_mif: [14_457.60, 0]
+    uc_unearned_income: 100
+    universal_credit: 5_380.40
