@@ -76,7 +76,8 @@ class SchoolTravelFinancialBasis(Enum):
     NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC = (
         "Neither targeted free school meals nor a current maximum WTC award"
     )
-    MAX_WTC_ONLY = "Current maximum WTC basis only, unsupported in this component"
+    # Working Tax Credit ended on 5 April 2025, so this counts as a no in 2026.
+    MAX_WTC_ONLY = "Maximum Working Tax Credit only, which nobody has in 2026"
     UNKNOWN = "Not reported"
 
 
@@ -93,7 +94,6 @@ FALSE = 0
 TRUE = 1
 UNKNOWN = 2
 INVALID = 3
-UNSUPPORTED = 4
 
 # Education Act 1996 s. 8 with SI 1998/1607 and SI 1997/1970, in whole years of
 # age. Compulsory school age starts at five, or on the next 31 August, 31
@@ -163,10 +163,9 @@ def all_facts(*facts):
         [
             np.any(values == FALSE, axis=0),
             np.any(values == INVALID, axis=0),
-            np.any(values == UNSUPPORTED, axis=0),
             np.any(values == UNKNOWN, axis=0),
         ],
-        [FALSE, INVALID, UNSUPPORTED, UNKNOWN],
+        [FALSE, INVALID, UNKNOWN],
         default=TRUE,
     )
 
@@ -179,9 +178,8 @@ def any_route(*routes):
             np.any(values == TRUE, axis=0),
             np.all(values == FALSE, axis=0),
             np.any(values == INVALID, axis=0),
-            np.any(values == UNSUPPORTED, axis=0),
         ],
-        [TRUE, FALSE, INVALID, UNSUPPORTED],
+        [TRUE, FALSE, INVALID],
         default=UNKNOWN,
     )
 

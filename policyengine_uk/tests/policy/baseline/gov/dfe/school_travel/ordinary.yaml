@@ -393,7 +393,7 @@
     school_travel_eligibility_status: ["NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT"]
     school_travel_eligibility_available: [true, true]
     school_travel_statutory_eligible: [false, true]
-- name: "Case 8, A proven ordinary route wins irrelevant missing, invalid and unsupported financial facts."
+- name: "Case 8, A proven ordinary route wins irrelevant missing and invalid facts."
   period: 2026
   input:
     people:

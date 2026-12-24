@@ -32,7 +32,7 @@ Read school_travel_eligibility_status first:
 | NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT | The supported categories are ruled out by the supplied facts. |
 | MISSING_FACTS | Relevant constituent facts have not been supplied. |
 | INVALID_FACTS | Relevant facts are inconsistent or invalid. |
-| UNSUPPORTED_CONTEXT | Territory, assessment context or relevant financial basis is unsupported. |
+| UNSUPPORTED_CONTEXT | Territory or assessment context is unsupported. |
 | UNSUPPORTED_DATE | The storage year or explicit assessment date is outside 2026. |
 
 school_travel_eligibility_available is true for either determined result.
@@ -56,8 +56,8 @@ last Friday in June, at 15 for a child who turns 16 that summer and otherwise at
 At five, 15 and 16 the answer depends on the date, and the certificate stands,
 even if the exact dates rule it out.
 
-A proven category can establish eligibility despite missing, invalid or
-unsupported facts needed only by another category. Negative determinations
+A proven category can establish eligibility despite missing or invalid facts
+needed only by another category. Negative determinations
 require other categories to be ruled out; missing facts are not assumed false.
 
 ## Statutory categories and distances
@@ -112,10 +112,13 @@ boundary is separate from legal commencement.
 
 Alternative provision, temporary exclusion, dual registration, conditional EHC
 placements, continued or protected provision and discretionary arrangements
-are unsupported. A current maximum-WTC-only financial basis is unsupported in
-this 2026 component, rather than a negative financial fact. An independently
-established ordinary, mobility, unsafe-route or targeted-FSM category can
-still establish eligibility.
+are unsupported.
+
+Schedule 35B paragraph 14(3) also gives extended rights to the child of a parent
+awarded the maximum Working Tax Credit. That credit
+[ended on 5 April 2025](https://www.gov.uk/tax-credits-have-ended), so nobody meets
+this test on a 2026 date, and MAX_WTC_ONLY counts as a no. The other categories
+can still establish eligibility.
 
 The model does not infer route measurements, school suitability, available
 places, accompanied safety, a parent's ability to accompany a child, religion or

@@ -629,7 +629,9 @@
     school_travel_eligibility_status: ["ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
     school_travel_eligibility_available: [true, true, true]
     school_travel_statutory_eligible: [true, false, false]
-- name: "Case 11, An unknown financial basis and an asserted maximum-WTC-only basis are not ordinary negatives."
+- name: "Case 11, An unknown financial basis is not a no, and the maximum Working Tax Credit alone is one in 2026."
+  # Working Tax Credit ended on 5 April 2025, so nobody meets Schedule 35B
+  # paragraph 14(3) on a 2026 date.
   period: 2026
   input:
     people:
@@ -694,10 +696,10 @@
       household:
         members: ["person1", "person2", "person3"]
   output:
-    school_travel_eligibility_status: ["MISSING_FACTS", "UNSUPPORTED_CONTEXT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
-    school_travel_eligibility_available: [false, false, true]
+    school_travel_eligibility_status: ["MISSING_FACTS", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [false, true, true]
     school_travel_statutory_eligible: [false, false, false]
-- name: "Case 12, Only an unruled-out route makes an invalid fact relevant, ahead of unsupported WTC."
+- name: "Case 12, Only an unruled-out route makes an invalid fact relevant, ahead of a missing one."
   period: 2026
   input:
     people:
@@ -716,7 +718,7 @@
         school_travel_nearer_suitable_school_count: 0.5
         school_travel_mobility_assessment: "ABLE_TO_WALK"
         school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
-        school_travel_financial_basis: "MAX_WTC_ONLY"
+        school_travel_financial_basis: "UNKNOWN"
         school_travel_religion_or_belief_preference: "NO"
         school_travel_nearer_suitable_belief_school: "NO"
       person2:

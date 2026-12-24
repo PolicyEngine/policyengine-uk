@@ -5,7 +5,6 @@ from policyengine_uk.utils.school_travel import (
     TRUE,
     UNKNOWN,
     INVALID,
-    UNSUPPORTED,
     SchoolTravelEligibilityStatus,
     all_facts,
     any_route,
@@ -81,6 +80,9 @@ class school_travel_eligibility_status(Variable):
             FALSE,
         )
         secondary_age = where(age >= p.extended_rights_secondary_age, TRUE, FALSE)
+        # Schedule 35B para 14(3) also counts a parent awarded the maximum
+        # Working Tax Credit. It ended on 5 April 2025, so nobody has an award on
+        # a 2026 date.
         financial_fact = np.select(
             [
                 financial == financial.possible_values.TARGETED_FSM_512ZB4,
@@ -89,7 +91,7 @@ class school_travel_eligibility_status(Variable):
                 financial == financial.possible_values.MAX_WTC_ONLY,
                 financial == financial.possible_values.UNKNOWN,
             ],
-            [TRUE, FALSE, UNSUPPORTED, UNKNOWN],
+            [TRUE, FALSE, FALSE, UNKNOWN],
             default=INVALID,
         )
         ordinary = all_facts(
@@ -180,7 +182,6 @@ class school_travel_eligibility_status(Variable):
                 result == TRUE,
                 result == FALSE,
                 result == INVALID,
-                result == UNSUPPORTED,
             ],
             [
                 status.UNSUPPORTED_CONTEXT,
@@ -190,7 +191,6 @@ class school_travel_eligibility_status(Variable):
                 status.ELIGIBLE_IN_SUPPORTED_COMPONENT,
                 status.NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT,
                 status.INVALID_FACTS,
-                status.UNSUPPORTED_CONTEXT,
             ],
             default=status.MISSING_FACTS,
         )
