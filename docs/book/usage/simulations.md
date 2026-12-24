@@ -1013,22 +1013,45 @@ the claimant's child or qualifying young person. The exception does not cover an
 site or mooring payment. Earlier versions of the model paid a renter who was supplied
 with `False`, so a simulation that supplies it can now give a lower award.
 
-An owner need not be a tenant. For the household head's family, a supplied
+An owner need not be a tenant, or the household head. A supplied
 `is_liable_for_household_rent` of `False` does not remove a site payment or mooring
-charge. If the input is `True` for somebody else in that family, such as a grown-up
-child, the model takes that person as the one liable.
+charge, and the owner's non-dependants count as they do for a renter. If the input is
+`True` for somebody else in the owner's family, such as a grown-up child, the model takes
+that person as the one liable.
+
+Set `has_qualifying_site_or_mooring_liability` for every family that owes the payment. In
+an owned home, a family without it doesn't owe the payment, even if it contains the
+household head, unless you supply `is_liable_for_household_rent` as `True` for one of its
+members or a family in the home has `liable_for_share_of_household_rent`.
 
 When more than one family in a home is liable for site or mooring payments, put the total
-for the home in the household's `rent` and each family's part in its `benunit_rent`:
+for the home in the household's `rent` and each family's part in its `benunit_rent`. The
+amounts decide how the payment is divided between the families:
 
-- **One shared bill.** If the families' amounts add up to more than `rent`, the model
-  treats them as reports of one bill. Universal Credit divides it equally between the
-  people liable, and Housing Benefit in proportion to the amounts. Two families that each
-  enter £5,200 in a home with `rent` of £5,200 get £2,600 each.
-- **Separate bills.** If the amounts fit within `rent`, each family keeps its own. Enter
-  £5,200 and £2,600 with `rent` of £7,800.
+- **Separate bills, or known parts of one bill.** If the amounts fit within `rent`, each
+  family keeps its own, whatever `is_liable_for_household_rent` says. Enter £5,200 and
+  £2,600 with `rent` of £7,800.
+- **One shared bill.** If the amounts add up to more than `rent`, they report the same bill
+  more than once and can't show who pays what. The model divides the bill by the number of
+  people liable. Universal Credit has that formula. Housing Benefit looks at the number of
+  people and what each pays, and the model uses the number, so that a home with a claim for
+  each benefit can't get more than its bill. Two single owners who each enter £5,200 in a
+  home with `rent` of £5,200 get £2,600 each. A couple and a single owner get two thirds and
+  one third.
+- **No amounts for families.** If you leave out `benunit_rent` for every family, each
+  family's amount is its people's part of `rent`.
+- **Lodging as well.** If a family with the payment also pays the householder as a boarder
+  or lodger, enter both payments together in `benunit_rent`. The model takes the part that
+  isn't paid to the householder as the site or mooring payment. Without `benunit_rent`, it
+  takes the payment to the householder as all that the family owes.
 - **No household amount.** If `rent` is left out, the model cannot tell a shared bill from
   separate ones, and each family keeps its own amount.
+
+Enter `benunit_rent` for each year you calculate. A later year without it divides that
+year's `rent` by the number of people liable.
+
+These rules also apply if a home with one of these payments is rented. There, the household
+head's family counts as a tenant unless you supply otherwise.
 
 ## Comparing Council Tax Reduction sources
 
