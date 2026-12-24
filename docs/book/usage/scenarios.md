@@ -182,30 +182,39 @@ calculations retain them too. To undo an override, call
 variable's formula or default runs again. A reset alone no longer undoes an
 input supplied after construction.
 
-`UKSingleYearDataset.from_simulation(simulation, year)` exports these inputs
-too, after the ones the simulation was built with. It adds a column for an input
-only if the simulation's value for that year comes from it:
+`UKSingleYearDataset.from_simulation(simulation, year)` exports the inputs set
+for that year after the build, in columns after the ones the simulation was
+built with. An input that was deleted again, or that belongs to a variable a
+reform neutralized, adds no column.
 
-- an input set for that year;
-- an earlier input that the model carries forward. Variables with no formula
-  carry their inputs, and so do a few formulas, such as those for the PIP
-  categories (`pip_dl_category`, `pip_m_category`), `brma`,
-  `current_education` and `state_pension_reported`.
+The dataset holds one value for each input, for one year. So the results after a
+reload can differ from the original simulation's in these cases:
 
-It adds no column for an input that was deleted again, one set only for a later
-year, one for a variable that a reform neutralized, or an earlier one that the
-variable's formula does not read.
+- **An input set after the build only for an earlier year, or by month.** The
+  export leaves it out and an `InputLeftOutWarning` names it. The simulation may
+  carry the value into the exported year, but many formulas ask whether an input
+  was set for that year itself. A trading loss set for 2025 is not a new loss for
+  Class 4 in 2026, for example. If the input applies in the exported year, set it
+  for that year before you export.
+- **Results that build on earlier years.** Class 4 losses brought forward, PIP
+  points and evidence of earlier study read earlier years' inputs. The warning
+  names those set after the build, even if the exported year has its own.
+- **Rules that read the data year.** A simulation built from the export takes the
+  exported year as its data year. The model reads the State Pension report for
+  the data year. So a report set for a later year does not change the original
+  simulation's pension, but a dataset exported for that year uses it.
+- **Totals that the build moves.** The build treats `employment_income`,
+  `capital_gains`, `employee_pension_contributions` and `bus_fare_spending` as
+  amounts before the model's adjustments. A total set after the build is final in
+  the original simulation, but a reload adjusts it, as it would a total supplied
+  at the build. From 2029, when the salary sacrifice cap starts, this lowers
+  employment income slightly.
+- **Later years.** A simulation built from the export projects its columns to
+  later years, as it does for any dataset. A Child Benefit amount set for 2025
+  alone also applies from 2026, where the original runs the formula.
 
-A dataset holds one value a year, so the export also leaves out inputs defined
-by month that were set after the build, and warns when it does.
-`to_input_dataframe` exports inputs for the periods they were set for, months
+`to_input_dataframe` exports each input for the period it was set for, months
 included.
-
-The dataset describes the year you export. A simulation built from it projects
-its columns to later years, as it does for any dataset. So a Child Benefit
-amount set for 2025 alone also applies from 2026 after a reload, where the
-original simulation runs the formula. To keep each input to its own years, use
-`to_input_dataframe`.
 
 Every top-level `Simulation.set_input` on a built simulation queues
 dependent-cache cleanup before its next outermost read. This includes simulations with no modifier: a

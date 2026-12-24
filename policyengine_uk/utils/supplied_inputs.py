@@ -82,8 +82,6 @@ from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
 from policyengine_core.simulations.simulation import _latest_input_key
 
-from policyengine_uk.utils.data_source import built_from_data
-
 
 # Variables that formulas ask about through the helpers below.
 SUPPLIED_INPUT_VARIABLES = frozenset(
@@ -187,19 +185,20 @@ REQUIRED_STORED_INPUTS = frozenset(
 )
 
 
-# Variables whose own formula reads the input supplied for an earlier year: it
-# carries that input forward, or for the Class 4 balance builds on it.
-CARRIED_BY_FORMULA = frozenset(
+# Variables whose input for an earlier year a formula reads even in a year that
+# has an input of its own: an assessed year's PIP points, the Class 4 balance of
+# earlier losses, and the evidence of earlier study for a maintenance loan. A
+# dataset for one year cannot hold those earlier inputs, so its export names
+# them (exported_input). test_dataset_export_later_inputs.py lists the files that
+# read earlier inputs, so a new one there is a prompt to add to this set.
+READS_EARLIER_INPUTS = frozenset(
     {
-        "brma",
         "current_education",
-        "individual_savings_account_interest_income",
-        # Only in simulations built from data (_formula_carries_input).
-        "months_since_last_birthday",
-        "ni_class_4_losses_brought_forward",
-        "pip_dl_category",
-        "pip_m_category",
-        "state_pension_reported",
+        "in_HE",
+        "ni_class_4_trading_loss",
+        "pip_dl_points",
+        "pip_m_points",
+        "trading_loss",
     }
 )
 
@@ -554,97 +553,41 @@ def _supplied_value(population, variable_name: str, period: Period):
     return None
 
 
-def _formula_carries_input(simulation, variable) -> bool:
-    """Whether ``variable``'s own formula reads its input for an earlier year."""
-    if variable.name == "months_since_last_birthday":
-        # The formula's own conditions for leaving the year to Core's carry-over.
-        return (
-            built_from_data(simulation)
-            and simulation._carries_over(variable)
-            and variable.uprating is None
-        )
-    return variable.name in CARRIED_BY_FORMULA
+def exported_input(
+    simulation, variable_name: str, period: Period
+) -> Tuple[bool, List[Period]]:
+    """Whether a dataset for the year ``period`` can hold the input supplied for
+    ``variable_name``, and the periods of the inputs it leaves out that the
+    simulation may read in that year, earliest first.
 
+    A dataset gives each value as the input for its own year, and many formulas
+    ask whether an input was supplied for exactly that year (``supplied_input``,
+    ``is_supplied_input``): a trading loss supplied for one year, for example, is
+    not a new Class 4 loss in the next. So only an input supplied for the whole
+    year itself can go in. One supplied for an earlier year, or for months, is
+    left out even where the simulation carries it into the year.
 
-def _earlier_input_reaches(simulation, variable, period: Period) -> bool:
-    """Whether the value of ``variable`` for ``period``, which has no input of
-    its own, comes from the latest input for an earlier period."""
-    if variable.get_formula(period) is not None or variable.adds or variable.subtracts:
-        # A stored household total grows from its latest input, unless one of
-        # its parts has a newer one.
-        return (
-            _formula_carries_input(simulation, variable)
-            or simulation._stored_household_total(variable, period) is not None
-        )
-    return variable.uprating is not None or simulation._carries_over(variable)
-
-
-def reads_supplied_input(simulation, variable_name: str, period: Period) -> bool:
-    """Whether the value ``simulation`` has for ``variable_name`` in ``period``
-    comes from an input supplied to it, on this branch or one it was made from:
-    the input stored for ``period``, or the latest earlier one where the engine
-    or the variable's own formula (``CARRIED_BY_FORMULA``) reads it.
-
-    Any other variable with a formula, or that adds others up, is worked out in
-    ``period``, so an input for another period does not count. Nor does a value
-    the model stored itself (``set_model_value``), an input supplied only for
-    later periods, or the default a neutralized or abolished variable reads as.
-    This answers for any variable defined by year."""
+    A neutralized or abolished variable reads as its default, so neither applies.
+    """
     variable = simulation.tax_benefit_system.get_variable(variable_name)
     if variable.is_neutralized or simulation._abolished(variable_name, period):
-        return False
+        return False, []
     population = simulation.get_variable_population(variable_name)
-    holder = population.get_holder(variable_name)
-    branch_names = set(_visible_branch_names(simulation))
-    stored = {
-        stored_period
-        for name, branch_name, stored_period in getattr(
-            simulation, "_user_input_keys", None
-        )
-        or ()
-        if name == variable_name
-        and branch_name in branch_names
-        and _supplied_value_storage(holder, stored_period, branch_name) is not None
-    }
-    # Core stores a year under its text, so "month:2026-01:12" is read as 2026.
-    source = next((same for same in stored if str(same) == str(period)), None)
-    if source is None and _earlier_input_reaches(simulation, variable, period):
-        source = max(
-            (earlier for earlier in stored if earlier.start <= period.start),
-            key=lambda earlier: _latest_input_key(earlier, variable.definition_period),
-            default=None,
-        )
-    return (
-        source is not None
-        and _supplied_value(population, variable_name, source) is not None
+    supplied = [
+        each
+        for each in _supplied_periods(population, variable_name)
+        if each.start.year <= period.start.year
+    ]
+    own = None
+    if variable.definition_period == period.unit:
+        # Core stores a year under its text, so it reads "month:2026-01:12" as 2026.
+        own = next((each for each in supplied if str(each) == str(period)), None)
+    exported = (
+        own is not None and _supplied_value(population, variable_name, own) is not None
     )
-
-
-def reads_monthly_input(simulation, variable_name: str, year: int) -> bool:
-    """Whether ``simulation`` reads, in ``year``, an input supplied for
-    ``variable_name``, a variable defined by month: one for a month of that
-    year, or an earlier one that January's value shows was carried forward."""
-    variable = simulation.tax_benefit_system.get_variable(variable_name)
-    january = periods.period(f"{year}-01")
-    if variable.is_neutralized or simulation._abolished(variable_name, january):
-        return False
-    population = simulation.get_variable_population(variable_name)
-    years = {
-        supplied.start.year for supplied in _supplied_periods(population, variable_name)
-    }
-    if year in years:
-        return True
-    if (
-        not any(earlier < year for earlier in years)
-        or variable.get_formula(january) is not None
-        or variable.adds
-        or variable.subtracts
-    ):
-        return False
-    simulation.calculate(variable_name, january)
-    holder = population.get_holder(variable_name)
-    value = holder.get_array(january, simulation.branch_name)
-    return value is not None and not np.array_equal(value, holder.default_array())
+    if exported and variable_name not in READS_EARLIER_INPUTS:
+        return True, []
+    return exported, [each for each in supplied if each is not own]
 
 
 def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:
