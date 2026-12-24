@@ -148,6 +148,11 @@ def convert_to_fiscal_year_parameters(parameters):
     Dates within a calendar label therefore read the same annual value even
     beyond 2040. This annualises known values; it does not project new values.
 
+    ``read_on_6_october`` leaves also keep, from 6 October to the end of the
+    calendar label, the value in force on 6 October where it is not the 30
+    April one, for a rule read halfway through the fiscal year. The rest of
+    the label holds the 30 April value, so annual reads don't change.
+
     Domain checks and snapshot sampling finish before any live write.
     Start-only writes remove intervening raw dates and retain the original
     entries before 2015.
@@ -172,12 +177,16 @@ def convert_to_fiscal_year_parameters(parameters):
             value = fiscal_year_average(snapshot, year) if blend else None
             if value is None:
                 value = snapshot(f"{year}-04-30")
-            values.append((year, value))
+            values.append((f"{year}-01-01", value))
+            if (snapshot.metadata or {}).get("read_on_6_october", False):
+                october = snapshot(f"{year}-10-06")
+                if october != value:
+                    values.append((f"{year}-10-06", october))
         sampled.append((param, values))
 
     for param, values in sampled:
-        for year, value in values:
-            param.update(start=f"{year}-01-01", value=value)
+        for start, value in values:
+            param.update(start=start, value=value)
     return parameters
 
 
