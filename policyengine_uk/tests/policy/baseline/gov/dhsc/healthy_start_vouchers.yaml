@@ -438,6 +438,48 @@
     # 52 x 9.30; 52 x 4.65.
     healthy_start_vouchers: [0, 0, 483.60, 0, 0, 241.80]
 
+- name: The second amount starts on the mother's 16th birthday if it falls in the baby's first year
+  # Regulation 3(3)(da) needs a mother of 16 or over. She turns 16 on 6 July
+  # 2026, on 6 January 2027 or on 6 April 2027. The first three babies are born on 6
+  # April 2026. The fourth is born on 6 October 2025, so its first year ends on
+  # 6 October 2026, after its mother's birthday on 6 July. The fifth's ends
+  # before its mother's birthday on 6 January 2027.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent_1: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_1: {age: 16, date_of_birth: 20100706, current_education: LOWER_SECONDARY, is_parent: true}
+      baby_1: {age: 0, date_of_birth: 20260406}
+      grandparent_2: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_2: {age: 15, date_of_birth: 20110106, current_education: LOWER_SECONDARY, is_parent: true}
+      baby_2: {age: 0, date_of_birth: 20260406}
+      grandparent_3: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_3: {age: 15, date_of_birth: 20110406, current_education: LOWER_SECONDARY, is_parent: true}
+      baby_3: {age: 0, date_of_birth: 20260406}
+      grandparent_4: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_4: {age: 16, date_of_birth: 20100706, current_education: LOWER_SECONDARY, is_parent: true}
+      baby_4: {age: 1, date_of_birth: 20251006}
+      grandparent_5: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_5: {age: 15, date_of_birth: 20110106, current_education: LOWER_SECONDARY, is_parent: true}
+      baby_5: {age: 1, date_of_birth: 20251006}
+    benunits:
+      unit_1: {members: [grandparent_1, mother_1, baby_1], universal_credit: 1_000}
+      unit_2: {members: [grandparent_2, mother_2, baby_2], universal_credit: 1_000}
+      unit_3: {members: [grandparent_3, mother_3, baby_3], universal_credit: 1_000}
+      unit_4: {members: [grandparent_4, mother_4, baby_4], universal_credit: 1_000}
+      unit_5: {members: [grandparent_5, mother_5, baby_5], universal_credit: 1_000}
+    households:
+      household_1: {members: [grandparent_1, mother_1, baby_1], region: LONDON}
+      household_2: {members: [grandparent_2, mother_2, baby_2], region: WALES}
+      household_3: {members: [grandparent_3, mother_3, baby_3], region: NORTHERN_IRELAND}
+      household_4: {members: [grandparent_4, mother_4, baby_4], region: LONDON}
+      household_5: {members: [grandparent_5, mother_5, baby_5], region: LONDON}
+  output:
+    # Each baby gets 52 x 4.65 = 241.80, and the second amount for 39 weeks
+    # (181.35), 13 weeks (60.45), none, 13 weeks (60.45) and none.
+    healthy_start_vouchers: [0, 0, 423.15, 0, 0, 302.25, 0, 0, 241.80, 0, 0, 302.25, 0, 0, 241.80]
+
 - name: Pension Credit covers a pregnant daughter only if it includes an amount for her
   period: 2026
   absolute_error_margin: 0.01

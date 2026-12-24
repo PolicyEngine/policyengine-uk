@@ -29,7 +29,8 @@ The model covers the scheme from April 2021.
 | Income-related Employment and Support Allowance | No | Yes |
 
 - Each benefit's own rules decide which children it covers. None covers a foster
-  child: flag one with `is_looked_after_by_local_authority`. A child placed for
+  child: flag one with `is_looked_after_by_local_authority`. The regulations have
+  one other route for such a child, which is not modelled (below). A child placed for
   adoption (`is_placed_for_adoption`) counts for Universal Credit and Pension
   Credit but not for the older benefits.
 - In pregnancy a benefit covers the claimant, their partner, and a young person
@@ -57,7 +58,9 @@ The model covers the scheme from April 2021.
   assessment periods. The model uses the year's average month. Where one member
   of a couple claims as a single person, the regulations count only that
   person's earnings, but the model counts both members'.
-- The model prorates the amounts by date of birth.
+- The model prorates the amounts by date of birth. It counts a year as 52 weeks
+  and each month as a twelfth of them, so a part year's amount can differ by a
+  few pounds from the one the NHS pays.
 
 ## The first year
 
@@ -70,9 +73,10 @@ gets hers too. The NHS describes this as double the amount from birth to one.
   eligible child under one. By the letter of the regulations that is too much if
   no qualifying benefit covers the mother, as with some lone fathers, or a
   mother who cannot be a joint claimant for her partner's Universal Credit.
-- Where a parent under 16 on 6 October is flagged with `is_parent`, the model
-  leaves out the second amount for every child under one in the benefit unit. The baby still
-  gets the first amount through the grandparents' benefit.
+- Where a parent under 16 is flagged with `is_parent`, the model pays the second
+  amount only from that parent's 16th birthday, for every child under one in the
+  benefit unit. The baby still gets the first amount through the grandparents'
+  benefit.
 - On Income Support, income-based Jobseeker's Allowance or Child Tax Credit, the
   second amount for a baby born early runs to the first anniversary of the due
   date. Enter that date in `healthy_start_estimated_delivery_date`. Universal
@@ -89,7 +93,9 @@ gets hers too. The NHS describes this as double the amount from birth to one.
   simulation built from data keeps those amounts, and a change to the weekly
   rate or the limits does not move them. To have the model work out the amounts
   instead, a data build leaves that column out and sets
-  `would_claim_healthy_start`.
+  `would_claim_healthy_start` for each year it needs. A projection of the
+  dataset copies the flag to the years it creates. In a year with no flag, the
+  family doesn't claim.
 - `gov.dhsc.healthy_start.takeup_rate` is a reference value for such a build. It
   is 72%: 394,348 recipients among 547,719 eligible people in March 2022
   ([written answer 15383](https://questions-statements.parliament.uk/written-questions/detail/2022-06-09/15383)).
@@ -109,10 +115,12 @@ gets hers too. The NHS describes this as double the amount from birth to one.
   amount in those weeks, up to four months after the due date. The model pays
   for the child from birth if the family's benefit qualifies then, and nothing
   if it does not.
-- A young mother's baby outside her parents' benefit unit. The regulations cover
-  the baby of a child under 16 through her parents' benefit. The model pays it
-  only where the baby is in the same benefit unit and that benefit covers the
-  baby.
+- The separate route for a baby whose parent is under 16 (regulation
+  3(3)(f)(iii)). The regulations cover such a baby through the benefit that
+  covers the young parent, even if it doesn't cover the baby. The model pays only
+  where the benefit covers the baby too. So it leaves out a baby in another
+  benefit unit, and a baby in the same one who is looked after by a local
+  authority. Enter the amount in `healthy_start_vouchers` instead.
 - Awards that someone other than the claimant and partner gets in their own
   right. The exception is a pregnant person's own Income Support, income-based
   Jobseeker's Allowance or income-related Employment and Support Allowance. A
