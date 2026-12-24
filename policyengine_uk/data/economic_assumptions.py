@@ -248,8 +248,6 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "tax_free_childcare_on_shared_parental_leave",
         "tax_free_childcare_qualifying_temporary_absence",
         "tax_free_childcare_self_employment_start_up_period",
-        "travel_grant_abroad_placement",
-        "travel_grant_clinical_placement",
         "travel_grant_eligible_expenses",
         "uc_is_adopter_in_first_year",
         "uc_is_in_pregnancy_or_post_confinement_period",
