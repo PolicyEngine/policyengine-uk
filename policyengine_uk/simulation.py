@@ -146,7 +146,6 @@ from policyengine_uk.utils.unrelated_inputs import (
     record_unrelated_omissions,
     separate_households,
     start_run,
-    same_spelling,
     unrelated_rows,
     value_without_input,
 )
@@ -1788,14 +1787,13 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )  # Import here to avoid circular dependency
+        # Import here to avoid circular dependency
+        from policyengine_uk.utils.situation_builder import SituationBuilder
 
-        builder = SimulationBuilder()
+        builder = SituationBuilder()
         builder.default_period = self.default_input_period
-        builder.build_from_dict(self.tax_benefit_system, same_spelling(situation), self)
-        record_split_omissions(self.persons, situation, builder)
+        builder.build_from_dict(self.tax_benefit_system, situation, self)
+        record_split_omissions(self.persons, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -1809,7 +1807,7 @@ class Simulation(CoreSimulation):
         self._forget_cgt_default_records(period=self.default_input_period)
         # Last, so that building the simulation calculates none of the values
         # an input was not given for.
-        record_unrelated_omissions(self, same_spelling(situation), builder)
+        record_unrelated_omissions(self, builder)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
