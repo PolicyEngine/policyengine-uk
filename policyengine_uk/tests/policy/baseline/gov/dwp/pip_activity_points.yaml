@@ -243,3 +243,52 @@
   output:
     pip_dl_activity_points: 8
     adp_daily_living: 3988.40 # 76.70 × 52
+
+- name: PIP descriptors - another person's category leaves a person's own points alone
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      assessed:
+        age: 40
+        pip_dl_communicating_verbally: E # 12
+        pip_m_moving_around: E # 12
+      awarded:
+        age: 40
+        pip_dl_category: STANDARD
+        pip_m_category: STANDARD
+    benunits:
+      benunit_1:
+        members: [assessed]
+      benunit_2:
+        members: [awarded]
+    households:
+      household:
+        members: [assessed, awarded]
+        region: LONDON
+  output:
+    pip_dl: [5959.20, 3988.40] # 114.60 × 52 and 76.70 × 52
+    pip_m: [4160, 1575.60] # 80.00 × 52 and 30.30 × 52
+
+- name: PIP descriptors - another person's Adult Disability Payment category leaves a person's own points alone
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      assessed:
+        age: 40
+        pip_dl_communicating_verbally: E # 12
+      awarded:
+        age: 40
+        adp_daily_living_category: STANDARD
+    benunits:
+      benunit_1:
+        members: [assessed]
+      benunit_2:
+        members: [awarded]
+    households:
+      household:
+        members: [assessed, awarded]
+        region: SCOTLAND
+  output:
+    adp_daily_living: [5959.20, 3988.40] # 114.60 × 52 and 76.70 × 52
