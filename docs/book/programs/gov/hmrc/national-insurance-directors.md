@@ -21,6 +21,13 @@ In other model years, even an explicit `True` leaves the ordinary calculation
 unchanged. A value entered for one year carries forward to later years, like
 other inputs, so enter `False` for a later year in which it is not so.
 
+Regulation 8(3) also gives the whole-year earnings period to a person who was a
+director when the tax year began and left the post during it. The input does
+not say when a person left. For a person whose only pay in the year came from
+that company, in category A, `True` gives the right rates all the same. A
+person appointed during the year has a shorter earnings period (regulation
+8(2)), which the model does not work out: leave the input `False`.
+
 In the other years the model multiplies the weekly thresholds by 52, for
 directors as for every employee. In years up to 2020–21 the annual thresholds in
 [regulation 11 of the 2001 Regulations][reg11] differ from that by up to £34,
@@ -86,6 +93,17 @@ guidance][rates2023] gives the same table:
 | Above £50,270 | 2% |
 
 £30,000 of annual NI earnings produces (£30,000 − £12,570) × 11.5% = £2,004.45.
+
+## What else reads the employee rates
+
+Income-related ESA takes the employee contributions off pay before it compares
+the pay with the earnings limits
+([regulation 96(3) of the Employment and Support Allowance Regulations
+2008][esa96]). For a person with this input set to `True`, it takes them off at
+the director rates above, in both years. Universal Credit takes off the
+employee contributions the model works out, so it follows the director rates
+too. The Universal Credit minimum income floor does not: it is worked out on
+assumed earnings, not on the director's own pay, so it keeps the ordinary rates.
 
 ## Employer NI in 2022–23
 
@@ -162,4 +180,5 @@ encoded policy-parity claim.
 [reg11]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/11/2020-04-06
 [repeal]: https://www.legislation.gov.uk/ukpga/2022/43/schedule/paragraph/5
 [reduction]: https://www.legislation.gov.uk/ukpga/2023/57/schedule/paragraph/1
+[esa96]: https://www.legislation.gov.uk/uksi/2008/794/regulation/96
 [rates2023]: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2023-to-2024
