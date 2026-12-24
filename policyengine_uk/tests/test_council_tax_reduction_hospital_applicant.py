@@ -1,0 +1,194 @@
+"""Who applies, in the disability premium that a hospital stay keeps in
+Scotland's and Wales's working-age Council Tax Reduction.
+
+Only a person liable for the council tax can apply, and a couple may choose
+which liable partner does. So where nobody is named as the applicant, a couple's
+result must be the better of the results with each liable partner named. The
+second check compares the premium with the paragraphs, written out below for one
+applicant and one partner, without the model's helpers.
+"""
+
+import numpy as np
+import pytest
+from policyengine_core.periods import period as to_period
+
+from policyengine_uk import Simulation
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    working_age_adult_premium_conditions,
+)
+
+COUPLES = 400
+AA_OR_DLA = "would_receive_aa_or_dla_care_but_for_hospital_stay"
+PIP_OR_SCOTTISH = (
+    "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay"
+)
+
+
+def draw_couples(year):
+    rng = np.random.default_rng(3257 + year)
+    couples = []
+    for _ in range(COUPLES):
+        first = int(rng.choice([rng.integers(16, 20), rng.integers(16, 71)]))
+        # The model reads a wider gap as a parent and child.
+        second = int(np.clip(first + rng.integers(-12, 13), 16, 70))
+        couples.append(
+            dict(
+                country=str(rng.choice(["SCOTLAND", "WALES"])),
+                ages=(first, second),
+                stopped=rng.choice([None, AA_OR_DLA, PIP_OR_SCOTTISH], 2),
+                esa=rng.random(2) < 0.4,
+                earnings=rng.choice([0, 6_000, 12_000], 2),
+                pension=rng.choice([0, 6_000], 2),
+                universal_credit=bool(rng.random() < 0.3),
+                outside_award=int(rng.integers(0, 3)),
+                # Mostly the model's own liability, which follows age.
+                liable=[None, None, None, (True, False), (False, True)][
+                    rng.integers(0, 5)
+                ],
+            )
+        )
+    return couples
+
+
+def simulate(couples, year, named=None):
+    people, benunits, households = {}, {}, {}
+    for i, couple in enumerate(couples):
+        members = [f"p{i}_{k}" for k in range(2)]
+        for k, member in enumerate(members):
+            person = dict(
+                age={year: couple["ages"][k]},
+                # Someone under 20 is a partner here, not a dependent child.
+                is_hbai_adult={year: True},
+                has_own_esa_award={year: bool(couple["esa"][k])},
+                employment_income={year: int(couple["earnings"][k])},
+                weekly_hours={year: 15 if couple["earnings"][k] else 0},
+                private_pension_income={year: int(couple["pension"][k])},
+                uc_is_ineligible_partner={year: couple["outside_award"] == k},
+                is_council_tax_reduction_applicant={year: named == k},
+            )
+            if couple["stopped"][k] is not None:
+                person[couple["stopped"][k]] = {year: True}
+            if couple["liable"] is not None:
+                person["council_tax_reduction_liable_person"] = {
+                    year: couple["liable"][k]
+                }
+            people[member] = person
+        benunits[f"b{i}"] = dict(
+            members=members,
+            would_claim_uc={year: couple["universal_credit"]},
+            would_claim_council_tax_reduction={year: True},
+        )
+        scotland = couple["country"] == "SCOTLAND"
+        households[f"h{i}"] = dict(
+            members=members,
+            country={year: couple["country"]},
+            region={year: couple["country"]},
+            local_authority={year: "GLASGOW_CITY" if scotland else "CARDIFF"},
+            tenure_type={year: "RENT_FROM_COUNCIL"},
+            rent={year: 7_200},
+            council_tax={year: 2_000},
+            savings={year: 0},
+        )
+    return Simulation(
+        situation=dict(people=people, benunits=benunits, households=households)
+    )
+
+
+def has_disability_premium(simulation, year):
+    return working_age_adult_premium_conditions(
+        simulation.populations["benunit"],
+        to_period(year),
+        simulation.tax_benefit_system.parameters,
+    )[0]
+
+
+def premium_due(applicant, partner, scotland, universal_credit, year):
+    """SSI 2021/249 Sch 1 para 12, before it SSI 2012/303 Sch 1 para 10, and WSI
+    2013/3029 Sch 7 paras 9 and 10, for a couple in the working-age scheme."""
+    if not applicant["liable"] or applicant["esa"]:
+        return False
+    if universal_credit:
+        # Scotland, para 12(8) and (9): a patient with a part in the award, or who
+        # applies, is treated as having limited capability for work.
+        return bool(
+            scotland
+            and year >= 2022
+            and applicant["award"]
+            and not applicant["stopped"]
+            and partner["stopped"]
+            and not partner["award"]
+            and (year >= 2023 or partner["under_pension_age"])
+        )
+    own_stay = applicant["stopped"] and applicant["under_pension_age"]
+    partners_stay = partner["stopped"] and partner["under_pension_age"]
+    if not scotland and partner["stopped"] == PIP_OR_SCOTTISH:
+        partners_stay = False
+    return bool(own_stay or partners_stay)
+
+
+@pytest.mark.parametrize("year", [2019, 2022, 2026])
+def test_unnamed_couple_gets_the_better_of_the_two_applications(year):
+    couples = draw_couples(year)
+    unnamed = simulate(couples, year)
+    named = [simulate(couples, year, named=k) for k in range(2)]
+    assert unnamed.calculate("is_couple", year).all()
+
+    def per_couple(variable):
+        return np.asarray(unnamed.calculate(variable, year)).reshape(-1, 2)
+
+    liable = per_couple("council_tax_reduction_liable_person").astype(bool)
+    pension_age = per_couple("has_attained_state_pension_credit_qualifying_age")
+    award = per_couple("is_uc_single_or_joint_claimant").astype(bool)
+    has_uc = np.asarray(
+        unnamed.calculate(
+            "council_tax_reduction_working_age_has_universal_credit", year
+        )
+    )
+    in_scheme = np.asarray(
+        unnamed.calculate("council_tax_reduction_devolved_working_age", year)
+    )
+
+    # Naming someone who isn't liable names nobody.
+    premiums = np.stack([has_disability_premium(s, year) for s in named], axis=1)
+    premium = has_disability_premium(unnamed, year)
+    anyone = liable.any(axis=1)
+    np.testing.assert_array_equal(premium, (premiums & liable).any(axis=1))
+    for k in range(2):
+        np.testing.assert_array_equal(
+            premium[~liable[:, k]], premiums[~liable[:, k], k]
+        )
+
+    awards = np.stack(
+        [np.asarray(s.calculate("council_tax_reduction", year)) for s in named], axis=1
+    )
+    reduction = np.asarray(unnamed.calculate("council_tax_reduction", year))
+    best = np.where(liable, awards, -np.inf).max(axis=1)
+    np.testing.assert_allclose(reduction[anyone], best[anyone], atol=0.01)
+    assert not reduction[~anyone].any()
+
+    expected = []
+    for i, couple in enumerate(couples):
+        people = [
+            dict(
+                liable=liable[i, k],
+                esa=couple["esa"][k],
+                stopped=couple["stopped"][k],
+                under_pension_age=not pension_age[i, k],
+                award=award[i, k],
+            )
+            for k in range(2)
+        ]
+        scotland = couple["country"] == "SCOTLAND"
+        expected.append(
+            [
+                in_scheme[i]
+                and premium_due(people[k], people[1 - k], scotland, has_uc[i], year)
+                for k in range(2)
+            ]
+        )
+    expected = np.array(expected, dtype=bool)
+    np.testing.assert_array_equal(premium, expected.any(axis=1))
+    np.testing.assert_array_equal(premiums[liable], expected[liable])
+    # The draw reaches couples whose result depends on who applies.
+    assert (expected.any(axis=1) & liable.all(axis=1) & ~expected.all(axis=1)).any()
+    assert (~liable.all(axis=1) & anyone & expected.any(axis=1)).any()
