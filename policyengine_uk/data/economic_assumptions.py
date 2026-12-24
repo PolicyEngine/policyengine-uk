@@ -271,6 +271,16 @@ ASSESSED_AWARD_FACTS = frozenset(
         "would_claim_jsa_contrib",
     }
 )
+# The JSA switch chooses between the assessed award and the report. For someone
+# whose switch was on in an earlier year and is off in this one, the first
+# year's report describes a year whose report was not used, so growing it would
+# invent an award or lose one. Where a dataset is reset or loaded from a Core
+# file, this true/false column of the person table marks the people whose own
+# later report was kept, and uprating leaves those amounts alone. It is not a
+# variable of the model, and a dataset without such people doesn't have it.
+JSA_ASSESSED_SWITCH = "jsa_contrib_use_assessed_award"
+JSA_REPORT = "jsa_contrib_reported"
+JSA_REPORT_KEPT = "jsa_contrib_reported_kept"
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
@@ -428,9 +438,9 @@ def extend_single_year_dataset(
         # inputs that belong exclusively to that year.
         if year > start_year:
             for table in next_year.tables:
-                for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
-                    table.columns
-                ):
+                for name in YEAR_SPECIFIC_INPUTS.union(
+                    SPLIT_INPUTS, {JSA_REPORT_KEPT}
+                ).intersection(table.columns):
                     del table[name]
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
@@ -683,6 +693,9 @@ def apply_single_year_uprating(
         )
         for variable in variables:
             if variable in YEAR_SPECIFIC_INPUTS:
+                continue
+            if variable == JSA_REPORT and JSA_REPORT_KEPT in current_year.person:
+                _grow_jsa_report(current_year, previous_year, index_rel_change)
                 continue
             for table_name, df in zip(current_year.table_names, current_year.tables):
                 if variable in df.columns:
@@ -1265,6 +1278,98 @@ def uprate_student_loan_plans(
     return current_year
 
 
+def own_reports_after_assessed_jsa(switches: dict, given: dict) -> dict:
+    """Who left assessed JSA for an own report, by year.
+
+    ``switches`` holds each year's stored assessed-award switch, which stays as
+    it was in a year without one. ``given`` holds whether each person has a
+    report of their own in that year. The result has a year only if someone's
+    switch was on in an earlier year and is off in this one, and they gave a
+    report.
+    """
+    own = {}
+    on = was_on = False
+    for year in sorted({*switches, *given}):
+        if year in switches:
+            on = np.asarray(switches[year]).astype(bool)
+        if year in given:
+            people = was_on & np.logical_not(on) & np.asarray(given[year], dtype=bool)
+            if people.any():
+                own[year] = people
+        was_on = was_on | on
+    return own
+
+
+def _grow_jsa_report(
+    current_year: UKSingleYearDataset, previous_year: UKSingleYearDataset, growth
+) -> None:
+    """Grow the report from the year before, except where it is the year's own."""
+    person = current_year.person
+    if JSA_REPORT in previous_year.person:
+        grown = previous_year.person[JSA_REPORT] * (1 + growth)
+        grown = grown.reindex(person.index)
+    else:
+        grown = pd.Series(0.0, index=person.index)
+    kept = person[JSA_REPORT_KEPT].astype(bool)
+    # In the grown amounts' own precision, so nobody else's amount moves.
+    person[JSA_REPORT] = grown.where(~kept, person[JSA_REPORT].astype(grown.dtype))
+
+
+def keep_own_jsa_reports(
+    dataset: UKMultiYearDataset, own: dict, reports: dict, parameters: ParameterNode
+) -> None:
+    """Put people's own reports in a projected dataset, and grow them from there.
+
+    ``own`` and ``reports`` hold, for years of the dataset, whose report to
+    keep and the reports. A later year without one grows from the latest.
+    """
+    index_name = next(
+        name
+        for name, variables in _uprating_index_map().items()
+        if JSA_REPORT in variables
+    )
+    years = sorted(dataset.years)
+    for previous, year in zip(years, years[1:]):
+        person = dataset[year].person
+        person[JSA_REPORT_KEPT] = own.get(year, False)
+        if year in own:
+            person[JSA_REPORT] = reports[year]
+        growth = growth_rate(
+            parameters,
+            index_name,
+            dataset[year].time_period,
+            dataset.savings_income_projection,
+        )
+        _grow_jsa_report(dataset[year], dataset[previous], growth)
+
+
+def _reset_own_jsa_reports(first_year: int, base, aligned: dict, resets: dict) -> None:
+    """Keep people's own reports after an assessed award when a dataset is reset."""
+    people = {year: aligned[year].person for year in aligned if year in resets}
+    switches = {
+        year: person[JSA_ASSESSED_SWITCH]
+        for year, person in [(first_year, base.person), *people.items()]
+        if JSA_ASSESSED_SWITCH in person
+    }
+    given = {
+        year: person.get(JSA_REPORT_KEPT, np.ones(len(person), dtype=bool))
+        for year, person in people.items()
+        if JSA_REPORT in person
+    }
+    own = own_reports_after_assessed_jsa(switches, given)
+    if not own:
+        return
+    report = base.person.get(JSA_REPORT, pd.Series(0.0, index=base.person.index))
+    dtype = np.result_type(report.dtype, np.float32)
+    report = report.to_numpy(dtype)
+    for year in sorted(resets):
+        kept = own.get(year, np.zeros(len(report), dtype=bool))
+        if year in own:
+            report = np.where(kept, people[year][JSA_REPORT].to_numpy(dtype), report)
+        resets[year].person[JSA_REPORT] = report
+        resets[year].person[JSA_REPORT_KEPT] = kept
+
+
 def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
@@ -1272,12 +1377,16 @@ def reset_uprating(
 
     A later year keeps its own ``YEAR_SPECIFIC_INPUTS`` and
     ``ASSESSED_AWARD_FACTS``. One that it doesn't store is left out, so a
-    simulation uses the latest earlier fact.
+    simulation uses the latest earlier fact. Someone whose assessed JSA switch
+    was on in an earlier year and is off in this one keeps this year's
+    ``jsa_contrib_reported`` too, if it is stored.
 
-    A year with observations to keep must hold the first year's people. Award
+    A year with observations to keep must hold the first year's people, benefit
+    units and households, each person in the same ones. A person who moves to
+    another household, or whose household has another ID, breaks this. Award
     facts, or counts of zero or less, don't by themselves make a year one of
-    these: if its people differ, they are dropped with the rest of that year's
-    records.
+    these: if its records differ in any of these ways, they are dropped with the
+    rest of that year's records.
     """
     kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
     for year, current in dataset.datasets.items():
@@ -1297,6 +1406,11 @@ def reset_uprating(
         view.datasets = {first_year: base, **years}
         return align_years(view).datasets
 
+    # A report is read only where the switch that chooses it is stored.
+    switched = any(
+        JSA_ASSESSED_SWITCH in current.person for current in dataset.datasets.values()
+    )
+    read = kept | {JSA_REPORT} if switched else kept
     # Only years contributing observations need to match the base records.
     observed, optional = {}, {}
     for year, current in dataset.datasets.items():
@@ -1308,14 +1422,14 @@ def reset_uprating(
             for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns)
         ):
             observed[year] = current
-        elif any(kept.intersection(table.columns) for table in current.tables):
+        elif any(read.intersection(table.columns) for table in current.tables):
             optional[year] = current
     aligned = align_with_base(observed) if observed else {}
     for year, current in optional.items():
         try:
             aligned[year] = align_with_base({year: current})[year]
         except UKDatasetContractError:
-            # Other people's facts never move to the first year's people.
+            # Facts of other records never move to the first year's people.
             pass
 
     resets = {}
@@ -1329,13 +1443,17 @@ def reset_uprating(
             reset.table_names, reset.tables, current.tables
         ):
             # Reset replaces the demographics. Never transplant a fitted split.
-            target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
+            target.drop(
+                columns=[*SPLIT_INPUTS, JSA_REPORT_KEPT], errors="ignore", inplace=True
+            )
             for column in kept:
                 if column in source and year in aligned:
                     target[column] = getattr(aligned[year], name)[column]
                 elif column in target:
                     del target[column]
         resets[year] = reset
+    if switched:
+        _reset_own_jsa_reports(first_year, base, aligned, resets)
 
     # Every year is ready, so a failure above leaves the dataset as it was.
     if resets:
@@ -1391,6 +1509,9 @@ def reset_growthfactor_uprating(
             base_table = getattr(base_year_dataset, table_name)
             current_table = getattr(current_year_dataset, table_name)
             for variable in growthfactor_uprated_variables:
+                if variable == JSA_REPORT and JSA_REPORT_KEPT in current_table:
+                    # Set below, year by year.
+                    continue
                 # Split BSP amounts do not reflect economic growth. In a
                 # schema transition, the base amount can include other benefits.
                 if variable == "bsp_reported" and preserve_bsp:
@@ -1429,5 +1550,10 @@ def reset_growthfactor_uprating(
             current_year_dataset.energy_price_basis = (
                 base_year_dataset.energy_price_basis
             )
+
+    years = sorted(dataset.datasets)
+    for previous, year in zip(years, years[1:]):
+        if JSA_REPORT_KEPT in dataset.datasets[year].person:
+            _grow_jsa_report(dataset.datasets[year], dataset.datasets[previous], 0.0)
 
     return dataset
