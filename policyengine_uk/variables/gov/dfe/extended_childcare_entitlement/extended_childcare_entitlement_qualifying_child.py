@@ -67,10 +67,15 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         # with no other way to meet the conditions.
         # Carer's leave is not for a child, so it waives the minimum for all.
         claimant_or_partner = person("is_claimant_or_partner", period)
-        meets_conditions_in_work = (
+        on_carers_leave = (
+            person("tax_free_childcare_on_carers_leave", period)
+            & parameters(period).gov.hmrc.tax_free_childcare.carers_leave_qualifies
+        )
+        meets_without_parental_leave = (
             claimant_or_partner
             & (
-                person("tax_free_childcare_self_employment_start_up_period", period)
+                on_carers_leave
+                | person("tax_free_childcare_self_employment_start_up_period", period)
                 | (
                     person("in_work", period)
                     & person(
@@ -83,8 +88,9 @@ class extended_childcare_entitlement_qualifying_child(Variable):
                 <= p.extended_childcare_entitlement.income.limit
             )
         )
-        partner_meets_conditions_in_work = (
-            person.benunit.sum(meets_conditions_in_work) - meets_conditions_in_work
+        partner_meets_without_parental_leave = (
+            person.benunit.sum(meets_without_parental_leave)
+            - meets_without_parental_leave
         ) > 0
         # Reg 14(4)/15(4): only beside a partner who meets the conditions.
         qualifies_through_partner = (
@@ -92,17 +98,12 @@ class extended_childcare_entitlement_qualifying_child(Variable):
                 "extended_childcare_entitlement_limited_capability_or_specified_benefit",
                 period,
             )
-            & partner_meets_conditions_in_work
-        )
-        on_carers_leave = (
-            person("tax_free_childcare_on_carers_leave", period)
-            & parameters(period).gov.hmrc.tax_free_childcare.carers_leave_qualifies
+            & partner_meets_without_parental_leave
         )
         relies_on_leave = (
             claimant_or_partner
             & person("tax_free_childcare_qualifying_temporary_absence", period)
-            & ~on_carers_leave
-            & ~meets_conditions_in_work
+            & ~meets_without_parental_leave
             & ~qualifies_through_partner
         )
         leave_waives_nothing = person(

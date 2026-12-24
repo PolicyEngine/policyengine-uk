@@ -144,12 +144,15 @@ def test_other_routes_beside_a_new_baby():
         [
             ("LONDON", [[adult(30_000), carer, child(2026), BABY]]),
             ("LONDON", [[adult(30_000), unable, child(2026), BABY]]),
+            ("LONDON", [[carer, unable, child(2026), BABY]]),
             ("LONDON", [[unable, child(2026), BABY]]),
         ],
         [PER_CHILD],
     )
     both = [0, 0, 3_767.70, 9_150.40]
-    assert result[PER_CHILD] == pytest.approx(both + both + [0, 3_767.70, 0], abs=0.01)
+    assert result[PER_CHILD] == pytest.approx(
+        both + both + both + [0, 3_767.70, 0], abs=0.01
+    )
 
 
 def test_an_older_adopted_child_can_be_the_one():
