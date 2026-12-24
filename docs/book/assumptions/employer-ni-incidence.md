@@ -25,13 +25,24 @@ the full computed adjustment applies in the same model year. A change in the tax
 value of a benefit can change Class 1A and trigger this response even when every
 Class 1 parameter stays the same.
 
+The comparison is of two sets of rules for one household. Both sides use the reform
+simulation's own inputs for the period, such as age, apprenticeship, company car,
+pay and salary sacrifice, whether they were given at the start or set, changed or
+deleted later. An input is never a reform, so without a reform the response is
+zero. That includes inputs that a scenario sets, and inputs projected from an
+earlier year with a growth rate that the reform changes. Everything worked out from
+the inputs, such as who is liable, whose threshold is higher and what a benefit is
+worth, is read under current law for the baseline side and under the reform for the
+other. So a reform of who counts as an apprentice changes the pay of the people it
+moves into or out of the relief.
+
 Employer cost includes cash pay, statutory pay, employer pension contributions,
 secondary Class 1 and Class 1A. It excludes the tax valuation of the benefits
 themselves. Class 1A does not depend on cash pay, so the solver subtracts the
 reform Class 1A liability from the baseline total cost, then solves the existing
 piecewise Class 1 cost equation. The cash-pay floor prevents negative pay.
 The formula returns zero without a baseline, at employee incidence zero, when the
-person's own Class 1 liability and schedule and their Class 1A are unchanged, or
+simulation's rules are the baseline's, when the person's own Class 1 liability and schedule and their Class 1A are unchanged, or
 when prior cash pay is zero. A positive earner below a Class 1 threshold can still
 bear a Class 1A change, including an earner within the under-21 zero-rate band and
 one under 16, on whom an employer pays no secondary Class 1.
@@ -51,7 +62,7 @@ sides: the labour supply response (`employment_income_behavioral_response`),
 statutory pay and employer pension contributions. The baseline cost is therefore
 what current law's employer National Insurance and salary sacrifice cap would
 make those earnings cost. That is the current-law simulation's own employer cost
-where the reform changes none of the three. With a labour supply response, it
+where the reform changes none of the three and both were given the same inputs. With a labour supply response, it
 differs from it by the response and the employer National Insurance on it. Where
 the baseline is itself a reform of employer National Insurance, its pay response
 is left out
@@ -64,7 +75,10 @@ moves situation inputs named `employment_income` to `employment_income_before_ls
 Consequently, putting that field in a constructor situation can still allow the
 wage response. The example below demonstrates an override with `set_input` after
 construction and before calculation. Dataset and other input routes should be
-checked for which earnings holder they populate.
+checked for which earnings holder they populate. The baseline cost is worked out
+from `employment_income_before_lsr`, so pay set as the final `employment_income`
+after construction enters the reform's employer cost and not the baseline's. To
+change pay after construction, set `employment_income_before_lsr`.
 
 The wage formula is in
 `policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_fixed_employer_cost_change.py`.
