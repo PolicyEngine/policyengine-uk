@@ -28,7 +28,8 @@ the formulas in `policyengine_uk/variables/gov/dwp/`.
 WTC was paid to working-age adults whose hours and income met the
 eligibility test. PolicyEngine computes it via `wtc_entitlement`, which
 is the **maximum WTC amount** minus the shared `tax_credits_reduction`
-from the means test, gated by the `would_claim_WTC` take-up input.
+from the means test, gated by `would_claim_WTC` and by a reported award
+(`is_WTC_eligible` needs a positive `working_tax_credit_reported`).
 
 ### Elements (`gov.dwp.tax_credits.working_tax_credit.elements`)
 
@@ -37,7 +38,7 @@ from the means test, gated by the `would_claim_WTC` take-up input.
 | Basic | `basic.yaml` | Flat amount everyone meeting the hours test gets |
 | Couple | `couple.yaml` | Couple addition |
 | Lone parent | `lone_parent.yaml` | Lone-parent addition |
-| 30-hour | `worker.yaml` | Awarded when total hours hit the higher band |
+| 30-hour | `worker.yaml` | Awarded when one claimant works 30 hours, or a couple with children work 30 hours together and one works at least 16 |
 | Disabled worker | `disabled.yaml` | |
 | Severely disabled worker | `severely_disabled.yaml` | |
 | Childcare cap | `childcare_1.yaml`, `childcare_2.yaml`, `childcare_coverage.yaml` | 70% of approved childcare costs up to the weekly cap (one or two-plus children) |
@@ -71,7 +72,8 @@ The reported-award, migration, take-up and scheme-closure rules remain separate.
 
 CTC supported families with children regardless of whether anyone in the
 benunit worked. PolicyEngine computes it via `ctc_entitlement`, gated by
-`would_claim_CTC`.
+`would_claim_CTC` and by a reported award (`is_CTC_eligible` needs a
+positive `child_tax_credit_reported`).
 
 ### Elements (`gov.dwp.tax_credits.child_tax_credit.elements`)
 
@@ -123,10 +125,12 @@ Since April 2017 the child element has been restricted to the first two
 qualifying children. The `child_count` parameter under
 `child_tax_credit/limit/` encodes this, and `born_before` (6 April 2017,
 Tax Credits Act 2002 s.9(3A)) sets which children it applies to: those
-born before it are exempt, compared on `date_of_birth`. A few specific
-exceptions (non-consensual conception, multiple births, kinship care)
-also apply in law but are not modelled; `gov/contrib/two_child_limit/`
-holds reform options such as an age-based exemption.
+born before it are exempt, compared on `date_of_birth`. The exceptions
+(multiple births, adoption, non-parental caring arrangements,
+non-consensual conception and continuation) apply through person inputs
+such as `child_limit_multiple_birth_exception`, which default to false.
+`gov/contrib/two_child_limit/` holds reform options such as an age-based
+exemption.
 
 ### Qualifying child tests
 
@@ -147,9 +151,15 @@ overage = max(0, tax_credits_applicable_income - threshold)
 reduction = overage * income_reduction_rate
 ```
 
-`tax_credits_applicable_income` is the benunit's total income net of
-specific disregards (pension contributions, certain benefits). The
-non-earned disregard for unearned income is the
+Where a family has both credits, Child Tax Credit tapers only once Working
+Tax Credit has run out and income is above `income_threshold_CTC_only`.
+
+`tax_credits_applicable_income` is the claimant's and partner's income,
+without the benefits the rules disregard. The model does not yet
+deduct pension contributions
+([#2056](https://github.com/PolicyEngine/policyengine-uk/issues/2056)). It is zero while they receive Income Support, income-based JSA,
+income-related ESA or Pension Credit. The disregard for pension,
+investment and property income is the
 `means_test/non_earned_disregard.yaml` parameter. Awards below
 `min_benefit` (a £26-ish floor) are paid as zero.
 
@@ -212,9 +222,10 @@ finalised on 5 April 2025.
 
 The reported variables (`working_tax_credit_reported`,
 `child_tax_credit_reported`) remain available for historical analysis,
-and the take-up flags (`would_claim_WTC`, `would_claim_CTC`) continue to
-be populated stochastically when the dataset is built so historical
-years still match published caseload aggregates.
+and the take-up flags (`would_claim_WTC`, `would_claim_CTC`) follow
+reported receipt in simulations built from data. In a hand-entered
+household they are also true if it reports none of the seven means-tested
+benefits (`claims_all_entitled_benefits`).
 
 ## References
 

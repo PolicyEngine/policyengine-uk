@@ -15,7 +15,7 @@ annual payment (£62.00 from April 2026, regulation 9 of
 [SSI 2023/16](https://www.legislation.gov.uk/ssi/2023/16/contents) as
 amended), which
 replaced Cold Weather Payment there from winter 2022-23 (first paid in
-February 2023). It isn't modelled either.
+February 2023). It is modelled as `winter_heating_payment`.
 The separate Pension Age Winter Heating Payment, which replaced Winter
 Fuel Payment in Scotland, is modelled under
 `gov.social_security_scotland.pawhp`. Updated October 2026: amounts,
@@ -112,7 +112,7 @@ Add a `gov.dwp.cold_weather_payment.expected_periods_by_region` table
 parameterised from DWP's trigger counts by weather station, and a
 household-side lookup by `region`.
 
-### Phase 3: Scotland's Winter Heating Payment
+### Phase 3: Scotland's Winter Heating Payment (done)
 
 Paid by Social Security Scotland under
 [The Winter Heating Assistance (Low Income) (Scotland) Regulations 2023](https://www.legislation.gov.uk/ssi/2023/16/contents)
@@ -121,16 +121,14 @@ Cold Weather Payment (Pension Credit with no further condition; the
 other benefits with the same disability, pensioner-premium or
 child-under-5 conditions), assessed in a qualifying week (2 to 8
 November in 2026), but the payment is a flat annual amount with no
-weather trigger. So:
+weather trigger. The model has it:
 
-- `winter_heating_payment_eligible`: the Phase 1 benefit conditions,
-  without Cold Weather Payment's care-home and England-and-Wales
-  conditions (and without the child tax credit disability element,
-  which Winter Heating Payment dropped in 2025), plus residence in
-  Scotland in the qualifying week. Reuse the Phase 1 benefit-condition
-  variable rather than a second copy of the benefit conditions.
-- `winter_heating_payment` = `amount` × eligible, with `amount`
-  uprated each year (£62.00 from April 2026).
+- `winter_heating_payment` (BenUnit, YEAR) tests the benefit conditions
+  and residence in Scotland itself and pays the amount. Phase 1 can share
+  its benefit tests, adding Cold Weather Payment's care-home and
+  England-and-Wales conditions.
+- `gov.social_security_scotland.winter_heating_payment.amount` is the
+  amount (£62.00 from April 2026).
 
 ## Data needs
 

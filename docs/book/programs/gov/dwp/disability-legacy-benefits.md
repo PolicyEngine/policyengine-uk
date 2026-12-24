@@ -10,9 +10,9 @@ the current PIP (see [PIP point system](./pip-points-plan.md)):
   April 2001 and replaced by Incapacity Benefit / ESA / Universal Credit;
   legacy recipients continue to receive it.
 
-Both are non-means-tested and are added directly into the
-`household_benefits` aggregate (via the `dla` and `sda` variables in its
-`adds` list).
+Both are non-means-tested and count in the `household_benefits`
+aggregate, which sums the variables marked `budget: benefit` in
+`policyengine_uk/programs.yaml`, including `dla` and `sda`.
 
 ## Disability Living Allowance
 
@@ -26,7 +26,10 @@ DLA has two independent components, each with its own band structure:
 A claimant's band on each component is taken from the dataset inputs
 `dla_m_category` and `dla_sc_category` (each an enum on `Person`). For
 each band the formula multiplies the published **weekly** rate by
-`WEEKS_IN_YEAR` to produce an annual amount; the combined award is
+`WEEKS_IN_YEAR` to produce an annual amount. The mobility component is
+zero below age 3 (higher rate) or 5 (lower rate). Both components are zero
+for a person in Scotland on Child Disability Payment (`uses_cdp`). The
+combined award is
 
 ```python
 dla = dla_sc + dla_m
@@ -37,13 +40,14 @@ rate stacks both, producing the maximum DLA award.
 
 ### Eligibility (informational)
 
-PolicyEngine doesn't re-derive eligibility for DLA because the dataset
+Apart from the mobility age limits, PolicyEngine doesn't re-derive
+eligibility for DLA because the dataset
 records categorical band assignments rather than the underlying
 self-care / mobility activity scores. New claims have been routed to
 PIP for working-age claimants since April 2013, so the population that
 remains on DLA is overwhelmingly:
 
-- children under 16 (DLA continues to be available),
+- children under 16 outside Scotland (DLA continues to be available),
 - adults who were on DLA on 8 April 2013 and have not yet been migrated
   to PIP at reassessment.
 
