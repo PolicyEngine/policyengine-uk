@@ -14,6 +14,12 @@ ROOT = Path(__file__).resolve().parents[2]
 HELPER = ROOT / "docs/book/validation/reform_impacts_dashboard.py"
 FIXTURES = ROOT / "policyengine_uk/tests/microsimulation/reforms_config.yaml"
 LOGO = ROOT / "docs/book/logo.png"
+if not HELPER.is_file():
+    # The release workflow tests the installed wheel, which has no docs.
+    pytest.skip(
+        "an installed package holds neither myst.yml nor the docs",
+        allow_module_level=True,
+    )
 
 
 def renderer():
