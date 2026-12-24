@@ -109,6 +109,32 @@ def test_gift_aid_brings_income_down_to_exactly_100_000():
     np.testing.assert_array_equal(result, expected)
 
 
+def test_a_pension_brings_high_pay_down_to_exactly_100_000():
+    # £140,371.73 - £40,371.73 and £110,000.55 split over three incomes less
+    # £10,000.55 are both £100,000.
+    families = [
+        (
+            [
+                {
+                    "employment_income": 140_371.73,
+                    "employee_pension_contributions": 40_371.73,
+                },
+                CHILD,
+            ],
+            {},
+        )
+    ] + [
+        ([{**incomes, "employee_pension_contributions": 10_000.55}, CHILD], {})
+        for incomes in three_incomes(11_000_055)
+        if incomes["employment_income"] >= 30_000
+    ]
+    simulation = simulate(2026, families)
+    result = of_first_members(
+        simulation, "tax_free_childcare_meets_income_requirements", 2026, families
+    )
+    assert result.all()
+
+
 def test_a_reformed_limit_holds_at_the_exact_amount():
     reform = Reform.from_dict(
         {
@@ -296,3 +322,20 @@ def test_the_benefit_cap_spares_a_couple_earning_exactly_the_threshold():
     reduction = simulation.calculate("benefit_cap_reduction", 2026)
     assert reduction[0] > 0
     assert reduction[1] == 0
+
+
+def test_a_reform_to_no_declaration_weeks_leaves_no_minimum_income():
+    reform = Reform.from_dict(
+        {
+            "gov.hmrc.tax_free_childcare.income.declaration_period_weeks": {
+                "2026-01-01.2027-12-31": 0
+            }
+        },
+        country_id="uk",
+    )
+    families = [([{"employment_income": 1}, CHILD], {})]
+    simulation = simulate(2026, families, reform)
+    result = of_first_members(
+        simulation, "tax_free_childcare_meets_income_requirements", 2026, families
+    )
+    assert result.all()

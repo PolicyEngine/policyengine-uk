@@ -30,7 +30,9 @@ class tax_free_childcare_meets_income_requirements(Variable):
         )
         # Compare over a year, to the penny: income that equals the minimum in
         # pounds and pence can come out a fraction of a penny below it.
-        periods = WEEKS_IN_YEAR / p.income.declaration_period_weeks
+        # A reform that sets no weeks leaves no minimum.
+        weeks = p.income.declaration_period_weeks
+        periods = WEEKS_IN_YEAR / weeks if weeks > 0 else 0
         meets_minimum_income = whole_pence(expected_income * periods) >= whole_pence(
             required_threshold * periods
         )

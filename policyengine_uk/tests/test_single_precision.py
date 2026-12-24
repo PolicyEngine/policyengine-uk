@@ -8,6 +8,7 @@ from hypothesis import strategies as st
 
 from policyengine_uk.utils.single_precision import (
     exact_amount_if_unique,
+    exact_difference,
     exact_pence,
     exact_weekly_pence,
     lower_bound,
@@ -82,3 +83,12 @@ def test_pennies_are_recovered_only_where_one_amount_fits():
         exact_amount_if_unique(stored),
         [178_700.015625, -178_700.015625, 131_071.99, -75_516.70, 0],
     )
+
+
+def test_a_difference_uses_pennies_only_where_every_amount_has_them():
+    # £140,371.73 is stored as 140,371.734375. Taking off £40,371.73 to the
+    # penny would leave £100,000.0044, which is stored as £100,000.0078.
+    pay = np.array([140_371.73, 110_000.55], dtype=np.float32)
+    pension = np.array([40_371.73, 10_000.55], dtype=np.float32)
+    left = exact_difference(pay, pension).astype(np.float32)
+    np.testing.assert_array_equal(left, [100_000, 100_000])

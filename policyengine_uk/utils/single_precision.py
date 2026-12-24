@@ -50,14 +50,39 @@ def exact_amount_if_unique(stored):
 
     From £131,072 the 32-bit steps are wider than a penny, so a stored amount
     can stand for two whole-penny amounts. It then stays as stored, which is
-    within half a step of either. Use this for amounts that are added or
-    subtracted before a limit is tested.
+    within half a step of either. Use this for amounts that are added before a
+    limit is tested, and exact_difference for amounts that are subtracted.
     """
     stored = np.asarray(stored, dtype=np.float32)
+    return np.where(
+        _one_penny_fits(stored), exact_amount(stored), stored.astype(np.float64)
+    )
+
+
+def exact_difference(amount, *deductions):
+    """``amount`` less ``deductions``, from the whole pennies they stand for.
+
+    Where one of them can stand for two whole-penny amounts, subtract them all
+    in 32 bits as stored. Taking the pennies of the others alone would bring
+    out the error in that one, which 32-bit rounding tends to absorb.
+    """
+    exact = exact_amount_if_unique(amount)
+    plain = np.asarray(amount, dtype=np.float32)
+    every_one_fits = _one_penny_fits(amount)
+    # Infinite inputs give the same result as an ordinary subtraction.
+    with np.errstate(invalid="ignore"):
+        for deduction in deductions:
+            exact = exact - exact_amount_if_unique(deduction)
+            plain = plain - np.asarray(deduction, dtype=np.float32)
+            every_one_fits = every_one_fits & _one_penny_fits(deduction)
+    return np.where(every_one_fits, exact, plain)
+
+
+def _one_penny_fits(stored):
+    """Whether 32-bit steps next to ``stored`` are narrower than a penny."""
     # The step at zero is subnormal, which numpy reports as an underflow.
     with np.errstate(invalid="ignore", under="ignore"):
-        unique = np.spacing(np.abs(stored)) < 0.01
-    return np.where(unique, exact_amount(stored), stored.astype(np.float64))
+        return np.spacing(np.abs(np.asarray(stored, dtype=np.float32))) < 0.01
 
 
 def exact_weekly_pence(stored):

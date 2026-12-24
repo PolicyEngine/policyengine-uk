@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount_if_unique
+from policyengine_uk.utils.single_precision import exact_difference
 
 
 class adjusted_net_income(Variable):
@@ -25,8 +25,8 @@ class adjusted_net_income(Variable):
         # employee contributions gross in net_income, with their relief in
         # allowances, so deduct that relief here too. Taxable-income bases
         # continue to use net_income and allowances: no second deduction.
-        return (
-            exact_amount_if_unique(person("net_income", period))
-            - exact_amount_if_unique(person("gift_aid_grossed_up", period))
-            - exact_amount_if_unique(person("pension_contributions_relief", period))
+        return exact_difference(
+            person("net_income", period),
+            person("gift_aid_grossed_up", period),
+            person("pension_contributions_relief", period),
         )
