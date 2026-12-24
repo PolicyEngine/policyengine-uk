@@ -24,9 +24,12 @@ class household_energy_payment(Variable):
         "rent) or an exemption that rules out the payment, so it pays them, which "
         "slightly overstates recipients. Wales also pays homes receiving a "
         "disabled band reduction in any band, and Scotland pays homes that the "
-        "reduction brings down to band D; the model has no input for that "
-        "reduction, so it pays those homes in bands E to I only when they also "
-        "receive Council Tax Reduction. It also leaves out Scottish exempt "
+        "reduction brings down to band D; the model pays those homes in "
+        "bands E to I only when they also receive Council Tax Reduction. In "
+        "England it pays a band E home charged at band D when "
+        "has_council_tax_disabled_band_reduction is supplied; the factsheet "
+        "doesn't say whether homes in higher bands with the reduction "
+        "qualify, so it doesn't pay them. It also leaves out Scottish exempt "
         "households in bands E to H. Scotland tests receipt of Council Tax "
         "Reduction on 30 November 2026, but the model reads council_tax_reduction "
         "for the whole year, so it also pays a household whose reduction ended "
@@ -52,6 +55,7 @@ class household_energy_payment(Variable):
         "https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=117",
         "https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html",
         "https://www.gov.uk/government/news/what-the-autumn-budget-2026-means-for-your-energy-bills",
+        "https://www.gov.uk/government/news/100-household-energy-payment-factsheet",
         "https://www.gov.wales/household-energy-payment-scheme-wales-2026",
         "https://www.gov.scot/publications/local-government-finance-circular-11-2026-gbp100-energy-payment-guidance-for-local-authorities/",
     ]
@@ -62,7 +66,17 @@ class household_energy_payment(Variable):
         band = household("council_tax_band", period)
         country = household("country", period)
         country_str = country.decode_to_str()
-        in_band = np.isin(band.decode_to_str(), list(p.bands))
+        charged_band = household(
+            "council_tax_band_after_disabled_band_reduction", period
+        )
+        in_band = np.isin(
+            where(
+                np.isin(country_str, list(p.disabled_band_reduction_countries)),
+                charged_band.decode_to_str(),
+                band.decode_to_str(),
+            ),
+            list(p.bands),
+        )
         in_country = np.isin(country_str, list(p.countries))
         pays_reduction_recipients = in_country & np.isin(
             country_str, list(p.council_tax_reduction_countries)

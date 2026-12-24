@@ -1,0 +1,135 @@
+# SI 1992/554 regulation 4 (England and Wales) and SI 1992/1335 regulation 4,
+# as amended by SI 1999/756 (Scotland). 2026-27 Band D amounts: Maidstone
+# £2,502.59, City of Edinburgh £1,626.05.
+- name: A qualifying band E home in England is charged at band D and gets the £100
+  # 2,502.59 x 9/9, instead of 2,502.59 x 11/9 = 3,058.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax_band: E
+        has_council_tax_disabled_band_reduction: true
+  output:
+    council_tax_band_after_disabled_band_reduction: D
+    simulated_council_tax: 2502.59
+    # One resident adult: 2,502.59 x 75%.
+    simulated_council_tax_less_discounts: 1876.94
+    household_energy_payment: 100
+
+- name: A band E home without the reduction is charged at band E and gets no £100
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax_band: E
+  output:
+    council_tax_band_after_disabled_band_reduction: E
+    simulated_council_tax: 3058.72
+    household_energy_payment: 0
+
+- name: A qualifying band A home in England is charged five ninths of band D
+  # 2,502.59 x 5/9, instead of 2,502.59 x 6/9 = 1,668.39.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax_band: A
+        has_council_tax_disabled_band_reduction: true
+  output:
+    simulated_council_tax: 1390.33
+
+- name: A qualifying band F home in Scotland is charged at band E
+  # 1,626.05 x 473/360, instead of 1,626.05 x 585/360 = 2,642.33.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: SCOTLAND
+        local_authority: CITY_OF_EDINBURGH
+        council_tax_band: F
+        has_council_tax_disabled_band_reduction: true
+  output:
+    simulated_council_tax: 2136.45
+
+- name: A qualifying band I home in Wales is charged at band H
+  # 1,800 x 18/9, instead of 1,800 x 21/9 = 4,200.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+    benunits:
+      benunit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        region: WALES
+        council_tax_band_d_amount: 1800
+        council_tax_band: I
+        has_council_tax_disabled_band_reduction: true
+  output:
+    simulated_council_tax: 3600
+
+- name: England's 2022 rebate pays a qualifying band E home but not band F
+  # Billing authority guidance, paragraph 11(i).
+  period: 2022
+  input:
+    people:
+      in_e: {age: 40}
+      in_f: {age: 40}
+    benunits:
+      unit_e: {members: [in_e]}
+      unit_f: {members: [in_f]}
+    households:
+      home_e:
+        members: [in_e]
+        region: LONDON
+        council_tax_band: E
+        has_council_tax_disabled_band_reduction: true
+      home_f:
+        members: [in_f]
+        region: LONDON
+        council_tax_band: F
+        has_council_tax_disabled_band_reduction: true
+  output:
+    ebr_council_tax_rebate: [150, 0]

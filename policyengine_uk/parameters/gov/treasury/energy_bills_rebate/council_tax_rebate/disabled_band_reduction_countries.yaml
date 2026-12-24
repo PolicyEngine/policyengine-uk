@@ -1,0 +1,13 @@
+description: Countries where the model tests the 2022 £150 Council Tax Rebate on the band charged after the disabled band reduction, so that a band E home charged at band D qualifies. The Scottish and Welsh rules are not included, because their guidance has not been checked.
+values:
+  0001-01-01:
+    value:
+      - ENGLAND
+    reference:
+      - title: The Council Tax Rebate 2022-23 billing authority guidance, paragraph 11(i)
+        href: https://www.gov.uk/government/publications/the-council-tax-rebate-2022-23-billing-authority-guidance/support-for-energy-bills-the-council-tax-rebate-2022-23-billing-authority-guidance
+metadata:
+  economy: false
+  unit: list
+  period: year
+  label: Council Tax rebate disabled band reduction countries

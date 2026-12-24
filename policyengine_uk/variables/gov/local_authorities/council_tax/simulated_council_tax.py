@@ -7,18 +7,30 @@ class simulated_council_tax(Variable):
     label = "Simulated gross council tax"
     documentation = (
         "Gross annual council tax liability computed as the local authority's "
-        "Band D amount multiplied by the statutory band ratio. Before "
+        "Band D amount multiplied by the statutory band ratio. Where "
+        "has_council_tax_disabled_band_reduction is supplied, the ratio is "
+        "that of the band below, or five ninths for a band A home. Before "
         "discounts, exemptions, premiums and Council Tax Reduction."
     )
     definition_period = YEAR
     unit = GBP
     quantity_type = FLOW
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1992/14/section/5",
+        "https://www.legislation.gov.uk/ukpga/1992/14/section/74",
+        "https://www.legislation.gov.uk/uksi/1992/554/regulation/4",
+        "https://www.legislation.gov.uk/uksi/1992/1335/regulation/4",
+        "https://www.legislation.gov.uk/uksi/1999/756/regulation/3/made",
+    )
 
     def formula(household, period, parameters):
         band_d = household("council_tax_band_d_amount", period)
-        band = household("council_tax_band", period).decode_to_str()
+        band = household(
+            "council_tax_band_after_disabled_band_reduction", period
+        ).decode_to_str()
         country = household("country", period).decode_to_str()
-        ratios = parameters(period).gov.local_authorities.council_tax.band_ratios
+        council_tax = parameters(period).gov.local_authorities.council_tax
+        ratios = council_tax.band_ratios
 
         # Look each band up once per nation: a traced simulation can record
         # every lookup, so one per household would grow the trace with the
@@ -34,6 +46,18 @@ class simulated_council_tax(Variable):
             table = node._children
             found = np.array([float(table.get(b, 1)) for b in names], dtype=float)
             ratio = np.where(country == key, found[index], ratio)
+
+        # There is no band below A: a qualifying band A home pays five ninths of
+        # Band D. A band B home, reduced to band A, pays the usual six ninths.
+        valuation_band = household("council_tax_band", period)
+        reduced_from_band_a = household(
+            "has_council_tax_disabled_band_reduction", period
+        ) & (valuation_band == valuation_band.possible_values.A)
+        ratio = where(
+            reduced_from_band_a,
+            council_tax.disabled_band_reduction.band_a_ratio,
+            ratio,
+        )
 
         # Northern Ireland uses domestic rates, not council tax.
         return np.where(country == "NORTHERN_IRELAND", 0, band_d * ratio)
