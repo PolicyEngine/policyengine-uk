@@ -57,6 +57,12 @@ Invariants, for every dataset, sample size ``n``, seed, sampling period and
     (``set_model_value``, as the Universal Credit health element reform does
     for every simulation) stays the model's, not supplied, and the record of
     where each capital gains input came from is unchanged.
+12. Stored draws: after a subsample, a read of each stored draw and of the
+    stored student loan decision gives the value the dataset stored for the
+    kept person or benefit unit, in each year it was stored and, carried
+    over, in a later one, on the simulation and on a branch made after the
+    subsample. ``stored_draws.input_source`` names that stored input as the
+    source, with the sequence number core records for it.
 
 The properties are generated for datasets of one year, which the model
 projects, and of several years whose weights change differently from
@@ -86,6 +92,7 @@ from policyengine_uk.data.isa_income import LEGACY_CONTRACT, simulation_contract
 from policyengine_uk.data.savings_income_projection import (
     OBR_SAVINGS_INCOME_2022_2025,
 )
+from policyengine_uk.utils.stored_draws import input_source
 from policyengine_uk.utils.subsample import (
     WEIGHT_VARIABLES,
     draw_household_counts,
@@ -394,11 +401,13 @@ def test_supplied_values_are_kept_and_calculated_values_are_not():
 
 
 def test_a_calculated_value_that_replaced_an_input_is_not_kept():
-    """The record of an input outlives a calculated value stored over it.
-    The subsample must not keep the record: the next calculation would fill
-    the period again, and the record would pass the result off as supplied."""
+    """A non-input cache write can replace an input while leaving its key in
+    the simulation's records. Core refills the period from the earlier input
+    after subsampling. The refill is derived, and the old key must be gone
+    from the records."""
     simulation = Microsimulation(dataset=dataset())
     people = len(ids(simulation, "person"))
+    simulation.set_input("hours_worked", 2025, np.full(people, 750.0))
     simulation.set_input("hours_worked", 2027, np.full(people, 1_000.0))
     simulation.get_holder("hours_worked").put_in_cache(
         np.full(people, 500.0), period_(2027)
@@ -406,7 +415,12 @@ def test_a_calculated_value_that_replaced_an_input_is_not_kept():
     assert ("hours_worked", "2027") not in supplied(simulation)
 
     simulation.subsample(n=4, seed=4)
-    simulation.calculate("hours_worked", 2027)
+    holder = simulation.get_holder("hours_worked")
+    branch = simulation.branch_name
+    requested = period_(2027)
+    assert holder.get_array(requested, branch) is None
+    assert set(values(simulation, "hours_worked", 2027)) == {750.0}
+    assert holder.is_derived(requested, branch)
 
     assert ("hours_worked", "2027") not in supplied(simulation)
     assert "2027" not in simulation.to_input_dict().get("hours_worked", {})
@@ -447,12 +461,10 @@ def test_an_input_on_disk_is_kept_not_a_value_cached_over_it(tmp_path):
 
 
 def test_supplied_values_match_policyengine_cores_recorded_inputs(tmp_path):
-    """Differential: policyengine-core 3.33 reads a recorded input from its
-    tier in ``Simulation._get_recorded_input_array``; earlier versions have
-    no such method, and ``stored_supplied_value`` follows the same rule."""
+    """Differential: policyengine-core reads a recorded input from its tier in
+    ``Simulation._get_recorded_input_array``, and ``stored_supplied_value``
+    follows the same rule."""
     simulation = Microsimulation(dataset=dataset())
-    if not hasattr(simulation, "_get_recorded_input_array"):
-        pytest.skip("policyengine-core reads recorded inputs from 3.33")
     input_on_disk_under_a_cached_value(simulation, tmp_path)
     people = len(ids(simulation, "person"))
     simulation.set_input("hours_worked", 2027, np.full(people, 1_000.0))
@@ -850,10 +862,6 @@ def test_a_baseline_copy_does_not_copy_the_baselines_arrays(monkeypatch):
     baseline's cached arrays first would only double its memory."""
     from policyengine_core.data_storage import InMemoryStorage
 
-    from policyengine_uk.utils import subsample as module
-
-    if module._branch_clone is None:
-        pytest.skip("this policyengine-core cannot share a clone's arrays")
     simulation = Microsimulation(dataset=dataset(), reform={PERSONAL_ALLOWANCE: 0})
     simulation.baseline.calculate("household_net_income", 2026)
     calls = []
@@ -1470,4 +1478,103 @@ def test_subsample_properties(
     for variable in ("household_net_income", "income_tax", "universal_credit"):
         assert values(rebuilt, variable, year).tolist() == pytest.approx(
             values(sample, variable, year).tolist()
+        )
+
+
+# Stored draws.
+
+DRAW_YEARS = (2025, 2026)
+PIP_DRAW = "pip_phase_in_draw"
+UC_DRAW = "uc_new_claimant_health_element_draw"
+TAKE_UP = "would_claim_student_loan"
+STORED_COLUMNS = {PIP_DRAW: "person", UC_DRAW: "benunit", TAKE_UP: "person"}
+NEW_CLAIMANT_SHARE = "gov.dwp.universal_credit.rebalancing.new_claimant_share"
+
+
+def stored_draw_dataset() -> UKMultiYearDataset:
+    """HOUSEHOLDS for 2025 and 2026, with each person's PIP phase-in draw and
+    student loan decision and each benefit unit's new-claimant draw stored
+    in both years, a different value in each."""
+    years = []
+    for offset, year in enumerate(DRAW_YEARS):
+        single = dataset(year=year)
+        person = single.person.copy()
+        benunit = single.benunit.copy()
+        people = np.arange(len(person))
+        units = np.arange(len(benunit))
+        person[PIP_DRAW] = ((5 * people + 3 + offset) % 16 / 16).astype(np.float32)
+        person[TAKE_UP] = (people + offset) % 3 == 0
+        benunit[UC_DRAW] = ((7 * units + 1 + offset) % 16 / 16).astype(np.float32)
+        years.append(
+            UKSingleYearDataset(
+                person=person,
+                benunit=benunit,
+                household=single.household,
+                fiscal_year=year,
+            )
+        )
+    return UKMultiYearDataset(datasets=years)
+
+
+def stored_by_id(data: UKMultiYearDataset, name: str, year: int) -> dict:
+    table = STORED_COLUMNS[name]
+    frame = getattr(data.datasets[year], table)
+    return dict(zip(frame[f"{table}_id"].tolist(), frame[name].tolist()))
+
+
+def test_stored_draws_follow_the_records_a_subsample_keeps():
+    data = stored_draw_dataset()
+    stored = {
+        (name, year): stored_by_id(data, name, year)
+        for name in STORED_COLUMNS
+        for year in DRAW_YEARS
+    }
+    simulation = Simulation(dataset=data)
+
+    simulation.subsample(n=4, seed=2, time_period=2025)
+
+    assert 1 <= len(ids(simulation, "household")) < len(HOUSEHOLDS)
+    reform = simulation.get_branch("reform", clone_system=True)
+    history = simulation._get_store_history()._first_stored
+    for name in STORED_COLUMNS:
+        definition = simulation.tax_benefit_system.get_variable(name)
+        kept = ids(simulation, definition.entity.key)
+        holder = simulation.get_holder(name)
+        # 2027 holds no stored value: core carries 2026's over.
+        for year in (2025, 2026, 2027):
+            source_year = min(year, DRAW_YEARS[-1])
+            expected = np.array(
+                [stored[name, source_year][record] for record in kept],
+                dtype=definition.dtype,
+            )
+            for sim in (simulation, reform):
+                np.testing.assert_array_equal(values(sim, name, year), expected)
+                if name == TAKE_UP:
+                    # Not a registered draw: no input_source, but supplied.
+                    population = sim.get_variable_population(name)
+                    supplied = supplied_input(population, name, period_(year))
+                    if year in DRAW_YEARS:
+                        np.testing.assert_array_equal(supplied, expected)
+                    else:
+                        assert supplied is None
+                    continue
+                source = input_source(sim.get_variable_population(name), name, year)
+                assert (source.period, source.branch_name, source.tier) == (
+                    period_(source_year),
+                    "default",
+                    "memory",
+                )
+                number = holder._stored_sequence_number(period_(source_year), "default")
+                assert number is not None
+                assert source.sequence_number == number
+                assert history[name][period_(source_year)] == number
+    # The Universal Credit statuses the build drew stay with their benefit
+    # units.
+    share = simulation.tax_benefit_system.parameters.get_child(NEW_CLAIMANT_SHARE)
+    kept = ids(simulation, "benunit")
+    for year in (2026, 2027):
+        draws = np.array([stored[UC_DRAW, min(year, 2026)][unit] for unit in kept])
+        np.testing.assert_array_equal(
+            values(simulation, "uc_receives_new_claimant_health_element", year),
+            draws.astype(np.float64) < share(str(year)),
         )

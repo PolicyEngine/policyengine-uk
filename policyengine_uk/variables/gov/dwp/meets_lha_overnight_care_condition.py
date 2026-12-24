@@ -8,16 +8,15 @@ class meets_lha_overnight_care_condition(Variable):
     documentation = (
         "Whether this person receives a qualifying disability benefit "
         "(attendance allowance or armed forces independence payment, the "
-        "care component of Disability Living Allowance at the middle or "
-        "highest rate, or the daily living component of Personal "
-        "Independence Payment) and has non-resident carers who regularly "
+        "care component of Disability Living Allowance or Child Disability "
+        "Payment at the middle or highest rate, or the daily living component "
+        "of Personal Independence Payment or Adult Disability Payment) and "
+        "has non-resident carers who regularly "
         "stay overnight to care for them. This is the Universal Credit "
         "overnight care condition and the Housing Benefit 'person who "
-        "requires overnight care'. The law also lists the Scottish child "
-        "disability payment, adult disability payment, Scottish adult "
-        "disability living allowance and pension age disability payment; "
-        "the model has no variables for those, so they count only where the "
-        "data records them as the DWP equivalents. Two Housing Benefit "
+        "requires overnight care'. Scottish Adult Disability Living Allowance "
+        "and Pension Age Disability Payment count through their legacy "
+        "equivalents in the data. Two Housing Benefit "
         "routes are not "
         "modelled: a person without a qualifying benefit whose need the "
         "local authority accepts on other evidence, and the requirement that "
@@ -31,9 +30,15 @@ class meets_lha_overnight_care_condition(Variable):
     )
 
     def formula(person, period, parameters):
+        # UC Sch 4 para 12(3)(b)-(c) and HB reg 2(1), (b). Read the awards only
+        # if someone has such a carer: attendance allowance has no rates before
+        # 2015, so reading it for an earlier year raises an error.
+        has_carer = person("has_non_resident_overnight_carer", period)
+        if not has_carer.any():
+            return has_carer
+
         p = parameters(period).gov.dwp.LHA
         # UC Regs 2013 Sch 4 para 12(3)(a); HB Regs 2006 reg 2(1), "person
         # who requires overnight care", (a)(i)-(iib).
         qualifying_benefit = add(person, period, p.overnight_care_benefits) > 0
-        # UC para 12(3)(b)-(c); HB reg 2(1), (b).
-        return qualifying_benefit & person("has_non_resident_overnight_carer", period)
+        return qualifying_benefit & has_carer

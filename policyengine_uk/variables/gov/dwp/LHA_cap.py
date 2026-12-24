@@ -27,7 +27,7 @@ class LHA_cap(Variable):
     )
 
     def formula(benunit, period, parameters):
-        rent = benunit("benunit_rent", period)
+        rent = benunit("housing_benefit_eligible_rent", period)
         # HB Regs 2006 regs 12D(2)(a) and 13D(5), (12): the maximum rent
         # (LHA) is the LHA rate or, if lower, the cap rent, which is the
         # gross rent liability.
