@@ -1,8 +1,10 @@
 """Alcohol duty in every year from 2015-16 (#3355).
 
 To 31 July 2023: Alcoholic Liquor Duties Act 1979, ss. 5, 36, 37 and 62 and
-Schedule 1. From 1 August 2023: Finance (No. 2) Act 2023, Schedules 7 and 8. A
-model year runs from 6 April to 5 April, with drinking spread evenly over it.
+Schedule 1. From 1 August 2023: Finance (No. 2) Act 2023, Schedules 7 and 8. Its
+s. 44 and Schedule 6 restate the older definitions of each drink: cider ends below
+8.5%, and a stronger one is made-wine. A model year runs from 6 April to 5 April,
+with drinking spread evenly over it.
 """
 
 from datetime import date
@@ -143,8 +145,18 @@ IN_2022 = {
         22: 544.94,
         22.1: 635.15,  # 22.1 x 28.74
     },
-    "cider": {1.2: 0, 1.3: 40.38, 6.8: 40.38, 6.9: 50.71, 7.5: 50.71, 7.6: 61.04},
-    "sparkling_cider": {5.5: 40.38, 5.6: 288.10, 8.4: 288.10, 8.5: 381.15},
+    "cider": {
+        1.2: 0,
+        1.3: 40.38,
+        6.8: 40.38,
+        6.9: 50.71,
+        7.5: 50.71,
+        7.6: 61.04,
+        8.4: 61.04,
+        8.5: 297.57,  # Made-wine: not cider from here on.
+        15.1: 396.72,
+    },
+    "sparkling_cider": {1.2: 0, 5.5: 40.38, 5.6: 288.10, 8.4: 288.10, 8.5: 381.15},
     "wine": {
         1.2: 0,
         4: 91.68,

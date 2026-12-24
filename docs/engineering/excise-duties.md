@@ -16,9 +16,10 @@ data, machine-premises and VAT work.
 Tobacco and car duty calculations cover 2024/25 to 2026/27. Alcohol duty covers
 2015/16 to 2026/27, under two Acts: the Alcoholic Liquor Duties Act 1979 to
 31 July 2023 and Finance (No. 2) Act 2023 from 1 August 2023. The model year 2023
-weights the two by days. Tobacco rates
-start on 22 November 2023. The tobacco and car formulas return their
-default zero before 2024; that is an unmodelled period, not a statutory exemption.
+weights the two by days. Rates from 1 February 2027 are announced, and then
+projected (see "Alcohol inputs"). Tobacco rates start on 22 November 2023. The
+tobacco and car formulas return their default zero before 2024; that is an
+unmodelled period, not a statutory exemption.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
 that Budget 2025 announced and moved the December 2026 step to 1 January 2027.
 Budget 2026 then kept the proportionate cut to 1 July 2027, when the gas rates
@@ -87,8 +88,17 @@ wine on their volume, in steps of strength (`rates_before_august_2023` and
 and other sparkling fermented drinks above 5.5% had rates of their own, so supply
 `wine_sparkling_share` and `other_fermented_sparkling_share`, default zero. The
 reduced beer rates for small breweries are excluded. The HMRC table of historic
-rates is the source for charging beer above 22% as spirits; cider of 8.5% or more
-is charged as made-wine, as it is outside HMRC's cider bands.
+rates is the source for charging beer above 22% as spirits.
+
+What counts as cider or another kind of drink comes from section 44 and Schedule 6
+of the 2023 Act: nothing is charged at 1.2% or less, cider ends below 8.5%, and a
+fermented drink that is not beer, cider, wine or spirits is an "other fermented
+product", which HMRC's table says was "previously known as made wine". HMRC's
+[paper on the reform](https://www.gov.uk/government/publications/reform-of-alcohol-duty-rates-and-reliefs/reform-of-alcohol-duty-and-reliefs)
+says that these definitions replaced the 1979 Act's "without being amended", so the
+model applies them before August 2023 too: a drink fermented from apples or pears of
+8.5% or more pays the made-wine rates. HMRC's table also ends the cider bands below
+8.5%.
 
 The result `alcohol_duty` sums the six product-duty outputs. In 2026/27,
 100 litres of 5% beer gives £113.80 with no draught relief, or £98.03 when all of

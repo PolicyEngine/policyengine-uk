@@ -3,6 +3,11 @@
 The Alcoholic Liquor Duties Act 1979 charged beer and spirits on the alcohol in
 them, and cider and wine on their volume, in steps of strength. Finance (No. 2)
 Act 2023 replaced it. Each function returns pounds per litre of drink.
+
+What counts as beer, cider, wine or spirits comes from section 44 and Schedule 6
+of the 2023 Act, which HMRC's paper on the reform says replaced the 1979 Act's
+definitions without amending them: nothing is charged at 1.2% or less, and cider
+ends below 8.5%.
 """
 
 from policyengine_core.model_api import select, where
@@ -85,7 +90,9 @@ def old_wine_duty(rates, p, abv, sparkling_share):
 
 
 def old_cider_duty(rates, p, abv, sparkling):
-    """Section 62(1A). From 8.5% the drink is not cider but made-wine."""
+    """Section 62(1A). From 8.5% the drink is not cider but a fermented drink of
+    another kind (2023 Act, Schedule 6, paragraphs 5(d) and 12), then called
+    made-wine."""
     limits = p.strength_limits_before_august_2023
     if sparkling:
         per_hectolitre = where(

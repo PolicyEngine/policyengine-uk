@@ -1,4 +1,4 @@
-description: Strength from which a drink is charged as made-wine and not as cider, before 1 August 2023.
+description: Strength from which a drink fermented from apples or pears is charged as made-wine and not as cider, before 1 August 2023. The definitions in Finance (No. 2) Act 2023, Schedule 6, end cider below 8.5% and put other fermented drinks, then called made-wine, in a class of their own. HMRC's paper on that Act says that they replaced the earlier definitions without amending them, and its table of historic rates ends the cider bands below 8.5%.
 values:
   '2015-03-23': 0.085
 metadata:
@@ -6,7 +6,9 @@ metadata:
   period: year
   label: Strength from which a drink is charged as made-wine and not as cider before August 2023
   reference:
-  - title: Alcoholic Liquor Duties Act 1979, section 62(1A)
-    href: https://www.legislation.gov.uk/ukpga/1979/4/section/62/2023-04-06
+  - title: Finance (No. 2) Act 2023, Schedule 6, paragraphs 5(d) and 12
+    href: https://www.legislation.gov.uk/ukpga/2023/30/schedule/6
+  - title: HMRC, Reform of Alcohol Duty and reliefs (definitions replaced without being amended)
+    href: https://www.gov.uk/government/publications/reform-of-alcohol-duty-rates-and-reliefs/reform-of-alcohol-duty-and-reliefs
   - title: HMRC historic Alcohol Duty rates
     href: https://www.gov.uk/government/statistics/alcohol-bulletin/alcohol-bulletin-historic-duty-rates
