@@ -95,6 +95,18 @@ def test_neighbours_course_leaves_child_benefit_alone():
     ]
 
 
+def test_an_earlier_enrolment_next_door_leaves_school_age_alone():
+    # In primary school at 8 this year, not the stage of the year next door
+    # was given.
+    home = family(2026)
+    home["people"]["child"] = {"age": {2024: 6, 2026: 8}}
+    simulation = simulate(2026, home, neighbour(current_education={2024: "TERTIARY"}))
+    assert simulation.calculate("current_education", 2026)[3:].tolist() == [
+        "PRIMARY",
+        "TERTIARY",
+    ]
+
+
 def test_neighbours_health_input_leaves_the_health_element_alone():
     # An existing claimant's health element is £429.80 a month in 2026-27.
     ill = family(2026, is_disabled_for_benefits=True)
