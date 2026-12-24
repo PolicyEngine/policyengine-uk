@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 
 
 class uc_national_insurance_on_earnings(Variable):
@@ -23,10 +24,11 @@ class uc_national_insurance_on_earnings(Variable):
             href="https://www.legislation.gov.uk/uksi/2013/376/regulation/57",
         ),
     ]
-    adds = [
-        "ni_class_1_employee",
-        "ni_class_2",
-        "ni_class_4",
-    ]
-    # Not on carried interest, which is not counted as earnings.
-    subtracts = ["ni_class_4_on_carried_interest"]
+
+    def formula(person, period, parameters):
+        without = assessed_without_carried_interest(
+            person, period, "uc_national_insurance_on_earnings"
+        )
+        if without is not None:
+            return without
+        return add(person, period, ["ni_class_1_employee", "ni_class_2", "ni_class_4"])
