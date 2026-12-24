@@ -257,10 +257,11 @@ class housing_benefit_applicable_income(Variable):
         "Britain, the model can use reported payroll tax for the pay of a "
         "person with no self-employment income. The report is limited to "
         "their earnings after Class 1 National Insurance and the pension "
-        "deduction. The model then adds the estimated tax that their other "
-        "counted income adds on top of the pay. It leaves out tax on "
-        "uncounted income, and charges such as the High Income Child "
-        "Benefit Charge."
+        "deduction. Their other counted income then bears the rest of the "
+        "tax due on both, but no less than its tax without the pay and no "
+        "more than the tax it adds on top of the pay. The regulations do not "
+        "prescribe this split. The model leaves out tax on uncounted income, "
+        "and charges such as the High Income Child Benefit Charge."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
