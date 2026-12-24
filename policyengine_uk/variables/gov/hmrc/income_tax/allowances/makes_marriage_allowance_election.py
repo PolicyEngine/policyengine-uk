@@ -9,6 +9,7 @@ from policyengine_uk.utils.income_tax import (
     statutory_marriage_allowance_value,
 )
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
+from policyengine_uk.utils.unrelated_inputs import unrelated_rows
 
 # The election is weighed on income tax before the winter fuel payment charge.
 # The charge is Step 7 tax on a person whose own total income (ITA 2007 s.23
@@ -177,7 +178,14 @@ def holds(branch, variable, period, value):
     """Whether ``branch`` holds ``value``, bit for bit, for the variable and
     period."""
     current = branch.get_array(variable, period)
-    return current is not None and same_bits(current, value)
+    if current is None:
+        return False
+    # An input keeps its default in the rows of households it was not given
+    # for, which the branch works out as the simulation does.
+    missing = unrelated_rows(branch.get_holder(variable), period, branch.branch_name)
+    if missing is not None:
+        current, value = current[~missing], np.asanyarray(value)[~missing]
+    return same_bits(current, value)
 
 
 def same_bits(a, b):

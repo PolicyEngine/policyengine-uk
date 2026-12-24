@@ -1,0 +1,268 @@
+"""An input given to one household leaves other households' results alone.
+
+policyengine-core stores an input as one array, with the variable's default
+for everyone it was not given for. Each test puts a household beside an
+unrelated one that is given an input, and compares it with the same household
+simulated alone or with amounts worked out by hand.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
+
+
+def family(year, region="NORTH_EAST", **parent):
+    """A parent, a partner and children of 17 and 8 renting privately."""
+    return {
+        "people": {
+            "parent": {"age": 40, "employment_income": 24_000, **parent},
+            "partner": {"age": 38, "employment_income": 13_000},
+            "teenager": {"age": 17},
+            "child": {"age": 8},
+        },
+        "benunits": {"family": {}},
+        "household": {"region": region, "rent": 7_200, "council_tax": 1_400},
+    }
+
+
+def neighbour(benunit=None, household=None, **person):
+    return {
+        "people": {"neighbour": {"age": 45, **person}},
+        "benunits": {"neighbour_family": benunit or {}},
+        "household": {"region": "LONDON", **(household or {})},
+    }
+
+
+def simulate(year, *homes, **options):
+    situation = {"people": {}, "benunits": {}, "households": {}}
+
+    def dated(inputs):
+        return {
+            name: value if isinstance(value, dict) else {year: value}
+            for name, value in inputs.items()
+        }
+
+    for number, home in enumerate(homes):
+        members = list(home["people"])
+        for name, inputs in home["people"].items():
+            situation["people"][name] = dated(inputs)
+        ((name, inputs),) = home["benunits"].items()
+        situation["benunits"][name] = {"members": members, **dated(inputs)}
+        situation["households"][f"home_{number}"] = {
+            "members": members,
+            **dated(home["household"]),
+        }
+    return Simulation(situation=situation, **options)
+
+
+OUTPUTS = (
+    "current_education",
+    "child_benefit",
+    "universal_credit",
+    "income_tax",
+    "national_insurance",
+    "household_benefits",
+    "household_tax",
+    "household_net_income",
+)
+
+
+def assert_same_first_home(alone, beside, year, outputs=OUTPUTS):
+    for name in outputs:
+        expected = np.asarray(alone.calculate(name, year))
+        actual = np.asarray(beside.calculate(name, year))[: len(expected)]
+        if expected.dtype.kind == "f":
+            assert actual == pytest.approx(expected, abs=0.01), name
+        else:
+            assert (actual == expected).all(), name
+
+
+def test_neighbours_course_leaves_child_benefit_alone():
+    # The 17-year-old is at school by age. 2026-27: £27.05 a week for the
+    # eldest child and £17.90 for the other, for 52 weeks.
+    simulation = simulate(2026, family(2026), neighbour(current_education="TERTIARY"))
+    assert simulation.calculate("child_benefit", 2026).tolist() == pytest.approx(
+        [(27.05 + 17.90) * 52, 0], abs=0.01
+    )
+    assert simulation.calculate("current_education", 2026).tolist() == [
+        "NOT_IN_EDUCATION",
+        "NOT_IN_EDUCATION",
+        "POST_SECONDARY",
+        "PRIMARY",
+        "TERTIARY",
+    ]
+
+
+def test_neighbours_health_input_leaves_the_health_element_alone():
+    # An existing claimant's health element is £429.80 a month in 2026-27.
+    ill = family(2026, is_disabled_for_benefits=True)
+    simulation = simulate(2026, ill, neighbour(uc_limited_capability_for_WRA=False))
+    assert simulation.calculate("uc_LCWRA_element", 2026).tolist() == pytest.approx(
+        [429.80 * 12, 0], abs=0.01
+    )
+
+
+GIVEN = {
+    "zero tax": dict(income_tax=0),
+    "negative tax": dict(income_tax=-500),
+    "allowance": dict(personal_allowance=1_000),
+    "study": dict(current_education="TERTIARY", in_HE=True),
+    "false flag": dict(is_disabled_for_benefits=False),
+    "family total": dict(benunit=dict(universal_credit=100, child_benefit=0)),
+    "household total": dict(household=dict(household_benefits=0, council_tax_band="H")),
+}
+
+
+@pytest.mark.parametrize("year", [2015, 2019, 2023, 2026])
+@pytest.mark.parametrize(
+    "region", ["NORTH_EAST", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+)
+def test_first_home_is_the_same_beside_every_neighbour(year, region):
+    home = family(year, region)
+    alone = simulate(year, home)
+    everything = {}
+    for given in GIVEN.values():
+        everything.update(given)
+    assert_same_first_home(alone, simulate(year, home, neighbour(**everything)), year)
+
+
+@pytest.mark.parametrize("given", GIVEN.values(), ids=GIVEN)
+def test_first_home_is_the_same_beside_one_input(given):
+    home = family(2026)
+    assert_same_first_home(
+        simulate(2026, home), simulate(2026, home, neighbour(**given)), 2026
+    )
+
+
+def test_neighbour_keeps_the_entered_value():
+    simulation = simulate(2026, family(2026), neighbour(income_tax=-500))
+    # (£24,000 - £12,570) x 20% for the parent and (£13,000 - £12,570) x 20%
+    # for the partner.
+    assert simulation.calculate("income_tax", 2026).tolist() == pytest.approx(
+        [2_286, 86, 0, 0, -500]
+    )
+    assert simulation.calculate("tax", 2026)[4] == pytest.approx(-500)
+
+
+def test_someone_left_out_in_the_same_household_keeps_the_default():
+    # As for the household simulated alone: the partner has no entered
+    # allowance, so it is nil.
+    home = family(2026, personal_allowance=12_570)
+    alone = simulate(2026, home).calculate("personal_allowance", 2026)
+    beside = simulate(2026, home, neighbour()).calculate("personal_allowance", 2026)
+    assert alone.tolist() == [12_570, 0, 0, 0]
+    assert beside.tolist() == [12_570, 0, 0, 0, 12_570]
+
+
+def test_an_earlier_years_input_still_carries_forward():
+    # care_hours is carried unchanged; a later year given only to the
+    # neighbour does not reset the parent's.
+    home = family(2026, care_hours={2025: 35})
+    simulation = simulate(2026, home, neighbour(care_hours={2026: 10}))
+    assert simulation.calculate("care_hours", 2026).tolist() == [35, 0, 0, 0, 10]
+    assert simulation.calculate("care_hours", 2027).tolist() == [35, 0, 0, 0, 10]
+
+
+def test_two_neighbours_given_different_inputs():
+    home = family(2026)
+    second = neighbour(personal_allowance=0)
+    second["people"] = {"other": second["people"]["neighbour"]}
+    second["benunits"] = {"other_family": {}}
+    simulation = simulate(2026, home, neighbour(income_tax=100), second)
+    assert_same_first_home(simulate(2026, home), simulation, 2026)
+    assert simulation.calculate("income_tax", 2026)[4] == 100
+    assert simulation.calculate("personal_allowance", 2026)[4:].tolist() == [12_570, 0]
+
+
+def test_a_reform_reaches_the_household_given_nothing():
+    reform = {
+        "gov.hmrc.income_tax.allowances.personal_allowance.amount": {
+            "2026-01-01.2026-12-31": 10_000
+        }
+    }
+    simulation = simulate(
+        2026, family(2026), neighbour(personal_allowance=1_000), reform=reform
+    )
+    assert simulation.calculate("personal_allowance", 2026).tolist() == [
+        10_000,
+        10_000,
+        10_000,
+        10_000,
+        1_000,
+    ]
+    # (£24,000 - £10,000) x 20%.
+    assert simulation.calculate("income_tax", 2026)[0] == pytest.approx(2_800)
+
+
+@pytest.mark.parametrize("copy", ["clone", "branch", "itself"])
+def test_a_later_input_recalculates_the_filled_rows(copy):
+    simulation = simulate(2026, family(2026), neighbour(net_income=5_000))
+    assert simulation.calculate("net_income", 2026)[0] == pytest.approx(24_000)
+    changed = {
+        "clone": simulation.clone,
+        "branch": lambda: simulation.get_branch("raise"),
+        "itself": lambda: simulation,
+    }[copy]()
+    changed.set_input("employment_income_before_lsr", 2026, [30_000, 13_000, 0, 0, 0])
+    assert changed.calculate("net_income", 2026).tolist() == pytest.approx(
+        [30_000, 13_000, 0, 0, 5_000]
+    )
+    if copy != "itself":
+        assert simulation.calculate("net_income", 2026)[0] == pytest.approx(24_000)
+
+
+def test_an_array_set_later_covers_everyone():
+    simulation = simulate(2026, family(2026), neighbour(income_tax=100))
+    simulation.set_input("income_tax", 2026, [0, 0, 0, 0, 100])
+    assert simulation.calculate("income_tax", 2026).tolist() == [0, 0, 0, 0, 100]
+
+
+def test_the_entered_value_still_counts_as_supplied():
+    simulation = simulate(2026, family(2026), neighbour(net_income=5_000))
+    person = simulation.populations["person"]
+    period = simulation.get_holder("net_income").get_known_periods()[0]
+    value = simulation.calculate("net_income", 2026)
+    assert is_supplied_input(person, "net_income", period, value)
+    assert supplied_input(person, "net_income", period)[4] == 5_000
+    value = value.copy()
+    value[4] = 1
+    assert not is_supplied_input(person, "net_income", period, value)
+
+
+def test_traced_and_monthly_calculations():
+    simulation = simulate(
+        2026, family(2026), neighbour(ni_class_1_employee={"2026-06": 7}), trace=True
+    )
+    # One month: (£2,000 - £1,048) x 8%.
+    assert simulation.calculate("ni_class_1_employee", "2026-06").tolist() == (
+        pytest.approx(
+            [(2_000 - 1_047.5) * 0.08, (13_000 / 12 - 1_047.5) * 0.08, 0, 0, 7],
+            abs=0.05,
+        )
+    )
+
+
+def test_axes_repeat_the_record():
+    situation = {
+        "people": {
+            "a": {"age": {2026: 40}},
+            "b": {"age": {2026: 40}, "personal_allowance": {2026: 5}},
+        },
+        "benunits": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+        "households": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+        "axes": [
+            [
+                {
+                    "name": "employment_income",
+                    "count": 3,
+                    "min": 0,
+                    "max": 2,
+                    "period": 2026,
+                }
+            ]
+        ],
+    }
+    allowance = Simulation(situation=situation).calculate("personal_allowance", 2026)
+    assert allowance.tolist() == [12_570, 5] * 3

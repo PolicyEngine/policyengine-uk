@@ -133,6 +133,15 @@ from policyengine_uk.utils.state_pension import (
     has_reformed_pension_type,
     record_split_omissions,
 )
+from policyengine_uk.utils.unrelated_inputs import (
+    carries_filled_rows,
+    fill_rows,
+    forget_omission,
+    has_omissions,
+    record_unrelated_omissions,
+    unrelated_rows,
+    value_without_input,
+)
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
     STUDENT_LOAN_TAKE_UP,
@@ -1001,6 +1010,7 @@ class Simulation(CoreSimulation):
             getattr(self, "_construction_reform_state", None)
         )
         copy_model_values(self, clone)
+        clone._filling_unrelated_rows = set()
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
         clone._cgt_input_provenance = copy.deepcopy(
             getattr(self, "_cgt_input_provenance", {})
@@ -1198,6 +1208,7 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        forget_omission(self.get_holder(variable), branch, period)
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1764,6 +1775,9 @@ class Simulation(CoreSimulation):
         # defaults there, a value core never stored (a later year holds the
         # input), so its record was never shown; the caller calculated nothing.
         self._forget_cgt_default_records(period=self.default_input_period)
+        # Last, so that building the simulation calculates none of the values
+        # an input was not given for.
+        record_unrelated_omissions(self, situation, builder)
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -2664,7 +2678,54 @@ class Simulation(CoreSimulation):
                         self.calculate(name, source)
                     if split:
                         return self.calculate(variable_name, source)
+        value = self._value_with_unrelated_rows(variable_name, period)
+        if value is not None:
+            return value
         return super()._calculate(variable_name, period)
+
+    def _value_with_unrelated_rows(self, variable_name: str, period: Period):
+        """The input a situation gave some households, with the others' rows
+        worked out as if it had not been entered. None where the engine's own
+        answer stands (see ``policyengine_uk.utils.unrelated_inputs``)."""
+        population = self.get_variable_population(variable_name)
+        holder = population._holders.get(variable_name)
+        if holder is None or not has_omissions(holder):
+            return None
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if (
+            period.unit != variable.definition_period
+            or variable.is_neutralized
+            or self._abolished(variable_name, period)
+        ):
+            return None
+        stored = holder.get_array(period, self.branch_name)
+        missing = unrelated_rows(holder, period, self.branch_name)
+        if stored is not None and missing is None:
+            return None
+        if stored is None and not carries_filled_rows(self, variable, holder, period):
+            return None
+        filling = self.__dict__.setdefault("_filling_unrelated_rows", set())
+        if (variable_name, period) in filling:
+            return None
+        state = self._calculation_start()
+        filling.add((variable_name, period))
+        try:
+            value = value_without_input(self, variable, holder, period)
+        finally:
+            filling.discard((variable_name, period))
+        if value is None:
+            return None
+        if stored is not None:
+            value = fill_rows(missing, value, stored)
+        # The holder keeps the input as entered, so only the fast cache holds
+        # this. What reads it is stored after it, and it can depend on any
+        # input, so a later input drops both.
+        sequence_number = next_sequence_number()
+        holder._record_store(period, sequence_number)
+        self._get_store_history().record_unknown_sources(sequence_number)
+        if hasattr(self, "_fast_cache") and self._may_keep(state):
+            self._fast_cache[(variable_name, period)] = value
+        return value
 
     def calculate(
         self,

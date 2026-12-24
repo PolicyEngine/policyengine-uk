@@ -228,6 +228,11 @@ def _restrict(branch, positions) -> bool:
                 holder._split_omissions = {
                     slot: missing[kept] for slot, missing in omissions.items()
                 }
+            omissions = getattr(holder, "_unrelated_omissions", None)
+            if omissions:
+                holder._unrelated_omissions = {
+                    slot: missing[kept] for slot, missing in omissions.items()
+                }
             # The branch's arrays are its own copies now, not views of its
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
