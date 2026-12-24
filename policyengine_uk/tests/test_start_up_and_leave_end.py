@@ -1,6 +1,6 @@
 """Start-up periods, adoption and leave apply to the year entered (#3286).
 
-They last about a year at most: 12 months for a Universal Credit start-up period
+They last a year or two at most: 12 months for a Universal Credit start-up period
 (SI 2013/376 regulation 63) and for an adopter (regulation 89(1)(d)), and 12
 months and three declarations for Tax-Free Childcare (SI 2015/448 regulation 11).
 
