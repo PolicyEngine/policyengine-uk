@@ -49,11 +49,24 @@ claimant where the partner can't be part of the claim
 (`uc_is_ineligible_partner`). It measures a child's age
 on 15 January, the middle of the winter.
 
-Where both members of a couple report income-related Employment and Support
-Allowance, the model takes the award to belong to the one who can be its
-claimant: under pensionable age, not in work beyond the permitted limits, and
-with a partner who works less than 24 hours a week. If both can, it counts the
-group of either.
+A couple's income-related Employment and Support Allowance counts the group of
+the member whose award it is. The model takes that to be the member who reports
+it (`esa_income_reported`). Where both report one, or neither does because the
+award was entered for the family (`esa_income`), it is the one who can be the
+claimant. That member is under pensionable age, doesn't work beyond the
+permitted limits, and has a partner who works less than 24 hours a week or is a
+carer (`is_carer_for_benefits`), whose hours don't count. If that leaves both
+members, or neither, the group of either counts where both report an award. An
+award entered for the family then goes to the head of the benefit unit, or else
+the elder. A member whose own award has ended (`esa_income_report_closed`) comes
+after one whose award hasn't. The model doesn't use contributory Employment and
+Support Allowance (`esa_contrib`) to decide whose an entered award is.
+
+With no support group entered (`esa_includes_support_component`), the model puts
+the person who has the award in it. It can't do that where the family's award is
+entered as an amount while someone outside the couple reports an award of their
+own, or where only `claimant_or_partner_esa_income` is entered, so enter the
+support group in those cases.
 
 The model leaves out:
 
