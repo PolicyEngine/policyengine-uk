@@ -61,7 +61,8 @@ def test_later_thresholds_take_the_year_before_s_rpi_rounded_up(plan, first_rise
         unrounded = threshold(f"{year - 1}-04-30") * (1 + RPI(f"{year - 1}-01-01"))
         value = threshold(f"{year}-04-30")
         assert value % 5 == 0
-        # Up to £5 above, less the index's own rounding.
+        # Up to £5 above. The index keeps five decimals, so an amount within a
+        # few pence of a multiple of £5 can land one step either side.
         assert -0.5 < value - unrounded < 5.5, (plan, year)
 
 
@@ -74,7 +75,7 @@ def test_plan_2_stays_at_29_385_to_april_2030():
 
 @pytest.mark.parametrize("year", [2026, 2027, 2028])
 def test_postgraduate_borrower_on_30_000(year):
-    """6% x (30,000 - 21,000) = 540 in every year (was 485.57 in 2027-28)."""
+    """6% x (30,000 - 21,000) = 540 in each year (was 485.57 in 2027-28)."""
     assert repayments(year, ("POSTGRADUATE", 30_000)) == pytest.approx([540], abs=0.01)
 
 
@@ -110,11 +111,12 @@ def test_nothing_is_due_at_the_threshold_or_below():
         ("PLAN_4", 35_185),
         ("POSTGRADUATE", 21_000),
         ("POSTGRADUATE", 0),
+        ("PLAN_1", -5_000),
         ("PLAN_1", 28_105),
         ("POSTGRADUATE", 21_100),
     )
     # The last two are £100 over: 9% and 6% of £100.
-    assert amounts == pytest.approx([0, 0, 0, 0, 0, 9, 6], abs=0.01)
+    assert amounts == pytest.approx([0, 0, 0, 0, 0, 0, 9, 6], abs=0.01)
 
 
 def test_2026_27_is_unchanged():
