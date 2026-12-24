@@ -2103,9 +2103,9 @@ def test_search_finds_the_share_at_the_limit_less_the_room():
     )
     assert sim.calculate("meets_marriage_allowance_income_conditions", year)[0]
     to_savings = sim.calculate("received_allowances_savings_income", year)[0]
-    # £31,092 less five 32-bit steps above £65,536 (3.90625p) is £31,091.9609375 of
-    # property income. The other £1,000.0290625 of the £32,091.99 is savings.
-    assert to_savings == pytest.approx(21_500 - 1_000.0290625, abs=0.004)
+    # £31,092 less £0.0387 of room is £31,091.9613 of property income. The other
+    # £1,000.0287 of the £32,091.99 is savings.
+    assert to_savings == pytest.approx(21_500 - 1_000.0287, abs=0.004)
     property_left = sim.calculate("non_savings_income_after_allowances", year)[0]
     assert property_left == pytest.approx(31_092 - 0.0387, abs=0.01)
 

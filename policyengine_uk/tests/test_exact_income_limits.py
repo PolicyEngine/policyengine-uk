@@ -215,6 +215,44 @@ def test_an_income_built_from_two_inputs_counts_to_the_penny():
     )
 
 
+def test_allowances_and_rent_a_room_leave_the_exact_limit():
+    # Receipts of £48,620.51 less a profit of £47,883.58 are £736.93 of expenses,
+    # so the £1,000 allowance takes £263.07 more: £12,000 + £47,883.58 - £263.07
+    # - £997.82 of earlier losses + £41,377.31 = £100,000.
+    # Room receipts of £19,923.74 are £12,423.74 over £7,500: £14,676.67 +
+    # £42,291.42 + £12,423.74 + £30,608.17 = £100,000.
+    families = [
+        (
+            [
+                {
+                    "employment_income": 12_000,
+                    "self_employment_income": 47_883.58,
+                    "self_employment_gross_receipts": 48_620.51,
+                    "loss_relief": 997.82,
+                    "private_pension_income": 41_377.31,
+                },
+                CHILD,
+            ],
+            {},
+        ),
+        (
+            [
+                {
+                    "employment_income": 14_676.67,
+                    "property_income": 42_291.42,
+                    "rent_a_room_receipts": 19_923.74,
+                    "private_pension_income": 30_608.17,
+                },
+                CHILD,
+            ],
+            {},
+        ),
+    ]
+    simulation = simulate(2025, families)
+    income = of_first_members(simulation, "adjusted_net_income", 2025, families)
+    np.testing.assert_array_equal(income, [100_000, 100_000])
+
+
 def test_a_reformed_limit_holds_at_the_exact_amount():
     reform = Reform.from_dict(
         {
