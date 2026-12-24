@@ -112,12 +112,14 @@ def _abolished(simulation, name, period) -> bool:
         return False
 
 
-def record_split_omissions(person, situation, builder):
+def record_split_omissions(
+    person, situation, builder, names=(FLAT_SHARE, ADDON_WEEKLY_BASE)
+):
     """Keep the row information lost when Core fills other people with zero."""
     people = situation.get("people", {})
     if len(people) < 2:
         return
-    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+    for name in names:
         if name not in builder.input_buffer:
             continue
         supplied = {}
@@ -132,7 +134,11 @@ def record_split_omissions(person, situation, builder):
                     # month:2024-01:12 replaces the whole array for 2024,
                     # so earlier people's amounts for that year are lost.
                     key = str(period_(when))
-                    if str(when) != key and supplied.get(key, set()) - {row}:
+                    if (
+                        name in SPLIT_INPUTS
+                        and str(when) != key
+                        and supplied.get(key, set()) - {row}
+                    ):
                         raise ValueError(
                             f"{name} for {person_id} is given for {when}, "
                             f"which is stored as {key}. Core then discards "
