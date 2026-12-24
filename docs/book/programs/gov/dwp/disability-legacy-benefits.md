@@ -5,7 +5,7 @@ the current PIP (see [PIP point system](./pip-points-plan.md)):
 
 - **Disability Living Allowance (DLA)** — closed to new working-age
   claims in April 2013 but still paid to existing recipients and to
-  children under 16.
+  children under 16 outside Scotland.
 - **Severe Disablement Allowance (SDA)** — closed to new claims in
   April 2001 and replaced by Incapacity Benefit / ESA / Universal Credit;
   legacy recipients continue to receive it.

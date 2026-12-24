@@ -124,7 +124,8 @@ November in 2026), but the payment is a flat annual amount with no
 weather trigger. The model has it:
 
 - `winter_heating_payment` (BenUnit, YEAR) tests the benefit conditions
-  and residence in Scotland itself and pays the amount. Phase 1 can share
+  and residence in Scotland itself and pays the amount. The mortgage interest and ESA work-related
+  activity group routes come from inputs that default to false. Phase 1 can share
   its benefit tests, adding Cold Weather Payment's care-home and
   England-and-Wales conditions.
 - `gov.social_security_scotland.winter_heating_payment.amount` is the

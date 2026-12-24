@@ -29,7 +29,10 @@ WTC was paid to working-age adults whose hours and income met the
 eligibility test. PolicyEngine computes it via `wtc_entitlement`, which
 is the **maximum WTC amount** minus the shared `tax_credits_reduction`
 from the means test, gated by `would_claim_WTC` and by a reported award
-(`is_WTC_eligible` needs a positive `working_tax_credit_reported`).
+(`is_WTC_eligible` needs a positive `working_tax_credit_reported`). A
+Universal Credit claim ends the award, unless every claimant has reached
+the Pension Credit qualifying age. `would_claim_uc` defaults to true, so
+set it to false in a hand-entered household on tax credits.
 
 ### Elements (`gov.dwp.tax_credits.working_tax_credit.elements`)
 
@@ -73,7 +76,8 @@ The reported-award, migration, take-up and scheme-closure rules remain separate.
 CTC supported families with children regardless of whether anyone in the
 benunit worked. PolicyEngine computes it via `ctc_entitlement`, gated by
 `would_claim_CTC` and by a reported award (`is_CTC_eligible` needs a
-positive `child_tax_credit_reported`).
+positive `child_tax_credit_reported`). A Universal Credit claim ends the
+award.
 
 ### Elements (`gov.dwp.tax_credits.child_tax_credit.elements`)
 
