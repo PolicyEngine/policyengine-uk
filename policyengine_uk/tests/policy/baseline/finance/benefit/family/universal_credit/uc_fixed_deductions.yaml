@@ -332,3 +332,37 @@
     claims_universal_credit: true
     uc_deductions: 1_014.546
     universal_credit: 20_262.854
+
+- name: A last resort deduction sits on top of a capped advance
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6_000
+    uc_advance_repayment_amount: 900
+    uc_latent_deduction_rate: 0.3
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 440
+  output:
+    # The 15% cap cuts the £900 to 15% x £440 x 12 = £792. 5% x £440 x 12 = £264
+    # comes on top.
+    uc_deductions: 1_056
+
+- name: A higher allowance raises an advance repayment only to the amount due
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    would_claim_uc: true
+    universal_credit_pre_benefit_cap: 6_000
+    uc_advance_repayment_amount: 800
+    uc_latent_deduction_rate: 0.15
+    uc_has_deduction: true
+    uc_deduction_combination: ADVANCE_ONLY
+    gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD: 460
+  output:
+    # At £400.14 a month the 15% cap is £720.25. At £460 it is £828, more than
+    # the £800 due.
+    uc_deductions: 800
