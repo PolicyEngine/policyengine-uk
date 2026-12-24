@@ -321,7 +321,7 @@ from policyengine_uk.utils.income_tax import (
     income_tax_base,
     listed_statutory_marriage_allowance_value,
     scottish_property_tax_scale,
-    scottish_rates_on_uk_limits,
+    scottish_rate_changes_2016_17,
     statutory_marriage_allowance_value,
     uses_scottish_income_tax,
     uses_scottish_rates_on_uk_limits,
@@ -468,6 +468,15 @@ def _tax(income, schedule):
     return sum(step * np.maximum(income - t, 0) for t, step in zip(thresholds, steps))
 
 
+# The points a reform adds to a person's basic, higher and additional rates in
+# 2016-17, nil for anyone but a Scottish taxpayer.
+SCOTTISH_CHANGES = (
+    "scottish_basic_rate_change",
+    "scottish_higher_rate_change",
+    "scottish_additional_rate_change",
+)
+
+
 def _inputs(person, period, income_tax):
     """The amounts the tax on a share depends on, one float64 value a person."""
 
@@ -508,6 +517,14 @@ def _inputs(person, period, income_tax):
     # election has been evaluated. Only a proposed or actual transfer enters
     # the tax objective through marriage_allowance_reduction_at_stake.
     spouse = person("is_marriage_allowance_spouse", period)
+    # In 2016-17 a Scottish taxpayer's rates differ from the UK ones only by
+    # what a reform adds to them.
+    on_uk_limits = np.asarray(uses_scottish_rates_on_uk_limits(person, period))
+    scottish_changes = (
+        scottish_rate_changes_2016_17(person, period)
+        if on_uk_limits.any()
+        else (0, 0, 0)
+    )
     candidate = np.zeros_like(spouse)
     if (
         spouse.any()
@@ -532,9 +549,10 @@ def _inputs(person, period, income_tax):
         earned_exclusions=earned_exclusions,
         gift=values("gift_aid_grossed_up"),
         scottish=np.asarray(uses_scottish_income_tax(person, period)),
-        scottish_on_uk_limits=np.asarray(
-            uses_scottish_rates_on_uk_limits(person, period)
-        ),
+        **{
+            name: change * on_uk_limits
+            for name, change in zip(SCOTTISH_CHANGES, scottish_changes)
+        },
         welsh=np.asarray(uses_welsh_income_tax(person, period)),
         savings_allowance=values("savings_allowance"),
         marriage_allowance_reduction=statutory_values(
@@ -607,17 +625,18 @@ def _build(inputs, income_tax):
                 for welsh_step, uk_step in zip(welsh_schedule[1], uk_schedule[1])
             ],
         )
-    scottish_on_uk_limits = columns.get(
-        "scottish_on_uk_limits", np.zeros_like(savings, dtype=bool)
-    )
-    if scottish_on_uk_limits.any():
-        # The limits are the UK ones, so only the rate steps differ.
-        scottish_steps = _schedule(scottish_rates_on_uk_limits(rates), gift)[1]
+    changes = [columns.get(name, np.zeros_like(savings)) for name in SCOTTISH_CHANGES]
+    if any(change.any() for change in changes):
+        # The limits are the UK ones, so only the rate steps differ. The last
+        # change also applies to the model's optional extra bracket.
+        changes = [changes[min(i, 2)] for i in range(len(uk_schedule[1]))]
         uk_schedule = (
             uk_schedule[0],
             [
-                np.where(scottish_on_uk_limits, scottish_step, uk_step)
-                for scottish_step, uk_step in zip(scottish_steps, uk_schedule[1])
+                step + change - below
+                for step, change, below in zip(
+                    uk_schedule[1], changes, [np.zeros_like(savings), *changes]
+                )
             ],
         )
     c = SimpleNamespace(
