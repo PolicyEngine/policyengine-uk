@@ -31,6 +31,7 @@ AVAILABLE = PREFIX + "eligibility_available"
 ELIGIBLE = PREFIX + "statutory_eligible"
 YES = "ELIGIBLE_IN_SUPPORTED_COMPONENT"
 NO = "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"
+INVALID = "INVALID_FACTS"
 
 # Source: Schedule 35B insertion annotation: paragraphs 2–10,14,15 applied
 # from 1 September 2007; the remaining routes applied from 1 September 2008.
@@ -324,6 +325,113 @@ def test_the_school_age_certificate_must_fit_the_birth_date(
     facts = _within_walking_distance(walking_distance=4)
     facts |= {ASSESSMENT: assessment, BIRTH: birth, CSA: certificate}
     _assert_status(Simulation(situation=_situation(facts)), expected)
+
+
+# Assessment date, birth date, and the status with a YES and with a NO. The last
+# Friday in June was 27 June in 2025 and is 26 June in 2026.
+SCHOOL_AGE_DATES = [
+    # Compulsory school age starts on or after the fifth birthday.
+    ("2026-03-30", "2021-01-01", INVALID, NO),  # Five, and starts the next day
+    ("2026-03-31", "2021-01-01", YES, INVALID),
+    ("2026-03-30", "2021-03-31", INVALID, NO),  # Five the next day, and starts then
+    ("2026-03-31", "2021-03-31", YES, INVALID),
+    ("2026-06-15", "2021-06-15", INVALID, NO),  # Five that day, starts 31 August
+    ("2026-08-30", "2021-04-01", INVALID, NO),
+    ("2026-08-31", "2021-04-01", YES, INVALID),
+    ("2026-12-30", "2021-09-01", INVALID, NO),
+    ("2026-12-31", "2021-09-01", YES, INVALID),
+    # It ends with the last Friday in June.
+    ("2026-06-15", "2011-06-15", YES, INVALID),  # 15 that day
+    ("2026-06-15", "2010-06-15", YES, INVALID),  # 16 that day, so ends 26 June
+    ("2026-06-26", "2010-06-26", YES, INVALID),  # 16 on the leaving date
+    ("2026-06-27", "2010-06-26", INVALID, NO),
+    ("2026-06-26", "2010-07-31", YES, INVALID),  # 16 before the school year begins
+    ("2026-06-27", "2010-07-31", INVALID, NO),
+    ("2026-01-05", "2009-07-31", INVALID, NO),  # Ended 27 June 2025
+    ("2026-06-26", "2009-10-01", YES, INVALID),  # 16 after the school year began
+    ("2026-06-27", "2009-10-01", INVALID, NO),
+    # 16 in August or September: a school year begins with the first term after
+    # July (s. 579), so the school's term dates decide between two Junes.
+    ("2026-06-26", "2010-08-31", YES, INVALID),
+    ("2026-06-27", "2010-08-31", YES, NO),
+    ("2026-06-26", "2009-08-31", YES, NO),
+    ("2026-06-27", "2009-08-31", INVALID, NO),
+    ("2026-06-26", "2009-09-01", YES, NO),
+    ("2026-06-27", "2009-09-01", INVALID, NO),
+]
+
+
+@pytest.mark.parametrize("certificate, column", [("YES", 2), ("NO", 3)])
+def test_the_school_age_certificate_is_checked_to_the_day(certificate, column):
+    # Each child lives four miles from school, over the ordinary limit at any age.
+    people = {
+        f"child_{i}": {
+            name: {2026: value}
+            for name, value in (
+                _within_walking_distance(walking_distance=4)
+                | {ASSESSMENT: row[0], BIRTH: row[1], CSA: certificate}
+            ).items()
+        }
+        for i, row in enumerate(SCHOOL_AGE_DATES)
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"benunit": {"members": list(people)}},
+            "households": {"household": {"members": list(people)}},
+        }
+    )
+    actual = dict(zip(SCHOOL_AGE_DATES, simulation.calculate(STATUS, 2026)))
+    assert actual == {row: row[column] for row in SCHOOL_AGE_DATES}
+
+
+POSITIVE_MOBILITY = "ABLE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY"
+POSITIVE_SAFETY = "UNSAFE_EVEN_ACCOMPANIED_NO_REASONABLE_SAFE_ALTERNATIVE"
+
+
+@pytest.mark.parametrize(
+    "facts, unknown, invalid",
+    [
+        # Within three miles the mobility route applies, and beyond it the
+        # ordinary one, so every distance gives the same answer.
+        (_within_walking_distance(mobility_assessment=POSITIVE_MOBILITY), YES, YES),
+        (_within_walking_distance(route_safety=POSITIVE_SAFETY), YES, YES),
+        # With boarding arranged, only a child within three miles is eligible.
+        (
+            _within_walking_distance(
+                route_safety=POSITIVE_SAFETY, suitable_boarding_arrangements="YES"
+            ),
+            "MISSING_FACTS",
+            INVALID,
+        ),
+        # With low income as well, over two miles is enough at 12 by the
+        # three-nearest-schools route, so boarding doesn't matter.
+        (
+            _within_walking_distance(
+                route_safety=POSITIVE_SAFETY,
+                suitable_boarding_arrangements="YES",
+                financial_basis="TARGETED_FSM_512ZB4",
+            ),
+            YES,
+            YES,
+        ),
+        # Without a mobility or route problem the distance decides.
+        (_within_walking_distance(), "MISSING_FACTS", INVALID),
+        # No route applies at any distance.
+        (_within_walking_distance(qualifying_school="NO"), NO, NO),
+    ],
+    ids=["mobility", "route", "boarding", "low income", "neither", "no school"],
+)
+def test_a_distance_that_cannot_change_the_answer_is_not_needed(
+    facts, unknown, invalid
+):
+    simulation = Simulation(situation=_situation(facts))
+    for distance in (-1, -2, 0, 3, 3.00001, 4):
+        simulation.set_input(WALK, 2026, np.array([distance], dtype=float))
+        if distance in (-1, -2):
+            _assert_status(simulation, unknown if distance == -1 else invalid)
+        elif unknown in (YES, NO):
+            _assert_status(simulation, unknown)
 
 
 @pytest.mark.parametrize(

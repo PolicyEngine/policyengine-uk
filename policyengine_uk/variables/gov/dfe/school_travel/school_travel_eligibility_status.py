@@ -64,15 +64,10 @@ class school_travel_eligibility_status(Variable):
             p.walking_distance_at_or_above_age_boundary,
         )
         common = all_facts(
-            compulsory_school_age_fact(csa, age),
+            compulsory_school_age_fact(csa, assessment, birth),
             certified_fact(school, school.possible_values.YES),
         )
         no_nearer = certified_fact(nearer, nearer.possible_values.NO)
-        beyond_walking = measured_fact(walking, walking > walking_limit)
-        within_walking = measured_fact(walking, walking <= walking_limit)
-        beyond_extended_minimum = measured_fact(
-            walking, walking > p.extended_rights_minimum_walking_distance
-        )
         primary_age = where(
             (age >= p.walking_distance_age_boundary)
             & (age < p.extended_rights_secondary_age),
@@ -94,62 +89,86 @@ class school_travel_eligibility_status(Variable):
             [TRUE, FALSE, FALSE, UNKNOWN],
             default=INVALID,
         )
-        ordinary = all_facts(
-            common,
-            beyond_walking,
-            no_nearer,
-            certified_fact(boarding, boarding.possible_values.NO),
+        extended_minimum = p.extended_rights_minimum_walking_distance
+
+        def eligible_at(walking):
+            """Combine the six routes for one walking distance per person."""
+            beyond_walking = measured_fact(walking, walking > walking_limit)
+            within_walking = measured_fact(walking, walking <= walking_limit)
+            beyond_extended_minimum = measured_fact(walking, walking > extended_minimum)
+            ordinary = all_facts(
+                common,
+                beyond_walking,
+                no_nearer,
+                certified_fact(boarding, boarding.possible_values.NO),
+            )
+            mobility_route = all_facts(
+                common,
+                within_walking,
+                no_nearer,
+                certified_fact(
+                    mobility,
+                    mobility.possible_values.UNABLE_EVEN_ACCOMPANIED_DUE_TO_SEN_DISABILITY_OR_MOBILITY,
+                    mobility.possible_values.ABLE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY,
+                ),
+            )
+            unsafe_route = all_facts(
+                common,
+                within_walking,
+                no_nearer,
+                certified_fact(
+                    safety,
+                    safety.possible_values.UNSAFE_EVEN_ACCOMPANIED_NO_REASONABLE_SAFE_ALTERNATIVE,
+                    safety.possible_values.SAFE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY,
+                ),
+            )
+            primary = all_facts(
+                common, primary_age, financial_fact, beyond_extended_minimum, no_nearer
+            )
+            secondary = all_facts(
+                common,
+                secondary_age,
+                financial_fact,
+                beyond_extended_minimum,
+                measured_fact(road, road <= p.secondary_maximum_road_distance),
+                measured_fact(
+                    count, count < p.secondary_nearer_school_count_limit, integral=True
+                ),
+            )
+            religion_or_belief = all_facts(
+                common,
+                secondary_age,
+                financial_fact,
+                beyond_extended_minimum,
+                measured_fact(road, road <= p.religion_or_belief_maximum_road_distance),
+                certified_fact(belief, belief.possible_values.YES),
+                certified_fact(nearer_belief, nearer_belief.possible_values.NO),
+            )
+            return any_route(
+                ordinary,
+                mobility_route,
+                unsafe_route,
+                primary,
+                secondary,
+                religion_or_belief,
+            )
+
+        # The routes only compare the distance with the two limits. If a child is
+        # eligible at the lower limit, at the higher one and beyond both, no
+        # distance changes the answer, so a missing or invalid one doesn't matter.
+        higher = np.maximum(walking_limit, extended_minimum)
+        eligible_at_any_distance = np.all(
+            [
+                eligible_at(distance) == TRUE
+                for distance in (
+                    np.minimum(walking_limit, extended_minimum),
+                    higher,
+                    higher + 1,
+                )
+            ],
+            axis=0,
         )
-        mobility_route = all_facts(
-            common,
-            within_walking,
-            no_nearer,
-            certified_fact(
-                mobility,
-                mobility.possible_values.UNABLE_EVEN_ACCOMPANIED_DUE_TO_SEN_DISABILITY_OR_MOBILITY,
-                mobility.possible_values.ABLE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY,
-            ),
-        )
-        unsafe_route = all_facts(
-            common,
-            within_walking,
-            no_nearer,
-            certified_fact(
-                safety,
-                safety.possible_values.UNSAFE_EVEN_ACCOMPANIED_NO_REASONABLE_SAFE_ALTERNATIVE,
-                safety.possible_values.SAFE_ONLY_IF_ACCOMPANIED_AND_PARENT_CANNOT_REASONABLY_ACCOMPANY,
-            ),
-        )
-        primary = all_facts(
-            common, primary_age, financial_fact, beyond_extended_minimum, no_nearer
-        )
-        secondary = all_facts(
-            common,
-            secondary_age,
-            financial_fact,
-            beyond_extended_minimum,
-            measured_fact(road, road <= p.secondary_maximum_road_distance),
-            measured_fact(
-                count, count < p.secondary_nearer_school_count_limit, integral=True
-            ),
-        )
-        religion_or_belief = all_facts(
-            common,
-            secondary_age,
-            financial_fact,
-            beyond_extended_minimum,
-            measured_fact(road, road <= p.religion_or_belief_maximum_road_distance),
-            certified_fact(belief, belief.possible_values.YES),
-            certified_fact(nearer_belief, nearer_belief.possible_values.NO),
-        )
-        result = any_route(
-            ordinary,
-            mobility_route,
-            unsafe_route,
-            primary,
-            secondary,
-            religion_or_belief,
-        )
+        result = where(eligible_at_any_distance, TRUE, eligible_at(walking))
         assessment_missing = assessment == marker
         birth_missing = birth == marker
         unsupported_context = (
