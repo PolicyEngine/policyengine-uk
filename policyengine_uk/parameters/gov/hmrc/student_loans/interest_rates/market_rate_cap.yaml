@@ -1,0 +1,33 @@
+description: Highest interest rate on Plan 2, Plan 5 and Postgraduate loans while comparable market rates are lower than the rate the regulations would otherwise set.
+values:
+  0001-01-01: .inf
+  2021-07-01: 0.053
+  2021-09-01: 0.042
+  2021-10-01: 0.041
+  2022-01-01: 0.044
+  2022-03-01: .inf
+  2022-09-01: 0.063
+  2022-12-01: 0.065
+  2023-03-01: 0.069
+  2023-06-01: 0.071
+  2023-09-01: 0.073
+  2023-12-01: 0.075
+  2024-01-01: 0.076
+  2024-03-01: 0.077
+  2024-04-01: 0.078
+  2024-06-01: 0.079
+  2024-08-01: 0.080
+  # No market rate cap has applied since. The cap depends on market rates in the
+  # months before, so none is assumed for later years.
+  2024-09-01: .inf
+metadata:
+  label: Student loan interest market rate cap
+  unit: /1
+  period: year
+  # The interest rate formulas read each month of the tax year.
+  preserve_calendar_dates: true
+  reference:
+    - title: Education (Student Loans) (Repayment) Regulations 2009, regulation 20BA (from December 2023)
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/20BA
+    - title: GOV.UK, How interest is calculated - Plan 2 (previous interest rates)
+      href: https://www.gov.uk/guidance/how-interest-is-calculated-plan-2

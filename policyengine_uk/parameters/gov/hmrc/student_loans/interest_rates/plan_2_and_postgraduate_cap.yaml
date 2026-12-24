@@ -1,0 +1,18 @@
+description: Highest interest rate on Postgraduate loans, and on Plan 2 loans charged more than RPI.
+values:
+  0001-01-01: .inf
+  2026-09-01: 0.06
+  2027-09-01: .inf
+metadata:
+  label: Plan 2 and Postgraduate loan interest cap
+  unit: /1
+  period: year
+  # The interest rate formulas read each month of the tax year.
+  preserve_calendar_dates: true
+  reference:
+    - title: Education (Student Loans) (Repayment) Regulations 2009, regulation 21A(4A) (Plan 2)
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/21A
+    - title: Education (Student Loans) (Repayment) Regulations 2009, regulation 21B(1A) (Postgraduate, called plan 3)
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/21B
+    - title: Education (Student Loans) (Repayment) (Amendment) Regulations 2026
+      href: https://www.legislation.gov.uk/uksi/2026/743

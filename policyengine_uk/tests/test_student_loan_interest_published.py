@@ -1,0 +1,160 @@
+"""Student loan interest rates against the rates charged each month (#3247).
+
+The Student Loans Company publishes each plan's past rates by date:
+
+- https://www.gov.uk/guidance/how-interest-is-calculated-plan-1
+- https://www.gov.uk/guidance/how-interest-is-calculated-plan-2
+- https://www.gov.uk/guidance/how-interest-is-calculated-postgraduate-loan
+- https://www.gov.uk/guidance/how-interest-is-calculated-plan-5
+
+The model's rate for a tax year is the average of the twelve months from April.
+"""
+
+import pytest
+
+from policyengine_uk import Simulation
+
+# Plan 2: the first month of each rate, and the lowest and highest rate charged
+# (per cent). The two are equal while a cap is below RPI.
+PLAN_2_RATES = {
+    "2014-09": (2.5, 5.5),
+    "2015-09": (0.9, 3.9),
+    "2016-09": (1.6, 4.6),
+    "2017-09": (3.1, 6.1),
+    "2018-09": (3.3, 6.3),
+    "2019-09": (2.4, 5.4),
+    "2020-09": (2.6, 5.6),
+    "2021-07": (2.6, 5.3),
+    "2021-09": (1.5, 4.2),
+    "2021-10": (1.5, 4.1),
+    "2022-01": (1.5, 4.4),
+    "2022-03": (1.5, 4.5),
+    "2022-09": (6.3, 6.3),
+    "2022-12": (6.5, 6.5),
+    "2023-03": (6.9, 6.9),
+    "2023-06": (7.1, 7.1),
+    "2023-09": (7.3, 7.3),
+    "2023-12": (7.5, 7.5),
+    "2024-01": (7.6, 7.6),
+    "2024-03": (7.7, 7.7),
+    "2024-04": (7.8, 7.8),
+    "2024-06": (7.9, 7.9),
+    "2024-08": (8.0, 8.0),
+    "2024-09": (4.3, 7.3),
+    "2025-09": (3.2, 6.2),
+}
+# Plans 1 and 4: the rate charged on the 6th of each month from April to March.
+PLAN_1_RATES = {
+    2015: [1.5] * 5 + [0.9] * 7,
+    2016: [0.9] * 5 + [1.25] * 7,
+    2017: [1.25] * 8 + [1.5] * 4,
+    2018: [1.5] * 5 + [1.75] * 7,
+    2019: [1.75] * 12,
+    2020: [1.75] + [1.1] * 11,
+    2021: [1.1] * 10 + [1.25, 1.5],
+    2022: [1.5] * 5 + [2.75, 2.75, 3.25, 4.0, 4.0, 4.5, 5.0],
+    2023: [5.0, 5.25, 5.25, 5.5, 6.0] + [6.25] * 7,
+    2024: [6.25] * 5 + [4.3] * 7,
+    2025: [4.3] * 5 + [3.2] * 7,
+}
+
+
+def published_plan_2(year, highest):
+    months = [f"{year}-{month:02d}" for month in range(4, 13)]
+    months += [f"{year + 1}-{month:02d}" for month in range(1, 4)]
+    rates = [
+        PLAN_2_RATES[max(start for start in PLAN_2_RATES if start <= month)][highest]
+        for month in months
+    ]
+    return sum(rates) / 1200
+
+
+def rate(variable, year, pay=20_000, reform=None):
+    situation = {
+        "people": {"adult": {"age": {year: 30}, "employment_income": {year: pay}}},
+        "benunits": {"benunit": {"members": ["adult"]}},
+        "households": {"household": {"members": ["adult"]}},
+    }
+    return Simulation(situation=situation, reform=reform).calculate(variable, year)[0]
+
+
+@pytest.mark.parametrize("year", range(2015, 2026))
+def test_plan_2_rates_are_the_published_ones(year):
+    # £20,000 is below every lower threshold and £100,000 above every upper one.
+    lowest = rate("plan_2_interest_rate", year)
+    highest = rate("plan_2_interest_rate", year, pay=100_000)
+    assert lowest == pytest.approx(published_plan_2(year, 0), abs=1e-6)
+    assert highest == pytest.approx(published_plan_2(year, 1), abs=1e-6)
+
+
+@pytest.mark.parametrize("year", range(2017, 2026))
+def test_postgraduate_rates_are_the_published_ones(year):
+    # Postgraduate loans bear Plan 2's highest rate whatever the income.
+    assert rate("postgraduate_interest_rate", year) == pytest.approx(
+        published_plan_2(year, 1), abs=1e-6
+    )
+
+
+@pytest.mark.parametrize("year", [2024, 2025])
+def test_plan_5_rates_are_the_published_ones(year):
+    # Plan 5 bears Plan 2's lowest rate, and its loans began in August 2023.
+    assert rate("plan_5_interest_rate", year, pay=100_000) == pytest.approx(
+        published_plan_2(year, 0), abs=1e-6
+    )
+
+
+@pytest.mark.parametrize("variable", ["plan_1_interest_rate", "plan_4_interest_rate"])
+@pytest.mark.parametrize("year", PLAN_1_RATES)
+def test_plan_1_and_4_rates_are_close_to_the_published_ones(variable, year):
+    # The model's Bank Rate is an average over each calendar year, so it misses
+    # the dates of the changes within a year.
+    published = sum(PLAN_1_RATES[year]) / 1200
+    assert rate(variable, year) == pytest.approx(published, abs=0.002)
+
+
+def test_rates_for_2026_have_the_new_cap_from_september():
+    # RPI rose 3.2% to March 2025 and 4.1% to March 2026. From September 2026
+    # to August 2027 rates above RPI are capped at 6% (regs. 21A(4A), 21B(1A)).
+    rpi_only = (5 * 0.032 + 7 * 0.041) / 12
+    highest = (5 * 0.062 + 7 * 0.06) / 12
+    assert rate("plan_5_interest_rate", 2026) == pytest.approx(rpi_only, abs=1e-6)
+    assert rate("plan_2_interest_rate", 2026) == pytest.approx(rpi_only, abs=1e-6)
+    assert rate("plan_2_interest_rate", 2026, pay=100_000) == pytest.approx(
+        highest, abs=1e-6
+    )
+    assert rate("postgraduate_interest_rate", 2026) == pytest.approx(highest, abs=1e-6)
+
+
+def test_unpublished_march_rpi_follows_calendar_year_rpi():
+    # Five months at 4.1%, then seven at 5%, the growth this reform sets.
+    reform = {"gov.economic_assumptions.yoy_growth.obr.rpi": {"2027": 0.05}}
+    assert rate("plan_5_interest_rate", 2027, reform=reform) == pytest.approx(
+        (5 * 0.041 + 7 * 0.05) / 12, abs=1e-6
+    )
+    # Postgraduate loans: the 6% cap to August, then 8%.
+    assert rate("postgraduate_interest_rate", 2027, reform=reform) == pytest.approx(
+        (5 * 0.06 + 7 * 0.08) / 12, abs=1e-6
+    )
+
+
+def test_the_6_per_cent_cap_leaves_rates_of_rpi_alone():
+    # Reg. 21A(4A) does not name the rate at or below the lower threshold, and
+    # there is no such cap on Plan 5 (reg. 21C).
+    march_rpi = "gov.hmrc.student_loans.interest_rates.rpi_to_march"
+    reform = {march_rpi: {"2026": 0.07}}
+    assert rate("plan_2_interest_rate", 2026, reform=reform) == pytest.approx(
+        0.07, abs=1e-6
+    )
+    assert rate("plan_5_interest_rate", 2026, reform=reform) == pytest.approx(
+        0.07, abs=1e-6
+    )
+    # Above the threshold: 10% for five months, then 6%.
+    assert rate(
+        "plan_2_interest_rate", 2026, pay=100_000, reform=reform
+    ) == pytest.approx((5 * 0.10 + 7 * 0.06) / 12, abs=1e-6)
+
+
+def test_interest_is_zero_when_rpi_falls():
+    march_rpi = "gov.hmrc.student_loans.interest_rates.rpi_to_march"
+    reform = {march_rpi: {"2026": -0.01}}
+    assert rate("plan_5_interest_rate", 2026, reform=reform) == 0

@@ -592,12 +592,14 @@
 
 # Plan 2 interest uses the same Class 1 earnings for a PAYE borrower (SI
 # 2009/470 reg. 21A(11)(b)). Pay of 60,000 is above the higher threshold, so
-# the rate is RPI of about 4.33% plus 3%. The 25,000 left after the donation
-# is below the lower threshold and would bear RPI alone.
+# the rate is RPI plus 3%. RPI rose 4.3% to March 2024 and 3.2% to March 2025,
+# and 2025-26 has five months of the first and seven of the second: 3.66%. The
+# 25,000 left after the donation is below the lower threshold and would bear RPI
+# alone.
 # https://www.legislation.gov.uk/uksi/2009/470/regulation/21A
 - name: Case 18, payroll giving does not reduce the Plan 2 interest rate.
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person1:
@@ -606,4 +608,4 @@
         payroll_giving: 35_000
         student_loan_plan: PLAN_2
   output:
-    plan_2_interest_rate: 0.0733
+    plan_2_interest_rate: 0.0666

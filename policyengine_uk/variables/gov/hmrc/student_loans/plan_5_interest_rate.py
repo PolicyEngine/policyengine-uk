@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.student_loan_interest import (
+    average_over_tax_year,
+    standard_interest_rate,
+)
 
 
 class plan_5_interest_rate(Variable):
@@ -7,12 +11,23 @@ class plan_5_interest_rate(Variable):
     label = "Plan 5 student loan interest rate"
     documentation = (
         "Interest rate for Plan 5 student loans (from September 2023). "
-        "Set at RPI only - no additional percentage based on income."
+        "Set at RPI only - no additional percentage based on income. RPI is "
+        "the rise to the March before the academic year. A cap applies in some "
+        "months, and the value is the average over the tax year."
     )
     definition_period = YEAR
     unit = "/1"
-    reference = "https://www.legislation.gov.uk/uksi/2023/207/made"
+    reference = [
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/21C",
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/20BA",
+    ]
 
     def formula(person, period, parameters):
-        p = parameters(period).gov
-        return p.economic_assumptions.yoy_growth.obr.rpi
+        gov = person.simulation.tax_benefit_system.parameters.gov
+        caps = gov.hmrc.student_loans.interest_rates
+        return average_over_tax_year(
+            lambda date: min_(
+                standard_interest_rate(gov, date), caps.market_rate_cap(date)
+            ),
+            period,
+        )

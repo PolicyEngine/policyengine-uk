@@ -1,0 +1,38 @@
+description: Rise in the retail price index over the year to March, dated 1 September, when the student loan interest rate based on it starts.
+values:
+  # ONS CZBH, the 12-month rate for March of the same year, as published. Add
+  # each March's figure when ONS publishes it in April.
+  2008-09-01: 0.038
+  2009-09-01: -0.004
+  2010-09-01: 0.044
+  2011-09-01: 0.053
+  2012-09-01: 0.036
+  2013-09-01: 0.033
+  2014-09-01: 0.025
+  2015-09-01: 0.009
+  2016-09-01: 0.016
+  2017-09-01: 0.031
+  2018-09-01: 0.033
+  2019-09-01: 0.024
+  2020-09-01: 0.026
+  2021-09-01: 0.015
+  2022-09-01: 0.090
+  2023-09-01: 0.135
+  2024-09-01: 0.043
+  2025-09-01: 0.032
+  2026-09-01: 0.041
+  # Not yet published. Until it is, the interest rate formulas use calendar-year
+  # RPI growth (gov.economic_assumptions.yoy_growth.obr.rpi) for the year that
+  # the March falls in.
+  2027-09-01: null
+metadata:
+  label: RPI growth to March for student loan interest
+  unit: /1
+  period: year
+  # The interest rate formulas read each month of the tax year.
+  preserve_calendar_dates: true
+  reference:
+    - title: Education (Student Loans) (Repayment) Regulations 2009, regulation 3 ("standard interest rate" and "academic year")
+      href: https://www.legislation.gov.uk/uksi/2009/470/regulation/3
+    - title: ONS CZBH, RPI all items, percentage change over 12 months
+      href: https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/czbh/mm23
