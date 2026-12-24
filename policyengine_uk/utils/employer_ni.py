@@ -41,6 +41,20 @@ def secondary_class_1_threshold(person, period, class_1):
     return np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
 
 
+def baseline_employer_ni_change(person, period):
+    """The baseline simulation's own pay response to employer NI, in pounds.
+
+    Nil unless the baseline may differ from its own baseline
+    (changed_from_baseline). An unchanged one is not asked, because the
+    formula that calls this would be reading its own variable there: where
+    both simulations write to one tracer, Core takes that for a circle.
+    """
+    baseline = person.simulation.current_law_simulation()
+    if not getattr(baseline, "changed_from_baseline", False):
+        return np.zeros(person.count, dtype=np.float32)
+    return person.current_law("employer_ni_fixed_employer_cost_change", period)
+
+
 def baseline_ni_response(response, pay):
     """The baseline's own pay response to employer NI, as it applies to `pay`.
 

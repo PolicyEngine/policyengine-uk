@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    baseline_employer_ni_change,
     baseline_ni_response,
     salary_sacrifice_cost_terms,
     secondary_class_1_threshold,
@@ -56,9 +57,7 @@ class baseline_employer_cost(Variable):
             + sacrifice_pay
         )
         # Nil unless the baseline is itself a reform that changed employer NI.
-        baseline_change = person.current_law(
-            "employer_ni_fixed_employer_cost_change", period
-        )
+        baseline_change = baseline_employer_ni_change(person, period)
         ni_class_1_income = (
             pay
             + baseline_ni_response(baseline_change, pay)

@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    baseline_employer_ni_change,
     baseline_ni_response,
     salary_sacrifice_cost_terms,
     secondary_class_1_threshold,
@@ -27,9 +28,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Pay in the baseline already includes this, so it stays in pay
         # whatever this simulation's own reform does, as far as there is pay
         # for it to change. Read pay only where there is such a change.
-        baseline_change = person.current_law(
-            "employer_ni_fixed_employer_cost_change", period
-        )
+        baseline_change = baseline_employer_ni_change(person, period)
         kept_change = 0
         if baseline_change.any():
             kept_change = baseline_ni_response(
