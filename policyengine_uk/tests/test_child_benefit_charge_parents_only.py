@@ -147,6 +147,37 @@ def test_random_families_match_the_statute(year):
         assert charge == (amount if i == who else 0), (families[h][1][b], i)
 
 
+def test_a_much_younger_partner_entered_without_a_role_is_charged():
+    """Aged 52 on £20,000 and 30 on £90,000 with a child of 5: the model takes
+    the younger for a grown-up child, but still charges them all of £1,406."""
+    result, _ = simulate(
+        2026,
+        [
+            (
+                "LONDON",
+                [
+                    [
+                        dict(age=52, employment_income=20_000),
+                        dict(age=30, employment_income=90_000),
+                        dict(age=5),
+                    ]
+                ],
+            )
+        ],
+        ["CB_HITC"],
+    )
+    assert result["CB_HITC"].tolist() == [0, 1_406, 0]
+
+
+def test_the_elder_is_charged_when_incomes_are_equal():
+    result, _ = simulate(
+        2026,
+        [("LONDON", [[parent(90_000, age=35), parent(90_000, age=40), daughter(0)]])],
+        ["CB_HITC"],
+    )
+    assert result["CB_HITC"].tolist() == [0, 1_406, 0]
+
+
 def test_the_household_income_reform_charges_a_parent():
     """The reform adds up the family's incomes: £30,000 + £34,000 is £64,000, a
     charge of 20% of £1,406 = £281, still paid by the parent."""

@@ -9,10 +9,14 @@ class is_liable_for_child_benefit_charge(Variable):
         "Whether any High Income Child Benefit Charge for this benefit unit's "
         "Child Benefit falls on this person: the claimant or their partner, "
         "whichever has the higher adjusted net income (ITEPA 2003 s. 681B; "
-        "s. 681G defines a partner). A child or young person in the family is "
-        "never charged, whatever their income. Between equal incomes the law "
-        "charges the one entitled to Child Benefit; the model does not hold "
-        "which of a couple that is, and takes the elder."
+        "s. 681G defines a partner). A child or young person under 20 is never "
+        "charged for the family's Child Benefit, whatever their income, unless "
+        "they are its claimant or partner. Anyone aged 20 or over in the "
+        "benefit unit counts, because is_claimant_or_partner can take a much "
+        "younger partner, entered without a role, for the claimant's child. "
+        "Between equal incomes the law charges the one entitled to Child "
+        "Benefit; the model does not hold which of a couple that is, and takes "
+        "the elder."
     )
     definition_period = YEAR
     reference = (
@@ -21,13 +25,16 @@ class is_liable_for_child_benefit_charge(Variable):
     )
 
     def formula(person, period, parameters):
-        claimant_or_partner = person("is_claimant_or_partner", period)
+        age_limit = parameters(
+            period
+        ).gov.hmrc.child_benefit.eligibility.qualifying_young_person_age_limit
+        age = person("age", period)
+        can_be_charged = person("is_claimant_or_partner", period) | (age >= age_limit)
+        # A unit with no such person, such as a mother of 15 with a baby.
+        can_be_charged = can_be_charged | ~person.benunit.any(can_be_charged)
         # In float64, so that a year of age breaks a tie at any income.
         income = person("adjusted_net_income", period).astype(np.float64)
-        tie_breaker = person("age", period) * 1e-6
         rank = person.get_rank(
-            person.benunit,
-            -income - tie_breaker,
-            condition=claimant_or_partner,
+            person.benunit, -income - age * 1e-6, condition=can_be_charged
         )
-        return claimant_or_partner & (rank == 0)
+        return can_be_charged & (rank == 0)
