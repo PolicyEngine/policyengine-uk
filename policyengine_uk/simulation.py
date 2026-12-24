@@ -392,6 +392,19 @@ def _detached_from(
     return detached
 
 
+# What a household bought in the year. Property transaction taxes are charged once
+# on a purchase, so in a simulation of a household situation it applies only to
+# the period it is entered for. In a dataset the buyers stand for each year's
+# buyers, so there it carries into later years like any other input (#3268).
+PROPERTY_PURCHASE_INPUTS = frozenset(
+    {
+        "additional_residential_property_purchased",
+        "non_residential_property_purchased",
+        "property_purchased",
+    }
+)
+
+
 class Simulation(CoreSimulation):
     """UK-specific simulation class for calculating tax and benefit outcomes.
 
@@ -1147,7 +1160,23 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
+    def _property_purchase_has_ended(self, variable, period) -> bool:
+        # Whether Core would carry an earlier year's purchase into this one.
+        # An input entered for several years applies to each of them. A reform
+        # that gives the variable a formula decides its value itself.
+        if (
+            variable.name not in PROPERTY_PURCHASE_INPUTS
+            or built_from_data(self)
+            or not variable.is_input_variable()
+        ):
+            return False
+        source = self._isa_latest_input(variable.name, period)
+        return source is not None and source.stop < period.start
+
     def _run_formula(self, variable, population, period):
+        if self._property_purchase_has_ended(variable, period):
+            self._record_derived(variable.name)
+            return self.get_holder(variable.name).default_array()
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:
