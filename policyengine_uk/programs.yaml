@@ -966,6 +966,20 @@ programs:
     verified_start_year: 2024
     notes: Annual value of restricted food support under the rules from February 2024.
 
+  - id: young_carer_grant
+    name: Young Carer Grant
+    full_name: Young Carer Grant
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: young_carer_grant
+    budget: benefit
+    group: carer_benefits
+    parameter_prefix: gov.social_security_scotland.young_carer_grant
+    verified_start_year: 2019
+    notes: One grant a year from 21 October 2019 for carers aged 16 to 18, and 16 to 19 from 16 November 2025. Assumes average weekly caring hours hold over the 13-week qualifying period and that every eligible carer applies.
+
   - id: child_winter_heating_payment
     name: Child Winter Heating Payment
     full_name: Child Winter Heating Payment
@@ -1463,3 +1477,4 @@ budget_order:
     - tax_credit_covid_support_payment
     - education_maintenance_allowance
     - armed_forces_independence_payment
+    - young_carer_grant

@@ -1,0 +1,47 @@
+description: Social Security Scotland pays this Young Carer Grant once in a year to an eligible young carer.
+values:
+  0001-01-01: 0
+  2019-10-21: 300
+  2020-04-01: 305.1
+  2021-04-01: 308.15
+  2022-04-01: 326.65
+  2023-04-01: 359.65
+  2024-04-01: 383.75
+  2025-04-01: 390.25
+  2026-04-01: 405.1
+metadata:
+  unit: currency-GBP
+  period: year
+  # Read on 31 December, so that the grant counts in 2019-20, when it began
+  # partway through the year. The amount changes on 1 April.
+  preserve_calendar_dates: true
+  label: Young Carer Grant amount
+  # September CPI and nearest-5p rounding follow Scottish Ministers' current
+  # policy; s86A leaves the choice of relevant prices to Ministers.
+  # Apply each year's rise to the previous rounded amount each April.
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+    rounding:
+      type: nearest
+      interval: 0.05
+  reference:
+    - title: The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 12(1), as first in force on 21 October 2019
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/12/2019-10-21
+    - title: The Funeral Expense Assistance and Young Carer Grants (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2020, regulation 3(3) (amount from 1 April 2020)
+      href: https://www.legislation.gov.uk/ssi/2020/99/regulation/3/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2021, regulation 3(3) (amount from 1 April 2021)
+      href: https://www.legislation.gov.uk/ssi/2021/170/regulation/3/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendment) (Scotland) Regulations 2022, regulation 9(2) (amount from 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2022/129/regulation/9/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2023, regulation 12(2) (amount from 1 April 2023)
+      href: https://www.legislation.gov.uk/ssi/2023/111/regulation/12/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2024, regulation 13 (amount from 1 April 2024)
+      href: https://www.legislation.gov.uk/ssi/2024/105/regulation/13/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2025, regulation 6 (amount from 1 April 2025)
+      href: https://www.legislation.gov.uk/ssi/2025/100/regulation/6/made
+    - title: The Social Security (Up-rating) (Miscellaneous Amendments) (Scotland) Regulations 2026, regulation 6 (amount from 1 April 2026)
+      href: https://www.legislation.gov.uk/ssi/2026/170/regulation/6/made

@@ -1,0 +1,9 @@
+description: A young carer must have provided at least this many hours of care over the qualifying period of 13 weeks to get Young Carer Grant.
+values:
+  2019-10-21: 208
+metadata:
+  unit: hour
+  label: Young Carer Grant minimum hours of care
+  reference:
+    - title: The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 5(2)(a)
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/5

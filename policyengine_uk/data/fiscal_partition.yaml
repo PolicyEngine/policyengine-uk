@@ -1092,6 +1092,13 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: young_carer_grant
+    label: Young Carer Grant
+    variable: young_carer_grant
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: sda
     label: Severe Disablement Allowance
     variable: sda

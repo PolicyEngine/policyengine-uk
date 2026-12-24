@@ -1,0 +1,9 @@
+description: Social Security Scotland counts a young carer's hours of care over this many weeks before the application for Young Carer Grant.
+values:
+  2019-10-21: 13
+metadata:
+  unit: week
+  label: Young Carer Grant qualifying period
+  reference:
+    - title: The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 5(1)
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/5

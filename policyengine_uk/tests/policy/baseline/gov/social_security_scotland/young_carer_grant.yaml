@@ -1,0 +1,163 @@
+- name: Case 1, a 17-year-old who gives 20 hours of care a week in 2023-24.
+  period: 2023
+  input:
+    people:
+      parent: {age: 45}
+      carer: {age: 17, care_hours: 20}
+    benunits:
+      benunit: {members: [parent, carer]}
+    households:
+      household: {members: [parent, carer], region: SCOTLAND}
+  output:
+    young_carer_grant: [0, 359.65]
+    carer_support_payment: [0, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 2, the first year.
+  period: 2019
+  input:
+    people:
+      parent: {age: 45}
+      carer: {age: 17, care_hours: 20}
+    benunits:
+      benunit: {members: [parent, carer]}
+    households:
+      household: {members: [parent, carer], region: SCOTLAND}
+  output:
+    young_carer_grant: [0, 300]
+  absolute_error_margin: 0.01
+
+- name: Case 3, no grant before the scheme began on 21 October 2019.
+  period: 2018
+  input:
+    people:
+      parent: {age: 45}
+      carer: {age: 17, care_hours: 20}
+    benunits:
+      benunit: {members: [parent, carer]}
+    households:
+      household: {members: [parent, carer], region: SCOTLAND}
+  output:
+    young_carer_grant: [0, 0]
+
+- name: Case 4, 208 hours in 13 weeks is 16 hours a week.
+  period: 2026
+  input:
+    people:
+      carer1: {age: 18, care_hours: 16}
+      carer2: {age: 18, care_hours: 15.9}
+    benunits:
+      benunit1: {members: [carer1]}
+      benunit2: {members: [carer2]}
+    households:
+      household1: {members: [carer1], region: SCOTLAND}
+      household2: {members: [carer2], region: SCOTLAND}
+  output:
+    young_carer_grant: [405.10, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 5, 19-year-olds are too old in 2024-25.
+  period: 2024
+  input:
+    people:
+      carer1: {age: 15, care_hours: 20}
+      carer2: {age: 16, care_hours: 20}
+      carer3: {age: 18, care_hours: 20}
+      carer4: {age: 19, care_hours: 20}
+    benunits:
+      benunit1: {members: [carer1]}
+      benunit2: {members: [carer2]}
+      benunit3: {members: [carer3]}
+      benunit4: {members: [carer4]}
+    households:
+      household1: {members: [carer1], region: SCOTLAND}
+      household2: {members: [carer2], region: SCOTLAND}
+      household3: {members: [carer3], region: SCOTLAND}
+      household4: {members: [carer4], region: SCOTLAND}
+  output:
+    young_carer_grant: [0, 383.75, 383.75, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 6, 19-year-olds qualify from 16 November 2025.
+  period: 2025
+  input:
+    people:
+      carer1: {age: 19, care_hours: 20}
+      carer2: {age: 20, care_hours: 20}
+    benunits:
+      benunit1: {members: [carer1]}
+      benunit2: {members: [carer2]}
+    households:
+      household1: {members: [carer1], region: SCOTLAND}
+      household2: {members: [carer2], region: SCOTLAND}
+  output:
+    young_carer_grant: [390.25, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 7, no grant with Carer Support Payment.
+  period: 2026
+  input:
+    people:
+      carer: {age: 18, care_hours: 35}
+    benunits:
+      benunit: {members: [carer]}
+    households:
+      household: {members: [carer], region: SCOTLAND}
+  output:
+    # £86.45 a week.
+    carer_support_payment: 4_495.40
+    young_carer_grant: 0
+  absolute_error_margin: 0.01
+
+- name: Case 8, 35 hours of care with too much in earnings for Carer Support Payment.
+  period: 2026
+  input:
+    people:
+      carer: {age: 18, care_hours: 35, employment_income: 16_000}
+    benunits:
+      benunit: {members: [carer]}
+    households:
+      household: {members: [carer], region: SCOTLAND}
+  output:
+    carer_support_payment: 0
+    young_carer_grant: 405.10
+  absolute_error_margin: 0.01
+
+- name: Case 9, one grant for two people who care for the same parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      carer1: {age: 18, care_hours: 20}
+      carer2: {age: 16, care_hours: 20, another_carer_has_young_carer_grant: true}
+    benunits:
+      benunit: {members: [parent, carer1, carer2]}
+    households:
+      household: {members: [parent, carer1, carer2], region: SCOTLAND}
+  output:
+    young_carer_grant: [0, 405.10, 0]
+  absolute_error_margin: 0.01
+
+- name: Case 10, no grant for care of someone without a qualifying disability benefit.
+  period: 2026
+  input:
+    people:
+      carer: {age: 18, care_hours: 20, cares_for_severely_disabled_person: false}
+    benunits:
+      benunit: {members: [carer]}
+    households:
+      household: {members: [carer], region: SCOTLAND}
+  output:
+    young_carer_grant: 0
+
+- name: Case 11, no grant in England.
+  period: 2026
+  input:
+    people:
+      carer: {age: 18, care_hours: 20}
+    benunits:
+      benunit: {members: [carer]}
+    households:
+      household: {members: [carer], region: LONDON}
+  output:
+    young_carer_grant: 0
