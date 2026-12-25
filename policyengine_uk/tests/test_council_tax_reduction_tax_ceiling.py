@@ -280,3 +280,110 @@ def test_finance_costs_beside_a_pension_share_left_out(year, costs, tax):
         # £2,000 - 20% x (£15,000 - £461.70 - £13,312).
         award = simulation.calculate("council_tax_reduction", year)[0]
         assert award == pytest.approx(1_754.74, abs=0.01)
+
+
+def couple(region, first, second, marriage_allowance=None):
+    """A married couple's deduction and award, with £2,000 of council tax."""
+    people = {
+        name: {key: {YEAR: value} for key, value in inputs.items()}
+        for name, inputs in (("first", first), ("second", second))
+        if inputs
+    }
+    names = list(people)
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "benunit": {
+                    "members": names,
+                    "is_married": {YEAR: len(names) == 2},
+                    "would_claim_uc": {YEAR: False},
+                }
+            },
+            "households": {
+                "household": {
+                    "members": names,
+                    "region": {YEAR: region},
+                    "council_tax": {YEAR: 2_000},
+                }
+            },
+        }
+    )
+    if marriage_allowance is not None:
+        transferred = np.asarray(simulation.calculate("marriage_allowance", YEAR))
+        assert transferred.max() == marriage_allowance
+    return [
+        float(simulation.calculate(name, YEAR)[0])
+        for name in (DEDUCTION, "council_tax_reduction")
+    ]
+
+
+# One partner of 69 with rent that the schemes leave out, and one of 55.
+LANDLORD = {
+    "age": 69,
+    "state_pension_reported": 12_700,
+    "employment_income": 5_000,
+    "property_income": 4_000,
+}
+DONOR = {"age": 55, "private_pension_income": 13_738.86}
+
+
+@pytest.mark.parametrize("rent", [0, 4_000])
+def test_a_marriage_allowance_is_not_lost_between_pay_and_rent(rent):
+    """The landlord's £17,700 without the rent bears 3,967 x 19% + 1,163 x 20% =
+    £986.33, less 1,260 x 20% = £252. The donor's £13,738.86 less an allowance of
+    £11,310 bears £461.48. Together £1,195.81, with or without the rent. With it,
+    main has £1,246.78 and an award of £52.42."""
+    landlord = {**LANDLORD, "property_income": rent}
+    deduction, award = couple("SCOTLAND", landlord, DONOR, marriage_allowance=1_260)
+    assert deduction == pytest.approx(1_195.81, abs=0.02)
+    assert award == pytest.approx(42.23, abs=0.02)
+
+
+def test_the_same_couple_without_pay():
+    """Without pay or rent, £130 of the landlord's pension is taxed: £24.70, less
+    than the reduction. So the deduction is the donor's £461.48. Main has
+    £246.78, because leaving out the rent undoes the transfer."""
+    landlord = {**LANDLORD, "employment_income": 0}
+    deduction, _ = couple("SCOTLAND", landlord, DONOR, marriage_allowance=1_260)
+    assert deduction == pytest.approx(461.48, abs=0.02)
+
+
+def test_an_allowance_that_the_rent_uses_up_beside_pay():
+    """England, no Marriage Allowance. £14,582 of State Pension and pay bears
+    2,012 x 20% = £402.40, and the partner's £13,639 bears £213.80: £616.20.
+    Main has £1,000."""
+    landlord = {
+        "age": 70,
+        "state_pension_reported": 9_582,
+        "employment_income": 5_000,
+        "property_income": 5_969,
+    }
+    partner = {"age": 70, "private_pension_income": 13_639}
+    deduction, _ = couple("SOUTH_EAST", landlord, partner, marriage_allowance=0)
+    assert deduction == pytest.approx(616.20, abs=0.02)
+    # Alone, nothing holds a relief that the couple didn't have, so pay stays the
+    # top slice of the income: 5,000 x 20%, as on main.
+    deduction, _ = couple("SOUTH_EAST", landlord, None)
+    assert deduction == pytest.approx(1_000, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        TAX,
+        "pension_credit_income_tax_without_employment_income",
+        "pension_credit_income_tax_without_earnings",
+    ],
+)
+def test_an_entered_assessment_keeps_the_limit(name):
+    """Each entered at the calculated amount: tax of £1,786.33 - £252 =
+    £1,534.33 for the landlord with the rent and £461.48 for the donor, and
+    without pay £534.33 and £461.48. Main has £1,246.78 in each case."""
+    amounts = (1_534.33, 461.48) if name == TAX else (534.33, 461.48)
+    deduction, _ = couple(
+        "SCOTLAND",
+        {**LANDLORD, name: amounts[0]},
+        {**DONOR, name: amounts[1]},
+    )
+    assert deduction == pytest.approx(1_195.81, abs=0.02)

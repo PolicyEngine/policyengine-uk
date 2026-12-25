@@ -173,8 +173,123 @@ def entered_charges_without_pay(benunit, period, parameters, members):
     return due_without_pay, inherited - due_without_pay
 
 
+def _holding_reliefs_matters(
+    person, period, parameters, claims, counted, members, tagged
+):
+    """Whose tax on other counted income changes because the reliefs are held."""
+    changed = np.zeros(person.count, dtype=bool)
+    benunit = person.simulation.populations["benunit"]
+    for assessment, those in pensioner_assessments(
+        benunit, period, parameters, members
+    ):
+        earnings = dict.fromkeys(
+            earnings_sources(parameters, period, assessment), np.zeros(person.count)
+        )
+        for selected, receipts, price in (
+            (claims & those & tagged, counted, calculated_tax),
+            (claims & those & ~tagged, {}, calculated_income_tax),
+        ):
+            if not selected.any():
+                continue
+            _, _, reliefs = price(person, period, earnings, tax_and_reliefs)
+            held, free = (
+                price(
+                    person,
+                    period,
+                    pensioner_income_tax_inputs(
+                        person, period, parameters, receipts, assessment, chosen
+                    ),
+                )
+                for chosen in (reliefs, {})
+            )
+            # Half a penny, so that 32-bit rounding is no change.
+            changed |= benunit.project(selected) & (np.abs(held - free) > 0.005)
+    return benunit.any(changed & members)
+
+
+def tax_on_pay_and_counted_income(
+    benunit, period, parameters, members, tax, counted, pension_disregard
+):
+    """The applicant's and partner's tax with only the uncounted income left
+    out: pay stays, and so do the reliefs they have. Without Step 7 charges.
+
+    The deduction adds the tax on pay, taken with the uncounted income there, to
+    the tax on the rest, taken with neither. An allowance or a reduction that
+    the uncounted income uses up in the first part is then missing from both, so
+    the sum can be more than the tax on the income that counts.
+
+    The limit applies where holding the reliefs changes the tax on the rest.
+    Elsewhere the two parts follow the decision that pay is the top slice of a
+    person's income, uncounted income included, as in the other means tests.
+    There, and without pay or uncounted income, the limit is infinite.
+
+    Tax supplied above the calculated tax counts as tax on the pay, as in
+    ``employment_tax_change``, and so does a supplied assessment of the tax
+    without earnings that is below the calculated one.
+    """
+    person = benunit.members
+    limit = np.full(benunit.count, np.inf)
+    uncounted = np.logical_or.reduce(
+        [
+            person(name, period) != 0
+            for name in (*PENSIONER_UNCOUNTED_INCOME, "part_2_capital_income")
+        ]
+    )
+    applies = (
+        benunit("council_tax_reduction_pensioner", period)
+        & benunit.any(members & has_wages(person, period, parameters))
+        & benunit.any(members & uncounted)
+    )
+    if not applies.any():
+        return limit
+    tagged = benunit.any(members & (person("part_2_capital_income", period) > 0))
+    applies = applies & _holding_reliefs_matters(
+        person, period, parameters, applies, counted, members, tagged
+    )
+    if not applies.any():
+        return limit
+
+    def total(values):
+        return benunit.sum(values * members)
+
+    excess = 0
+    if any(
+        supplied_tax_input(person, name, period) is not None
+        for name in (NO_WAGES, NO_EARNINGS)
+    ):
+        no_pay = dict.fromkeys(
+            earnings_sources(parameters, period, NO_WAGES), np.zeros(person.count)
+        )
+        excess = max_(
+            0,
+            total(
+                calculated_income_tax(person, period, no_pay)
+                - assessed_tax(person, period, parameters, NO_WAGES)
+            ),
+        )
+    for selected, receipts, price in (
+        (applies & tagged, counted, calculated_tax),
+        (applies & ~tagged, {}, calculated_income_tax),
+    ):
+        if not selected.any():
+            continue
+        whole, without_charges, reliefs = price(person, period, {}, tax_and_reliefs)
+        inputs = pensioner_income_tax_inputs(
+            person, period, parameters, receipts, None, reliefs
+        )
+        if (pension_disregard > 0).any():
+            inputs["private_pension_income"] = (
+                person("private_pension_income", period) - pension_disregard
+            )
+        kept = min_(price(person, period, inputs), without_charges)
+        limit = where(
+            selected, total(kept) + excess + max_(0, tax - total(whole)), limit
+        )
+    return limit
+
+
 def tax_less_charges_left_out(
-    benunit, period, parameters, members, tax, deduction, entered=None
+    benunit, period, parameters, members, tax, deduction, entered=None, limit=np.inf
 ):
     """The applicant's and partner's tax, less the Step 7 charges that the
     pensioner deduction leaves out.
@@ -182,18 +297,22 @@ def tax_less_charges_left_out(
     The tax on pay includes any part of a charge that the pay brings in. The
     deduction leaves out the charge they would pay without the pay, up to the
     charge they do pay. ``entered`` is that charge where one is an input.
+
+    ``limit`` (see ``tax_on_pay_and_counted_income``) has no charges in it. It
+    goes up by the part of the charges that the pay brings in.
     """
     person = benunit.members
     charges = max_(0, benunit.sum(step_7_charges(person, period) * members))
-    if not ((charges > 0) & (deduction > tax - charges)).any():
-        return max_(0, tax - charges)
+    without_charges = min_(tax - charges, limit)
+    if not ((charges > 0) & (deduction > without_charges)).any():
+        return max_(0, without_charges)
     without_pay = entered
     if entered is None:
         without_pay = benunit.sum(
             _charges_without_pay(person, period, parameters) * members
         )
     left_out = min_(charges, max_(0, without_pay))
-    return max_(0, tax - left_out)
+    return max_(0, min_(tax - left_out, limit + charges - left_out))
 
 
 def pensioner_income_tax_inputs(
@@ -201,9 +320,10 @@ def pensioner_income_tax_inputs(
 ):
     """Keep the same receipts and reliefs when pricing the pension disregard.
 
-    Without ``reliefs``, they are worked out again."""
+    Without ``reliefs``, they are worked out again. Without an ``assessment``,
+    the earnings stay."""
     excluded = (
-        earnings_sources(parameters, period, assessment)
+        (earnings_sources(parameters, period, assessment) if assessment else [])
         + PENSIONER_UNCOUNTED_INCOME
         + STEP_7_CHARGES
     )

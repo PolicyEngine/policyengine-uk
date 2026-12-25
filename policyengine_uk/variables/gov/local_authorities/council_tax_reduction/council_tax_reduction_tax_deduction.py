@@ -28,6 +28,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     pensioner_income_tax_inputs,
     tax_and_reliefs,
     tax_less_charges_left_out,
+    tax_on_pay_and_counted_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     oxford_working_age_scheme,
@@ -124,6 +125,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "wages do not bring in; a supplied T can be below the calculated tax. "
         "A supplied charge counts as the same charge calculated does: the part "
         "that the wages bring in is tax on them. "
+        "Where keeping the reliefs changes the tax on the other income, the two "
+        "together also stop at the tax with only U left out, so a relief that U "
+        "uses up beside the wages isn't lost. "
         "T(E, U) or T(E, S, U) is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
@@ -443,6 +447,15 @@ class council_tax_reduction_tax_deduction(Variable):
                     tax,
                     income_tax_payable * pensioner_scheme,
                     due_without_pay,
+                    tax_on_pay_and_counted_income(
+                        benunit,
+                        period,
+                        parameters,
+                        members,
+                        tax,
+                        counted,
+                        pension_disregard,
+                    ),
                 ),
             )
         else:
