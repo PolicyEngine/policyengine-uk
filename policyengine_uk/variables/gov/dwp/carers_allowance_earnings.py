@@ -3,6 +3,19 @@ from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.employee_ni import employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee import (
+    ni_class_1_employee,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee_additional import (
+    ni_class_1_employee_additional,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee_primary import (
+    ni_class_1_employee_primary,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_income import (
+    ni_class_1_income,
+)
 
 
 class carers_allowance_earnings(Variable):
@@ -72,16 +85,35 @@ class carers_allowance_earnings(Variable):
         return annual
 
 
-def precise_class_1(person, period, parameters, stored, amount):
-    """The year's primary Class 1 contributions in float64.
+def precise_class_1(person, period, parameters):
+    """Recalculate ordinary employee contributions only for the weekly test.
 
-    The model adds twelve monthly float32 amounts, which can put a
-    contribution of a few pence out by a hundredth of a penny. That is enough
-    to move weekly earnings past a whole penny. This works the same sum out
-    again on the year's pay, and takes it only where the stored amount is that
-    sum to within the storage error. An amount that is entered or reformed, or
-    a director's, isn't, and is kept as ``amount``. So is one that is stored
-    as a whole number of pence."""
+    An annual input becomes twelve monthly shares. Add them in float64 and
+    recover annual pennies when dividing them reproduces the stored shares.
+    Keep other monthly amounts, including fractions from a replacement formula.
+    """
+    months = period.get_subperiods(MONTH)
+    if replaces_definition(person, ni_class_1_income, period) or any(
+        replaces_definition(person, variable, month)
+        for month in months
+        for variable in (
+            ni_class_1_employee,
+            ni_class_1_employee_primary,
+            ni_class_1_employee_additional,
+        )
+    ):
+        values = [person("ni_class_1_employee", month) for month in months]
+        total = sum(exact_amount(value) for value in values)
+        pennies = np.round(total, 2)
+        # Core stores an annual input before division. A reform can divide
+        # first and store only the monthly result. Check both round trips.
+        input_share = pennies.astype(np.float32) / len(months)
+        formula_share = (pennies / len(months)).astype(np.float32)
+        annual_pennies = np.all(values == input_share, axis=0) | np.all(
+            values == formula_share, axis=0
+        )
+        return where(annual_pennies, pennies, total)
+
     pay = sum(
         exact_amount(person(name, period))
         for name in (
@@ -98,21 +130,19 @@ def precise_class_1(person, period, parameters, stored, amount):
     ]
     above = max_(0, pay - upper)
     main = np.float64(scale.components[1].rate) * (max_(0, pay - lower) - above)
-    months = period.get_subperiods(MONTH)
     worked_out = sum(
         person("ni_class_1_primary_liable", month)
         * (main + np.float64(employee_additional_rate(parameters, month)) * above)
         for month in months
     ) / len(months)
-    with np.errstate(under="ignore"):
-        storage_error = len(months) * (
-            np.spacing(np.abs(pay / len(months)).astype(np.float32))
-            * np.float64(scale.components[1].rate)
-            + np.spacing(np.abs(stored).astype(np.float32))
+    directors = parameters(period).gov.hmrc.national_insurance.class_1.directors
+    if directors.full_year_category_a_2022_23.in_effect:
+        return where(
+            person("is_full_year_category_a_director", period),
+            exact_amount(person("ni_class_1_employee", period)),
+            worked_out,
         )
-    whole_pence = np.round(stored.astype(np.float64), 2).astype(np.float32) == stored
-    near = np.abs(worked_out - stored) <= storage_error
-    return where(near & ~whole_pence, worked_out, amount)
+    return worked_out
 
 
 def earnings_components(person, period, parameters, *, weekly=False):
@@ -133,12 +163,11 @@ def earnings_components(person, period, parameters, *, weekly=False):
     pay_tax = calc_main_income_tax(
         person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
     )
-    stored_class_1 = person("ni_class_1_employee", period)
-    primary_class_1 = exact_amount(stored_class_1)
-    if weekly:
-        primary_class_1 = precise_class_1(
-            person, period, parameters, stored_class_1, primary_class_1
-        )
+    primary_class_1 = (
+        precise_class_1(person, period, parameters)
+        if weekly
+        else exact_amount(person("ni_class_1_employee", period))
+    )
 
     # Self-employment: notional basic-rate tax and main-rate Class 4
     # (reg. 14(1)-(2)). The tax is on the profit as if it were the only

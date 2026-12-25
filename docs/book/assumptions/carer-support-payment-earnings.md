@@ -60,9 +60,12 @@ which income funded them. The total contribution controls the deduction.
 Any excess deduction against one source reduces the other. The model adds
 the two weekly amounts before dropping a fraction of a penny. For example,
 £4,000 of pay and £3,852.52 of profit in 2024–25 count as £150.80 a week.
-The weekly test works from the exact pennies of each amount, and the stored
-annual amount holds about seven figures. So someone with pay alone can count
-for a penny a week more or less than the stored amount divided by 52.
+The weekly test uses the separate amounts before they are stored as a yearly
+total. It recalculates ordinary employee Class 1 contributions in higher
+precision. If an input or a reform replaces the calculation, the test adds
+the monthly contributions instead. It recovers annual pennies when dividing
+them equally reproduces the stored monthly amounts. Pay alone can therefore
+count for a penny a week more or less than the stored total divided by 52.
 
 An annual net amount that is entered, or that a reform works out in its own
 way, has no split between pay and profit. All of it is divided by 52, for
