@@ -683,3 +683,23 @@
   output:
     council_tax_reduction_applicable_income: 14_610.40
     council_tax_reduction: 485.59
+
+- name: A September birthday can put the first Monday after the birthday in the next tax year
+  # Merton para 58(6). The first Monday was 7 September 2026. Only the later birthday guarantees a full year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      p01: {age: 15, childcare_expenses: 2_600, date_of_birth: 20110906}
+      p10: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      p11: {age: 15, childcare_expenses: 2_600, date_of_birth: 20110920}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [p10, p11], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [p10, p11], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 2_600]
+    council_tax_reduction: [405.59, 925.59]

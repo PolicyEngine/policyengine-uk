@@ -24,9 +24,9 @@ class council_tax_reduction_eligible_childcare_expenses(Variable):
         "Nothing else reads this one. Any negative value, including the "
         "default -1, means that it was not entered. The income calculation "
         "then takes all of childcare_expenses for a child whose care "
-        "qualifies all year, and nothing for a child aged 15 or over (16 or "
-        "over if disabled), or for a parent's own entry in a family with such "
-        "a child."
+        "qualifies all year. This includes a child whose supplied date_of_birth "
+        "puts the September cut-off after the tax year. Otherwise, at age 15 "
+        "or above (16 if disabled), enter the eligible part explicitly."
     )
     definition_period = YEAR
     unit = GBP

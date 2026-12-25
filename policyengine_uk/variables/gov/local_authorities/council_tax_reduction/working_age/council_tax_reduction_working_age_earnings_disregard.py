@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
@@ -114,6 +116,17 @@ def _london_eligible_childcare(benunit, period, london_rate, for_income):
     last_age = _london_childcare_last_age(benunit, period, london_rate)
     if for_income:
         within = child & (np.floor(age) < last_age)
+        # The only September in this tax year. If the qualifying birthday
+        # falls on or after its first Monday, the following one is next year.
+        # Ignore dates inferred from age, and zeros for other family members.
+        if period in person.get_holder("date_of_birth").get_input_periods(
+            person.simulation.branch_name
+        ):
+            september = date(period.start.year, 9, 1)
+            monday = period.start.year * 10_000 + 901 + (-september.weekday()) % 7
+            born = np.asarray(person("date_of_birth", period), dtype=np.int64)
+            birthday = born + np.asarray(last_age, dtype=np.int64) * 10_000
+            within = within | (child & (born > 0) & (birthday >= monday))
         # A parent's record could be for the care of an older child, also where
         # that child's own entry is nil.
         parent_entry_counts = adults & ~benunit.project(benunit.any(child & ~within))
