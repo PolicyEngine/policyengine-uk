@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -6,6 +8,25 @@ HB_STATUTORY_PAY = [
     "statutory_maternity_pay",
     "statutory_paternity_pay",
 ]
+
+
+def legacy_national_insurance(person, period, *, exact=False):
+    """Exclude voluntary Class 3 before combining members' deductions."""
+    total = person("national_insurance", period)
+    class_3 = person("ni_class_3", period)
+    if exact:
+        total = exact_amount(total)
+        class_3 = exact_amount(class_3)
+    # A calculated total includes the signed component. An entered total
+    # is a ceiling, so a negative entry must never increase it.
+    if not class_3.any():
+        return total
+    excluded = (
+        max_(0, class_3)
+        if stored_as_input(person, "national_insurance", period)
+        else class_3
+    )
+    return where(class_3 == 0, total, max_(0, total - excluded))
 
 
 def _legacy_payroll_report(

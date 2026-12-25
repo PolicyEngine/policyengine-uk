@@ -129,6 +129,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "local_bus_uncapped_single_fare",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
+        "national_insurance",
         "net_income",
         "new_state_pension",
         "ni_class_4_losses_brought_forward",

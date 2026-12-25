@@ -8,6 +8,7 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
     legacy_applicable_income_tax,
+    legacy_national_insurance,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -183,12 +184,7 @@ def hb_income_before_deductions(benunit, period, parameters):
     # Classes 1, 2 and 4 (NI: SR 2006/405 regs 33 and 36, SR 2006/406 regs 34
     # and 38). Nothing deducts voluntary Class 3 contributions.
     national_insurance = benunit.sum(
-        max_(
-            0,
-            exact_amount(person("national_insurance", period))
-            - exact_amount(person("ni_class_3", period)),
-        )
-        * members
+        legacy_national_insurance(person, period, exact=True) * members
     )
     tax = exact_amount(income_tax) + national_insurance
     increased_income_reduced_by_tax_and_pensions = (

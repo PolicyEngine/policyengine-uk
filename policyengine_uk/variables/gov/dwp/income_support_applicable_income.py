@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
+    legacy_national_insurance,
 )
 
 
@@ -89,9 +90,7 @@ class income_support_applicable_income(Variable):
         )
         # Reg 36(3) and Sch 9 para 4 deduct Class 1 and reg 39(2) deducts
         # Classes 2 and 4. Nothing deducts voluntary Class 3 contributions.
-        national_insurance = max_(
-            0, person("national_insurance", period) - person("ni_class_3", period)
-        )
+        national_insurance = legacy_national_insurance(person, period)
         tax = income_tax + benunit.sum(national_insurance * members)
         income += add_for_members(benunit, period, ["social_security_income"], members)
         # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's

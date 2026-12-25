@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_national_insurance,
+)
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
@@ -273,12 +276,7 @@ class council_tax_reduction_tax_deduction(Variable):
             # The schemes take Class 1 off pay and Classes 2 and 4 off profit
             # (SI 2012/2886 Sch paras 52(3) and 62; Oxford para 18), and none
             # takes voluntary Class 3 contributions off any income.
-            contributions = total(
-                max_(
-                    0,
-                    person("national_insurance", period) - person("ni_class_3", period),
-                )
-            )
+            contributions = total(legacy_national_insurance(person, period))
             area = benunit.household("local_authority", period)
             areas, _ = london_disregard_schemes(benunit, period, parameters)
             westminster = is_westminster_working_age(area, country, pensioner)

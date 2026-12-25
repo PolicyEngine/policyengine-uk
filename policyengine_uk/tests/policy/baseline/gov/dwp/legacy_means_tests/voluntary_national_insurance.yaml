@@ -350,3 +350,20 @@
   output:
     guarantee_credit: 0
     simulated_council_tax_reduction_benunit: 0
+
+- name: Supplied NI caps each deduction and negative Class 3 counts as zero
+  # Untaxed pension of £8,000. The first four totals leave nothing.
+  # Of £150, subtract only positive Class 3 and at most £150.
+  period: 2025
+  input:
+    age: [40, 40, 40, 40, 40, 40, 40, 40]
+    private_pension_income: [8000, 8000, 8000, 8000, 8000, 8000, 8000, 8000]
+    national_insurance: [0, 0, 0, 0, 150, 150, 150, 150]
+    ni_class_3: [-100, 0, 100, 200, -100, 0, 100, 200]
+    would_claim_uc: [false, false, false, false, false, false, false, false]
+    region: [NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST, NORTH_WEST]
+  output:
+    pension_credit_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
+    housing_benefit_applicable_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
+    income_support_applicable_income: [8000, 8000, 8000, 8000, 7850, 7850, 7950, 8000]
+    council_tax_reduction_tax_deduction: [0, 0, 0, 0, 150, 150, 50, 0]

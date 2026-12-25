@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_national_insurance,
+)
 from policyengine_uk.utils.part_2_capital import (
     allocate_part_2_disregard,
     part_2_capital_income_components,
@@ -107,11 +110,11 @@ class pension_credit_income(Variable):
         class_3 = person("ni_class_3", period)
         trader_ni = add(person, period, ["ni_class_2", "ni_class_4"])
         notional = person("pension_credit_self_employment_deductions", period)
-        total_ni = person("national_insurance", period)
+        total_ni = legacy_national_insurance(person, period)
         contributions = where(
             class_3 == 0,
             total_ni + notional - trader_ni,
-            max_(0, total_ni - class_3 - trader_ni) + notional,
+            max_(0, total_ni - trader_ni) + notional,
         )
         tax = income_tax + benunit.sum(contributions * is_claimant_or_partner)
         pen_con_deduction_rate = pc.income.pension_contributions_deduction
