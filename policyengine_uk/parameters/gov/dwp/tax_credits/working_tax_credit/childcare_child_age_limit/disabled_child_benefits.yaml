@@ -1,0 +1,27 @@
+description: A child for whom any of these benefits is payable is disabled for the Working Tax Credit childcare element, which raises the child's age limit by a year.
+metadata:
+  economy: false
+  label: Working Tax Credit childcare disabled child benefits
+  period: year
+  unit: list
+  propagate_metadata_to_children: true
+  reference:
+    - title: The Working Tax Credit (Entitlement and Maximum Rate) Regulations 2002, regulation 14(4)
+      href: https://www.legislation.gov.uk/uksi/2002/2005/regulation/14
+    - title: The Tax Credits, Child Benefit, Guardian's Allowance and Childcare Payments (Miscellaneous Amendments) Regulations 2020, regulation 2(2)
+      href: https://www.legislation.gov.uk/uksi/2020/297/regulation/2/made
+values:
+  2013-04-08:
+    - dla
+    - pip
+    - armed_forces_independence_payment
+  # Disability living allowance "under section 71 of the Contributions and
+  # Benefits Act or section 31 of the Social Security (Scotland) Act 2018",
+  # the section Child Disability Payment is made under. Paragraph (4)(d) names
+  # personal independence payment alone, so Adult Disability Payment is not
+  # listed.
+  2020-04-06:
+    - dla
+    - pip
+    - armed_forces_independence_payment
+    - child_disability_payment

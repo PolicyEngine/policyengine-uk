@@ -34,6 +34,11 @@ def main_residence_sdlt(price, first_home, residential):
     )
 
 
+def non_resident_surcharge(price, non_resident):
+    """Two points on every rate, so on the whole price (FA 2003 s. 75ZA)."""
+    return where(price >= non_resident.min, non_resident.surcharge * price, 0)
+
+
 class sdlt_on_residential_property_transactions(Variable):
     label = "Stamp Duty on residential property"
     documentation = (
@@ -42,13 +47,17 @@ class sdlt_on_residential_property_transactions(Variable):
         "gov.hmrc.stamp_duty.residential.purchase.additional.higher_rates_apply "
         "holds true, and at the main rates when it holds false. Ordinary "
         "purchases use whole-price bands before 4 December 2014 and "
-        "marginal bands from that date."
+        "marginal bands from that date. From 1 April 2021 a purchase by "
+        "someone who is not resident in the UK bears 2 percentage points more."
     )
     entity = Household
     definition_period = YEAR
     value_type = float
     unit = GBP
-    reference = "https://www.legislation.gov.uk/ukpga/2003/14/section/55"
+    reference = [
+        "https://www.legislation.gov.uk/ukpga/2003/14/section/55",
+        "https://www.legislation.gov.uk/ukpga/2003/14/section/75ZA",
+    ]
 
     def formula(household, period, parameters):
         residential = parameters(period).gov.hmrc.stamp_duty.residential
@@ -56,8 +65,9 @@ class sdlt_on_residential_property_transactions(Variable):
         if not residential.purchase_in_effect:
             return household.empty_array()
 
+        main_home_price = household("main_residential_property_purchased", period)
         main_residential_purchase_tax = main_residence_sdlt(
-            household("main_residential_property_purchased", period),
+            main_home_price,
             household("main_residential_property_purchased_is_first_home", period),
             residential,
         )
@@ -74,4 +84,15 @@ class sdlt_on_residential_property_transactions(Variable):
             additional_residential_purchase_tax = ordinary_residential_sdlt(
                 second_home_price, residential
             )
-        return main_residential_purchase_tax + additional_residential_purchase_tax
+        tax = main_residential_purchase_tax + additional_residential_purchase_tax
+
+        non_resident = residential.purchase.non_resident
+        if non_resident.surcharge == 0:
+            return tax
+        # Each purchase is a transaction of its own, with its own minimum price.
+        surcharge = non_resident_surcharge(
+            main_home_price, non_resident
+        ) + non_resident_surcharge(second_home_price, non_resident)
+        return tax + surcharge * household(
+            "residential_property_purchased_by_non_uk_resident", period
+        )

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
     UNIVERSAL_CREDIT_AWARDS,
 )
@@ -65,15 +66,13 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
         scp = parameters(period).gov.social_security_scotland.scottish_child_payment
         person = benunit.members
         in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
-        scp_children = benunit.sum(
-            in_scotland
-            & person("is_scp_eligible_child", period)
-            & person("would_claim_scp", period)
-        )
         scp_from_claim = (
-            scp_children
-            * scp.amount
-            * WEEKS_IN_YEAR
+            benunit.sum(
+                annual_scottish_child_payment(scp, person("age", period))
+                * in_scotland
+                * person("is_scp_eligible_child", period)
+                * person("would_claim_scp", period)
+            )
             * scp.qualifying_benefits.universal_credit
         )
         top_up = add(benunit, period, ["tax_free_childcare_without_universal_credit"])
