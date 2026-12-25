@@ -57,18 +57,15 @@ Invariants:
    State Pension age, on the model's timetable by date of birth, before the
    April 2016 Savings Credit cutoff.
 4. Boundary: on the private-pension step where Guarantee Credit ends,
-   household net income, excluding the TV licence fee and Cold Weather
-   Payment, does not fall. The free TV licence for over-75s on Pension Credit
-   and Cold Weather Payment are genuine statutory cliffs, so they are
-   excluded, as in test_pension_credit_carer_income_properties.py.
-   Intended exception: Scottish pension-age Council Tax Reduction counts
-   Carer Support Payment before the CSP Regs reg 16(2) overlapping-benefit
-   reduction (SSI 2012/319 reg 27(3) and (5); see
-   council_tax_reduction_applicable_income), while Pension Credit counts it
-   after (SPC Regs reg 15(4)(g)). Where an overlapping benefit cuts the
-   payment, the passport ends on more Council Tax Reduction income than
-   Pension Credit counted, so the step can fall. Those families are left out
-   until that reading is decided.
+   household net income, excluding the TV licence fee, Winter Heating Payment
+   and Cold Weather Payment, does not fall. The free TV licence for over-75s
+   on Pension Credit, Scotland's Winter Heating Payment, which goes to anyone
+   on it (SSI 2023/16 reg 4), and Cold Weather Payment elsewhere (SI 1988/1724
+   reg 1A) are genuine statutory cliffs, so they are excluded, as in
+   test_housing_benefit_savings_credit_only_properties.py.
+   This includes families whose Carer Support Payment an overlapping benefit
+   cuts: Pension Credit (SPC Regs reg 15(4)(g)), Housing Benefit and Council
+   Tax Reduction all count the payment after the cut.
 """
 
 import numpy as np
@@ -356,8 +353,24 @@ def test_reg_9_sources_change_savings_credit_income_only_through_tax(
     ), (families, amount, sc_income, tax, carer_benefit)
 
 
+# The State Pension cuts Carer Support Payment to £551.72. On the step from
+# £18,500 to £19,000 of private pension, Guarantee Credit ends and £62 of Winter
+# Heating Payment ends with it.
+SCOTTISH_COUPLE_WITH_REDUCED_CARER_PAYMENT = dict(
+    adults=[dict(age=70, state_pension=3_943.68), dict(age=70, state_pension=0.0)],
+    benefits={benefit: (0, 0.0) for benefit in PRESCRIBED_BENEFITS},
+    carer=0,
+    by_hours=True,
+    country="SCOTLAND",
+    rent=6_000.0,
+    council_tax=2_000.0,
+    savings=0.0,
+)
+
+
 @PROPERTY_SETTINGS
 @given(st.lists(family(high=4_000, state_pension=4_000), min_size=1, max_size=4))
+@example([SCOTTISH_COUPLE_WITH_REDUCED_CARER_PAYMENT])
 def test_net_income_does_not_fall_where_guarantee_credit_ends(families):
     g = pension_grid(
         families,
@@ -366,23 +379,22 @@ def test_net_income_does_not_fall_where_guarantee_credit_ends(families):
             "household_net_income",
             "tv_licence",
             "cold_weather_payment",
+            "winter_heating_payment",
             "housing_benefit",
             "council_tax_benefit",
-            "carer_support_payment_pre_overlap",
-            "carer_support_payment",
         ],
     )
-    net = g["household_net_income"] + g["tv_licence"] - g["cold_weather_payment"]
+    net = (
+        g["household_net_income"]
+        + g["tv_licence"]
+        - g["winter_heating_payment"]
+        - g["cold_weather_payment"]
+    )
     step = np.diff(net, axis=1)
     gc = g["guarantee_credit"]
     ends = (gc[:, :-1] > 0) & (gc[:, 1:] <= 0)
-    # The intended exception in invariant 4: Carer Support Payment cut by an
-    # overlapping benefit.
-    csp_cut = g["carer_support_payment_pre_overlap"] > g["carer_support_payment"] + 0.01
     for i, fam in enumerate(families):
         for k in np.flatnonzero(ends[i]):
-            if csp_cut[i, k] or csp_cut[i, k + 1]:
-                continue
             assert step[i, k] >= -0.01, (
                 fam,
                 f"private pension {PENSIONS[k]} -> {PENSIONS[k + 1]}",
