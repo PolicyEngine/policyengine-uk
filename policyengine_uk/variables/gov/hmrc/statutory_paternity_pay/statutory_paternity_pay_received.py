@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.statutory_parental_pay import received
 
 
 class statutory_paternity_pay_received(Variable):
@@ -15,7 +16,4 @@ class statutory_paternity_pay_received(Variable):
     reference = ("https://www.legislation.gov.uk/ukpga/1992/4/part/12ZA",)
 
     def formula(person, period, parameters):
-        entered = person("statutory_paternity_pay", period)
-        return where(
-            entered != 0, entered, person("statutory_paternity_pay_calculated", period)
-        )
+        return received(person, "statutory_paternity_pay", period)

@@ -230,6 +230,9 @@ YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "statutory_maternity_pay_earnings_related_weeks",
+        "statutory_maternity_pay_later_weeks",
+        "statutory_paternity_pay_paid_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",

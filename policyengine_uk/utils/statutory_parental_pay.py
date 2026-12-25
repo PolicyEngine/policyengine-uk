@@ -3,6 +3,7 @@
 import numpy as np
 
 from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 # The first tax year whose lower earnings limit the model holds.
 FIRST_YEAR = 2015
@@ -50,3 +51,18 @@ def average_weekly_earnings(person, payment, period, parameters):
         earnings >= np.round(limit, 2)
     )
     return np.where(qualifies & (earnings > 0), earnings, 0)
+
+
+def received(person, payment, period):
+    """The amount entered for each person who has one, and the calculated amount
+    for everyone else. An amount that an earlier year's entry carries into this
+    year gives way to facts entered for this year. A reform that neutralises
+    ``payment`` abolishes both."""
+    if person.simulation.tax_benefit_system.variables[payment].is_neutralized:
+        return np.zeros(person.count)
+    entered = person(payment, period)
+    calculated = person(f"{payment}_calculated", period)
+    is_this_years = is_supplied_input(person, payment, period, entered)
+    return np.where(
+        (entered != 0) & (is_this_years | (calculated == 0)), entered, calculated
+    )

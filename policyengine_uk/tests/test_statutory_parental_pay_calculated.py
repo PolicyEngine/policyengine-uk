@@ -9,9 +9,12 @@ reg. 4).
 """
 
 import numpy as np
+import pandas as pd
 import pytest
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
+from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.utils.scenario import Scenario
 
 # Flat weekly rate and lower earnings limit: SI 1986/1960 reg. 6, SI 2002/2818
@@ -227,6 +230,69 @@ def test_the_weeks_are_paid_once():
     simulation = simulate(2025, alone([person]))
     paid = [values(simulation, f"{SMP}_received", y)[0] for y in (2025, 2026, 2027)]
     assert paid == near([2_700 + 1_871.80, 23 * 194.32, 0])
+
+
+def test_an_earlier_years_amount_gives_way_to_this_years_facts():
+    """£5,000 entered for 2025-26 only, and the facts for 2026-27. Without
+    facts, the entered amount still carries, as it did."""
+    person = mother(500)
+    for weeks in ("earnings_related_weeks", "later_weeks"):
+        person[f"{SMP}_{weeks}"] = {2026: person[f"{SMP}_{weeks}"]}
+    simulation = simulate(
+        2025, alone([{**person, SMP: 5_000}, {"age": 30, SMP: 5_000}])
+    )
+    assert values(simulation, f"{SMP}_received", 2025) == near([5_000, 5_000])
+    first, second = values(simulation, f"{SMP}_received", 2026)
+    assert first == near(9_112.56)
+    assert second == values(simulation, SMP, 2026)[1] > 5_000
+
+
+def test_abolishing_the_pay_abolishes_the_calculated_amount():
+    class abolish(Reform):
+        def apply(self):
+            self.neutralize_variable(SMP)
+
+    simulation = simulate(
+        2026, alone([mother(500), mother(500, **{SMP: 900})]), reform=abolish
+    )
+    assert values(simulation, f"{SMP}_received", 2026) == [0, 0]
+
+
+def test_a_dataset_pays_the_weeks_once():
+    """2025-26 on £500 a week: 6 x £450 + 33 x £187.18, and two weeks of
+    paternity pay. Projected years repeat neither."""
+    people = pd.DataFrame(
+        {
+            "person_id": [1, 2],
+            "person_benunit_id": [1, 1],
+            "person_household_id": [1, 1],
+            **{
+                key: [mother(500).get(key, 0), father(500).get(key, 0)]
+                for key in {**mother(500), **father(500)}
+            },
+        }
+    )
+    dataset = UKSingleYearDataset(
+        person=people,
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "region": ["LONDON"],
+                "household_weight": [1.0],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "tenure_type": ["RENT_PRIVATELY"],
+            }
+        ),
+        fiscal_year=2025,
+    )
+    simulation = Simulation(dataset=dataset)
+    for pay, amount in ((SMP, 2_700 + 33 * 187.18), (SPP, 2 * 187.18)):
+        paid = [
+            sum(values(simulation, f"{pay}_received", y)) for y in range(2025, 2029)
+        ]
+        assert paid == near([amount, 0, 0, 0])
 
 
 def test_a_reform_to_the_rates():
