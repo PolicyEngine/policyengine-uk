@@ -137,8 +137,15 @@ def _deductions(benunit, period, partners, scale, limits):
     )
     award = universal_credit_award(benunit, period) * ~benunit.any(uc > 0)
     couple_uc = benunit.any(partners & uc_claimant)
+    # Tax credit reports can establish an existing claim. Use its calculated
+    # amount in place of the report, counting each family award only once.
+    credits = 0
+    for name in ("pension_credit", "working_tax_credit", "child_tax_credit"):
+        calculated = benunit(name, period)
+        reported = benunit.sum(partners * person(f"{name}_reported", period))
+        credits = credits + where(calculated > 0, calculated - reported, 0)
     joint = person.benunit.sum(gross * partners) + benunit.project(
-        child + award * couple_uc
+        child + credits + award * couple_uc
     )
     gross = gross + uc_claimant * benunit.project(award * ~couple_uc)
     working = (
