@@ -187,7 +187,7 @@ def _pay_and_miscellaneous_tax(person, period):
     return income_tax - miscellaneous_tax, class_1, miscellaneous_tax
 
 
-def working_age_earnings(person, period, parameters):
+def working_age_earnings(person, period, parameters, statutory_pay_counts=True):
     """Net earnings and the employed part of them, per person.
 
     With an award of Universal Credit:
@@ -218,6 +218,9 @@ def working_age_earnings(person, period, parameters):
     - one half of pension contributions comes off
       (council_tax_reduction_pension_contribution_deduction_rate).
     Voluntary Class 3 contributions never come off.
+    ``statutory_pay_counts`` set to False leaves statutory pay out of the
+    employed earnings, with its share of the tax and Class 1, as regulation
+    95(2)(b) of the ESA Regulations 2008 does for the exempt work limits.
     Returns (net earnings, net employed earnings).
     """
     has_universal_credit = person.benunit(
@@ -237,7 +240,8 @@ def working_age_earnings(person, period, parameters):
         - (miscellaneous - miscellaneous_tax),
     )
 
-    pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
+    wages = person("employment_income", period)
+    pay = wages + add(person, period, STATUTORY_PAY)
     masks, _ = london_disregard_schemes(person.benunit, period, parameters)
     london = np.logical_or.reduce(masks)
     # Paragraph 52(3)(a) takes off the tax deducted from the pay. Without a
@@ -253,6 +257,10 @@ def working_age_earnings(person, period, parameters):
         )
         class_1 = where(london, person("ni_class_1_employee", period), class_1)
     employed = max_(0, pay - pay_tax - class_1)
+    if not statutory_pay_counts:
+        employed = employed * np.divide(
+            wages, pay, out=np.zeros_like(pay, dtype=float), where=pay > 0
+        )
     self_employed = _self_employed_net_profit(person, period, parameters, london)
     pension_rate = person.benunit(
         "council_tax_reduction_pension_contribution_deduction_rate", period
