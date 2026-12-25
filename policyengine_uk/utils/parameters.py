@@ -110,6 +110,7 @@ def _fiscal_year_conversion_years(param):
     """
     years = set(range(2015, 2042))
     blend = (param.metadata or {}).get("fiscal_year_blend", False)
+    october = (param.metadata or {}).get("read_on_6_october", False)
     for point in param.values_list:
         year = int(point.instant_str[:4])
         if year < 2015:
@@ -118,8 +119,13 @@ def _fiscal_year_conversion_years(param):
         if blend:
             fiscal_year = year if month_day >= "04-06" else year - 1
             years.update((fiscal_year, fiscal_year + 1))
+        elif month_day <= "04-30":
+            years.add(year)
         else:
-            years.add(year if month_day <= "04-30" else year + 1)
+            years.add(year + 1)
+            if october and month_day <= "10-06":
+                # The change is in force on 6 October of its own year.
+                years.add(year)
     last_representable = 9998 if blend else 9999
     if max(years) > last_representable:
         raise ValueError(
@@ -151,7 +157,9 @@ def convert_to_fiscal_year_parameters(parameters):
     ``read_on_6_october`` leaves also keep, from 6 October to the end of the
     calendar label, the value in force on 6 October where it is not the 30
     April one, for a rule read halfway through the fiscal year. The rest of
-    the label holds the 30 April value, so annual reads don't change.
+    the label holds the 30 April value, so annual reads don't change. Each
+    also keeps a copy of itself as annualised, which ``value_on_6_october``
+    needs to tell what a reform has changed since.
 
     Domain checks and snapshot sampling finish before any live write.
     Start-only writes remove intervening raw dates and retain the original
@@ -187,7 +195,26 @@ def convert_to_fiscal_year_parameters(parameters):
     for param, values in sampled:
         for start, value in values:
             param.update(start=start, value=value)
+        if (param.metadata or {}).get("read_on_6_october", False):
+            param.annualised = param.clone()
     return parameters
+
+
+def value_on_6_october(param, year: int):
+    """A ``read_on_6_october`` parameter's value for a rule read on that day.
+
+    A reform can change the annualised parameter on some days only. One that
+    changes 1 January sets the year's value for every formula that reads the
+    parameter by year, though it leaves October's as it was, so the rule takes
+    the year's value too, unless the reform changes October's as well. A change
+    on any other days, such as those of February, moves neither. A key that
+    repeats the value already there changes nothing.
+    """
+    january, october = f"{year}-01-01", f"{year}-10-06"
+    annualised = getattr(param, "annualised", param)
+    if param(january) != annualised(january) and param(october) == annualised(october):
+        return param(january)
+    return param(october)
 
 
 _STATE_PENSION_AGE_REPLACEMENT = (
