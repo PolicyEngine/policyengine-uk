@@ -1031,7 +1031,10 @@ A supplied `False` has one exception. If the family rents, as a tenant, boarder 
 supplied `is_liable_for_household_rent` of `True` for the claimant or their partner still
 counts, so a council tenant with that input keeps their support. Universal Credit also counts
 the claimant's child or qualifying young person. The exception does not cover an owner's
-site or mooring payment. Earlier versions of the model paid a renter who was supplied
+site or mooring payment. A supplied `False` also doesn't count for a family with a share of a
+rented home's rent, usually the household head's, if you supply `True` for another family
+there. The model doesn't pass the share to the other family, and nobody would get support for
+it, so the first family keeps it. Earlier versions of the model paid a renter who was supplied
 with `False`, so a simulation that supplies it can now give a lower award.
 
 An owner need not be a tenant, or the household head. A supplied
@@ -1064,6 +1067,9 @@ amounts decide how the payment is divided between the families:
 - **A family that pays nothing.** If a family has the payment and its `benunit_rent` is 0,
   it gets no support. It is still liable, so its adults aren't non-dependants of the family
   that pays.
+- **Non-dependants.** For Housing Benefit, the owners share the deduction for an adult who
+  lives with all of them in the proportions of their amounts, so an owner who pays nothing
+  bears nothing. If there are no amounts, they share it by the number of people liable.
 - **Lodging as well.** If a family with the payment also pays the householder as a boarder
   or lodger, enter both payments together in `benunit_rent`. The model takes the part that
   isn't paid to the householder as the site or mooring payment. Without `benunit_rent`, it
@@ -1076,8 +1082,9 @@ family left out reads as 0, and gets no support for the payment. Enter it for ea
 calculate. A later year without it divides that year's `rent` by the number of people
 liable.
 
-These rules also apply if a home with one of these payments is rented. There, the household
-head's family counts as a tenant unless you supply otherwise.
+These rules are for a home that isn't rented. If `tenure_type` is a rented one, a payment for
+the site is part of the rent. The model then ignores the first two inputs and follows its
+rules for rent.
 
 ## Comparing Council Tax Reduction sources
 

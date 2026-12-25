@@ -250,7 +250,8 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     reg 74(5)).
 
     Use the claimants' rent over all payments by the joint occupiers
-    the non-dependant lives with. Without a breakdown use family shares,
+    the non-dependant lives with, or their parts of an owner's site or
+    mooring payment, including nothing. Without a breakdown use family shares,
     or the numbers liable where those shares sum to zero. Round each part
     to the nearest penny a week, half up, before adding them."""
     person = benunit.members
