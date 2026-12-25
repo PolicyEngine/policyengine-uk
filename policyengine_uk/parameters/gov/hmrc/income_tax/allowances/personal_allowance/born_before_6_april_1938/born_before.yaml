@@ -1,0 +1,9 @@
+description: People born before this date, written as a YYYYMMDD number, can have the higher Personal Allowance.
+values:
+  2015-04-06: 19380406
+metadata:
+  unit: date
+  label: Cutoff date of birth of the higher personal allowance
+  reference:
+    - title: Income Tax Act 2007 s. 37, as in force for 2015-16
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06
