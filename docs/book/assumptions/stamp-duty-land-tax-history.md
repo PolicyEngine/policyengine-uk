@@ -19,9 +19,10 @@ The model accepts annual purchase amounts, not individual transaction dates.
 Annual labels before 2015 read the parameters on 1 January. From 2015 onward
 the existing fiscal-year conversion samples 30 April. Thus annual 2014 uses
 the slab regime; raw dated parameter tests separately cover 3 and 4 December.
-Annual 2003 precedes SDLT's 1 December commencement and returns zero for
-this residential SDLT component. This does not calculate predecessor stamp
-duty or establish complete historical UK tax coverage.
+The 1 January 2003 snapshot precedes SDLT's start on 1 December 2003.
+Total SDLT is therefore zero in all four UK nations for annual 2003 and
+earlier years. The model does not calculate predecessor stamp duty or
+provide complete historical UK tax coverage.
 
 For ordinary Scottish transactions, SDLT applies from 1 December 2003 through
 31 March 2015. Land and Buildings Transaction Tax (LBTT) applies from
