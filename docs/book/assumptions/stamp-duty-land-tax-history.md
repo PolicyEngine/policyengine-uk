@@ -81,8 +81,12 @@ The rent the law counts isn't always the rent the lease sets:
   (LBTT schedule 19 paragraph 13).
 - Rent belongs to the period it pays for, not to the day it is paid. Rent for the
   sixth year that is paid in advance, in the fifth, counts in the sixth.
-- All three leave out a rise that follows the retail prices index. LBTT and LTT
-  also leave out one that follows the consumer prices index or a similar index.
+- All three disregard an adjustment, up or down, that only follows the retail
+  prices index. LBTT (Scotland from 2015) and LTT (Wales from 2018) also disregard
+  one that only follows the consumer prices index or a similar index. SDLT counts
+  that one, in Wales before 2018 too: a shop let there in 2017 for two years at
+  £80,000, rising to £84,000 only with the consumer prices index, has a value of
+  £155,709.58 and pays £57.10.
 - All three count a reasonable estimate of a rent that isn't known yet, for the
   years whose own rent counts.
 

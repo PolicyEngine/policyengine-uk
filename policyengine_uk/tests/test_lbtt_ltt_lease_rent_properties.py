@@ -46,8 +46,8 @@ Invariants, for households in all four countries:
    in exact fractions, however close to zero the rate is.
 8. Rent that changes: the worked example on the documentation page and in the
    two reported inputs is what the law counts, and the model charges it.
-9. Indexed rent: the two reported inputs say to leave out a rise that only
-   follows an index, and their worked example does so.
+9. Indexed rent: the two reported inputs say to disregard an adjustment that
+   only follows an index, and their worked example does so.
 """
 
 import re
@@ -231,8 +231,9 @@ def test_lease_rent_matches_bands_and_exemptions(leases, year):
 )
 @example(leases=[(country, 250_000, 10) for country in COUNTRIES])
 def test_a_lease_is_charged_only_in_the_year_of_its_grant(leases):
-    # 5. Every lease here is worth more than its nil band: at least
-    # 50,000 x 6.87 = £343,698. The rent carries on; the term does not.
+    # 5. Every lease here is worth more than its nil band: at least £343,697.78,
+    # which is 50,000 a year for eight years. The rent carries on; the term does
+    # not.
     years = [2025, 2026, 2027]
     simulation = Simulation(
         situation=situation_for(
@@ -403,7 +404,7 @@ def test_a_rent_that_changes_after_five_years(later_rent):
                 assert f"£{amount:,.2f}" in text, name
 
 
-def test_the_reported_inputs_leave_out_a_rise_that_follows_an_index():
+def test_the_reported_inputs_disregard_an_adjustment_that_follows_an_index():
     # 9. Finance Act 2003 schedule 17A paragraph 7(5): no account is taken of a
     # provision for rent to follow the retail prices index. £80,000 in both
     # years counts, not £84,000 in the second.
@@ -428,10 +429,54 @@ def test_the_reported_inputs_leave_out_a_rise_that_follows_an_index():
             reported.format(kind)
         ].documentation
         text = re.sub(r"\s+", " ", documentation)
-        assert "Leave out a rise that only follows the retail prices index" in text
+        assert (
+            "Disregard an adjustment, up or down, that only follows the retail "
+            "prices index"
+        ) in text
         assert "use a reasonable estimate" in text
         assert f"£{value:,.2f}" in text
         # Schedule 19 paragraph 13 of the Scottish Act and schedule 6 of the
         # Welsh one name the consumer prices index and similar indices as well.
         # They charge no tax on the rent of a home.
         assert ("consumer prices index" in text) == (kind == "non_residential")
+        if kind == "non_residential":
+            for words in ("Scotland from 2015", "Wales from 2018", "Wales before 2018"):
+                assert words in text
+
+
+@pytest.mark.parametrize(
+    "year, country, second_year, value, tax",
+    [
+        # SDLT disregards an adjustment by the retail prices index either way
+        # (Finance Act 2003 schedule 17A paragraph 7(5)): a fall to £76,000
+        # still counts as £80,000. Counted, it is worth £148,241.50 and pays £0.
+        (2026, "ENGLAND", 80_000, 151_975.54, 19.76),
+        (2026, "ENGLAND", 76_000, 148_241.50, 0),
+        # It names no other index, so a rise by the consumer prices index counts
+        # in Wales in 2017, and no longer does under Land Transaction Tax, whose
+        # nil band in 2018 is £150,000 too.
+        (2017, "WALES", 84_000, 155_709.58, 57.10),
+        (2017, "WALES", 80_000, 151_975.54, 19.76),
+        (2018, "WALES", 80_000, 151_975.54, 19.76),
+    ],
+)
+def test_an_indexed_rent_by_the_tax_that_applies(
+    year, country, second_year, value, tax
+):
+    assert value_the_law_counts(
+        [80_000, second_year], five_year_rule=True
+    ) == pytest.approx(value, abs=0.005)
+    reported = "new_non_residential_lease_rent_net_present_value_reported"
+    simulation = Simulation(
+        situation=situation_for(
+            [value],
+            lambda npv: {"country": {year: country}, reported: {year: npv}},
+        )
+    )
+    charged = [
+        simulation.calculate(name, year)[0]
+        for name in ("stamp_duty_land_tax", "land_transaction_tax")
+    ]
+    due_to_sdlt = country == "ENGLAND" or year < 2018
+    expected = [tax, 0] if due_to_sdlt else [0, tax]
+    np.testing.assert_allclose(charged, expected, atol=0.01)
