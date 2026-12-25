@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.utils.single_precision import exact_pence, whole_pence
 
 
 def gets_universal_credit(benunit, period):
@@ -17,9 +17,9 @@ def gets_legacy_benefit(benunit, period):
 
 
 def income_above_guarantee(benunit, period):
-    """Pension Credit income less the minimum guarantee. Any excess comes off
-    the loan (reg. 11(1), step 4)."""
-    return exact_amount(benunit("pension_credit_income", period)) - exact_amount(
+    """Pension Credit income less the minimum guarantee, in pence. Any excess
+    comes off the loan (reg. 11(1), step 4)."""
+    return exact_pence(benunit("pension_credit_income", period)) - exact_pence(
         benunit("minimum_guarantee", period)
     )
 
