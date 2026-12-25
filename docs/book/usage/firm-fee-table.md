@@ -3117,15 +3117,18 @@ phrase, not read in full.
 named them; the other five phrases in Scottish law; results for "a charge of £" beyond the
 200 the site shows; eight Acts from before 1925 that the site did not return; harbour
 orders, NHS charges, land registration, aviation navigation charges and court rules, which
-were left out by title; and most instruments already on the list, which were not searched
-again for other sums. It will have missed rules.
+were left out by title; most instruments already on the list, which were not searched again
+for other sums; and all but two of the Scottish instruments the search named. It will have
+missed rules.
 
 **Limits to note.** For tax certificates, enter at most 10 offences for each distribution,
 because the law caps the total at £600. The software supplier penalty applies only to data
 HMRC has defined by direction: GOV.UK shows one from 29 March 2019, and its text was not
 read. The Northern Ireland sales statement rows apply to any firm that is identified for
 VAT in Northern Ireland and sells goods to VAT-registered customers in the EU, wherever the
-firm is based, so they are not limited by the firm's nation.
+firm is based, so they are not limited by the firm's nation. Two laws word the appeal more
+openly than the others: the tribunal may vary a decision on the tax adviser penalty, and the
+Scottish Ministers may modify a reservoir penalty notice. Both laws state the sum itself.
 
 **When a penalty counts as fixed.** A penalty is a row where the law sets the sum, so that
 whoever decides the penalty, and the tribunal on appeal, must keep to that sum once the
