@@ -947,3 +947,44 @@
       renter_family:
         uc_non_dep_deductions: 0
         uc_housing_costs_element: 10_000
+
+- name: A resident 16-year-old school leaver keeps the two-bedroom rate when a patient leaves
+  # HB regs 3, 13D and 74. The Child Benefit continuation period has ended.
+  # Rent of £190 a week is below £208.27. Neither person attracts a deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: *young_renter
+      teenager:
+        age: 16
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_child_or_qualifying_young_person_for_child_benefit: false
+      patient:
+        age: 40
+        is_claimant_or_partner: true
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family:
+        <<: *claimant_unit
+        members: [renter, teenager]
+      patient_unit:
+        <<: *son_unit
+        members: [patient]
+    households:
+      home:
+        members: [renter, teenager, patient]
+        rent: 9_880
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    is_benefit_unit_non_dependant_for_legacy_benefits: [false, true, false]
+    housing_benefit_LHA_category: [C, B]
+    benunits:
+      family:
+        housing_benefit_LHA_allowed_bedrooms: 2
+        housing_benefit_has_non_dependant: true
+        housing_benefit_non_dep_deductions: 0
+        housing_benefit: 9_880

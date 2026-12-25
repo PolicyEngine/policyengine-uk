@@ -60,14 +60,25 @@ class housing_benefit_has_non_dependant(Variable):
         # is not a member of the household by virtue of reg 21, such as one
         # placed with the claimant or partner as a foster child or for
         # adoption (reg 21(3)), is not a non-dependant.
-        child_or_young_person = (
-            person("is_child_or_young_person_for_legacy_benefits", period)
-            | person("is_child_or_young_person_placed_with_family", period)
-            | ((age >= 16) & (age < 17))
-        )
+        child_or_young_person = person(
+            "is_child_or_young_person_for_legacy_benefits", period
+        ) | person("is_child_or_young_person_placed_with_family", period)
         # Reg 74(7)(f): such a patient is "not residing with the claimant".
-        resident = ~person("is_hospital_patient_for_over_52_weeks", period)
-        within_benefit_unit = benunit.any(in_unit & ~child_or_young_person & resident)
+        patient = person("is_hospital_patient_for_over_52_weeks", period)
+        resident = ~patient
+        non_dependant = in_unit & ~child_or_young_person
+        # Preserve the existing age convention unless the claim loses a
+        # non-dependant. Under regs 3 and 13D a resident school leaver of
+        # 16 can prevent the shared rate even though reg 74 charges nothing.
+        sixteen = (age >= 16) & (age < 17)
+        within_benefit_unit = benunit.any(non_dependant & resident & ~sixteen)
+        if patient.any():
+            lost_non_dependant = benunit.any(
+                non_dependant & patient
+            ) | has_other_family_non_dependant(benunit, period, patient)
+            within_benefit_unit |= lost_non_dependant & benunit.any(
+                non_dependant & resident & sixteen
+            )
         return within_benefit_unit | has_other_family_non_dependant(
             benunit, period, resident
         )
