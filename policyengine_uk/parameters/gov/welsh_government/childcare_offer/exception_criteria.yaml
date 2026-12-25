@@ -13,6 +13,7 @@ values:
     - receives_uc_carer_element  # The carer element of Universal Credit
     - sda  # Severe disablement allowance
     - esa_contrib  # Employment and support allowance (contribution-based)
+    - has_assessed_esa_contrib_award  # the same allowance where a pension reduces it to nil
     - claimant_or_partner_esa_income  # Employment and support allowance (income-related)
     - receives_limited_capability_for_work_credits  # National insurance credits for incapacity or limited capability for work
     - receives_uc_with_limited_capability_for_work  # Universal Credit where the person has been assessed as having limited capability for work
