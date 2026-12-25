@@ -93,6 +93,11 @@ includes [20 June 2016](https://www.legislation.gov.uk/nisr/2016/227/made).
 In 2015 a modelled PIP amount is left alone and only DLA can be reduced
 under [SI 2013/3021, article 13](https://www.legislation.gov.uk/uksi/2013/3021/article/13/made).
 
+The model has no PIP or DLA rates before 2015. It reads 2013 on 1 January,
+before PIP started on 8 April, so PIP replaces no DLA that year. In 2014 a PIP
+category in Great Britain shows a transfer. An entered PIP amount without a
+category doesn't.
+
 ### Armed Forces Independence Payment
 
 Enter the annual Article 24A amount as `armed_forces_independence_payment`.

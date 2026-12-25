@@ -212,24 +212,38 @@
   output:
     carer_premium: [2_412.80, 4_825.60]  # 46.40 and 2 x 46.40 a week
 
-- name: Attendance Allowance lower rate, DLA care middle and mobility lower rates, PIP standard rates
+- name: Attendance Allowance lower rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    aa_category: LOWER
+  output:
+    attendance_allowance: 73.90 * 52
+
+# The DLA and PIP rates belong to separate people. When PIP is decided, "the
+# claimant's entitlement to disability living allowance shall terminate" (SI
+# 2013/387 reg 17(1)(b)), and PIP starts on "the day immediately following"
+# (reg 17(2)). So nobody is paid both for the same day.
+- name: DLA care middle and mobility lower rates, PIP standard rates
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
-      person:
+      dla_recipient:
         age: 70
-        aa_category: LOWER
         dla_sc_category: MIDDLE
         dla_m_category: LOWER
+      pip_recipient:
+        age: 70
         pip_dl_category: STANDARD
         pip_m_category: STANDARD
   output:
-    attendance_allowance: 73.90 * 52
-    dla_sc: 73.90 * 52
-    dla_m: 29.20 * 52
-    pip_dl: 73.90 * 52
-    pip_m: 29.20 * 52
+    # 73.90 x 52 = 3,842.80 and 29.20 x 52 = 1,518.40
+    dla_sc: [3_842.80, 0]
+    dla_m: [1_518.40, 0]
+    pip_dl: [0, 3_842.80]
+    pip_m: [0, 1_518.40]
 
 - name: Carer's Allowance
   period: 2025

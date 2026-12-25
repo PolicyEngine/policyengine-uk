@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.disability_overlap import afip, replaced_by_pip
+from policyengine_uk.utils.disability_overlap import (
+    paid_after_overlap,
+    replaced_by_pip,
+)
 
 
 class dla_sc_middle_plus(Variable):
@@ -11,11 +14,10 @@ class dla_sc_middle_plus(Variable):
     def formula(person, period, parameters):
         category = person("dla_sc_category", period)
         categories = category.possible_values
-        overlap = (afip(person, period) > 0) | replaced_by_pip(person, period)
-        paid = person("dla_sc", period) > 0
+        replaced = replaced_by_pip(person, period)
         return (
             ~person("uses_cdp", period)
-            & (~overlap | paid)
+            & paid_after_overlap(person, period, "dla_sc", replaced)
             & is_in(
                 category,
                 [categories.MIDDLE, categories.HIGHER],

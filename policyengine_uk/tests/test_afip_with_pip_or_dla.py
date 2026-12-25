@@ -148,6 +148,36 @@ def test_northern_ireland_pip_commencement(year):
 
 
 @pytest.mark.parametrize(
+    "year,region,pip,care_counts",
+    [
+        (2013, "LONDON", {}, True),
+        (2014, "LONDON", {}, True),
+        (2014, "LONDON", dict(pip_dl_category="STANDARD"), False),
+        (2014, "NORTHERN_IRELAND", dict(pip_dl_category="STANDARD"), True),
+    ],
+)
+def test_dla_care_before_the_model_has_rates(year, region, pip, care_counts):
+    # SI 2013/387 regs 1 and 3(1): PIP starts on 8 April 2013 and transfers
+    # after 27 October 2013, so none has happened when the model reads 2013
+    # on 1 January. Reg 17(1)(b) ends DLA on a transfer. Northern Ireland
+    # transfers start on 20 June 2016 (SR 2016/227).
+    get = payments(region, year=year, dla_sc_category="HIGHER", **pip)
+    assert bool(get("dla_sc_middle_plus")) == care_counts
+    assert bool(get("receives_highest_dla_sc")) == care_counts
+
+
+@pytest.mark.parametrize("adjusted", [False, True])
+def test_afip_before_the_model_has_rates(adjusted):
+    # SI 2011/517 art 24A(3) set AFIP at £134.40 a week from 8 April 2013,
+    # more than any DLA care or PIP daily living rate.
+    award = {AFIP: 134.40 * 52, "afip_already_adjusted": adjusted}
+    get = payments(year=2014, dla_sc_category="HIGHER", **award)
+    assert bool(get("dla_sc_middle_plus")) == adjusted
+    get = payments(year=2014, pip_dl_category="ENHANCED", **award)
+    assert bool(get("receives_enhanced_pip_dl")) == adjusted
+
+
+@pytest.mark.parametrize(
     "age,pip_rate,qualifies",
     [
         (54, "STANDARD", False),
