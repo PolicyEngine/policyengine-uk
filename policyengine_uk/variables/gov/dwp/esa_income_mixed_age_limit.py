@@ -94,13 +94,12 @@ def other_income_deductions(person, period, parameters):
         for source in excluded
         if (person(source, period) != 0).any()
     }
-    # Social security income for tax reads reports. Use the awards counted
-    # under reg 104 on this branch only (ITEPA 2003 s 660).
-    for source in ("esa_contrib", "jsa_contrib"):
-        award = person(source, period)
-        reported = f"{source}_reported"
-        if (award != person(reported, period)).any():
-            inputs[reported] = award
+    # Social security income for tax reads reported contributory ESA. Use the
+    # award counted under reg 104 on this branch only (ITEPA 2003 s 660).
+    # It reads the contributory JSA award itself.
+    award = person("esa_contrib", period)
+    if (award != person("esa_contrib_reported", period)).any():
+        inputs["esa_contrib_reported"] = award
     if inputs:
         tax = person_variable_with_inputs(
             person.simulation, period, inputs, "legacy_means_test_income_tax"
