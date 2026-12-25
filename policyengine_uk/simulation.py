@@ -1182,19 +1182,21 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
-    def _situation_purchase(self, variable, period):
-        # The purchase a household situation has for this year, or None to
-        # leave the variable to Core. An input entered for several years
-        # applies to each of them, also after a later input for one of them.
-        # A reform that gives the variable a formula decides its value itself.
-        if (
-            variable.name not in PROPERTY_PURCHASE_INPUTS
-            or _purchases_from_data(self)
-            or not variable.is_input_variable()
-        ):
-            return None
-        holder = self.get_holder(variable.name)
-        entered = holder.get_input_periods(self.branch_name)
+    def _entered_for_its_year(self, variable) -> bool:
+        # Whether the variable is a purchase that applies only to the period a
+        # household situation enters it for. A reform that gives the variable
+        # a formula, or neutralizes it, decides its value itself.
+        return (
+            variable.name in PROPERTY_PURCHASE_INPUTS
+            and not _purchases_from_data(self)
+            and variable.is_input_variable()
+            and not variable.is_neutralized
+        )
+
+    def _check_purchase_periods(self, variable) -> None:
+        if not self._entered_for_its_year(variable):
+            return
+        entered = self.get_holder(variable.name).get_input_periods(self.branch_name)
         for source in entered:
             # Core reads an annual input from the first 1 January it covers, so
             # a purchase entered for June would be taxed in the next year.
@@ -1207,6 +1209,15 @@ class Simulation(CoreSimulation):
                     f"March {year + 1}. It was entered for a period that "
                     f"starts on {source.start}."
                 )
+
+    def _situation_purchase(self, variable, period):
+        # The purchase a household situation has for this year, or None to
+        # leave the variable to Core. An input entered for several years
+        # applies to each of them, also after a later input for one of them.
+        if not self._entered_for_its_year(variable):
+            return None
+        holder = self.get_holder(variable.name)
+        entered = holder.get_input_periods(self.branch_name)
         started = [source for source in entered if source.start <= period.start]
         if not started:
             return None
@@ -2767,6 +2778,15 @@ class Simulation(CoreSimulation):
         # A cache hit in Core can bypass both formula and period validation.
         if variable_name in RECLAIM_VARIABLES:
             check_reclaim_start(period)
+
+        # A year with an entry of its own, or another household's, is answered
+        # from storage, so check every entered period before Core looks there.
+        if variable_name in PROPERTY_PURCHASE_INPUTS:
+            self._check_purchase_periods(
+                self.tax_benefit_system.get_variable(
+                    variable_name, check_existence=True
+                )
+            )
 
         projection = self.tax_benefit_system.capital_gains_projection
         if projection is not None and variable_name in CGT_INPUTS:

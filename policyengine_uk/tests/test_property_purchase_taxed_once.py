@@ -137,6 +137,87 @@ def test_a_purchase_entered_for_part_of_a_year_is_refused(name, value, period):
         tax(simulation, 2026)
 
 
+INPUTS = [("property_purchased", True), (ADDITIONAL, 300_000), (NON_RESIDENTIAL, 1)]
+
+
+def two_homes(first, second):
+    """A situation with one adult in each of two homes in London."""
+    homes = {"one": first, "two": second}
+    return {
+        "people": {f"adult {home}": {"age": {2026: 40}} for home in homes},
+        "benunits": {
+            f"family {home}": {"members": [f"adult {home}"]} for home in homes
+        },
+        "households": {
+            f"home {home}": {
+                "members": [f"adult {home}"],
+                "region": {2026: "LONDON"},
+                "rent": {2026: 0},
+                **inputs,
+            }
+            for home, inputs in homes.items()
+        },
+    }
+
+
+@pytest.mark.parametrize("name, value", INPUTS)
+@pytest.mark.parametrize("years", [(2025,), (2026,), (2025, 2026)])
+def test_an_entry_for_the_year_does_not_hide_one_for_part_of_it(name, value, years):
+    # The simulation reads the year of an entry from storage. 2025 is the year
+    # it reads while it is built, and 2026 the year of the June entry.
+    message = f"{name} is an annual input.* model year: 2026 for"
+    june, annual = {"2026-06": value}, {str(year): value for year in years}
+    nil = {str(year): type(value)(0) for year in years}
+    for household in (
+        situation(**{name: {**nil, **june}}),
+        two_homes({name: june}, {name: annual}),
+        two_homes({name: annual}, {name: june}),
+    ):
+        with pytest.raises(ValueError, match=message):
+            tax(Simulation(situation=household), 2026)
+
+
+@pytest.mark.parametrize("name, value", INPUTS)
+@pytest.mark.parametrize("read_first", [True, False])
+def test_an_entry_added_for_part_of_a_year_is_refused(name, value, read_first):
+    message = f"{name} is an annual input.* model year: 2026 for"
+    simulation = Simulation(
+        situation=situation(**{name: {2025: value, 2026: value, 2027: value}})
+    )
+    if read_first:
+        before = {year: tax(simulation, year) for year in (2025, 2026, 2027)}
+    for copy in (simulation.get_branch("branch"), simulation.clone(), simulation):
+        copy.set_input(name, "2026-06", [value])
+        for simulated in (copy, copy.clone(), copy.get_branch("nested")):
+            for year in (2025, 2026, 2027, 2028):
+                with pytest.raises(ValueError, match=message):
+                    simulated.calculate(name, year)
+                with pytest.raises(ValueError, match=message):
+                    tax(simulated, year)
+        if copy is not simulation and read_first:
+            # The branch and the clone leave the original as it was.
+            after = {year: tax(simulation, year) for year in before}
+            assert after == before
+    # Core keeps a June entry of an annual input as the year from 1 June.
+    # Taking it out again gives the annual entries back.
+    simulation.delete_arrays(name, "year:2026-06")
+    assert simulation.calculate(name, 2026)[0] == value
+
+
+def test_two_homes_with_annual_entries_are_taxed_on_their_own():
+    simulation = Simulation(
+        situation=two_homes(
+            {ADDITIONAL: {2026: 300_000}}, {ADDITIONAL: {2025: 200_000, 2026: 200_000}}
+        )
+    )
+    charges = [simulation.calculate(SDLT, year).tolist() for year in (2025, 2026, 2027)]
+    assert charges == [
+        pytest.approx([0, 11_500], abs=0.01),
+        pytest.approx([20_000, 11_500], abs=0.01),
+        [0, 0],
+    ]
+
+
 def test_a_january_purchase_is_taxed_in_its_own_year():
     simulation = Simulation(situation=situation(**{ADDITIONAL: {"2026-01": 300_000}}))
     charges = {year: tax(simulation, year) for year in (2026, 2027)}
