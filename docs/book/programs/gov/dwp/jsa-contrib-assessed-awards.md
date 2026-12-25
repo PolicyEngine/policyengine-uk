@@ -51,6 +51,54 @@ assessed zero, not missing information. The conditions input records the
 assessed NI and non-financial result, and the receipt input records whether
 the person would claim. A zero payable-week count pays nothing.
 
+Supply `jsa_contrib_assessed_payable_weeks` for each year that has payable
+weeks. The calculation pays nothing in a year without its own supplied count,
+so weeks assessed for one year are not paid again in the next. The other
+inputs, including `jsa_contrib_use_assessed_award`, keep their latest earlier
+value in a later year that has none. Assessed mode therefore stays on, and
+`jsa_contrib` is zero without a new count. To go back to reported awards in a
+later year, set `jsa_contrib_use_assessed_award` to `false` for that year, and
+enter that year's own `jsa_contrib_reported`, zero included. Without one, the
+model uses the latest earlier report, uprated.
+
+An earlier value carries forward only if nobody has a value for the later year.
+When a situation gives one of these inputs to one person for a year, another
+person without an entry for that year can get the input's default instead of
+their own earlier value: `false`, or £0. For example, if one person's switch is
+set to `false` for 2026, the switch of another person with no 2026 entry can go
+off too. So when an input changes for anyone in a year, enter it for everyone
+who uses an assessed award.
+
+`UKSingleYearDataset.from_simulation(simulation, year)` writes each input's value
+in the export year, carried forward or not. If the simulation holds an earlier
+year's count, the exported dataset holds it as its own year's, and a simulation
+built from that dataset pays the weeks again. Before you use the dataset, set
+`jsa_contrib_assessed_payable_weeks` to that year's own weeks, or to zero if it
+has none. `to_input_dataframe()` keeps each input in the year it was supplied for.
+
+`UKMultiYearDataset.reset_uprating()` gives later years the first year's
+records. If a later year holds the same people, benefit units and households,
+with each person in the same ones, it keeps its own weeks and its own other
+assessment inputs, and one that it doesn't store takes the latest earlier value.
+Otherwise the year's assessment inputs are dropped with the rest of its records,
+and a count above zero is refused. A new household or benefit unit ID is enough
+to cause this, even if the person is the same.
+
+A policyengine-core file also keeps each year’s weeks and assessment inputs,
+matched by person ID. The loader continues to keep each year’s payroll tax
+reports. Both a reset and the Core loader project demographic `age` from the
+first year. For assessed JSA they use the age supplied for the year of the
+weeks, stored separately as `jsa_contrib_assessed_age`. Someone aged 24 in
+2025 and 25 in 2026 receives £955.50 for ten weeks in 2026 with no deductions.
+Without a separate award age, the calculation uses the model’s `age`.
+
+When the dataset includes `jsa_contrib_use_assessed_award`, a reset and the
+Core loader keep each supplied `jsa_contrib_reported`, including zero.
+A projection leaves a missing report absent so Core can uprate the last
+supplied one. If an older file already stores projected amounts as reports,
+remove those columns for the projected years before resetting it. Otherwise
+the model treats the amounts as supplied.
+
 Leave assessed mode off when any required assessment fact is unknown or
 incomplete. The model does not detect missing monetary facts, infer
 qualification, or complete an assessment from those zeros.
