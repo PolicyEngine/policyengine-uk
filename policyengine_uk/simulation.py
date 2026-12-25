@@ -57,6 +57,7 @@ from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
+    ONE_YEAR_FACTS,
     YEAR_SPECIFIC_INPUTS,
     extend_single_year_dataset,
     reset_growthfactor_uprating,
@@ -2168,10 +2169,14 @@ class Simulation(CoreSimulation):
         )
         self._savings_income_projection = savings_income_projection
 
-        # Match payroll reports on the original IDs. Core stores only their
+        # Match year-specific reports on the original IDs. Core stores only their
         # low 32 bits, and casting a large float directly can lose even those.
-        payroll = "employment_income_tax_paid"
-        payroll_ids = {}
+        preserved = (ONE_YEAR_FACTS | {"employment_income_tax_paid"}).intersection(data)
+        report_ids = {
+            self.tax_benefit_system.variables[name].entity.key: {}
+            for name in preserved
+            if name in self.tax_benefit_system.variables
+        }
         for variable in data:
             for time_period in data[variable]:
                 if variable not in self.tax_benefit_system.variables:
@@ -2187,12 +2192,12 @@ class Simulation(CoreSimulation):
                     values = np.asarray(values)[order]
                 if variable in ENTITY_ID_VARIABLES and (
                     time_period == first_time_period
-                    or (variable == "person_id" and payroll in data)
+                    or (variable == f"{entity}_id" and entity in report_ids)
                 ):
                     period = period_(time_period)
                     values = whole_identifiers(variable, values, period.start.year)
-                    if variable == "person_id":
-                        payroll_ids[period] = values
+                    if variable == f"{entity}_id" and entity in report_ids:
+                        report_ids[entity][period] = values
                 self.set_input(variable, time_period, values)
 
         # Now convert to the new UKSingleYearDataset
@@ -2203,21 +2208,23 @@ class Simulation(CoreSimulation):
         # actually stored, so a later report neither disappears nor causes
         # the first year's default to become a supplied input.
         reports = {}
-        if payroll in self.input_variables:
-            self.input_variables.remove(payroll)
-            holder = self.get_holder(payroll)
-            base_ids = payroll_ids[period_(first_time_period)]
+        for name in preserved.intersection(self.input_variables):
+            self.input_variables.remove(name)
+            holder = self.get_holder(name)
+            entity = holder.variable.entity.key
+            ids_by_period = report_ids[entity]
+            base_ids = ids_by_period[period_(first_time_period)]
             for period in holder.get_input_periods(self.branch_name):
                 report = holder.get_array(period, self.branch_name)
-                # The rebuild keeps the first year's people. Only a period
+                # The rebuild keeps the first year's rows. Only a period
                 # without stored IDs implicitly uses their original order.
-                ids = payroll_ids.get(period)
+                ids = ids_by_period.get(period)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
                     report = np.where(
                         positions >= 0, report[positions], holder.variable.default_value
                     )
-                reports[period] = report
+                reports[name, period] = report
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
@@ -2227,16 +2234,19 @@ class Simulation(CoreSimulation):
             _for_rebuild=True,
         )
         multi_year_dataset = self._extend_dataset_with_cgt_provenance(dataset)
-        for year in multi_year_dataset.years:
-            report = reports.pop(period_(year), None)
-            if report is not None:
-                multi_year_dataset[year].person[payroll] = report
+        for name, period in list(reports):
+            year = period.start.year
+            if year in multi_year_dataset.years and period == period_(year):
+                entity = self.get_holder(name).variable.entity.key
+                getattr(multi_year_dataset[year], entity)[name] = reports.pop(
+                    (name, period)
+                )
 
         self.dataset = multi_year_dataset
         self.build_from_multi_year_dataset(multi_year_dataset)
         # Reports outside the projection horizon still apply in their own year.
-        for period, report in reports.items():
-            self.set_input(payroll, period, report)
+        for (name, period), report in reports.items():
+            self.set_input(name, period, report)
         self._restore_cgt_extension_provenance(multi_year_dataset)
 
     def build_from_single_year_dataset(self, dataset: UKSingleYearDataset) -> None:
