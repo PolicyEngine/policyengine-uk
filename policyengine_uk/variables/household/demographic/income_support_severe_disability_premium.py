@@ -20,8 +20,7 @@ class income_support_severe_disability_premium(Variable):
         "don't reside with each other (regulation 3(4)). Where families share "
         "the rent, a resident counts for the families that "
         "non_dependant_normally_resides_with gives. The model takes a benefit "
-        "unit as a household. Northern Ireland follows the Great Britain "
-        "rule as a modelling assumption. An entry "
+        "unit as a household. Northern Ireland retains the shared premium. An entry "
         "for severe_disability_premium is the amount before these rules, "
         "which can raise it and never lower it."
     )
@@ -35,6 +34,12 @@ class income_support_severe_disability_premium(Variable):
 
     def formula(benunit, period, parameters):
         payer = commercial_rent_payers(benunit.members, period, housing_benefit=False)
-        return premium_after_rent_rules(
+        adjusted = premium_after_rent_rules(
             benunit, period, parameters, payer, payers_household=True
+        )
+        country = benunit.household("country", period)
+        return where(
+            country == country.possible_values.NORTHERN_IRELAND,
+            benunit("severe_disability_premium", period),
+            adjusted,
         )

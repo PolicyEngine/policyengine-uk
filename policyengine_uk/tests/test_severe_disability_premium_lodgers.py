@@ -482,7 +482,8 @@ def test_former_partner_paying_for_their_previous_shared_home(country, host):
     assert first(simulation, HB_PREMIUM) == 0
     if host == HOST:
         assert first(simulation, HB_AMOUNT) == pytest.approx(WITHOUT, abs=0.01)
-        assert first(simulation, IS_AMOUNT) == pytest.approx(WITH, abs=0.01)
+        expected = WITHOUT if country == "NORTHERN_IRELAND" else WITH
+        assert first(simulation, IS_AMOUNT) == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize("neutralised", [False, True])
