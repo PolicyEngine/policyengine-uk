@@ -371,8 +371,10 @@ def _grid_inputs():
         "additional_residential_property_purchased": np.concatenate(
             [zero, zero, GRID, zero]
         ),
-        "cumulative_residential_rent": np.concatenate([zero, zero, zero, zero]),
-        "rent": np.concatenate([zero, zero, zero, GRID]),
+        # The lease group is granted a lease each year with rent worth the price.
+        "new_residential_lease_rent_net_present_value": np.concatenate(
+            [zero, zero, zero, GRID]
+        ),
     }
 
 
@@ -423,8 +425,7 @@ def buyer_simulation():
             [False, True], len(BUYER_PRICES)
         ),
         "additional_residential_property_purchased": zero,
-        "cumulative_residential_rent": zero,
-        "rent": zero,
+        "new_residential_lease_rent_net_present_value": zero,
     }
     for variable, values in inputs.items():
         simulation.set_input(variable, OMITTED_RELIEF_YEAR, values)
