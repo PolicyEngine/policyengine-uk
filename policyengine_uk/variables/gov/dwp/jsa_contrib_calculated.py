@@ -22,7 +22,8 @@ class jsa_contrib_calculated(Variable):
         "Financial award for complete whole payable benefit weeks of an "
         "externally assessed ordinary Great Britain claim. All included weeks "
         "must share the supplied penny-precision earnings and qualifying "
-        "pension amounts and the applicable age rate."
+        "pension amounts and the applicable age rate. Weeks are paid only in a "
+        "year for which the week count was itself supplied."
     )
     definition_period = YEAR
     unit = GBP
@@ -39,8 +40,11 @@ class jsa_contrib_calculated(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.JSA.contrib
+        # Zero means that nobody entered an age for the award.
+        assessed_age = person("jsa_contrib_assessed_age", period)
+        age = where(assessed_age > 0, assessed_age, person("age", period))
         rate = where(
-            person("age", period) < p.higher_rate_age,
+            age < p.higher_rate_age,
             p.amount_18_24,
             p.amount_over_25,
         )
@@ -57,7 +61,8 @@ class jsa_contrib_calculated(Variable):
         weekly_pence = where(
             weekly_pence >= _to_pence(p.minimum_weekly_amount), weekly_pence, 0
         )
-        # One assessed NI-year pair only; this is not a calendar-year reset.
+        # Section 5(1) of the 1995 Act allows 182 days for one NI-year pair, not
+        # 182 days a year. The week count is zero in a year without its own.
         payable_weeks = min_(
             max_(person("jsa_contrib_assessed_payable_weeks", period), 0),
             p.maximum_payable_weeks,
