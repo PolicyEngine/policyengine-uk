@@ -6,7 +6,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
     london_disregard_schemes,
-    pension_contributions_above_earnings,
+    deductible_pension_contributions,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_oxford_working_age,
@@ -494,6 +494,13 @@ class council_tax_reduction_applicable_income(Variable):
         # the same, the model reads the singular "credit" as covering both.
         areas, _ = london_disregard_schemes(benunit, period, parameters)
         london = np.logical_or.reduce(areas) & ~has_trading_loss(benunit, period)
+        pension_contributions = where(
+            london & ~universal_credit_route,
+            benunit.sum(
+                deductible_pension_contributions(person, period, parameters) * members
+            ),
+            pension_contributions,
+        )
         childcare_charges = london * benunit(
             "council_tax_reduction_working_age_childcare_deduction", period
         )
@@ -506,10 +513,6 @@ class council_tax_reduction_applicable_income(Variable):
             childcare_charges,
             earnings_after_disregard + max_(0, credits),
         )
-        taken_off_other_income = benunit.sum(
-            pension_contributions_above_earnings(person, period, parameters) * members
-        )
-        childcare_deduction = max_(0, childcare_deduction - taken_off_other_income)
         # The national schemes also treat capital as yielding a tariff income
         # (council_tax_reduction_tariff_income); the English local schemes for
         # people under pension age add their own.

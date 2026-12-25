@@ -164,11 +164,10 @@ def _legacy_earnings(person, period, parameters):
     return employed, self_employed, pension
 
 
-def pension_contributions_above_earnings(person, period, parameters):
-    """The part of a person's deductible pension contributions that their own
-    earnings cannot absorb, without Universal Credit."""
+def deductible_pension_contributions(person, period, parameters):
+    """Paragraph 52(3) limits the deduction to the contributor's own earnings."""
     employed, self_employed, pension = _legacy_earnings(person, period, parameters)
-    return max_(0, pension - employed - self_employed)
+    return min_(pension, employed + self_employed)
 
 
 def working_age_earnings(person, period, parameters):

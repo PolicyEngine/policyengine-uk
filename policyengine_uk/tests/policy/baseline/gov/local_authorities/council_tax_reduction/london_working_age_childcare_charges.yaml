@@ -461,10 +461,8 @@
 
 - name: Pension contributions above a partner's earnings and childcare charges do not both come off a pension
   # Pay of 12,500 bears no tax or National Insurance, and 1,040 (52 x 20) is disregarded.
-  # The partner has no earnings for half of the 3,600 of contributions to come off, but
-  # the model takes the 1,800 off the total (#3536). It counts towards the charges:
-  # 500 is covered already, so 12,500 - 1,040 + 11,000 - 1,800 = 20,660, as before.
-  # Of 2,600, 800 more comes off: 19,860, which is 12,500 - 1,040 - 2,600 + 11,000.
+  # Under paragraph 52(3) the partner has no earnings to deduct contributions from.
+  # 12,500 - 1,040 + 11,000 less 500 or 2,600 leaves 21,960 or 19,860.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -482,8 +480,8 @@
       h0: {members: [a0, a1, a2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
       h1: {members: [b0, b1, b2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
   output:
-    council_tax_reduction_applicable_income: [20_660, 19_860]
-    council_tax_reduction: [835.67, 995.67]
+    council_tax_reduction_applicable_income: [21_960, 19_860]
+    council_tax_reduction: [575.67, 995.67]
 
 - name: An entry on a child settles nothing for a parent's own record, and is limited to the spending
   # The first family's 2,600 is on the parent, and the child of 15 has 0 entered. The
