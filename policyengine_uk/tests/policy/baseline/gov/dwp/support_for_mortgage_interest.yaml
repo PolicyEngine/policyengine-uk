@@ -5,6 +5,9 @@
 # from DWP's timeline in its Support for Mortgage Interest statistics: 2.09%
 # from 12 April 2021, 2.65% from 10 May 2023, 3.16% from 11 December 2023 and
 # 3.66% from 9 September 2024.
+#
+# Cases on Income Support and income-related ESA enter the award. They show the
+# loan for a family that has one, not that a new claim could be made that year.
 
 - name: A Universal Credit claimant's loan covers interest on up to £200,000
   # GOV.UK's own example: £250,000 owed. 3.66% x 200,000 = 7,320, or 610 a
@@ -329,7 +332,8 @@
     support_for_mortgage_interest_loan: [3_660, 0]
 
 - name: Income Support has a wait of 39 weeks
-  # 39 weeks is 9 months, so the loan is for the last 3 of 12, when the rate was
+  # A hypothetical award from the start of 2024-25, entered to show the sum:
+  # Income Support was closed to ordinary new claims by then. 39 weeks is 9 months, so the loan is for the last 3 of 12, when the rate was
   # 3.66%: it had changed on 9 September 2024. 3/12 x 3.66% x 120,000.
   period: 2024
   absolute_error_margin: 0.01
@@ -438,6 +442,8 @@
   output:
     support_for_mortgage_interest_loan: 0
     support_for_mortgage_interest_eligible: false
+    support_for_mortgage_interest_non_dependant_deductions: 0
+    support_for_mortgage_interest_higher_limit_applies: false
 
 - name: No loan without a qualifying benefit
   period: 2026
@@ -615,6 +621,8 @@
   output:
     support_for_mortgage_interest_loan: 0
     support_for_mortgage_interest_eligible: false
+    support_for_mortgage_interest_non_dependant_deductions: 0
+    support_for_mortgage_interest_higher_limit_applies: false
 
 - name: Insurance equal to the loan leaves none
   # Reg. 14A(2). 9/12 x 3.66% x 87,654.32 = 2,406.11.
@@ -1042,5 +1050,245 @@
         rent: 6_000
   output:
     housing_benefit: [0, 0]
+    support_for_mortgage_interest_non_dependant_deductions: [1_060.80, 0]
+    support_for_mortgage_interest_loan: [2_599.20, 0]
+
+- name: No deduction for a sister at home before the loans began
+  # The loans, and the deductions from them, began on 6 April 2018.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+      sister:
+        age: 78
+        private_pension_income: 20_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+      sister_family:
+        members: [sister]
+    households:
+      household:
+        members: [claimant, sister]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_non_dependant_deductions: [0, 0]
+    support_for_mortgage_interest_higher_limit_applies: [false, false]
+    support_for_mortgage_interest_loan: [0, 0]
+
+- name: An adult son's own Universal Credit gives his mother no loan
+  # Only he claims. The person who claims the benefit, or their partner, must
+  # owe the mortgage (reg. 3(1) and (2)). His award is 424.90 x 12.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 55
+        employment_income: 40_000
+        is_claimant_or_partner: true
+        is_uc_claimant: false
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        is_uc_claimant: true
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [mother, son]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    is_uc_assessed_claimant: [false, true]
+    universal_credit: 5_098.80
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: A mother's own Universal Credit gives her the loan with an adult son in the family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 55
+        is_claimant_or_partner: true
+        is_uc_claimant: true
+      son:
+        age: 25
+        is_claimant_or_partner: false
+        is_uc_claimant: false
+    benunits:
+      family:
+        members: [mother, son]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [mother, son]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 3_660
+    support_for_mortgage_interest_eligible: true
+
+- name: An adult son's own Universal Credit leaves his mother's Pension Credit loan
+  # Her loan has the Pension Credit limit, 3.66% x 100,000, less 20.40 x 52 for
+  # her son, who is not working.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 75
+        is_claimant_or_partner: true
+        is_uc_claimant: false
+      son:
+        age: 40
+        is_claimant_or_partner: false
+        is_uc_claimant: true
+    benunits:
+      family:
+        members: [mother, son]
+        universal_credit: 5_098.80
+        pension_credit: 5_000
+        support_for_mortgage_interest_loan_capital: 120_000
+    households:
+      household:
+        members: [mother, son]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_higher_limit_applies: false
+    support_for_mortgage_interest_non_dependant_deductions: 1_060.80
+    support_for_mortgage_interest_loan: 2_599.20
+
+- name: A son with an entered share of the rent is a joint tenant, not a non-dependant
+  # SPC Regs Sch. II para. 1(7). 3.66% x 100,000, with nothing off.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+        is_household_head: true
+      son:
+        age: 40
+        is_household_head: false
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+        would_claim_housing_benefit: false
+        share_of_household_rent: 0.5
+      son_family:
+        members: [son]
+        would_claim_uc: false
+        share_of_household_rent: 0.5
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: RENT_FROM_HA
+        rent: 6_000
+  output:
+    support_for_mortgage_interest_non_dependant_deductions: [0, 0]
+    support_for_mortgage_interest_loan: [3_660, 0]
+
+- name: The same shares with the son's liability entered too
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+        is_household_head: true
+      son:
+        age: 40
+        is_household_head: false
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+        would_claim_housing_benefit: false
+        share_of_household_rent: 0.5
+      son_family:
+        members: [son]
+        would_claim_uc: false
+        share_of_household_rent: 0.5
+        liable_for_share_of_household_rent: true
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: RENT_FROM_HA
+        rent: 6_000
+  output:
+    support_for_mortgage_interest_non_dependant_deductions: [0, 0]
+    support_for_mortgage_interest_loan: [3_660, 0]
+
+- name: The son's liability entered without shares
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+        is_household_head: true
+      son:
+        age: 40
+        is_household_head: false
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+        would_claim_housing_benefit: false
+      son_family:
+        members: [son]
+        would_claim_uc: false
+        liable_for_share_of_household_rent: true
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: RENT_FROM_HA
+        rent: 6_000
+  output:
+    support_for_mortgage_interest_non_dependant_deductions: [0, 0]
+    support_for_mortgage_interest_loan: [3_660, 0]
+
+- name: A son entered as household head with no share of the rent is a non-dependant
+  # 3,660 - 20.40 x 52.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+        is_household_head: false
+      son:
+        age: 40
+        is_household_head: true
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+        would_claim_housing_benefit: false
+        share_of_household_rent: 1
+      son_family:
+        members: [son]
+        would_claim_uc: false
+        share_of_household_rent: 0
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: RENT_FROM_HA
+        rent: 6_000
+  output:
     support_for_mortgage_interest_non_dependant_deductions: [1_060.80, 0]
     support_for_mortgage_interest_loan: [2_599.20, 0]

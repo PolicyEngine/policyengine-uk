@@ -1,11 +1,26 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence, whole_pence
 
+# Loans began on 6 April 2018, and the parameters start then.
+LOANS_BEGAN = 2018
+
 
 def gets_universal_credit(benunit, period):
     """Entitled to Universal Credit, even if the benefit cap or deductions
-    leave nothing to pay."""
-    return (benunit("universal_credit", period) > 0) | benunit("is_uc_entitled", period)
+    leave nothing to pay.
+
+    The claimant or their partner must owe the mortgage (reg. 3(1) and (2)), so
+    an award that only another adult in the benefit unit claims, such as an
+    adult son, does not count.
+    """
+    person = benunit.members
+    claims = benunit.any(
+        person("is_claimant_or_partner", period)
+        & person("is_uc_assessed_claimant", period)
+    )
+    return claims & (
+        (benunit("universal_credit", period) > 0) | benunit("is_uc_entitled", period)
+    )
 
 
 def gets_legacy_benefit(benunit, period):

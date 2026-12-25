@@ -14,6 +14,7 @@ from policyengine_uk.utils.single_precision import (
     whole_pence,
 )
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
+    LOANS_BEGAN,
     gets_legacy_benefit,
     gets_universal_credit,
     income_above_guarantee,
@@ -118,9 +119,8 @@ class support_for_mortgage_interest_loan(Variable):
         capital = max_(0, benunit("support_for_mortgage_interest_loan_capital", period))
         if not capital.any():
             return benunit.empty_array()
-        # Loans began on 6 April 2018, and the parameters start then.
         year = period.start.year
-        if year < 2018:
+        if year < LOANS_BEGAN:
             return benunit.empty_array()
         p = parameters(period).gov.dwp.support_for_mortgage_interest
 

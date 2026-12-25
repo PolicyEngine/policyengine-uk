@@ -29,6 +29,11 @@ BANDS = [
 HOMES = 60
 
 
+# From here one stored number can stand for two whole numbers of pence, so the
+# split between co-owners is known only to a penny a week for each deduction.
+STORED_TO_THE_PENNY = 131_072_00
+
+
 def member(rng, age):
     working = rng.random() < 0.5
     return {
@@ -39,7 +44,7 @@ def member(rng, age):
     }
 
 
-def draw_home(rng):
+def draw_home(rng, debts=(1, STORED_TO_THE_PENNY)):
     """Up to two families who owe a debt, and up to three who don't."""
     home = []
     for _ in range(rng.choice([1, 1, 1, 2])):
@@ -47,7 +52,7 @@ def draw_home(rng):
         ages = [rng.randrange(40, 60), *([25] if rng.random() < 0.3 else [])]
         home.append(
             {
-                "debt": rng.randrange(1, 90_000_00),
+                "debt": rng.randrange(*debts),
                 "couple": 1,
                 "people": [member(rng, age) for age in ages],
                 "blind": rng.random() < 0.15,
@@ -164,3 +169,43 @@ def test_deductions_do_not_depend_on_the_household_head(head, reverse):
     amounts = [amount for home in homes for amount in expected(home)]
     assert calculate(homes, head, reverse) == amounts
     assert len({amount for amount in amounts}) > 20
+
+
+def test_larger_debts_split_a_deduction_to_a_penny_a_week():
+    rng = random.Random(18)
+    homes = [draw_home(rng, (STORED_TO_THE_PENNY, 500_000_00)) for _ in range(HOMES)]
+    # Two sisters and their nephew. 20.40 a week splits as 10.505000049 and
+    # 9.894999951 by the debts entered, but the first is stored as 131,072.0625.
+    sisters = [
+        {
+            "debt": debt,
+            "couple": 1,
+            "people": [{"age": 60, "weekly_hours": 0, "employment_income": 0}],
+        }
+        for debt in (131_072_07, 123_461_03)
+    ]
+    nephew = {
+        "debt": 0,
+        "couple": 1,
+        "lodger": False,
+        "people": [{"age": 40, "weekly_hours": 0, "employment_income": 0}],
+    }
+    for sister in sisters:
+        sister["blind"] = False
+    homes.append([*sisters, nephew])
+    assert expected(homes[-1]) == [52 * 10_51, 52 * 9_89, 0]
+    amounts = calculate(homes, lambda home: None)
+    position = 0
+    for home in homes:
+        ours, exact = amounts[position : position + len(home)], expected(home)
+        position += len(home)
+        owners = [family for family in home if family["debt"]]
+        # Everyone who can bring a deduction, at a penny a week each.
+        most = 52 * sum(len(family["people"]) for family in home)
+        for amount, right in zip(ours, exact):
+            if len(owners) == 1:
+                assert amount == right
+            else:
+                assert abs(amount - right) <= most
+    assert abs(amounts[-3] - 52 * 10_51) <= 52
+    assert abs(amounts[-2] - 52 * 9_89) <= 52

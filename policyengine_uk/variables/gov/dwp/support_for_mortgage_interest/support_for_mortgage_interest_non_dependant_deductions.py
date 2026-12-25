@@ -3,6 +3,9 @@ from policyengine_uk.utils.single_precision import exact_pence, exact_weekly_pen
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
     non_dependant_weekly_deduction,
 )
+from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
+    LOANS_BEGAN,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     _sum_of_rounded_shares,
 )
@@ -39,7 +42,10 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "Jobseeker's Allowance, income-related Employment and Support Allowance "
         "or Pension Credit. The loan formula leaves it out on Universal Credit. "
         "It is worked out for each family whose mortgage debt is entered, "
-        "whoever is the household head, and is nil for any other family. The "
+        "whoever is the household head, and is nil for any other family. (If "
+        "the home also has rent, the head's family is taken to be liable for "
+        "it unless shares are entered.) Nil before 2018-19, when the loans "
+        "began. The "
         "weekly amounts, income bands and exemptions are Housing Benefit's: "
         "these benefits have the same amounts and bands. The non-dependants are "
         "the adults of the household outside the family, and adults in it who "
@@ -50,7 +56,10 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         "If several families in the household have a debt entered, they are "
         "co-owners: none of their claimants and partners is a non-dependant of "
         "another, and the deduction for anyone else is shared between them by "
-        "the debts entered, each part to the nearest penny a week. A family "
+        "the debts entered, each part to the nearest penny a week. A debt above "
+        "£131,072 is stored to about a penny and a half, so a co-owner's part "
+        "of each deduction can then be a penny a week, 52p a year, too high or "
+        "too low. A family "
         "that shares liability for rent with the owner does not count either. "
         "Nil for a family that gets Housing Benefit, such as a shared owner who "
         "also pays rent: its non-dependants already reduce that benefit."
@@ -71,6 +80,8 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
     )
 
     def formula(benunit, period, parameters):
+        if period.start.year < LOANS_BEGAN:
+            return benunit.empty_array()
         capital = benunit("support_for_mortgage_interest_loan_capital", period)
         owes = capital > 0
         if not owes.any():
@@ -83,8 +94,9 @@ class support_for_mortgage_interest_non_dependant_deductions(Variable):
         # jointly liable for rent, the partner of either, and a commercial
         # lodger with their household.
         lodging_family = person.benunit.any(pays_the_owner(person, period))
-        tenant = person("is_liable_for_household_rent", period)
-        tenant = tenant | (couple & person.benunit.any(couple & tenant))
+        # As in Housing Benefit, a share of the rent makes a joint occupier,
+        # whether it is entered or follows from who is liable.
+        tenant = couple & (person.benunit("share_of_household_rent", period) > 0)
         joint_tenant = tenant & person.household.any(tenant & owner_family)
         non_dependant = person.household.any(owner_family) & where(
             owner_family,
