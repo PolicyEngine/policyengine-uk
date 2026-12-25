@@ -1,38 +1,79 @@
+from decimal import Decimal
+
 import numpy as np
+from policyengine_core.simulations.simulation import _uprating_index_value
 
 from policyengine_uk.model_api import *
 
-# A 2026 value can reach the charge year in more than one step: a dataset grows
-# it to its last projected year, and Core grows it from there. The product of the
-# steps can then differ from the single ratio that moves the bands in its last
-# binary digits. This share of a band's threshold covers that and is under a
-# thousandth of a penny on the £5 million band, so a home worth a penny less
-# than a threshold stays below it.
-GROWTH_ROUNDING = 1e-12
+HOUSE_PRICES = "gov.economic_assumptions.indices.obr.house_prices"
 
 
-def surcharge_on_home(property_value, country, period, parameters):
+def thresholds_in_the_prices_of(period, thresholds, household, value_name):
+    """The bands' 2026 thresholds, moved to the year's prices as the value was.
+
+    A value entered for one year grows with house prices to the year asked
+    for. A dataset's grows in two steps after its last projected year: from
+    the year it was given for to its last year, and from there. In binary
+    arithmetic two steps and one can differ in the last digit, which would
+    put a home worth exactly a threshold in the band below. So the thresholds
+    take the steps that the value took. No margin is added to them.
+    """
+    simulation = household.simulation
+    index = simulation.tax_benefit_system.parameters.get_child(HOUSE_PRICES)
+
+    def level(instant):
+        return _uprating_index_value(index, instant)
+
+    def growth(start, end):
+        # As Core's uprating has it: an index at zero grows nothing.
+        return end / start if start else 1
+
+    valuation = level("2026-01-01")
+    # The levels of the years that hold the value, the latest last. Any of
+    # them can be the year it was given for: a dataset fills the later ones.
+    held = [
+        level(start)
+        for start in sorted(
+            stored.start
+            for stored in simulation.get_holder(value_name).get_input_periods(
+                simulation.branch_name
+            )
+            if stored.start <= period.start
+        )
+    ] or [valuation]
+
+    def move(threshold):
+        def exact(year_level):
+            # The nearest stored number to the true product, so that an
+            # amount entered for that year is compared with the true threshold.
+            return float(
+                Decimal(str(threshold))
+                * Decimal(str(year_level))
+                / Decimal(str(valuation))
+            )
+
+        in_last_year = min(exact(given) * growth(given, held[-1]) for given in held)
+        return in_last_year * growth(held[-1], level(period.start))
+
+    return [move(threshold) for threshold in thresholds]
+
+
+def surcharge_on_home(household, value_name, country_name, period, parameters):
     """The year's charge on one home per household, nil outside England.
 
     The main residence and an additional home both use this, so that the same
     bands apply to each. Call it only for 2028 or later: the charge has no
     amounts before then.
     """
-    p = parameters(period)
-    current_index = p.gov.economic_assumptions.indices.obr.house_prices
-    baseline_index = parameters(
-        "2026"
-    ).gov.economic_assumptions.indices.obr.house_prices
-    charge_scale = p.gov.hmrc.council_tax.high_value_surcharge.amount.copy()
-    # Compare prices and fixed 2026 bands in the same stored precision;
-    # inverse division can put a projected exact boundary in a lower band.
-    charge_scale.thresholds = (
-        np.array(charge_scale.thresholds, dtype=property_value.dtype)
-        * (current_index / baseline_index)
-        * (1 - GROWTH_ROUNDING)
-    ).tolist()
+    charge_scale = parameters(
+        period
+    ).gov.hmrc.council_tax.high_value_surcharge.amount.copy()
+    charge_scale.thresholds = thresholds_in_the_prices_of(
+        period, charge_scale.thresholds, household, value_name
+    )
+    country = household(country_name, period)
     in_england = country == country.possible_values.ENGLAND
-    return where(in_england, charge_scale.calc(property_value), 0)
+    return where(in_england, charge_scale.calc(household(value_name, period)), 0)
 
 
 class high_value_council_tax_surcharge_liability(Variable):
@@ -75,10 +116,7 @@ class high_value_council_tax_surcharge_liability(Variable):
         )
 
         main_home = owns_home * surcharge_on_home(
-            household("main_residence_value", period),
-            household("country", period),
-            period,
-            parameters,
+            household, "main_residence_value", "country", period, parameters
         )
         # An additional home is charged whatever the main home's tenure.
         return main_home + household(

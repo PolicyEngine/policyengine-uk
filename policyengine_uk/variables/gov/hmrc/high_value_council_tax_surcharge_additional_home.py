@@ -30,8 +30,9 @@ class high_value_council_tax_surcharge_additional_home(Variable):
         if period.start.year < 2028:
             return 0
         return surcharge_on_home(
-            household("additional_home_value", period),
-            household("additional_home_country", period),
+            household,
+            "additional_home_value",
+            "additional_home_country",
             period,
             parameters,
         )
