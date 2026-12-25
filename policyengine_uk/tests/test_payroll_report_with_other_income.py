@@ -7,10 +7,14 @@ The other income bears the tax due on it and the pay together, less the report. 
 bears no less than its tax without the pay, and no more than it adds on top.
 """
 
+import numpy as np
 import pytest
 from test_uc_employment_expenses import situation
 
 from policyengine_uk import Simulation
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income import (
+    _net_earnings,
+)
 
 YEAR = 2024
 # £5,000 above the 2024-25 thresholds: £1,000 income tax and £400 Class 1.
@@ -231,6 +235,56 @@ SMALL_JOB = {
             },
             13_714,
         ),
+        # The provider claims 20% of a £2,000 personal contribution. The
+        # contribution also raises the £50,270 limit by £2,000, so the pension
+        # above it bears £400 and not £800 (FA 2004 s. 192(4)):
+        # 52,270 - 7,540 - 400 - 3,016 of Class 1 - 260 - half of £2,000.
+        (
+            7_540,
+            {
+                "employment_income": 50_270,
+                "private_pension_income": 2_000,
+                "personal_pension_contributions": 2_000,
+            },
+            40_054,
+        ),
+        # Without the pay, a £10,000 contribution gets relief on £3,600
+        # (s. 191(7)). £47,430 of the pension is taxable, £41,300 of it at 20%:
+        # £10,712. That is more than the £16,460 due on both less the £7,028
+        # taken. 77,570 - 7,028 - 10,712 - 400 - 260 - 5,000.
+        (
+            7_028,
+            {
+                "private_pension_income": 60_000,
+                "personal_pension_contributions": 10_000,
+            },
+            54_170,
+        ),
+        # The contribution takes adjusted net income from £110,000 to £100,000,
+        # so the whole allowance is left (ITA 2007 ss. 35 and 58). £47,700 is
+        # taxed at 20% and £49,730 at 40%: £29,432, of which the pension bears
+        # £25,432. 110,000 - 29,432 - 594.40 - 260 - 5,000.
+        (
+            4_000,
+            {
+                "employment_income": 20_000,
+                "private_pension_income": 90_000,
+                "personal_pension_contributions": 10_000,
+            },
+            74_713.60,
+        ),
+        # In Scotland £5,000 raises the limits above the basic rate (s. 192(4A)):
+        # £2,306 at 19%, £16,685 at 20% and £16,009 at 21% is £7,137.03.
+        # 47,570 - 7,137.03 - 400 - 260 - 2,500.
+        (
+            1_000,
+            {
+                "region": "SCOTLAND",
+                "private_pension_income": 30_000,
+                "personal_pension_contributions": 5_000,
+            },
+            37_272.97,
+        ),
     ],
     ids=[
         "pension_has_the_allowance",
@@ -244,11 +298,64 @@ SMALL_JOB = {
         "scottish_rates",
         "personal_pension_contribution",
         "report_above_the_pay_left",
+        "personal_contribution_across_the_basic_rate_limit",
+        "relief_without_the_pay",
+        "personal_contribution_restores_the_allowance",
+        "personal_contribution_in_scotland",
     ],
 )
 def test_other_income_bears_the_tax_the_report_leaves(variable, report, inputs, income):
     sim = council_tenant(**inputs, **{INPUT: report})
     assert amount(sim, variable) == pytest.approx(income, abs=0.04)
+
+
+@pytest.mark.parametrize(
+    "year,inputs",
+    [
+        # £17,430 of the pay and pension is taxable, and the dividends reach
+        # £57,430. They are above the £37,700 limit but have their own rates.
+        (
+            2024,
+            {
+                "age": 70,
+                "employment_income": 10_000,
+                "private_pension_income": 20_000,
+                "dividend_income": 40_000,
+                "part_2_capital_income": 40_000,
+                "part_2_capital_value": 12_000,
+            },
+        ),
+        # From 2027-28 so does a lodger's rent. £27,430 of the pay and pension
+        # is taxable, and the rent above the £7,500 limit reaches £42,430.
+        (
+            2027,
+            {
+                "employment_income": 20_000,
+                "private_pension_income": 20_000,
+                "sublet_income": 22_500,
+            },
+        ),
+    ],
+    ids=["dividends", "lodger_from_2027"],
+)
+def test_a_contribution_raises_no_limit_for_income_with_its_own_rates(year, inputs):
+    # FA 2004 s. 192(4) raises the limits only where the higher or additional
+    # rate itself is due, so the contribution takes off half of itself alone.
+    income = [
+        amount(
+            council_tenant(
+                year=year,
+                benunit={"would_claim_pc": False},
+                personal_pension_contributions=contribution,
+                **inputs,
+                **{INPUT: 2_000},
+            ),
+            HOUSING_BENEFIT,
+            year,
+        )
+        for contribution in (0, 2_000)
+    ]
+    assert income[0] - income[1] == pytest.approx(1_000, abs=0.04)
 
 
 def test_housing_benefit_deducts_the_tax_on_a_small_job_and_a_pension_once():
@@ -262,9 +369,9 @@ def test_housing_benefit_deducts_the_tax_on_a_small_job_and_a_pension_once():
 @pytest.mark.parametrize("report", [1_000, 3_300.48])
 def test_tax_on_a_state_pension_comes_off_once_at_pension_age(report):
     # £3,300.48 is due on £17,570 of pay and an £11,502.40 State Pension.
-    # Nobody deducts tax from a State Pension, so the employer's code can
-    # collect it. The deduction is the same whether the report leaves out the
-    # £2,300.48 on the pension or takes it in.
+    # An employer's code can collect the tax on a State Pension. The input asks
+    # for the tax on the pay alone, £1,000. If someone enters all £3,300.48 by
+    # mistake, the pension bears nothing more, so the deduction is the same.
     family = situation(
         {
             "worker": {
@@ -376,24 +483,27 @@ def test_limits_do_not_change_the_marriage_allowance_election(
 
 @pytest.mark.parametrize("variable", [HOUSING_BENEFIT, INCOME_SUPPORT])
 @pytest.mark.parametrize(
-    "flat",
+    "flat,tax",
     [
-        {},
+        ({}, 200),
         # The mortgage interest on a flat let elsewhere equals its profit. The
         # 20% reduction for it comes off the tax on the flat, which neither
         # test counts, and not the tax on the sub-tenant's rent.
-        {"property_income": 10_000, "property_finance_costs": 10_000},
+        ({"property_income": 10_000, "property_finance_costs": 10_000}, 200),
+        # £500 of interest above the flat's profit gets relief against the rest
+        # of the property business, the sub-tenant's rent: £200 - 20% of £500.
+        ({"property_income": 10_000, "property_finance_costs": 10_500}, 100),
     ],
-    ids=["home_only", "and_a_mortgaged_flat"],
+    ids=["home_only", "and_a_mortgaged_flat", "interest_above_the_flats_profit"],
 )
-def test_sub_tenants_rent_adds_only_the_tax_on_the_rent(variable, flat):
+def test_sub_tenants_rent_adds_only_the_tax_on_the_rent(variable, flat, tax):
     # £8,500 from a sub-tenant is £1,000 above the rent-a-room limit, taxed at
     # 20%. The test counts it less £20 a week.
     alone = council_tenant(**flat, **{INPUT: REPORT})
     letting = council_tenant(sublet_income=8_500, **flat, **{INPUT: REPORT})
     assert amount(letting, "taxable_rent_a_room_income") == 1_000
     assert amount(letting, variable) - amount(alone, variable) == pytest.approx(
-        8_500 - 20 * 52 - 200, abs=0.04
+        8_500 - 20 * 52 - tax, abs=0.04
     )
 
 
@@ -520,6 +630,50 @@ def test_rent_left_out_does_not_use_up_the_property_allowance(
     assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.04)
 
 
+def test_mortgage_relief_is_worked_out_again_without_the_pay():
+    # Income is 8,000 + 10,000 of rent + 5,070 of dividends, all counted. The
+    # rent and dividends alone use the £12,570 allowance on the rent and £2,570
+    # of the dividends. £2,000 is left above the £500 dividend allowance, taxed
+    # £175 at 8.75%. No tax is due on the rent, so there is no relief for its
+    # mortgage interest, though there is with the pay. 23,070 - 1,600 - 175 -
+    # 260. The award is £10,400 less 65% of income above £12,230.40.
+    sim = council_tenant(
+        benunit={"would_claim_pc": False},
+        age=70,
+        employment_income=8_000,
+        property_income=10_000,
+        property_rental_income=12_000,
+        property_finance_costs=10_000,
+        dividend_income=5_070,
+        part_2_capital_income=15_070,
+        part_2_capital_value=12_000,
+        **{INPUT: 1_600},
+    )
+    assert amount(sim, "property_finance_costs_relieved") == pytest.approx(5_430)
+    assert amount(sim, HOUSING_BENEFIT) == pytest.approx(21_035, abs=0.04)
+    assert amount(sim, "housing_benefit") == pytest.approx(4_677.01, abs=0.04)
+
+
+def test_pension_tax_allowance_is_worked_out_again_without_the_pay():
+    # In 2027-28 £106 is due on a £13,100 pension before the £94 allowance.
+    # The pension is £63.60 above the full State Pension of £13,036.40, so a
+    # third of that comes off the allowance: £72.80 is left, and £33.20 is due.
+    # With £1,000 of pay the allowance is nil and £306 is due. The employer took
+    # £300, so the pension bears its own £33.20 and not £6 or £106.
+    # 14,100 - 300 - 33.20 - 260.
+    sim = council_tenant(
+        year=2027,
+        benunit={"would_claim_pc": False},
+        age=70,
+        employment_income=1_000,
+        weekly_hours=2,
+        private_pension_income=13_100,
+        **{INPUT: 300},
+    )
+    assert amount(sim, "pension_tax_allowance", 2027) == 0
+    assert amount(sim, HOUSING_BENEFIT, 2027) == pytest.approx(13_506.80, abs=0.04)
+
+
 @pytest.mark.parametrize("variable", [HOUSING_BENEFIT, INCOME_SUPPORT])
 def test_child_benefit_charge_does_not_remove_the_report(variable):
     # The charge recovers Child Benefit, which neither test counts. It is not
@@ -537,3 +691,276 @@ def test_child_benefit_charge_does_not_remove_the_report(variable):
         assert (amount(sim, "CB_HITC") > 0) == claims
         incomes.append(amount(sim, variable))
     assert incomes[0] == pytest.approx(incomes[1], abs=0.04)
+
+
+def couple_with_a_child(first, second, claims=True, **benunit):
+    return Simulation(
+        situation=situation(
+            {
+                "first": {"age": 55, **first},
+                "second": {"age": 55, **second},
+                "child": {"age": 5},
+            },
+            benunit={
+                "would_claim_uc": False,
+                "would_claim_child_benefit": claims,
+                **benunit,
+            },
+        )
+    )
+
+
+@pytest.mark.parametrize("variable", [HOUSING_BENEFIT, INCOME_SUPPORT])
+@pytest.mark.parametrize(
+    "first,second,without,with_charge",
+    [
+        # The pay moves the charge to the first partner, whose report holds
+        # none of it. The second still pays £15,432 on the £70,000 pension:
+        # 152,000 - 22,232 - 15,432 - 3,650.60 of Class 1 - 520.
+        (
+            {"employment_income": 82_000, INPUT: 22_232},
+            {"private_pension_income": 70_000},
+            110_165.40,
+            110_165.40,
+        ),
+        # The second partner has no report, and the pay moves the charge to
+        # that partner. It is £665 at £70,000. On the pensions alone the first
+        # would pay £332 at £65,000. The estimate deducts the £333 between them.
+        # 136,000 - 400 - 13,432 - 15,432 - 1,394.40 of Class 1 - 520.
+        (
+            {
+                "employment_income": 1_000,
+                "private_pension_income": 65_000,
+                INPUT: 400,
+            },
+            {"employment_income": 30_000, "private_pension_income": 40_000},
+            104_821.60,
+            104_488.60,
+        ),
+        # The first partner's pension already brings the charge, so the pay of
+        # either partner moves nothing between them.
+        (
+            {
+                "employment_income": 1_000,
+                "private_pension_income": 89_000,
+                INPUT: 400,
+            },
+            {"private_pension_income": 20_000},
+            # 110,000 - 400 - 23,032 of tax on £89,000 - 1,486 - 520.
+            84_562,
+            84_562,
+        ),
+    ],
+    ids=["moved_to_the_report", "moved_to_the_estimate", "not_moved"],
+)
+def test_child_benefit_charge_moves_no_tax_between_partners(
+    variable, first, second, without, with_charge
+):
+    for claims, income in ((False, without), (True, with_charge)):
+        sim = couple_with_a_child(first, second, claims)
+        assert (sim.calculate("CB_HITC", YEAR).sum() > 0) == claims
+        assert amount(sim, variable) == pytest.approx(income, abs=0.04)
+
+
+def drawn_people(rng, year, pension_age, married):
+    """A claimant with a payroll report, and a partner in half the draws."""
+
+    def some(chance, low, high):
+        return round(float(rng.uniform(low, high)), 2) if rng.random() < chance else 0
+
+    # Half the draws sit near the limits: the allowance, the basic rate limit
+    # and the income at which the allowance is withdrawn.
+    scale = rng.choice([15_000, 50_000, 130_000])
+    claimant = {
+        "age": 70 if pension_age else 50,
+        "employment_income": round(float(rng.uniform(1, scale)), 2),
+        "private_pension_income": some(0.8, 1, scale),
+        "miscellaneous_income": some(0.3, 1, 8_000),
+        "sublet_income": some(0.3, 1, 20_000),
+        "gift_aid": some(0.3, 1, 5_000),
+        "personal_pension_contributions": some(0.4, 1, 20_000),
+        "employee_pension_contributions": some(0.3, 1, 6_000),
+        "blind_persons_allowance": some(0.1, 2_000, 3_000),
+        "payroll_giving": some(0.1, 1, 500),
+        "charitable_investment_gifts": some(0.1, 1, 3_000),
+        "trading_loss": some(0.2, 1, 20_000),
+        "married_couples_allowance": some(0.1, 4_000, 11_000),
+        "other_tax_credits": some(0.1, 1, 500),
+    }
+    if pension_age:
+        claimant |= {
+            "property_income": some(0.6, 1_001, 30_000),
+            "savings_interest_income": some(0.6, 1, 15_000),
+            "dividend_income": some(0.6, 1, 30_000),
+        }
+        claimant["property_finance_costs"] = some(0.8, 1, 15_000) * (
+            claimant["property_income"] > 0
+        )
+        # Trust income is matched to investments only. The rule for relief at
+        # source beside dividends has a test of its own.
+        claimant["miscellaneous_income"] = 0
+        claimant["personal_pension_contributions"] = 0
+    elif year >= 2027 and claimant["personal_pension_contributions"]:
+        # So has the rule beside a lodger's rent, taxed at its own rates.
+        claimant["sublet_income"] = 0
+    partner = {
+        "age": 70 if pension_age else 50,
+        "private_pension_income": some(0.7, 1, 40_000),
+    }
+    return [claimant, partner] if married else [claimant]
+
+
+def drawn_simulation(homes, year, country_of, elections=None):
+    """One simulation of all the homes, each with one family."""
+    people, benunits, households = {}, {}, {}
+    for number, home in enumerate(homes):
+        names = [f"person_{number}_{place}" for place in range(len(home))]
+        for name, inputs in zip(names, home):
+            people[name] = {key: {year: value} for key, value in inputs.items()}
+        benunits[f"family_{number}"] = {
+            "members": names,
+            "is_married": {year: len(home) == 2},
+            "would_claim_uc": {year: False},
+            "would_claim_pc": {year: False},
+        }
+        households[f"home_{number}"] = {
+            "members": names,
+            "region": {year: country_of(number)},
+            "tenure_type": {year: "RENT_FROM_COUNCIL"},
+            "rent": {year: 10_400},
+        }
+    sim = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    if elections is not None:
+        sim.set_input("makes_marriage_allowance_election", year, elections)
+        sim.set_input("uses_property_allowance", year, np.zeros_like(elections))
+    return sim
+
+
+# Unknown receipts and a profit above £1,000 leave no choice about the property
+# allowance, and the trust income is all the rent, interest and dividends.
+INVESTMENTS = ("property_income", "savings_interest_income", "dividend_income")
+
+
+def check_against_separate_runs(year, homes_per_year, pension_age, monkeypatch):
+    """Compare the limits with runs of the same people without some income."""
+    rng = np.random.default_rng(year)
+    homes = [
+        drawn_people(rng, year, pension_age, number % 2)
+        for number in range(homes_per_year)
+    ]
+    regions = ["LONDON", "SCOTLAND", "WALES", "SCOTLAND"]
+
+    def country_of(number):
+        return regions[number // 2 % 4]
+
+    counted = [
+        [
+            {
+                **person,
+                "part_2_capital_income": sum(person.get(i, 0) for i in INVESTMENTS),
+                "part_2_capital_value": 12_000,
+            }
+            if pension_age
+            else person
+            for person in home
+        ]
+        for home in homes
+    ]
+    first = np.array([place == 0 for home in homes for place in range(len(home))])
+
+    def separate_run(keeps_pay, keeps_other, elections):
+        """The tax in a household that never had the income left out.
+
+        The provider claims basic rate relief on a personal contribution. The
+        taxpayer's part of the relief is worked out like that on a Gift Aid
+        gift of the same gross amount, up to the pay or £3,600.
+        """
+        alone = []
+        for home in homes:
+            person = dict(home[0])
+            if not keeps_pay:
+                person["employment_income"] = person["payroll_giving"] = 0
+            if not keeps_other:
+                for name in (
+                    "private_pension_income",
+                    "miscellaneous_income",
+                    "sublet_income",
+                    *INVESTMENTS,
+                    "property_finance_costs",
+                ):
+                    person[name] = 0
+            taxed_pay = max(0, person["employment_income"] - person["payroll_giving"])
+            workplace = person["employee_pension_contributions"]
+            personal = person["personal_pension_contributions"]
+            most = max(taxed_pay, min(taxed_pay + personal, 3_600))
+            relieved = min(workplace + personal, most) - min(workplace, taxed_pay)
+            person["personal_pension_contributions"] = 0
+            person["gift_aid"] += 0.8 * relieved
+            alone.append([person, *home[1:]])
+        sim = drawn_simulation(alone, year, country_of, elections)
+        return np.asarray(
+            sim.calculate("income_tax_pre_charges", year)
+            - sim.calculate("income_tax_reductions", year)
+        )[first]
+
+    original = _net_earnings._tax_on_other_counted_income
+    found = {}
+    for report in (0, 10_000_000):
+        # Nothing taken leaves the upper limit, and a great deal the lower one.
+        homes_with_report = [
+            [{**home[0], INPUT: report}, *home[1:]] for home in counted
+        ]
+        sim = drawn_simulation(homes_with_report, year, country_of)
+        elections = np.asarray(sim.calculate("makes_marriage_allowance_election", year))
+        calls = []
+
+        def record(*args):
+            tax = original(*args)
+            # Housing Benefit reads Income Support, which changes no income.
+            if (args[-1] is not None) == pension_age:
+                calls.append(tax)
+            return tax
+
+        monkeypatch.setattr(_net_earnings, "_tax_on_other_counted_income", record)
+        sim.calculate(HOUSING_BENEFIT if pension_age else INCOME_SUPPORT, year)
+        found[report] = np.asarray(calls[-1])[first]
+    on_both = separate_run(True, True, elections)
+    on_pay = separate_run(True, False, elections)
+    on_other = separate_run(False, True, elections)
+    highest = np.maximum(0, on_both - on_pay)
+    for report, limit in ((0, on_both), (10_000_000, on_other)):
+        expected = np.minimum(highest, limit)
+        wrong = np.flatnonzero(abs(found[report] - expected) > 0.03)
+        assert not wrong.size, [
+            (found[report][i], expected[i], country_of(i), homes[i]) for i in wrong[:3]
+        ]
+    return highest, on_other
+
+
+@pytest.mark.parametrize("variable", [HOUSING_BENEFIT, INCOME_SUPPORT])
+def test_a_report_changes_nothing_for_other_families(variable):
+    rng = np.random.default_rng(YEAR)
+    homes = [drawn_people(rng, YEAR, n % 3 == 0, n % 2) for n in range(40)]
+    with_reports = [
+        [{**home[0], INPUT: -1 if n % 4 < 2 else 500}, *home[1:]]
+        for n, home in enumerate(homes)
+    ]
+    without = drawn_simulation(homes, YEAR, lambda n: "LONDON")
+    beside = drawn_simulation(with_reports, YEAR, lambda n: "LONDON")
+    unreported = np.arange(40) % 4 < 2
+    np.testing.assert_array_equal(
+        np.asarray(beside.calculate(variable, YEAR))[unreported],
+        np.asarray(without.calculate(variable, YEAR))[unreported],
+    )
+
+
+@pytest.mark.parametrize("pension_age", [False, True], ids=["working", "pension"])
+@pytest.mark.parametrize("year", [2016, 2021, 2024, 2027])
+def test_limits_match_households_without_the_other_income(
+    year, pension_age, monkeypatch
+):
+    highest, on_other = check_against_separate_runs(year, 48, pension_age, monkeypatch)
+    # The draws reach both limits.
+    assert (highest > on_other + 1).any() and (on_other > 0).any()
