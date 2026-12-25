@@ -197,8 +197,6 @@ from model year 2026.
 | `hmrc_penalties.senior_accounting_officer` | HM Revenue and Customs | flat | input: financial years for which the company failed to notify HMRC of its senior accounting officer | UK | 2009-07-21 | Finance Act 2009 Sch 46 para 7 |
 | `hmrc_penalties.cis_late_return_initial` | HM Revenue and Customs | flat | input: late CIS monthly returns | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
 | `hmrc_penalties.cis_late_return_2_months` | HM Revenue and Customs | flat | input: cIS monthly returns still outstanding after 2 months | UK | 2026-12-24 | Finance Act 2009 Schedule 55 paragraphs 8 and 9 (returns under the Construction Industry Scheme), revised text read 24 December 2026 |
-| `hmrc_penalties.sdlt_late_return_within_3_months` | HM Revenue and Customs | flat | input: sDLT returns delivered late but within three months of the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
-| `hmrc_penalties.sdlt_late_return_later` | HM Revenue and Customs | flat | input: sDLT returns delivered more than three months after the filing date | England, Northern Ireland | 2026-12-24 | Finance Act 2003 Sch 10 para 3(2), revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_information_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_information_return_late_6_months` | HM Revenue and Customs | flat | input: pillar Two information returns submitted three to six months late | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
 | `hmrc_penalties.pillar_two_self_assessment_return_late_3_months` | HM Revenue and Customs | flat | input: pillar Two self-assessment returns or below-threshold notifications submitted late but within three months | UK | 2026-12-24 | Finance (No. 2) Act 2023 Sch 14 paras 42 and 43, revised text read 24 December 2026 |
@@ -3136,10 +3134,12 @@ breach is shown. It stays a row if HMRC can afterwards forgive part of a penalty
 due, as section 102 of the Taxes Management Act 1970 allows, or if a reasonable excuse or
 special circumstances can remove or reduce it. It is documented, not a row, where the body
 or the tribunal can choose a lower sum when it decides the penalty, because the sum in the
-law is then only a ceiling. Landfill Tax and Aggregates Levy penalties are of that kind.
+law is then only a ceiling. Landfill Tax, Aggregates Levy and Stamp Duty Land Tax
+penalties are of that kind.
 
 **Not coded:**
 
+- Stamp Duty Land Tax late return penalties of £100 and £200 (Finance Act 2003 Sch 10 para 3), which were rows before this check: the tribunal may reduce a penalty under that Part to any amount, including nil (Sch 14 para 5(4)(c)), so the sum is a ceiling.
 - The £60 Self Assessment penalty for leaving required additional information out of a return (Taxes Management Act 1970 s.8(1K)): the partnership and trustee provisions and SI 2025/84 were not read, so what falls on a business rather than a person is not settled.
 - Advance tax clearance penalties of £5,000 and £10,000 (Finance Act 2026 ss.269 to 271): sections 273 and 274 were not read, so a power to lower the sums is not ruled out.
 - Welsh visitor levy return penalties of £100 and £300 or more: the sections were not read in full, and no date was found from which a first return is due.
