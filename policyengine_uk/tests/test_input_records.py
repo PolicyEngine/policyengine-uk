@@ -416,15 +416,18 @@ def test_the_aggregate_guard_restores_a_record_outside_the_registry(calculated):
 
 
 @pytest.mark.parametrize("name", [INCOME, "private_pension_income"])
-@pytest.mark.parametrize("model", [True, False])
+@pytest.mark.parametrize("origin", ["supplied", "model", "calculated"])
 def test_the_aggregate_guard_leaves_the_inputs_a_neutralized_variable_hides(
-    name, model
+    name, origin
 ):
     # A neutralized variable reads as its default, and core stores no input for
-    # it. The value supplied before still counts if the variable comes back.
+    # it. The value stored before still counts if the variable comes back, as
+    # what it was: supplied, the model's own, or standing for a calculation.
     sim = Simulation(situation=TWO_PEOPLE)
-    store = set_model_value if model else Simulation.set_input
+    store = set_model_value if origin == "model" else Simulation.set_input
     store(sim, name, YEAR, [1_000.0, 2_000.0])
+    if origin == "calculated":
+        record_model_value(sim, name, YEAR, sim.branch_name, calculated=True)
     original = sim.tax_benefit_system.get_variable(name).__class__
 
     class Neutralize(Reform):
@@ -437,16 +440,28 @@ def test_the_aggregate_guard_leaves_the_inputs_a_neutralized_variable_hides(
 
     sim.apply_reform(Neutralize)
     snapshot = snapshot_inputs(sim, [name])
-    _set_guard_value(sim, name, YEAR, [1_100.0, 2_100.0])
+    records = dict(sim._model_values)
+    touched = set()
+    _set_guard_value(sim, name, YEAR, [1_100.0, 2_100.0], touched=touched)
+    # Nothing written, so nothing to restore.
+    assert touched == set()
+    assert sim._model_values.keys() == records.keys()
+    assert all(sim._model_values[key] is records[key] for key in records)
     _restore(sim, name, snapshot)
     assert sim.calculate(name, 2026).tolist() == [0, 0]
 
     sim.apply_reform(Restore)
-    stored = sim.get_holder(name).get_array(YEAR, sim.branch_name)
+    holder = sim.get_holder(name)
+    stored = holder.get_array(YEAR, sim.branch_name)
     assert stored.tolist() == [1_000, 2_000]
-    assert is_model_value(sim, name, YEAR, stored) == model
+    assert is_model_value(sim, name, YEAR, stored) == (origin != "supplied")
+    record = sim._model_values.get((name, sim.branch_name, YEAR))
+    assert isinstance(record, CalculatedValue) == (origin == "calculated")
+    assert reads_nonderived_value(holder, YEAR, sim.branch_name) == (
+        origin != "calculated"
+    )
     person = sim.populations["person"]
-    assert is_supplied_input(person, name, YEAR, stored) != model
+    assert is_supplied_input(person, name, YEAR, stored) == (origin == "supplied")
 
 
 def test_the_aggregate_guard_refuses_a_plain_snapshot_its_records_do_not_match():
