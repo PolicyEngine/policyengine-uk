@@ -47,7 +47,8 @@ def shared_calculation(simulation, period, inputs, recalculate=()):
     is the one made before for the same replacement, where the simulation
     still keeps it. While in use it is one of the simulation's branches, and
     nothing else can use or release it. Later callers read what this one
-    leaves on it, so it must not be given other inputs, nor its arrays edited.
+    leaves on it, so its arrays must not be edited. A branch whose inputs the
+    caller changes is not kept.
     """
     kept = simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())
     key = _key(simulation, period, inputs, recalculate)
@@ -61,7 +62,7 @@ def shared_calculation(simulation, period, inputs, recalculate=()):
         branch = simulation.get_branch(_unused_name(simulation, kept))
     elif not simulation.read_only:
         simulation.branches[branch.branch_name] = branch
-    finished = False
+    reusable = False
     try:
         if new:
             branch.drop_computed_arrays()
@@ -69,13 +70,14 @@ def shared_calculation(simulation, period, inputs, recalculate=()):
                 branch.delete_arrays(variable, period)
             for variable, values in inputs.items():
                 branch.set_input(variable, period, values)
+        record, changes = branch._user_input_keys, branch._user_input_keys.changes
         yield branch
-        finished = True
+        reusable = branch._user_input_keys is record and record.changes == changes
     finally:
         simulation.branches.pop(branch.branch_name, None)
-        # The simulation has a new record, or none, if it forgot its
-        # calculations while this one ran.
-        if finished and simulation.__dict__.get(SHARED_CALCULATIONS) is kept:
+        # The simulation keeps others in a new dictionary, or none, if it forgot
+        # its calculations while this one ran.
+        if reusable and simulation.__dict__.get(SHARED_CALCULATIONS) is kept:
             _keep(kept, key, branch)
         else:
             _release_branch(branch)

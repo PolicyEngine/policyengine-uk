@@ -143,8 +143,8 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     Inputs that remove all of a person's employed earnings also remove their
     Payroll Giving donation. ``recalculate`` names the variables to calculate
     from the replaced inputs even where the simulation holds an input for
-    them. Formulas that replace the same inputs share one branch, so a
-    function given as ``output`` must leave the branch's inputs as they are.
+    them. Formulas that replace the same inputs share one branch, unless a
+    function given as ``output`` changes the branch's inputs.
     """
     inputs = without_unpaid_payroll_giving(simulation, period, inputs)
     # A changed tax base also changes the assessments that Pension

@@ -214,7 +214,8 @@ class _InputKeyLog(set):
     that a ``set_input`` helper skips because it already holds an input.
     This set also adds each key to the logs of operations recording writes
     to its variable or to the whole simulation. ``Holder.delete_arrays``
-    removes the keys of the inputs it deleted, on every route too.
+    removes the keys of the inputs it deleted, on every route too. ``changes``
+    counts the inputs stored and the deletions of inputs.
 
     An accepted pension amount replaces any row omissions in a situation.
     Each accepted capital gains input also records its origin. A copy or
@@ -227,9 +228,11 @@ class _InputKeyLog(set):
         self.logs = logs
         self.record_input = record_input
         self.inputs_deleted = inputs_deleted
+        self.changes = 0
 
     def add(self, key) -> None:
         super().add(key)
+        self.changes += 1
         origin = None
         if self.logs:
             for variable, stored, moved_origin in tuple(self.logs.values()):
@@ -244,6 +247,7 @@ class _InputKeyLog(set):
         super().difference_update(*others)
         # Core calls this for every deletion, of calculated values too.
         if len(self) < count:
+            self.changes += 1
             self.inputs_deleted()
 
     def __reduce__(self):
