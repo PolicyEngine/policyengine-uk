@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 
 
 def gets_universal_credit(benunit, period):
@@ -16,11 +17,10 @@ def gets_legacy_benefit(benunit, period):
 
 
 def income_above_guarantee(benunit, period):
-    """Pension Credit income above the minimum guarantee, which comes off the
-    loan (reg. 11(1), step 4)."""
-    return max_(
-        0,
-        benunit("pension_credit_income", period) - benunit("minimum_guarantee", period),
+    """Pension Credit income less the minimum guarantee. Any excess comes off
+    the loan (reg. 11(1), step 4)."""
+    return exact_amount(benunit("pension_credit_income", period)) - exact_amount(
+        benunit("minimum_guarantee", period)
     )
 
 
@@ -30,14 +30,16 @@ def on_pension_credit_route(benunit, period):
 
     Regulation 2(1) also treats that second family as entitled where the
     income above the guarantee is less than the loan. The loan formula applies
-    that limit, since it takes the income off the loan.
+    that limit, since it takes the income off the loan. Income and guarantee
+    are compared to the nearest penny, because a stored income can be a
+    fraction of a penny below the guarantee that it equals.
     """
     would_claim = (
         benunit("meets_pension_credit_age_conditions", period)
         & benunit("would_claim_pc", period)
         & (
-            benunit("pension_credit_income", period)
-            >= benunit("minimum_guarantee", period)
+            whole_pence(benunit("pension_credit_income", period))
+            >= whole_pence(benunit("minimum_guarantee", period))
         )
     )
     return (
