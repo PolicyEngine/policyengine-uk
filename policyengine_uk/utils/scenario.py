@@ -696,7 +696,11 @@ class Scenario(BaseModel):
             simulation: The simulation to modify
         """
         from policyengine_uk.simulation import Simulation as UKSimulation
-        from policyengine_uk.utils.late_switches import check_switches, switch_state
+        from policyengine_uk.utils.late_switches import (
+            check_switches,
+            switch_state,
+            validate_switches,
+        )
 
         before = (
             switch_state(simulation) if isinstance(simulation, UKSimulation) else None
@@ -741,6 +745,9 @@ class Scenario(BaseModel):
                     # Simple parameter change, applied to all periods
                     check_parameter_not_removed(path)
                     overrides.append(LegacyOverride(path, None, value, ALL_PERIODS))
+        if before is not None:
+            reforms = _reforms_applied(self.simulation_modifier)
+            validate_switches(simulation, before, reforms, overrides)
         # A removed name has raised by now, before anything here changes.
         _reset_uc_health_warning(
             simulation, self.dated_reforms or (), self.parameter_changes
@@ -770,7 +777,7 @@ class Scenario(BaseModel):
         from policyengine_uk.scenarios.uc_reform import warn_shadowed_lcwra_reform
 
         if before is not None:
-            check_switches(simulation, before)
+            check_switches(simulation, before, reforms)
         warn_shadowed_lcwra_reform(simulation)
 
     def __repr__(self) -> str:

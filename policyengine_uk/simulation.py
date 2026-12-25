@@ -60,8 +60,16 @@ from policyengine_uk.utils.entered_fractions import (
     record_entered_fractions,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
-from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
-from policyengine_uk.utils.late_switches import check_switches, switch_state
+from policyengine_uk.utils.scenario import (
+    ConstructionReformState,
+    Scenario,
+    _reforms_applied,
+)
+from policyengine_uk.utils.late_switches import (
+    check_switches,
+    switch_state,
+    validate_switches,
+)
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
@@ -638,7 +646,9 @@ class Simulation(CoreSimulation):
                     after_data_load.simulation_modifier(self)
                 self._refresh_calculated_values()
         if scenario is not None:
-            check_switches(self, selected)
+            check_switches(
+                self, selected, _reforms_applied(scenario.simulation_modifier)
+            )
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
         self._update_split_exports()
@@ -716,10 +726,24 @@ class Simulation(CoreSimulation):
         system.simulation = self
         try:
             with self._preserve_stored_inputs():
-                before = switch_state(self) if hasattr(self, "baseline") else None
-                super().apply_reform(reform)
-                if before is not None:
-                    check_switches(self, before)
+                # Core recurses through self.apply_reform for tuple entries.
+                # Validate the complete tuple before its first write.
+                outer = hasattr(self, "baseline") and not getattr(
+                    self, "_applying_reform_tuple", False
+                )
+                if outer:
+                    before = switch_state(self)
+                    validate_switches(self, before, reform)
+                if outer and isinstance(reform, tuple):
+                    self._applying_reform_tuple = True
+                    try:
+                        super().apply_reform(reform)
+                    finally:
+                        del self._applying_reform_tuple
+                else:
+                    super().apply_reform(reform)
+                if outer:
+                    check_switches(self, before, reform)
                 self._refresh_capital_gains_projection()
         finally:
             if linked is not None:
