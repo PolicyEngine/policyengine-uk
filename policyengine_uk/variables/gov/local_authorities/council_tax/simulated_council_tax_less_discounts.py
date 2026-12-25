@@ -25,7 +25,9 @@ class simulated_council_tax_less_discounts(Variable):
         "PARTIAL: this is not the complete net liability. A student, "
         "apprentice, carer or severely mentally impaired resident counts "
         "towards the discount until council_tax_liability_disregard_category "
-        "or has_other_council_tax_discount_disregard is supplied, so "
+        "or has_other_council_tax_discount_disregard is supplied, and a "
+        "home of students is not exempt until "
+        "is_relevant_person_for_council_tax_exemption is, so "
         "aggregates are an upper bound on liability after discounts for data "
         "without those inputs; see council_tax_discount_rate."
     )

@@ -45,6 +45,8 @@ class council_tax_liability_disregard_category(Variable):
         "instruments. Wales has had no youth trainee category since April "
         "2003. SEVERELY_MENTALLY_IMPAIRED also counts in "
         "is_council_tax_exempt_dwelling, in England, Wales and Scotland. "
+        "STUDENTS_ETC does not, because it includes people the exemption "
+        "leaves out: set is_relevant_person_for_council_tax_exemption too. "
         "The category does not change a benefit "
         "scheme's student exclusion, or liability outside England."
     )

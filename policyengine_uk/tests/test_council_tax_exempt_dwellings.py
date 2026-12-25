@@ -155,8 +155,17 @@ def test_age_reforms_move_only_their_own_test():
 
 
 def test_years_before_the_scottish_order_still_calculate():
-    simulation = simulate([("SOUTH_EAST", ["adult"])], 1994)
-    assert simulation.calculate(NET, 1994)[0] == pytest.approx(1_350)
+    simulation = simulate([(region, ["adult"]) for region in REGIONS], 1994)
+    assert list(simulation.calculate(NET, 1994)) == [1_350, 1_350, 1_350, 0]
+
+
+def test_welsh_bands_before_2005():
+    """Section 5(1): 6:7:8:9:11:13:15:18 before band I came in."""
+    homes = [("WALES", ["adult", "adult"])] * 3
+    simulation = simulate(homes, 2004)
+    simulation.set_input("council_tax_band", 2004, ["A", "D", "H"])
+    net = simulation.calculate(NET, 2004)
+    assert list(net) == pytest.approx([1_200, 1_800, 3_600], abs=0.01)
 
 
 @pytest.mark.parametrize("year", [2015, 2025, 2026])

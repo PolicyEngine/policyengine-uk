@@ -24,7 +24,8 @@ class is_council_tax_exempt_dwelling(Variable):
         "forces accommodation, annexes for dependent relatives, halls of "
         "residence, visiting forces, diplomats and homes for Ukrainian "
         "guests; a Welsh care leaver who lives with both a severely mentally "
-        "impaired person and a child; and whether the landlord rather than a "
+        "impaired person and a child; the start of Classes S and U on 1 April "
+        "1995, so earlier years are exempt too; and whether the landlord rather than a "
         "resident is liable, which can rule out Class U."
     )
     definition_period = YEAR

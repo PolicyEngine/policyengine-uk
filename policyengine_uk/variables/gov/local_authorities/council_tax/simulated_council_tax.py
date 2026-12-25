@@ -47,8 +47,7 @@ class simulated_council_tax(Variable):
             table = node._children
             found = np.array([float(table.get(b, 1)) for b in names], dtype=float)
             ratio = np.where(country == key, found[index], ratio)
-            # The Welsh table starts in 2005, so an earlier year has no band D.
-            ratio_d = np.where(country == key, float(table.get("D", 1)), ratio_d)
+            ratio_d = np.where(country == key, float(node.D), ratio_d)
 
         # There is no band below A: a qualifying band A home pays five ninths of
         # the amount charged for band D. A band B home, reduced to band A, pays

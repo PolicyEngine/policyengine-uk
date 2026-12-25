@@ -14,7 +14,9 @@ class has_other_council_tax_discount_disregard(Variable):
         "Benefit. Resident carers, hospital and care "
         "home residents are examples. For a student or recent school leaver, "
         "set is_relevant_person_for_council_tax_exemption instead, which "
-        "also decides whether the home is exempt. It stays "
+        "also decides whether the home is exempt; a student's own liability "
+        "in England still follows council_tax_liability_disregard_category. "
+        "It stays "
         "false until a user or dataset sets it, once the category's full "
         "conditions are verified. It doesn't change who is liable."
     )
