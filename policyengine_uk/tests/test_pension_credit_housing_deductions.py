@@ -84,3 +84,23 @@ def test_projected_scale():
     hb = dwp.housing_benefit.non_dep_deduction.amount
     assert pc.amounts == pytest.approx(hb.amounts)
     assert pc.thresholds == pytest.approx(hb.thresholds)
+
+
+def test_family_awards():
+    sim = home(
+        {"age": 45, "weekly_hours": 35, "employment_income": 250 * 52},
+        {"child": {"age": 6}, "younger": {"age": 4}},
+        claim=True,
+    )
+    # £250 + £192.22 UC + £44.95 Child Benefit exceeds £485.
+    assert addition(sim)[0] == pytest.approx(150 - 119.85)
+
+
+@pytest.mark.parametrize(
+    "age, award", [(24, "universal_credit"), (75, "pension_credit")]
+)
+def test_calculated_exemption(age, award):
+    sim = home({"age": age}, claim=True)
+    sim.set_input("is_household_head", 2026, [True, False])
+    assert sim.calculate(award, 2026)[1] > 0
+    assert addition(sim)[0] == pytest.approx(150)

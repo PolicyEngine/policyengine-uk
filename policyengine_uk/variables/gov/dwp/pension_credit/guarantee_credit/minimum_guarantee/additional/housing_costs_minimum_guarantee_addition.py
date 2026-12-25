@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    universal_credit_award,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     commercial_payer_to_householder,
 )
@@ -49,7 +52,18 @@ class housing_costs_minimum_guarantee_addition(Variable):
         ) | benunit.any(partners & (person("housing_benefit_reported", period) > 0))
         guarantee = parameters(period).gov.dwp.pension_credit.guarantee_credit
         scale = guarantee.non_dependant_deduction
-        amounts = _deductions(person, period, partners, scale) * non_dep
+        # Other families have no addition. Fix it at zero in a temporary
+        # branch so calculating their awards cannot re-enter this guarantee.
+        with benunit.simulation.temporary_branch("pc_non_dependants") as branch:
+            branch.set_input(
+                "housing_costs_minimum_guarantee_addition",
+                period,
+                np.zeros(benunit.count),
+            )
+            amounts = (
+                _deductions(branch.populations["benunit"], period, partners, scale)
+                * non_dep
+            )
         # Paragraph 14(3)-(5): one higher amount per couple. Apportion each
         # weekly deduction to the nearest penny by the costs each family pays.
         higher = benunit.project(benunit.max(amounts * partners))
@@ -63,21 +77,34 @@ class housing_costs_minimum_guarantee_addition(Variable):
         return where(exempt, costs, max_(0, costs - deduction))
 
 
-def _deductions(person, period, partners, scale):
-    # Use reported awards to avoid a cycle through means-tested benefits.
+def _deductions(benunit, period, partners, scale):
+    person = benunit.members
     support = person("income_support_reported", period)
     jsa = person("jsa_income_reported", period)
     esa = person("esa_income_reported", period)
     uc = person("universal_credit_reported", period)
     pc = person("pension_credit_reported", period)
-    on_support_or_jsa = (support > 0) | (jsa > 0)
+    uc_claimant = person("is_uc_assessed_claimant", period)
+    on_uc = (uc > 0) | (
+        uc_claimant & (person.benunit("universal_credit_pre_benefit_cap", period) > 0)
+    )
+    on_support_or_jsa = (
+        (support > 0)
+        | (jsa > 0)
+        | person("is_on_income_support", period)
+        | person("is_on_income_based_jsa", period)
+    )
     exempt_under_25 = (
         on_support_or_jsa
-        | ((esa > 0) & ~person("esa_includes_support_component", period))
-        | ((uc > 0) & (person("uc_individual_earned_income", period) <= 0))
+        | (
+            ((esa > 0) | person("is_on_income_related_esa", period))
+            & ~person("esa_includes_support_component", period)
+        )
+        | (on_uc & (person("uc_individual_earned_income", period) <= 0))
     )
     exempt = (
         (pc > 0)
+        | person("is_on_pension_credit", period)
         | person("is_in_full_time_education", period)
         | person("in_HE", period)
         | ((person("age", period) < 25) & exempt_under_25)
@@ -94,7 +121,17 @@ def _deductions(person, period, partners, scale):
         + person("child_tax_credit_reported", period)
         + person("working_tax_credit_reported", period)
     )
-    joint = person.benunit.sum(gross * partners)
+    # A reported award is already in gross. Add a calculated family
+    # award once, only where neither partner reports it.
+    child = benunit("child_benefit", period) * ~benunit.any(
+        partners & (person("child_benefit_reported", period) > 0)
+    )
+    award = universal_credit_award(benunit, period) * ~benunit.any(uc > 0)
+    couple_uc = benunit.any(partners & uc_claimant)
+    joint = person.benunit.sum(gross * partners) + benunit.project(
+        child + award * couple_uc
+    )
+    gross = gross + uc_claimant * benunit.project(award * ~couple_uc)
     working = (person("weekly_hours", period) >= 16) & ~on_support_or_jsa
     weekly = where(working, where(partners, joint, gross) / WEEKS_IN_YEAR, 0)
     return where(exempt, 0, scale.calc(max_(0, weekly)) * WEEKS_IN_YEAR)
