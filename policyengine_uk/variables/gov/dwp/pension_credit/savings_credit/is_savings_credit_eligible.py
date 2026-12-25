@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_credit_income import (
+    savings_credit_incomes,
+)
 
 
 class is_savings_credit_eligible(Variable):
@@ -14,9 +17,9 @@ class is_savings_credit_eligible(Variable):
             benunit.members("is_claimant_or_partner", period)
             & benunit.members("meets_savings_credit_age_requirement", period)
         )
-        income = benunit("savings_credit_income", period)
+        _, qualifying, margin = savings_credit_incomes(benunit, period, parameters)
         sc = parameters(period).gov.dwp.pension_credit.savings_credit
         relation_type = benunit("relation_type", period)
-        threshold = sc.threshold[relation_type] * WEEKS_IN_YEAR
-        meets_income_threshold = income > threshold
+        threshold = 100 * sc.threshold[relation_type] * WEEKS_IN_YEAR
+        meets_income_threshold = qualifying > threshold + margin
         return has_pre_cutoff_spa_member & meets_income_threshold

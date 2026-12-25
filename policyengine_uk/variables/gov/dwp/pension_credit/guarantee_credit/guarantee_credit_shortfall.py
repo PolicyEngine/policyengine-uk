@@ -1,14 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
-from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_income import (
-    UNSETTLED_PENCE,
-    assessed_income,
-    pension_credit_income,
+    income_and_margin,
 )
-
-# 64-bit sums of a few amounts in pence stay well within this of the true sum.
-ARITHMETIC_PENCE = 1e-6
 
 
 class guarantee_credit_shortfall(Variable):
@@ -24,24 +18,21 @@ class guarantee_credit_shortfall(Variable):
     documentation = (
         "The minimum guarantee less income for Pension Credit: negative where "
         "income is higher. Guarantee Credit and its income condition both read "
-        "it. The formula subtracts before it stores either amount as a 32-bit "
-        "number, so an income equal to the guarantee leaves exactly nil and one "
-        "a fraction of a penny below it leaves that fraction, which regulation "
-        "24A resolves to the claimant's advantage. Income after income tax, "
-        "Class 1 National Insurance or another amount that is not in whole "
-        "pence is known only to about a tenth of a penny a year, and counts as "
-        "equal to a guarantee that close to it. An income that a caller enters, "
-        "or a reform replaces, is used as it is."
+        "it. The model stores amounts as 32-bit numbers. The formula reads the "
+        "stored guarantee and sources of income, takes each as the whole number "
+        "of pence that it stands for, if there is one, and adds and subtracts "
+        "in 64 bits. An income equal to the guarantee then leaves exactly nil "
+        "and one a fraction of a penny below it leaves about that fraction, "
+        "which regulation 24A resolves to the claimant's advantage. Income "
+        "after income tax, Class 1 National Insurance or another amount that is "
+        "not in whole pence is known only to about a tenth of a penny a year, "
+        "and counts as equal to a guarantee that close to it. An income that a "
+        "caller enters, or a reform replaces, is used as stored: one that isn't "
+        "in whole pence keeps the rounding of its 32-bit number."
     )
 
     def formula(benunit, period, parameters):
         guarantee = exact_pence(benunit("minimum_guarantee", period))
-        if replaces_definition(benunit, pension_credit_income, period):
-            income = exact_pence(benunit("pension_credit_income", period))
-            margin = ARITHMETIC_PENCE
-        else:
-            income, known = assessed_income(benunit, period, parameters)
-            known = known & (guarantee == np.rint(guarantee))
-            margin = where(known, ARITHMETIC_PENCE, UNSETTLED_PENCE)
+        income, margin = income_and_margin(benunit, period, parameters, guarantee)
         shortfall = guarantee - income
         return where(np.abs(shortfall) <= margin, 0, shortfall) / 100

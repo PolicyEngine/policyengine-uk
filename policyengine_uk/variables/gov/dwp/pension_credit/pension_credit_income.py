@@ -5,13 +5,17 @@ from policyengine_uk.utils.part_2_capital import (
 )
 from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
 from policyengine_uk.utils.single_precision import STEPS, exact_pence
+from policyengine_uk.utils.supplied_inputs import replaces_definition
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_self_employment_deductions import (
     notional_deductions,
+    pension_credit_self_employment_deductions,
 )
 
 # Income tax and Class 1 are worked out from 32-bit incomes, so the income left
 # after them is known to about a tenth of a penny a year.
 UNSETTLED_PENCE = 0.1
+# 64-bit sums of a few amounts in pence stay well within this of the true sum.
+ARITHMETIC_PENCE = 1e-6
 
 
 def close(stored, worked_out):
@@ -128,8 +132,17 @@ def assessed_income(benunit, period, parameters):
 
     notional = person("pension_credit_self_employment_deductions", period)
     worked_out = notional_deductions(person, period, parameters)
-    calculated = close(notional, worked_out)
-    notional = where(calculated, 100 * worked_out, exact_pence(notional))
+    entered = exact_pence(notional)
+    if replaces_definition(person, pension_credit_self_employment_deductions, period):
+        # A caller or a reform sets the deduction, and it is used as it is.
+        # It can still be the ordinary amount, for someone who entered
+        # nothing: the stored number is then the same to its last digit.
+        calculated = (entered != np.rint(entered)) & (
+            notional == np.asarray(worked_out, dtype=np.float32)
+        )
+    else:
+        calculated = close(notional, worked_out)
+    notional = where(calculated, 100 * worked_out, entered)
     fraction = ~calculated & (notional != np.rint(notional)) & is_claimant_or_partner
     known = known & ~benunit.any(fraction)
 
@@ -141,6 +154,18 @@ def assessed_income(benunit, period, parameters):
     # Schedule VI earnings disregards (reg. 17(9)).
     earnings_disregard = of_family(benunit("pension_credit_earnings_disregard", period))
     return max_(0, total - deductions - earnings_disregard), known
+
+
+def income_and_margin(benunit, period, parameters, *limits):
+    """Income for Pension Credit in pence, in 64 bits, and how far from one of
+    ``limits`` (also in pence) it can lie and still count as equal to it. An
+    income that a caller enters, or a reform replaces, is used as stored."""
+    if replaces_definition(benunit, pension_credit_income, period):
+        return exact_pence(benunit("pension_credit_income", period)), ARITHMETIC_PENCE
+    income, known = assessed_income(benunit, period, parameters)
+    for limit in limits:
+        known = known & (limit == np.rint(limit))
+    return income, where(known, ARITHMETIC_PENCE, UNSETTLED_PENCE)
 
 
 class pension_credit_income(Variable):

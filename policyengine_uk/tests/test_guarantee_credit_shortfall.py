@@ -18,7 +18,7 @@ from policyengine_core.model_api import YEAR, Variable
 from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
-from policyengine_uk.entities import BenUnit
+from policyengine_uk.entities import BenUnit, Person
 
 REGIONS = ("NORTH_WEST", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
 PERSONAL_ALLOWANCE = 12_570
@@ -29,7 +29,7 @@ def pounds(pence):
     return Fraction(pence, 100)
 
 
-def simulate(families, year):
+def simulate(families, year, reform=None):
     """Each family is (people, family inputs, household inputs)."""
     situation = {"people": {}, "benunits": {}, "households": {}}
     for i, (people, family, home) in enumerate(families):
@@ -50,7 +50,7 @@ def simulate(families, year):
             "region": {year: REGIONS[i % len(REGIONS)]},
             **{variable: {year: value} for variable, value in home.items()},
         }
-    return Simulation(situation=situation)
+    return Simulation(situation=situation, reform=reform)
 
 
 def check(simulation, year, shortfalls, settled=0):
@@ -327,3 +327,163 @@ def test_a_reformed_income_is_used(reform, credit):
     assert simulation.calculate("guarantee_credit", 2025)[0] == pytest.approx(
         credit, abs=0.001
     )
+
+
+def linked_awards(families, year):
+    simulation = simulate(families, year)
+    return {
+        variable: np.asarray(simulation.calculate(variable, year), dtype=float)
+        for variable in (
+            "guarantee_credit",
+            "savings_credit",
+            "housing_benefit",
+            "council_tax_benefit",
+        )
+    }
+
+
+@pytest.mark.parametrize(
+    "deduction, credit",
+    [
+        # 14,000.69 + 2,029.81 + 1,040 - 594.30 - 520 = 15,956.20, which is
+        # the guarantee. The model's own figure is 179.40 + 29% x 1,430.69 =
+        # 594.3001.
+        (594.30, 0),
+        (594.31, 0.01),
+        (594.29, 0),
+        (None, 0.0001),
+    ],
+)
+def test_an_entered_deduction_is_used_as_entered(deduction, credit):
+    people, family, home = trading_couple(
+        Fraction("14000.69"), Fraction("2029.81"), False
+    )
+    if deduction is not None:
+        people[1]["pension_credit_self_employment_deductions"] = deduction
+    awards = linked_awards([(people, family, home)], 2023)
+    assert awards["guarantee_credit"][0] == pytest.approx(credit, abs=1e-5)
+    assert (awards["guarantee_credit"][0] > 0) == (credit > 0)
+    assert awards["housing_benefit"][0] == (7_800 if credit else 0)
+    assert awards["council_tax_benefit"][0] == (2_000 if credit else 0)
+
+
+class whole_pence_deduction(Reform):
+    def apply(self):
+        class pension_credit_self_employment_deductions(Variable):
+            value_type = float
+            entity = Person
+            label = "Notional deductions"
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                return 594.30 * (person("self_employment_income", period) > 0)
+
+        self.update_variable(pension_credit_self_employment_deductions)
+
+
+def test_a_reformed_deduction_is_used():
+    family = trading_couple(Fraction("14000.69"), Fraction("2029.81"), False)
+    simulation = simulate([family], 2023, reform=whole_pence_deduction)
+    assert simulation.calculate("guarantee_credit", 2023)[0] == 0
+    assert simulation.calculate("housing_benefit", 2023)[0] == 0
+
+
+# 60% x (332.95 - 301.22) x 52, and the income at which 40% of the excess over
+# the guarantee of 17,313.40 uses it up: 17,313.40 + 2,474.94 = 19,788.34.
+MOST_SAVINGS_CREDIT = Fraction("989.976")
+SAVINGS_CREDIT_ENDS = Fraction("19788.34")
+
+
+def savings_credit_couple(profit, state_pension, private_pension=3_000):
+    """A mixed-age couple in 2024-25 with no savings, and its income."""
+    people, family, home = trading_couple(profit, state_pension, False)
+    people[0]["age"] = 80
+    people[1]["private_pension_income"] = float(private_pension)
+    home["savings"] = 0
+    notional = Fraction("0.26") * (profit - PERSONAL_ALLOWANCE)
+    income = profit + state_pension + private_pension - notional - 520
+    return (people, family, home), income
+
+
+@pytest.mark.parametrize(
+    "state_pension, income, credit, housing_benefit",
+    [
+        # 40% x 0.0094 = 0.00376 below the end of Savings Credit. Housing
+        # Benefit counts 19,788.33: 7,800 - 65% x (19,788.33 - applicable
+        # amount) = 6,835.18.
+        ("3679.99", "19788.3306", "0.00376", 6_835.18),
+        # 0.0006 above it. The council works income out: 19,188.34.
+        ("3680.00", "19788.3406", "0", 7_225.18),
+        ("3680.01", "19788.3506", "0", 7_225.18),
+    ],
+)
+def test_savings_credit_ends_where_the_taper_uses_it_up(
+    state_pension, income, credit, housing_benefit
+):
+    family, worked_out = savings_credit_couple(
+        Fraction("14000.19"), Fraction(state_pension)
+    )
+    assert worked_out == Fraction(income)
+    awards = linked_awards([family], 2024)
+    assert awards["guarantee_credit"][0] == 0
+    assert awards["savings_credit"][0] == pytest.approx(
+        float(Fraction(credit)), abs=1e-6
+    )
+    assert (awards["savings_credit"][0] > 0) == (Fraction(credit) > 0)
+    assert awards["housing_benefit"][0] == pytest.approx(housing_benefit, abs=0.02)
+
+
+def test_couples_drawn_around_the_end_of_savings_credit():
+    draw = random.Random(4)
+    families, credits = [], []
+    while len(families) < 1_200:
+        # Every 50th pound of profit leaves an income in whole pence.
+        whole = draw.random() < 0.1
+        profit = (
+            Fraction(50 * draw.randrange(252, 300))
+            if whole
+            else pounds(draw.randrange(1_257_100, 1_500_000))
+        )
+        _, rest = savings_credit_couple(profit, Fraction(0))
+        pension = pounds(
+            int((SAVINGS_CREDIT_ENDS - rest) * 100) + draw.choice((-1, 0, 1))
+        )
+        family, income = savings_credit_couple(profit, pension)
+        families.append(family)
+        credits.append(
+            max(
+                MOST_SAVINGS_CREDIT - Fraction("0.4") * (income - Fraction("17313.40")),
+                Fraction(0),
+            )
+        )
+    awards = linked_awards(families, 2024)["savings_credit"]
+    expected = np.array([float(credit) for credit in credits])
+    assert (expected > 0).sum() > 100 and (expected == 0).sum() > 100
+    np.testing.assert_array_equal(awards > 0, expected > 0)
+    np.testing.assert_allclose(awards, expected, atol=1e-6)
+
+
+@pytest.mark.parametrize(
+    # Couple's rate in 2024-25: 301.22 x 52 = 15,663.44 is the threshold.
+    "income, credit",
+    [
+        (15_663.44, 0),
+        (15_663.45, 0.006),
+        (15_663.43, 0),
+        (19_788.33, 0.004),
+        (19_788.34, 0),
+        (19_788.35, 0),
+        (-5.0, 0),
+        (0.0, 0),
+    ],
+)
+def test_savings_credit_on_an_entered_income(income, credit):
+    people, family, home = trading_couple(Fraction(0), Fraction(5_000), False)
+    people[0]["age"] = 80
+    family["pension_credit_income"] = income
+    simulation = simulate([(people, family, home)], 2024)
+    award = simulation.calculate("savings_credit", 2024)[0]
+    assert award == pytest.approx(credit, abs=1e-6)
+    assert (award > 0) == (credit > 0)
+    eligible = simulation.calculate("is_savings_credit_eligible", 2024)[0]
+    assert eligible == (income > 15_663.44)
