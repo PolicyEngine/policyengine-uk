@@ -865,6 +865,7 @@ class Simulation(CoreSimulation):
         try:
             super().delete_arrays(variable, period)
         finally:
+            forget_shared_calculations(self)
             # A reformed type can depend on any input. During a calculation
             # keep the narrower rule above, including on marginal-rate branches.
             if (holder is not None and stored_before != holder._stored_keys()) or (

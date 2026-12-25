@@ -1,3 +1,5 @@
+import copy
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
@@ -152,8 +154,9 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     with shared_calculation(simulation, period, inputs, recalculate) as branch:
         people = branch.populations["person"]
         values = output(people, period) if callable(output) else people(output, period)
-        # The branch keeps its own array for the next caller.
-        return values.copy()
+        # The branch keeps its own arrays for the next caller. A function can
+        # return several.
+        return copy.deepcopy(values)
 
 
 class pension_credit_income_tax_without_employment_income(Variable):

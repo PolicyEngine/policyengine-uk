@@ -13,7 +13,8 @@ may have changed: when an input is stored or deleted, its calculated values
 are dropped or its people replaced (see the callers of
 ``forget_shared_calculations``). As with calculated values, an edit to its
 parameters in place, or a value written over an input with core's
-``Holder.put_in_cache``, counts only once ``drop_computed_arrays`` is called.
+``Holder.put_in_cache``, counts only once ``drop_computed_arrays`` or
+``reset_calculations`` is called.
 
 Core's ``get_memory_usage`` and ``count_calculations`` look at a simulation's
 branches, and so leave out those it keeps here between uses.
