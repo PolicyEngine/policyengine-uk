@@ -4,6 +4,30 @@ from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_max
 )
 
 
+def uc_childcare_element_by_assessment_period(
+    benunit, period, parameters, maximum, covered
+):
+    """The element in each assessment period, as a yearly amount.
+
+    ``maximum`` is the year's limit, supplied or calculated, and ``covered``
+    the share of the year's charges that is paid. The periods share the
+    maximum as their own limits do.
+    """
+    limits = uc_childcare_limit_by_assessment_period(benunit, period, parameters)
+    if all(np.array_equal(limit, limits[0]) for limit in limits):
+        return [min_(maximum, covered)] * len(limits)
+    average = sum(limits) / len(limits)
+    return [
+        min_(
+            where(
+                average > 0, maximum * limit / where(average > 0, average, 1), maximum
+            ),
+            covered,
+        )
+        for limit in limits
+    ]
+
+
 class uc_childcare_element(Variable):
     value_type = float
     entity = BenUnit
@@ -28,21 +52,9 @@ class uc_childcare_element(Variable):
         expenses = max_(benunit.members("childcare_expenses", period), 0)
         covered_expenses = benunit.sum(expenses) * p.coverage_rate
         max_childcare = benunit("uc_maximum_childcare_element_amount", period)
-        limits = uc_childcare_limit_by_assessment_period(benunit, period, parameters)
-        if all(np.array_equal(limit, limits[0]) for limit in limits):
-            return min_(max_childcare, covered_expenses)
-        # The periods share the year's maximum, supplied or calculated, as
-        # their own limits do.
-        total = sum(limits)
-        month = covered_expenses / MONTHS_IN_YEAR
-        return sum(
-            min_(
-                where(
-                    total > 0,
-                    max_childcare * limit / where(total > 0, total, 1),
-                    max_childcare / MONTHS_IN_YEAR,
-                ),
-                month,
-            )
-            for limit in limits
+        periods = uc_childcare_element_by_assessment_period(
+            benunit, period, parameters, max_childcare, covered_expenses
         )
+        if all(np.array_equal(element, periods[0]) for element in periods):
+            return periods[0]
+        return sum(periods) / len(periods)

@@ -13,22 +13,29 @@ def assessment_period_values(benunit, period, annual, path):
     The periods are taken to run from the 6th of a month to the 5th of the
     next. A change in the year applies to a period that ends on or after its
     date (SI 2021/1283 reg 1(2); SR 2021/302 reg 1(2)). The next year's rates
-    are left to that year. A change made straight to the annual parameter, by
-    a structural reform, applies all year.
+    are left to that year.
+
+    Only a year in which current law made such a change is split. A reform that
+    changes a few months of another year leaves the annual award alone, as the
+    reclaim rules' tests expect. A change made straight to the annual
+    parameter, by a structural reform, applies all year.
     """
     from policyengine_uk.tax_benefit_system import projected_timelines
 
+    name = f"gov.dwp.universal_credit.{path}"
+    enacted = projected_timelines()
     system = benunit.simulation.tax_benefit_system
-    timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
-    dated = timelines[f"gov.dwp.universal_credit.{path}"]
+    timelines = getattr(system, "_projected_timelines", None) or enacted
 
-    def on(day):
+    def on(day, dated):
         return next(entry.value for entry in dated if entry.instant_str <= day)
 
     year = period.start.year
-    if annual != on(f"{year}-04-30"):
+    first, last = f"{year}-04-30", f"{year}-12-31"
+    changed = on(first, enacted[name]) != on(last, enacted[name])
+    if not changed or annual != on(first, timelines[name]):
         return [annual] * 12
     # Uprated amounts are projected from 1 January, ahead of their April date,
     # so follow changes to 31 December and keep the last to the end of the year.
-    ends = [f"{year}-{month:02}-05" for month in range(5, 13)] + [f"{year}-12-31"] * 4
-    return [on(end) for end in ends]
+    ends = [f"{year}-{month:02}-05" for month in range(5, 13)] + [last] * 4
+    return [on(end, timelines[name]) for end in ends]
