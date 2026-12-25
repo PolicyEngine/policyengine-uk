@@ -1,0 +1,13 @@
+description: Rise in income over the previous year that the tax credit income test ignores. After a larger rise, this amount comes off the current year's income.
+values:
+  2013-04-06: 5_000
+  2016-04-06: 2_500
+metadata:
+  label: Tax credits disregarded rise in income
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002, regulation 5(a)
+      href: https://www.legislation.gov.uk/uksi/2002/2008/regulation/5
+    - title: Tax Credits Act 2002, section 7(3)(a) and (b)
+      href: https://www.legislation.gov.uk/ukpga/2002/21/section/7
