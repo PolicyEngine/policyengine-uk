@@ -75,6 +75,7 @@ GOV_SPENDING_VARIABLES = [
     "armed_forces_independence_payment",
     "northern_ireland_energy_payment",
     "northern_ireland_benefit_cap_payment",
+    "low_earners_pension_payment",
 ]
 
 
