@@ -158,6 +158,14 @@ reduction = overage * income_reduction_rate
 Where a family has both credits, Child Tax Credit tapers only once Working
 Tax Credit has run out and income is above `income_threshold_CTC_only`.
 
+The income is the previous year's where the current year's is within
+`means_test/income_change_disregard` of it: £2,500 either way, or £5,000 for a
+rise in 2015-16. After a larger rise or fall it is the current year's less or
+plus that amount ([Tax Credits Act 2002 section 7(3)](https://www.legislation.gov.uk/ukpga/2002/21/section/7)).
+Enter the previous year's as `tax_credits_previous_year_income` for each year
+of the award. Without it, `tax_credits_relevant_income` is the current year's
+income.
+
 `tax_credits_applicable_income` is the claimant's and partner's income,
 without the benefits the rules disregard. The model does not yet
 deduct pension contributions
