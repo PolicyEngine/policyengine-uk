@@ -300,9 +300,13 @@ def personal_reliefs_for_income_tax(
     return reliefs
 
 
+# The Step 2 reliefs (ITA 2007 s. 23) still held in net income. Trade loss relief
+# is already deducted there.
+STEP_2_RELIEFS = ("charitable_investment_gifts", "other_deductions")
+
+
 def step_2_reliefs(person, period):
-    # Trade loss relief is already deducted in net income.
-    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+    return add(person, period, list(STEP_2_RELIEFS))
 
 
 def non_pension_reliefs_at_step_3(person, period):
