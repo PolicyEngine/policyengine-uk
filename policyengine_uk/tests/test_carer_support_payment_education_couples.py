@@ -266,3 +266,26 @@ def test_no_transfer_preserves_existing_uc_election():
     np.testing.assert_array_equal(
         sim.calculate("uc_carer_element_included_for_claimant", 2026), [True, False]
     )
+
+
+def test_transfer_can_increase_cash_after_overlap():
+    before, after = [
+        training_couple(False, True, esa=4500, barred=bar) for bar in (False, True)
+    ]
+    for sim, candidate in [(before, [AWARD, 0]), (after, [0, AWARD])]:
+        np.testing.assert_allclose(
+            sim.calculate("carer_support_payment_pre_overlap", 2026),
+            candidate,
+            atol=0.01,
+        )
+        assert sim.calculate("uc_carer_element", 2026)[0] == pytest.approx(
+            2512.08, abs=0.01
+        )
+    for name, weekly in [
+        ("carer_support_payment", 86.45),
+        ("scottish_carer_supplement", 11.70),
+    ]:
+        np.testing.assert_array_equal(before.calculate(name, 2026), [0, 0])
+        np.testing.assert_allclose(
+            after.calculate(name, 2026), [0, weekly * 52], atol=0.01
+        )

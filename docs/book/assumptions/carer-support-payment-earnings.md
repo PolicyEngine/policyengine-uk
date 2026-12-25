@@ -154,7 +154,11 @@ overlapping benefit equals the award, as nil, and pays a penny.
 The election compares awards before overlapping benefits, so it doesn't always
 maximise what the couple receive: it can choose a partner whose overlapping
 benefits reduce CA or CSP to zero, where choosing the other partner would pay
-something.
+something. If education transfers that award to a partner without an
+overlapping benefit, both CSP paid and Scottish Carer Supplement can rise.
+For example, in 2026-27, £4,500 of contributory ESA wipes out the first
+partner's £4,495.40 CSP. The other partner gets £4,495.40 plus £608.40
+supplement after transfer. The couple's pre-overlap amount stays the same.
 
 The existing same-person default remains: two qualifying reported awards, or
 awards that caring hours and take-up cannot explain, indicate different care
