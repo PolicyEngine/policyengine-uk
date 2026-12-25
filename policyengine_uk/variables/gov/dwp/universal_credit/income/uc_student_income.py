@@ -31,9 +31,10 @@ class uc_student_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.means_test
-        yearly_amount = person("student_loan_counted_for_benefits", period) + person(
-            "student_grant_counted_for_benefits", period
-        )
+        # Each counts as at least nil, so one is never set against the other.
+        yearly_amount = max_(
+            0, person("student_loan_counted_for_benefits", period)
+        ) + max_(0, person("student_grant_counted_for_benefits", period))
         periods = person("uc_student_income_assessment_periods", period)
         # Reg. 71 steps 3 and 4: (amount / periods - 110) in each period.
         return (periods > 0) * max_(

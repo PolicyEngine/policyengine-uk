@@ -372,3 +372,20 @@ def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total
         )
         nine_free += demand > 0 and 0 in awards and sum(debts) > 0
     assert nine_free > 3
+
+
+def test_a_negative_loan_or_grant_is_not_set_against_the_other():
+    """12 periods in 2026-27: 2,600 - 12 x 110 = 1,280."""
+    amounts = [(-300, 2_600), (2_600, -300), (0, 2_600), (-300, -300)]
+    people = {
+        f"student_{i}": {
+            "age": {2026: 30},
+            "student_loan_counted_for_benefits": {2026: loan},
+            "student_grant_counted_for_benefits": {2026: grant},
+            "uc_student_income_assessment_periods": {2026: 12},
+        }
+        for i, (loan, grant) in enumerate(amounts)
+    }
+    simulation = Simulation(situation={"people": people})
+    got = simulation.calculate("uc_student_income", 2026)
+    np.testing.assert_allclose(got, [1_280, 1_280, 1_280, 0], atol=0.01)
