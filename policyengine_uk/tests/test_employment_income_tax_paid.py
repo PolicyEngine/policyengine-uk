@@ -323,15 +323,28 @@ def test_negative_tax_estimate_cannot_offset_a_partners_report():
     year = 2026
     # Without a qualifying report the two estimates still offset each
     # other. At £17,570, deduct £400 NI and £1,000 - £703 in estimated tax.
-    for wages, report, before_disregard in (
-        (500, 0, 500),
-        (500, 100, 400),
-        (17_570, -1, 16_873),
+    # The claimant's estimate is supplied: since the Child Benefit charge falls
+    # only on the couple, no earner outside it can take the charge over and
+    # leave the claimant a negative estimate.
+    for wages, report, partner_estimate, before_disregard in (
+        (500, 0, 0, 500),
+        (500, 100, 0, 400),
+        (17_570, -1, 1_000, 16_873),
     ):
+        estimate = "legacy_means_test_deducted_income_tax"
         family = situation(
             {
-                "claimant": {"age": 64, "savings_interest_income": 70_000},
-                "partner": {"age": 62, "employment_income": wages, INPUT: report},
+                "claimant": {
+                    "age": 64,
+                    "savings_interest_income": 70_000,
+                    estimate: -703,
+                },
+                "partner": {
+                    "age": 62,
+                    "employment_income": wages,
+                    INPUT: report,
+                    estimate: partner_estimate,
+                },
                 "excluded": {"age": 44, "employment_income": 80_000},
                 "child": {"age": 5},
             },
@@ -344,7 +357,6 @@ def test_negative_tax_estimate_cannot_offset_a_partners_report():
             council_tax={year: 1_500},
         )
         sim = Simulation(situation=family)
-        # The excluded earner takes over the claimant's Child Benefit charge.
         assert sim.calculate("is_claimant_or_partner", year).tolist() == [
             True,
             True,
