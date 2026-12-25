@@ -24,7 +24,7 @@ class would_receive_aa_or_dla_care_but_for_hospital_stay(Variable):
         "first awarded during the stay and never paid "
         "(disability_benefit_first_awarded_during_hospital_stay). "
         "The disability premium in Scotland's and Wales's working-age Council "
-        "Tax Reduction reads it as well "
+        "Tax Reduction reads it as well, with the same exception "
         "(council_tax_reduction_working_age_adult_premiums). "
         "A true fact requires the active covered benefit head, jurisdiction "
         "and lawful hospital condition at the annual snapshot; it does not "
