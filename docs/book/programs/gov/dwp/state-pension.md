@@ -1,6 +1,6 @@
 # State Pension
 
-The State Pension is modelled in PolicyEngine UK as five composable
+The State Pension is modelled in PolicyEngine UK as six composable
 person-level variables, summed into the `state_pension` aggregate that
 flows into household benefits. This page describes the current model
 and the residual aggregate gap against OBR outturn tracked under
@@ -8,7 +8,7 @@ and the residual aggregate gap against OBR outturn tracked under
 
 ## Components
 
-Five variables under `gov/dwp/`:
+Six variables under `gov/dwp/`:
 
 - **`basic_state_pension`** — the pre-2016 flat-rate State Pension paid
   to people who reached State Pension age before 6 April 2016
@@ -50,6 +50,53 @@ Five variables under `gov/dwp/`:
 
 - **`category_d_state_pension`** — the separate D balance from the opt-in
   financial assessment below; zero as an unidentified component in reported mode.
+- **`state_pension_deferral_increase`** — the annual increase for claiming late.
+
+## Claiming a State Pension late
+
+Leave `state_pension_weeks_deferred` at zero for survey receipts or a total
+that already includes the increase. To calculate a higher regular pension,
+enter the annual amount **before** the increase in `state_pension_reported`
+and give the person the qualifying weeks at claim. Entering `state_pension`
+directly overrides the whole calculation. Pension Credit and Universal Credit
+include the increase through the same State Pension total.
+
+For a new pension, count qualifying weeks after excluding days of Pension
+Credit, Income Support, income-related ESA, income-based JSA, Universal Credit,
+Carer's Allowance, Carer Support Payment, unemployability supplement, Severe
+Disablement Allowance, Widow's Pension, Widowed Mother's Allowance or Incapacity
+Benefit. Also exclude days when a spouse, civil partner or someone living with
+the claimant received an increase in one of these benefits for them, and days
+when imprisonment prevented payment. Count a remaining part week as a whole
+week under [regulations 11 and 12](https://www.legislation.gov.uk/uksi/2015/173/regulation/11).
+The model takes this count as given.
+
+[Section 17](https://www.legislation.gov.uk/ukpga/2014/19/section/17) and
+[regulation 10](https://www.legislation.gov.uk/uksi/2015/173/regulation/10)
+give 1/9 of 1% per week on the pension at the end of deferral, including
+protected payments. Below 1% nothing is due. For 52 weeks at £241.30,
+£241.30 × 52 ÷ 900 gives £13.94 after rounding the weekly increase to
+pennies. The model pays £724.88 over 52 weeks.
+
+For a Category A or B pension, enter one week per six qualifying days.
+[Sundays are excluded](https://www.legislation.gov.uk/uksi/1979/642/regulation/4),
+so a full qualifying week gives one increment. Apply that regulation's
+benefit and custody exclusions, including the partner's Income Support,
+income-based JSA, Pension Credit, income-related ESA or Universal Credit.
+[Schedule 5](https://www.legislation.gov.uk/ukpga/1992/4/schedule/5)
+gives 1/5 of 1% per increment on the basic and additional pension, excluding
+the age addition. Round each increment to pennies, half up, then check
+that the sum reaches 1%. After at least 12 months, enter weeks only if
+the claimant chose the increase. The model omits the alternative lump sum,
+arrears, changes of entitlement during deferral and graduated benefit
+calculations. Assessed Category D cases remain outside this calculation.
+
+The result is a full year's award at claim. Later increases follow prices
+under [section 150](https://www.legislation.gov.uk/ukpga/1992/5/section/150).
+The model has no claim date or separate history of awards. Weeks apply only
+in the input year. Repeating them recalculates on that year's pension, which
+can reflect triple-lock rises. For a later year, supply the total including
+the price-uprated increase and leave weeks at zero.
 
 ## Assessed Category D awards (from 2026–27)
 
