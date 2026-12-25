@@ -2,9 +2,10 @@
 hospital rules, by nation and year.
 
 The lists are typed here from the legislation, not read from the model: SI
-2012/2885 Sch 2 para 6 as SI 2023/16, SI 2025/39 and SI 2026/27 amended it, WSI
-2013/3029 Sch 2 para 6, and SSI 2012/319 Sch 1 para 7. The single rate is the
-weekly amount in each year's scheme, for 52 weeks.
+2012/2885 Sch 2 para 6 as SI 2015/2041, SI 2023/16, SI 2025/39 and SI 2026/27
+amended it, WSI 2013/3029 Sch 2 para 6 as WSI 2017/46 amended it, and SSI
+2012/319 Sch 1 para 7 as SSI 2016/81 amended it. The single rate is the weekly
+amount in each year's scheme, for 52 weeks.
 """
 
 from itertools import product
@@ -13,7 +14,20 @@ import pytest
 
 from policyengine_uk import Simulation
 
-WEEKLY_SINGLE_RATE = {2022: 69.40, 2023: 76.40, 2024: 81.50, 2025: 82.90, 2026: 86.05}
+WEEKLY_SINGLE_RATE = {
+    2015: 61.85,
+    2016: 61.85,
+    2017: 62.45,
+    2018: 64.30,
+    2019: 65.85,
+    2020: 66.95,
+    2021: 67.30,
+    2022: 69.40,
+    2023: 76.40,
+    2024: 81.50,
+    2025: 82.90,
+    2026: 86.05,
+}
 NATIONS = ("ENGLAND", "SCOTLAND", "WALES")
 PREMIUM = "council_tax_reduction_pensioner_severe_disability_premium"
 STOPPED = "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay"
@@ -26,6 +40,8 @@ ENGLISH_START = {
     "SCOTTISH_ADULT_DISABILITY_LIVING_ALLOWANCE": 2026,
     "CARER_SUPPORT_PAYMENT": 2025,
 }
+# SI 2015/2041 reg 1(2), SSI 2016/81 reg 1 and WSI 2017/46 reg 1(3).
+CARER_ELEMENT_START = {"ENGLAND": 2016, "SCOTLAND": 2016, "WALES": 2017}
 DISABILITY_BENEFITS = (
     "NOT_STATED",
     "PERSONAL_INDEPENDENCE_PAYMENT",
@@ -41,7 +57,15 @@ CARER_BENEFITS = (
 )
 
 
+def had_started(benefit, year):
+    """No Scottish payment for adults or carers began before 2022, so nobody could
+    receive one, or have one stop, in the years before that."""
+    return year >= 2022 or benefit not in ENGLISH_START
+
+
 def listed(benefit, nation, year):
+    if benefit == "UNIVERSAL_CREDIT_CARER_ELEMENT":
+        return year >= CARER_ELEMENT_START[nation]
     if benefit not in ENGLISH_START or nation == "SCOTLAND":
         return True
     return nation == "ENGLAND" and year >= ENGLISH_START[benefit]
@@ -49,6 +73,14 @@ def listed(benefit, nation, year):
 
 def premiums(households, year):
     """The couple's premium in each (nation, partners, other adults) household."""
+    simulation, benunits = simulate(households, year)
+    amounts = dict(zip(benunits, simulation.calculate(PREMIUM, year), strict=True))
+    return [float(amounts[f"{n}_couple"]) for n in range(len(households))]
+
+
+def simulate(households, year, **home):
+    """The households, each with the facts in ``home``, and the benefit units'
+    names."""
     situation = {"people": {}, "benunits": {}, "households": {}}
     for number, (nation, couple, others) in enumerate(households):
         names = [f"{number}_{i}" for i in range(2 + len(others))]
@@ -67,17 +99,15 @@ def premiums(households, year):
             "members": names,
             "country": {year: nation},
             "region": {year: "SOUTH_EAST" if nation == "ENGLAND" else nation},
+            **{name: {year: value} for name, value in home.items()},
         }
-    simulation = Simulation(situation=situation)
-    amounts = dict(
-        zip(situation["benunits"], simulation.calculate(PREMIUM, year), strict=True)
-    )
-    return [float(amounts[f"{n}_couple"]) for n in range(len(households))]
+    return Simulation(situation=situation), list(situation["benunits"])
 
 
 @pytest.mark.parametrize("year", WEEKLY_SINGLE_RATE)
 def test_a_stopped_disability_benefit_counts_where_the_scheme_lists_it(year):
-    cases = list(product(NATIONS, DISABILITY_BENEFITS, (False, True)))
+    benefits = [b for b in DISABILITY_BENEFITS if had_started(b, year)]
+    cases = list(product(NATIONS, benefits, (False, True)))
     households = []
     for nation, benefit, patient_first in cases:
         couple = [
@@ -91,7 +121,7 @@ def test_a_stopped_disability_benefit_counts_where_the_scheme_lists_it(year):
         assert amount == pytest.approx(expected, abs=0.01), (nation, benefit, first)
 
 
-@pytest.mark.parametrize("year", (2022, 2024, 2025, 2026))
+@pytest.mark.parametrize("year", (2015, 2016, 2017, 2022, 2024, 2025, 2026))
 def test_a_named_carer_counts_where_the_scheme_lists_their_benefit(year):
     """One of the couple pays for the hospital stay, and their carer's benefit has
     stopped. The other is named as cared for. If both carers count there is no
@@ -108,9 +138,9 @@ def test_a_named_carer_counts_where_the_scheme_lists_their_benefit(year):
         "has_uc_award_with_carer_element": False,
         CARED_FOR: False,
     }
-    cases = list(
-        product(NATIONS, CARER_BENEFITS, CARER_BENEFITS, visible, (False, True))
-    )
+    benefits = [b for b in CARER_BENEFITS if had_started(b, year)]
+    carers = [carer for carer in visible if had_started(carer, year)]
+    cases = list(product(NATIONS, benefits, benefits, carers, (False, True)))
     households = []
     for nation, stopped, stated, carer, patient_first in cases:
         couple = [
@@ -140,6 +170,67 @@ def test_a_named_carer_counts_where_the_scheme_lists_their_benefit(year):
         paid = stated if stated != "NOT_STATED" else carer
         both = listed(stopped, nation, year) and listed(paid, nation, year)
         assert amount == pytest.approx(0 if both else rate, abs=0.01), case
+
+
+# The first year for each nation is the last in which its scheme names only
+# Carer's Allowance, and the second the first in which it also names Universal
+# Credit's carer element. By hand, for 52 weeks, with couple's allowances of 248.30,
+# 252.30 and 258.15 a week in 2015-16, 2016-17 and 2017-18, and personal tax
+# allowances of 10,600, 11,000 and 11,500:
+# - a State Pension of 11,000 each. Tax is 20% * 400 = 80 each in 2015 and nil
+#   later. The resident's carer element doesn't count at first, so the couple have
+#   the single rate: 2,000 - 20% * (21,840 - 310.15 * 52) = 857.56 in 2015, and
+#   2,000 - 20% * (22,000 - 314.15 * 52) = 867.16 in 2016. When it counts, each
+#   partner has a carer and there is no premium: 2,000 - 20% * (22,000 - 252.30 *
+#   52) = 223.92 in 2016, and 2,000 - 20% * (22,000 - 258.15 * 52) = 284.76 in 2017.
+# - 14,000 each, and nobody else at home. Tax is 680 each in 2015 and 600 in 2016.
+#   While the stopped carer element isn't listed, the couple keep the double rate:
+#   2,000 - 20% * (26,640 - 372 * 52) = 540.80 in 2015, and 2,000 - 20% * (26,800 -
+#   376 * 52) = 550.40 in 2016. When it is listed they have the single rate, and 20%
+#   of the excess is more than the bill.
+# The English scheme's own allowance for 2015-16 is 248.28. The model uses Housing
+# Benefit's 248.30, which adds 0.21 to the reduction.
+@pytest.mark.parametrize(
+    "nation, year, resident_home, stated_home",
+    [
+        ("ENGLAND", 2015, (61.85, 857.56), (123.70, 540.80)),
+        ("ENGLAND", 2016, (0, 223.92), (61.85, 0)),
+        ("SCOTLAND", 2015, (61.85, 857.56), (123.70, 540.80)),
+        ("SCOTLAND", 2016, (0, 223.92), (61.85, 0)),
+        ("WALES", 2016, (61.85, 867.16), (123.70, 550.40)),
+        ("WALES", 2017, (0, 284.76), (62.45, 0)),
+        ("WALES", 2015, (61.85, 857.56), (123.70, 540.80)),
+    ],
+)
+def test_the_carer_element_counts_from_the_year_the_scheme_lists_it(
+    nation, year, resident_home, stated_home
+):
+    """Both partners receive Attendance Allowance, and the older one's carer's
+    benefit stopped because of a hospital stay. In the first home it was Carer's
+    Allowance, and a resident gets the carer element. In the second it was the
+    carer element."""
+
+    def couple(pension, stopped):
+        partner = {"aa_category": "HIGHER", "state_pension": pension}
+        patient = {
+            CARER_STOPPED: True,
+            "carer_benefit_for_caring_for_this_person": stopped,
+        }
+        return [{**partner, "age": 80, **patient}, {**partner, "age": 78}]
+
+    resident = {"dla_sc_category": "HIGHER", "has_uc_award_with_carer_element": True}
+    homes = [
+        (nation, couple(11_000, "CARERS_ALLOWANCE"), [resident]),
+        (nation, couple(14_000, "UNIVERSAL_CREDIT_CARER_ELEMENT"), []),
+    ]
+    for home, (weekly, reduction) in zip(homes, (resident_home, stated_home)):
+        simulation, _ = simulate(
+            [home], year, council_tax=2_000, tenure_type="OWNED_OUTRIGHT", savings=0
+        )
+        premium = simulation.calculate(PREMIUM, year)[0]
+        assert premium == pytest.approx(weekly * 52, abs=0.01)
+        award = simulation.calculate("council_tax_reduction", year)[0]
+        assert award == pytest.approx(reduction, abs=0.01)
 
 
 def test_two_carers_in_the_home_of_a_couple_who_are_both_named():
