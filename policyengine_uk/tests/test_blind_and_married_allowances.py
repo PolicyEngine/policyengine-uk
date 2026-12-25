@@ -1,6 +1,7 @@
 """Blind Person's Allowance and Married Couple's Allowance (ITA 2007 ss. 38 and
-43 to 46): one family's claim beside another's entered amounts, and the amounts
-projected for years the Act does not yet give.
+43 to 46): one family's claim beside what another enters, the incomes that
+decide who gets the second, and the amounts projected for years the Act does not
+yet give.
 
 The YAML cases in tests/policy cover who gets each allowance.
 """
@@ -10,9 +11,11 @@ from decimal import Decimal
 from fractions import Fraction
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
+from policyengine_uk.data import UKSingleYearDataset
 from policyengine_uk.parameters.gov.economic_assumptions.create_economic_assumption_indices import (
     growth_horizon,
 )
@@ -87,6 +90,226 @@ def test_nothing_changes_without_a_claim():
         "married_couples_allowance_from_claim",
     ):
         assert not simulation.calculate(name, 2026).any()
+
+
+YEARS = (2025, 2026, 2027)
+
+
+def families(claims):
+    """Married couples in homes of their own. Each husband is 92 and blind with
+    30,000 of pension, each wife 88 with 34,000. ``claims`` gives, for each
+    couple, the years it enters each input for."""
+    people, benunits, households = {}, {}, {}
+    for couple, entered in enumerate(claims):
+        members = [f"husband_{couple}", f"wife_{couple}"]
+        for name, age, gender, pension in (
+            (members[0], 92, "MALE", 30_000),
+            (members[1], 88, "FEMALE", 34_000),
+        ):
+            people[name] = {
+                "age": dict.fromkeys(YEARS, age),
+                "gender": dict.fromkeys(YEARS, gender),
+                "private_pension_income": dict.fromkeys(YEARS, pension),
+            }
+        people[members[0]]["is_blind"] = dict.fromkeys(YEARS, True)
+        benunits[f"couple_{couple}"] = {
+            "members": members,
+            "is_married": dict.fromkeys(YEARS, True),
+        }
+        households[f"home_{couple}"] = {"members": members}
+        for name, values in entered.items():
+            target = (
+                people[members[0]]
+                if name == "claims_blind_persons_allowance"
+                else benunits[f"couple_{couple}"]
+            )
+            target[name] = values
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+
+
+def claimed_in(*years, husband=True):
+    entered = {
+        "claims_blind_persons_allowance": dict.fromkeys(years, True),
+        "claims_married_couples_allowance": dict.fromkeys(years, True),
+    }
+    if not husband:
+        entered["married_couples_allowance_goes_to_husband"] = dict.fromkeys(
+            years, False
+        )
+    return entered
+
+
+CLAIMS = {
+    "none": {},
+    "2025": claimed_in(2025),
+    "2026": claimed_in(2026),
+    "every year": claimed_in(*YEARS),
+    "2025, newer rules": claimed_in(2025, husband=False),
+    "newer rules entered for 2025 only": {
+        **claimed_in(*YEARS),
+        "married_couples_allowance_goes_to_husband": {2025: False},
+    },
+}
+
+
+@pytest.mark.parametrize("other", CLAIMS)
+@pytest.mark.parametrize("first", CLAIMS)
+def test_a_family_does_not_depend_on_the_years_another_claims_for(first, other):
+    alone = families([CLAIMS[first]])
+    beside = families([CLAIMS[first], CLAIMS[other]])
+    for year in YEARS:
+        for name in ("claims_blind_persons_allowance", "income_tax"):
+            np.testing.assert_array_equal(
+                beside.calculate(name, year)[:2], alone.calculate(name, year), str(year)
+            )
+
+
+def test_a_claim_counts_only_for_the_years_it_is_entered_for():
+    """2026-27: (30,000 - 12,570) x 20% = 3,486 with no claim, and
+    3,486 - 20% x 3,250 - 10% x 11,700 = 1,666 with both."""
+    simulation = families([claimed_in(2025), claimed_in(2026)])
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", 2026)[[0, 2]], [3_486, 1_666], atol=0.01
+    )
+    # A claim withdrawn, or made, in a later step.
+    simulation.set_input("claims_blind_persons_allowance", 2026, [True, False] * 2)
+    simulation.set_input("claims_married_couples_allowance", 2026, [True, False])
+    np.testing.assert_allclose(
+        simulation.calculate("income_tax", 2026)[[0, 2]], [1_666, 2_836], atol=0.01
+    )
+
+
+@pytest.mark.parametrize("period", ["year:2025:2", "2026-01"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "claims_blind_persons_allowance",
+        "claims_married_couples_allowance",
+        "married_couples_allowance_goes_to_husband",
+    ],
+)
+def test_an_entry_for_anything_but_one_year_is_refused(name, period):
+    entered = {**claimed_in(2026), name: {period: True}}
+    with pytest.raises(Exception, match=name):
+        families([entered]).calculate("income_tax", 2026)
+
+
+def test_a_dataset_carries_its_claims_into_each_later_year():
+    ids = np.array([1, 2])
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_benunit_id": 1,
+                "person_household_id": 1,
+                "age": 92.0,
+                "gender": ["MALE", "FEMALE"],
+                "is_blind": [True, False],
+                "claims_blind_persons_allowance": [True, False],
+            }
+        ),
+        benunit=pd.DataFrame(
+            {"benunit_id": [1], "claims_married_couples_allowance": [True]}
+        ),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": 1.0,
+                "region": "LONDON",
+                "tenure_type": "OWNED_OUTRIGHT",
+                "rent": 0.0,
+                "council_tax": 0.0,
+            }
+        ),
+        fiscal_year=2026,
+    )
+    simulation = Simulation(dataset=dataset)
+    for year in (2026, 2028):
+        assert simulation.calculate("claims_blind_persons_allowance", year)[0]
+        assert simulation.calculate("claims_married_couples_allowance", year)[0]
+
+
+def drawn_spouse(rng, net_income, can_contribute):
+    """Entries, in pence, that come to ``net_income``, and the amount that
+    s. 58 takes off it."""
+
+    def draw(most):
+        return int(rng.integers(0, 100 * most)) * int(rng.integers(0, 2))
+
+    entries = {
+        "charitable_investment_gifts": draw(20_000),
+        "other_deductions": draw(5_000),
+        "trading_loss": draw(20_000),
+        "employment_expenses": draw(3_000),
+        "gift_aid": draw(4_000),
+    }
+    at_source = 0
+    if can_contribute:
+        entries["employee_pension_contributions"] = draw(9_000)
+        at_source = entries["personal_pension_contributions"] = draw(9_000)
+    left = net_income + sum(
+        amount
+        for name, amount in entries.items()
+        if name not in ("gift_aid", "personal_pension_contributions")
+    )
+    # Pay that covers the expenses and the contributions.
+    entries["employment_income"] = 2_100_000 + draw(5_000)
+    left -= entries["employment_income"]
+    for name in ("savings_interest_income", "dividend_income"):
+        entries[name] = int(left * rng.random() / 2) * int(rng.integers(0, 2))
+        left -= entries[name]
+    entries["private_pension_income"] = left
+    assert min(entries.values()) >= 0
+    return entries, Fraction(entries["gift_aid"] * 5, 4) + at_source
+
+
+@pytest.mark.parametrize("year", [2018, 2026])
+def test_the_right_spouse_and_amount_to_the_penny(year, system):
+    """Couples whose net incomes are equal, or a penny apart, made up of many
+    entries in pence, against ss. 45, 46 and 58 in exact fractions."""
+    rng = np.random.default_rng(264)
+    p = system.parameters(str(year)).gov.hmrc.income_tax.allowances
+    p = p.married_couples_allowance
+    people, benunits, households, expected = {}, {}, {}, []
+    for couple in range(400):
+        # Above 131,072 pounds, stored amounts can be a penny or two out, so
+        # there the incomes are equal or a pound apart.
+        large = couple % 4 == 0
+        his = int(rng.integers(13_200_000, 40_000_000) if large else 0) or int(
+            rng.integers(3_000_000, 9_000_000)
+        )
+        hers = his + int(rng.integers(-1, 2)) * (100 if large else 1)
+        older_rules = bool(rng.integers(0, 2))
+        members = [f"husband_{couple}", f"wife_{couple}"]
+        amounts = []
+        for name, age, gender, income in (
+            (members[0], 92, "MALE", his),
+            (members[1], 73, "FEMALE", hers),
+        ):
+            entries, taken_off = drawn_spouse(rng, income, can_contribute=age < 75)
+            people[name] = {"age": {year: age}, "gender": {year: gender}} | {
+                variable: {year: pence / 100} for variable, pence in entries.items()
+            }
+            excess = max(0, (income - taken_off) / 100 - Fraction(p.income_limit))
+            amounts.append(max(p.maximum - excess / 2, Fraction(p.minimum)))
+        gets = (True, False) if older_rules else (his > hers, hers > his)
+        expected += [float(a) if get else 0 for a, get in zip(amounts, gets)]
+        benunits[f"couple_{couple}"] = {
+            "members": members,
+            "is_married": {year: True},
+            "claims_married_couples_allowance": {year: True},
+            "married_couples_allowance_goes_to_husband": {year: older_rules},
+        }
+        households[f"home_{couple}"] = {"members": members}
+    for name in people:
+        people[name]["is_claimant_or_partner"] = {year: True}
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    got = simulation.calculate("married_couples_allowance_from_claim", year)
+    np.testing.assert_allclose(got, expected, atol=0.01)
 
 
 @pytest.fixture(scope="module")

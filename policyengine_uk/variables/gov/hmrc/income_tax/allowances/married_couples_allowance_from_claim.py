@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
-from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.entries_for_one_year import entered_for
+from policyengine_uk.utils.statutory_income import statutory_income_pence
 
 
 class married_couples_allowance_from_claim(Variable):
@@ -13,13 +14,15 @@ class married_couples_allowance_from_claim(Variable):
         "one spouse or civil partner was born before 6 April 1935. The husband "
         "gets it if the couple married before 5 December 2005 and has not "
         "chosen the newer rules (married_couples_allowance_goes_to_husband). "
-        "Otherwise the one with the higher net income gets it. If their net "
-        "incomes are the same to the penny, the law gives it to neither until "
+        "Otherwise the one with the higher net income gets it: income after "
+        "pension contributions under a net pay arrangement and the other "
+        "reliefs of ITA 2007 s. 24, such as gifts of shares to charity. If "
+        "their net incomes are the same to the penny, the law gives it to neither until "
         "both sign an election that names one of them (s. 46(2)(e) and (6)), "
         "so the model gives nothing: enter the amount in "
         "married_couples_allowance for the one named. It is nil for a couple "
-        "with an amount entered there, which is used instead. The model does "
-        "not reduce the allowance in the year of the marriage."
+        "with an amount other than nil entered there, which is used instead. "
+        "The model does not reduce the allowance in the year of the marriage."
     )
     definition_period = YEAR
     reference = (
@@ -29,7 +32,7 @@ class married_couples_allowance_from_claim(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        claims = person.benunit("claims_married_couples_allowance", period)
+        claims = entered_for(person.benunit, "claims_married_couples_allowance", period)
         if not claims.any():
             # Nobody's income is needed.
             return person.empty_array()
@@ -44,19 +47,19 @@ class married_couples_allowance_from_claim(Variable):
         )
 
         husband = spouse & person("is_male", period)
-        goes_to_husband = person.benunit(
-            "married_couples_allowance_goes_to_husband", period
+        goes_to_husband = entered_for(
+            person.benunit, "married_couples_allowance_goes_to_husband", period
         ) & (person.benunit.sum(husband) == 1)
-        # The model's net_income is before pension relief. Net pay
-        # contributions come off net income in law (FA 2004 s. 193).
-        net_income = whole_pence(
-            person("net_income", period) - person("net_pay_pension_relief", period)
+        net_income, adjusted_net_income = statutory_income_pence(
+            person, period, parameters
         )
         # s. 46(2)(e): the recipient's net income exceeds their spouse's.
-        others_income = person.benunit.sum(spouse * net_income) - net_income
-        higher_earner = spouse & (net_income > others_income)
+        least, most = net_income
+        others_most = person.benunit.sum(spouse * most) - most
+        higher_earner = spouse & (least > others_most)
         recipient = where(goes_to_husband, husband, higher_earner)
 
-        excess_income = max_(person("adjusted_net_income", period) - p.income_limit, 0)
+        income = adjusted_net_income.mean(axis=0) / 100
+        excess_income = max_(income - p.income_limit, 0)
         amount = max_(p.maximum - p.reduction_rate * excess_income, p.minimum)
         return where(qualifies & recipient, amount, 0)

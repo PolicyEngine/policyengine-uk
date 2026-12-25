@@ -327,3 +327,158 @@
     married_couples_allowance_from_claim: [0, 0]
     makes_marriage_allowance_election: [false, false]
     income_tax: [3_486, 0]
+
+- name: Case 19, a gift of shares to charity comes off net income before the incomes are compared (s. 24, s. 431).
+  # His net income is 44,000 - 6,000 = 38,000, hers 40,000, so it goes to her:
+  # 11,700 - (40,000 - 39,200) / 2 = 11,300.
+  # His tax: (44,000 - 6,000 - 12,570) x 20% = 5,086.
+  # Hers: (40,000 - 12,570) x 20% - 1,130 = 4,356.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: &giver
+        <<: *husband
+        private_pension_income: 44_000
+        charitable_investment_gifts: 6_000
+      wife: &younger_wife
+        <<: *wife
+        age: 73
+        private_pension_income: 40_000
+    benunits:
+      couple: &newer_rules
+        <<: *claiming_couple
+        married_couples_allowance_goes_to_husband: false
+  output:
+    married_couples_allowance_from_claim: [0, 11_300]
+    income_tax: [5_086, 4_356]
+
+- name: Case 20, the gift also counts for the reduction, here under the older rules.
+  # 38,000 is below 39,200, so he gets 11,700. (38,000 - 12,570) x 20% - 1,170 = 3,916.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: *giver
+      wife: *younger_wife
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance_from_claim: [11_700, 0]
+    income_tax: [3_916, 5_486]
+
+- name: Case 21, incomes that are equal to the penny after a pension contribution give nothing.
+  # 70,000.01 - 1,000.02 = 68,999.99, the same as his.
+  # His tax: 37,700 x 20% + (68,999.99 - 50,270) x 40% = 15,032.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: &husband_68_999_99
+        <<: *husband
+        private_pension_income: 68_999.99
+      wife: &contributing_wife
+        <<: *wife
+        age: 73
+        private_pension_income: 0
+        employment_income: 70_000.01
+        employee_pension_contributions: 1_000.02
+    benunits:
+      couple: *newer_rules
+  output:
+    married_couples_allowance_from_claim: [0, 0]
+    income_tax: [15_032, 15_032]
+
+- name: Case 22, a penny less contributed makes her the higher earner.
+  period: 2026
+  input:
+    people:
+      husband: *husband_68_999_99
+      wife:
+        <<: *contributing_wife
+        employee_pension_contributions: 1_000.01
+    benunits:
+      couple: *newer_rules
+  output:
+    married_couples_allowance_from_claim: [0, 4_530]
+
+- name: Case 23, an entered adjusted net income is used as it is.
+  # 11,700 - (45,200 - 39,200) / 2 = 8,700. The gift is not taken off again.
+  period: 2026
+  input:
+    people:
+      husband:
+        <<: *giver
+        adjusted_net_income: 45_200
+      wife: *younger_wife
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance_from_claim: [8_700, 0]
+
+- name: Case 24, an entered net income is before the gift, as in the rest of the model.
+  # 11,700 - (50,200 - 6,000 - 39,200) / 2 = 9,200.
+  period: 2026
+  input:
+    people:
+      husband:
+        <<: *giver
+        net_income: 50_200
+      wife: *younger_wife
+    benunits:
+      couple: *claiming_couple
+  output:
+    married_couples_allowance_from_claim: [9_200, 0]
+
+- name: Case 25, an entered nil does not switch off a claim.
+  # 3,486 - 1,170 = 2,316, as in case 1.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband:
+        <<: *husband
+        married_couples_allowance: 0
+      wife: *wife
+    benunits:
+      couple: *claiming_couple
+  output:
+    income_tax: [2_316, 4_286]
+
+- name: Case 26, a couple with a wide age gap also enters who is the claimant and who is the partner.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband_1:
+        <<: *husband
+        is_claimant_or_partner: true
+      wife_1:
+        <<: *wife
+        age: 62
+        is_claimant_or_partner: true
+    benunits:
+      couple:
+        members: [husband_1, wife_1]
+        is_married: true
+        claims_married_couples_allowance: true
+  output:
+    married_couples_allowance_from_claim: [11_700, 0]
+    income_tax: [2_316, 4_286]
+
+- name: Case 27, a couple whose income is all used up by reliefs ties at nil.
+  # Her contributions are all her pay, and his gift is more than his income.
+  period: 2026
+  input:
+    people:
+      husband:
+        <<: *giver
+        charitable_investment_gifts: 50_000
+      wife:
+        <<: *contributing_wife
+        employment_income: 20_000.01
+        employee_pension_contributions: 25_000
+    benunits:
+      couple: *newer_rules
+  output:
+    married_couples_allowance_from_claim: [0, 0]
