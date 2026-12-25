@@ -11,8 +11,6 @@ from typing import Mapping, Optional, Sequence
 
 import yaml
 
-from policyengine_uk.utils.parameters import check_reform_names_no_removed_parameter
-
 from .spec import fiscal_year_label
 
 DEFAULT_REFORMS_PATH = Path(__file__).with_name("standard_reforms.yaml")
@@ -226,6 +224,12 @@ def reform_parameters(
     calendar dates or blends fiscal years, so scaling one is refused. So is a
     reform that names a removed parameter.
     """
+    # Imported here because it loads the model, which reading this module's
+    # reforms doesn't need.
+    from policyengine_uk.utils.parameters import (
+        check_reform_names_no_removed_parameter,
+    )
+
     # A removed parameter has no value to scale, so name its replacement first.
     check_reform_names_no_removed_parameter({**reform.parameters, **reform.scale})
     changes = dict(reform.parameters)
