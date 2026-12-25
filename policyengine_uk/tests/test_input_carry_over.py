@@ -361,7 +361,8 @@ def test_a_reform_formula_that_starts_later_leaves_earlier_years_alone():
     assert [charges[year][0] for year in YEARS] == [5_000, 0, 2_000, 2_000]
 
 
-def test_a_month_in_a_core_dataset_reaches_the_right_rows():
+@pytest.mark.parametrize("ids", ["2028", "2028-05"], ids=["by-year", "by-month"])
+def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
     # 2028 lists its people and families in the opposite order to 2026.
     class FamilyData(Dataset):
         def __init__(self):
@@ -369,10 +370,10 @@ def test_a_month_in_a_core_dataset_reaches_the_right_rows():
 
         def load_dataset(self):
             return {
-                "person_id": {"2026": [1, 2], "2028": [2, 1]},
-                "person_benunit_id": {"2026": [10, 20], "2028": [20, 10]},
-                "person_household_id": {"2026": [1, 2], "2028": [2, 1]},
-                "benunit_id": {"2026": [10, 20], "2028": [20, 10]},
+                "person_id": {"2026": [1, 2], ids: [2, 1]},
+                "person_benunit_id": {"2026": [10, 20], ids: [20, 10]},
+                "person_household_id": {"2026": [1, 2], ids: [2, 1]},
+                "benunit_id": {"2026": [10, 20], ids: [20, 10]},
                 "household_id": {"2026": [1, 2]},
                 "household_weight": {"2026": [1.0, 1.0]},
                 "region": {"2026": ["SCOTLAND", "SCOTLAND"]},

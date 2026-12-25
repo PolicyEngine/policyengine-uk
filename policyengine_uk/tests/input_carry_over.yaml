@@ -289,6 +289,7 @@ carries:
     - bus_in_london_trips
     - bus_subsidy_spending
     - capital_allowances
+    - carers_allowance_care_charges
     - carers_allowance_reported
     - cash_isa_subscriptions
     - category_d_state_pension_assessed_additional

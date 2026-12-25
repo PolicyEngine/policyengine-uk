@@ -2196,9 +2196,15 @@ class Simulation(CoreSimulation):
         }
 
         def of_its_year(by_period, period):
-            # What is stored for the period itself, or for the year it starts in.
-            year = period_(str(period.start.year))
-            return by_period.get(period, by_period.get(year))
+            # What is stored for the period itself, for one that starts on the same
+            # day (Core stores a month of a yearly input as a year from that
+            # month), or for the year it starts in.
+            if period in by_period:
+                return by_period[period]
+            for stored, value in by_period.items():
+                if stored.start == period.start:
+                    return value
+            return by_period.get(period_(str(period.start.year)))
 
         for variable in data:
             for time_period in data[variable]:
