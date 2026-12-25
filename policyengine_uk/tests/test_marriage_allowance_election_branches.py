@@ -73,9 +73,10 @@ PROPERTY_SETTINGS = settings(
 )
 YEARS = [2026, 2027]
 ELECTION = "makes_marriage_allowance_election"
-# The branches one choice makes: the first works out the receipts of the cases
-# that propose none, and the second weighs the three cases.
-ELECTION_BRANCHES = ["marriage_allowance_receipts", "marriage_allowance_cases"]
+# The branches one choice makes: the first weighs the three cases, and the
+# second, made from it, gives the receipts of the cases that propose none.
+CASES_BRANCH = "marriage_allowance_cases"
+ELECTION_BRANCHES = [CASES_BRANCH, "marriage_allowance_receipts"]
 OUTPUTS = [
     ELECTION,
     "marriage_allowance_tax_reduction",
@@ -319,10 +320,9 @@ def assert_subset_matches_full_branches(full, year, outside):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(Simulation, "get_branch", record)
         actual = {name: small.calculate(name, year) for name in outputs}
-    assert len(branches) == 2
-    kept = set(branches[0])
-    for held in branches:
-        assert held == held[: len(kept)] * 3
+    (held,) = branches
+    kept = set(held)
+    assert held == held[: len(kept)] * 3
     ids = np.asarray(full.populations["person"].ids)
     electors = expected[ELECTION]
     recipients = expected["marriage_allowance"] > 0
@@ -673,9 +673,7 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
 
     def inspecting(self, variable_name=None, period=None, *args, **kwargs):
         # A branch's first calculation follows hold().
-        if self.branch_name.startswith("marriage_allowance_") and (
-            id(self) not in inspected
-        ):
+        if self.branch_name == CASES_BRANCH and id(self) not in inspected:
             inspect(self)
         return calculate(self, variable_name, period, *args, **kwargs)
 
@@ -683,7 +681,7 @@ def test_each_branch_holds_the_simulations_values_as_it_holds_them(monkeypatch):
     assert simulation.calculate(ELECTION, year).any()
     monkeypatch.undo()
     of_the_simulation = [v for v in inspected.values() if v[1]]
-    assert [v[0] for v in of_the_simulation] == ELECTION_BRANCHES
+    assert [v[0] for v in of_the_simulation] == [CASES_BRANCH]
     for name, _, calculated, _, _ in of_the_simulation:
         assert {"net_income", "adjusted_net_income"} <= calculated, name
     for name, _, calculated, kept, route_kept in inspected.values():

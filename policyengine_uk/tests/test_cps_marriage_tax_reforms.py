@@ -2223,10 +2223,7 @@ def test_split_choice_survives_held_net_income_in_marriage_allowance_branches(
         False,
         False,
     ]
-    assert [branch.branch_name for branch in made] == [
-        "marriage_allowance_receipts",
-        "marriage_allowance_cases",
-    ]
+    assert [branch.branch_name for branch in made] == ["marriage_allowance_cases"]
     assert observed == {"marriage_allowance_cases"}
 
 

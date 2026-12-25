@@ -91,59 +91,12 @@ def tax_positions(homes, period, cases, held):
 
 
 def calculate_cases(homes, name, period, cases, held):
-    """Calculate ``cases`` in one branch, each on its own copy in ``homes``."""
-    relinquished = homes.take_each([case.relinquished for case in cases.values()])
-    held = {variable: homes.take(value) for variable, value in held.items()}
-    receivable = proposed_receipts(homes, period, cases, relinquished, held)
-    with election_branch(
-        homes.simulation, name, period, relinquished, held, receivable=receivable
-    ) as population:
-        outputs = {
-            variable: population(variable, period) for variable in BRANCH_OUTPUTS
-        }
-    return {
-        case_name: {
-            variable: homes.expand(values, copy) for variable, values in outputs.items()
-        }
-        for copy, case_name in enumerate(cases)
-    }
-
-
-def proposed_receipts(homes, period, cases, relinquished, held):
-    """What each person ``homes`` holds would receive, or None where none of
-    ``cases`` proposes a transfer.
-
-    One input holds the receipts of every copy, so the people of a case that
-    proposes none need theirs too: the formula's amount with the election
-    off, which is nil under current law, or a supplied amount. It is worked
-    out in a branch of its own. In the branch that weighs the cases, setting
-    the receipts after reading them would change an input that this choice
-    had read, and policyengine-core keeps no result calculated that way: the
-    choice would be made again each time it is read.
-    """
-    proposals = [case.receivable for case in cases.values()]
-    if all(proposal is None for proposal in proposals):
-        return None
-    if all(proposal is not None for proposal in proposals):
-        return homes.take_each(proposals)
-    with election_branch(
-        homes.simulation, "marriage_allowance_receipts", period, relinquished, held
-    ) as population:
-        receipts = copy_of(population(RECEIPT, period))
-    for copy, proposal in enumerate(proposals):
-        if proposal is not None:
-            homes.set_copy(receipts, copy, proposal)
-    return receipts
-
-
-@contextmanager
-def election_branch(simulation, name, period, relinquished, held, *, receivable=None):
-    """The people of a branch with a given allowance cut or proposed receipt,
-    dropped when the block ends.
+    """Calculate ``cases`` in one branch, each on its own copy in ``homes``.
 
     The branch holds the election off. It cuts each person's allowance by
-    ``relinquished`` (ITA 2007 s. 55B(6)) and lets the allocation search
-    consider any proposed transfer the person could receive (s. 25(2)).
+    their case's ``relinquished`` (ITA 2007 s. 55B(6)) and lets the
+    allocation search consider any proposed transfer the person could
+    receive (s. 25(2)).
     It also holds each variable in ``held`` at the given values, the
     simulation's own values for inputs to income tax the election does not
     change, and the property allowance route (see ``hold``). From
@@ -156,24 +109,75 @@ def election_branch(simulation, name, period, relinquished, held, *, receivable=
     cached arrays, copying each as it first reads it, and is dropped
     afterwards so a later period starts from a fresh branch.
     """
-    while name in simulation.branches or name == simulation.branch_name:
-        name += "_"
-    branch = simulation.get_branch(name)
-    try:
+    relinquished = homes.take_each([case.relinquished for case in cases.values()])
+    held = {variable: homes.take(value) for variable, value in held.items()}
+    with dropped_branch(homes.simulation, name) as branch:
         # A supplied tax is authoritative in the real simulation, but these
         # private counterfactuals must compare formula tax at each allowance
         # cut. Deletion only changes the branch's private storage.
         branch.delete_arrays(COMPARED_TAX, period)
+        # An input drops what was calculated after the value it replaces, by
+        # going through every variable the branch holds. The simulation settled
+        # these choices before this election, so once they are fixed the inputs
+        # after them find nothing left to drop.
+        fix_choices(branch, period, held)
         branch.set_input(
             "makes_marriage_allowance_election",
             period,
             np.zeros(len(relinquished), dtype=bool),
         )
         branch.set_input("marriage_allowance_relinquished", period, relinquished)
+        hold(branch, period, held)
+        receivable = proposed_receipts(branch, homes, period, cases)
         if receivable is not None:
             branch.set_input(RECEIPT, period, receivable)
-        hold(branch, period, held)
-        yield branch.populations["person"]
+            # Setting it can drop held values too.
+            hold(branch, period, held)
+        outputs = {
+            variable: person_values(branch, variable, period)
+            for variable in BRANCH_OUTPUTS
+        }
+    return {
+        case_name: {
+            variable: homes.expand(values, copy) for variable, values in outputs.items()
+        }
+        for copy, case_name in enumerate(cases)
+    }
+
+
+def proposed_receipts(branch, homes, period, cases):
+    """What each person of ``branch`` would receive, or None where none of
+    ``cases`` proposes a transfer.
+
+    One input holds the receipts of every copy, so the people of a case that
+    proposes none need theirs too: the amount the branch gives them without a
+    proposal, which is nil under current law, or a supplied amount.
+    policyengine-core keeps no result that read a branch whose inputs changed
+    afterwards. So that amount is read in a branch of its own: read in
+    ``branch``, before the receipts are set there, it would leave the couple's
+    choice to be made again each time something reads it.
+    """
+    proposals = [case.receivable for case in cases.values()]
+    if all(proposal is None for proposal in proposals):
+        return None
+    if all(proposal is not None for proposal in proposals):
+        return homes.take_each(proposals)
+    with dropped_branch(branch, "marriage_allowance_receipts") as unproposed:
+        receipts = copy_of(person_values(unproposed, RECEIPT, period))
+    for copy, proposal in enumerate(proposals):
+        if proposal is not None:
+            homes.set_copy(receipts, copy, proposal)
+    return receipts
+
+
+@contextmanager
+def dropped_branch(simulation, name):
+    """A branch of ``simulation``, dropped when the block ends."""
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
+        yield branch
     finally:
         del simulation.branches[name]
         release(branch)
@@ -194,7 +198,7 @@ def hold(branch, period, held):
     """Hold each variable in ``held`` in ``branch`` at the simulation's value.
 
     The branch fixes as inputs what it represents: the election, the amount
-    given up and the receipt proposed (set by ``election_branch``), and the
+    given up and the receipt proposed (set by ``calculate_cases``), and the
     choices settled with the election (SETTLED_WITH_ELECTION). Anything made
     from the branch keeps them, as it keeps the election: a descendant that
     works values out again (a measurement branch, or a counterfactual such
@@ -219,9 +223,7 @@ def hold(branch, period, held):
     stored after the variable's earlier values, which would include the
     amounts' copies.
     """
-    for variable, value in held.items():
-        if variable in SETTLED_WITH_ELECTION:
-            set_model_value(branch, variable, period, copy_of(value))
+    fix_choices(branch, period, held)
     for variable, value in held.items():
         if variable not in SETTLED_WITH_ELECTION:
             store_calculated(branch, variable, period, value)
@@ -234,11 +236,23 @@ def hold(branch, period, held):
     if different:
         # Core keeps an input the branch reads in place of a calculated
         # value. The branch's only inputs are the simulation's own and those
-        # election_branch sets, so this does not happen.
+        # calculate_cases sets, so this does not happen.
         raise ValueError(
             f"The {branch.branch_name} branch holds other values than the "
             f"simulation's for {different}."
         )
+
+
+def fix_choices(branch, period, held):
+    """Fix the choices settled with the election as inputs of ``branch``."""
+    for variable, value in held.items():
+        if variable in SETTLED_WITH_ELECTION:
+            set_model_value(branch, variable, period, copy_of(value))
+
+
+def person_values(branch, variable, period):
+    """``variable`` for each person of ``branch``, calculated if need be."""
+    return branch.populations["person"](variable, period)
 
 
 def copy_of(value):
