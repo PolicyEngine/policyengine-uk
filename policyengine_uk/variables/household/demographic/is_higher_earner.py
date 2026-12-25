@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax_allocation import (
+    adjusted_net_income_for_thresholds,
+)
 
 
 class is_higher_earner(Variable):
@@ -8,7 +11,10 @@ class is_higher_earner(Variable):
     definition_period = YEAR
 
     def formula(person, period, parameters):
-        income = person("adjusted_net_income", period)
+        # The income that CB_HITC works out the charge from, so that both agree.
+        income = adjusted_net_income_for_thresholds(
+            person, period, parameters(period).gov.hmrc.income_tax
+        )
         # Use age as deterministic tie-breaker (older person wins ties)
         age = person("age", period)
         # Scale age to be tiny relative to income differences

@@ -3,6 +3,9 @@ from policyengine_uk.utils.child_benefit import (
     child_benefit_charge_percentage,
     round_down_to_pounds,
 )
+from policyengine_uk.utils.income_tax_allocation import (
+    adjusted_net_income_for_thresholds,
+)
 
 
 class CB_HITC(Variable):
@@ -16,9 +19,13 @@ class CB_HITC(Variable):
 
     def formula(person, period, parameters):
         CB_received = person.benunit("child_benefit", period)
-        hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
-        personal_income = person("adjusted_net_income", period)
+        income_tax = parameters(period).gov.hmrc.income_tax
+        hitc = income_tax.charges.CB_HITC
+        personal_income = adjusted_net_income_for_thresholds(person, period, income_tax)
         income = person.benunit.sum(personal_income)
+        if income_tax.rates.dividend_tax_credit:
+            # Two ninths of a penny can add up to a whole one.
+            income = np.round(income, 5)
         # The same s. 681C(3) rounding as the baseline charge, on the
         # household's combined income.
         percentage = child_benefit_charge_percentage(
