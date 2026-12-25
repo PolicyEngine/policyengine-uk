@@ -1,0 +1,33 @@
+name: Fixed households
+on:
+  push:
+    branches: ['uk-repair-tests/fixed-*']
+permissions:
+  contents: read
+concurrency:
+  group: fixed-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        part: ["second-income","pensions","reported-capital","reported-means-tested","reported-by-contributions","reported-care-and-injury","reported-family-payments","reported-tax-and-pay"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: astral-sh/setup-uv@v8.1.0
+      - run: uv sync --frozen --extra dev --python 3.13 --quiet
+      - run: mkdir -p /tmp/fs && cp -r .fixed-set/* /tmp/fs/ && FS_SET=/tmp/fs/income-${{ matrix.part }}.json uv run --no-sync python /tmp/fs/chain.py 2019,2023,2026
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moves-${{ matrix.part }}
+          path: /tmp/fs/out
+          if-no-files-found: ignore
+          retention-days: 7
