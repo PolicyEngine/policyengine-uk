@@ -9,9 +9,14 @@ class statutory_maternity_pay_continuous_employment(Variable):
         "Whether the person has worked for the same employer for at least 26 "
         "weeks up to and including the 15th week before the week the baby is "
         "due."
+        " If birth before the 14th week before the expected birth week "
+        "prevents meeting the ordinary conditions, enter whether the person "
+        "would have completed the 26 weeks by the usual qualifying week "
+        "had the birth not been early."
     )
     definition_period = YEAR
     reference = (
+        "https://www.legislation.gov.uk/uksi/1986/1960/regulation/4",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/164",
         "https://www.legislation.gov.uk/ukpga/1992/7/section/160",
     )

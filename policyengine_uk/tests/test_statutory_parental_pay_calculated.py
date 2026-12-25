@@ -392,3 +392,14 @@ def test_selective_reform_can_pay_zero(payment, facts):
     sim = simulate(2026, alone([facts(500), facts(500, age=35)]), reform=selective)
     for name in (payment, f"{payment}_received", "employment_benefits"):
         assert values(sim, name, 2026) == [0, 300]
+
+
+@pytest.mark.parametrize(
+    "payment, parent", [(SMP, mother(126, 0, 1)), (SPP, father(126, 1))]
+)
+def test_early_birth_before_april(payment, parent):
+    # March 2026 birth before the ordinary April qualifying week. The limit
+    # immediately before the birth week was £125. One week paid after April.
+    key = f"{payment}_qualifying_year"
+    sim = simulate(2026, alone([{**parent, key: 2025}, {**parent, key: 2026}]))
+    assert values(sim, f"{payment}_received", 2026) == near([113.40, 0])
