@@ -606,3 +606,66 @@
       h3: {members: [c, adoption], region: NORTH_EAST}
   output:
     cold_weather_payment: [25, 0, 0]
+
+- name: Case 36, statutory pay indicates employment but a disabled child amount still qualifies.
+  period: 2025
+  input:
+    people:
+      sick: {age: 30, employment_status: SHORT_TERM_DISABLED, statutory_sick_pay: 3000}
+      a: {age: 3}
+      full_time: {age: 30, employment_status: FT_EMPLOYED, statutory_sick_pay: 3000}
+      b: {age: 3}
+      maternity: {age: 30, statutory_maternity_pay: 3000}
+      c: {age: 3}
+      paternity: {age: 30, statutory_paternity_pay: 3000}
+      d: {age: 3}
+      worker: {age: 30, statutory_sick_pay: 3000}
+      e: {age: 3, is_disabled_for_benefits: true}
+    benunits:
+      first: {members: [sick, a], would_claim_uc: true}
+      second: {members: [full_time, b], would_claim_uc: true}
+      third: {members: [maternity, c], would_claim_uc: true}
+      fourth: {members: [paternity, d], would_claim_uc: true}
+      fifth: {members: [worker, e], would_claim_uc: true}
+    households:
+      h1: {members: [sick, a], region: NORTH_EAST}
+      h2: {members: [full_time, b], region: NORTH_EAST}
+      h3: {members: [maternity, c], region: NORTH_EAST}
+      h4: {members: [paternity, d], region: NORTH_EAST}
+      h5: {members: [worker, e], region: NORTH_EAST}
+  output:
+    cold_weather_payment: [0, 0, 0, 0, 25]
+
+- name: Case 37, a director holds office even without pay.
+  period: 2022
+  input:
+    people:
+      director: {age: 30, is_full_year_category_a_director: true}
+      child: {age: 3}
+    benunits:
+      family: {members: [director, child], would_claim_uc: true, income_support: 0}
+    households:
+      home: {members: [director, child], region: LONDON}
+  output:
+    cold_weather_payment: 0
+
+- name: Case 38, entered contract or office status overrides annual evidence but leaves gainful self-employment separate.
+  period: 2025
+  input:
+    people:
+      ended: {age: 30, statutory_sick_pay: 3000, employment_income: 5000, employment_status: PT_EMPLOYED, is_employed_or_holds_office: false}
+      a: {age: 3}
+      unpaid: {age: 30, is_employed_or_holds_office: true}
+      b: {age: 3}
+      trader: {age: 30, is_employed_or_holds_office: false, uc_is_in_gainful_self_employment: true}
+      c: {age: 3}
+    benunits:
+      first: {members: [ended, a], universal_credit: 1000, income_support: 0}
+      second: {members: [unpaid, b], universal_credit: 1000, income_support: 0}
+      third: {members: [trader, c], universal_credit: 1000, income_support: 0}
+    households:
+      h1: {members: [ended, a], region: NORTH_EAST}
+      h2: {members: [unpaid, b], region: NORTH_EAST}
+      h3: {members: [trader, c], region: NORTH_EAST}
+  output:
+    cold_weather_payment: [25, 0, 0]

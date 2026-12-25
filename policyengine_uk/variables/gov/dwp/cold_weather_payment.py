@@ -58,13 +58,8 @@ class cold_weather_payment(Variable):
             & person("is_child_or_qualifying_young_person_for_universal_credit", period)
         )
         uc_claimant = person("is_uc_single_or_joint_claimant", period)
-        employment_status = person("employment_status", period)
-        employment = employment_status.possible_values
-        in_work = (
-            (employment_status == employment.FT_EMPLOYED)
-            | (employment_status == employment.PT_EMPLOYED)
-            | (person("employment_income", period) > 0)
-            | person("uc_is_in_gainful_self_employment", period)
+        in_work = person("is_employed_or_holds_office", period) | person(
+            "uc_is_in_gainful_self_employment", period
         )
         no_claimant_in_work = ~benunit.any(uc_claimant & in_work)
         limited_capability = benunit.any(

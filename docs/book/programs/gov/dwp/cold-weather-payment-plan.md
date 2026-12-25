@@ -54,6 +54,14 @@ local authority counts for Universal Credit. Income Support, income-based
 Jobseeker's Allowance and income-related Employment and Support Allowance
 exclude adoption placements too.
 
+For each Universal Credit claimant, the model infers a contract of service or
+an office from full-time or part-time employee status, positive wages, statutory
+sick, maternity or paternity pay, or a declared full-year category A directorship.
+These are annual indicators. Set `is_employed_or_holds_office` to true or false
+to override them for the cold period, for example if a job ended before winter.
+Gainful self-employment is tested separately. Neither restriction applies when
+the award includes a disabled child amount.
+
 A couple's income-related Employment and Support Allowance counts the group of
 the member whose award it is. The model takes that to be the member who reports
 it (`esa_income_reported`). Where both report one, or neither does because the
