@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import exact_amount
 
 
 class uc_unearned_miscellaneous_income(Variable):
@@ -47,15 +48,17 @@ class uc_unearned_miscellaneous_income(Variable):
     def formula(person, period, parameters):
         miscellaneous = person("miscellaneous_income_before_trading_allowance", period)
         parts = sum(
-            max_(0, person(source, period))
+            max_(0, exact_amount(person(source, period)))
             for source in [
                 "miscellaneous_income_from_overseas_pensions",
                 "miscellaneous_income_from_trusts",
                 "miscellaneous_income_from_royalties",
             ]
         )
-        # Each amount is stored to about seven figures, so parts that make up
-        # the whole can add to a fraction of a penny less. Treat them as the
-        # whole, so that no trace of earnings is left.
-        is_whole = (parts > 0) & (parts > miscellaneous - 0.01)
+        # Count the rest in whole pence. Each amount is stored to about seven
+        # figures, so parts that make up the whole can add to a fraction of a
+        # penny less: then they are the whole, and no trace of earnings is
+        # left. A rest of a penny is earnings.
+        rest_in_pence = np.round((exact_amount(miscellaneous) - parts) * 100)
+        is_whole = (parts > 0) & (rest_in_pence <= 0)
         return where(is_whole, miscellaneous, parts)
