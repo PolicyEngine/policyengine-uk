@@ -1,4 +1,4 @@
-description: Income Support disregards this much of a claimant's or partner's weekly Widowed Parent's Allowance.
+description: Income Support disregards up to this weekly amount for each claimant's or partner's Widowed Parent's Allowance and, in Great Britain, each war disablement pension, war widow's or widower's pension and Armed Forces guaranteed income payment.
 values:
   2001-04-09: 10
 metadata:
@@ -6,5 +6,5 @@ metadata:
   unit: currency-GBP
   label: Income Support Widowed Parent's Allowance disregard
   reference:
-    - title: The Income Support (General) Regulations 1987, Schedule 9 paragraph 16(h)
+    - title: The Income Support (General) Regulations 1987, Schedule 9 paragraph 16
       href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/16
