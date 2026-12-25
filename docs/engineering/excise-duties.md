@@ -146,6 +146,9 @@ Sources: [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tabl
 [Budget 2025 rate tables](https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances),
 and [zero-emission vehicle guidance](https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles).
 
+The 2027/28 rates are those announced at Budget 2026 (Annex A). The model holds
+them after that, as no later rates were announced.
+
 ## Road fuel gas inputs
 
 Supply annual household `lpg_kg` and `natural_gas_kg`. Natural gas includes
