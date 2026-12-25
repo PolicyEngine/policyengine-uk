@@ -16,6 +16,7 @@ import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import YEAR, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
@@ -77,6 +78,7 @@ from policyengine_uk.data.input_dataframe import (
     DATA_YEAR_KEY,
     dataset_from_input_dataframe,
     hold_identifiers_in,
+    split_column,
     with_identifiers_in_each_year,
 )
 from policyengine_uk.data.isa_income import (
@@ -133,7 +135,10 @@ from policyengine_uk.utils.state_pension import (
     FLAT_SHARE,
     SPLIT_CACHE_INPUTS,
     SPLIT_INPUTS,
+    USES_SPLIT as PENSION_USES_SPLIT,
     has_reformed_pension_type,
+    predates_a_pension_parameter,
+    raised_by_the_model,
     record_split_omissions,
 )
 from policyengine_uk.utils.stored_draws import (
@@ -1989,31 +1994,98 @@ class Simulation(CoreSimulation):
         if gross_mode:
             translate_stored_savings(to_gross=False)
 
-    def _complete_state_pension_components_for_export(self) -> None:
-        """Keep annual State Pension component exports together."""
-        components = (
-            "basic_state_pension",
-            "new_state_pension",
-            "additional_state_pension",
-        )
-        variables = self.tax_benefit_system.variables
-        if not all(
-            name in variables and variables[name].definition_period == YEAR
-            for name in components
-        ):
-            return
+    def _copy_with_branches(self) -> "Simulation":
+        """A copy to calculate on that has copies of this one's branches.
 
-        # Core exports each variable once. Prepare the whole family before
-        # a partial calculated pension becomes supplied overrides on reload.
-        export_periods = {
-            stored_period
-            for name in components
-            for stored_period in self.get_holder(name).get_known_periods()
-            if stored_period.unit == YEAR and stored_period.size == 1
-        }
-        for stored_period in sorted(export_periods, key=lambda value: value.start):
-            for name in components:
-                self.calculate(name, stored_period)
+        Core's ``clone`` leaves the branches out. A formula that reads a named
+        branch would then get a new one, without the inputs set on it. So copy
+        each branch below this simulation and each simulation above it too, and
+        join the copies as the originals are joined. They keep the originals'
+        tax-benefit systems, since a branch that shares its parent's takes its
+        parent's labour supply response (``response_source``).
+        """
+        copies = {}
+        waiting = [self]
+        for source in waiting:
+            if source is not None and id(source) not in copies:
+                copied = source.clone(clone_tax_benefit_system=False)
+                # Don't repeat a warning already given about a supplied split.
+                copied._state_pension_split_ignored_warned = getattr(
+                    source, "_state_pension_split_ignored_warned", frozenset()
+                )
+                copies[id(source)] = source, copied
+                waiting += [getattr(source, "parent_branch", None)]
+                waiting += source.branches.values()
+        for source, copied in copies.values():
+            parent = getattr(source, "parent_branch", None)
+            if parent is not None:
+                copied.parent_branch = copies[id(parent)][1]
+            copied.branches = {
+                name: copies[id(branch)][1] for name, branch in source.branches.items()
+            }
+        return copies[id(self)][1]
+
+    def _state_pension_values_to_add(self, exported) -> dict:
+        """What a computed export needs besides the State Pension it holds.
+
+        ``exported`` gives the (variable, period) pairs of the export, with
+        each period as text. A reload takes the exported components as supplied
+        and works the others out from the whole report, so one or two of a
+        year's three would pay part of the pension twice. For each year that
+        the export has a component for, this returns the others' amounts per
+        person. Supplied components also set a supplied split aside, so if
+        there is one, this returns who it applies to as well: the amounts that
+        overlap with a carer benefit read that.
+
+        All are calculated on a copy, with this simulation's branches. So
+        working them out stores nothing in this simulation, the export gains
+        no other variable or year (a reform can make one year's component read
+        another year's), and a component that the simulation is set not to
+        store is still found. Where the year or the data year is too early for
+        one of the model's State Pension parameters, an amount that its own
+        formulas can't work out is left out. Any other error is raised, a
+        reform's own among them.
+        """
+        variables = self.tax_benefit_system.variables
+
+        def annual(name):
+            return name in variables and variables[name].definition_period == YEAR
+
+        if not all(annual(name) for name in PENSION_COMPONENTS):
+            return {}
+
+        exported = set(exported)
+        years = set()
+        for name, when in exported:
+            if name in PENSION_COMPONENTS:
+                exported_period = period_(when)
+                if exported_period.unit == YEAR and exported_period.size == 1:
+                    years.add(when)
+        names = list(PENSION_COMPONENTS)
+        if self._has_split_input_to_refresh() and annual(PENSION_USES_SPLIT):
+            names.append(PENSION_USES_SPLIT)
+        to_add = [
+            (name, when)
+            for when in sorted(years)
+            for name in names
+            if (name, when) not in exported
+        ]
+        if not to_add:
+            return {}
+
+        copied = self._copy_with_branches()
+        amounts = {}
+        for name, when in to_add:
+            try:
+                values = copied.calculate(name, when, map_to="person")
+            except ParameterNotFoundError as error:
+                # A reload raises the same error if it is asked for this amount.
+                early = predates_a_pension_parameter(copied.persons, period_(when))
+                if early and raised_by_the_model(error):
+                    continue
+                raise
+            amounts[name, when] = np.asarray(values)
+        return amounts
 
     def to_input_dataframe(
         self, include_computed_variables: bool = False
@@ -2030,24 +2102,24 @@ class Simulation(CoreSimulation):
         frame. See
         ``policyengine_uk.data.input_dataframe.with_identifiers_in_each_year``.
 
-        With ``include_computed_variables=True``, this calls ``calculate`` to
-        complete missing annual State Pension components and may populate
-        calculated caches. The computed export is not a read-only view of
-        existing caches.
+        With ``include_computed_variables=True``, the frame also gives the
+        components of a partly calculated annual State Pension that the
+        simulation has not stored. See ``_state_pension_values_to_add``.
 
         Args:
             include_computed_variables: If True, export every stored value,
-                calculated ones included, as policyengine-core does. Complete
-                annual State Pension components before exporting their values.
+                calculated ones included, as policyengine-core does, and the
+                other State Pension components of each year that has one.
         """
         if include_computed_variables:
-            self._complete_state_pension_components_for_export()
-
-        frame = (
-            super().to_input_dataframe(include_computed_variables=True)
-            if include_computed_variables
-            else input_dataframe(self)
-        )
+            frame = super().to_input_dataframe(include_computed_variables=True)
+            added = self._state_pension_values_to_add(
+                split_column(column) for column in frame.columns
+            )
+            for (name, when), amounts in added.items():
+                frame[f"{name}__{when}"] = amounts
+        else:
+            frame = input_dataframe(self)
         frame = with_identifiers_in_each_year(frame, self.tax_benefit_system)
         years = {
             period_(str(column).split("__", 1)[1]).start.year
@@ -2063,6 +2135,28 @@ class Simulation(CoreSimulation):
         if built_from_data(self):
             frame.attrs[DATA_YEAR_KEY] = int(min(self.dataset.years))
         return frame
+
+    def to_input_dict(self, include_computed_variables: bool = False) -> dict:
+        """Export the simulation's inputs as a dictionary, as policyengine-core
+        does: person-level values by variable and period.
+
+        The default leaves out every variable that has a formula, even where a
+        value was supplied for it. ``to_input_dataframe`` keeps those.
+
+        Args:
+            include_computed_variables: If True, export every stored value,
+                calculated ones included, and the other State Pension
+                components of each year that has one, as
+                ``to_input_dataframe`` does.
+        """
+        data = super().to_input_dict(include_computed_variables)
+        if include_computed_variables:
+            added = self._state_pension_values_to_add(
+                (name, when) for name, periods in data.items() for when in periods
+            )
+            for (name, when), amounts in added.items():
+                data.setdefault(name, {})[when] = amounts.tolist()
+        return data
 
     def build_from_dataset(self, dataset: Dataset) -> None:
         """Build simulation from a Dataset object.
