@@ -111,6 +111,10 @@ from policyengine_uk.utils.measurement_branches import (
     drop_calculated_years,
     retained_input_variables,
 )
+from policyengine_uk.utils.partly_entered_inputs import (
+    PARTLY_ENTERED_INPUTS,
+    record_omitted_rows,
+)
 from policyengine_uk.utils.subsample import subsample_simulation
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
@@ -1246,7 +1250,7 @@ class Simulation(CoreSimulation):
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
         forget_omission(self.get_holder(variable), branch, period)
-        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+        if variable in PARTLY_ENTERED_INPUTS | {FLAT_SHARE, ADDON_WEEKLY_BASE}:
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
             holder = self.get_holder(variable)
@@ -1800,6 +1804,7 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, builder)
+        record_omitted_rows(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
