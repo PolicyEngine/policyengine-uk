@@ -1,10 +1,17 @@
 description: Weekly hours threshold for remunerative work under Oxford's Council Tax Reduction non-dependant deduction schedule.
 values:
-  2026-04-01: 16
+  # Years before 2025-26 take this value, which backdate_parameters carries
+  # back. The council's 2024-25 scheme uses the same 16 hours. We found no text
+  # on the hours for the years before that.
+  2025-04-01: 16
 metadata:
   unit: hour
   period: week
   label: Oxford Council Tax Reduction non-dependant remunerative work hours threshold
   reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Part 1 para. 43 (fewer than 16 hours)
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27
+    - title: Oxford City Council Council Tax Reduction Scheme 2024-2025, Part 1 para. 43 (archived copy)
+      href: https://web.archive.org/web/20250709161634/https://www.oxford.gov.uk/downloads/file/2330/council-tax-reduction-scheme-april-2024
