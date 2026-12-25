@@ -3,7 +3,7 @@ from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
-    excluded_basic_income_tax,
+    without_excluded_basic_income,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -207,6 +207,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/1/paragraph/24",
     ]
 
+    @without_excluded_basic_income(ctr=True)
     def formula(benunit, period, parameters):
         person = benunit.members
         members = person("is_council_tax_reduction_applicant_or_partner", period)
@@ -228,7 +229,6 @@ class council_tax_reduction_tax_deduction(Variable):
 
         income_tax = person(PRE_CHARGE_TAX, period)
         tax = total(income_tax)
-        excluded_tax = excluded_basic_income_tax(benunit, period, parameters, members)
         class_1 = total(person("ni_class_1_employee", period))
         zeros = np.zeros_like(tax)
 
@@ -274,7 +274,7 @@ class council_tax_reduction_tax_deduction(Variable):
                     ) - calculated_income_tax(person, period, without_pay)
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
-            deductible_tax = total(estimated) - uncounted_rent_tax - excluded_tax
+            deductible_tax = total(estimated) - uncounted_rent_tax
             contributions = total(person("national_insurance", period))
             area = benunit.household("local_authority", period)
             # Oxford para 18 takes only Class 1 off pay, and nothing in the
@@ -401,11 +401,7 @@ class council_tax_reduction_tax_deduction(Variable):
             england_and_wales_notional = zeros
         notional = where(scotland, scottish_notional, england_and_wales_notional)
         pensioner_deduction = (
-            max_(
-                0, tax_on_employed_earnings + tax_on_other_counted_income - excluded_tax
-            )
-            + notional
-            + class_1
+            tax_on_employed_earnings + tax_on_other_counted_income + notional + class_1
         )
 
         return select(

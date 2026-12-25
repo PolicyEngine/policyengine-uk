@@ -7,7 +7,7 @@ from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
-    excluded_basic_income_tax,
+    without_excluded_basic_income,
     legacy_applicable_income_tax,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
@@ -141,6 +141,35 @@ def hb_income_before_deductions(benunit, period, parameters):
         add_exactly(["pension_contributions"]) * p.pension_contribution_deduction_rate
     )
 
+    income_tax = hb_income_tax(
+        benunit,
+        period,
+        parameters,
+        counted,
+        pension_disregard,
+        miscellaneous_disregard,
+        pension_age,
+    )
+    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
+    increased_income_reduced_by_tax_and_pensions = (
+        increased_income - tax - pension_contributions
+    )
+    tariff_income = exact_amount(benunit("housing_benefit_tariff_income", period))
+    return increased_income_reduced_by_tax_and_pensions + tariff_income
+
+
+@without_excluded_basic_income()
+def hb_income_tax(
+    benunit,
+    period,
+    parameters,
+    counted,
+    pension_disregard,
+    miscellaneous_disregard,
+    pension_age,
+):
+    p = parameters(period).gov.dwp.housing_benefit.means_test
+
     def estimated_tax(people):
         # The shared tax deduction uses the ordinary income sources and counts
         # the extra tax earnings cause, before the winter fuel payment charge.
@@ -167,12 +196,11 @@ def hb_income_before_deductions(benunit, period, parameters):
                 miscellaneous_disregard * benunit.project(pension_age),
             )
             - uncounted_rent_tax
-            - excluded_basic_income_tax(benunit, period, parameters, people)
         )
 
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
     # tax on income the council takes into account.
-    income_tax = legacy_applicable_income_tax(
+    return legacy_applicable_income_tax(
         benunit,
         period,
         parameters,
@@ -180,12 +208,6 @@ def hb_income_before_deductions(benunit, period, parameters):
         statutory_pay_is_earnings=True,
         estimated_tax=estimated_tax,
     )
-    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
-    increased_income_reduced_by_tax_and_pensions = (
-        increased_income - tax - pension_contributions
-    )
-    tariff_income = exact_amount(benunit("housing_benefit_tariff_income", period))
-    return increased_income_reduced_by_tax_and_pensions + tariff_income
 
 
 class housing_benefit_applicable_income(Variable):
