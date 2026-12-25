@@ -61,24 +61,3 @@ def test_each_income_counts_as_the_table_says(country, weekly, inputs, extra, ne
     assert sim.calculate("council_tax_reduction", 2024)[0] == pytest.approx(
         1800 - 0.2 * (unearned + net_pay - weekly * 52), abs=0.01
     )
-
-
-@pytest.mark.parametrize("country,extra", [("SCOTLAND", 0), ("WALES", 1040)])
-def test_guaranteed_income_payment(country, extra):
-    # £30 weekly less £10 in Wales. Scotland has a closed list.
-    sim = household(country, afcs=1560)
-    assert sim.calculate("council_tax_reduction_working_age_unearned_income", 2024)[
-        0
-    ] == pytest.approx(6000 + extra)
-    weekly = 90.50 if country == "SCOTLAND" else 96.45
-    assert sim.calculate("council_tax_reduction", 2024)[0] == pytest.approx(
-        1800 - 0.2 * (6000 + extra - weekly * 52), abs=0.01
-    )
-
-
-def test_welsh_family_cap():
-    # Schedule 9 para 40 caps the £10 and £15 together at £20 per week.
-    sim = household("WALES", afcs=1560, widowed_parents_allowance=2080)
-    assert sim.calculate("council_tax_reduction_working_age_unearned_income", 2024)[
-        0
-    ] == pytest.approx(6000 + 1560 + 2080 - 52 * 20)

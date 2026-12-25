@@ -1,7 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
-    is_wales_scheme,
     uses_pre_2022_scottish_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_earnings_disregard import (
@@ -56,10 +55,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "Sch 4 para 3, which disregards tax paid on income counted under "
         "reg 39. Qualifying workers without the extra earnings disregard get "
         "up to the same amount disregarded from Working Tax Credit in Wales "
-        "and, from April 2022, Scotland. Wales without Universal Credit also "
-        "counts guaranteed income payments and war disablement pensions, "
-        "less £10 weekly per recipient within the £20 family cap shared "
-        "with Widowed Parent’s Allowance."
+        "and, from April 2022, Scotland."
     )
     definition_period = YEAR
     unit = GBP
@@ -80,7 +76,6 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/4/paragraph/48/2022-03-31",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/6/paragraph/17",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9",
-        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/40",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49",
@@ -215,8 +210,20 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # to the 'applicant' in this Part" as including the partner and,
         # unlike reg 57(6), reg 57(4) does not aggregate payments, so the
         # model gives each recipient a disregard.
-        # Student disregards are outside this calculation. In Wales the
-        # paragraph 40 cap also covers armed forces payments (below).
+        # Neither £20 cap is applied. SSI 2012/303 Sch 4 para 40 capped its
+        # para 20 disregard and some student income disregards together at
+        # £20 a week. WSI 2013/3029 Sch 9 para 40 also covers its para 20 (£10
+        # of a war disablement or war widow's pension and some other
+        # pensions). SSI 2021/249 has no cap. A cap can bind where a recipient
+        # also has a listed student disregard or, in Wales, a para 20
+        # disregard, or where two members of one family each get the allowance
+        # disregard, which a lawful award rules out (the allowance ends on
+        # remarriage or a new civil or cohabiting partnership, and is not paid
+        # while the recipient lives with someone as a couple: SSCBA 1992
+        # s.39A(4) to (5)). This route models no student income and, like
+        # housing_benefit_widowed_parents_allowance_income, counts no war
+        # pension, so only synthetic couples reach a cap. WSI 2013/3029 reg
+        # 34(5) makes only the para 20(a) and (b) amounts minima.
         p_scotland = parameters(
             period
         ).gov.local_authorities.scotland.council_tax_reduction.means_test
@@ -233,31 +240,6 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             benunit.sum(allowance * members),
             benunit.sum(allowance_after_disregard * members),
         )
-        # Schedule 9 para 20(a), (d). The reported amount pools war
-        # disablement pensions and guaranteed income payments. It cannot
-        # identify supplements or the pension abating a payment below £10.
-        wales = parameters(
-            period
-        ).gov.local_authorities.wales.council_tax_reduction.working_age
-        counts_afcs = (
-            is_wales_scheme(benunit.household("country", period))
-            & wales.in_effect
-            & benunit("council_tax_reduction_devolved_working_age", period)
-            & ~has_universal_credit
-        )
-        payments = max_(0, person("afcs", period)) * members
-        payment_disregard = benunit.sum(
-            min_(payments, wales.armed_forces.payment * WEEKS_IN_YEAR)
-        )
-        allowance_disregard = benunit.sum(
-            (allowance - allowance_after_disregard) * members
-        )
-        remaining = max_(
-            0, wales.armed_forces.family_cap * WEEKS_IN_YEAR - allowance_disregard
-        )
-        armed_forces_income = where(
-            counts_afcs, benunit.sum(payments) - min_(payment_disregard, remaining), 0
-        )
         return (
             income
             + tax_credits
@@ -265,5 +247,4 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             + maintenance
             - maintenance_disregard
             + widowed_parents_allowance
-            + armed_forces_income
         )
