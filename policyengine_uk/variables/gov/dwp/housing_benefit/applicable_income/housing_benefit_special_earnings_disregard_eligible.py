@@ -101,7 +101,7 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
                 # A fixed total cannot acquire a qualifying component solely
                 # because a resident is excluded from the premium test.
                 effective = where(covered, premium, shared)
-                working = (final > 0) & (disability | (effective > 0))
+                working = disability | ((final > 0) & (effective > 0))
             else:
                 working = working | (covered & (premium > 0))
         # Carers can reduce that premium to nil and leave the shared one. The
