@@ -3,6 +3,7 @@ from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     CPS_SPLIT_ELECTION,
     cps_debit_for_comparison,
+    supplied_tax_input,
 )
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
@@ -115,34 +116,92 @@ def tax_and_reliefs(person, period):
     return tax, without_charges, reliefs
 
 
-def tax_less_charges_left_out(benunit, period, parameters, members, tax, deduction):
+def _charges_without_pay(person, period, parameters, recalculate=()):
+    """The Step 7 charges if nobody in the simulation had wages."""
+    sources = earnings_sources(parameters, period, NO_WAGES)
+    return calculated_income_tax(
+        person,
+        period,
+        dict.fromkeys(sources, np.zeros(person.count)),
+        step_7_charges,
+        recalculate,
+    )
+
+
+def entered_charges_without_pay(benunit, period, parameters, members):
+    """The part of an entered charge that would be due without the pay, and what
+    to add to the tax on the pay for the rest of it.
+
+    An entered charge stays the same when the pay is left out, so the comparison
+    alone would put all of it outside the tax on the pay. Work the charges out
+    with and without the pay instead. An entered charge above the calculated one
+    keeps the excess, which the pay does not explain, outside the tax on the pay.
+    One below it is due without the pay up to the amount calculated without it.
+
+    Returns None where every charge is calculated.
+    """
+    person = benunit.members
+    names = (
+        *STEP_7_CHARGES,
+        *parameters(period).gov.hmrc.income_tax.step_7_additional_tax,
+    )
+    if all(supplied_tax_input(person, name, period) is None for name in names):
+        return None
+
+    def total(values):
+        return benunit.sum(np.asarray(values, dtype=float) * members)
+
+    charges = total(step_7_charges(person, period))
+    with_pay = total(calculated_income_tax(person, period, {}, step_7_charges, names))
+    without_pay = total(_charges_without_pay(person, period, parameters, names))
+    due_without_pay = max_(
+        0,
+        where(
+            with_pay >= without_pay,
+            min_(charges, without_pay + max_(0, charges - with_pay)),
+            # Leaving out the pay raises the charges.
+            without_pay + charges - with_pay,
+        ),
+    )
+    # A supplied assessment without earnings already says what is due then.
+    if any(
+        supplied_tax_input(person, name, period) is not None
+        for name in (NO_WAGES, NO_EARNINGS)
+    ):
+        return due_without_pay, np.zeros_like(charges)
+    inherited = total(_charges_without_pay(person, period, parameters))
+    return due_without_pay, inherited - due_without_pay
+
+
+def tax_less_charges_left_out(
+    benunit, period, parameters, members, tax, deduction, entered=None
+):
     """The applicant's and partner's tax, less the Step 7 charges that the
     pensioner deduction leaves out.
 
     The tax on pay includes any part of a charge that the pay brings in. The
     deduction leaves out the charge they would pay without the pay, up to the
-    charge they do pay.
+    charge they do pay. ``entered`` is that charge where one is an input.
     """
     person = benunit.members
     charges = max_(0, benunit.sum(step_7_charges(person, period) * members))
     if not ((charges > 0) & (deduction > tax - charges)).any():
         return max_(0, tax - charges)
-    without_pay = calculated_income_tax(
-        person,
-        period,
-        dict.fromkeys(
-            earnings_sources(parameters, period, NO_WAGES), np.zeros(person.count)
-        ),
-        step_7_charges,
-    )
-    left_out = min_(charges, max_(0, benunit.sum(without_pay * members)))
+    without_pay = entered
+    if entered is None:
+        without_pay = benunit.sum(
+            _charges_without_pay(person, period, parameters) * members
+        )
+    left_out = min_(charges, max_(0, without_pay))
     return max_(0, tax - left_out)
 
 
 def pensioner_income_tax_inputs(
     person, period, parameters, counted, assessment, reliefs
 ):
-    """Keep the same receipts and reliefs when pricing the pension disregard."""
+    """Keep the same receipts and reliefs when pricing the pension disregard.
+
+    Without ``reliefs``, they are worked out again."""
     excluded = (
         earnings_sources(parameters, period, assessment)
         + PENSIONER_UNCOUNTED_INCOME
@@ -247,9 +306,9 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
         )
         reprice = benunit.project(benunit.any(has_source | (~members & earns)))
         counted, _ = ctr_part_2_income(benunit, period)
-        tagged = benunit.project(
+        pensioner = benunit.project(benunit("council_tax_reduction_pensioner", period))
+        tagged = pensioner & benunit.project(
             benunit.any(members & (person("part_2_capital_income", period) > 0))
-            & benunit("council_tax_reduction_pensioner", period)
         )
         result = person.empty_array()
         for assessment, claims in pensioner_assessments(
@@ -273,9 +332,17 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
                 tax, without_charges, reliefs = price(
                     person, period, earnings, tax_and_reliefs
                 )
-                inputs = pensioner_income_tax_inputs(
-                    person, period, parameters, receipts, assessment, reliefs
-                )
-                remaining = min_(price(person, period, inputs), without_charges)
-                result = where(adjust, base - (tax - remaining), result)
+                # Only the pensioner schemes read this deduction, and only
+                # their rows hold the reliefs.
+                for held, those in ((reliefs, pensioner), ({}, ~pensioner)):
+                    chosen = adjust & those
+                    if not chosen.any():
+                        continue
+                    inputs = pensioner_income_tax_inputs(
+                        person, period, parameters, receipts, assessment, held
+                    )
+                    remaining = price(person, period, inputs)
+                    if held:
+                        remaining = min_(remaining, without_charges)
+                    result = where(chosen, base - (tax - remaining), result)
         return result
