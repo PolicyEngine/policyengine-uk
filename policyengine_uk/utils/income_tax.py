@@ -473,11 +473,13 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
             for rate, limit in zip(scale.rates, scale.thresholds)
             if rate >= basic_rate
         ),
-        np.inf,
+        0,
     )
     scottish = np.asarray(person("pays_scottish_income_tax", period))
-    exact = ~dividend_shortfall & (~scottish | (in_law - at_source >= first_full_rate))
-    return np.where(exact, hidden, 0)
+    # Before 2018-19 there was no Scottish band below basic rate. A
+    # contribution can exhaust taxable wages without reaching such a band.
+    reaches_starter = scottish & (np.maximum(0, left) < first_full_rate)
+    return np.where(dividend_shortfall | reaches_starter, 0, hidden)
 
 
 def starting_rate_limit(person, period, income_tax):

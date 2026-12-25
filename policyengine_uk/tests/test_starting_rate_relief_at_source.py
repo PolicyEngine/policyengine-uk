@@ -111,6 +111,18 @@ def test_2015_dividend_credit_regime_keeps_the_unadjusted_limit():
     assert tax(2015, [[person]])[0] == pytest.approx(2_300, abs=0.01)
 
 
+@pytest.mark.parametrize(
+    "year, allowance", [(2015, 10_600), (2016, 11_000), (2017, 11_500)]
+)
+def test_scotland_before_the_starter_band(year, allowance):
+    person = {WAGES: allowance + 430, INTEREST: 12_000, AT_SOURCE: 5_000}
+    savings_allowance = 0 if year == 2015 else 1_000
+    expected = 0.2 * (430 + 12_000 - 4_570 - savings_allowance) - 1_000
+    assert tax(year, [[person]], region="SCOTLAND")[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
 def test_scotland_keeps_the_same_limit():
     """Wages of £21,570 use up the band for Scottish taxpayers too. They leave
     £9,000, and a £5,000 contribution comes off the 20% slice of it alone, above
