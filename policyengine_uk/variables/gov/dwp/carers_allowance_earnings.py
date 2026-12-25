@@ -37,9 +37,12 @@ class carers_allowance_earnings(Variable):
         "Pension age is reached (ni_class_2_weeks). Class 4 uses "
         "ni_class_4_liable: reaching State Pension age during the tax year "
         "leaves that year's contributions payable.\n\n"
-        "Not modelled: the deduction for care charges (Schedule 3, up to half "
-        "of net earnings) and the Schedule 1 disregards, so this can overstate "
-        "earnings for a carer who pays for care while at work."
+        "Care charges (regs. 10(3)(b) and 13(3) and Schedule 3): what the "
+        "carer pays for care while at work, entered as "
+        "carers_allowance_care_charges, comes off last, up to half of net "
+        "earnings. Carer Support Payment has the same rule (SSI 2023/302 "
+        "Schedule 2). They don't come off in Northern Ireland, whose own "
+        "regulations (SR 1996/520) have not been read on this point. Not modelled: the Schedule 1 disregards."
     )
     definition_period = YEAR
     unit = GBP
@@ -55,6 +58,10 @@ class carers_allowance_earnings(Variable):
         dict(
             title="Social Security Benefit (Computation of Earnings) Regulations 1996 reg. 14",
             href="https://www.legislation.gov.uk/uksi/1996/2745/regulation/14",
+        ),
+        dict(
+            title="Social Security Benefit (Computation of Earnings) Regulations 1996 Schedule 3",
+            href="https://www.legislation.gov.uk/uksi/1996/2745/schedule/3",
         ),
         dict(
             title="Social Security Contributions and Benefits Act 1992 s. 11(7)",
@@ -133,7 +140,7 @@ class carers_allowance_earnings(Variable):
         pension_deduction = pension_share * exact_amount(
             person("pension_contributions", period)
         )
-        return max_(
+        net_earnings = max_(
             0,
             pay
             - pay_tax
@@ -144,3 +151,16 @@ class carers_allowance_earnings(Variable):
             - trading_class_2
             - pension_deduction,
         )
+        # Regs. 10(3)(b) and 13(3)(b) and Schedule 3: charges for care while
+        # the carer works, up to half of net earnings.
+        # SI 1996/2745 and SSI 2023/302 cover Great Britain only.
+        country = person.household("country", period).decode_to_str()
+        care_charges = where(
+            country == "NORTHERN_IRELAND",
+            0,
+            max_(0, exact_amount(person("carers_allowance_care_charges", period))),
+        )
+        maximum_share = parameters(
+            period
+        ).gov.dwp.carers_allowance.care_charges_maximum_share
+        return net_earnings - min_(care_charges, maximum_share * net_earnings)
