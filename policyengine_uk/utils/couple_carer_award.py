@@ -1,7 +1,11 @@
 """Couple-only carer award selection, without reading its own final awards."""
 
+from contextvars import ContextVar
+
 import numpy as np
 
+from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.uc_lcwra import assessed_lcwra
@@ -79,13 +83,57 @@ def elder_then_less_work(person, period):
     system = person.simulation.tax_benefit_system
     hours = system.parameters(period).gov.dfe.extended_childcare_entitlement
     enough = person("minimum_wage", period) * hours.minimum_weekly_hours * 13
+    # The full English qualification formula reads the carer element itself.
+    # Use the child's term, school and residence conditions before election.
+    country = person.household("country", period)
+    in_england = country == country.possible_values.ENGLAND
+    qualifying_child = (
+        in_england
+        & (person("age", period) < 5)
+        & (person("extended_childcare_entitlement_term_share", period) > 0)
+        & (person("early_years_term_share_before_school", period) > 0)
+        & ~person("is_looked_after_by_local_authority", period)
+    ) | person("wales_childcare_offer_qualifying_child", period)
     return (
         -person("age", period),
-        earnings / 4 >= enough,
+        person.benunit.any(qualifying_child) & (earnings / 4 >= enough),
         earnings,
         person("hours_worked", period),
         *stated_heads(person, period),
     )
+
+
+# Some means tests rebuild simulations without the parent branch chain.
+# Keep the trial local to this calculation even across those copies.
+_TRIAL_ELECTION = ContextVar("trial_carer_election", default=False)
+
+
+def _paid_uc_with_non_limited_carer(person, period, mixed):
+    """Test payment with the proposed election, without reading our own award.
+
+    The trial and its descendants make the election unconditionally. Only
+    the parent checks payment. A carer-element award is cap exempt and
+    deductions leave a penny. The existing award reader also respects
+    supplied UC and avoids the cycle through tax credits and Pension Credit.
+    """
+    if _TRIAL_ELECTION.get():
+        return True
+    with household_subset(person.simulation, "carer_election", mixed) as households:
+        simulation = households.simulation
+        name = "uc_with_non_limited_carer"
+        while (
+            name in simulation.branches
+            or name in simulation._get_visible_branch_names()
+        ):
+            name += "_"
+        branch = simulation.get_branch(name)
+        token = _TRIAL_ELECTION.set(True)
+        try:
+            trial = branch.populations["person"]
+            return households.expand(trial("has_uc_award_with_carer_element", period))
+        finally:
+            _TRIAL_ELECTION.reset(token)
+            simulation.branches.pop(name, None)
 
 
 def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
@@ -100,11 +148,12 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     each person's award over the whole year, decides between equal awards in
     a part, so a partner with the award all year keeps it in weeks where the
     other's award equals theirs. Where the awards are still equal, prefer an
-    eligible reported recipient, then one without limited capability for work
-    and work-related activity: Universal Credit's element for that would take the
+    eligible reported recipient. For paid UC, prefer a partner without limited
+    capability for work and work-related activity. That element would take the
     place of the carer element, which only the one with the entitlement can have
     (s.70(7ZA) and (7A)). A stated family head comes before age unless
-    only that partner meets the childcare earnings test. Other
+    only that partner meets the earnings test for a qualifying child. Before
+    comparing pay, prefer an award not cancelled by overlapping benefits. Other
     members and units with other than two claimant/partner flags are outside
     this couple-only restriction.
     """
@@ -121,7 +170,6 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     if limited is None:
         limited = assessed_lcwra(person, period)
     able = preferred & ~np.asarray(limited, dtype=bool)
-    preferred = np.where(benunit.any(able), able, preferred)
     age, earns_enough, pay, hours, *family_head, household_head = elder_then_less_work(
         person, period
     )
@@ -132,6 +180,10 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         (not_head,) = family_head
         has_head = benunit.any(preferred & ~not_head)
         priority = (has_head & earns_enough, not_head)
+    # Parts of a taper year are weekly. Compare annual amounts throughout.
+    award = candidate if annual is None else annual
+    overlap = person("carers_allowance_overlapping_benefits", period)
+    cancelled = award - overlap < HALF_PENNY
     rank = rank_members(
         person,
         period,
@@ -139,6 +191,7 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         *priority,
         age,
         earns_enough,
+        cancelled,
         pay,
         hours,
         household_head,
@@ -149,4 +202,9 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         & (benunit.sum(partner) == 2)
         & benunit("partners_care_for_same_severely_disabled_person", period)
     )
+    # Trial only elections that would actually displace a limited carer.
+    mixed = restricted & benunit.any(able) & benunit.any(selected & ~able)
+    if mixed.any():
+        paid = _paid_uc_with_non_limited_carer(person, period, mixed)
+        selected = np.where(mixed & benunit.any(able & paid), able, selected)
     return np.where(restricted & ~selected, 0, candidate)

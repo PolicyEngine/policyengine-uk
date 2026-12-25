@@ -476,3 +476,66 @@ def test_household_head_breaks_an_otherwise_exact_tie(head):
         member["is_household_head"] = name == head
     for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
         assert holders(result) == [head]
+
+
+PENSIONS = {"state_pension": 9_000, "private_pension_income": 20_000}
+DISABLED = {"is_disabled_for_benefits": True}
+
+
+@pytest.mark.parametrize(
+    "year, region, head, partner, expected",
+    [
+        (2026, "NORTH_WEST", DISABLED, PENSIONS, 30_581.40),
+        (2024, "NORTHERN_IRELAND", DISABLED, PENSIONS, 30_055.30),
+        (2016, "NORTH_WEST", DISABLED, PENSIONS, 28_902.20),
+        (
+            2026,
+            "NORTH_WEST",
+            {"age": 50, **DISABLED},
+            {"age": 58, "private_pension_income": 30_000},
+            31_181.40,
+        ),
+        (
+            2026,
+            "NORTH_WEST",
+            {"employment_income_before_lsr": 10_590},
+            PENSIONS,
+            40_416.32,
+        ),
+        (
+            2026,
+            "NORTH_WEST",
+            {
+                "age": 20,
+                "employment_income_before_lsr": 9_000,
+                "qualifies_for_apprentice_minimum_wage": True,
+            },
+            {"age": 22, "esa_contrib": 7_000},
+            20_415.40,
+        ),
+    ],
+)
+def test_childless_head_keeps_allowance(year, region, head, partner, expected):
+    # Review benchmarks include 52 weeks at £62.10, £81.90 or £86.45.
+    carer = {"care_hours": 35, "would_claim_carers_allowance": True}
+    people = {
+        "head": {**carer, "age": 60, "is_benunit_head": True, **head},
+        "partner": {**carer, "age": 70, "is_benunit_head": False, **partner},
+    }
+    for result in in_every_order(people, ["household_net_income"], year, region):
+        assert round(result["household_net_income"], 2) == expected
+
+
+def test_overlap_before_pay():
+    carer = {"age": 60, "care_hours": 35, "would_claim_carers_allowance": True}
+    people = {
+        "worker": {**carer, "employment_income_before_lsr": 5_000},
+        "partner": {**carer, "esa_contrib": 7_000},
+    }
+    for result in in_every_order(people, ["household_net_income", "carers_allowance"]):
+        # Gross income plus the £100 Household Energy Payment, less
+        # the £180 colour TV licence in 2026-27.
+        gross = 5_000 + 7_000 + 86.45 * 52
+        assert round(result["household_net_income"], 2) == gross + 100 - 180
+        assert round(result["household_net_income"], 2) == 16_415.40
+        assert result["carers_allowance"]["worker"] == pytest.approx(86.45 * 52)
