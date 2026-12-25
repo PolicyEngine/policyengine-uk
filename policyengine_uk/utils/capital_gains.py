@@ -137,6 +137,69 @@ def investors_relief_gains_before_response(person, period) -> np.ndarray:
     return np.clip(person("capital_gains_investors_relief", period), 0, left)
 
 
+def _may_have_carried_interest(person) -> bool:
+    """Whether anyone has a positive amount of carried interest stored for any
+    period, on this branch or one it was made from.
+
+    Later years grow from stored ones, so with none stored there is none in any
+    year. Asking for a later year instead would need the gains projection to
+    cover it, and Income Tax must not depend on that where nobody has any.
+    """
+    simulation = person.simulation
+    name = "capital_gains_carried_interest"
+    if not simulation.tax_benefit_system.variables[name].is_input_variable():
+        return True
+    holder = simulation.get_holder(name)
+    branches = simulation._get_visible_branch_names()
+    for known in holder.get_known_periods():
+        for branch in branches:
+            values = holder.get_array(known, branch)
+            if values is not None and np.any(np.asarray(values) > 0):
+                return True
+    return False
+
+
+def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
+    """Carried interest charged to Income Tax rather than Capital Gains Tax.
+
+    From 2026-27 carried interest is the profits of a trade and no longer a
+    chargeable gain (ITTOIA 2005 s. 23I; TCGA 1992 s. 103KA). It stays inside
+    capital_gains, a component of it as before: what the person's other
+    schedules leave of their total gains before any response. It has no
+    realisation response, which is a response to the tax on gains. Nil while
+    gov.hmrc.income_tax.carried_interest.taxable_share is zero.
+    """
+    share = parameters(period).gov.hmrc.income_tax.carried_interest.taxable_share
+    if share == 0 or not _may_have_carried_interest(person):
+        return np.zeros(person.count, dtype=np.float32)
+    carried = person("capital_gains_carried_interest", period)
+    if not np.any(carried > 0):
+        return np.zeros_like(carried)
+    gains = np.maximum(0, person("capital_gains_before_response", period))
+    left = gains - badr_gains_before_response(person, period)
+    left = left - np.clip(person("capital_gains_residential_property", period), 0, left)
+    return np.clip(carried, 0, left)
+
+
+def _carried_interest_changes_tax(person, period, parameters) -> np.ndarray:
+    """Who has carried interest that a reform moves between Income Tax and
+    Capital Gains Tax.
+
+    The marginal rates compared cover Capital Gains Tax alone, so they would
+    show such a move as a tax on gains that nobody had taxed before, or as its
+    end. These people are given no response."""
+
+    def share(at_instant):
+        return at_instant.gov.hmrc.income_tax.carried_interest.taxable_share
+
+    baseline = person.simulation.current_law_system.get_parameters_at_instant(
+        periods.period(period).start
+    )
+    if (share(parameters(period)) == 0) == (share(baseline) == 0):
+        return np.zeros(person.count, dtype=bool)
+    return person("capital_gains_carried_interest", period) > 0
+
+
 class CapitalGainsResponseWarning(UserWarning):
     """An MTR elasticity applies alone, its period's retention-rate
     elasticities being at their defaults and so treated as zero."""
@@ -339,7 +402,8 @@ def realisation_factors(person, period, parameters):
     capital_gains_badr_elasticity and the rest of the person's gains take
     capital_gains_elasticity. Both respond to the same share-weighted change
     in the person's marginal rate, so the elasticity is the only difference.
-    The marginal tax rate convention has one elasticity for all gains.
+    The marginal tax rate convention has one elasticity for all gains. Both
+    are 1 for someone whose carried interest a reform moves between taxes.
 
     Returns None where there is no response: no baseline to compare against,
     no elasticity in force (see capital_gains_response_assumption), or no
@@ -354,12 +418,15 @@ def realisation_factors(person, period, parameters):
     if not np.any(person("capital_gains_before_response", period) != 0):
         return None
 
+    moved = _carried_interest_changes_tax(person, period, parameters)
     if assumption.convention == "mtr":
-        change = person("relative_capital_gains_mtr_change", period)
+        change = np.where(moved, 0, person("relative_capital_gains_mtr_change", period))
         factor = np.exp(assumption.mtr_elasticity * change)
         return factor, factor
 
-    change = person("relative_capital_gains_retention_rate_change", period)
+    change = np.where(
+        moved, 0, person("relative_capital_gains_retention_rate_change", period)
+    )
     main = np.exp(person("capital_gains_elasticity", period) * change)
     badr = np.exp(person("capital_gains_badr_elasticity", period) * change)
     return main, badr
