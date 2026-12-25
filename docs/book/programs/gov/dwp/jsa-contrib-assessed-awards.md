@@ -76,12 +76,13 @@ built from that dataset pays the weeks again. Before you use the dataset, set
 `jsa_contrib_assessed_payable_weeks` to that year's own weeks, or to zero if it
 has none. `to_input_dataframe()` keeps each input in the year it was supplied for.
 
-`UKMultiYearDataset.reset_uprating()` gives later years the first year's records.
-If a later year holds the same people, benefit units and households, with each
-person in the same ones, it keeps its own weeks and its own other assessment
-inputs, and one that it doesn't store takes the latest earlier value. Otherwise the year's assessment inputs are dropped with the
-rest of its records, and a count above zero is refused. A new household or
-benefit unit ID is enough to cause this, even if the person is the same.
+`UKMultiYearDataset.reset_uprating()` gives later years the first year's
+records. If a later year holds the same people, benefit units and households,
+with each person in the same ones, it keeps its own weeks and its own other
+assessment inputs, and one that it doesn't store takes the latest earlier value.
+Otherwise the year's assessment inputs are dropped with the rest of its records,
+and a count above zero is refused. A new household or benefit unit ID is enough
+to cause this, even if the person is the same.
 
 `jsa_contrib_reported` isn't one of these inputs. A reset, and a policyengine-core
 file with several years, project it from the first year. So someone who goes back
