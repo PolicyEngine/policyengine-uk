@@ -173,7 +173,7 @@ programs:
     variable: tobacco_duty
     budget: tax
     parameter_prefix: gov.hmrc.tobacco_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
     notes: Household quantities and retail cigarette prices. Population quantities are not imputed.
 
