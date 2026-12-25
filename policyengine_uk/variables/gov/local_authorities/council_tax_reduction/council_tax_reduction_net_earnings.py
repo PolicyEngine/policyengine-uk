@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import counted_income_formula
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
 )
@@ -35,6 +36,7 @@ class council_tax_reduction_net_earnings(Variable):
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/36",
     )
 
+    @counted_income_formula("council_tax_reduction")
     def formula(benunit, period, parameters):
         person = benunit.members
         rate = benunit(

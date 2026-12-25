@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import on_counted_income
 from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -181,7 +182,14 @@ class council_tax_reduction_working_age_applicable_income(Variable):
         )
         # The unearned tax above excludes property income, so account for
         # the tax on retained home-letting income separately.
-        rent_tax = _retained_rent_tax(benunit, period, wales_without_uc)
+        rent_tax = on_counted_income(
+            benunit,
+            period,
+            parameters,
+            "council_tax_reduction",
+            lambda unit: _retained_rent_tax(unit, period, wales_without_uc),
+            miscellaneous=0,
+        )
         other_unearned = add(
             benunit,
             period,
