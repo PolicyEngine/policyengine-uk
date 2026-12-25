@@ -6,12 +6,19 @@ from policyengine_uk.utils.overlapping_benefits import amounts_above_nil
 # is paid would count.
 HALF_PENNY = 0.005
 
-# The highest weekly rates that are more than twice the allowance, as a
-# multiple of it, rounded up. In 2026-27 the allowance is 119.35. A war widow's
-# pension can be 188.15 with a supplement of 125.87 (SI 2006/606 Sch. 2, Tables
-# 2 and 7), and long-term Incapacity Benefit 146.60 with 15.50 for age and
-# 85.15 for an adult dependant, before any for children.
-HIGHEST_IN_ALLOWANCES = {"war_widows_pension": 3, "incapacity_benefit": 2.5}
+
+def weekly_ceilings(p):
+    """Upper estimates for undated payments, independent of the SDA award."""
+    rates = p.sda.weekly_rates
+    adult = p.JSA.contrib.amount_over_25
+    return {
+        "war_widows_pension": rates.war_widows_pension,
+        "incapacity_benefit": rates.incapacity_benefit,
+        "esa_contrib": adult + rates.esa_support_component,
+        "jsa_contrib": adult,
+        "maternity_allowance": p.tax_credits.means_test.statutory_parental_pay.weekly_rate,
+        "overlapping_widowed_parents_allowance": rates.widowed_parents_allowance,
+    }
 
 
 def sda_overlap(person, period, parameters):
@@ -46,9 +53,9 @@ def sda_overlap(person, period, parameters):
     total = sum(amounts.values(), person.empty_array())
 
     limited = dict(amounts)
-    for name, highest in HIGHEST_IN_ALLOWANCES.items():
-        if name in limited:
-            limited[name] = limited[name] * 2 / highest
+    for name, highest in weekly_ceilings(p).items():
+        if name in limited and highest > 0:
+            limited[name] = limited[name] * min_(1, 2 * weekly / highest)
     if "maternity_allowance" in limited:
         limited["maternity_allowance"] = min_(
             limited["maternity_allowance"], p.sda.maternity_allowance_weeks * weekly
@@ -59,10 +66,11 @@ def sda_overlap(person, period, parameters):
         old = pension_type == pension_type.possible_values.BASIC
         months = person("months_since_state_pension_age", period)
         covered = where(months < MONTHS_IN_YEAR, 1, 2) * weekly / full_pension
-        # The full basic State Pension is less than twice the allowance.
+        basic = p.state_pension.basic_state_pension.amount
+        basic_share = min_(1, 2 * weekly / basic) if basic > 0 else 1
         limited["overlapping_state_pension"] = limited[
             "overlapping_state_pension"
-        ] * where(old, 1, min_(1, covered))
+        ] * where(old, basic_share, min_(1, covered))
     most = person.empty_array()
     for amount in limited.values():
         most = max_(most, amount)

@@ -155,6 +155,26 @@ def test_a_reform_to_the_rate_moves_the_balance():
     assert list(result) == pytest.approx([200 * 52 - 1_400], abs=0.02)
 
 
+def test_reduced_rate_limits_undated_esa():
+    reform = {"gov.dwp.sda.maximum": {"2026": 20}}
+    people = [
+        {
+            "age": 50,
+            "sda_reported": 1,
+            "esa_contrib": rate * 10,
+            "sda_overlapping_benefit_weeks": weeks,
+        }
+        for rate in (95.55, 145.90)
+        for weeks in (0, 10)
+    ]
+    result = simulate(people, 2026, reform=reform).calculate("sda", 2026)
+    # Support group maximum £95.55 + £50.35. Ten known weeks leave £840.
+    assert list(result) == pytest.approx(
+        [1040 - 955.50 * 40 / 145.90, 840, 640, 840], abs=0.01
+    )
+    assert all(abs(paid - 840) <= 200.01 for paid in result)
+
+
 amounts = st.one_of(
     st.just(0),
     st.floats(0, 9_000, allow_nan=False).map(lambda amount: round(amount, 2)),
