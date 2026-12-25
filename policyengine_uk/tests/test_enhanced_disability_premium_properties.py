@@ -261,13 +261,25 @@ council_families = st.tuples(
         if place[1] in COUNCIL_LISTS
     )
 )
-child = st.fixed_dictionaries(
-    dict(
-        age=st.sampled_from([4, 10, 16, 17]),
-        awards=awards,
-        country=st.sampled_from(["ENGLAND", "WALES", "SCOTLAND"]),
+# No one may claim PIP before 16 (SI 2013/387 reg 5(1)), so a child under 16
+# draws every other award.
+PIP_MINIMUM_AGE = 16
+awards_below_pip_age = st.lists(
+    st.sampled_from(sorted(a for a in AWARDS if not a.startswith("pip"))), max_size=2
+).map(tuple)
+
+
+def child_aged(age):
+    return st.fixed_dictionaries(
+        dict(
+            age=st.just(age),
+            awards=awards if age >= PIP_MINIMUM_AGE else awards_below_pip_age,
+            country=st.sampled_from(["ENGLAND", "WALES", "SCOTLAND"]),
+        )
     )
-)
+
+
+child = st.sampled_from([4, 10, 16, 17]).flatmap(child_aged)
 
 
 def adults_of(f):

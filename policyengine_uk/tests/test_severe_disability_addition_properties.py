@@ -4,13 +4,13 @@ State Pension Credit Regulations 2002 reg 6(4)-(5) and Sch I paras 1-2, as
 encoded in severe_disability_minimum_guarantee_addition and the variables it
 reads. Households are generated with a pension-age benefit unit and up to two
 other benefit units, each single or a couple and possibly with dependants,
-each person drawn with a disability benefit (or none), blindness, a carer
-benefit and, for 16- to 19-year-olds, non-advanced education. is_claimant_or_partner is
-set from the generated roles, as the survey data supply it. Each person also
-draws, independently and each about one time in five, the two hospital
-inputs: would receive AA or DLA care but for a hospital stay (Sch I para
-1(2)(b)), and would receive PIP, ADP, PADP or Scottish adult DLA but for a
-hospital stay (para 1(2)(ba) to (bd)).
+each person drawn with a disability benefit they are old enough to claim (or
+none), blindness, a carer benefit and, for 16- to 19-year-olds, non-advanced
+education. is_claimant_or_partner is set from the generated roles, as the
+survey data supply it. Each person also draws, independently and each about
+one time in five, the two hospital inputs: would receive AA or DLA care but
+for a hospital stay (Sch I para 1(2)(b)), and would receive PIP, ADP, PADP or
+Scottish adult DLA but for a hospital stay (para 1(2)(ba) to (bd)).
 
 Invariants, for every benefit unit in every generated household:
 
@@ -88,6 +88,11 @@ BENEFITS = {
     "pip_dl_standard": ({"pip_dl_category": "STANDARD"}, True),
     "pip_dl_enhanced": ({"pip_dl_category": "ENHANCED"}, True),
 }
+# No one may claim PIP before 16 (SI 2013/387 reg 5(1); NI SR 2016/227 reg
+# 5(1)), so a child draws every other award. pip_min_age.yaml checks that a
+# child's PIP category pays nothing and is not a qualifying benefit.
+PIP_MINIMUM_AGE = 16
+BENEFITS_BELOW_PIP_AGE = sorted(b for b in BENEFITS if not b.startswith("pip"))
 # Person key (the reference's field name) -> model input. Sch I para 1(2)(b),
 # and para 1(2)(ba) to (bd). A person without the key has it False.
 HOSPITAL_INPUTS = {
@@ -106,7 +111,11 @@ def person(draw, min_age, max_age, hospital=True):
     age = draw(st.integers(min_age, max_age))
     return dict(
         age=age,
-        benefit=draw(st.sampled_from(sorted(BENEFITS))),
+        benefit=draw(
+            st.sampled_from(
+                sorted(BENEFITS) if age >= PIP_MINIMUM_AGE else BENEFITS_BELOW_PIP_AGE
+            )
+        ),
         blind=draw(st.booleans()),
         carer=draw(st.booleans()),
         # Only meaningful at 16 to 19 (reg 4A); started before 19.

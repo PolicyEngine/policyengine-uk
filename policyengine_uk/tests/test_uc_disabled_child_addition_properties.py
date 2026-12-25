@@ -4,7 +4,7 @@ The exact award categories provide the entitlement classification oracle.
 The amount-only checks separately preserve the existing, nonstatutory paid-
 amount proxy; they do not establish entitlement from part-year payments.
 Generated reported categories test the conditional input contract, not the
-underlying age or overlapping-award eligibility of each generated combination.
+overlapping-award eligibility of each generated combination.
 2026 cash anchors are the unchanged monthly amounts 164.79 and 514.71.
 """
 
@@ -21,6 +21,25 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 YEAR = 2026
 LOWER = 1_977.48
 HIGHER = 6_176.52
+
+
+# No one may claim PIP before 16 (SI 2013/387 reg 5(1)), so a child under 16
+# draws no PIP category and a qualifying young person draws any.
+AGE_AND_PIP = st.one_of(
+    st.tuples(st.integers(0, 15), st.just("NONE")),
+    st.tuples(st.integers(16, 18), st.sampled_from(["NONE", "STANDARD", "ENHANCED"])),
+)
+
+
+def dependant_aged(age):
+    """A child, or from 16 a qualifying young person at school (UC Regs 2013
+    reg 5)."""
+    if age < 16:
+        return {"age": age}
+    return {
+        "age": age,
+        "is_in_non_advanced_education": True,
+    }
 
 
 def family(child, reverse=False):
@@ -63,20 +82,20 @@ def child_additions(sim):
     suppress_health_check=[HealthCheck.too_slow],
 )
 @given(
-    age=st.integers(0, 15),
+    age_and_pip=AGE_AND_PIP,
     dla=st.sampled_from(["NONE", "LOWER", "MIDDLE", "HIGHER"]),
-    pip=st.sampled_from(["NONE", "STANDARD", "ENHANCED"]),
     blind=st.booleans(),
     lower_flag=st.booleans(),
     reverse=st.booleans(),
 )
 def test_exact_award_categories_and_blindness_select_one_tier(
-    age, dla, pip, blind, lower_flag, reverse
+    age_and_pip, dla, blind, lower_flag, reverse
 ):
+    age, pip = age_and_pip
     sim = Simulation(
         situation=family(
             {
-                "age": age,
+                **dependant_aged(age),
                 "dla_sc_category": dla,
                 "pip_dl_category": pip,
                 "is_blind": blind,
@@ -106,7 +125,10 @@ def test_exact_award_categories_and_blindness_select_one_tier(
         ({"dla_sc": (114.6 - 10) * WEEKS_IN_YEAR}, True),
         ({"pip_dl": (114.6 - 10) * WEEKS_IN_YEAR + 1}, True),
         ({"dla_sc_category": "HIGHER", "dla_sc": 0}, False),
-        ({"pip_dl_category": "ENHANCED", "pip_dl": 0}, False),
+        (
+            {**dependant_aged(17), "pip_dl_category": "ENHANCED", "pip_dl": 0},
+            False,
+        ),
     ],
     ids=[
         "DLA-below-proxy",
