@@ -390,6 +390,23 @@ job = "Python"
 invocation = 'pytest "$TESTS"'
 
 [[rule]]
+id = "uk.parameters.parameters-have-references"
+category = "parameters"
+statement = "Every file under policyengine_uk/parameters/gov that has dated values, other than the proposals in gov/contrib and the files that the test lists, cites a source at some level: a link, or a law named with its year."
+rationale = "policyengine_uk/tests/code_health/test_parameters_have_references.py"
+scope = ["policyengine_uk/parameters/gov/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_uk/tests/code_health/test_parameters_have_references.py"]
+[[rule.ci]]
+workflow = ".github/workflows/test-suite.yaml"
+job = "Python"
+invocation = 'pytest "$TESTS"'
+
+[[rule]]
 id = "uk.parameters.uprating-declarations"
 category = "parameters"
 statement = "Every variable that declares uprating is in uprating_indices.yaml under the same index, or is a listed exception that still holds."
@@ -738,6 +755,14 @@ until = "The function reads parameters.current_law(period), once core has it (ht
 
 [[include.exception]]
 rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/baseline_private_school_vat.py"
+function = "baseline_private_school_vat.formula"
+finding = "parameters.baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/hmrc/domestic_energy_vat.py"
 function = "baseline_domestic_energy_vat.formula"
 finding = "household.simulation.tax_benefit_system.parameters.baseline"
@@ -789,8 +814,24 @@ rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/dwp/universal_credit/income/reclaim/_amounts.py"
 function = "taper_rate"
 finding = "policyengine_uk.tax_benefit_system.projected_timelines"
-reason = "It needs the dates on which current law's taper rate changes, which core has no public call for."
-until = "The formula reads the taper rate's dates from its own parameters (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+reason = "It reads the taper rate on the day a month starts. The parameters argument holds one value for each year, so it takes the dates from the package's own unreformed parameters."
+until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/transitional_element/_transitional_protection.py"
+function = "_national_living_wage"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It reads the National Living Wage on the day a claim opens. The parameters argument holds one value for each year, so it takes the dates from the package's own unreformed parameters."
+until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/private_school_vat.py"
+function = "exempt_in_spring_2025"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It reads the VAT exemption in the spring term of 2025. The parameters argument holds one value for each year, so it takes the dates from the package's own unreformed parameters."
+until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
 rule = "core.formulas.current-law"
@@ -822,6 +863,22 @@ path = "policyengine_uk/variables/gov/dwp/universal_credit/deductions/uc_award_c
 function = "uc_award_carries_deductions.formula"
 finding = "simulation.current_law_simulation()"
 reason = "It calculates current law's award only for the households that hold one, to save time."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
+function = "_hold_at_current_law"
+finding = "simulation.current_law_simulation()"
+reason = "It finds the households that a reform moves between a simulated and a reported Council Tax Reduction."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
+function = "_current_law_on_the_same_inputs"
+finding = "simulation.current_law_simulation()"
+reason = "It calculates current law again for chosen households, on the inputs that the simulation has now."
 until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
