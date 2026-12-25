@@ -334,9 +334,48 @@ print(sim.calculate("council_tax", 2025))  # One value per household
 
 By default, `to_input_dataframe()` exports supplied inputs. Pass
 `include_computed_variables=True` to include stored calculated values as well.
-For annual State Pension, this option calculates all three components before
-exporting a partly calculated pension. Reloading these values treats them as
-supplied overrides; use the default export to recalculate from the supplied data.
+`to_input_dict()` takes the same option. If either export holds one of the three
+annual State Pension components (basic, new or additional) for a year, it gives
+the other two as well, even if the simulation has not calculated them or is set
+not to store them. Where a State Pension split was supplied, it also gives
+`state_pension_uses_split`, which says who the split applies to. The model works
+these out on a copy, so the simulation itself does not keep them. The model lacks
+some State Pension parameters for years before 2010, and the full rate of the new
+State Pension for years before 2015. Where the year, or the year that the data
+describe, is that early, an export leaves out an amount that the model's own
+formulas can't work out for that reason. Any other error in working one out is
+raised.
+
+Reloading exported values treats them as supplied overrides, so a reform to the
+basic State Pension rate, say, no longer changes a pension exported with
+calculated values. The model works out what the export doesn't hold from what it
+does and from the reform, the part that overlaps with a carer benefit included.
+Take a pensioner with a supplied split, a State Pension of £8,320 and £4,000 of
+Carer's Allowance before the pension is taken off. Export with only the additional
+State Pension calculated, then load the export with a reform that abolishes the
+State Pension (`gov.contrib.abolish_state_pension`). The State Pension is £0 and
+Carer's Allowance £4,000, as in a new calculation. But if the simulation had
+calculated Carer's Allowance before the export, the export holds the State Pension
+of £8,320 and the Carer's Allowance of £0, and both stay.
+
+The three components set the split aside when they are loaded, and
+`state_pension_uses_split` then tells the model whose components came from it. For
+them, all of the pension up to the full rate overlaps with Carer's Allowance and
+Carer Support Payment, as in the simulation that was exported. That holds for a
+person and a year only while the model, under the current policy, still gets each
+component from the split, to within a penny a year. If you replace a component
+after loading the export, or load it with a reform that would change one, the
+components count as they stand: a basic State Pension overlaps and the additional
+State Pension beside it does not. The same goes if you change what the split rests
+on, such as the report or the person's age. You don't have to change
+`state_pension_uses_split` yourself.
+
+To recalculate from the supplied data, use the default
+`to_input_dataframe()`. It keeps each supplied value, including the State Pension
+report and its split. The default `to_input_dict()` does not: it leaves out every
+variable that has a formula, such as `state_pension_reported`, even where a value
+was supplied for it. A simulation reloaded from it can therefore lose the whole
+pension.
 
 - `benunit_id__<year>` and `household_id__<year>` name each person's benefit
   unit and household. Without them, `person_benunit_id__<year>` and
@@ -374,6 +413,13 @@ even when it also holds inputs for earlier years. Those earlier facts remain
 supplied inputs; they do not move the source year used by calculations such as
 the State Pension. Exports from situations do not invent a source-year
 declaration.
+
+A dictionary from `to_input_dict()` has no place for the source year. A frame made
+from it takes its earliest year with values as the source year. That is too early
+if the simulation has calculated a year before its data. A reported State Pension
+is then missing for the source year, so a pension that rests on the report is zero
+in each year that the dictionary has no components for. To avoid that, set
+`frame.attrs["policyengine_uk.data_year"]` on that frame before loading it.
 
 pandas keeps the attribute when you select, drop or rename columns. If the
 frame then gives whole-year inputs for later years but none for its declared
