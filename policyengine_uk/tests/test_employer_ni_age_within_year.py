@@ -6,12 +6,12 @@ zero-rated under 21 (from 2015-16), or for an apprentice under 25 (from
 2016-17). The model spreads pay evenly over the month ends from April to March.
 
 Worked case, 2025-26, pay of £30,000 (£2,500 a month). On a payday when no zero
-rate applies the employer owes 15% x (2,500 - 5,000 / 12) = £312.50, and
+rate applies the model charges 15% x (2,500 - 5,000 / 12) = £312.50, and
 £3,750 over twelve. Turning 21 on 6 October 2025 leaves six paydays (October to
 March): £1,875. Turning 21 on 6 November leaves five: £1,562.50.
 
-The property tests compare the model with a payday-by-payday calculation from
-the date of birth, written with datetime and the statutory amounts below.
+Regulation 11 instead sets £417 monthly, giving £312.45 per payment.
+We calculate statutory monthly charges and isolate the annual approximation.
 """
 
 import datetime
@@ -25,21 +25,24 @@ from policyengine_uk import Simulation
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
-# Tax year: annual secondary threshold, secondary rate, annual upper secondary
-# threshold for under-21s, and for apprentices (None before s.9B began).
+# SI 2001/1004 reg 11(3A)-(3C), each April version. Ordinary and upper
+# limits for monthly and yearly earnings periods. AUST equals UST from 2016.
 LAW = {
-    2015: (156 * 52, 0.138, 815 * 52, None),
-    2016: (156 * 52, 0.138, 827 * 52, 827 * 52),
-    2017: (157 * 52, 0.138, 866 * 52, 866 * 52),
-    2018: (162 * 52, 0.138, 892 * 52, 892 * 52),
-    2019: (166 * 52, 0.138, 962 * 52, 962 * 52),
-    2020: (169 * 52, 0.138, 962 * 52, 962 * 52),
-    2021: (170 * 52, 0.138, 50_270, 50_270),
-    2023: (9_100, 0.138, 50_270, 50_270),
-    2024: (9_100, 0.138, 50_270, 50_270),
-    2025: (5_000, 0.15, 50_270, 50_270),
-    2026: (5_000, 0.15, 50_270, 50_270),
+    2015: (676, 3_532, 8_112, 42_385),
+    2016: (676, 3_583, 8_112, 43_000),
+    2017: (680, 3_750, 8_164, 45_000),
+    2018: (702, 3_863, 8_424, 46_350),
+    2019: (719, 4_167, 8_632, 50_000),
+    2020: (732, 4_167, 8_788, 50_000),
+    2021: (737, 4_189, 8_840, 50_270),
+    2022: (758, 4_189, 9_100, 50_270),
+    2023: (758, 4_189, 9_100, 50_270),
+    2024: (758, 4_189, 9_100, 50_270),
+    2025: (417, 4_189, 5_000, 50_270),
+    2026: (417, 4_189, 5_000, 50_270),
 }
+# Reg 10(e), before the model switched to the annual UST.
+WEEKLY_UPPER = {2015: 815, 2016: 827, 2017: 866, 2018: 892, 2019: 962, 2020: 962}
 COUNTRIES = ["ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
 RATE = "gov.hmrc.national_insurance.class_1.employer_scale[1].rate"
 PROPERTY_SETTINGS = settings(
@@ -64,20 +67,45 @@ def paydays(year):
     return [first - datetime.timedelta(days=1) for first in firsts]
 
 
-def statutory(year, birth, pay, apprentice):
-    threshold, rate, under_21, apprentices = LAW[year]
-    total = 0
-    for payday in paydays(year):
-        age = age_on(birth, payday)
+def payday_charges(year, birth, pay, apprentice):
+    """Return statutory monthly NI and the annualised model comparison."""
+    monthly, upper_monthly, annual, upper_annual = LAW[year]
+    dates = paydays(year)
+
+    def band(day):
+        age = age_on(birth, day)
         if age < 16:
+            return None
+        return age < 21 or (year >= 2016 and apprentice and age < 25)
+
+    split = band(dates[0]) != band(dates[-1])
+    statutory_pence = 0
+    annualised = 0
+    for index, payday in enumerate(dates):
+        upper = band(payday)
+        if upper is None:
             continue
-        start = threshold
-        if age < 21:
-            start = max(start, under_21)
-        if apprentice and age < 25 and apprentices:
-            start = max(start, apprentices)
-        total += rate * max(pay - start, 0) / 12
-    return total
+        # Levy Act 2021 s.5 and Repeal Act 2022 s.2.
+        basis_points = 1500 if year >= 2025 else 1380
+        if year == 2022 and payday < datetime.date(2022, 11, 6):
+            basis_points = 1505
+        # Equal whole-penny payments, remainder on the first paydays.
+        pennies, extra = divmod(pay * 100, 12)
+        limit = upper_monthly if upper else monthly
+        taxable = max(pennies + (index < extra) - 100 * limit, 0)
+        # Reg 12(1) rounds exact halfpennies down.
+        statutory_pence += (taxable * basis_points + 4999) // 10000
+
+        # #1807 retains April's rate outside split years.
+        if year == 2022 and not split:
+            basis_points = 1505
+        start = annual
+        if upper:
+            start = 52 * WEEKLY_UPPER[year] if year in WEEKLY_UPPER else upper_annual
+            if age_on(birth, datetime.date(year, 10, 6)) < 16 and pay <= upper_annual:
+                continue
+        annualised += basis_points * max(pay - start, 0) / 120_000
+    return statutory_pence / 100, annualised
 
 
 def simulate(year, people, reform=None):
@@ -170,6 +198,23 @@ def test_child_below_annual_upper_limit():
     )
 
 
+@pytest.mark.parametrize(
+    "year,birth,pay,app,legal,model",
+    [
+        (2015, D(1999, 10, 16), 42_384, False, 0, 0),
+        (2022, D(1998, 3, 27), 95_376, True, 7_027.29, 7_026.98),
+        (2025, D(2004, 11, 6), 5_004, False, 0, 0.25),
+        (2025, D(2004, 11, 6), 30_000, False, 1_562.25, 1_562.50),
+        (2025, D(2004, 10, 6), 30_000, False, 1_874.70, 1_875),
+    ],
+)
+def test_monthly_law_and_annual_approximation(year, birth, pay, app, legal, model):
+    case = (birth, pay, app)
+    assert payday_charges(year, *case) == pytest.approx((legal, model), abs=0.01)
+    result = values(simulate(year, [case]), "ni_class_1_employer", year)
+    assert result[0] == pytest.approx(model, abs=0.01)
+
+
 def test_couple_members_keep_their_own_birthdays():
     situation = {
         "people": {
@@ -202,15 +247,16 @@ people = st.lists(
 )
 
 
+@pytest.mark.parametrize("year", range(2015, 2027))
 @PROPERTY_SETTINGS
-@given(st.sampled_from(sorted(LAW)), people)
+@given(drawn=people)
 def test_employer_ni_matches_payday_calculation(year, drawn):
     cases = [
         (D(year - age, 10, 6) - datetime.timedelta(days=days), pay, apprentice)
         for age, days, pay, apprentice in drawn
     ]
     result = values(simulate(year, cases), "ni_class_1_employer", year)
-    expected = [statutory(year, *case) for case in cases]
+    expected = [payday_charges(year, *case)[1] for case in cases]
     np.testing.assert_allclose(result, expected, atol=0.03)
 
 
