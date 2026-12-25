@@ -33,18 +33,30 @@ history or relief obtained outside the model, including other Income Tax or
 capital-gains claims. Give it for every person in the simulation or for
 none: the engine reads a person left out as zero. A household description
 that leaves out someone with an earlier loss is refused with an error, rather
-than dropping their loss. A loss given only through an axis isn't checked. The
-model's parameters for the years before 2015 are incomplete. A loss from a year
-that it cannot work out is not carried forward, and a warning says so; supply its balance for 2015
-to include it. Do not enter a loss again merely because it remains
-unused. The stock can exceed the current deduction: taxable trading profits
-remain floored at zero, and brought-forward losses do not reduce other income.
+than dropping their loss, whether the balance and the loss are given as inputs
+or through an axis. An amount given with another spelling of the year, such as
+`year:2025` beside `2025`, is refused too, because the engine would then drop
+the amounts other people gave for that year. So is a month, a day or several
+years: give both inputs for one whole year at a time. The check reads household
+descriptions only: `Simulation.set_input` and datasets hold a value for everyone.
 
-The annual formula starts from the latest supplied opening balance, or
-otherwise the first supplied loss, and works out each later year once, in
-order, before requesting the next year's allowance and general-income relief. It
-uses ordinary engine calculation caching and the existing supplied-input API, without
-writing inputs or private caches. The pension annual-allowance net-pay
+The model's parameters for the years before 2015 are incomplete. A loss from a
+year that it cannot work out is not carried forward, and a warning says so;
+supply its balance for 2015 to include it. Profits of such a year still use up
+an older balance. For 2005 and earlier the model cannot work out the deductions
+from profits either, so it sets the balance against profits before deductions,
+with a warning: the balance may then be too low, but no loss is relieved twice.
+
+Do not enter a loss again merely because it remains unused. The stock can
+exceed the current deduction: taxable trading profits remain floored at zero,
+and brought-forward losses do not reduce other income.
+
+Each year's balance is worked out from the balance of the year before. Only
+when that is not yet known does the formula look for the start of the history:
+the latest supplied opening balance, or otherwise the first supplied loss. It
+then works out each later year once, in order, so the work grows in line with
+the number of years. It uses ordinary engine calculation caching and the
+existing supplied-input API, without writing inputs or private caches. The pension annual-allowance net-pay
 recomputation also recognises only the exact supplied current loss; its other
 pension rules are unchanged.
 
@@ -71,7 +83,7 @@ If instead both the old and new losses belong to A while the £8,000 profit belo
 
 ## Projected dataset inputs
 
-`extend_single_year_dataset` turns one observed year into every year to 2032. A projected year stands for the observed one: the same people have losses, grown with `self_employment_income`, and each projected loss is relieved against that year's general income. Those copies are not further losses of one trade, so the projection stores `loss_relief` for every projected year too, at the opening balance observed, or zero where the data hold none. The unused part of a projected loss is therefore not carried forward. This is how projected data behaved before the carry-forward existed.
+`extend_single_year_dataset` turns one observed year into every year to 2032. A projected year stands for the observed one: the same people have losses, grown with `self_employment_income`, and each projected loss is relieved against that year's general income. Those copies are not further losses of one trade, so the projection stores `loss_relief` for every projected year too, at the opening balance observed, or zero where the data hold none. The unused part of a projected loss is therefore not carried forward. Projected data had no carry-forward before this rule either. The limit on relief against general income applies to projected people as to any others: with £2,000 of pay, a £1,000 net pay pension contribution and a £10,000 loss, the relief for the observed year is £1,000.
 
 A dataset that holds several years of its own is different: each year's `trading_loss` is that year's loss, and what general income cannot use is carried to the next year. Don't forward-fill a one-off loss in such data. Copying `loss_relief` likewise supplies a new opening balance each year.
 
