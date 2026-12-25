@@ -1,11 +1,16 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.dates import birth_instant, grid_month
+from policyengine_uk.utils.dates import (
+    birth_instant,
+    grid_month,
+    yyyymmdd_to_grid_months,
+)
 
 
 class best_start_pregnancy_and_baby_payment(Variable):
     label = "Best Start Grant Pregnancy and Baby Payment"
     documentation = (
-        "Models one payment for each child born during the fiscal year, or "
+        "Models one payment for each child born during the fiscal year, from "
+        "the grant's start on 10 December 2018, or "
         "for a pregnancy of at least 24 completed weeks if no birth is counted "
         "in the same year. It checks other children's ages at the first birth "
         "in the year, using the model's midyear age date for a prenatal claim. "
@@ -28,7 +33,9 @@ class best_start_pregnancy_and_baby_payment(Variable):
         birth = birth_instant(person, period)
         year_start = grid_month(year, 4)
         year_end = grid_month(year + 1, 4)
-        born_this_year = (birth >= year_start) & (birth < year_end)
+        any_birth_this_year = benunit.any((birth >= year_start) & (birth < year_end))
+        grant_start = yyyymmdd_to_grid_months(p.pregnancy_and_baby_start_date)
+        born_this_year = (birth >= max_(year_start, grant_start)) & (birth < year_end)
         newborns = benunit.sum(born_this_year)
         assessment_date = where(
             newborns > 0,
@@ -48,7 +55,9 @@ class best_start_pregnancy_and_baby_payment(Variable):
             person("best_start_pregnancy_weeks", period) >= p.pregnancy_minimum_weeks
         )
         expected = max_(benunit("best_start_expected_babies", period), 1)
-        babies = where(newborns > 0, newborns, expected * pregnant)
+        babies = where(
+            newborns > 0, newborns, expected * pregnant * ~any_birth_this_year
+        )
         higher_rate_exception = benunit(
             "best_start_higher_birth_payment_exception", period
         )
