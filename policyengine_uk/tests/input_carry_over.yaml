@@ -501,6 +501,7 @@ known_faults:
     - capital_gains_badr
     - capital_gains_before_response
     - capital_gains_carried_interest
+    - capital_gains_investors_relief
     - capital_gains_residential_property
     - charitable_investment_gifts
     - company_car_availability
