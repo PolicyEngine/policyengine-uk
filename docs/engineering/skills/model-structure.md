@@ -46,9 +46,13 @@ and semantic review.
 
 ## Formulas And policyengine-core
 
-After editing a formula, or a function that a formula calls, run `uv run
-policyengine-core check-formulas --base-ref origin/main`. It fails when one of
-the formula rules that [rules/registry.toml](../../../rules/registry.toml)
+After editing a formula, or a function that a formula calls, run:
+
+```bash
+uv run policyengine-core check-formulas --base-ref origin/main
+```
+
+It fails when one of the formula rules that [rules/registry.toml](../../../rules/registry.toml)
 includes from policyengine-core has more findings than on `main`, such as a
 formula that reads current law through `simulation.baseline`. Each message gives
 the form to use: write the formula that way. If none fits, add an

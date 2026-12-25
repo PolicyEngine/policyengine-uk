@@ -190,8 +190,8 @@ jobs:
         - name: Install the locked environment
           # For the two checks below, which come with policyengine-core. They
           # read the package's source, so the package itself isn't built. All
-          # three steps run even when ruff failed, so one run reports
-          # everything.
+          # three steps run even when ruff failed, so one run also
+          # reports what they find.
           id: locked-environment
           if: ${{ !cancelled() }}
           run: uv sync --frozen --no-install-project
