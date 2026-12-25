@@ -15,6 +15,17 @@ def _to_pence(amount):
     )
 
 
+class jsa_contrib_assessed_age(Variable):
+    value_type = float
+    entity = Person
+    label = "Age for assessed contribution-based Jobseeker’s Allowance"
+    definition_period = YEAR
+    unit = "year"
+
+    def formula(person, period, parameters):
+        return person("age", period)
+
+
 class jsa_contrib_calculated(Variable):
     value_type = float
     entity = Person
@@ -42,7 +53,7 @@ class jsa_contrib_calculated(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.JSA.contrib
         rate = where(
-            person("age", period) < p.higher_rate_age,
+            person("jsa_contrib_assessed_age", period) < p.higher_rate_age,
             p.amount_18_24,
             p.amount_over_25,
         )

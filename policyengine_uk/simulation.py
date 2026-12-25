@@ -57,6 +57,7 @@ from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     ASSESSED_AWARD_COUNTS,
     ASSESSED_AWARD_FACTS,
+    JSA_AGE,
     JSA_REPORT,
     JSA_SWITCH,
     BEREAVEMENT_SPLIT_INPUTS,
@@ -2134,6 +2135,8 @@ class Simulation(CoreSimulation):
         )
         if JSA_SWITCH in data and JSA_REPORT in data:
             kept_by_year.append(JSA_REPORT)
+        if ASSESSED_AWARD_COUNTS.intersection(data) and "age" in data:
+            kept_by_year.append(JSA_AGE)
         # Match them on the original IDs. Core stores only their low 32 bits,
         # and casting a large float directly can lose even those.
         supplied_ids = {}
@@ -2169,10 +2172,13 @@ class Simulation(CoreSimulation):
         # the first year's default to become a supplied input.
         supplied = {}
         for name in kept_by_year:
-            if name not in self.input_variables:
+            # Preserve the demographic projection for every other benefit.
+            source = "age" if name == JSA_AGE else name
+            if source not in self.input_variables:
                 continue
-            self.input_variables.remove(name)
-            holder = self.get_holder(name)
+            if name != JSA_AGE:
+                self.input_variables.remove(name)
+            holder = self.get_holder(source)
             base_ids = supplied_ids[period_(first_time_period)]
             absent = holder.default_array()
             for period in sorted(
@@ -2188,7 +2194,8 @@ class Simulation(CoreSimulation):
                 if name in ASSESSED_AWARD_FACTS:
                     # Someone without a record in a later year keeps the fact.
                     absent = values
-                supplied[name, period] = values
+                if name != JSA_AGE or period != period_(first_time_period):
+                    supplied[name, period] = values
 
         dataset = UKSingleYearDataset.from_simulation(
             self,

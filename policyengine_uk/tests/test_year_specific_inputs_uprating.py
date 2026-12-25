@@ -497,10 +497,8 @@ def test_a_zero_count_stops_an_exported_dataset_paying_carried_weeks():
     assert Simulation(dataset=exported).calculate("jsa_contrib", 2026).item() == 0
 
 
-def test_a_core_file_uses_the_first_years_age_for_a_later_award(tmp_path):
-    # A limit: the Core loader projects each person's age from the first year.
-    # The person is 25 in 2026-27, when ten weeks are £95.55 x 10. The Core file
-    # pays the rate under 25, £75.65 x 10.
+def test_a_core_file_uses_the_award_years_age(tmp_path):
+    # At 25 in 2026-27, ten weeks are £95.55 x 10.
     years = {
         year: _with_person_facts(
             _observation(year, JSA_WEEKS, 10), {**JSA_FACTS, "age": age}
@@ -514,7 +512,7 @@ def test_a_core_file_uses_the_first_years_age_for_a_later_award(tmp_path):
     assert direct.calculate("jsa_contrib", 2026).item() == pytest.approx(
         955.50, abs=0.01
     )
-    assert core.calculate("jsa_contrib", 2026).item() == pytest.approx(756.50, abs=0.01)
+    assert core.calculate("jsa_contrib", 2026).item() == pytest.approx(955.50, abs=0.01)
 
 
 def test_resetting_uprating_drops_the_facts_of_a_changed_household():
@@ -674,3 +672,33 @@ def test_return_to_reported_jsa(route, first, second):
     )
     sim = _award_simulation(route, base, later)
     assert sim.calculate("jsa_contrib", 2026).item() == pytest.approx(second, abs=0.01)
+
+
+@pytest.mark.parametrize("route", ["reset", "core"])
+def test_turning_25_with_ten_new_weeks(route):
+    base = _with_person_facts(
+        _observation(2025, JSA_WEEKS, 13), {**JSA_FACTS, "age": 24}
+    )
+    later = _with_person_facts(_observation(2026, JSA_WEEKS, 10), {"age": 25})
+    sim = _award_simulation(route, base, later)
+    assert sim.calculate("age", 2026).item() == 24
+    assert sim.calculate("jsa_contrib", 2026).item() == pytest.approx(955.50, abs=0.01)
+
+
+@pytest.mark.parametrize("route", ["reset", "core"])
+def test_award_ages_and_reports_follow_person_ids(route):
+    base = _two_people(age=[24, 40], jsa_contrib_reported=[0.0, 600.0])
+    later = _two_people(
+        age=[41, 25],
+        jsa_contrib_use_assessed_award=[False, True],
+        jsa_contrib_reported=[123.0, 0.0],
+        **{JSA_WEEKS: [0, 10]},
+    )
+    later.time_period = "2026"
+    for name in ("person_id", "person_benunit_id", "person_household_id"):
+        later.person[name] = [2, 1]
+    sim = _award_simulation(route, base, later)
+    assert sim.calculate("jsa_contrib_assessed_age", 2026).tolist() == [25, 41]
+    assert sim.calculate("jsa_contrib", 2026).tolist() == pytest.approx(
+        [955.50, 123.0], abs=0.01
+    )

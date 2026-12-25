@@ -272,6 +272,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
 )
 JSA_REPORT = "jsa_contrib_reported"
 JSA_SWITCH = "jsa_contrib_use_assessed_award"
+JSA_AGE = "jsa_contrib_assessed_age"
 
 # A year without weeks pays none.
 ASSESSED_AWARD_COUNTS = frozenset(
@@ -452,7 +453,7 @@ def extend_single_year_dataset(
             # it absent distinguishes projections from supplied zeros on reload.
             if JSA_SWITCH in dataset.person:
                 next_year.tables[0].drop(
-                    columns=JSA_REPORT, errors="ignore", inplace=True
+                    columns=[JSA_REPORT, JSA_AGE], errors="ignore", inplace=True
                 )
             for table in next_year.tables:
                 for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
@@ -1384,6 +1385,11 @@ def reset_uprating(
                     target[column] = getattr(aligned[year], name)[column]
                 elif column in target:
                     del target[column]
+            # Keep the age used for these weeks without ageing other benefits.
+            if name == "person" and ASSESSED_AWARD_COUNTS.intersection(target):
+                person = aligned[year].person
+                if "age" in person:
+                    target[JSA_AGE] = person.get(JSA_AGE, person["age"])
         resets[year] = reset
 
     # Every year is ready, so a failure above leaves the dataset as it was.
