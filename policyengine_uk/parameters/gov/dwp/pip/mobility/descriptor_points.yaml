@@ -1,0 +1,88 @@
+description: The points that each mobility descriptor scores in the Personal Independence Payment assessment.
+metadata:
+  label: PIP mobility descriptor points
+  unit: integer
+  propagate_metadata_to_children: true
+  reference:
+    - title: Social Security (Personal Independence Payment) Regulations 2013, Schedule 1 Part 3
+      href: https://www.legislation.gov.uk/uksi/2013/377/schedule/1
+    - title: Social Security (Personal Independence Payment) Regulations 2013, reg. 6(2)
+      href: https://www.legislation.gov.uk/uksi/2013/377/regulation/6
+planning_and_following_journeys:
+  metadata:
+    label: PIP points for planning and following journeys
+  A:
+    description: "PIP points for planning and following journeys, descriptor a: plans and follows the route of a journey unaided."
+    metadata:
+      label: PIP points for planning and following journeys, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for planning and following journeys, descriptor b: needs prompting to undertake any journey, to avoid overwhelming psychological distress."
+    metadata:
+      label: PIP points for planning and following journeys, descriptor b
+    values:
+      2013-04-08: 4
+  C:
+    description: "PIP points for planning and following journeys, descriptor c: cannot plan the route of a journey."
+    metadata:
+      label: PIP points for planning and following journeys, descriptor c
+    values:
+      2013-04-08: 8
+  D:
+    description: "PIP points for planning and following journeys, descriptor d: cannot follow the route of an unfamiliar journey without another person, an assistance dog or an orientation aid."
+    metadata:
+      label: PIP points for planning and following journeys, descriptor d
+    values:
+      2013-04-08: 10
+  E:
+    description: "PIP points for planning and following journeys, descriptor e: cannot undertake any journey because it would cause overwhelming psychological distress."
+    metadata:
+      label: PIP points for planning and following journeys, descriptor e
+    values:
+      2013-04-08: 10
+  F:
+    description: "PIP points for planning and following journeys, descriptor f: cannot follow the route of a familiar journey without another person, an assistance dog or an orientation aid."
+    metadata:
+      label: PIP points for planning and following journeys, descriptor f
+    values:
+      2013-04-08: 12
+moving_around:
+  metadata:
+    label: PIP points for moving around
+  A:
+    description: "PIP points for moving around, descriptor a: can stand and then move more than 200 metres, aided or unaided."
+    metadata:
+      label: PIP points for moving around, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for moving around, descriptor b: can stand and then move over 50 and up to 200 metres, aided or unaided."
+    metadata:
+      label: PIP points for moving around, descriptor b
+    values:
+      2013-04-08: 4
+  C:
+    description: "PIP points for moving around, descriptor c: can stand and then move unaided over 20 and up to 50 metres."
+    metadata:
+      label: PIP points for moving around, descriptor c
+    values:
+      2013-04-08: 8
+  D:
+    description: "PIP points for moving around, descriptor d: can stand and then move over 20 and up to 50 metres using an aid or appliance."
+    metadata:
+      label: PIP points for moving around, descriptor d
+    values:
+      2013-04-08: 10
+  E:
+    description: "PIP points for moving around, descriptor e: can stand and then move over 1 and up to 20 metres, aided or unaided."
+    metadata:
+      label: PIP points for moving around, descriptor e
+    values:
+      2013-04-08: 12
+  F:
+    description: "PIP points for moving around, descriptor f: cannot stand, or cannot move more than 1 metre, aided or unaided."
+    metadata:
+      label: PIP points for moving around, descriptor f
+    values:
+      2013-04-08: 12
