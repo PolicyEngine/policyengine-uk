@@ -1,1 +1,1 @@
-Add the Northern Ireland four-week floor on the unfair dismissal basic award, for dismissals made without the statutory procedure.
+Add the Northern Ireland four-week floor on the unfair dismissal basic award, for dismissals made without the statutory procedure, and interest on late Scottish devolved taxes and Revenue Scotland penalties (Bank Rate plus 2.5 points, from April 2015).

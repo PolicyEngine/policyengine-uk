@@ -189,3 +189,75 @@
     firm_fee_units__revenue_scotland_penalties__slft_sat_late_return_initial: [2]
   output:
     firm_fee__revenue_scotland_penalties__slft_sat_late_return_initial: [0]
+
+- name: revenue_scotland_penalties.interest_on_late_payment, Bank Rate 3.75% plus 2.5 in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__interest_on_late_payment: [10_000]
+  output:
+    # (3.75% + 2.5%) x 10,000 = 625.
+    firm_fee__revenue_scotland_penalties__interest_on_late_payment: [625]
+    firm_penalties_and_awards: [625]
+
+- name: revenue_scotland_penalties.interest_on_late_payment, the November 2026 rise to 4% carries to 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__interest_on_late_payment: [10_000]
+  output:
+    # (4% + 2.5%) x 10,000 = 650.
+    firm_fee__revenue_scotland_penalties__interest_on_late_payment: [650]
+
+- name: revenue_scotland_penalties.interest_on_late_payment, Bank Rate 4.5% on 30 April 2025, before the May cut.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__interest_on_late_payment: [10_000]
+  output:
+    # (4.5% + 2.5%) x 10,000 = 700. £40,000 of tax paid 3 months late is 10,000
+    # pound-years, the same sum.
+    firm_fee__revenue_scotland_penalties__interest_on_late_payment: [700]
+
+- name: revenue_scotland_penalties.interest_on_late_payment, Bank Rate 5.25% in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__interest_on_late_payment: [10_000]
+  output:
+    # (5.25% + 2.5%) x 10,000 = 775.
+    firm_fee__revenue_scotland_penalties__interest_on_late_payment: [775]
+
+- name: revenue_scotland_penalties.interest_on_late_payment, Bank Rate 0.1% in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__interest_on_late_payment: [10_000]
+  output:
+    # (0.1% + 2.5%) x 10,000 = 260.
+    firm_fee__revenue_scotland_penalties__interest_on_late_payment: [260]
+
+- name: revenue_scotland_penalties.interest_on_late_payment, the first year, Bank Rate 0.5% in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__interest_on_late_payment: [10_000]
+  output:
+    # (0.5% + 2.5%) x 10,000 = 300.
+    firm_fee__revenue_scotland_penalties__interest_on_late_payment: [300]
+
+- name: revenue_scotland_penalties.interest_on_late_payment, nothing for firms outside Scotland.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, WALES, NORTHERN_IRELAND]
+    firm_fee_units__revenue_scotland_penalties__interest_on_late_payment: [10_000, 10_000, 10_000]
+  output:
+    # Not in Scotland.
+    firm_fee__revenue_scotland_penalties__interest_on_late_payment: [0, 0, 0]
