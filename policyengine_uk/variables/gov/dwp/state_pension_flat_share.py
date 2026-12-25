@@ -12,7 +12,9 @@ class state_pension_flat_share(Variable):
         "the fitted BASIC or NEW type matches both years and the parts add up "
         "to the report less any age addition. All three components must use "
         "the model's formulas. Otherwise the model splits at the full rate. "
-        "Invalid amounts or a missing monetary part raise an error."
+        "Where they do, invalid amounts or a missing monetary part raise an "
+        "error. Where a component is supplied, redefined or abolished, the "
+        "model sets the split aside without checking it."
     )
     entity = Person
     definition_period = YEAR
