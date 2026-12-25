@@ -1,6 +1,10 @@
 from policyengine_uk.model_api import *
 import numpy as np
 from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    STUDENT_INCOME,
+    without_student_income,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
@@ -17,7 +21,13 @@ class oxford_council_tax_reduction(Variable):
         "Council Tax Reduction for working-age applicants under Oxford City "
         "Council's own scheme. In 2025-26 the scheme also counts Universal Credit "
         "that an applicant could claim but has not claimed; the model does not. "
-        "Years before 2025-26 use the 2025-26 bands and deductions."
+        "Years before 2025-26 use the 2025-26 bands and deductions. The council "
+        "counts student loans and grants under its own rules (Annex 8), over "
+        "the weeks of study, which the model does not hold. Universal Credit "
+        "counts student income, and the lower award would on its own raise "
+        "this reduction. So in a household with student income the model gives "
+        "the reduction it would give with none, and the income variables it "
+        "reads differ from the income behind this figure."
     )
     definition_period = YEAR
     unit = GBP
@@ -25,6 +35,7 @@ class oxford_council_tax_reduction(Variable):
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26/4",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27",
+        "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/3",
         "https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4",
     )
 
@@ -103,10 +114,24 @@ class oxford_council_tax_reduction(Variable):
             "oxford_council_tax_reduction_non_dep_deductions", period
         )
         award = max_(0, liability * support_rate - non_dep_deductions)
-        return (
+        reduction = (
             working_age
             * is_household_head_benunit
             * would_claim
             * capital_eligible
             * award
+        )
+        # Annex 8 is not modelled: keep the reduction the household would have
+        # with no student income. A couple who become pensioners because
+        # student income ends their award leave this scheme.
+        person = benunit.members
+        students = working_age & benunit.any(
+            person.household.any(person(STUDENT_INCOME, period) > 0)
+        )
+        if not students.any():
+            return reduction
+        return where(
+            students,
+            without_student_income(benunit, period, "oxford_council_tax_reduction"),
+            reduction,
         )
