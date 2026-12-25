@@ -12,7 +12,10 @@ INCOME = "tax_credits_current_year_income"
 def simulate(*adults, year=2024, country="ENGLAND", children=1, reform=None, **unit):
     """One family: each adult is a dict of yearly inputs, then children of 8."""
     people = {
-        f"adult{i}": {"age": {year: 35}, **{k: {year: v} for k, v in facts.items()}}
+        f"adult{i}": {
+            "age": {year: 35},
+            **{k: v if isinstance(v, dict) else {year: v} for k, v in facts.items()},
+        }
         for i, facts in enumerate(adults, 1)
     }
     for i in range(1, children + 1):
@@ -169,13 +172,18 @@ def test_weeks_given_for_one_person_leave_others_estimated(payment, weeks):
     assert totals.tolist() == pytest.approx([2 * counted, counted], abs=0.01)
 
 
-def test_given_weeks_carry_to_later_years_with_the_pay():
+def test_given_weeks_and_pay_stop_with_their_year():
+    """One birth is paid for once in a household (#3286), and its weeks don't
+    count against pay entered for the next year: ten weeks at £184.03 in
+    2024-25, with no weeks given, are £1,840.30 - £1,000. The 30 weeks of the
+    year before would leave nothing."""
     pay = {"statutory_maternity_pay": 3_000, "statutory_maternity_pay_weeks": 30}
     sim = simulate(pay, year=2023)
-    assert sim.calculate(INCOME, 2023)[0] == 0
-    later = sim.calculate("statutory_maternity_pay", 2024)[0]
-    assert later > 3_000
-    assert sim.calculate(INCOME, 2024)[0] == pytest.approx(later - 3_000, abs=0.01)
+    assert [sim.calculate(INCOME, year)[0] for year in (2023, 2024)] == [0, 0]
+    sim = simulate(
+        {**pay, "statutory_maternity_pay": {2023: 3_000, 2024: 1_840.30}}, year=2023
+    )
+    assert sim.calculate(INCOME, 2024)[0] == pytest.approx(840.30, abs=0.01)
 
 
 def test_a_couple_adds_both_and_a_child_does_not_count():
