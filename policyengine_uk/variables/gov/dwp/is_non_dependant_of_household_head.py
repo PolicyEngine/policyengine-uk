@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     hb_commercial_payer,
 )
@@ -50,7 +53,7 @@ class is_non_dependant_of_household_head(Variable):
         # UC Regs 2013 Sch 4 para 9(2)(d)-(f); HB Regs 2006 reg 3(2)(d)-(e)
         # and 3(4); HB (SPC) Regs 2006 reg 3.
         # A direct tenant remains liable even during a rent-free period.
-        tenant = person("is_liable_for_household_rent", period)
+        tenant = liable_for_rent_or_site(person, period)
         head_family = person.benunit("benunit_contains_household_head", period)
         # The head's family can only be non-dependants of another tenant.
         host = ~head_family | person.household.any(tenant & ~head_family)
