@@ -316,6 +316,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         check_reform_names_no_removed_parameter(reform)
         super().apply_reform_set(reform)
 
+    def modify_parameters(self, modifier_function):
+        """Change the parameters, unless a dictionary names a removed one."""
+        check_reform_names_no_removed_parameter(modifier_function)
+        return super().modify_parameters(modifier_function)
+
     def neutralize_variable(self, variable_name: str) -> None:
         super().neutralize_variable(variable_name)
         for part in self.variable_parts.get(variable_name, ()):

@@ -1,4 +1,6 @@
 import datetime
+import inspect
+from collections.abc import Mapping
 from typing import NamedTuple
 
 from policyengine_core.model_api import *
@@ -329,31 +331,55 @@ def check_parameter_not_removed(path: str) -> None:
     """Raise a ValueError naming the replacement if path was removed.
 
     A legacy ``labor_supply_responses`` path is checked as its
-    ``labour_supply_responses`` equivalent.
+    ``labour_supply_responses`` equivalent, and a path into the ``baseline``
+    copy of the tree as the path it copies.
     """
-    removed = REMOVED_PARAMETERS.get(canonicalize_lsr_parameter_path(path))
+    name = path
+    while name.startswith("baseline."):
+        name = name[len("baseline.") :]
+    removed = REMOVED_PARAMETERS.get(canonicalize_lsr_parameter_path(name))
     if removed is not None:
         raise ValueError(
             f"The parameter {path} has been removed. {removed.replacement}"
         )
 
 
+def _paths_changed_by_core_reform(reform) -> tuple:
+    """The paths a ``Reform.from_dict`` or ``set_parameter`` class changes.
+
+    Core writes the ``apply`` of such a class, and that function holds the
+    changes it makes. A class with an ``apply`` of its own gives no paths,
+    whatever its other attributes say.
+    """
+    apply = getattr(reform, "apply", None)
+    if not inspect.isfunction(apply) or apply.__module__ != Reform.__module__:
+        return ()
+    held = inspect.getclosurevars(apply).nonlocals
+    if "modifier" in held:  # set_parameter
+        path = inspect.getclosurevars(held["modifier"]).nonlocals.get("path")
+        return (path,) if isinstance(path, str) else ()
+    changes = held.get("parameter_values")  # Reform.from_dict
+    return tuple(changes) if isinstance(changes, Mapping) else ()
+
+
 def check_reform_names_no_removed_parameter(reform) -> None:
     """Raise if ``reform`` names a removed parameter, before any of it applies.
 
     Core applies a reform's entries one by one, so an entry that fails leaves
-    the ones before it in place. This reads dictionaries, ``Reform.from_dict``
-    classes and tuples of either. A reform class written in code is checked
-    only as it runs.
+    the ones before it in place. This reads dictionaries, the classes that
+    ``Reform.from_dict`` and ``set_parameter`` make, and tuples of these. What
+    a class or function written in code changes is known only as it runs, so
+    it stops at a removed parameter and keeps what it did before that.
     """
     if isinstance(reform, tuple):
         for part in reform:
             check_reform_names_no_removed_parameter(part)
         return
-    changes = getattr(reform, "parameter_values", reform)
-    if isinstance(changes, dict):
-        for path in changes:
-            check_parameter_not_removed(path)
+    paths = (
+        reform if isinstance(reform, Mapping) else _paths_changed_by_core_reform(reform)
+    )
+    for path in paths:
+        check_parameter_not_removed(path)
 
 
 class RemovedParameterNode(ParameterNode):
