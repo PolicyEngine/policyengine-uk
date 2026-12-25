@@ -121,6 +121,7 @@ carries:
     - gross_financial_wealth
     - has_council_tax_disabled_band_reduction
     - has_education_maintenance_funding
+    - has_flexibly_accessed_pension
     - has_non_resident_overnight_carer
     - has_other_council_tax_discount_disregard
     - has_transferred_to_adp
@@ -177,6 +178,7 @@ carries:
     - num_bedrooms
     - num_vehicles
     - other_fermented_draught_share
+    - other_fermented_sparkling_share
     - other_property_value
     - other_residential_property_secured_debt
     - other_residential_property_value
@@ -236,6 +238,7 @@ carries:
     - war_disablement_pension_assessed_rank_group
     - war_disablement_pension_certified_disablement_percent
     - wine_draught_share
+    - wine_sparkling_share
     - winter_heating_payment_esa_work_related_activity_group
     - winter_heating_payment_mortgage_interest_eligible
     - would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay
