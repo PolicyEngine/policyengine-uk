@@ -1,0 +1,24 @@
+description: >-
+  Whether Northern Ireland's regulations pay families with children back what
+  the benefit cap takes from their Housing Benefit. The payments started on
+  31 May 2016 with the cap. This series starts on 18 March 2016, when the
+  regulations were made, so that the value read on 30 April covers 2016-17.
+  SR 2022/25 leaves out 31 March 2020 to 31 January 2022, and the payments end
+  on 31 March 2028.
+values:
+  2015-01-01: false
+  2016-03-18: true
+  2020-03-31: false
+  2022-02-01: true
+  2028-04-01: false
+metadata:
+  label: Northern Ireland benefit cap payment for Housing Benefit in effect
+  unit: bool
+  period: year
+  reference:
+    - title: The Welfare Supplementary Payments Regulations (Northern Ireland) 2016, regulation 4
+      href: https://www.legislation.gov.uk/nisr/2016/178/regulation/4
+    - title: The Welfare Supplementary Payment (Extension) Regulations (Northern Ireland) 2022, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2022/25/regulation/2/made
+    - title: The Welfare Supplementary Payment (Extension) Regulations (Northern Ireland) 2025, regulation 2
+      href: https://www.legislation.gov.uk/nisr/2025/59/regulation/2/made

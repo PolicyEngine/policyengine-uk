@@ -82,10 +82,9 @@ class pension_credit_self_employment_deductions(Variable):
         # or other employment losses. SSCBA s.11 supplies the rate and
         # age-liability rules. The compulsory rate is nil from 2024-25.
         notional_class_2 = (
-            person("ni_liable", period)
+            person("ni_class_2_weeks", period)
             * class_2_liable(profit, class_2)
             * class_2.flat_rate
-            * class_2_contribution_weeks(period.start.year)
         )
         return where(
             profit > 0,
