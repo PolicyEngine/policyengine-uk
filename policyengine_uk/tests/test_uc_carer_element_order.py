@@ -373,3 +373,19 @@ def test_the_model_gives_the_allowance_to_the_one_who_can_have_the_element_too()
         assert [name for name, has in result[entitled].items() if has] == ["second"]
         assert holders(result) == ["second"]
         assert result[element] == pytest.approx(2_512.08, abs=0.01)
+
+
+@pytest.mark.parametrize("entered", [False, True])
+def test_allowance_outside_single_claim_blocks_element(entered):
+    partner = {"uc_is_ineligible_partner": True}
+    worker = {"employment_income_before_lsr": 5_000}
+    if entered:
+        partner["carers_allowance"] = 86.45 * 52
+        worker["carers_allowance"] = 0
+    people = family(worker, partner, would_claim_carers_allowance=not entered)
+    variables = ["carers_allowance", HOLDER, "uc_carer_element", "universal_credit"]
+    for result in in_every_order(people, variables, family=SAME_PERSON):
+        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
+        assert holders(result) == []
+        assert result["uc_carer_element"] == 0
+        assert result["universal_credit"] == pytest.approx(14_074.48, abs=0.02)

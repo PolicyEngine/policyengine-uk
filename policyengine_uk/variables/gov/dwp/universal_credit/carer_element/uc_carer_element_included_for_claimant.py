@@ -89,8 +89,8 @@ class uc_carer_element_included_for_claimant(Variable):
         lcwra_included = benunit("uc_LCWRA_element", period) > 0
         # SSCBA 1992 s. 70(7ZA) and (7A): for one severely disabled person, only
         # one of two people may have either Carer's Allowance or this element.
-        # s. 70(7ZC) says the same beside Carer Support Payment. So the
-        # partner with that benefit is the only one the element can be for. The
+        # Include a partner outside a reg. 3(3) single claim in this check.
+        # Only a claimant can qualify for the element above. The
         # rule began on 3 November 2015, so it applies from 2016-17 here.
         one_person = parameters(
             period
@@ -99,7 +99,7 @@ class uc_carer_element_included_for_claimant(Variable):
         carer_benefit = (
             one_person
             & same_person
-            & claimant
+            & person("is_claimant_or_partner", period)
             & person("is_entitled_to_carer_benefit", period)
         )
         order = elder_then_less_work(person, period)
