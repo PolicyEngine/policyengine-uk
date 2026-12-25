@@ -72,9 +72,13 @@ class uc_meets_administrative_earnings_threshold(Variable):
 
     def formula(person, period, parameters):
         # Before 26 September 2022: £5 or £10 a week above the personal
-        # allowance in Jobseeker's Allowance.
-        addition = threshold_rules(period, parameters).jobseekers_allowance_addition
-        allowance = parameters(period).gov.dwp.JSA.income
+        # allowance in Jobseeker's Allowance. Both are yearly amounts.
+        p = parameters(period).gov.dwp
+        threshold = (
+            p.universal_credit.work_requirements.administrative_earnings_threshold
+        )
+        addition = threshold.jobseekers_allowance_addition
+        allowance = p.JSA.income
         return meets_threshold(
             person,
             period,
