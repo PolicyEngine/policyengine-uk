@@ -1,3 +1,5 @@
+from functools import partial
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
@@ -171,14 +173,20 @@ def _tax_on_other_counted_income(
     the rest of the tax due on both, but no less than its tax without the pay
     and no more than the tax it adds on top of the pay. So where a pension has
     the personal allowance and the employer deducts tax from every pound of
-    pay, no tax is deducted twice. The tests count no ordinary rent from
-    property, interest or dividends, so this leaves their tax out.
+    pay, no tax is deducted twice.
 
-    Each amount of tax is worked out in full on the income it covers: the
+    Income Support and working-age Housing Benefit count no interest, dividends
+    or ordinary rent, only rent for letting part of the home, so this leaves the
+    tax on the rest out. Pension-age Housing Benefit counts interest, dividends
+    and rent matched to Part 2 capital of more than £10,000, and
+    ``counted_income_changes`` adds those with their tax.
+
+    Each amount of tax is worked out again on the income it covers: the
     allowances and their taper, the rate limits, the relief on pension
     contributions, the reduction for finance costs with its limits, and the
-    other reductions. Two choices the taxpayer makes once for the year stay as
-    they are: the Marriage Allowance election and the property allowance.
+    other reductions. The Marriage Allowance election stays as it is. So does
+    the choice about the property allowance, except for someone whose Part 2
+    rent is counted: it then goes with that rent. Step 7 charges are left out.
     """
     p = parameters(period).gov
     basic_income = p.contrib.ubi_center.basic_income.interactions
@@ -269,7 +277,7 @@ def _tax_on_other_counted_income(
             finance_costs,
         )
 
-        def tax_and_raised_limits(branch_person, period):
+        def tax_and_raised_limits(branch_person, period, taken_off=None):
             # A couple makes one Marriage Allowance election for the year, and
             # a landlord one choice about the property allowance. Do not let
             # them choose again because the branch leaves some income out. The
@@ -282,6 +290,13 @@ def _tax_on_other_counted_income(
                 set_model_value(branch, name, period, choice)
             if supplied_relief is not None:
                 branch.delete_arrays("property_finance_costs_relieved", period)
+            if taken_off is not None:
+                set_model_value(
+                    branch,
+                    "adjusted_net_income",
+                    period,
+                    branch_person("adjusted_net_income", period) - taken_off,
+                )
             due = _income_tax_after_reductions(branch_person, period)
             raised = at_source > 0
             if raised.any():
@@ -291,11 +306,18 @@ def _tax_on_other_counted_income(
             return due, raised
 
         due, raised = calculated_tax(person, period, inputs, tax_and_raised_limits)
-        if raised.any():
-            # Raising the limits, and taking the contribution off adjusted net
-            # income (ITA 2007 s. 58), is what a Gift Aid gift does.
+        if (at_source > 0).any():
+            # A contribution relieved at source comes off adjusted net income
+            # (ITA 2007 s. 58 Step 3), whether or not it raises a limit: FA 2004
+            # s. 192(4) asks what is taxed "apart from this section", so before
+            # that. Where it does raise them, it does what a Gift Aid gift does.
             inputs["gift_aid_grossed_up"] = gross_gift + at_source * raised
-            due, _ = calculated_tax(person, period, inputs, tax_and_raised_limits)
+            due, _ = calculated_tax(
+                person,
+                period,
+                inputs,
+                partial(tax_and_raised_limits, taken_off=at_source * ~raised),
+            )
         return due
 
     # Take two partners with reports one at a time. Under some reforms, one
