@@ -71,7 +71,8 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         "allowance (including armed forces independence payment, reg. 2), a "
         "war pension or armed forces compensation, disability living "
         "allowance, personal independence payment, carer's allowance or "
-        "carer support payment. War pensions include a widow's, widower's "
+        "carer support payment, or a claimant is entitled to Guardian's "
+        "Allowance. War pensions include a widow's, widower's "
         "or surviving civil partner's pension (GB reg. 83(1)(d) and "
         "(2)(a)(i); NI UC Regs 2016 reg. 83(1)(e) and (2)(a)(i)). "
         "A claimant is the single claimant or each "
@@ -204,8 +205,16 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
             person("is_carer_for_benefits", period),
         )
 
+        # Reg 83(1)(k) follows legal entitlement, including nil cash.
+        guardians_allowance = parameters(
+            period
+        ).gov.dwp.benefit_cap.guardians_allowance_exempt & benunit.any(
+            claimant & person("is_entitled_to_guardians_allowance", period)
+        )
+
         return (
-            esa_support_component
+            guardians_allowance
+            | esa_support_component
             | received_by(CLAIMANT_BENEFITS, claimant)
             | received_by(
                 CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS,
