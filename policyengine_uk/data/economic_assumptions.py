@@ -225,11 +225,16 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912).
+# belongs to the year its first assessment period starts (#1912). The weeks of
+# a contributory ESA award are paid once, in the year they are entered for
+# (#3566).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "esa_contrib_assessed_assessment_phase_weeks",
+        "esa_contrib_assessed_support_group_weeks",
+        "esa_contrib_assessed_work_related_group_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
