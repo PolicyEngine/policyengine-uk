@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.contributed_rent import rent_multiplier
 
 
 class rent_from_boarders_and_lodgers(Variable):
@@ -22,4 +23,4 @@ class rent_from_boarders_and_lodgers(Variable):
         head = person("is_resolved_household_head", period)
         in_head_benunit = person.benunit("benunit_contains_household_head", period)
         paid_to_head = person.household.sum(paid * ~in_head_benunit)
-        return where(head, paid_to_head, 0)
+        return where(head, paid_to_head, 0) * rent_multiplier(person, period)
