@@ -43,7 +43,9 @@ def situation(people):
 @pytest.mark.parametrize("entered", [True, False])
 def test_class_1_at_first_excluded_penny(entered):
     rng = random.Random(3127)
-    people = {f"p{i}": {} for i in range(250)}
+    people = {
+        f"p{i}": {"ni_class_1_employee": {}} if entered else {} for i in range(250)
+    }
     expected = {}
     for year, (limit, threshold, rate) in RULES.items():
         expected[year] = []
@@ -64,7 +66,7 @@ def test_class_1_at_first_excluded_penny(entered):
             }.items():
                 person.setdefault(name, {})[year] = value
             if entered:
-                person.setdefault("ni_class_1_employee", {})[year] = ni / 100
+                person["ni_class_1_employee"][year] = ni / 100
 
     sim = Simulation(situation=situation(people))
     for year, pennies in expected.items():
