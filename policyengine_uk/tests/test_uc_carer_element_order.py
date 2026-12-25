@@ -376,3 +376,60 @@ def test_pay_entered_as_employment_income_counts():
             worker == 0,
             False,
         ]
+
+
+REPORTS = {"carers_allowance_reported": 4_495.40, "would_claim_carers_allowance": True}
+LIMITED = {"uc_limited_capability_for_WRA": True}
+
+
+@pytest.mark.parametrize("ages", [(40, 35), (30, 35), (35, 35)])
+def test_with_two_limited_carers_the_one_with_the_allowance_holds_it(ages):
+    """The one LCWRA element can be included for the other (reg. 27(4)), so the
+    award keeps both: £209.34 x 12 = £2,512.08, as on main."""
+    people = family({**REPORTS, **LIMITED, "age": ages[0]}, {**LIMITED, "age": ages[1]})
+    for result in in_every_order(
+        people, [HOLDER, "uc_carer_element"], family=SAME_PERSON
+    ):
+        assert holders(result) == ["first"]
+        assert result["uc_carer_element"] == pytest.approx(2_512.08, abs=0.01)
+
+
+def test_where_either_could_have_the_allowance_the_order_does_not_decide():
+    """Both would claim, and the couple may elect either. The one without pay
+    holds the element, so the family gets the childcare in both orders. On so low
+    an income it has £1,691 of the targeted hours too, which come first, so
+    £5,893.80 - £1,691 = £4,202.80. On main it was £0 with the apprentice first."""
+    claims = {"would_claim_carers_allowance": True}
+    people = family(
+        {**claims, **APPRENTICE, "employment_income_before_lsr": 8_000}, claims, 3
+    )
+    for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_3 - 1_691, abs=0.5)
+
+
+def test_an_assumed_shared_person_takes_no_element_away():
+    """Nobody said that both care for the same child, and the default can't
+    know, so the partner keeps the element: £2,512.08, as on main."""
+    people = family({**REPORTS, **LIMITED}, {})
+    for result in in_every_order(people, [HOLDER, "uc_carer_element"]):
+        assert holders(result) == ["second"]
+        assert result["uc_carer_element"] == pytest.approx(2_512.08, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "entered",
+    [
+        {"carers_allowance": 4_495.40},
+        {"carers_allowance_pre_overlap": 4_495.40},
+        {"is_entitled_to_carer_benefit": True},
+    ],
+)
+def test_an_entered_award_counts_like_a_reported_one(entered):
+    """£0 for the partner, against £2,512.08 on main."""
+    nothing = {name: 0 for name in entered}
+    people = family({**entered, **LIMITED}, nothing)
+    for name in ("disabled", "toddler"):
+        people[name].update(nothing)
+    for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
+        assert holders(result) == []

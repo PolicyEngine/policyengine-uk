@@ -39,6 +39,25 @@ def unlimited_carer_benefit_entitlement(person, period):
     return (amounts[0] + amounts[1] > 0) | receives
 
 
+def stated_carer_benefit(person, period):
+    """Who has a carer benefit as a fact entered, not one the model chose."""
+    stated = person("carers_allowance_reported", period) > 0
+    for name in (
+        "is_entitled_to_carer_benefit",
+        "receives_carer_benefit",
+        "receives_carers_allowance",
+        "receives_carer_support_payment",
+        "carers_allowance",
+        "carer_support_payment",
+        "carers_allowance_pre_overlap",
+        "carer_support_payment_pre_overlap",
+    ):
+        supplied = supplied_input(person, name, period)
+        if supplied is not None:
+            stated = stated | (supplied > 0)
+    return stated & person("is_entitled_to_carer_benefit", period)
+
+
 def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     """One candidate award for a same-target couple, before overlap reductions.
 

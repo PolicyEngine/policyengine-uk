@@ -1,8 +1,13 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.couple_carer_award import (
+    stated_carer_benefit,
+    unlimited_carer_benefit_entitlement,
+)
 from policyengine_uk.utils.entered_pay import entered_employment_income
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.stated_heads import stated_heads
+from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
@@ -40,11 +45,18 @@ class uc_carer_element_included_for_claimant(Variable):
         "the family. One person only can have Carer's Allowance or Carer "
         "Support Payment and this element for the same severely disabled "
         "person (SSCBA 1992 s. 70(7) and (7A); reg. 29(1), (5) and (6)), so "
-        "a partner entitled to either comes before all of that. Where that "
-        "partner reports the allowance but cannot hold the element, because "
-        "the LCWRA element is included for them, nobody does. Where the "
-        "model chose who has the allowance, the couple could as well have "
-        "elected the other, so the other holds the element."
+        "a partner whose carer benefit is entered comes before all of that, "
+        "then the only partner who could have one. Where both could and "
+        "neither is entered, the couple may elect either (s. 70(7ZA)), so the "
+        "model's own choice between them doesn't count here. Where both "
+        "carers have limited capability, the LCWRA element is taken to be "
+        "included for the one without an entered carer benefit. Where the "
+        "partner with an entered carer benefit still cannot hold the carer "
+        "element, because the LCWRA element is included for them, nobody "
+        "does, if the couple is entered as caring for the same person; the "
+        "default of that input is an assumption, which takes nothing away. "
+        "A benefit held for part of the year, as in 2030-31 when the "
+        "earnings taper starts, counts for the whole year."
     )
     definition_period = YEAR
     reference = [
@@ -110,8 +122,10 @@ class uc_carer_element_included_for_claimant(Variable):
         # one LCWRA element (reg. 27(4)); in respect of whom it is included
         # matters only when it is included.
         lcwra_included = benunit("uc_LCWRA_element", period) > 0
+        partner = person("is_claimant_or_partner", period)
+        stated = partner & stated_carer_benefit(person, period)
         lcwra_rank = rank_members(
-            person, period, limited_capability, carer, *elder_then_less_work
+            person, period, limited_capability, carer, stated, *elder_then_less_work
         )
         lcwra_claimant = limited_capability & lcwra_included & (lcwra_rank == 0)
         qualifies = carer & ~lcwra_claimant
@@ -121,12 +135,15 @@ class uc_carer_element_included_for_claimant(Variable):
         same_person = benunit("partners_care_for_same_severely_disabled_person", period)
         # SSCBA 1992 s. 70(7) and (7A): one person only can have a carer benefit
         # or this element for the same severely disabled person.
-        entitled = person("is_claimant_or_partner", period) & person(
-            "is_entitled_to_carer_benefit", period
-        )
-        reported = entitled & (person("carers_allowance_reported", period) > 0)
-        partner_reports_it = benunit.any(reported) & ~entitled
+        possible = partner & unlimited_carer_benefit_entitlement(person, period)
         carer_rank = rank_members(
-            person, period, qualifies, ~entitled, *elder_then_less_work
+            person, period, qualifies, ~stated, ~possible, *elder_then_less_work
         )
-        return qualifies & (~same_person | ((carer_rank == 0) & ~partner_reports_it))
+        same_person_entered = (
+            supplied_input(
+                benunit, "partners_care_for_same_severely_disabled_person", period
+            )
+            is not None
+        )
+        kept_from_partner = same_person_entered & benunit.any(stated) & ~stated
+        return qualifies & (~same_person | ((carer_rank == 0) & ~kept_from_partner))
