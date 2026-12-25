@@ -149,6 +149,16 @@ def has_paid_carer(
     # carer outside the home. Include stated unlisted awards in the matching.
     carers = receives | element
     targets = attributed & ~award_stopped
+    # Where several assignments are equally full, facts decide between them: a
+    # couple who claim the reduction, another couple, then the eldest. People of
+    # the same age are told apart by what they receive and what is stated for
+    # them, then by who heads the household, and only then by their identifier.
+    couple = person("is_claimant_or_partner", period) & person.benunit(
+        "is_couple", period
+    )
+    claims = couple & person.benunit("council_tax_reduction_claimant_benunit", period)
+    age = person("age", period)
+    head = person("is_resolved_household_head", period)
     household = person.household.reference_entity.members_entity_id
     homes = {}
     for i in np.flatnonzero(
@@ -162,21 +172,37 @@ def has_paid_carer(
             if targets[i]
         }
         paid = {i: awards[i] for i in members if carers[i]}
-        for i, carer in _match_carers(wanted, paid, listed, person.ids).items():
+        order = {
+            i: (
+                not claims[i],
+                not couple[i],
+                -age[i],
+                targets[i],
+                int(stated[i]),
+                int(awards[i]) if carers[i] else -1,
+                not head[i],
+                str(person.ids[i]),
+            )
+            for i in members
+        }
+        for i, carer in _match_carers(wanted, paid, listed, order).items():
             if wanted[i] is None:
                 result[i] = listed[carer]
     return result
 
 
-def _match_carers(wanted, paid, listed, ids):
+def _match_carers(wanted, paid, listed, order):
     """Match named people to distinct carers in one home.
 
     Match stated types first. Each successful search adds one person without
     dropping any earlier match, moving carers along an augmenting path if
-    needed. This maximises stated matches, then total matches. Prefer listed
-    awards for unspecified care and break ties by stable person ID.
+    needed. This maximises stated matches, then total matches. Try listed
+    awards first for unspecified care, and take people in ``order``. Someone
+    placed early can be moved to another carer to make room for a later person,
+    so between a couple and a resident who are both named, a listed award tends
+    to go to the resident.
     """
-    carers = sorted(paid, key=lambda i: (not listed[i], str(ids[i])))
+    carers = sorted(paid, key=lambda i: (not listed[i], order[i]))
     assigned = {}
 
     def place(target, seen):
@@ -191,6 +217,6 @@ def _match_carers(wanted, paid, listed, ids):
                 return True
         return False
 
-    for target in sorted(wanted, key=lambda i: (wanted[i] is None, str(ids[i]))):
+    for target in sorted(wanted, key=lambda i: (wanted[i] is None, order[i])):
         place(target, set())
     return {target: carer for carer, target in assigned.items()}
