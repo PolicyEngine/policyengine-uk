@@ -1,0 +1,14 @@
+description: Council Tax Reduction disregards this weekly amount of a student's loan where the applicant has no award of Universal Credit.
+values:
+  2013-04-01: 10
+metadata:
+  period: week
+  unit: currency-GBP
+  label: council tax reduction student loan disregard
+  reference:
+    - title: Council Tax Reduction England default scheme, paragraph 81(2)
+      href: https://www.legislation.gov.uk/uksi/2012/2886/schedule/paragraph/81
+    - title: Council Tax Reduction Wales prescribed working-age scheme, Schedule 11 paragraph 9(2)
+      href: https://www.legislation.gov.uk/wsi/2013/3029/schedule/11
+    - title: Council Tax Reduction Scotland working-age regulation 59(3) (to 31 March 2022)
+      href: https://www.legislation.gov.uk/ssi/2012/303/regulation/59/2022-03-31
