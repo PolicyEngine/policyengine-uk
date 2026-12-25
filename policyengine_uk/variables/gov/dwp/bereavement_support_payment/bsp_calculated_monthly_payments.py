@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_input_periods,
 )
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 
 
 class bsp_calculated_monthly_payments(Variable):
@@ -38,6 +39,11 @@ class bsp_calculated_monthly_payments(Variable):
             & (previous <= p.maximum_instalments)
             & (standard + higher <= p.maximum_instalments - previous)
         )
+        for name in names:
+            # A household given none for this year reads its own earlier one.
+            others = people_not_given(person.simulation, name, period)
+            if others is not None:
+                valid = valid & ~others
         amount = (
             standard * p.standard_monthly_payment + higher * p.higher_monthly_payment
         )
