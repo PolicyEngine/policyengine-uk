@@ -85,6 +85,7 @@ carries:
     - council_tax_resident_interest
     - defined_benefit_pension_share
     - directly_held_shares
+    - disability_benefit_first_awarded_during_hospital_stay
     - disabled_students_allowance_receives_equivalent_support
     - dla_m_category
     - dla_sc_category
@@ -423,6 +424,7 @@ carries:
     - student_loans
     - sublet_income
     - transport_consumption
+    - unclaimed_state_pension
     - universal_credit_reported
     - war_widows_pension_reported
     - water_and_sewerage_charges
