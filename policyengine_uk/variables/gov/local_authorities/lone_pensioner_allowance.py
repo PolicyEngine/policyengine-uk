@@ -46,7 +46,8 @@ class lone_pensioner_allowance(Variable):
             household("domestic_rates", period)
             - household("domestic_rates_disabled_persons_allowance", period)
             - add(household, period, ["universal_credit_rate_relief_above_report"])
-            - household("council_tax_reduction", period),
+            - household("council_tax_reduction", period)
+            - add(household, period, ["domestic_rates_support_removed"]),
             0,
         )
         return where(in_northern_ireland & lives_alone, chargeable * p.rate, 0)

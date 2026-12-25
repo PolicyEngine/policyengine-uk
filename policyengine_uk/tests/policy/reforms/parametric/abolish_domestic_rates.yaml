@@ -21,9 +21,9 @@
 #
 # The next two give the 30,000 earner a bill of 960, a reported rate rebate of
 # 360 and a reported Council Tax Benefit of 240. The model pays the 240 and not
-# the 360. The switch changes neither:
-#   net income          25,119.60 - 960 + 240 = 24,399.60, then 25,359.60
-#   government balance   8,630.40 + 960 - 240 =  9,350.40, then  8,390.40
+# the 360. The switch removes the 240:
+#   net income          25,119.60 - 960 + 240 = 24,399.60, then 25,119.60
+#   government balance   8,630.40 + 960 - 240 =  9,350.40, then  8,630.40
 #
 # The last two hold a 75-year-old living alone who earns 30,000 and has a bill
 # of 1,200. Lone Pensioner Allowance takes off 20%, so 960 is left, and the
@@ -270,7 +270,7 @@
     household_net_income: 24_399.60
     gov_balance: 9_350.40
 
-- name: Abolishing domestic rates leaves the reported Council Tax Benefit as it is
+- name: Abolishing domestic rates removes reported support towards rates
   period: 2025
   absolute_error_margin: 0.02
   input:
@@ -294,9 +294,9 @@
         tv_licence: 0
   output:
     housing_benefit: 0
-    council_tax_benefit: 240
-    household_net_income: 25_359.60
-    gov_balance: 8_390.40
+    council_tax_benefit: 0
+    household_net_income: 25_119.60
+    gov_balance: 8_630.40
 
 - name: A lone pensioner pays the domestic rates bill after the allowance
   period: 2025

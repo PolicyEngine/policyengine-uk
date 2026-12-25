@@ -57,4 +57,7 @@ class council_tax_reduction_claimant_benunit(Variable):
         applicant_or_partner = person(
             "is_council_tax_reduction_applicant_or_partner", period
         )
-        return benunit.any(liable & applicant_or_partner & ~excluded_student)
+        # A reported NI rates claim can belong to a joint owner without rent.
+        return benunit.any(liable & applicant_or_partner & ~excluded_student) | (
+            benunit("domestic_rates_support_removed", period) > 0
+        )

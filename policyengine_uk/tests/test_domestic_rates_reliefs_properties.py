@@ -361,3 +361,42 @@ def test_rate_relief_bounds(ages, steps, bill, year):
     entitled = simulation.calculate("is_uc_entitled", year)
     np.testing.assert_allclose(after[~entitled], bill, atol=0.01)
     assert (np.diff(after[entitled]) >= -0.02).all()
+
+
+def check_abolition(inputs, gain, support):
+    for home in inputs["households"].values():
+        home["tv_licence"] = {2025: 0}
+        home["winter_fuel_allowance"] = {2025: 0}
+    off = Simulation(situation=inputs)
+    on = Simulation(
+        situation=inputs, reform={"gov.contrib.abolish_domestic_rates": True}
+    )
+    for name, expected in [
+        ("household_net_income", gain),
+        ("hbai_household_net_income_before_reset_to_zero", gain),
+        ("gov_balance", -gain),
+        ("household_benefits", -support),
+        ("gov_spending", -support),
+        ("household_tax", -gain - support),
+        ("pre_budget_change_household_tax", -gain - support),
+        ("gov_tax", -gain - support),
+    ]:
+        before = off.calculate(name, 2025)
+        after = on.calculate(name, 2025)
+        np.testing.assert_allclose(after - before, expected, atol=0.02, err_msg=name)
+    return off
+
+
+@pytest.mark.parametrize(
+    "ages,report,gain,removed",
+    [
+        ([35, 10], 300, 0, 300),  # UC covers the entire bill.
+        ([75], 1200, 0, 1200),
+        ([75], 600, 480, 600),  # 80% of the unsupported 600.
+        ([75], 0, 960, 0),
+        ([75], 1500, 0, 1200),  # Keep the excess.
+    ],
+)
+def test_abolition_removes_only_rates_support(ages, report, gain, removed):
+    inputs = on_universal_credit(2025, [dict(ages=ages, reported=report)])
+    check_abolition(inputs, gain, removed)

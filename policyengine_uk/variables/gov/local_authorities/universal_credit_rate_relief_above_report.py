@@ -17,6 +17,7 @@ class universal_credit_rate_relief_above_report(Variable):
     def formula(benunit, period, parameters):
         return max_(
             benunit("universal_credit_rate_relief", period)
-            - benunit("council_tax_benefit", period),
+            - benunit("council_tax_benefit", period)
+            - benunit("domestic_rates_support_removed", period),
             0,
         )

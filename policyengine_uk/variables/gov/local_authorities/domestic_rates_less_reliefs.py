@@ -41,5 +41,9 @@ class domestic_rates_less_reliefs(Variable):
         )
         # Reliefs and reported support together never exceed the bill. A bill
         # of nothing or less stays as supplied.
-        unsupported = max_(bill - household("council_tax_reduction", period), 0)
+        # Keep the pre-abolition bill available under the switch.
+        reported = household("council_tax_reduction", period) + add(
+            household, period, ["domestic_rates_support_removed"]
+        )
+        unsupported = max_(bill - reported, 0)
         return bill - min_(reliefs, unsupported)
