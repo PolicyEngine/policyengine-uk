@@ -6,7 +6,8 @@ does not deduct the surcharge, so the test does not depend on its own result.
 
 A reform that removes the surcharge itself leaves nothing to defer.
 
-Both limits hold to the penny, however many amounts make up the total.
+The penny checks cover selected combinations of income and savings.
+Share reconciliation and calculated household income can retain rounding errors.
 """
 
 import random

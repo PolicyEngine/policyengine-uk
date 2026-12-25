@@ -1,4 +1,4 @@
-"""The surcharge deferral's two limits hold to the penny, reforms included.
+"""Check selected income and capital boundaries in whole pence under reforms.
 
 ``RULES`` works out total income and capital again in whole pence, from the
 amounts entered, with nothing taken from the model. Couples are drawn whose
