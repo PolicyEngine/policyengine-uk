@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
-from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.employee_ni import employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 
@@ -34,8 +34,8 @@ class carers_allowance_earnings(Variable):
         "Until 6 April 2024 reg. 14(2)(a) also deducted the Class 2 "
         "contributions payable on the chargeable profit; that paragraph was "
         "omitted with compulsory Class 2, whose flat rate is nil from "
-        "2024-25. Class 2 uses ni_liable's annual approximation of the "
-        "exemption after the week State Pension age is reached. Class 4 uses "
+        "2024-25. Class 2 counts the weeks up to the one in which State "
+        "Pension age is reached (ni_class_2_weeks). Class 4 uses "
         "ni_class_4_liable: reaching State Pension age during the tax year "
         "leaves that year's contributions payable.\n\n"
         "Not modelled: the deduction for care charges (Schedule 3, up to half "
@@ -174,10 +174,9 @@ def earnings_components(person, period, parameters, *, weekly=False):
     # allowances. The flat rate is nil from 2024-25.
     class_2 = p.national_insurance.class_2
     trading_class_2 = (
-        person("ni_liable", period)
+        person("ni_class_2_weeks", period)
         * class_2_liable(profit, class_2)
         * np.float64(class_2.flat_rate)
-        * class_2_contribution_weeks(period.start.year)
     )
 
     # Regs. 10(4)(b) and 13(1)(b)(ii), (4)(c) and (10)(b): one half of
