@@ -15,7 +15,8 @@ Scotland's working-age Council Tax Reduction route pays (SSI 2021/249 regs 13,
 Universal Credit child element) above the £10,680.80 applicable amount.
 
 The Scottish lone parent receives Best Start Grant's Early Learning Payment
-and 52 weeks of Best Start Foods from the model's 2024-25 coverage. The
+(£294.70 in 2023) and, from the model's 2024-25 coverage, 52 weeks of Best
+Start Foods. The
 Scottish pensioner qualifies for Winter Heating Payment through Pension
 Credit. These additions use their full rates under baseline and council tax
 abolition. The uprating and combined reforms scale them by 1.15 and 1.04,
@@ -228,8 +229,8 @@ EXPECTED = {
     ("baseline", 2023, "pensioner_couple"): (2259.0, 22177.880859375, 19918.880859375),
     ("baseline", 2023, "scottish_lone_parent"): (
         1259.0,
-        14866.3603515625,
-        22607.359375,
+        15161.060546875,
+        22902.060546875,
     ),
     ("baseline", 2023, "welsh_working_family"): (
         14074.208984375,
@@ -404,8 +405,8 @@ EXPECTED = {
     ("abolish_council_tax", 2023, "pensioner_couple"): (159.0, 20701.0, 20542.0),
     ("abolish_council_tax", 2023, "scottish_lone_parent"): (
         159.0,
-        14060.240234375,
-        22901.240234375,
+        14354.9404296875,
+        23195.94140625,
     ),
     ("abolish_council_tax", 2023, "welsh_working_family"): (
         12274.208984375,
@@ -652,8 +653,8 @@ EXPECTED = {
     ("uprating", 2023, "pensioner_couple"): (2259.0, 23504.5625, 21245.5625),
     ("uprating", 2023, "scottish_lone_parent"): (
         1259.0,
-        17096.314453125,
-        24837.314453125,
+        17435.21875,
+        25176.21875,
     ),
     ("uprating", 2023, "welsh_working_family"): (
         14074.208984375,
@@ -844,8 +845,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2023, "scottish_lone_parent"): (
         159.0,
-        18782.650390625,
-        27623.650390625,
+        19089.138671875,
+        27930.138671875,
     ),
     ("abolish_uprating_basic_income", 2023, "welsh_working_family"): (
         12274.208984375,
