@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 
 DECISION = (
@@ -138,9 +139,19 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     """Evaluate a person variable or function on a branch with replaced inputs.
 
     Inputs that remove all of a person's employed earnings also remove their
-    Payroll Giving donation.
+    Payroll Giving donation. Everyone keeps the Scottish carers' supplements
+    they get. Without this, a carer whose pay is over the Carer's Allowance
+    limit would be taxed, with the pay removed, on one that nobody pays them.
     """
     inputs = without_unpaid_payroll_giving(simulation, period, inputs)
+    person = simulation.populations["person"]
+    inputs = {
+        **{
+            benefit: person(benefit, period)
+            for benefit in TAXED_BUT_NOT_COUNTED_BENEFITS
+        },
+        **inputs,
+    }
     # Core uses the branch name in filenames when it spills arrays to disk.
     name = "means_test_adjusted_inputs"
     # Reusing an ancestor's name can hide a nearer override of the same input.
