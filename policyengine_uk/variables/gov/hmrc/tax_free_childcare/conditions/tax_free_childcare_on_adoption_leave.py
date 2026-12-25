@@ -10,7 +10,9 @@ class tax_free_childcare_on_adoption_leave(Variable):
         "satisfies the Tax-Free Childcare work or minimum-income conditions. "
         "Use tax_free_childcare_qualifying_temporary_absence for regulation "
         "12 treatment only when its prior-work and applicable child/account "
-        "conditions are satisfied; they are not inferred from this fact."
+        "conditions are satisfied; they are not inferred from this fact. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False

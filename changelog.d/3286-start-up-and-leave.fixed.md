@@ -1,0 +1,1 @@
+Stop a business start-up period, an adopter's first year or leave from work entered for one year from raising Universal Credit, Tax-Free Childcare or England's free hours for working parents in every later year.
