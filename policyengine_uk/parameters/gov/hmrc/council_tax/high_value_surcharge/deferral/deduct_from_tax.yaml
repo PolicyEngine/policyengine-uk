@@ -1,0 +1,17 @@
+description: >
+  Whether to take the deferred amount out of the High Value Council Tax
+  Surcharge that the household pays in the year. When false, the surcharge is
+  the amount owed for the year, deferred or not, because a deferred charge is
+  still a debt secured on the home. When true, the surcharge, household tax,
+  government tax revenue and household net income count only what is paid in
+  the year. The model does not count deferred charges when they are later
+  repaid.
+values:
+  0001-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Deduct deferred High Value Council Tax Surcharge from tax in the year
+  reference:
+    - title: "High Value Council Tax Surcharge: Summary of Responses and Government response (28 October 2026), section 4"
+      href: https://www.gov.uk/government/consultations/high-value-council-tax-surcharge/outcome/high-value-council-tax-surcharge-summary-of-responses-and-government-response#supporting-those-with-limited-ability-to-pay
