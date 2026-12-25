@@ -15,6 +15,7 @@ values:
   # nil by an overlapping benefit still counts.
   2015-09-01:
     - incapacity_benefit  # (i) and (iii): incapacity benefit and long-term incapacity benefit
+    - sda_pre_overlap  # entitlement before overlapping benefits
     - sda  # (ii): severe disablement allowance
     - carers_allowance_pre_overlap  # (iv): entitlement to carer's allowance before overlapping benefits
     - receives_carers_allowance  # (iv): carer's allowance supplied as received
@@ -40,4 +41,5 @@ values:
     - esa_contrib  # 11A(1)(e): employment and support allowance (contribution-based)
     - claimant_or_partner_esa_income  # 11A(1)(e): employment and support allowance (income-related)
     - incapacity_benefit  # 11A(1)(f)-(g): long-term, short-term and transitional incapacity benefit
+    - sda_pre_overlap  # entitlement before overlapping benefits
     - sda  # 11A(1)(h): severe disablement allowance

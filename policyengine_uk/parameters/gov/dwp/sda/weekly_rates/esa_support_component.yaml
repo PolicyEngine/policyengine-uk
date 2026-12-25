@@ -1,0 +1,21 @@
+description: Contributory ESA support component used to estimate weeks of overlap with Severe Disablement Allowance.
+metadata:
+  label: Contributory ESA support component for SDA overlap
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: Contributory ESA support component
+      href: https://www.legislation.gov.uk/uksi/2008/794/schedule/4
+values:
+  2015-04-01: 36.200
+  2017-04-01: 36.550
+  2018-04-01: 37.650
+  2019-04-01: 38.550
+  2020-04-01: 39.200
+  2021-04-01: 39.400
+  2022-04-01: 40.600
+  2023-04-01: 44.700
+  2024-04-01: 47.700
+  2025-04-01: 48.500
+  2026-04-01: 50.350

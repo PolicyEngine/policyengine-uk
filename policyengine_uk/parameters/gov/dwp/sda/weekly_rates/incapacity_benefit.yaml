@@ -1,0 +1,23 @@
+description: Incapacity Benefit upper estimate used to estimate weeks of overlap with Severe Disablement Allowance.
+metadata:
+  label: Incapacity Benefit upper estimate for SDA overlap
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: Incapacity Benefit upper estimate
+      href: https://www.legislation.gov.uk/ukpga/1992/4/schedule/4
+# Modelling bound, 2.5 times each year's published maximum SDA (SSCBA
+# 1992 Schedule 4 Part III), independent of reforms to the SDA parameter.
+values:
+  2015-04-01: 214.500
+  2017-04-01: 216.625
+  2018-04-01: 223.125
+  2019-04-01: 228.500
+  2020-04-01: 232.375
+  2021-04-01: 233.500
+  2022-04-01: 240.750
+  2023-04-01: 265.000
+  2024-04-01: 282.750
+  2025-04-01: 287.500
+  2026-04-01: 298.375

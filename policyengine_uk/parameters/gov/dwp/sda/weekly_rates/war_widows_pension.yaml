@@ -1,0 +1,23 @@
+description: War widow's pension upper estimate used to estimate weeks of overlap with Severe Disablement Allowance.
+metadata:
+  label: War widow's pension upper estimate for SDA overlap
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: War widow's pension upper estimate
+      href: https://www.legislation.gov.uk/uksi/2006/606/schedule/2
+# Modelling bound, 3 times each year's published maximum SDA (SSCBA
+# 1992 Schedule 4 Part III), independent of reforms to the SDA parameter.
+values:
+  2015-04-01: 257.400
+  2017-04-01: 259.950
+  2018-04-01: 267.750
+  2019-04-01: 274.200
+  2020-04-01: 278.850
+  2021-04-01: 280.200
+  2022-04-01: 288.900
+  2023-04-01: 318.000
+  2024-04-01: 339.300
+  2025-04-01: 345.000
+  2026-04-01: 358.050

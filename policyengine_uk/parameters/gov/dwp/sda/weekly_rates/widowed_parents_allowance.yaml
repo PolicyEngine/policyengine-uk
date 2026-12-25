@@ -1,0 +1,21 @@
+description: Widowed Parent's Allowance basic rate used to estimate weeks of overlap with Severe Disablement Allowance.
+metadata:
+  label: Widowed Parent's Allowance basic rate for SDA overlap
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+    - title: Widowed Parent's Allowance basic rate
+      href: https://www.legislation.gov.uk/uksi/2010/2818
+values:
+  2015-04-01: 112.550
+  2017-04-01: 113.700
+  2018-04-01: 117.100
+  2019-04-01: 119.900
+  2020-04-01: 121.950
+  2021-04-01: 122.550
+  2022-04-01: 126.350
+  2023-04-01: 139.100
+  2024-04-01: 148.400
+  2025-04-01: 150.900
+  2026-04-01: 156.650
