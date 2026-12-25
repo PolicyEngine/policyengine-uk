@@ -150,8 +150,7 @@ def _record_omissions(population, entities, builder, names):
                             f"{name} for {entity_id} is given for {when}, "
                             f"which is stored as {key}. Core then discards "
                             f"the amounts on earlier rows for {key}. "
-                            f"Give all rows of {name} for {key} in the "
-                            "same form."
+                            f"Use {key} as the period for every row of {name}."
                         )
                     rows = supplied.get(str(when), set())
                     rows.add(row)
