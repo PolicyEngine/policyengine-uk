@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
+    legacy_national_insurance,
+)
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
@@ -157,10 +160,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "Westminster uses "
         "council_tax_reduction_scotland_self_employment_deductions, which "
         "allows the same. Other families on the legacy calculation "
-        "deduct the adjusted tax floored at nil and all their National "
-        "Insurance, except that Oxford deducts no voluntary Class 3 where "
-        "the applicant has no Universal Credit (its paragraph 18 lists only "
-        "Class 1). For profit, Oxford's Annex 5 deducts appropriate income "
+        "deduct the adjusted tax floored at nil and their National "
+        "Insurance other than voluntary Class 3, which no scheme deducts. "
+        "For profit, Oxford's Annex 5 deducts appropriate income "
         "tax and National Insurance without saying how to work them out, so "
         "the formula deducts those charged. "
         "With an award of Universal Credit, those schemes do "
@@ -271,15 +273,11 @@ class council_tax_reduction_tax_deduction(Variable):
                     estimated = where(use_report, estimated - wage_tax, estimated)
                     payroll = total(where(use_report, reported, 0))
             deductible_tax = total(estimated) - uncounted_rent_tax
-            contributions = total(person("national_insurance", period))
+            # The schemes take Class 1 off pay and Classes 2 and 4 off profit
+            # (SI 2012/2886 Sch paras 52(3) and 62; Oxford para 18), and none
+            # takes voluntary Class 3 contributions off any income.
+            contributions = total(legacy_national_insurance(person, period))
             area = benunit.household("local_authority", period)
-            # Oxford para 18 takes only Class 1 off pay, and nothing in the
-            # scheme takes voluntary Class 3 off other income.
-            contributions = where(
-                is_oxford_working_age(area, country, pensioner) & ~has_universal_credit,
-                contributions - total(person("ni_class_3", period)),
-                contributions,
-            )
             areas, _ = london_disregard_schemes(benunit, period, parameters)
             westminster = is_westminster_working_age(area, country, pensioner)
             london = (np.logical_or.reduce(areas) | westminster) & ~has_universal_credit
