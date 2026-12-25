@@ -1,0 +1,34 @@
+# ITA 2007 ss.35, 58 and 414. Gross Gift Aid is cash divided by 0.8.
+- name: Without dividends adjusted income of 50,099.9975 is below the first 1 percent step
+  period: 2015
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_100.01, gift_aid: 0.01}
+      partner: {age: 38}
+      child: {age: 7}
+    benunit:
+      members: [parent, partner, child]
+      is_married: true
+      child_benefit: 1_100
+    household:
+      members: [parent, partner, child]
+      country: ENGLAND
+  output:
+    CB_HITC: [0, 0, 0]
+
+- name: Without dividends adjusted income of 100,001.995 leaves the full allowance
+  period: 2015
+  input:
+    people:
+      parent: {age: 40, employment_income: 100_002.02, gift_aid: 0.02}
+      partner: {age: 38}
+      child: {age: 7}
+    benunit:
+      members: [parent, partner, child]
+      is_married: true
+      child_benefit: 1_100
+    household:
+      members: [parent, partner, child]
+      country: ENGLAND
+  output:
+    personal_allowance: [10_600, 10_600, 10_600]
