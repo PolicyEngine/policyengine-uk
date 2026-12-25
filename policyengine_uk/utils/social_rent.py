@@ -1,0 +1,116 @@
+"""Social sector size criteria, before non-dependant deductions."""
+
+import numpy as np
+
+from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import child_bedrooms
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    household_total_over_families,
+)
+
+
+def joint_hb_bedrooms(benunit, period, parameters, tenants):
+    """B13(5)-(9) counts the whole dwelling before apportionment.
+
+    Adding private entitlements would omit cross-family child sharing and
+    count shared non-dependants more than once.
+    """
+    person = benunit.members
+
+    def total(values):
+        return benunit.max(person.household.sum(values))
+
+    age = person("age", period)
+    partner = person("is_claimant_or_partner", period)
+    couple = partner & person.benunit("is_couple", period)
+    separate = person.benunit.any(
+        person("is_member_of_couple_who_cannot_share_bedroom", period)
+    )
+    adults = total(age >= 16) - total(couple & ~separate) / 2
+    placed = person("is_child_or_young_person_placed_with_family", period)
+    child = (age < 16) & ~(placed & benunit.project(tenants))
+    own = person("is_child_who_cannot_share_bedroom", period)
+    sharing = child & ~own
+    young = age < 10
+    male = person("is_male", period)
+    children = total(child & own) + child_bedrooms(
+        total(sharing & young & male),
+        total(sharing & ~young & male),
+        total(sharing & young & ~male),
+        total(sharing & ~young & ~male),
+    )
+    carers = household_total_over_families(
+        benunit,
+        benunit("is_housing_benefit_qualifying_parent_or_carer", period),
+        tenants,
+    )
+    care = person("meets_lha_overnight_care_condition", period)
+    liable_partner = partner & benunit.project(tenants)
+    # Since April 2017, one room for the claimant's group and one for
+    # the other joint tenants. Previously one per qualifying couple/unit.
+    tenant_care = benunit.any(care & liable_partner)
+    care_rooms = household_total_over_families(benunit, tenant_care, tenants)
+    if parameters(period).gov.dwp.LHA.overnight_care_beyond_claimant:
+        care_rooms = (care_rooms > tenant_care).astype(int) + (
+            tenant_care | (total(care & ~liable_partner) > 0)
+        )
+    return adults + children + carers + care_rooms
+
+
+def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
+    """Return UC rent in pounds or HB rent in pence, in the caller's units."""
+    rooms = benunit.household("num_bedrooms", period)
+    affected = social & (rooms > 0) & (rent > 0)
+    if not affected.any():
+        return rent
+
+    p = parameters(period).gov.dwp.social_rent
+    country = benunit.household("country", period)
+    ni = country == country.possible_values.NORTHERN_IRELAND
+    affected &= ~benunit("is_shared_ownership_tenancy", period)
+    if p.sanctuary_exemption:
+        affected &= ~benunit("meets_sanctuary_scheme_exemption", period)
+
+    person = benunit.members
+    liable = person("is_liable_for_household_rent", period)
+    tenants = benunit.any(liable) | (benunit("share_of_household_rent", period) > 0)
+    joint = household_total_over_families(benunit, 1, tenants) > 1
+    if uc:
+        # Sch 4 para 35(4) apportions the full bill when someone outside
+        # the listed persons is liable. Only 34 and 35(3) invoke 36.
+        listed = person("is_claimant_or_partner", period) | person(
+            "is_child_or_qualifying_young_person_for_universal_credit", period
+        )
+        affected &= np.where(ni, p.ni_uc_uncompensated, p.uc_in_force)
+        affected &= ~joint & ~benunit.any(liable & ~listed)
+        allowed = benunit("LHA_allowed_bedrooms", period)
+    else:
+        # A13(2)(d) applies even on a working-age mixed-age claim.
+        pension_age = person("has_attained_state_pension_credit_qualifying_age", period)
+        mobile = benunit.household("accommodation_type", period)
+        affected &= (~ni | p.ni_hb_uncompensated) & ~benunit.any(
+            person("is_claimant_or_partner", period) & pension_age
+        )
+        affected &= mobile != mobile.possible_values.MOBILE
+        affected &= ~benunit("in_specified_or_temporary_accommodation", period)
+        allowed = benunit("housing_benefit_LHA_allowed_bedrooms", period)
+        if (affected & joint).any():
+            allowed = np.where(
+                joint, joint_hb_bedrooms(benunit, period, parameters, tenants), allowed
+            )
+
+    # Apply the same percentage to each HB rent share without intermediate
+    # rounding. Neither benefit uses the private four-bedroom ceiling here.
+    spare = rooms - allowed
+    rate = np.where(spare == 1, p.one_spare, p.two_or_more_spare)
+    reduced = rent * (1 - rate)
+    if not uc:
+        protected = exact_pence(
+            benunit("housing_benefit_protected_social_rent", period)
+        )
+        reduced = np.maximum(reduced, protected)
+    # Keep the original precision for the subsequent UC contribution,
+    # including in batches containing unreported and private rents.
+    return np.where(affected & (spare > 0), reduced, rent).astype(
+        rent.dtype, copy=False
+    )
