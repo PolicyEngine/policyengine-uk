@@ -26,6 +26,47 @@
     # 2 x 0.5 x 783 + 9,512 = 10,295.
     firm_unfair_dismissal_basic_award: [10_295]
 
+- name: Case 2b, the Northern Ireland four-week floor lifts short basic awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # Two employees aged 22 to 40, dismissed without the statutory procedure.
+    # One year of service gives 1 week and two years give 2 weeks, so the
+    # shortfalls to four weeks are 3 + 2 = 5. Pay is over the cap in the first
+    # firm and under it in the second.
+    firm_region: [NORTHERN_IRELAND, NORTHERN_IRELAND]
+    firm_unfair_dismissal_service_years_22_to_40: [3, 3]
+    firm_unfair_dismissal_weekly_pay: [1_000, 500]
+    firm_unfair_dismissal_ni_procedure_floor_shortfall_weeks: [5, 5]
+  output:
+    # Two awards of four weeks: 8 x 783 = 6,264 and 8 x 500 = 4,000.
+    firm_unfair_dismissal_basic_award: [6_264, 4_000]
+    firm_penalties_and_awards: [6_264, 4_000]
+
+- name: Case 2c, no four-week floor in Great Britain, and none in Northern Ireland by default.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON, SCOTLAND, WALES, NORTHERN_IRELAND]
+    firm_unfair_dismissal_service_years_22_to_40: [3, 3, 0, 3]
+    firm_unfair_dismissal_weekly_pay: [1_000, 1_000, 1_000, 1_000]
+    firm_unfair_dismissal_ni_procedure_floor_shortfall_weeks: [5, 5, 5, 0]
+  output:
+    # 3 x 751 = 2,253 in Great Britain; 0; 3 x 783 = 2,349 in Northern Ireland.
+    firm_unfair_dismissal_basic_award: [2_253, 2_253, 0, 2_349]
+
+- name: Case 2d, the four-week floor uses the 2025-26 week's pay limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_unfair_dismissal_service_years_22_to_40: [1]
+    firm_unfair_dismissal_weekly_pay: [900]
+    firm_unfair_dismissal_ni_procedure_floor_shortfall_weeks: [3]
+  output:
+    # 4 x 749 = 2,996.
+    firm_unfair_dismissal_basic_award: [2_996]
+
 - name: Case 3, redundancy inputs alone give no basic award.
   period: 2026
   absolute_error_margin: 0.01
