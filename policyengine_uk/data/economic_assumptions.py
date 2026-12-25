@@ -924,7 +924,9 @@ def uprate_residential_property(
         )
         current_year.household[asset] = observed * ratio
     # The surcharge must project its thresholds from the same observation.
-    current_year._residential_property_source_year = int(previous_year.time_period)
+    current_year.household.attrs["residential_property_source_year"] = int(
+        previous_year.time_period
+    )
     return current_year
 
 

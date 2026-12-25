@@ -44,13 +44,13 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
     if latest:
         years = getattr(simulation.dataset, "datasets", {})
         projection = years.get(latest.start.year)
-        source = getattr(projection, "_residential_property_source_year", None)
-        if source is not None and value_name in projection.household:
+        table = projection.household if projection is not None else None
+        if table is not None and value_name in table:
+            source = table.attrs.get("residential_property_source_year")
             # A later set_input can replace even a projected year. Compare in
             # the same household order as the simulation's dataset loader.
-            table = projection.household
             order = np.argsort(table["household_id"].to_numpy())
-            if np.array_equal(
+            if source is not None and np.array_equal(
                 holder.get_array(latest, simulation.branch_name),
                 table[value_name].to_numpy()[order],
             ):
