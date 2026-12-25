@@ -36,16 +36,24 @@ def _use_losses(person, period, total, for_any_trade):
     """
     own = person("ni_class_4_trading_loss", period)
     profits = person("ni_class_4_profits_before_losses", period)
+    pooled = np.minimum(own + total, profits)
     if for_any_trade is None:
-        return np.minimum(own + total, profits), None
+        return pooled, None
+    carried = person("carried_interest_profits", period)
+    others = np.maximum(profits - carried, 0)
     deducted = person("trade_loss_relief_against_general_income", period)
-    own_for_any = np.clip(deducted, 0, np.maximum(own, 0))
-    any_trade = for_any_trade + own_for_any
-    same_trade = (total - for_any_trade) + (own - own_for_any)
-    others = np.maximum(profits - person("carried_interest_profits", period), 0)
-    same_trade_used = np.minimum(same_trade, others)
-    relief = np.minimum(same_trade_used + any_trade, profits)
-    return relief, any_trade - (relief - same_trade_used)
+    own_deducted = np.clip(deducted, 0, np.maximum(own, 0))
+    # First, losses carried forward against their own trade (ITA 2007 s. 83(4)).
+    same_trade = np.minimum(total - for_any_trade, others)
+    # Then what was deducted for Income Tax, against any trade: carried interest
+    # first, as other losses can reduce the rest.
+    available = for_any_trade + own_deducted
+    any_trade = np.minimum(available, profits - same_trade)
+    others_left = others - same_trade - np.maximum(any_trade - carried, 0)
+    # Last, the rest of the year's own loss, against the trade that made it.
+    own_rest = np.minimum(own - own_deducted, np.maximum(others_left, 0))
+    relief = np.where(carried > 0, same_trade + any_trade + own_rest, pooled)
+    return relief, available - any_trade
 
 
 def _opening_balance(person, period, split):

@@ -191,11 +191,12 @@ def test_earlier_trading_losses_do_not_reduce_its_class_4():
 def test_a_loss_set_against_wages_reduces_its_class_4_later():
     """SSCBA 1992 Sch. 2 para. 3(4)(b): "any relevant trade"."""
 
-    def class_4(wages_2025, supplied=None):
+    def class_4(wages_2025, supplied=None, profit=0, loss=30_000):
         person = {
             "age": {2025: 45, 2026: 45, 2027: 45},
             "employment_income": {2025: wages_2025, 2026: 0, 2027: 0},
-            "trading_loss": {2025: 30_000, 2026: 0, 2027: 0},
+            "self_employment_income": {2025: profit, 2026: 0, 2027: 0},
+            "trading_loss": {2025: loss, 2026: 0, 2027: 0},
             "capital_gains_before_response": {2025: 0, 2026: 40_000, 2027: 40_000},
             "capital_gains_carried_interest": {2025: 0, 2026: 40_000, 2027: 40_000},
         }
@@ -220,6 +221,14 @@ def test_a_loss_set_against_wages_reduces_its_class_4_later():
     assert class_4(12_000) == pytest.approx([12_000, 18_000, 0, 18_000], abs=0.01)
     # Nothing says how a supplied balance arose, so it waits too.
     assert class_4(60_000, 5_000) == pytest.approx([0, 5_000, 0, 5_000], abs=0.01)
+    # Income of £22,000 took £22,000, of which that year's £10,000 of trade
+    # profits used £10,000. The other £8,000 of the loss waits for its trade.
+    mixed = class_4(12_000, profit=10_000)
+    assert mixed == pytest.approx([12_000, 8_000, 0, 8_000], abs=0.01)
+    # The cap (ITA 2007 s. 24A) allowed £50,000, and that year's trade profits
+    # of £60,000 used all of it and, as on main, £10,000 of the rest.
+    capped = class_4(90_000, profit=60_000, loss=80_000)
+    assert capped == pytest.approx([0, 20_000, 0, 20_000], abs=0.01)
 
 
 def test_post_tax_income_counts_what_it_deducts_the_tax_on():
