@@ -953,7 +953,7 @@
     people:
       claimant:
         age: 30
-        employment_income: 11_829
+        employment_income: 12_193.99
     benunits:
       benunit:
         members: [claimant]
@@ -962,8 +962,12 @@
       household:
         members: [claimant]
   output:
-    # 6.50 x 35 = 227.50 a week. 11,829 / 52 = 227.48.
+    # The adult rate rose from 6.50 to 6.70 on 1 October 2015. The threshold is
+    # read on 6 October. The minimum income floor keeps the yearly rate, the one
+    # in force on 30 April: 6.50 x 35 x 52 = 11,830.
+    # 6.70 x 35 = 234.50 a week, 12,194 a year.
     uc_meets_earnings_threshold: [false]
+    uc_minimum_income_floor_gross: [11_830]
 
 - name: Weekly individual threshold in 2015-16, reached
   period: 2015
@@ -971,7 +975,7 @@
     people:
       claimant:
         age: 30
-        employment_income: 11_830
+        employment_income: 12_194
     benunits:
       benunit:
         members: [claimant]
@@ -980,5 +984,308 @@
       household:
         members: [claimant]
   output:
-    # 227.50 x 52 = 11,830.
+    # 6.70 x 35 = 234.50 a week, 12,194 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: Weekly apprentice threshold in 2015-16, just below
+  period: 2015
+  input:
+    people:
+      claimant:
+        age: 20
+        is_apprentice: true
+        employment_income: 5_147.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # The apprentice rate rose from 2.73 to 3.30 on 1 October 2015.
+    # 3.30 x 30 = 99 a week, 5,148 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: Weekly apprentice threshold in 2015-16, reached
+  period: 2015
+  input:
+    people:
+      claimant:
+        age: 20
+        is_apprentice: true
+        employment_income: 5_148
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 3.30 x 30 = 99 a week, 5,148 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: Threshold at age 22 in 2016-17, just below
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 22
+        employment_income: 12_647.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # The rate at 21 to 24 rose from 6.70 to 6.95 on 1 October 2016.
+    # 6.95 x 35 x 52 / 12 = 1,054.08, so 1,054 a month, 12,648 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: Threshold at age 22 in 2016-17, reached
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 22
+        employment_income: 12_648
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 6.95 x 35 x 52 / 12 = 1,054.08, so 1,054 a month, 12,648 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: Threshold at age 20 in 2016-17, just below
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 20
+        employment_income: 10_091.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # The rate at 18 to 20 rose from 5.30 to 5.55 on 1 October 2016.
+    # 5.55 x 35 x 52 / 12 = 841.75, so 841 a month, 10,092 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: Threshold at age 20 in 2016-17, reached
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 20
+        employment_income: 10_092
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 5.55 x 35 x 52 / 12 = 841.75, so 841 a month, 10,092 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: Apprentice threshold in 2016-17, just below
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 20
+        is_apprentice: true
+        employment_income: 5_303.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # The apprentice rate rose from 3.30 to 3.40 on 1 October 2016.
+    # 3.40 x 30 x 52 / 12 = 442 a month, 5,304 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: Apprentice threshold in 2016-17, reached
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 20
+        is_apprentice: true
+        employment_income: 5_304
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 3.40 x 30 x 52 / 12 = 442 a month, 5,304 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: The national living wage did not change in October 2016, just below
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 13_103.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 7.20 x 35 x 52 / 12 = 1,092 a month, 13,104 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: The national living wage did not change in October 2016, reached
+  period: 2016
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 13_104
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 7.20 x 35 x 52 / 12 = 1,092 a month, 13,104 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: Expected hours with a decimal, just short of a whole pound, just below
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_expected_hours: 16.3
+        employment_income: 8_819.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 10.42 x 16.3 x 52 / 12 = 735.9993, so 735 a month, 8,820 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: Expected hours with a decimal, just short of a whole pound, reached
+  period: 2023
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_expected_hours: 16.3
+        employment_income: 8_820
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 10.42 x 16.3 x 52 / 12 = 735.9993, so 735 a month, 8,820 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: Expected hours with two decimals, just short of a whole pound, just below
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_expected_hours: 27.38
+        employment_income: 18_083.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 12.71 x 27.38 x 52 / 12 = 1,507.9991, so 1,507 a month, 18,084 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: Expected hours with two decimals, just short of a whole pound, reached
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_expected_hours: 27.38
+        employment_income: 18_084
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 12.71 x 27.38 x 52 / 12 = 1,507.9991, so 1,507 a month, 18,084 a year.
+    uc_meets_earnings_threshold: [true]
+
+- name: Expected hours with a decimal that make a whole number of pounds, just below
+  period: 2017
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_expected_hours: 16.4
+        employment_income: 6_395.99
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 7.50 x 16.4 x 52 / 12 = 533 exactly, though 16.4 is stored as a little less.
+    # 533 a month is 6,396 a year.
+    uc_meets_earnings_threshold: [false]
+
+- name: Expected hours with a decimal that make a whole number of pounds, reached
+  period: 2017
+  input:
+    people:
+      claimant:
+        age: 30
+        uc_expected_hours: 16.4
+        employment_income: 6_396
+    benunits:
+      benunit:
+        members: [claimant]
+        is_uc_entitled: true
+    households:
+      household:
+        members: [claimant]
+  output:
+    # 533 a month is 6,396 a year.
     uc_meets_earnings_threshold: [true]
