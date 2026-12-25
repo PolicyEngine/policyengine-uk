@@ -18,9 +18,16 @@ class disability_benefit_first_awarded_during_hospital_stay(Variable):
         "Payment and Scottish Adult Disability Living Allowance stop only after "
         "28 days in hospital, so an award that starts early in a stay can be "
         "paid first. Leave this false in that case. "
-        "The disability premium needs a benefit "
+        "Housing Benefit's disability premium needs a benefit "
         "that they were receiving before the stay stopped it "
-        "(housing_benefit_hospital_disability_premium). The severe disability "
+        "(housing_benefit_hospital_disability_premium). So does the disability "
+        "premium in Scotland's and Wales's working-age Council Tax Reduction "
+        "for Attendance Allowance, Disability Living Allowance and Personal "
+        "Independence Payment "
+        "(council_tax_reduction_working_age_adult_premiums). Scotland's "
+        "scheme does not ask it of Scotland's own payments, so from 2023-24 a "
+        "first award on the second of those inputs still counts there. "
+        "The severe disability "
         "premium asks only whether they would receive it now, so it does not "
         "read this input. The default is false: the benefit was in payment "
         "before the stay stopped it."
@@ -30,6 +37,8 @@ class disability_benefit_first_awarded_during_hospital_stay(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/13",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/4/paragraph/13",
+        "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/12",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/10",
         "https://www.legislation.gov.uk/uksi/2013/377/regulation/30",
         "https://www.legislation.gov.uk/uksi/1991/2740/regulation/8",
         "https://www.legislation.gov.uk/uksi/1991/2890/regulation/10",

@@ -40,7 +40,7 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
         "https://www.legislation.gov.uk/ukpga/2007/5/section/1",
     )
 
-    def formula(benunit, period, parameters):
+    def formula(benunit, period):
         with_premium = applicants_with_hospital_premium(benunit, period)
         applicant = where(
             benunit.project(benunit.any(with_premium)),

@@ -84,6 +84,39 @@ def working_age_lone_parent(benunit, period):
     )
 
 
+def benefits_stopped_in_hospital(benunit, period):
+    """Whose benefit stopped in hospital in a way that the disability premium
+    counts: first Attendance Allowance or Disability Living Allowance, then
+    Personal Independence Payment or a Scottish payment.
+
+    Both schemes ask for someone who "was in receipt of" Attendance Allowance,
+    Disability Living Allowance or Personal Independence Payment (SSI 2021/249
+    Sch 1 para 12(1)(a)(iii); before April 2022, SSI 2012/303 Sch 1 para
+    10(1)(a)(iii); WSI 2013/3029 Sch 7 para 10(1)(a)(iii) and (iv)). So a benefit
+    first awarded during the stay, and never paid, doesn't count.
+
+    Scotland's own payments need no earlier receipt: the applicant or partner
+    "would be in receipt of" them but for the hospital rule (para 12(1)(a)(iiia)
+    to (iiic)). The input doesn't say which payment stopped, so from 2023-24 a
+    first award in Scotland is taken to be a Scottish payment. Head (iiia) came
+    in on 20 June 2022 (SSI 2022/161 reg 3(4)(h)), and the model reads 30 April,
+    so in 2022-23 no first award counts.
+    """
+    person = benunit.members
+    paid_before = ~person(
+        "disability_benefit_first_awarded_during_hospital_stay", period
+    )
+    scottish_payment = is_scotland_scheme(person.household("country", period)) & (
+        period.start.year >= 2023
+    )
+    aa_or_dla = person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+    pip_or_scottish = person(
+        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+        period,
+    )
+    return aa_or_dla & paid_before, pip_or_scottish & (paid_before | scottish_payment)
+
+
 def _applicant_with_universal_credit_keeps_premium(
     benunit, period, parameters, patient, under_age
 ):
@@ -112,7 +145,10 @@ def _applicant_with_universal_credit_keeps_premium(
         | person("uc_limited_capability_for_WRA", period)
         | person("has_own_esa_award", period)
     )
-    partner_is_patient = patient & ~has_award
+    # A patient has limited capability for work whether or not their benefit was
+    # ever paid, but only a benefit that counts brings the premium.
+    aa_or_dla, pip_or_scottish = benefits_stopped_in_hospital(benunit, period)
+    partner_is_patient = patient & (aa_or_dla | pip_or_scottish) & ~has_award
     # Since 20 June 2022 only one of the couple need be under pension age (para
     # 11(b)), and the one with the award is. The model reads 30 April.
     if period.start.year < 2023:
@@ -148,12 +184,9 @@ def applicants_with_hospital_premium(benunit, period):
     could_be_patient = working_age_applicant_or_partner(person, period) & ~person(
         "has_attained_state_pension_credit_qualifying_age", period
     )
-    aa_or_dla = could_be_patient & person(
-        "would_receive_aa_or_dla_care_but_for_hospital_stay", period
-    )
-    pip_or_scottish = could_be_patient & person(
-        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
-        period,
+    aa_or_dla, pip_or_scottish = (
+        could_be_patient & stopped
+        for stopped in benefits_stopped_in_hospital(benunit, period)
     )
     scotland = is_scotland_scheme(person.household("country", period))
     either_partner = benunit.any(aa_or_dla | (pip_or_scottish & scotland))
