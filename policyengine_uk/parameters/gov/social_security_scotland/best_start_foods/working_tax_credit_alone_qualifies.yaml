@@ -1,0 +1,12 @@
+description: Whether Social Security Scotland counts Working Tax Credit without Child Tax Credit as a qualifying benefit for Best Start Foods.
+values:
+  2019-08-12: false
+  2024-02-26: true
+metadata:
+  unit: bool
+  label: Working Tax Credit alone qualifies for Best Start Foods
+  reference:
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Regulations 2019, regulation 10(1), as in force on 15 April 2023
+      href: https://www.legislation.gov.uk/ssi/2019/193/regulation/10/2023-04-15
+    - title: The Welfare Foods (Best Start Foods) (Scotland) Amendment Regulations 2023, regulation 2
+      href: https://www.legislation.gov.uk/ssi/2023/371/regulation/2/made
