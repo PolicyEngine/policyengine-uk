@@ -1198,6 +1198,47 @@ def test_hospital_disability_premium_in_the_award(
     assert value("housing_benefit") == pytest.approx(award, abs=0.01)
 
 
+@pytest.mark.parametrize("flag", HOSPITAL_FLAGS[:2])
+@pytest.mark.parametrize(
+    "first_awarded, premium, award",
+    # The first two awards worked out above.
+    [(True, 0, 3_927.17), (False, 3_205.80, 6_348.94)],
+)
+def test_a_first_award_in_hospital_leaves_the_housing_benefit_award_alone(
+    flag, first_awarded, premium, award
+):
+    """Sch 3 para 13(1)(a)(iii) and (iiia): "was in receipt of" the benefit."""
+    year = 2025
+    situation = _working_age_situation(year=year)
+    person1, person2 = situation["people"].values()
+    person1.pop("pip_dl_category")
+    person1.update({"employment_income": {year: 12_000}, "weekly_hours": {year: 15}})
+    person2.update(
+        {
+            "private_pension_income": {year: 6_000},
+            flag: {year: True},
+            "disability_benefit_first_awarded_during_hospital_stay": {
+                year: first_awarded
+            },
+        }
+    )
+    situation["benunits"]["benunit"].update(
+        {
+            "claims_all_entitled_benefits": {year: False},
+            "housing_benefit_claimant_has_limited_capability_for_work": {year: False},
+        }
+    )
+    situation["households"]["household"]["rent"] = {year: 10_400}
+    simulation = Simulation(situation=situation)
+    for variable, expected in {
+        "housing_benefit_hospital_disability_premium": premium,
+        "housing_benefit_applicable_amount": 7_521.80 + premium,
+        "housing_benefit": award,
+    }.items():
+        value = np.asarray(simulation.calculate(variable, year))[0]
+        assert value == pytest.approx(expected, abs=0.01), variable
+
+
 @pytest.mark.parametrize("year", [2004, 2007, 2014])
 @pytest.mark.parametrize("premium", [0, 100])
 def test_years_before_the_premium_rates_still_answer_from_supplied_premiums(

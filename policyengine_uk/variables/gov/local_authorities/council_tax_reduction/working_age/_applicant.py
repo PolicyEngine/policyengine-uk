@@ -117,6 +117,27 @@ def benefits_stopped_in_hospital(benunit, period):
     return aa_or_dla & paid_before, pip_or_scottish & (paid_before | scottish_payment)
 
 
+def award_includes_limited_capability(benunit, period):
+    """Whether the Universal Credit award includes an element for limited
+    capability for work, or for work and work-related activity."""
+    return (benunit("uc_LCWRA_element", period) > 0) | benunit(
+        "council_tax_reduction_working_age_uc_has_lcw_element", period
+    )
+
+
+def sole_claimant_has_limited_capability_element(benunit, period):
+    """Whether one member of the applicant's family holds the whole Universal
+    Credit award and it includes such an element. The element is then theirs, so
+    it shows that they have limited capability for work, even where no
+    assessment is entered. In a joint award it could be either claimant's."""
+    person = benunit.members
+    claimants = benunit.sum(
+        working_age_applicant_or_partner(person, period)
+        & person("is_uc_single_or_joint_claimant", period)
+    )
+    return (claimants == 1) & award_includes_limited_capability(benunit, period)
+
+
 def _applicant_with_universal_credit_keeps_premium(
     benunit, period, parameters, patient, under_age
 ):
@@ -157,6 +178,7 @@ def _applicant_with_universal_credit_keeps_premium(
         is_scotland_scheme(benunit.household("country", period))
         & ~uses_pre_2022_scottish_ctr(benunit, period, parameters)
         & benunit.any(has_award & can_apply & ~limited_capability)
+        & ~sole_claimant_has_limited_capability_element(benunit, period)
         & benunit.any(partner_is_patient)
     )
 
