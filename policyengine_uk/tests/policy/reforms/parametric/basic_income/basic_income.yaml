@@ -78,7 +78,8 @@
         members: adult
         would_claim_uc: true
   output:
-    universal_credit: 4_938
+    # 6 x £411.51 + 6 x £324.84: the uplift ended on 5 October 2021.
+    universal_credit: 4_418.10
 
 - name: Basic income included in means tests.
   period: 2021
@@ -95,4 +96,4 @@
         would_claim_uc: true
   output:
     # The taper fell to 55% for the last five assessment periods of 2021-22.
-    universal_credit: 4_938 - 5_200 / 12 * (7 * 0.63 + 5 * 0.55)
+    universal_credit: 4_418.10 - 5_200 / 12 * (7 * 0.63 + 5 * 0.55)

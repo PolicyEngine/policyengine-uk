@@ -49,9 +49,6 @@ SKIPPED_FOLDERS = {"_build", ".ipynb_checkpoints"}
 # check them without survey data. They stay off the site until someone reruns
 # them against the current model.
 NOTEBOOKS_LEFT_OUT: dict[str, str] = {
-    "docs/book/programs/gov/dwp/universal-credit.ipynb": (
-        "Each stored amount sits a year earlier than the parameters give it."
-    ),
     "docs/book/programs/gov/hmrc/national-insurance.ipynb": (
         "Its employer rate for 6 April 2022 and its secondary threshold "
         "disagree with the parameters."

@@ -141,11 +141,13 @@ def test_drawn_families(families, year):
 
 
 def test_an_award_that_starts_with_the_lower_taper():
-    """A single person of 40 with net earnings of 700 a month: 63% is 441,
-    over the maximum of 411.51, and 55% is 385. So five periods pay 26.51."""
-    simulation = simulate([(700, 1, 0, 0, region) for region in REGIONS], 2021)
+    """A single person of 40 with net earnings of 580 a month. The first six
+    periods have the uplift: 411.51 - 63% x 580 = 46.11. The seventh has a
+    maximum of 324.84, less than 365.40. The last five take off 55%, or 319,
+    and pay 5.84. In all 6 x 46.11 + 5 x 5.84 = 305.86."""
+    simulation = simulate([(580, 1, 0, 0, region) for region in REGIONS], 2021)
     award = simulation.calculate("universal_credit", 2021)[::2]
-    np.testing.assert_allclose(award, 132.55, atol=0.01)
+    np.testing.assert_allclose(award, 305.86, atol=0.01)
 
 
 def test_a_reform_of_the_year_applies_all_year():
