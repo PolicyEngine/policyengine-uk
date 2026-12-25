@@ -16,6 +16,7 @@ import math
 
 import numpy as np
 import pytest
+from policyengine_core.reforms import set_parameter
 
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.model_api import YEAR, Person, Reform, Variable
@@ -171,6 +172,11 @@ def test_expanded_ma_rate_only_later_change_preserves_off_year_statutory_cap(rou
             [2_520 if active else 1_260] * 2,
         )
         equals(money(simulation, "income_tax", year), [4_982 if active else 5_234, 0])
+        # The recipient still has to pass that test, so the saving is at stake.
+        equals(
+            money(simulation, "marriage_allowance_reduction_at_stake", year)[0],
+            504 if active else 252,
+        )
 
 
 def test_statutory_marriage_allowance_rate_alone_does_not_activate_cps():
@@ -783,3 +789,231 @@ def test_routed_unknown_dated_formulas_keep_conservative_error_bounds():
     bound = _held_error(person, period, income_tax, "formula_amount", {})
     assert np.isfinite(bound).all() and (bound < 0.005).all()
     assert (np.abs(actual - 7.89) <= bound + 1e-12).all()
+
+
+# How a reform names its years. Every way of giving the same change has to
+# install the same formulas. The scenario installs some reforms before it runs
+# its modifier, and a single-day key, a reform class and a function change the
+# parameters only in the modifier.
+SWITCHES = (HOUSEHOLD_HICBC, EXPAND, NEUTRAL, SCP)
+NEUTRAL_CHILD_AGE = f"{CPS}.marriage_neutral_it.max_child_age"
+SPAN_YEARS = (2025, 2026, 2027, 2028)
+SPANS = {
+    "one-year": (2027,),
+    "two-years": (2026, 2027),
+    "open-ended": (2027, 2028),
+}
+# span: (reform dictionary keys, Reform.from_dict key, Parameter.update dates)
+SPAN_KEYS = {
+    "one-year": (["2027-01-01"], "year:2027:1", {"period": "year:2027:1"}),
+    "two-years": (
+        ["2026-01-01", "2027-01-01"],
+        "year:2026:2",
+        {"period": "year:2026:2"},
+    ),
+    "open-ended": (
+        ["2027-01-01.2100-12-31"],
+        "2027-01-01",
+        {"start": "2027-01-01"},
+    ),
+}
+
+
+def switch_reform(route, span, switches=SWITCHES):
+    """A reform that turns ``switches`` on over ``span``, given by ``route``."""
+    day_keys, from_dict_key, dates = SPAN_KEYS[span]
+    if route in ("dict", "scenario"):
+        return {path: {key: True for key in day_keys} for path in switches}
+    if route == "from_dict":
+        return Reform.from_dict({path: {from_dict_key: True} for path in switches})
+    if route == "set_parameter":
+        return tuple(set_parameter(path, True, **dates) for path in switches)
+
+    def edit(parameters):
+        for path in switches:
+            parameters.get_child(path).update(value=True, **dates)
+        return parameters
+
+    class switch_on(Reform):
+        def apply(self):
+            self.modify_parameters(edit)
+
+    if route == "class":
+        return switch_on
+    assert route == "modifier"
+    return Scenario(
+        simulation_modifier=lambda simulation: edit(
+            simulation.tax_benefit_system.parameters
+        )
+    )
+
+
+def side_by_side(**situations):
+    """One situation with a benefit unit and household for each one given."""
+    combined = {"people": {}, "benunits": {}, "households": {}}
+    for name, situation in situations.items():
+        for entity, units in situation.items():
+            for unit, values in units.items():
+                values = dict(values)
+                if "members" in values:
+                    values["members"] = [f"{name}_{m}" for m in values["members"]]
+                combined[entity][f"{name}_{unit}"] = values
+    return combined
+
+
+def one_family_for_each_reform():
+    infant = scp_family(2025)
+    for person, age in (("person1", 40), ("child1", 0)):
+        infant["people"][person] = {"age": annual(age, SPAN_YEARS)}
+    infant["benunits"]["benunit"]["universal_credit"] = annual(5_000, SPAN_YEARS)
+    infant["households"]["household"]["region"] = annual("SCOTLAND", SPAN_YEARS)
+    return side_by_side(
+        charged=couple((45_000, 45_000), child=True, years=SPAN_YEARS),
+        childless=couple(years=SPAN_YEARS),
+        parents=couple(child=True, years=SPAN_YEARS),
+        infant=infant,
+    )
+
+
+@pytest.mark.parametrize("span", SPANS)
+@pytest.mark.parametrize(
+    "route", ("dict", "scenario", "from_dict", "set_parameter", "class", "modifier")
+)
+def test_every_route_installs_the_same_reforms(route, span):
+    """The four switches, given together by each route.
+
+    The marriage-neutral tax is kept to couples with a child under 19, so the
+    childless couple shows the expanded Marriage Allowance alone: £1,260 less
+    £252 of tax. The parents on £80,000 and £0 show the split.
+    """
+    age_limit = {NEUTRAL_CHILD_AGE: {"2025-01-01.2100-12-31": 19}}
+    reform = switch_reform(route, span)
+    if route == "modifier":
+        scenario = Scenario.from_reform(age_limit) + reform
+    else:
+        scenario = Scenario.from_reform((age_limit, reform))
+    situation = one_family_for_each_reform()
+    simulation = (
+        Simulation(situation=situation, reform=(age_limit, reform))
+        if route == "dict"
+        else Simulation(situation=situation, scenario=scenario)
+    )
+    # Weekly amounts: £27.15 and £28.20 are the 2025 and 2026 rates in the
+    # regulations, and £29.20 and £30.20 the model's later ones. The bonus is
+    # £40 in 2027 and £40.80 in 2028, with no amount before.
+    ordinary = {2025: 27.15, 2026: 28.20, 2027: 29.20, 2028: 30.20}
+    bonus = {2025: 27.15, 2026: 28.20, 2027: 40.00, 2028: 40.80}
+    for year in (2027, 2025, 2028, 2026):
+        active = year in SPANS[span]
+        charge = money(simulation, "CB_HITC", year)
+        child_benefit = money(simulation, "child_benefit", year)[0]
+        assert child_benefit > 0
+        full_charge = math.floor(round(float(child_benefit), 2))
+        if year == 2026:
+            # £27.05 a week for an only child: £1,406.60 a year.
+            assert full_charge == 1_406
+        expected = full_charge if active else 0
+        assert charge[:3].sum() == pytest.approx(expected, abs=0.01)
+        equals(
+            money(simulation, "income_tax", year)[3:5],
+            [19_180 if active else 19_432, 0],
+        )
+        equals(
+            money(simulation, "net_income", year)[5:7],
+            [40_000, 40_000] if active else [80_000, 0],
+        )
+        equals(
+            money(simulation, "scottish_child_payment", year)[9],
+            52 * (bonus if active else ordinary)[year],
+        )
+
+
+@pytest.mark.parametrize(
+    "switch,on", [*((switch, True) for switch in SWITCHES), (SCP, False)]
+)
+def test_a_new_years_day_key_installs_only_the_reform_it_switches_on(switch, on):
+    replaced = {
+        HOUSEHOLD_HICBC: "CB_HITC",
+        EXPAND: "marriage_allowance_reduction_at_stake",
+        NEUTRAL: "net_income",
+        SCP: "scottish_child_payment",
+    }
+    simulation = construct(couple(), {switch: {"2027-01-01": on}})
+    for system, installed in (
+        (simulation.tax_benefit_system, on),
+        (simulation.baseline.tax_benefit_system, False),
+    ):
+        for path, name in replaced.items():
+            formula = system.variables[name].get_formula(2027)
+            routed = hasattr(formula, "_period_aware_definition")
+            assert routed == (installed and path == switch), name
+
+
+def test_a_new_years_day_key_for_the_rate_applies_in_that_year():
+    # 20% of £12,570, rounded up to £10, is £2,520.
+    simulation = construct(couple((40_000, 0)), {MA_RATE: {"2027-01-01": 0.2}})
+    for year in YEARS:
+        equals(
+            money(simulation, "marriage_allowance", year),
+            [2_520 if year == 2027 else 1_260, 0],
+        )
+
+
+class one_pound_payment(Reform):
+    def apply(self):
+        class scottish_child_payment(Variable):
+            defined_for = "is_scp_eligible"
+
+            def formula(person, period):
+                return np.ones(person.count)
+
+        self.update_variable(scottish_child_payment)
+
+
+class no_payment(Reform):
+    def apply(self):
+        self.neutralize_variable("scottish_child_payment")
+
+
+class relabelled_payment(Reform):
+    def apply(self):
+        class scottish_child_payment(Variable):
+            label = "Payment with a new label"
+            defined_for = "is_scp_eligible"
+
+        self.update_variable(scottish_child_payment)
+
+
+@pytest.mark.parametrize("route", ("dict", "set_parameter"))
+@pytest.mark.parametrize(
+    "other,switch_first,expected",
+    (
+        # A reform class that replaces or removes the payment has the last
+        # word in either order.
+        (one_pound_payment, True, 1),
+        (one_pound_payment, False, 1),
+        (no_payment, True, 0),
+        (no_payment, False, 0),
+        # One that leaves the formula alone keeps the bonus: £40 x 52.
+        (relabelled_payment, True, 2_080),
+    ),
+)
+def test_a_reform_class_beside_the_switch_keeps_its_own_changes(
+    route, other, switch_first, expected
+):
+    switch = switch_reform(route, "one-year", (SCP,))
+    reform = (switch, other) if switch_first else (other, switch)
+    simulation = Simulation(situation=scp_family(2027), reform=reform)
+    equals(money(simulation, "scottish_child_payment", 2027), [0, expected])
+
+
+def test_a_later_part_of_the_reform_reads_the_reformed_amount():
+    seen = []
+    reform = Scenario.from_reform(switch_reform("set_parameter", "one-year", (SCP,)))
+    reader = Scenario(
+        simulation_modifier=lambda simulation: seen.append(
+            money(simulation, "scottish_child_payment", 2027)
+        )
+    )
+    Simulation(situation=scp_family(2027), scenario=reform + reader)
+    equals(seen[0], [0, 2_080])
