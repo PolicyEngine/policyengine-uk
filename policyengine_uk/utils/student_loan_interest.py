@@ -91,6 +91,10 @@ def standard_interest_rate(gov, date):
     zero if RPI fell. ``gov`` is the parameter tree, not its values on one day.
     Before ONS publishes a March figure, RPI growth for the calendar year that
     the March falls in stands in for it.
+
+    For a reform to rpi_to_march, specify both dates, for example
+    "2027-09-01.2028-08-31". Simulation(reform=dict) treats "2027" as
+    one tax year. Reform.from_dict applies it from 1 January 2027 onward.
     """
     growth = gov.hmrc.student_loans.interest_rates.rpi_to_march(date)
     if growth is None:
