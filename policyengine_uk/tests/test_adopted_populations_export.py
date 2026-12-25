@@ -8,8 +8,10 @@ simulation could not describe, or whose inputs it would not read, are refused.
 After any error both simulations are as they were.
 """
 
+import ast
 import copy
 import threading
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -816,3 +818,222 @@ def test_the_simulation_answers_as_one_built_from_the_donors_facts(
     expected = results(with_facts())
     for key, amounts in results(recipient).items():
         np.testing.assert_array_equal(amounts, expected[key], err_msg=str(key))
+
+
+def couple(pay):
+    """A married couple in London in 2026-27: one has the pay, £9,000 of
+    savings interest and £1,570 of dividends, the other has nothing."""
+    people = {
+        "earner": {
+            "age": {2026: 40},
+            "employment_income": {2026: pay},
+            "savings_interest_income": {2026: 9_000},
+            "dividend_income": {2026: 1_570},
+        },
+        "spouse": {"age": {2026: 40}},
+    }
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "couple": {"members": list(people), "is_married": {2026: True}}
+            },
+            "households": {
+                "home": {"members": list(people), "region": {2026: "LONDON"}}
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "own, taken, tax", [(40_200, 40_200.001, 7_440), (40_200.001, 40_200, 7_288)]
+)
+def test_an_entry_a_tenth_of_a_penny_over_a_limit_comes_with_its_people(
+    own, taken, tax
+):
+    """Pay of £40,200.001 is held as £40,200, and a mark says that it is over
+    the Marriage Allowance rate limit. The mark belongs to the people taken."""
+    donor = couple(taken)
+    simulation = couple(own)
+    simulation.build_from_populations(donor.populations)
+    for each in (donor, simulation):
+        assert each.calculate("income_tax", 2026).sum() == pytest.approx(tax, abs=0.01)
+
+
+def couples(number):
+    """That couple in a dataset, as many times as asked."""
+    homes = np.arange(1, number + 1)
+    both = np.repeat(homes, 2)
+    first = np.tile([True, False], number)
+    return Simulation(
+        dataset=UKSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": np.arange(1, 2 * number + 1),
+                    "person_benunit_id": both,
+                    "person_household_id": both,
+                    "age": 40,
+                    "gender": np.where(first, "MALE", "FEMALE"),
+                    "employment_income": np.where(first, 40_200.001, 0.0),
+                    "savings_interest_income": np.where(first, 9_000.0, 0.0),
+                    "dividend_income": np.where(first, 1_570.0, 0.0),
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": homes, "is_married": True}),
+            household=pd.DataFrame(
+                {
+                    "household_id": homes,
+                    "household_weight": 1.0,
+                    "region": "LONDON",
+                    "tenure_type": "OWNED_OUTRIGHT",
+                    "rent": 0.0,
+                    "council_tax": 0.0,
+                }
+            ),
+            fiscal_year=2025,
+        )
+    )
+
+
+@pytest.mark.parametrize("own, taken", [(3, 12), (4, 8), (12, 3)])
+def test_income_tax_of_a_population_of_another_size(own, taken):
+    donor, simulation = couples(taken), couples(own)
+    simulation.build_from_populations(donor.populations)
+    np.testing.assert_array_equal(
+        simulation.calculate("income_tax", 2025), donor.calculate("income_tax", 2025)
+    )
+
+
+# What a simulation keeps, by what taking another's populations does with it.
+# Anything new must be named here: decide whether it describes the people and
+# homes (copy it from the donor, or clear it) or the simulation itself.
+COPIED = {
+    "dataset",
+    "built_from_dataset",
+    "start_instant",
+    "has_axes",
+    "input_variables",
+    "_adopted_names",
+    "_isa_income_contracts",
+    "_savings_income_projection",
+    "_entered_fractions",
+    "_user_input_keys",
+    "_model_values",
+    "_cgt_input_provenance",
+    "_cgt_calculation_provenance",
+    "_cgt_default_cutoffs",
+    "_cgt_defaulted_periods",
+}
+CLEARED = {
+    "_fast_cache",
+    "branches",
+    "_state_pension_split_decisions",
+    "_state_pension_split_ignored_warned",
+    "_cgt_operation_inputs",
+    "_cgt_warned_unused",
+}
+ITS_OWN = {
+    # Its rules, and how they were built.
+    "baseline",
+    "branch_name",
+    "changed_from_baseline",
+    "disable_economic_assumptions",
+    "tax_benefit_system",
+    "_building_dated_reforms",
+    "_construction_reform_state",
+    "_scenario_before_data_load",
+    # Settings, logs and the state of a calculation under way.
+    "calculated_periods",
+    "debug",
+    "invalidated_caches",
+    "macro_cache_read",
+    "max_spiral_loops",
+    "memory_config",
+    "opt_out_cache",
+    "trace",
+    "tracer",
+    "_cgt_calculation_depth",
+    "_cgt_warning_enabled",
+    "_data_storage_dir",
+    "_defer_uc_health_warning",
+    "_entry_lost_fractions",
+    "_example_simulation",
+    "_external_input_change_pending",
+    "_store_history",
+    "_uc_health_amount_warning_emitted",
+    "_variable_dependencies",
+}
+
+
+def attributes_set_on_a_simulation():
+    """The attribute names that the package's source gives a simulation."""
+    package = Path(uk_simulation.__file__).parent
+    names = set()
+    for path in sorted(package.rglob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        if "tests" in path.relative_to(package).parts or "imulation" not in source:
+            continue
+        tree = ast.parse(source)
+        holders = {"simulation", "sim", "clone", "branch"}
+        if path.name == "simulation.py" and path.parent == package:
+            tree = next(
+                node
+                for node in tree.body
+                if isinstance(node, ast.ClassDef) and node.name == "Simulation"
+            )
+            holders.add("self")
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+                if isinstance(node.value, ast.Name) and node.value.id in holders:
+                    names.add(node.attr)
+            elif isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):
+                if (
+                    isinstance(node.value, ast.Attribute)
+                    and node.value.attr == "__dict__"
+                    and isinstance(node.slice, ast.Constant)
+                ):
+                    names.add(node.slice.value)
+    return names
+
+
+def test_everything_a_simulation_keeps_is_copied_cleared_or_its_own():
+    assert not COPIED & CLEARED and not (COPIED | CLEARED) & ITS_OWN
+    found = attributes_set_on_a_simulation()
+    assert {"dataset", "_entered_fractions", "_fast_cache", "baseline"} <= found
+    unnamed = found - COPIED - CLEARED - ITS_OWN
+    assert not unnamed, (
+        f"Does taking another simulation's populations copy or clear {sorted(unnamed)}, "
+        "or is it the simulation's own? See _adopt_data_records."
+    )
+
+
+def same(left, right):
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(
+            same(left[key], right[key]) for key in left
+        )
+    if isinstance(left, np.ndarray) or isinstance(right, np.ndarray):
+        return np.array_equal(left, right)
+    return left == right
+
+
+def test_the_records_of_the_people_taken_are_the_donors():
+    """The simulation has calculated for its own people first."""
+    donor, simulation = couples(12), couples(3)
+    simulation.calculate("household_net_income", 2025)
+    simulation.build_from_populations(donor.populations)
+    for name in (
+        "built_from_dataset",
+        "start_instant",
+        "has_axes",
+        "_isa_income_contracts",
+        "_savings_income_projection",
+        "_entered_fractions",
+        "_user_input_keys",
+        "_model_values",
+    ):
+        own, donors = (getattr(each, name, None) for each in (simulation, donor))
+        assert same(own or None, donors or None), name
+    assert donor._entered_fractions
+    for name in CLEARED:
+        assert not getattr(simulation, name, None), name
