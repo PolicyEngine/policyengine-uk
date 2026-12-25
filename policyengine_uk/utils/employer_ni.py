@@ -1,3 +1,5 @@
+import copy
+
 import numpy as np
 from policyengine_core.enums import EnumArray
 from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
@@ -26,6 +28,10 @@ CHARGE_VARIABLES = (
     "benefits_in_kind",
     "ni_class_1a",
 )
+
+# What an employer's secondary Class 1 is worked out from, apart from pay and
+# the variables above.
+CLASS_1_VARIABLES = ("ni_employer", "ni_class_1_employer", "ni_class_1_income")
 
 # The same for the salary sacrifice terms of an employer's cost.
 SALARY_SACRIFICE_VARIABLES = (
@@ -65,15 +71,21 @@ def current_law_reader(person, period, variables):
     differs = False
     for name in variables:
         variable = simulation.tax_benefit_system.variables.get(name)
-        if (
-            variable is None
-            or variable.is_neutralized
-            or simulation._abolished(name, period)
-        ):
-            # The reform takes the variable away. Current law still has it.
+        if variable is None:
+            # The reform deletes the variable, and its inputs with it. Current
+            # law still has it, with the inputs the baseline was built with.
             continue
         baseline_variable = baseline.tax_benefit_system.variables[name]
-        if _input_periods(person, variable, period) and _input_periods(
+        if _is_absent(simulation, name, period):
+            # The reform takes the variable away: it reads as its default, but
+            # the simulation still stores what was entered, and current law
+            # reads that.
+            own = _entered(person, baseline_variable, period)
+            held = _entered(baseline_person, baseline_variable, period)
+            if not own and name not in simulation.input_variables:
+                # Taken away before the data was read, so never stored here.
+                continue
+        elif _input_periods(person, variable, period) and _input_periods(
             person, baseline_variable, period
         ):
             # The value for the period, whatever index it has grown with.
@@ -109,6 +121,78 @@ def current_law_reader(person, period, variables):
     return branch.populations["person"]
 
 
+def is_redefined(simulation, names, period) -> bool:
+    """Whether the reform removes any of the variables or defines it anew.
+
+    A change of parameters alone does neither, unless it abolishes one.
+    """
+    reformed = simulation.tax_benefit_system.variables
+    current_law = simulation.current_law_system.variables
+    return any(
+        is_removed(simulation, name, period)
+        or (
+            name in reformed
+            and _definition(reformed[name]) != _definition(current_law[name])
+        )
+        for name in names
+    )
+
+
+def is_removed(simulation, name, period) -> bool:
+    """Whether the reform takes away a variable that its baseline has."""
+    return _is_absent(simulation, name, period) and not _is_absent(
+        simulation.current_law_simulation(), name, period
+    )
+
+
+def _is_absent(simulation, name, period) -> bool:
+    """Whether the variable is deleted, neutralized or abolished."""
+    variable = simulation.tax_benefit_system.variables.get(name)
+    return (
+        variable is None
+        or variable.is_neutralized
+        or simulation._abolished(name, period)
+    )
+
+
+def _definition(variable) -> tuple:
+    """What a variable is worked out from. Each tax-benefit system loads the
+    variables' files afresh, so formulas are compared by their code."""
+    return (
+        [
+            (start, getattr(formula, "__code__", formula))
+            for start, formula in variable.formulas.items()
+        ],
+        variable.adds,
+        variable.subtracts,
+        variable.defined_for,
+    )
+
+
+def before_pay_response(person, period):
+    """This simulation's people before the pay response to employer NI.
+
+    Under current law's definitions no charge or benefit in kind depends on
+    pay in a circle, and this is `person`. A reform can define one that does,
+    such as a benefit worth a tenth of pay. The pay response would then depend
+    on itself, so it reads what decides the charges on a branch where it is
+    zero.
+    """
+    simulation = person.simulation
+    if not is_redefined(simulation, (*CHARGE_VARIABLES, *CLASS_1_VARIABLES), period):
+        return person
+    branch_name = f"{simulation.branch_name}_before_employer_ni_response"
+    while branch_name in simulation.branches:
+        branch_name += "_"
+    branch = simulation.get_branch(branch_name)
+    # Only the caller holds the branch, so a later calculation starts afresh.
+    simulation.branches.pop(branch_name, None)
+    branch.set_input(
+        "employer_ni_fixed_employer_cost_change", period, np.zeros(person.count)
+    )
+    return branch.populations["person"]
+
+
 def _input_periods(population, variable, period) -> list:
     """The periods of the inputs that can give the population's value of
     `variable`: the period itself or, for a variable with no formula, an
@@ -125,8 +209,11 @@ def _input_periods(population, variable, period) -> list:
 
 
 def _entered(population, variable, period) -> dict:
-    """Those inputs, by period."""
-    holder = population.get_holder(variable.name)
+    """Those inputs, by period, also where a reform neutralized the variable."""
+    # A holder reads its default for a neutralized variable. A copy that shares
+    # its storage and has current law's variable reads the inputs.
+    holder = copy.copy(population.get_holder(variable.name))
+    holder.variable = variable
     branch_name = population.simulation.branch_name
     return {
         entered: _decoded(holder.get_array(entered, branch_name))
