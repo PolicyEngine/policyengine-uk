@@ -1,0 +1,37 @@
+- name: Charges in one family can leave less of a shared Newham bill for another
+  # A pensioner, a student with a child and a single person on Universal Credit
+  # share the rent and a bill of 1,800. The pensioner's claim leaves out the
+  # student and pays 1,800 / 2 = 900. Newham's working-age claims count all
+  # three: at most 80% x 1,800 / 3 = 480 each. The student's pay of 12,500 less
+  # 2,189.20 is 10,310.80, against 52 x (92.05 + 84.66) = 9,188.92, so without
+  # charges she gets 480 - 25% x 1,121.88 = 199.53. With 2,600 of care her
+  # income is 7,710.80 and her claim 480. Two claims of 480 are more than the
+  # 900 left of the bill, and the model gives each half of it. The scheme
+  # doesn't say how to do that: it is the model's own rule.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ap: {age: 75, is_household_head: true}
+      as: {age: 40, in_HE: true, employment_income: 12_500, weekly_hours: 16}
+      ac: {age: 6}
+      au: {age: 25}
+      bp: {age: 75, is_household_head: true}
+      bs: {age: 40, in_HE: true, employment_income: 12_500, weekly_hours: 16}
+      bc: {age: 6, childcare_expenses: 2_600}
+      bu: {age: 25}
+    benunits:
+      ap: {members: [ap], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      as: {members: [as, ac], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+      au: {members: [au], liable_for_share_of_household_rent: true, would_claim_uc: true, would_claim_council_tax_reduction: true}
+      bp: {members: [bp], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      bs: {members: [bs, bc], liable_for_share_of_household_rent: true, would_claim_uc: false, would_claim_council_tax_reduction: true}
+      bu: {members: [bu], liable_for_share_of_household_rent: true, would_claim_uc: true, would_claim_council_tax_reduction: true}
+    households:
+      a: {members: [ap, as, ac, au], region: LONDON, local_authority: NEWHAM, tenure_type: RENT_PRIVATELY, council_tax: 1_800, savings: 0}
+      b: {members: [bp, bs, bc, bu], region: LONDON, local_authority: NEWHAM, tenure_type: RENT_PRIVATELY, council_tax: 1_800, savings: 0}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [0, 0, 0, 0, 0, 0]
+    newham_council_tax_reduction: [0, 199.53, 480, 0, 199.53, 480]
+    council_tax_benefit: [900, 199.53, 480, 900, 199.53, 480]
+
