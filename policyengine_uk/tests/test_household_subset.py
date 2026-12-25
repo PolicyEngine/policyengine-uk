@@ -439,6 +439,46 @@ def test_copies_of_a_household_do_not_affect_each_other(left_out):
     assert "test" not in simulation.baseline.branches
 
 
+@pytest.mark.parametrize("copies", [1, 3])
+def test_a_subset_copies_current_law_when_it_is_first_read(copies):
+    simulation = Simulation(
+        situation=situation([NO_CHOICE, COUPLE, EMPLOYED], 2026),
+        reform={
+            "gov.hmrc.income_tax.allowances.personal_allowance.amount": {
+                "2026-01-01.2100-12-31": 10_000
+            }
+        },
+    )
+    whole = simulation.baseline
+    # The baseline compares with a baseline of its own, without which the
+    # employer cost would be nil.
+    expected = {
+        name: np.asarray(whole.calculate(name, 2026))
+        for name in ("income_tax", "baseline_employer_cost")
+    }
+    kept = np.array([False, True, True, False])
+    assert expected["baseline_employer_cost"][kept].any()
+    reformed = simulation.calculate("income_tax", 2026)
+    assert (expected["income_tax"][kept] != reformed[kept]).any()
+    with household_subset(simulation, "test", kept, copies=copies) as subset:
+        case = subset.simulation.get_branch("case")
+        assert case.compares_with_current_law
+        case.calculate("income_tax", 2026)
+        assert case.current_law_system is whole.tax_benefit_system
+        assert "test" not in whole.branches
+        current_law = case.current_law_simulation()
+        assert current_law is whole.branches["test"]
+        assert current_law is subset.simulation.baseline
+        for name, values in expected.items():
+            assert np.array_equal(
+                current_law.calculate(name, 2026), np.tile(values[kept], copies)
+            ), name
+        clone = subset.simulation.clone()
+        assert clone.current_law_simulation() is current_law
+    assert "test" not in whole.branches
+    assert not any(p._holders for p in current_law.populations.values())
+
+
 def test_copies_use_no_current_law_value_supplied_for_other_people():
     # Three copies of one couple are as many people as the three couples, so
     # the values supplied for the three would fit the copies' arrays. Of the
