@@ -209,8 +209,8 @@ Benefit array takes precedence over the calculated default for that array.
 A situation that gives an input to one household leaves the others' values
 calculated, but anyone left out in the same household takes the variable's
 default. An array set with `set_input`, or in a dataset, covers everyone.
-Give a monthly variable in the same form for every household: where one is given
-a whole year and another a single month, the first loses its share for that month.
+Each household's inputs are stored as if it were simulated alone, so one can give
+a year where another gives a month.
 Supply the Housing Benefit fact for every relevant person in the household. Do
 not rely on partially specified person rows to inherit the Universal Credit
 fact individually.
@@ -1081,6 +1081,11 @@ statutory qualification:
 - `NOT_DISREGARDED` records verified absence of those disregards.
 - `UNKNOWN` means the qualification is not established. The model imputes none
   of these categories.
+
+A disregarded person is also left out of the count behind
+`council_tax_discount_rate`, in England, Wales and Scotland. For the statutory
+disregards with no category here, such as a resident carer, set
+`has_other_council_tax_discount_disregard` to true.
 
 Within the highest applicable interest class, the model removes disregarded
 people only when every primary member's category is known and the group contains

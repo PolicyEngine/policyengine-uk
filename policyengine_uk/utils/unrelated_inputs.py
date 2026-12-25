@@ -87,110 +87,52 @@ def _households_with(simulation, population, rows):
     return households
 
 
-def _given_rows(simulation, situation, builder, entity):
-    """For each variable of ``entity`` in the situation, the periods it is
-    given for and the rows given a value for each."""
-    given = {}
-    instances = situation.get(entity.plural) or {}
-    for row, inputs in enumerate(instances.values()):
-        for name, values in inputs.items():
-            if name not in builder.input_buffer:
-                # The entity's members, or a variable given only as None.
-                continue
-            if not isinstance(values, dict):
-                values = {builder.default_period: values}
-            for when, value in values.items():
-                if value is not None:
-                    rows = given.setdefault(name, {}).setdefault(period_(when), set())
-                    rows.add(row)
-    for group in builder.axes:
-        for axis in group:
-            if axis["name"] in builder.input_buffer:
-                variable = simulation.tax_benefit_system.get_variable(axis["name"])
-                if variable.entity.key != entity.key:
-                    continue
-                when = period_(axis.get("period") or builder.default_period)
-                rows = given.setdefault(axis["name"], {}).setdefault(when, set())
-                rows.add(axis.get("index", 0))
-    return given
-
-
-def _stored_in(when, stored, holder) -> bool:
-    """Whether an input given for ``when`` is stored in the slot ``stored``:
-    its own, the year core reads a month as, or one of the shorter periods core
-    spreads it over. A period that
-    only overlaps the slot is stored elsewhere."""
-    if holder._storage_period(when) == stored or when.unit == "eternity":
-        return True
-    if stored.unit == "eternity":
-        return False
-    if when.unit != stored.unit and when.start == stored.start:
-        # Core stores a month given for a yearly variable as the year from
-        # that month.
-        return True
-    return when.start <= stored.start and stored.stop <= when.stop
-
-
-def same_spelling(situation):
-    """``situation`` with each period written one way. Core's builder keeps an
-    array for each spelling of a year, such as ``2026`` and
-    ``month:2026-01:12``, and lets the last replace the others."""
-
-    def rewritten(values):
-        if not isinstance(values, dict):
-            return values
-        try:
-            return {str(period_(when)): value for when, value in values.items()}
-        except (ValueError, TypeError):
-            # Core reports the period it can't read.
-            return values
-
-    result = dict(situation)
-    for plural in ("people", "benunits", "households"):
-        instances = situation.get(plural)
-        if not isinstance(instances, dict):
-            continue
-        result[plural] = {
-            key: {name: rewritten(values) for name, values in inputs.items()}
-            if isinstance(inputs, dict)
-            else inputs
-            for key, inputs in instances.items()
+def record_unrelated_omissions(simulation, builder) -> None:
+    """Put on each holder the rows ``utils.situation_builder`` found were
+    given nothing for an input that another household was given."""
+    for name, omissions in builder.unrelated_omissions.items():
+        holder = simulation.get_holder(name)
+        stored = set(holder.get_input_periods("default"))
+        kept = {
+            ("default", when): rows
+            for when, rows in omissions.items()
+            if when in stored
         }
+        if kept:
+            setattr(holder, ATTRIBUTE, kept)
+            simulation._has_unrelated_omissions = True
+
+
+def omissions_by_id(simulation, year) -> dict:
+    """For each input of ``year`` a situation gave some households only, the
+    identifiers of the people or groups in the others: what a simulation
+    built from the situation's snapshot (``Simulation.dataset``) needs to
+    work their rows out, as this one does."""
+    slot = "default", period_(year)
+    result = {}
+    for population in simulation.populations.values():
+        rows = {
+            name: getattr(holder, ATTRIBUTE)[slot]
+            for name, holder in population._holders.items()
+            if slot in (getattr(holder, ATTRIBUTE, None) or {})
+        }
+        if rows:
+            ids = simulation.calculate(f"{population.entity.key}_id", year)
+            result.update({name: np.asarray(ids)[rows[name]] for name in rows})
     return result
 
 
-def record_unrelated_omissions(simulation, situation, builder) -> None:
-    """Record the rows of the households a situation gives no value for each
-    input it gives another household."""
-    if simulation.populations["household"].count < 2:
-        return
-    people = len(situation.get("people") or ())
-    cells = simulation.populations["person"].count // people if people else 1
-    for population in simulation.populations.values():
-        entity = population.entity
-        given = _given_rows(simulation, situation, builder, entity)
-        if not given:
-            continue
-        household = _household_of_rows(simulation, entity.key)
-        for name, periods in given.items():
-            holder = population.get_holder(name)
-            omissions = {}
-            for stored in holder.get_input_periods("default"):
-                # The situation's own groups come first, then any core adds
-                # for people it lists in none.
-                rows = np.zeros(population.count // cells, dtype=bool)
-                for when, indices in periods.items():
-                    if _stored_in(when, stored, holder):
-                        rows[list(indices)] = True
-                # Each axis cell repeats the prototype in row order.
-                rows = np.tile(rows, cells)
-                # A group without members belongs to no household.
-                missing = ~np.isin(household, household[rows]) & (household >= 0)
-                if missing.any() and not missing.all():
-                    omissions["default", stored] = missing
-            if omissions:
-                setattr(holder, ATTRIBUTE, omissions)
-                simulation._has_unrelated_omissions = True
+def record_omissions_by_id(simulation, omissions, year) -> None:
+    """Record ``omissions_by_id`` in a simulation built from the snapshot, for
+    every year its loader projected the inputs to."""
+    for name, missing in (omissions or {}).items():
+        holder = simulation.get_holder(name)
+        entity = holder.population.entity.key
+        rows = np.isin(np.asarray(simulation.calculate(f"{entity}_id", year)), missing)
+        kept = {("default", when): rows for when in holder.get_input_periods("default")}
+        if rows.any() and kept:
+            setattr(holder, ATTRIBUTE, kept)
+            simulation._has_unrelated_omissions = True
 
 
 def forget_omission(holder, branch_name, period) -> None:
@@ -277,21 +219,33 @@ def has_omissions(holder) -> bool:
     return bool(getattr(holder, ATTRIBUTE, None))
 
 
-def _carried_from(simulation, variable, period) -> list:
-    """The earlier inputs core could grow or carry into ``period``, the one it
-    would choose first."""
-    if variable.uprating is None and not simulation._carries_over(variable):
-        return []
-    holder = simulation.get_holder(variable.name)
-    return sorted(
-        (
-            source
-            for source in holder.get_input_periods(simulation.branch_name)
-            if source.unit == variable.definition_period and source.start < period.start
-        ),
-        key=lambda source: _latest_input_key(source, variable.definition_period),
-        reverse=True,
-    )
+def _earlier_inputs(simulation, variable, period) -> list:
+    """The inputs core could take a value for ``period`` from where it has
+    none of its own, each with whether it would grow it by the variable's
+    index: first those it would grow, then those it would carry over
+    unchanged, in each case the one it would choose first."""
+    unit = variable.definition_period
+    inputs = [
+        source
+        for source in simulation.get_holder(variable.name).get_input_periods(
+            simulation.branch_name
+        )
+        if source != period
+    ]
+
+    def latest_first(sources, grown):
+        ordered = sorted(
+            sources, key=lambda source: _latest_input_key(source, unit), reverse=True
+        )
+        return [(source, grown) for source in ordered]
+
+    result = []
+    if variable.uprating is not None:
+        earlier = [s for s in inputs if s.unit == unit and s.start < period.start]
+        result += latest_first(earlier, True)
+    if simulation._carries_over(variable):
+        result += latest_first([s for s in inputs if s.start <= period.start], False)
+    return result
 
 
 def carries_filled_rows(simulation, variable, holder, period) -> bool:
@@ -299,9 +253,9 @@ def carries_filled_rows(simulation, variable, holder, period) -> bool:
     input that some households were not given."""
     if variable.get_formula(period) or variable.adds or variable.subtracts:
         return False
-    sources = _carried_from(simulation, variable, period)
+    sources = _earlier_inputs(simulation, variable, period)
     return bool(sources) and (
-        unrelated_rows(holder, sources[0], simulation.branch_name) is not None
+        unrelated_rows(holder, sources[0][0], simulation.branch_name) is not None
     )
 
 
@@ -327,6 +281,18 @@ def _value_without_input(simulation, variable, holder, period):
     """The variable's value for ``period`` as if no input were stored for the
     period: its formula, or else an earlier input grown by its index or
     carried over, as core does. None where it would be the default."""
+    applies = None
+    if variable.defined_for is not None:
+        applies = (
+            simulation.calculate(
+                variable.defined_for, period, map_to=variable.entity.key
+            )
+            > 0
+        )
+        missing = unrelated_rows(holder, period, simulation.branch_name)
+        if not (applies if missing is None else applies & missing).any():
+            # As core, don't run a formula that applies to nobody it is for.
+            return None
     try:
         simulation._check_for_cycle(variable.name, period)
         value = simulation._run_formula(variable, holder.population, period)
@@ -335,18 +301,10 @@ def _value_without_input(simulation, variable, holder, period):
         # finding an input is its default.
         return None
     if value is None:
-        # Which other periods hold inputs decides this, so an input set for
-        # any of them can change it.
-        simulation._record_derived(variable.name)
-        value = _carried(simulation, variable, holder, period)
-        if value is None:
-            return None
+        return None
     value = simulation._cast_formula_result(value, variable)
-    if variable.defined_for is not None:
-        applies = simulation.calculate(
-            variable.defined_for, period, map_to=variable.entity.key
-        )
-        value = _choose(applies > 0, value, holder.default_array())
+    if applies is not None:
+        value = _choose(applies, value, holder.default_array())
     return value
 
 
@@ -358,12 +316,12 @@ def _carried(simulation, variable, holder, period):
     time would end in core's spiral check after ten."""
     value = holder.default_array()
     waiting = np.ones(holder.population.count, dtype=bool)
-    for source in _carried_from(simulation, variable, period):
+    for source, grown in _earlier_inputs(simulation, variable, period):
         missing = unrelated_rows(holder, source, simulation.branch_name)
         given = waiting if missing is None else waiting & ~missing
         if given.any():
             amount = holder.get_array(source, simulation.branch_name)
-            if variable.uprating is not None:
+            if grown:
                 amount = amount * simulation._index_growth(
                     variable.uprating, source, period
                 )
@@ -454,7 +412,7 @@ def finish_run(token) -> None:
     _answers.reset(token)
 
 
-def separate_households(simulation, variable, first, answers, run, needed=None):
+def separate_households(simulation, variable, period, first, answers, run, needed=None):
     """``first``, the result of the variable's formula, with the rows of each
     household that was not given an input the formula asked about replaced by
     those of a run that is told so. ``run`` runs the formula again. Only the
@@ -463,13 +421,15 @@ def separate_households(simulation, variable, first, answers, run, needed=None):
     ``Simulation._run_formula`` makes the first run itself: a call between
     the two would add to the depth of every formula's stack."""
     asked = dict(answers.asked)
-    result = simulation._cast_formula_result(first, variable)
     rows = _household_of_rows(simulation, variable.entity.key)
     done = np.ones(simulation.populations["household"].count, dtype=bool)
     for key, missing in asked.items():
         done &= missing == (key in answers.not_supplied)
     if needed is not None:
         done |= ~needed
+    if done.all():
+        return first
+    result = _formula_value(simulation, variable, period, first)
     while not done.all():
         household = int(np.argmin(done))
         answers, token = start_run(
@@ -479,12 +439,15 @@ def separate_households(simulation, variable, first, answers, run, needed=None):
         try:
             value = run()
         except CycleError:
+            # The households that would be told the same keep the first result.
             _warn_circle(variable, "calculated separately for the others")
-            return first
+            same = ~done
+            for missing in asked.values():
+                same &= missing == missing[household]
+            done |= same
+            continue
         finally:
             finish_run(token)
-        if value is None:
-            return first
         asked.update(answers.asked)
         # These rows are right for the households with the same answers to
         # everything this run asked. If it asked about something else this
@@ -493,10 +456,33 @@ def separate_households(simulation, variable, first, answers, run, needed=None):
         for key, missing in answers.asked.items():
             same &= missing == (key in answers.not_supplied)
         if same.any():
-            value = simulation._cast_formula_result(value, variable)
+            value = _formula_value(simulation, variable, period, value)
             result = _choose((rows >= 0) & same[rows], value, result)
             done |= same
     return result
+
+
+def _formula_value(simulation, variable, period, value):
+    """What a run of the variable's formula gives. Where that is nothing, core
+    goes on to an earlier input or the default, so this does too, reading
+    each household's own."""
+    if value is None:
+        value = carried_apart(simulation, variable, period)
+        if value is None:
+            value = simulation.get_holder(variable.name).default_array()
+    return simulation._cast_formula_result(value, variable)
+
+
+def carried_apart(simulation, variable, period):
+    """``_carried`` for a variable whose formula gives nothing for ``period``
+    and that a situation gave some households only; None for any other."""
+    holder = simulation.get_holder(variable.name)
+    if not has_omissions(holder):
+        return None
+    # Which other periods hold inputs decides this, so an input set for any
+    # of them can change it.
+    simulation._record_derived(variable.name)
+    return _carried(simulation, variable, holder, period)
 
 
 def _warn_circle(variable, what):

@@ -37,7 +37,9 @@ class current_education(Variable):
             if supplied.start < period.start:
                 given |= rows_given(person, name, supplied)
         latest = latest_supplied_input_period(person, name, period)
-        if given.all():
+        # Nobody has to be given an input for everyone in an empty population
+        # to have been given one.
+        if latest is not None and given.all():
             return person(name, latest)
         age = person("age", period)
         by_age = np.select(

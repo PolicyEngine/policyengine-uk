@@ -137,16 +137,18 @@ from policyengine_uk.utils.unrelated_inputs import (
     after_move,
     answers_when_filling,
     before_move,
+    carried_apart,
     carries_filled_rows,
     fill_rows,
     finish_run,
     forget_omission,
     has_omissions,
     households_being_filled,
+    omissions_by_id,
+    record_omissions_by_id,
     record_unrelated_omissions,
     separate_households,
     start_run,
-    same_spelling,
     unrelated_rows,
     value_without_input,
 )
@@ -1189,16 +1191,19 @@ class Simulation(CoreSimulation):
                 result = super()._run_formula(variable, population, period)
             finally:
                 finish_run(token)
-            if answers.asked and result is not None:
+            if answers.asked:
                 run = super()._run_formula
-                return separate_households(
+                result = separate_households(
                     self,
                     variable,
+                    period,
                     result,
                     answers,
                     lambda: run(variable, population, period),
                     households_being_filled(self, variable.name, period),
                 )
+            if result is None:
+                result = carried_apart(self, variable, period)
         else:
             result = super()._run_formula(variable, population, period)
         if (
@@ -1788,14 +1793,13 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )  # Import here to avoid circular dependency
+        # Import here to avoid circular dependency
+        from policyengine_uk.utils.situation_builder import SituationBuilder
 
-        builder = SimulationBuilder()
+        builder = SituationBuilder()
         builder.default_period = self.default_input_period
-        builder.build_from_dict(self.tax_benefit_system, same_spelling(situation), self)
-        record_split_omissions(self.persons, situation, builder)
+        builder.build_from_dict(self.tax_benefit_system, situation, self)
+        record_split_omissions(self.persons, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -1809,7 +1813,10 @@ class Simulation(CoreSimulation):
         self._forget_cgt_default_records(period=self.default_input_period)
         # Last, so that building the simulation calculates none of the values
         # an input was not given for.
-        record_unrelated_omissions(self, same_spelling(situation), builder)
+        record_unrelated_omissions(self, builder)
+        self.dataset._unrelated_omissions = omissions_by_id(
+            self, self.default_input_period
+        )
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -2244,11 +2251,15 @@ class Simulation(CoreSimulation):
             dataset: UKSingleYearDataset containing one year of data
         """
 
+        # The snapshot of a situation says who was given nothing for an input.
+        omissions = getattr(dataset, "_unrelated_omissions", None)
+        year = int(dataset.time_period)
         dataset = self._extend_dataset_with_cgt_provenance(dataset)
         _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         self.dataset = dataset
         self.build_from_multi_year_dataset(dataset)
         self._restore_cgt_extension_provenance(dataset)
+        record_omissions_by_id(self, omissions, year)
 
     def build_from_multi_year_dataset(self, dataset: UKMultiYearDataset) -> None:
         """Build simulation from a multi-year UK dataset.
