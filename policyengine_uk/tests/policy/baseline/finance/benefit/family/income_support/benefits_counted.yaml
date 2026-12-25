@@ -1,0 +1,235 @@
+# SI 1987/1967 Sch 2 para 1(2)(d), 15 April 2024: £90.50 x 52 = £4,706.
+# Reg 40 and Sch 9 paras 16 and 36: subtract gross income down to zero.
+# A £5,000 para 16 payment counts as £5,000 - £520 = £4,480,
+# leaving £4,706 - £4,480 = £226.
+
+- name: No other income for a lone-parent family
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 4_706
+      child:
+        age: 3
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+  output:
+    income_support_applicable_amount: 4_706
+    income_support_applicable_income: 0
+    income_support: 4706
+
+- name: Industrial Injuries Disablement Benefit for a lone-parent family
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 4_706
+        iidb_reported: 5_000
+      child:
+        age: 3
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+  output:
+    income_support_applicable_amount: 4_706
+    income_support_applicable_income: 5000
+    income_support: 0
+
+- name: Maternity Allowance for a lone-parent family
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 4_706
+        maternity_allowance_reported: 5_000
+      child:
+        age: 3
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+  output:
+    income_support_applicable_amount: 4_706
+    income_support_applicable_income: 5000
+    income_support: 0
+
+- name: War disablement pension for a lone-parent family
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 4_706
+        afcs_reported: 5_000
+      child:
+        age: 3
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+  output:
+    income_support_applicable_amount: 4_706
+    income_support_applicable_income: 4480
+    income_support: 226
+
+- name: Widowed Parent's Allowance for a lone-parent family
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 4_706
+        widowed_parents_allowance_reported: 5_000
+      child:
+        age: 3
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+  output:
+    income_support_applicable_amount: 4_706
+    income_support_applicable_income: 4480
+    income_support: 226
+
+- name: Child's own war pension for a lone-parent family
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 4_706
+      child:
+        age: 3
+        is_claimant_or_partner: false
+        afcs_reported: 5_000
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+  output:
+    income_support_applicable_amount: 4_706
+    income_support_applicable_income: 0
+    income_support: 4706
+
+- name: Both partners get a separate £520 disregard on the same type of pension
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        afcs: 1_000
+      partner:
+        age: 39
+        is_claimant_or_partner: true
+        afcs: 2_000
+    benunits:
+      family:
+        members: [claimant, partner]
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    income_support_applicable_income: 1_960  # 3,000 - 2 x 520
+
+- name: Three paragraph 16 payments share the £20 weekly limit
+  period: 2024
+  input:
+    age: 40
+    is_claimant_or_partner: true
+    afcs: 1_000
+    war_widows_pension: 1_000
+    widowed_parents_allowance: 1_000
+  output:
+    income_support_applicable_income: 1_960  # 3,000 - 20 x 52
+
+- name: Unused disregard does not transfer between payments
+  period: 2024
+  input:
+    age: 40
+    is_claimant_or_partner: true
+    afcs: 100
+    war_widows_pension: 1_000
+  output:
+    income_support_applicable_income: 480  # 1,100 - 100 - 520
+
+- name: Attendance and DLA components stay fully disregarded under paragraphs 6 and 9
+  period: 2024
+  input:
+    age: 40
+    is_claimant_or_partner: true
+    attendance_allowance: 1_000
+    dla_m: 1_000
+    dla_sc: 1_000
+    iidb: 200
+  output:
+    income_support_applicable_income: 200
+
+- name: The £20 limit applies across both partners
+  period: 2024
+  input:
+    people:
+      claimant:
+        age: 40
+        is_claimant_or_partner: true
+        afcs: 1_000
+        war_widows_pension: 1_000
+      partner:
+        age: 39
+        is_claimant_or_partner: true
+        afcs: 1_000
+    benunits:
+      family:
+        members: [claimant, partner]
+    households:
+      home:
+        members: [claimant, partner]
+  output:
+    income_support_applicable_income: 1_960  # 3,000 - 20 x 52

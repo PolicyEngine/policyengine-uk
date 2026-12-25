@@ -13,8 +13,10 @@ class income_support_applicable_income(Variable):
         "statutory sick, maternity and paternity pay, spousal maintenance, "
         "miscellaneous income outside Part 2 capital and "
         "tariff income from capital, less the income tax on that income, "
-        "National Insurance, half of pension contributions, £10 a week of "
-        "widowed parent's allowance and the Schedule 8 earnings disregard, "
+        "National Insurance, half of pension contributions, the Schedule 9 "
+        "disregard for war pensions, guaranteed income payments and widowed "
+        "parent's allowance (£10 a week each, £20 per family in total), "
+        "and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
         "Child maintenance is disregarded. Income derived from capital, such "
         "as rent from property, interest and dividends, is treated as capital "
@@ -47,6 +49,8 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/16",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/19",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/22",
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/36",
+        "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/37",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/73",
     )
 
@@ -73,6 +77,13 @@ class income_support_applicable_income(Variable):
             # non-earnings income, even when paid voluntarily. Child
             # maintenance (maintenance_income) is disregarded by para 73.
             "spousal_maintenance_income",
+            # Reg 40 counts these untaxed benefits. Reported IIDB and war
+            # pensions do not separate Sch 9 paras 8-9 mobility or attendance.
+            "iidb",
+            "sda",
+            "maternity_allowance",
+            "afcs",
+            "war_widows_pension",
         ]
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
@@ -89,16 +100,18 @@ class income_support_applicable_income(Variable):
             benunit, period, ["national_insurance"], members
         )
         income += add_for_members(benunit, period, ["social_security_income"], members)
-        # IS Regs 1987 Sch 9 para 16(h): £10 a week of widowed parent's
-        # allowance is disregarded; social_security_income counts it in full.
-        # Not modelled: paras 36 and 37, which limit this and the war
-        # pension disregards together.
-        wpa_disregard = (
-            IS.means_test.widowed_parents_allowance_disregard * WEEKS_IN_YEAR
-        )
-        income -= benunit.sum(
-            min_(person("widowed_parents_allowance", period), wpa_disregard) * members
-        )
+        # Sch 9 para 16: one disregard per payment per adult. As for
+        # Pension Credit, afcs combines war disablement pensions and
+        # guaranteed income payments. Only WPA is in social_security_income.
+        per_payment = IS.means_test.widowed_parents_allowance_disregard * WEEKS_IN_YEAR
+        disregarded = benunit.empty_array()
+        for source in ("afcs", "war_widows_pension", "widowed_parents_allowance"):
+            disregarded += benunit.sum(
+                min_(person(source, period), per_payment) * members
+            )
+        # Para 36 caps the family total, including student disregards not
+        # modelled here. Annual inputs cannot identify para 37 payment dates.
+        income -= min_(disregarded, 20 * WEEKS_IN_YEAR)
         income += benunit("income_support_tariff_income", period)
         income -= tax
         # IS Regs 1987 reg 36(3)(b) and reg 38(1)(b)(ii), (3)(c) and (9)(b).
