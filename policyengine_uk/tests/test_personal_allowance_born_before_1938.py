@@ -1,0 +1,262 @@
+"""The Personal Allowance of people born before 6 April 1938.
+
+Income Tax Act 2007 s. 37, in force for the last time in 2015-16: £10,660, less
+half of adjusted net income above £27,700, but no less than the ordinary
+allowance of s. 35 (£10,600). Finance Act 2015 s. 5(5) and (11) removed it from
+2016-17.
+"""
+
+import pytest
+
+from policyengine_uk import Simulation
+
+NATIONS = ["ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
+
+
+def simulate(year, homes, **options):
+    """Each home is (nation, [families]); each family is a list of people."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for h, (nation, families) in enumerate(homes):
+        members = []
+        for f, family in enumerate(families):
+            names = [f"p{h}_{f}_{i}" for i in range(len(family))]
+            for name, person in zip(names, family):
+                situation["people"][name] = {
+                    variable: {year: value} for variable, value in person.items()
+                }
+            situation["benunits"][f"b{h}_{f}"] = {
+                "members": names,
+                "is_married": {year: len(family) == 2},
+            }
+            members += names
+        situation["households"][f"h{h}"] = {
+            "members": members,
+            "country": {year: nation},
+        }
+    return Simulation(situation=situation, **options)
+
+
+def pensioner(pension=0, age=81, **inputs):
+    return {"age": age, "private_pension_income": pension, **inputs}
+
+
+def values(simulation, variable, year=2015):
+    return simulation.calculate(variable, year).tolist()
+
+
+def test_the_pensioner_in_the_issue_pays_no_tax():
+    homes = [(nation, [[pensioner(10_660)]]) for nation in NATIONS]
+    simulation = simulate(2015, homes)
+    assert values(simulation, "personal_allowance") == [10_660] * 4
+    assert values(simulation, "income_tax") == [0] * 4
+
+
+def test_a_basic_rate_taxpayer_saves_twelve_pounds():
+    homes = [(nation, [[pensioner(20_000)]]) for nation in NATIONS]
+    # (£20,000 - £10,660) at 20%. The ordinary allowance leaves £1,880.
+    assert values(simulate(2015, homes), "income_tax") == pytest.approx(
+        [1_868] * 4, abs=0.01
+    )
+
+
+@pytest.mark.parametrize(
+    "person, expected",
+    [
+        # Both are 77 on 6 April 2015 and on 6 October 2015.
+        (dict(age=77, date_of_birth=19380405), 10_660),
+        (dict(age=77, date_of_birth=19380406), 10_600),
+        # A whole age places the birthday six months before 6 October, on
+        # 6 April, unless the months since it are given.
+        (dict(age=77), 10_600),
+        (dict(age=77, months_since_last_birthday=7), 10_660),
+        (dict(age=78), 10_660),
+        (dict(age=76), 10_600),
+        (dict(age=40), 10_600),
+    ],
+)
+def test_the_date_of_birth_decides(person, expected):
+    simulation = simulate(2015, [("ENGLAND", [[person]])])
+    assert values(simulation, "personal_allowance") == [expected]
+
+
+def test_income_limits():
+    expected = {
+        0: 10_660,
+        27_699: 10_660,
+        27_700: 10_660,
+        27_701: 10_659.5,
+        27_760: 10_630,
+        27_818: 10_601,
+        27_820: 10_600,
+        27_822: 10_600,
+        100_000: 10_600,
+        # From here the ordinary allowance falls too, rounded up to the pound.
+        101_001: 10_100,
+        121_200: 0,
+        130_000: 0,
+    }
+    homes = [("ENGLAND", [[pensioner(income)]]) for income in expected]
+    assert values(simulate(2015, homes), "personal_allowance") == pytest.approx(
+        list(expected.values()), abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "year, ordinary",
+    [(2016, 11_000), (2017, 11_500), (2020, 12_500), (2021, 12_570), (2026, 12_570)],
+)
+def test_no_higher_allowance_from_2016(year, ordinary):
+    people = [pensioner(5_000, age=age) for age in (78, 90, 100, 40)]
+    simulation = simulate(year, [("ENGLAND", [[person]]) for person in people])
+    assert values(simulation, "personal_allowance", year) == [ordinary] * 4
+
+
+def test_each_person_has_their_own_allowance():
+    simulation = simulate(
+        2015,
+        [
+            # A couple either side of the cutoff, with a lodger.
+            (
+                "WALES",
+                [[pensioner(15_000), pensioner(15_000, age=70)], [pensioner(age=30)]],
+            ),
+            ("SCOTLAND", [[pensioner(15_000, age=85)]]),
+        ],
+    )
+    assert values(simulation, "personal_allowance") == [10_660, 10_600, 10_600, 10_660]
+    # £4,340 and £4,400 at 20%.
+    assert values(simulation, "income_tax") == pytest.approx([868, 880, 0, 868])
+
+
+def test_a_trading_loss_leaves_the_allowance_whole():
+    person = pensioner(1_000, self_employment_income=-3_000)
+    simulation = simulate(2015, [("ENGLAND", [[person]])])
+    assert values(simulation, "personal_allowance") == [10_660]
+    assert values(simulation, "income_tax") == [0]
+
+
+def test_gift_aid_brings_income_back_to_the_limit():
+    # £96 given is £120 before tax, so adjusted net income is £27,700.
+    simulation = simulate(2015, [("ENGLAND", [[pensioner(27_820, gift_aid=96)]])])
+    assert values(simulation, "personal_allowance") == [10_660]
+    assert values(simulation, "income_tax") == pytest.approx(
+        [(27_820 - 10_660) * 0.2], abs=0.01
+    )
+
+
+def test_savings_in_the_starting_rate_band_gain_twice():
+    # The first £5,000 of taxable income is free of tax where it is savings
+    # income. Taxable pension falls from £1,400 to £1,340, so £60 more of the
+    # £8,000 of interest fits in that band: £1,340 and £4,340 at 20%, where the
+    # ordinary allowance leaves £1,400 and £4,400.
+    people = [
+        pensioner(12_000, age=age, savings_interest_income=8_000) for age in (81, 70)
+    ]
+    simulation = simulate(2015, [("ENGLAND", [[person]]) for person in people])
+    assert values(simulation, "income_tax") == pytest.approx([1_136, 1_160], abs=0.01)
+
+
+def test_the_higher_allowance_can_make_a_marriage_allowance_worthwhile():
+    # With £10,600 of income and of allowance, giving £1,060 costs what it
+    # saves. With £10,660 the giver has £60 spare: the giver pays £1,000 at 20%
+    # and the partner pays £9,340 at 20% less £212.
+    couple = [
+        pensioner(10_600, would_claim_marriage_allowance=True),
+        pensioner(20_000, would_claim_marriage_allowance=True),
+    ]
+    simulation = simulate(2015, [("ENGLAND", [couple])])
+    assert values(simulation, "personal_allowance") == [9_600, 10_660]
+    assert values(simulation, "income_tax") == pytest.approx([200, 1_656], abs=0.01)
+
+
+def test_marriage_allowance_comes_off_the_higher_allowance():
+    couple = [
+        pensioner(5_000, would_claim_marriage_allowance=True),
+        pensioner(20_000, would_claim_marriage_allowance=True),
+    ]
+    simulation = simulate(2015, [("ENGLAND", [couple])])
+    # S. 55B(4)(a) moves £1,060 in 2015-16, worth £212 to the partner.
+    assert values(simulation, "personal_allowance") == [9_600, 10_660]
+    assert values(simulation, "income_tax") == pytest.approx([0, 1_656], abs=0.01)
+
+
+def test_notional_tax_on_profits():
+    # No National Insurance at 81. SSI 2012/319 reg. 37(1) names s. 37 for
+    # Scottish Council Tax Reduction: (£12,000 - £10,660) at 20%. For Pension
+    # Credit, the Computation of Earnings Regulations 1996 reg. 14(1) named
+    # only the ordinary allowance until 6 April 2016: £1,400 at 20%.
+    homes = [
+        ("SCOTLAND", [[{"age": 81, "self_employment_income": profit}]])
+        for profit in (12_000, 10_630, 0, -500)
+    ]
+    simulation = simulate(2015, homes)
+    assert values(
+        simulation, "council_tax_reduction_scotland_self_employment_deductions"
+    ) == pytest.approx([268, 0, 0, 0], abs=0.01)
+    assert values(
+        simulation, "pension_credit_self_employment_deductions"
+    ) == pytest.approx([280, 6, 0, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("nation", NATIONS)
+def test_housing_benefit_income_with_profit_or_pension(nation):
+    def tenant(**person):
+        return (nation, [[{"age": 81, **person}]])
+
+    homes = [
+        # Profit bears notional tax with the ordinary allowance (HB (SPC) Regs
+        # 2006 reg. 40(1)), less £5 a week of earnings disregarded:
+        # £12,000 - £280 - £260 and £10,630 - £6 - £260.
+        tenant(self_employment_income=12_000),
+        tenant(self_employment_income=10_630),
+        # A pension bears the tax payable: £12,000 - £268.
+        tenant(private_pension_income=12_000),
+        # A lodger's profit is not the tenant's.
+        (
+            nation,
+            [
+                [{"age": 81, "private_pension_income": 12_000}],
+                [{"age": 81, "self_employment_income": 12_000}],
+            ],
+        ),
+    ]
+    assert values(
+        simulate(2015, homes), "housing_benefit_applicable_income"
+    ) == pytest.approx([11_460, 10_364, 11_732, 11_732, 11_460], abs=0.01)
+
+
+def test_housing_benefit_tax_on_profit_where_another_relief_leaves_none():
+    # Reg. 40(1) allows only the ordinary allowance: £280 on £12,000 of profit.
+    # The model starts from the tax payable, here nil, so its deduction is too
+    # small. The £12 it adds back stays inside the £280.
+    reliefs = {"married_couples_allowance": 8_355, "blind_persons_allowance": 2_290}
+    homes = [
+        ("ENGLAND", [[{"age": 81, "self_employment_income": 12_000, relief: amount}]])
+        for relief, amount in reliefs.items()
+    ]
+    simulation = simulate(2015, homes)
+    assert values(simulation, "income_tax") == [0, 0]
+    for income in values(simulation, "housing_benefit_applicable_income"):
+        assert 12_000 - 280 - 260 <= income <= 12_000 - 260
+
+
+def test_a_supplied_allowance_stands():
+    person = {
+        "age": 81,
+        "self_employment_income": 12_000,
+        "personal_allowance": 10_600,
+    }
+    simulation = simulate(2015, [("ENGLAND", [[person]])])
+    assert values(
+        simulation, "pension_credit_self_employment_deductions"
+    ) == pytest.approx([280], abs=0.01)
+
+
+def test_a_greater_ordinary_allowance_replaces_it():
+    amount = "gov.hmrc.income_tax.allowances.personal_allowance.amount"
+    simulation = simulate(
+        2015,
+        [("ENGLAND", [[pensioner(5_000)], [pensioner(5_000, age=40)]])],
+        reform={amount: {"2015": 12_000}},
+    )
+    assert values(simulation, "personal_allowance") == [12_000, 12_000]
