@@ -8,6 +8,7 @@ pension-age scheme, which takes off the whole bill.
 """
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from policyengine_uk import Scenario, Simulation
@@ -15,7 +16,9 @@ from policyengine_uk import Scenario, Simulation
 ALLOWANCE = "gov.dwp.universal_credit.standard_allowance.amount"
 AWARD = "council_tax_benefit"
 SUPPORTED = "council_tax_reduction_scheme_supported"
-OUTPUTS = (AWARD, SUPPORTED, "universal_credit", "household_net_income")
+NET_INCOME = "household_net_income"
+NEW_CLAIMANT = "uc_receives_new_claimant_health_element"
+OUTPUTS = (AWARD, SUPPORTED, "universal_credit", NET_INCOME)
 
 
 def couple(pay=5_500, partner_age=55, bill=3_000, **place):
@@ -327,10 +330,9 @@ def test_a_held_report_gives_way_to_a_simulated_award_beside_it():
     assert sum(after) == pytest.approx(3_000)
 
 
-def test_a_reform_the_model_stores_as_its_own_value_is_not_an_input():
-    # The model stores the reformed health element itself. £475 a month for a
-    # protected claimant gives £381.26 of Universal Credit, which ends the
-    # pension-age claim.
+def test_a_reformed_health_element_is_not_an_input():
+    # £475 a month for a protected claimant gives £381.26 of Universal Credit,
+    # which ends the pension-age claim.
     home = couple(pay=16_500)
     home["people"][0]["basic_state_pension"] = 9_400
     home["people"][1]["uc_limited_capability_for_WRA"] = True
@@ -343,6 +345,68 @@ def test_a_reform_the_model_stores_as_its_own_value_is_not_an_input():
     before = reform.baseline.calculate(AWARD, 2026)
     assert before[0] > 300
     assert reform.calculate(AWARD, 2026) == before
+
+
+def drawn_couple(draw):
+    """A dataset of one couple, 70 and 60, whose younger member has limited
+    capability, with this draw for who is a new claimant of the element."""
+    people = {
+        "person_id": [1, 2],
+        "person_benunit_id": [1, 1],
+        "person_household_id": [1, 1],
+        "benunit_id": [1, 1],
+        "household_id": [1, 1],
+        "household_weight": [1.0, 1.0],
+        "age": [70, 60],
+        "basic_state_pension": [9_400.0, 0.0],
+        "employment_income": [0.0, 14_000.0],
+        "is_claimant_or_partner": [True, True],
+        "uc_limited_capability_for_WRA": [False, True],
+        "council_tax": [3_000.0, 3_000.0],
+        "council_tax_benefit_reported": [300.0, 0.0],
+        "uc_new_claimant_health_element_draw": [draw, draw],
+    }
+    return pd.DataFrame({f"{name}__2026": values for name, values in people.items()})
+
+
+def test_a_new_claimant_drawn_at_the_reforms_share_is_not_an_input():
+    # The model draws who is a new claimant when it builds each simulation. With
+    # a share of nil the couple get the protected element, and so Universal
+    # Credit, which ends the pension-age claim. Its reduction stays.
+    share = "gov.dwp.universal_credit.rebalancing.new_claimant_share"
+    reform = Simulation(
+        dataset=drawn_couple(0.0), reform={share: {"2026-01-01.2026-12-31": 0.0}}
+    )
+    baseline = reform.baseline
+    assert baseline.calculate(NEW_CLAIMANT, 2026).tolist() == [True]
+    assert reform.calculate(NEW_CLAIMANT, 2026).tolist() == [False]
+    assert baseline.calculate(SUPPORTED, 2026).tolist() == [True]
+    assert reform.calculate(SUPPORTED, 2026).tolist() == [False]
+    before = baseline.calculate(AWARD, 2026)
+    assert before[0] > 300
+    assert reform.calculate(AWARD, 2026) == before
+    more_credit = reform.calculate("universal_credit", 2026)
+    assert more_credit[0] > 0 == baseline.calculate("universal_credit", 2026)[0]
+    gain = reform.calculate(NET_INCOME, 2026) - baseline.calculate(NET_INCOME, 2026)
+    assert gain == pytest.approx(more_credit, abs=0.01)
+
+
+@pytest.mark.parametrize("draw, entered", [(0.0, False), (0.9, True)])
+def test_a_new_claimant_entered_later_is_an_input(draw, entered):
+    # An unrelated reform leaves the couple with the reduction that current law
+    # gives once the same status is entered there.
+    simulations = [
+        Simulation(dataset=drawn_couple(draw)),
+        Simulation(
+            dataset=drawn_couple(draw), scenario=Scenario(parameter_changes=UNRELATED)
+        ),
+    ]
+    for simulation in simulations:
+        assert simulation.calculate(NEW_CLAIMANT, 2026).tolist() == [not entered]
+        simulation.set_input(NEW_CLAIMANT, 2026, [entered])
+    plain, reform = (each.calculate(AWARD, 2026).tolist() for each in simulations)
+    assert (plain[0] > 300) == entered
+    assert reform == plain
 
 
 @pytest.mark.parametrize("read_first", [True, False])
