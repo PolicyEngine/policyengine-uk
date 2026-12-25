@@ -992,6 +992,33 @@ retain the supplied facts. This change does not infer `RELHRP`, classify agreeme
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
 
+## Childcare charges for London Council Tax Reduction
+
+In Newham from 2023–24 and Merton and Kingston upon Thames from 2025–26,
+record `childcare_expenses` **on each child receiving care**. A parent total
+alone gets the one-child limit of £175 a week. The £300 limit requires
+positive charges on at least two children. Avoid counting the same spending twice.
+
+For example, a 35-year-old lone parent in Merton earns £34,000 working 35 hours
+a week in 2026–27, has children aged three and five, pays £2,000 council tax
+and claims no Universal Credit. Entering £15,600 on the parent deducts £9,100
+and gives £1,479.54 of reduction. Entering £7,800 on each child deducts £15,600
+and covers the full £2,000 bill.
+
+Keep total spending intact for other benefits. Enter the eligible portion as
+`council_tax_reduction_eligible_childcare_expenses` on the same person if only
+some care counts. Include only care before the first Monday in September
+following the fifteenth birthday (sixteenth if disabled). A supplied
+`date_of_birth` can establish that the whole year qualifies. Enter zero if
+none qualifies.
+
+Set `council_tax_reduction_claim_before_april_2017` for a continuous Newham
+claim starting before 6 April 2017. Through 2025–26 its two-child limit then
+applies to births from 1 April 2018. Set family premium protection separately.
+Families where either applicant or partner has a trading loss retain the
+previous assessment pending #3536.
+
+
 ## Comparing Council Tax Reduction sources
 
 The final `council_tax_benefit` award can use the simulated scheme, a reported
