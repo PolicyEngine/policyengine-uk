@@ -45,10 +45,12 @@ class universal_credit_rate_relief(Variable):
             & ~on_housing_benefit
         )
         bill = max_(benunit.household("domestic_rates", period), 0)
+        share = benunit("share_of_domestic_rates", period)
+        share = where(share == -1, benunit("share_of_household_rent", period), share)
         rates = (
             bill
             - benunit.household("domestic_rates_disabled_persons_allowance", period)
-        ) * benunit("share_of_household_rent", period)
+        ) * min_(1, max_(0, share))
         earnings = max_(
             benunit("uc_earned_income_before_work_allowance", period)
             - benunit("uc_work_allowance", period) * p.work_allowance_share,

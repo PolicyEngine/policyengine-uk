@@ -418,3 +418,28 @@ def test_abolition_only_changes_positive_ni_bills(bill, region):
         2025, [dict(ages=[40], earnings=30000, bill=bill, region=region)]
     )
     check_abolition(inputs, 0, 0)
+
+
+@pytest.mark.parametrize("share,gain", [(None, 1200), (0.5, 600), (1, 0)])
+def test_joint_owners_rates_share(share, gain):
+    inputs = on_universal_credit(
+        2025, [dict(ages=[35]), dict(ages=[40], earnings=30000)]
+    )
+    home = inputs["households"]["h0"]
+    home["members"] = home["members"] + inputs["households"].pop("h1")["members"]
+    for i, unit in enumerate(inputs["benunits"].values()):
+        unit["share_of_household_rent"] = {2025: i}
+        if share is not None:
+            unit["share_of_domestic_rates"] = {2025: share if i == 0 else 1 - share}
+    off = check_abolition(inputs, gain, 0)
+    assert off.calculate("universal_credit_rate_relief", 2025)[0] == 1200 - gain
+
+
+def test_omitted_rates_share_in_a_mixed_simulation():
+    inputs = on_universal_credit(2025, [dict(ages=[35]) for _ in range(3)])
+    inputs["benunits"]["b1"]["share_of_domestic_rates"] = {2025: 0}
+    inputs["benunits"]["b2"]["share_of_domestic_rates"] = {2025: 0.5}
+    sim = Simulation(situation=inputs)
+    np.testing.assert_allclose(
+        sim.calculate("universal_credit_rate_relief", 2025), [1200, 0, 600]
+    )
