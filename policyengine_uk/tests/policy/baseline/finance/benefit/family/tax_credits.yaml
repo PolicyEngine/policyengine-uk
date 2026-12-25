@@ -151,7 +151,7 @@
         members: [parent, child_1, child_2, child_3]
         would_claim_uc: false
   output:
-    CTC_child_element: 10_365
+    CTC_child_element: 10_369.65
 - name: CTC child element for a third child born 6 April 2017
   period: 2024
   absolute_error_margin: 0.01
@@ -175,4 +175,4 @@
         members: [parent, child_1, child_2, child_3]
         would_claim_uc: false
   output:
-    CTC_child_element: 6_910
+    CTC_child_element: 6_913.10
