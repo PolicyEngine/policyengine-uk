@@ -151,12 +151,17 @@ parent's gross weekly income
 | Paying parent's gross weekly income | Rate | Weekly amount |
 |---|---|---|
 | Below £7 even with prescribed benefits added, or any income for a parent in a prescribed group such as children and prisoners ([reg. 45](https://www.legislation.gov.uk/uksi/2012/2677/regulation/45)). This comes before every other row | Nil | £0 |
-| £7 to £100, or receiving a prescribed benefit, pension or allowance | Flat | £7 |
-| Any, if the parent's partner also has a maintenance calculation in force as a paying parent and either of them receives a prescribed income-related benefit (reg. 44(3)) | Half the flat rate | £3.50 |
+| Any, if the parent's partner also has a maintenance calculation in force as a paying parent and either of them receives a prescribed income-related benefit ([Sch. 1 para. 4(2)](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/4) and reg. 44(3)). This comes before the row below, but after the nil rate | Half the flat rate | £3.50 |
+| £7 to £100, or receiving a prescribed benefit, pension or allowance, where neither row above applies | Flat | £7 |
 | £100.01 to £199.99 | Reduced | Formula |
 | £200 to £3,000 | Basic | 12% / 16% / 19% of income up to £800 for 1 / 2 / 3+ children, then 9% / 12% / 15% of income from £800 to £3,000 |
 | Above £3,000 | Basic, capped | Income above £3,000 is ignored; the receiving parent can apply to the courts |
 | Not enough information | Default | £39 / £51 / £64 ([SI 2012/2677 reg. 49](https://www.legislation.gov.uk/uksi/2012/2677/regulation/49); GOV.UK's guide shows £38 for one child) |
+
+In the engine, the route `FLAT_RATE_BENEFIT` (£7) applies only where neither
+the nil rate nor the half rate for a partner who also pays applies. A paying
+parent with two qualifying children who gets a benefit in regulation 44(2),
+and whose partner also has a calculation in force, pays £3.50, not £7.
 
 The prescribed benefits, pensions and allowances, including the cases where
 receipt by the paying parent's partner qualifies, are listed in

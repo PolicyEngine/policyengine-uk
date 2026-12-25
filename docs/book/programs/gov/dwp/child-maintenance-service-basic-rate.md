@@ -17,12 +17,14 @@ There are three outputs, each in pounds per week and each with an availability f
 | Route | Gross weekly income | Weekly rate in 2026 |
 | --- | --- | --- |
 | `NIL_RATE`: a description in [regulation 45(1)](https://www.legislation.gov.uk/uksi/2012/2677/regulation/45), such as a child or a prisoner, or income below £7 even with benefits added | Not needed | £0 |
-| `FLAT_RATE_BENEFIT`: the paying parent receives a benefit, pension or allowance in [regulation 44(1)](https://www.legislation.gov.uk/uksi/2012/2677/regulation/44), or they or their partner receive one in regulation 44(2) | Not needed | £7 |
 | `FLAT_RATE_BENEFIT_PARTNER_ALSO_PAYS`: the partner is also a non-resident parent with a calculation in force, and either receives a benefit in regulation 44(2) | Not needed | £3.50 |
+| `FLAT_RATE_BENEFIT`: neither route above applies, and the paying parent receives a benefit, pension or allowance in [regulation 44(1)](https://www.legislation.gov.uk/uksi/2012/2677/regulation/44), or they or their partner receive one in regulation 44(2) | Not needed | £7 |
 | `INCOME`: none of the above | Below £7 | £0 |
 | | £7 to £100 | £7 |
 | | Above £100 and below £200 | Reduced rate |
 | | £200 or more | Basic rate |
+
+Where more than one route describes the case, use the first one in the table. `FLAT_RATE_BENEFIT` applies only where neither the nil rate nor the half rate for a partner who also pays applies ([Schedule 1 paragraph 4(1) and (2)](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/4) and [regulation 44(3)](https://www.legislation.gov.uk/uksi/2012/2677/regulation/44)). A paying parent with two qualifying children who receives a benefit in regulation 44(2), and whose partner is also a paying parent with a calculation in force, pays £3.50, not £7. The model uses the route it is given and does not check this order.
 
 Universal Credit leads to the flat rate only if the award is worked out on the basis that the paying parent has no earned income.
 
