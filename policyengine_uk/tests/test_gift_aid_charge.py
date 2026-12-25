@@ -1,0 +1,164 @@
+"""Donors whose tax is less than the tax reclaimed on their gifts (#3587).
+
+ITA 2007 s. 414(2)(a) treats a gift as made after basic rate tax, 25p for each
+£1 given. Sections 423 and 424 bring the donor's income tax and capital gains
+tax up to that amount, and s. 425 leaves out the Step 7 charges.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+WAGES, GIFT, GAINS = "employment_income", "gift_aid", "capital_gains"
+NATIONS = ["LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+
+
+def simulate(year, households, region="LONDON", reform=None, married=False):
+    people, benunits, homes = {}, {}, {}
+    for h, members in enumerate(households):
+        names = [f"p{h}_{i}" for i in range(len(members))]
+        for name, facts in zip(names, members):
+            people[name] = {
+                "age": {year: 45},
+                **{fact: {year: value} for fact, value in facts.items()},
+            }
+        benunits[f"b{h}"] = {
+            "members": names,
+            "is_married": {year: married and len(members) == 2},
+        }
+        homes[f"h{h}"] = {"members": names, "region": {year: region}}
+    return Simulation(
+        situation=dict(people=people, benunits=benunits, households=homes),
+        reform=reform,
+    )
+
+
+def values(sim, variable, year=2026):
+    return np.asarray(sim.calculate(variable, year), dtype=float)
+
+
+def test_a_donor_pays_what_their_tax_does_not_cover():
+    """Gifts of £1,000 are treated as made after £250 of tax. Tax on wages is
+    nil at £12,570, £200 at £13,570, £250 at £13,820 and £3,486 at £30,000."""
+    wages = [0, 12_570, 13_570, 13_820, 30_000]
+    sim = simulate(2026, [[{WAGES: w, GIFT: 1_000}] for w in wages])
+    assert values(sim, "gift_aid_charge") == pytest.approx(
+        [250, 250, 50, 0, 0], abs=0.01
+    )
+    assert values(sim, "income_tax") == pytest.approx(
+        [250, 250, 250, 250, 3_486], abs=0.01
+    )
+
+
+@pytest.mark.parametrize("region", NATIONS)
+@pytest.mark.parametrize(
+    "year, allowance", [(2015, 10_600), (2017, 11_500), (2021, 12_570), (2027, 12_570)]
+)
+def test_every_nation_and_year(year, allowance, region):
+    """£1,000 of taxable wages bears £200, or £190 at the Scottish starter rate
+    from 2018-19, and gifts of £2,000 are treated as after £500."""
+    sim = simulate(
+        year, [[{WAGES: allowance + 1_000, GIFT: gift}] for gift in (0, 2_000)], region
+    )
+    tax = 190 if region == "SCOTLAND" and year >= 2018 else 200
+    assert values(sim, "income_tax", year) == pytest.approx([tax, 500], abs=0.01)
+
+
+def test_capital_gains_tax_counts():
+    """Gains of £4,000 less the £3,000 exemption bear 18%, £180. With no other
+    tax the donor of £1,000 owes £70 more, and with £10,000 of gains nothing."""
+    sim = simulate(
+        2026, [[{GAINS: gains, GIFT: 1_000}] for gains in (0, 4_000, 10_000)]
+    )
+    assert values(sim, "capital_gains_tax") == pytest.approx([0, 180, 1_260], abs=0.01)
+    assert values(sim, "gift_aid_charge") == pytest.approx([250, 70, 0], abs=0.01)
+
+
+def test_relief_at_source_is_not_a_cut_in_the_donors_tax():
+    """Wages of £20,000 bear £1,486. A personal pension contribution of £5,000
+    keeps back £1,000 at source, which leaves £486 in the model. Gifts of £4,000
+    are treated as after £1,000, which £1,486 covers. A net pay contribution
+    does cut the donor's tax to £486 and leaves £514."""
+    person = {WAGES: 20_000, GIFT: 4_000}
+    sim = simulate(
+        2026,
+        [
+            [{**person, "personal_pension_contributions": 5_000}],
+            [{**person, "employee_pension_contributions": 5_000}],
+        ],
+    )
+    assert values(sim, "gift_aid_charge") == pytest.approx([0, 514], abs=0.01)
+
+
+def test_other_tax_credits_and_child_benefit_charge_do_not_count():
+    """Foreign tax relief doesn't lead to a charge (s. 425(4)). Nor does a Step
+    7 charge cover one: the High Income Child Benefit Charge needs far more
+    income than any donor here has, so supply it."""
+    sim = simulate(
+        2026,
+        [
+            [{WAGES: 30_000, GIFT: 1_000, "other_tax_credits": 3_400}],
+            [{WAGES: 12_570, GIFT: 1_000, "CB_HITC": 400}],
+        ],
+    )
+    assert values(sim, "gift_aid_charge") == pytest.approx([0, 250], abs=0.01)
+    assert values(sim, "income_tax") == pytest.approx([86, 650], abs=0.01)
+
+
+def test_a_partner_or_neighbour_does_not_cover_the_gift():
+    donor, earner = {GIFT: 1_000}, {WAGES: 30_000}
+    sim = simulate(2026, [[donor, earner], [donor], [earner], [{GIFT: -1_000}]])
+    assert values(sim, "gift_aid_charge") == pytest.approx([250, 0, 250, 0, 0])
+
+
+def test_marriage_allowance_reduces_the_tax_that_covers_a_gift():
+    """The recipient's £200 on wages of £13,570 goes to nil with the reduction,
+    so all £250 is owed."""
+    sim = simulate(2026, [[{WAGES: 13_570, GIFT: 1_000}, {}]], married=True)
+    assert values(sim, "income_tax")[0] == pytest.approx(250, abs=0.01)
+
+
+def test_means_tests_ignore_the_charge():
+    sims = [
+        simulate(2026, [[{WAGES: 9_000, "age": 45, GIFT: gift}]]) for gift in (0, 1_000)
+    ]
+    for variable in (
+        "income_tax_before_winter_fuel_payment_charge",
+        "legacy_means_test_deducted_income_tax",
+        "universal_credit",
+        "housing_benefit",
+    ):
+        a, b = (values(sim, variable) for sim in sims)
+        assert a == pytest.approx(b), variable
+    net = [values(sim, "household_net_income") for sim in sims]
+    assert net[0] - net[1] == pytest.approx([250], abs=0.02)
+
+
+def test_drawn_donors_reach_the_tax_treated_as_deducted():
+    """300 people: the two taxes are never less than 25p for each £1 given, and
+    nobody whose tax covers it pays more."""
+    rng = np.random.default_rng(3587)
+    people = [
+        {
+            WAGES: round(float(rng.uniform(0, 25_000)), 2),
+            "dividend_income": round(float(rng.uniform(0, 5_000)), 2),
+            GAINS: round(float(rng.choice([0, 1]) * rng.uniform(0, 10_000)), 2),
+            GIFT: round(float(rng.choice([0, 1]) * rng.uniform(0, 8_000)), 2),
+        }
+        for _ in range(300)
+    ]
+    sim = simulate(2026, [[person] for person in people])
+    owed = np.array([person[GIFT] for person in people]) * 0.25
+    before = values(sim, "income_tax_before_winter_fuel_payment_charge") + values(
+        sim, "capital_gains_tax"
+    )
+    after = values(sim, "income_tax") + values(sim, "capital_gains_tax")
+    assert after == pytest.approx(np.maximum(before, owed), abs=0.01)
+
+
+def test_a_reform_of_the_basic_rate_moves_the_charge():
+    """At a 25% basic rate a £900 gift is £1,200 before tax of £300."""
+    reform = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2027-12-31": 0.25}}
+    sim = simulate(2026, [[{WAGES: 12_570, GIFT: 900}]], reform=reform)
+    assert values(sim, "gift_aid_charge") == pytest.approx([300], abs=0.01)
