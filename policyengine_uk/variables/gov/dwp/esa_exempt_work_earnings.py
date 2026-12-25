@@ -205,7 +205,9 @@ def esa_pay_deductions(person, period, parameters):
     if directors is not None:
         class_1_on_pay = where(
             person("is_full_year_category_a_director", period),
-            directors.employee_scale.calc(pay),
+            # In the ordinary amount's type, so that the sums made from it are
+            # to the last bit those of a year without a director schedule.
+            directors.employee_scale.calc(pay).astype(class_1_on_pay.dtype),
             class_1_on_pay,
         )
     class_1_on_pay = person("ni_liable", period) * class_1_on_pay
