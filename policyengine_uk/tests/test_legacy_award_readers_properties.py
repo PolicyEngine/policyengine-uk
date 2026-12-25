@@ -993,6 +993,22 @@ def test_person_is_on_award_from_couple_or_own_report(drawn):
         couple = (sim.calculate(couple_award, YEAR, map_to="person") > 0) & payee(
             sim, claimant_or_partner, reported > 0
         )
+        if person_variable == "is_on_income_related_esa":
+            # Test each reporter as the sole claimant, retaining the
+            # other adult's hours and carer exception as partner.
+            couple[claimant_or_partner] &= [
+                esa_screen(
+                    [
+                        adult if i == j else {**adult, report: 0}
+                        for j, adult in enumerate(adults)
+                    ],
+                    [],
+                    household["savings"],
+                    parameters,
+                )
+                for adults, _, household, _ in units
+                for i in range(len(adults))
+            ]
         if params is None:
             # Income Support: their own report, while it is in payment.
             own = active & (reported > 0)

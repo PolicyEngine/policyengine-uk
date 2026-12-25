@@ -37,10 +37,18 @@ def is_payee_of_couple_award(person, period, reported, can_claim=None, couple=No
     claimant_or_partner = (
         person("is_claimant_or_partner", period) if couple is None else couple
     )
+    reported_award = person(reported, period) > 0
+    members = claimant_or_partner
     if can_claim is not None:
-        able = claimant_or_partner & can_claim
-        claimant_or_partner = where(person.benunit.any(able), able, claimant_or_partner)
-    reports = (person(reported, period) > 0) & claimant_or_partner
+        able = members & can_claim
+        claimant_or_partner = where(person.benunit.any(able), able, members)
+    if reported in ("esa_income_reported", "jsa_income_reported"):
+        entered = ~person.benunit.any(members & reported_award)
+        eligible = eligible_payees(person, period, members, reported, entered)
+        claimant_or_partner = where(
+            person.benunit.any(eligible), eligible, claimant_or_partner
+        )
+    reports = reported_award & claimant_or_partner
     head = claimant_or_partner & person("is_benunit_head", period)
     eldest = claimant_or_partner & (
         person.get_rank(
@@ -50,6 +58,36 @@ def is_payee_of_couple_award(person, period, reported, can_claim=None, couple=No
     )
     claimant = where(person.benunit.any(head), head, eldest)
     return where(person.benunit.any(reports), reports, claimant)
+
+
+def eligible_payees(person, period, members, reported, entered):
+    """Candidates for ESA or an entered JSA award, before the usual
+    report, head and age order. An empty set keeps the original choice."""
+    dwp = person.simulation.tax_benefit_system.parameters(period).gov.dwp
+    esa = reported == "esa_income_reported"
+    if esa:
+        # WRA 2007 s.1(3)(c), Sch 1 para 6(1)(e)-(f), including permitted work.
+        barred = person("is_SP_age", period) | person(
+            "esa_income_claimant_remunerative_work", period
+        )
+        partner_works = ~person("is_carer_for_benefits", period) & (
+            person("esa_income_remunerative_work_hours", period)
+            >= dwp.ESA.income.remunerative_work.partner_hours
+        )
+    else:
+        # Jobseekers Act 1995 ss 1(2)(e), 3(1)(e), JSA Regs 1996 reg 51.
+        hours = person("jsa_remunerative_work_hours", period)
+        barred = hours >= dwp.JSA.remunerative_work.claimant_hours
+        partner_works = hours >= dwp.JSA.remunerative_work.partner_hours
+    partner_works &= members
+    other_works = person.benunit.sum(partner_works) > partner_works
+    eligible = members & ~barred & ~other_works
+    if not esa:
+        return eligible & entered
+    # With no report, a contributory award is evidence of who holds
+    # the top-up, never a bar to the other member's claim.
+    holder = eligible & (person("esa_contrib", period) > 0)
+    return where(entered & person.benunit.any(holder), holder, eligible)
 
 
 def own_report_is_paid(person, period, award, barred, capital_limit):
