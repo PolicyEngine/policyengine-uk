@@ -247,7 +247,7 @@ def _hb_rent_weights(benunit, period, tenants):
     claim, family, complete, weights = direct_rent_weights(benunit, period)
     gross = benunit("benunit_rent", period)
     if not is_supplied_input(benunit, "benunit_rent", period, gross):
-        return claim, family, complete, weights
+        return claim, family, complete, weights, claim, family
 
     entered = split_amount_rows(benunit, "benunit_rent", period, gross)
     _, paid, _ = personal_rent_amounts(benunit.members, period)
@@ -269,6 +269,8 @@ def _hb_rent_weights(benunit, period, tenants):
         where(use, direct, family),
         complete | use,
         weights * benunit.project(scale),
+        claim,
+        family,
     )
 
 
@@ -316,15 +318,18 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # HB reg 74(5). A tenant outside the claim still contributes to
     # the denominator. Keep the rents in pence until the weekly charge
     # has been multiplied by the claimant's payment.
-    claim, family, complete, weights = _hb_rent_weights(benunit, period, tenant_family)
+    # Keep the original weights if the hosts together pay no direct rent.
+    claim, family, complete, weights, base_claim, base_family = _hb_rent_weights(
+        benunit, period, tenant_family
+    )
 
     def payment_share(amounts, fraction, occupiers):
         total = household_total_over_families(benunit, family, occupiers)
         known = complete & (total > 0)
         return (
             amounts,
-            where(known, claim * occupiers, fraction * claim),
-            where(known, total, max_(family, 1)),
+            where(known, claim * occupiers, fraction * base_claim),
+            where(known, total, max_(base_family, 1)),
         )
 
     parts = [payment_share(*part) for part in parts]
