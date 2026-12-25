@@ -10,7 +10,8 @@ class sda_overlapping_benefit_weeks(Variable):
         "more of the benefits that reduce Severe Disablement Allowance "
         "(gov.dwp.sda.overlapping_benefits), with a part of a week as a "
         "fraction (regulation 14 counts each day as a seventh). More than 52 "
-        "counts as 52. Zero, the default, means that it isn't known."
+        "counts as 52. Count a shared week once. Supply individual durations "
+        "as well when payment periods differ. Zero means unknown."
     )
     definition_period = YEAR
     unit = "week"

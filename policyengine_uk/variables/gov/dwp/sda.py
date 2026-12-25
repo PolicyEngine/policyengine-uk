@@ -21,39 +21,39 @@ def weekly_ceilings(p):
     }
 
 
+def benefit_weeks(person, period, name, p):
+    """A separate duration can also come from the assessed JSA claim."""
+    key = name.removeprefix("overlapping_")
+    variable = f"sda_{key}_weeks"
+    if variable not in person.simulation.tax_benefit_system.variables:
+        return person.empty_array()
+    weeks = person(variable, period)
+    if name == "jsa_contrib":
+        assessed = person("jsa_contrib_use_assessed_award", period)
+        payable = person("jsa_contrib_assessed_payable_weeks", period)
+        weeks = where(
+            assessed & (weeks <= 0),
+            min_(payable, p.JSA.contrib.maximum_payable_weeks),
+            weeks,
+        )
+    return min_(max_(0, weeks), WEEKS_IN_YEAR)
+
+
 def sda_overlap(person, period, parameters):
-    """What the overlapping benefits take off the full award in the year.
+    """Compare each payment with SDA for its own weeks (regs 4 and 12).
 
-    The rules work week by week: in each week that another benefit is paid for,
-    it takes off its own amount, up to that week's allowance. With the number
-    of those weeks entered, the deduction is the benefits' total, up to the
-    allowance for those weeks. This takes the benefits as paid in the same
-    weeks at one rate.
-
-    Without it, the benefits are taken as paid all year, which can deduct too
-    much from someone who had them for part of it. Limits keep the result at
-    least as near to the weekly rules as the full award is, for a benefit paid
-    at one rate: the deduction must be no more than twice the true one.
-
-    - Maternity Allowance is payable for 39 weeks at most.
-    - A benefit takes off no more than twice the allowance for each week that
-      its amount must cover, which its highest weekly rate gives.
-    - State Pension reached in the year is taken as the full new rate, paid
-      from the day it was reached. That holds for rates up to twice the full
-      one, so for a protected payment too.
-
-    They can't hold where a report includes additional pension that isn't
-    entered as such, or for a new State Pension reached in an earlier year and
-    paid above the full rate for part of this one.
+    With only annual totals, take the largest limited deduction. Summing
+    them could deduct SDA multiple times for the same short spell.
     """
     p = parameters(period).gov.dwp
     award = person("sda_pre_overlap", period)
     weekly = award / WEEKS_IN_YEAR
     amounts = amounts_above_nil(person, period, p.sda.overlapping_benefits)
-    total = sum(amounts.values(), person.empty_array())
+    weeks = min_(person("sda_overlapping_benefit_weeks", period), WEEKS_IN_YEAR)
 
+    ceilings = weekly_ceilings(p)
     limited = dict(amounts)
-    for name, highest in weekly_ceilings(p).items():
+    for name, highest in ceilings.items():
         if name in limited and highest > 0:
             limited[name] = limited[name] * min_(1, 2 * weekly / highest)
     if "maternity_allowance" in limited:
@@ -67,20 +67,62 @@ def sda_overlap(person, period, parameters):
         months = person("months_since_state_pension_age", period)
         covered = where(months < MONTHS_IN_YEAR, 1, 2) * weekly / full_pension
         basic = p.state_pension.basic_state_pension.amount
+        ceilings["overlapping_state_pension"] = where(old, basic, 2 * full_pension)
         basic_share = min_(1, 2 * weekly / basic) if basic > 0 else 1
         limited["overlapping_state_pension"] = limited[
             "overlapping_state_pension"
         ] * where(old, basic_share, min_(1, covered))
-    most = person.empty_array()
-    for amount in limited.values():
-        most = max_(most, amount)
+    # Two durations and their union determine the number of shared weeks.
+    # Both benefits can use those weeks only up to one weekly SDA between them.
+    union = where(weeks > 0, weeks, WEEKS_IN_YEAR)
+    # Every covered week loses at least the smallest positive annual
+    # payment divided by the union, capped at weekly SDA.
+    floor = weekly
+    for amount in amounts.values():
+        floor = where(amount > 0, min_(floor, amount / union), floor)
 
-    weeks = person("sda_overlapping_benefit_weeks", period)
-    return where(
-        weeks > 0,
-        min_(total, min_(weeks, WEEKS_IN_YEAR) * weekly),
-        min_(most, award),
-    )
+    total = known = duration = rate_sum = most = lower = person.empty_array()
+    count = sum((amount > 0).astype(int) for amount in amounts.values())
+    dated = person.empty_array()
+    for name, amount in amounts.items():
+        own = min_(benefit_weeks(person, period, name, p), union)
+        supplied = (own > 0) & (amount > 0)
+        span = where(supplied, own, weeks)
+        if name == "maternity_allowance":
+            # A combined count can include weeks after maternity pay ends.
+            span = where(
+                (count > 1) & ~supplied,
+                min_(span, p.sda.maternity_allowance_weeks),
+                span,
+            )
+        deduction = min_(amount, weekly * span)
+        total = total + deduction
+        known = known + where(supplied, deduction, 0)
+        duration = duration + where(supplied, own, 0)
+        dated = dated + supplied
+        rate_sum = rate_sum + np.divide(
+            deduction, own, out=person.empty_array(), where=supplied
+        )
+        most = max_(most, where(supplied, 0, limited[name]))
+
+        # At one rate, either this payment is deducted in full or it
+        # consumes all SDA for at least amount / ceiling weeks. The
+        # remaining weeks still lose at least the floor above.
+        ceiling = ceilings.get(name, np.inf)
+        shortest = where(
+            supplied, own, min_(union, amount / where(ceiling > 0, ceiling, np.inf))
+        )
+        minimum = shortest * weekly + (union - shortest) * floor
+        lower = max_(lower, min_(amount, minimum))
+
+    shared = where((count == 2) & (dated == 2), max_(0, duration - union), 0)
+    excess = shared * max_(0, rate_sum - weekly)
+    deduction = where(weeks > 0, total, max_(known, most))
+    # Twice a lower bound on the legal deduction is no further from
+    # the weekly result than deducting nothing.
+    incomplete = (weeks > 0) & (count > 1) & (dated < count)
+    deduction = where(incomplete, min_(deduction, 2 * lower), deduction)
+    return min_(union * weekly, deduction - excess)
 
 
 def sda_after_overlap(person, period, parameters):
@@ -104,10 +146,9 @@ class sda(Variable):
         "other benefit except additional pension and graduated retirement "
         "benefit. Only the balance is payable. The rules compare benefits "
         "for the same weeks. Enter `sda_overlapping_benefit_weeks` for "
-        "someone who had the other benefits for part of the year; without it "
-        "they are taken as paid all year, within limits that keep a benefit "
-        "paid at one rate at least as near to the weekly rules as the full "
-        "award would be, if any additional pension is entered. Carer's Allowance is reduced "
+        "the combined duration and sda_<benefit>_weeks for individual "
+        "durations. Without dates the largest limited annual amount is "
+        "used as an estimate. Carer's Allowance is reduced "
         "by this allowance, not the other way round "
         "(gov.dwp.carers_allowance.overlapping_benefits)."
     )

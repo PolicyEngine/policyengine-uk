@@ -203,7 +203,13 @@ amounts = st.one_of(
     ),
 )
 def test_the_balance_is_the_award_less_only_the_overlapping_benefits(year, people):
-    result = simulate(people, year).calculate("sda", year)
+    # This arithmetic invariant assumes every payment covers every week.
+    # A union of 52 weeks alone no longer establishes that premise.
+    dated = [
+        {**person, **{f"sda_{name}_weeks": 52 for name in OVERLAPPING}}
+        for person in people
+    ]
+    result = simulate(dated, year).calculate("sda", year)
     for person, paid in zip(people, result):
         award = WEEKLY_RATE[year] * 52 if person["sda_reported"] > 0 else 0
         overlap = sum(person[name] for name in OVERLAPPING)
@@ -326,6 +332,7 @@ def test_an_amount_entered_beside_a_report_is_the_one_deducted(amount, left):
 
 
 def test_two_benefits_that_equal_the_allowance_leave_exactly_nothing():
+    # Annual approximation only. The total alone cannot prove the periods.
     # £1,695.88 + £4,510.32 = £119.35 x 52.
     split = {"war_widows_pension": 1_695.88, "maternity_allowance": 4_510.32}
     less = {**split, "maternity_allowance": 4_510.31}
@@ -538,3 +545,53 @@ def test_additional_pension_in_widowed_parents_allowance_stays():
     split = {**parent, "widowed_parents_allowance_additional_pension": 1_040}
     result = simulate([parent, split], 2026).calculate("sda", 2026)
     assert list(result) == pytest.approx([1_006.20, 2_046.20], abs=0.02)
+
+
+def test_successive_maternity_allowance_and_jsa():
+    person = {
+        "age": 45,
+        "sda_reported": 1,
+        "maternity_allowance": 150 * 39,
+        "jsa_contrib": 95.55 * 13,
+    }
+    durations = {"sda_maternity_allowance_weeks": 39, "sda_jsa_contrib_weeks": 13}
+    people = [
+        person,
+        {**person, **durations},
+        {**person, **ALL_YEAR},
+        {**person, **ALL_YEAR, **durations},
+    ]
+    result = simulate(people, 2026).calculate("sda", 2026)
+    assert list(result) == pytest.approx(
+        [13 * 119.35] + [13 * (119.35 - 95.55)] * 3, abs=0.01
+    )
+
+
+def test_two_durations_determine_shared_weeks():
+    # Ten weeks at £100 and five at £90, with three shared weeks.
+    person = {
+        "age": 50,
+        "sda_reported": 1,
+        "incapacity_benefit": 1000,
+        "sda_incapacity_benefit_weeks": 10,
+        "war_widows_pension": 450,
+        "sda_war_widows_pension_weeks": 5,
+        "sda_overlapping_benefit_weeks": 12,
+    }
+    paid = simulate([person], 2026).calculate("sda", 2026)
+    assert paid[0] == pytest.approx(40 * 119.35 + 7 * 19.35 + 2 * 29.35, abs=0.01)
+
+
+def test_combined_duration_does_not_spread_a_short_pension_over_the_year():
+    person = {
+        "age": 55,
+        "sda_reported": 1,
+        "war_widows_pension": 314.02 * 15,
+        "esa_contrib": 37,
+        "sda_overlapping_benefit_weeks": 52,
+    }
+    dated = {**person, "sda_esa_contrib_weeks": 37, "sda_war_widows_pension_weeks": 15}
+    estimate, exact = simulate([person, dated], 2026).calculate("sda", 2026)
+    right = 37 * (119.35 - 1)
+    assert exact == pytest.approx(right, abs=0.01)
+    assert abs(estimate - right) <= 6206.20 - right + 0.01
