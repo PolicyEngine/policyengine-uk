@@ -54,6 +54,7 @@ from policyengine_uk.data.entity_contract import (
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
+from policyengine_uk.utils.late_switches import check_switches, switch_state
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
@@ -620,6 +621,8 @@ class Simulation(CoreSimulation):
 
         self.calculated_periods = []
 
+        if scenario is not None:
+            selected = switch_state(self, selecting=True)
         if after_data_load is not None:
             if self._construction_reform_state is not None:
                 self._construction_reform_state.refresh_framework(self)
@@ -627,6 +630,8 @@ class Simulation(CoreSimulation):
                 with self._preserve_stored_inputs():
                     after_data_load.simulation_modifier(self)
                 self._refresh_calculated_values()
+        if scenario is not None:
+            check_switches(self, selected)
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
         self._update_split_exports()
@@ -703,7 +708,10 @@ class Simulation(CoreSimulation):
         system.simulation = self
         try:
             with self._preserve_stored_inputs():
+                before = switch_state(self) if hasattr(self, "baseline") else None
                 super().apply_reform(reform)
+                if before is not None:
+                    check_switches(self, before)
                 self._refresh_capital_gains_projection()
         finally:
             if linked is not None:
