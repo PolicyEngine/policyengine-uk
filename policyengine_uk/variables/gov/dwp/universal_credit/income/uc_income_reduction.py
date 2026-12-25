@@ -5,24 +5,24 @@ from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_earned_income 
 )
 
 
-def uc_taper_rate(benunit, period, parameters):
-    """The taper on the year's earned income above the work allowance.
+def reductions_by_assessment_period(benunit, period, parameters, rates):
+    """The taper's reduction in each assessment period, before unearned income.
 
-    Where the rate changed in the year, each assessment period's rate counts
-    in proportion to the earned income above that period's work allowance,
-    with the year's earnings spread evenly.
+    The periods share the year's uc_earned_income, supplied or calculated, as
+    the earned income above their own work allowances does.
     """
-    annual = parameters(period).gov.dwp.universal_credit.means_test.reduction_rate
-    rates = assessment_period_values(
-        benunit, period, annual, "means_test.reduction_rate"
-    )
-    if len(set(rates)) == 1:
-        return rates[0]
+    earned = benunit("uc_earned_income", period)
     excesses = uc_earned_income_by_assessment_period(benunit, period, parameters)
     total = sum(excesses)
-    tapered = sum(rate * excess for rate, excess in zip(rates, excesses))
-    average = sum(rates) / len(rates)
-    return where(total > 0, tapered / where(total > 0, total, 1), average)
+    return [
+        rate
+        * where(
+            total > 0,
+            earned * excess / where(total > 0, total, 1),
+            earned / len(excesses),
+        )
+        for rate, excess in zip(rates, excesses)
+    ]
 
 
 class uc_income_reduction(Variable):
@@ -34,7 +34,8 @@ class uc_income_reduction(Variable):
         "unearned income, up to the maximum amount (regulation 22). In "
         "2021-22 the taper is 63% for seven assessment periods and 55% for "
         "the five that end on or after 24 November 2021, with the year's "
-        "earnings spread evenly. The model tests the whole year's income "
+        "income and maximum amount spread evenly, and each period is tested "
+        "on its own. In other years the whole year's income is tested "
         "against the whole year's maximum amount."
     )
     definition_period = YEAR
@@ -47,14 +48,23 @@ class uc_income_reduction(Variable):
     )
 
     def formula(benunit, period, parameters):
-        earned_income = benunit("uc_earned_income", period)
-        earned_income_reduction = (
-            uc_taper_rate(benunit, period, parameters) * earned_income
+        annual = parameters(period).gov.dwp.universal_credit.means_test.reduction_rate
+        rates = assessment_period_values(
+            benunit, period, annual, "means_test.reduction_rate"
         )
-        unearned_income_reduction = benunit("uc_unearned_income", period)
+        unearned_income = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
-        total_reduction = earned_income_reduction + unearned_income_reduction
-        return min_(
-            maximum_credit,
-            total_reduction,
+        if len(set(rates)) == 1:
+            earned_income = benunit("uc_earned_income", period)
+            return min_(maximum_credit, rates[0] * earned_income + unearned_income)
+        # Regulation 22 tests each assessment period, so earnings that leave
+        # nothing before the change can leave an award after it.
+        return sum(
+            min_(
+                maximum_credit / MONTHS_IN_YEAR,
+                reduction + unearned_income / MONTHS_IN_YEAR,
+            )
+            for reduction in reductions_by_assessment_period(
+                benunit, period, parameters, rates
+            )
         )

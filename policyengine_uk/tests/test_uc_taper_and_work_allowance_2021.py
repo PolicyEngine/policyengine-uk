@@ -30,13 +30,14 @@ RULES = {
 }
 
 
-def reduction(year, net, eligible, housing):
-    """The taper's yearly reduction for net earnings of ``net`` a month."""
+def reduction(year, net, eligible, housing, maximum):
+    """The yearly reduction for net earnings of ``net`` a month, at most the
+    monthly ``maximum`` in each assessment period."""
 
     def month(rules):
         lower, higher, taper = rules
         allowance = (lower if housing else higher) if eligible else 0
-        return max(net - allowance, 0) * taper
+        return min(max(net - allowance, 0) * taper, maximum)
 
     if year == 2021:
         return 7 * month((293, 515, 0.63)) + 5 * month((335, 557, 0.55))
@@ -100,12 +101,10 @@ def test_around_each_allowance(year, rent):
     simulation = simulate(families, year)
     maximum = simulation.calculate("uc_maximum_amount", year)[::2]
     expected = [
-        reduction(year, net, children > 0, rent > 0)
-        for net, _, children, _, _ in families
+        reduction(year, net, children > 0, rent > 0, most / 12)
+        for (net, _, children, _, _), most in zip(families, maximum)
     ]
-    np.testing.assert_allclose(
-        reductions(simulation, year), np.minimum(expected, maximum), atol=0.02
-    )
+    np.testing.assert_allclose(reductions(simulation, year), expected, atol=0.02)
 
 
 @settings(
@@ -133,12 +132,20 @@ def test_drawn_families(families, year):
     maximum = simulation.calculate("uc_maximum_amount", year)[::2]
     housing = simulation.calculate("uc_housing_costs_element", year)[::2] > 0
     expected = [
-        reduction(year, net, children > 0, has_housing)
-        for (net, _, children, _, _), has_housing in zip(families, housing)
+        reduction(year, net, children > 0, has_housing, most / 12)
+        for (net, _, children, _, _), has_housing, most in zip(
+            families, housing, maximum
+        )
     ]
-    np.testing.assert_allclose(
-        reductions(simulation, year), np.minimum(expected, maximum), atol=0.02
-    )
+    np.testing.assert_allclose(reductions(simulation, year), expected, atol=0.02)
+
+
+def test_an_award_that_starts_with_the_lower_taper():
+    """A single person of 40 with net earnings of 700 a month: 63% is 441,
+    over the maximum of 411.51, and 55% is 385. So five periods pay 26.51."""
+    simulation = simulate([(700, 1, 0, 0, region) for region in REGIONS], 2021)
+    award = simulation.calculate("universal_credit", 2021)[::2]
+    np.testing.assert_allclose(award, 132.55, atol=0.01)
 
 
 def test_a_reform_of_the_year_applies_all_year():
