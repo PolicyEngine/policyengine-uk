@@ -11,6 +11,9 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_scotland_scheme,
+)
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
 )
@@ -116,8 +119,31 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
     head_disabled = head_has(
-        meets_legacy_disability_premium_condition(person, period, parameters)
+        meets_legacy_disability_premium_condition(
+            person, period, parameters, applicant=head
+        )
     )
+    # Scotland, where the applicant or partner has Universal Credit: either
+    # one's limited capability for work ends a premium that rests on an award
+    # (SSI 2021/249 Sch 1 para 12(8)(b)).
+    scotland = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    if scotland.working_age.disability_premium_bars_partner_limited_capability:
+        applicant = working_age_applicant_or_partner(person, period)
+
+        def qualifies(either_partner):
+            return benunit.any(
+                applicant
+                & meets_legacy_disability_premium_condition(
+                    person, period, parameters, applicant, either_partner
+                )
+            )
+
+        disability = disability & ~(
+            is_scotland_scheme(benunit.household("country", period))
+            & ctr_applicant_is_uc_claimant(benunit, period)
+            & qualifies(False)
+            & ~qualifies(True)
+        )
     return (
         where(head_applies_alone, head_disabled, disability),
         where(

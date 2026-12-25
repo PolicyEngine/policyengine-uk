@@ -15,6 +15,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from policyengine_core.reforms import Reform
+
 from policyengine_uk import Simulation
 
 YEARS = range(2015, 2027)
@@ -458,3 +460,70 @@ def test_a_negative_award_does_not_cancel_a_childs_other_award():
     lower = simulation.calculate("uc_individual_disabled_child_element", 2024)
     assert lower[1] == pytest.approx(LOWER[2024] * 12, abs=0.02)
     assert simulation.calculate("tax_free_childcare_child_age_eligible", 2024)[3]
+
+
+def scottish_premium(people, year, region="SCOTLAND"):
+    adults = [{"is_claimant_or_partner": True, "age": 40, **p} for p in people]
+    simulation = simulate([(adults, region)], year)
+    return simulation.calculate(
+        "council_tax_reduction_working_age_adult_premiums", year
+    )[0]
+
+
+@pytest.mark.parametrize(
+    "year, partner_bars",
+    [(2022, False), (2023, True), (2025, True)],
+)
+def test_limited_capability_and_scottish_council_tax_reduction(year, partner_bars):
+    # On Universal Credit, whose own assessment counts. A partner's bars the
+    # premium from 3 November 2022 (SSI 2022/271 reg 3(2)(c)).
+    pip = {"pip_m_category": "STANDARD"}
+    limited = {"uc_limited_capability_for_work": True}
+    assert scottish_premium([pip], year) > 0
+    assert scottish_premium([{**pip, **limited}], year) == 0
+    assert scottish_premium([pip, {}], year) > 0
+    assert (scottish_premium([pip, limited], year) == 0) == partner_bars
+    assert (scottish_premium([{**pip, **limited}, {}], year) == 0) == partner_bars
+    # The bar on a partner's limited capability is Scotland's alone.
+    assert scottish_premium([pip, limited], year, "WALES") > 0
+
+
+def test_a_household_head_who_applies_alone_is_the_one_tested():
+    year = 2024
+    pip = {"pip_m_category": "STANDARD"}
+    esa = {"esa_contrib_reported": 4_000}
+    cases = [(pip, {}, True), (pip, esa, True), ({**pip, **esa}, {}, False)]
+    people, benunits, homes = {}, {}, {}
+    for i, (gran, couple, _) in enumerate(cases):
+        members = {
+            f"gran{i}": {"age": 60, "is_household_head": True, **gran},
+            f"mother{i}": {"age": 25, "is_claimant_or_partner": True, **couple},
+            f"father{i}": {"age": 25, "is_claimant_or_partner": True, **couple},
+            f"baby{i}": {"age": 1},
+        }
+        people |= {
+            name: {key: {year: value} for key, value in facts.items()}
+            for name, facts in members.items()
+        }
+        benunits[f"family{i}"] = {"members": list(members)}
+        homes[f"home{i}"] = {"members": list(members), "region": {year: "WALES"}}
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": homes}
+    )
+    assert simulation.calculate("council_tax_reduction_head_applies_alone", year).all()
+    premium = simulation.calculate(
+        "council_tax_reduction_working_age_adult_premiums", year
+    )
+    assert (premium > 0).tolist() == [expected for *_, expected in cases]
+
+
+def test_abolishing_severe_disablement_allowance_ends_its_premium():
+    class abolish(Reform):
+        def apply(self):
+            self.neutralize_variable("sda")
+
+    families = [([{"age": 50, "sda_reported": 1}], "LONDON")]
+    premium = simulate(families, 2026).calculate("disability_premium", 2026)
+    assert premium[0] == pytest.approx(44.85 * 52, abs=0.02)
+    reformed = simulate(families, 2026, reform=abolish)
+    assert reformed.calculate("disability_premium", 2026)[0] == 0

@@ -129,7 +129,9 @@ class council_tax_reduction_premiums(Variable):
         # The pension-age schedules have no adult disability or enhanced
         # disability premium.
         head_disabled = head_has(
-            meets_legacy_disability_premium_condition(person, period, parameters)
+            meets_legacy_disability_premium_condition(
+                person, period, parameters, applicant=head
+            )
         )
         disability_premiums = ~pensioner * (
             head_disabled * disability.disability_single
