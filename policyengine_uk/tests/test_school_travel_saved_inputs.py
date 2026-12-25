@@ -12,7 +12,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 import pytest
-from policyengine_core.errors import VariableNotFoundError
+from policyengine_core.errors import SituationParsingError, VariableNotFoundError
 
 from policyengine_uk import Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
@@ -147,9 +147,12 @@ def test_a_position_too_large_for_storage_is_invalid(field):
     assert _status(simulation, 2026) == [INVALID] * 3 + [YES]
 
 
-def _children(*children):
+def _children(*children, dates_as_text=True):
     people = {
-        f"child_{i}": {PREFIX + k: {2026: _text(v)} for k, v in facts.items()}
+        f"child_{i}": {
+            PREFIX + k: {2026: _text(v) if dates_as_text else v}
+            for k, v in facts.items()
+        }
         for i, facts in enumerate(children)
     }
     return Simulation(
@@ -432,3 +435,73 @@ def test_a_child_without_facts_stays_missing_beside_another(tmp_path):
 
 def _text(value):
     return str(value.date()) if isinstance(value, pd.Timestamp) else value
+
+
+@pytest.mark.parametrize("route", ["set", "household", "frame", "dataset"])
+@pytest.mark.parametrize(
+    "field,value,other",
+    [
+        ("financial_basis", np.ma.array([0], mask=True), 0),
+        ("financial_basis", np.ma.array([1], mask=True), 0),
+        ("walking_distance", np.ma.array([2.0], mask=True), 2.5),
+        ("walking_distance", np.ma.array([2.5], mask=True), 2.5),
+        ("assessment_date", np.ma.array(["2026-06-15"], mask=True), "2026-06-15"),
+        ("assessment_date", np.ma.array(["2025-06-15"], mask=True), "2026-06-15"),
+        ("financial_basis", np.array(True), 0),
+        ("financial_basis", np.array(False), 1),
+        ("walking_distance", np.array(True), 2.5),
+        ("walking_distance", np.array(np.datetime64("2026-06-15")), 2.5),
+        ("walking_distance", np.complex128(2.5 + 1j), 2.5),
+        ("financial_basis", np.longdouble("0.99999999999999999995"), 0),
+        ("financial_basis", np.longdouble("1.0000000000000000001"), 0),
+        ("financial_basis", np.timedelta64(0, "ns"), 0),
+        (
+            "assessment_date",
+            pd.Timestamp("2026-06-15 00:00:00.000000001"),
+            "2026-06-15",
+        ),
+        ("walking_distance", np.longdouble("2.5"), 2.5),
+        ("walking_distance", np.timedelta64(2, "ns"), 2.5),
+        ("walking_distance", np.inf, 2.5),
+        ("financial_basis", np.array(0), 1),
+        ("walking_distance", np.array(2.5), 2.5),
+        ("assessment_date", np.array("2026-06-15"), "2026-06-15"),
+    ],
+)
+def test_reject_before_conversion(route, field, value, other):
+    name = PREFIX + field
+    if route == "household" and type(value) is float and np.isinf(value):
+        assert _status(_children(FACTS | {field: value}), 2026) == [INVALID]
+        return
+    # Preserve the original scalar. Pandas inference can itself lose precision.
+    column = pd.Series([value], dtype=object)
+    with pytest.raises((ValueError, SituationParsingError), match=name):
+        if route == "set":
+            if np.ma.isMaskedArray(value):
+                _child().set_input(name, 2026, value)
+            else:
+                _children(FACTS, FACTS).set_input(name, 2026, [value, other])
+        elif route == "household":
+            _children(FACTS | {field: value}, dates_as_text=False)
+        elif route == "frame":
+            frame = _frame().copy()
+            frame[name + "__2026"] = column
+            Simulation(dataset=frame)
+        else:
+            dataset = _dataset(2026, **FACTS)
+            dataset.person[name] = column
+            Microsimulation(dataset=dataset)
+
+
+def test_native_values_remain_usable():
+    child = _child()
+    for choice in (
+        FACTS["financial_basis"],
+        0,
+        np.uint64(0),
+        pd.Series(["TARGETED_FSM_512ZB4"]),
+    ):
+        child.set_input(PREFIX + "financial_basis", 2026, choice)
+        child.set_input(PREFIX + "walking_distance", 2026, [np.float32(2.5)])
+        child.set_input(PREFIX + "assessment_date", 2026, [pd.Timestamp("2026-06-15")])
+        assert _status(child, 2026) == [YES]

@@ -4,7 +4,7 @@ These helpers combine evidence about distinct statutory conditions. They do
 not infer missing facts, calculate transport costs, or certify a final award.
 """
 
-from datetime import date, datetime, time
+from datetime import date, datetime
 import re
 
 import numpy as np
@@ -13,54 +13,49 @@ from policyengine_core.enums import EnumArray
 from policyengine_core.model_api import Enum, Variable
 
 
-# The position stored for an integer that isn't a member's position.
 OFF_LIST = -1
+# Exact scalar types. NumPy also treats time spans as integers.
+INTEGERS = (int, *(np.dtype(code).type for code in "bBhHiIlLqQ"))
+FLOATS = (float, np.float16, np.float32, np.float64)
+TEXT = (str, np.str_)
 
 
 class SchoolTravelInput(Enum):
-    """A list of values, checked before Core stores a position in 16 bits.
-
-    There 65,536 would become 0, the first member. A position that isn't on the
-    list is stored as OFF_LIST instead. A member of another list is refused:
-    Core would store its position, which means something else here.
-    """
+    """Check choices before narrowing to Core's 16-bit positions."""
 
     @classmethod
     def encode(cls, array):
-        if array.ndim != 1:
+        if (
+            type(array) not in (np.ndarray, EnumArray, ChoicePositions)
+            or array.ndim != 1
+        ):
             raise ValueError(f"Give one value of {cls.__name__} for each person.")
-        encoded = array
-        if isinstance(array, EnumArray):
-            foreign = array.possible_values not in (None, cls)
-        elif array.dtype == object:
-            members = [isinstance(value, cls) for value in array]
-            others = [isinstance(value, Enum) for value in array]
-            foreign = any(others) and not all(members)
-        else:
-            foreign = False
-        if foreign:
+        if getattr(array, "possible_values", None) not in (None, cls):
             raise ValueError(f"Every member given must belong to {cls.__name__}.")
         if array.dtype.kind in "iu":
             given = np.asarray(array)
             listed = (given >= 0) & (given < len(cls))
             encoded = np.full(given.shape, OFF_LIST, dtype=np.int16)
             encoded[listed] = given[listed]
-        return super().encode(encoded)
+            return super().encode(encoded)
+        if array.dtype.kind in "SU":
+            return super().encode(array)
+        if any(isinstance(item, Enum) for item in array):
+            if all(type(item) is cls for item in array):
+                return super().encode(array)
+            raise ValueError(f"Every member given must belong to {cls.__name__}.")
+        positions = (cls.position(item, household=False) for item in array)
+        return super().encode(np.fromiter(positions, dtype=np.int16))
 
     @classmethod
-    def position(cls, value):
-        """The position of one value, given as a name or as a whole number."""
-        if isinstance(value, str) and value in cls.__members__:
+    def position(cls, value, household=True):
+        if type(value) in TEXT and value in cls.__members__:
             return cls[value].index
-        whole = isinstance(value, (int, np.integer)) and not isinstance(value, bool)
-        if isinstance(value, (float, np.floating)):
-            whole = float(value).is_integer()
-        if not whole:
-            raise ValueError(
-                f"'{value}' is not a known value. Give the position as a whole "
-                f"number, or one of {list(cls.__members__)}."
-            )
-        return int(value) if 0 <= value < len(cls) else OFF_LIST
+        if type(value) in INTEGERS or (
+            household and type(value) in FLOATS and value.is_integer()
+        ):
+            return int(value) if 0 <= value < len(cls) else OFF_LIST
+        raise ValueError(f"'{value}' is not a known value for {cls.__name__}.")
 
 
 class ChoicePositions(EnumArray):
@@ -132,17 +127,12 @@ class SchoolTravelMeasure(Variable):
         self.dtype = np.float64
 
     def check_set_value(self, value):
-        not_a_number = (bool, np.bool_, np.datetime64, np.timedelta64)
         try:
-            if np.ndim(value) or isinstance(value, not_a_number):
-                raise ValueError
-            return super().check_set_value(
-                float(value) if isinstance(value, str) else value
-            )
-        except ValueError:
-            raise ValueError(
-                f"Can't deal with {value!r} for {self.name}. Give one number."
-            ) from None
+            if type(value) in INTEGERS + FLOATS + TEXT:
+                return float(value)
+        except (ValueError, OverflowError):
+            pass
+        raise ValueError(f"Can't deal with {value!r} for {self.name}. Give one number.")
 
 
 # A full date, alone or with a time of midnight.
@@ -150,36 +140,25 @@ FULL_DATE = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2})([T ]00(:00(:00(\.0+)?)?)?)
 
 
 def calendar_day(value):
-    """One full date as numpy's day, or NaT for a missing one.
-
-    numpy reads 2026-06 as 1 June, 2026 as a day in 1975, and "today" as the day
-    it runs. None of them is a date that anyone certified.
-    """
+    """A full calendar day or a missing date, without rounding a time."""
     missing = np.datetime64("NaT", "D")
-    if value is None or value is pd.NA:
+    if value is None or value is pd.NA or value is pd.NaT:
         return missing
-    if isinstance(value, (float, np.floating)) and np.isnan(value):
+    if type(value) in FLOATS and np.isnan(value):
         return missing
-    if isinstance(value, np.datetime64):
+    if type(value) is np.datetime64:
         if np.isnat(value):
             return missing
-        # A year, a month or a week isn't a day.
         text = "" if np.datetime_data(value.dtype)[0] in "YMW" else str(value)
-    elif isinstance(value, datetime):
-        # pandas' missing date is a datetime that doesn't equal itself.
-        if value != value:
-            return missing
-        if value.tzinfo is not None or value.time() != time():
-            raise ValueError("not a full date")
-        text = value.date().isoformat()
-    elif isinstance(value, date):
+    elif type(value) in (date, datetime, pd.Timestamp):
+        # isoformat includes pandas' nanoseconds and any time zone.
         text = value.isoformat()
-    elif isinstance(value, str):
+    elif type(value) in TEXT:
         if value in ("", "NaT"):
             return missing
         text = value
     else:
-        text = ""
+        raise ValueError("not a date")
     full = FULL_DATE.fullmatch(text)
     # Python's date refuses a day that doesn't exist, and the year 0.
     if full is None:
@@ -282,29 +261,35 @@ SCHOOL_TRAVEL_INPUTS = frozenset(
 
 
 def check_school_travel_input(variable, values):
-    """The values to store for one input, each checked before numpy converts it.
-
-    numpy would read a month as its first day, and True as one mile. A date, a
-    distance or a count passes the check that it would pass in a household's
-    dictionary. SchoolTravelInput.encode checks an array of choices, but numpy
-    turns True into 1 in a list that also holds numbers.
-    """
-    in_list = isinstance(values, (list, tuple))
+    """Check each original value before NumPy can coerce a mixed list."""
+    if type(values) is pd.Series:
+        if variable.value_type == Enum and values.dtype.kind in "iu":
+            values = values.values  # Only native integer columns hold positions.
+        else:
+            values = values.to_numpy()
     if variable.value_type == Enum:
-        if in_list and any(isinstance(value, (bool, np.bool_)) for value in values):
+        if type(values) in TEXT + INTEGERS:
+            values = [values]
+        if type(values) in (list, tuple):
+            values = np.fromiter(values, dtype=object)
+        try:
+            return variable.possible_values.encode(values)
+        except ValueError as error:
             raise ValueError(
-                f"{variable.name} takes a name or a position, not True or False."
-            )
-        return values
-    given = list(values) if in_list else np.atleast_1d(np.asarray(values))
-    if not in_list:
-        if given.dtype.kind in "iuf" and variable.dtype == np.float64:
-            return values
-        if given.dtype.kind == "S":
-            given = np.char.decode(given)
-    return np.array(
-        [variable.check_set_value(value) for value in given], variable.dtype
+                f"{variable.name} takes a name or a position. {error}"
+            ) from None
+    if type(values) in (np.ndarray, CalendarDays) and values.ndim:
+        if values.dtype.kind == "S":
+            values = np.char.decode(values)
+    elif type(values) not in (list, tuple):
+        values = [values]
+    checked = np.array(
+        [variable.check_set_value(value) for value in values], variable.dtype
     )
+    # Household infinities already have a defined INVALID_FACTS result.
+    if variable.dtype == np.float64 and not np.isfinite(checked).all():
+        raise ValueError(f"{variable.name} requires finite measurements.")
+    return checked
 
 
 class SchoolTravelEligibilityStatus(Enum):

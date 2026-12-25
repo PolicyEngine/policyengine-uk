@@ -376,7 +376,12 @@ def _pre_encode_enum_columns(
                         )
                     enum_columns[col_name] = var_def.possible_values
                     continue
-                encoded = var_def.possible_values.encode(arr)
+                if col_name in SCHOOL_TRAVEL_INPUTS:
+                    encoded = check_school_travel_input(var_def, table[col_name])
+                    if (encoded.view(np.ndarray) < 0).any():
+                        raise ValueError(f"Invalid position for {col_name} in {year}.")
+                else:
+                    encoded = var_def.possible_values.encode(arr)
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
         single_year._enum_columns = enum_columns

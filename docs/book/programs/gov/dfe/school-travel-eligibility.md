@@ -49,14 +49,21 @@ firm answer when relevant, and neither does a whole number that isn't on an
 input's list of values. A data frame or saved dataset that holds such a number is
 refused when it is loaded. A verified birth date after assessment is invalid.
 
-Each input is checked in the same way in a household's dictionary, in
-`set_input`, in a data frame and in a saved dataset:
+The following checks apply to the values received from a household dictionary,
+`set_input`, a data frame or a dataset. Supply plain Python or NumPy scalars.
+Masked arrays, arrays inside lists, complex numbers, time spans and extended
+precision numbers raise an error that names the input. If a caller has already
+converted a mixed column to numbers, the original types cannot be checked.
 
 | Input | What it takes | What is an input error |
 | --- | --- | --- |
 | A choice, such as YES | The value's name, spelled as listed, or its position on the list, counted from 0, as a whole number | Any other text, a fraction, True or False |
-| A date | The year, month and day, as `2026-06-15` or a date value | A year or a month alone, a day that doesn't exist, another way of writing it, a time other than midnight, a number |
-| A distance or the count | One number | True or False, a date, text that isn't a number |
+| A date | The year, month and day, as `2026-06-15` or a date value | A year or a month alone, a day that doesn't exist, another way of writing it, a time zone, any time after midnight (even one nanosecond), a number |
+| A distance or the count | A finite real number or numeric text | True or False, a date, text that isn't a number |
+
+Household dictionaries also accept infinity as an invalid measurement. It
+gives `INVALID_FACTS` when relevant. Other entry points reject nonfinite
+measurements.
 
 For a date, null, NaT, empty text and 0001-01-01 mean missing. In a household's
 dictionary, null leaves any input missing. Elsewhere a null choice, distance or
