@@ -86,9 +86,12 @@ class winter_heating_payment(Variable):
         )
         # Reg 4(3)(e)(ii) asks about the group of the individual awarded the
         # allowance, not their partner's.
+        # disable_simulated_benefits keeps the dataset year's award without its
+        # holder (#3568), so there either member's component counts.
+        held = parameters(period).gov.contrib.policyengine.disable_simulated_benefits
+        holder = claimant if held else holds_couple_esa_award(benunit, period)
         esa_group = benunit.any(
-            holds_couple_esa_award(benunit, period)
-            & person("esa_includes_support_component", period)
+            holder & person("esa_includes_support_component", period)
         ) | benunit("winter_heating_payment_esa_work_related_activity_group", period)
         esa_qualifies = (
             (benunit("claimant_or_partner_esa_income", period) > 0)
