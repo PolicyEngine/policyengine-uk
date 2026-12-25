@@ -1,16 +1,8 @@
 from policyengine_uk.model_api import *
-
-
-def counted_student_income(benunit, period, parameters):
-    """The student income that uc_unearned_income includes, per person."""
-    p = parameters(period).gov.dwp.universal_credit.means_test
-    person = benunit.members
-    counted = "uc_student_income" in p.income_definitions.unearned
-    return (
-        counted
-        * person("uc_student_income", period)
-        * person("is_uc_assessed_claimant", period)
-    )
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    award_and_student_income,
+    counted_student_income,
+)
 
 
 class uc_student_income_reduction(Variable):
@@ -26,7 +18,8 @@ class uc_student_income_reduction(Variable):
         "income ends in term time is still paid in the other periods. The "
         "model takes the family's other circumstances to be the same in every "
         "period. Where both members of a couple are students, it takes the "
-        "shorter of their two sets of periods to fall within the longer."
+        "shorter of their two sets of periods to fall within the longer. Nil "
+        "where a caller supplies uc_unearned_income, which stands as supplied."
     )
     definition_period = YEAR
     unit = GBP
@@ -37,26 +30,7 @@ class uc_student_income_reduction(Variable):
     )
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.means_test
-        person = benunit.members
-        student_income = counted_student_income(benunit, period, parameters)
-        periods = np.clip(
-            person("uc_student_income_assessment_periods", period), 1, MONTHS_IN_YEAR
-        )
-        income_in_each_period = student_income.astype(np.float64) / periods
-        other_reduction = (
-            p.reduction_rate * benunit("uc_earned_income", period)
-            + benunit("uc_unearned_income", period)
-            - benunit.sum(student_income)
-        )
-        award_in_each_period = (
-            max_(0, benunit("uc_maximum_amount", period) - other_reduction)
-            / MONTHS_IN_YEAR
-        )
-        return sum(
-            min_(
-                award_in_each_period,
-                benunit.sum(income_in_each_period * (periods > number)),
-            )
-            for number in range(MONTHS_IN_YEAR)
-        )
+        if not (counted_student_income(benunit, period, parameters) > 0).any():
+            return benunit.empty_array()
+        award, income = award_and_student_income(benunit, period, parameters)
+        return min_(award, income).sum(axis=0)

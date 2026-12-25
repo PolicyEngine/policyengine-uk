@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    without_student_income,
+)
 
 
 class student_income_ends_uc_award(Variable):
@@ -26,8 +29,11 @@ class student_income_ends_uc_award(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return (
+        ended = (
             (benunit("uc_student_income_reduction", period) > 0)
             & ~benunit("is_uc_entitled", period)
             & ~benunit("forgoes_universal_credit_for_tax_free_childcare", period)
         )
+        if not ended.any():
+            return ended
+        return ended & without_student_income(benunit, period, "is_uc_entitled")
