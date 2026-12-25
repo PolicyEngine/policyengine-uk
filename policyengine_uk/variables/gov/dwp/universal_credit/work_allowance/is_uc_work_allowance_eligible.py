@@ -32,5 +32,4 @@ class is_uc_work_allowance_eligible(Variable):
         before = parameters(
             period
         ).gov.dwp.universal_credit.means_test.work_allowance_before_april_2016
-        everyone = before.without_housing.single_without_children > 0
-        return has_LCW | has_children | everyone
+        return has_LCW | has_children | bool(before.in_effect)

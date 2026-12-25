@@ -1,4 +1,4 @@
-description: Universal Credit work allowance.
+description: Universal Credit work allowance from 11 April 2016. It is unused for 2015-16, when work_allowance_before_april_2016 applies, so a reform of that year has to change that group.
 metadata:
   label: Universal Credit work allowance
   period: month

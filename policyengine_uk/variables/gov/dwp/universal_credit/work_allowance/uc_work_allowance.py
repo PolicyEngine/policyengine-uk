@@ -57,7 +57,7 @@ class uc_work_allowance(Variable):
             p.work_allowance.without_housing,
         )
         before = p.work_allowance_before_april_2016
-        if before.without_housing.single_without_children > 0:
+        if before.in_effect:
             monthly_allowance = where(
                 housing,
                 allowance_before_april_2016(benunit, period, before.with_housing),

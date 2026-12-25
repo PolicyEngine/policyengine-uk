@@ -143,3 +143,17 @@ def test_a_reform_of_one_group():
     simulation = simulate(families, 2015, {path: {"2015": 800}})
     paid = simulation.calculate(ALLOWANCE, 2015)[::2]
     np.testing.assert_allclose(paid, [9_600, 6_432], atol=0.01)
+
+
+def test_ending_one_groups_allowance_leaves_the_others():
+    path = (
+        "gov.dwp.universal_credit.means_test.work_allowance_before_april_2016"
+        ".without_housing.single_without_children"
+    )
+    families = [(1, 0, None, 0, 5_000), (1, 1, None, 0, 12_000)]
+    simulation = simulate(families, 2015, {path: {"2015": 0}})
+    paid = simulation.calculate(ALLOWANCE, 2015)[::2]
+    np.testing.assert_allclose(paid, [0, 8_808], atol=0.01)
+    award = simulation.calculate("universal_credit", 2015)[::2]
+    # Without an allowance the single person loses 65% of 5,000 = 3,250.
+    np.testing.assert_allclose(award, [563.84, 5_553.32], atol=0.01)
