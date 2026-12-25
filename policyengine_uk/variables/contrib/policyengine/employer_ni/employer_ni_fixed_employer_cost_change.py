@@ -45,10 +45,10 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # A reform affecting one employee must not send other employees'
         # pay through a floating-point round trip. Compare the marginal
         # rate at each threshold, including bands that share a threshold.
-        unchanged = (bands_b.exempt_through == bands_r.exempt_through) & (p_b == p_r)
-        for kink in {limit for _, limit in bands_b.bands + bands_r.bands}:
-            baseline = sum(share for share, limit in bands_b.bands if limit == kink)
-            reform = sum(share for share, limit in bands_r.bands if limit == kink)
+        unchanged = np.full(bands_b[0][0].shape, p_b == p_r)
+        for kink in {limit for _, limit in bands_b + bands_r}:
+            baseline = sum(share for share, limit in bands_b if limit == kink)
+            reform = sum(share for share, limit in bands_r if limit == kink)
             unchanged &= r_b * baseline == r_r * reform
         if unchanged.all():
             return 0

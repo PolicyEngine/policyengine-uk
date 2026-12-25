@@ -102,8 +102,11 @@ def payday_charges(year, birth, pay, apprentice):
         start = annual
         if upper:
             start = 52 * WEEKLY_UPPER[year] if year in WEEKLY_UPPER else upper_annual
-            if age_on(birth, datetime.date(year, 10, 6)) < 16 and pay <= upper_annual:
-                continue
+            if band(dates[0]) is None:
+                if year == 2015:
+                    start = upper_annual
+                elif 2017 <= year <= 2020:
+                    start = 12 * upper_monthly
         annualised += basis_points * max(pay - start, 0) / 120_000
     return statutory_pence / 100, annualised
 
@@ -210,6 +213,13 @@ def test_child_below_annual_upper_limit():
     "year,birth,pay,app,legal,model",
     [
         (2015, D(1999, 10, 16), 42_384, False, 0, 0),
+        (2016, D(2000, 9, 15), 43_008, False, 0.98, 0.322),
+        (2017, D(2001, 9, 21), 45_060, False, 4.83, 4.83),
+        (2018, D(2002, 7, 11), 46_476, True, 12.42, 12.42),
+        (2019, D(2003, 8, 22), 50_064, False, 5.52, 5.52),
+        (2020, D(2004, 6, 6), 50_124, False, 13.80, 13.80),
+        (2021, D(2000, 11, 6), 8_844, False, 0, 0.23),
+        (2025, D(2000, 10, 7), 5_004, True, 0, 0.30),
         (2022, D(1998, 3, 27), 95_376, True, 7_027.29, 7_026.98),
         (2025, D(2004, 11, 6), 5_004, False, 0, 0.25),
         (2025, D(2004, 11, 6), 30_000, False, 1_562.25, 1_562.50),
@@ -377,3 +387,11 @@ def test_full_year_salary_sacrifice_preserves_incremental_charge():
     )
     result = values(simulation, "salary_sacrifice_pension_ni_employer", 2029)
     np.testing.assert_array_equal(result, np.float32(0.15) * np.float32(5_001 - 2_000))
+
+
+@pytest.mark.parametrize("reform", [None, {RATE: {"2015": 0.16}}])
+def test_six_eligible_paydays_either_side_of_october_sixth(reform):
+    cases = [(D(1999, 10, day), 42_384, False) for day in (5, 6, 7)]
+    simulation = simulate(2015, cases, reform)
+    for variable in ("ni_class_1_employer", "employer_ni_fixed_employer_cost_change"):
+        np.testing.assert_array_equal(values(simulation, variable, 2015), 0)

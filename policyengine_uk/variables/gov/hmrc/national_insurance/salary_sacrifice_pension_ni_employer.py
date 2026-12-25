@@ -50,5 +50,5 @@ class salary_sacrifice_pension_ni_employer(Variable):
         return rate * sum(
             share
             * (max_(earnings - threshold, 0) - max_(earnings - excess - threshold, 0))
-            for share, threshold in bands.bands
+            for share, threshold in bands
         )
