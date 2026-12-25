@@ -1,0 +1,329 @@
+"""Guarantee Credit follows the income's real distance from the guarantee.
+
+A guarantee credit of any size passports a family to all of its rent and
+council tax, so the sign of a shortfall of a fraction of a penny matters. State
+Pension Credit Act 2002 s. 2: the claimant qualifies where income "does not
+exceed" the guarantee, and gets the difference. SPC Regs 2002 reg. 24A resolves
+a fraction of a penny to the claimant's advantage.
+
+The expected amounts are worked out here in exact fractions of a pound.
+"""
+
+import random
+from fractions import Fraction
+
+import numpy as np
+import pytest
+from policyengine_core.model_api import YEAR, Variable
+from policyengine_core.reforms import Reform
+
+from policyengine_uk import Simulation
+from policyengine_uk.entities import BenUnit
+
+REGIONS = ("NORTH_WEST", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
+PERSONAL_ALLOWANCE = 12_570
+CLASS_3 = 907.40
+
+
+def pounds(pence):
+    return Fraction(pence, 100)
+
+
+def simulate(families, year):
+    """Each family is (people, family inputs, household inputs)."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for i, (people, family, home) in enumerate(families):
+        members = [f"person_{i}_{j}" for j in range(len(people))]
+        for name, inputs in zip(members, people):
+            situation["people"][name] = {
+                variable: {year: value} for variable, value in inputs.items()
+            }
+        situation["benunits"][f"family_{i}"] = {
+            "members": members,
+            "would_claim_pc": {year: True},
+            "would_claim_uc": {year: False},
+            **{variable: {year: value} for variable, value in family.items()},
+        }
+        situation["households"][f"home_{i}"] = {
+            "members": members,
+            "savings": {year: 0},
+            "region": {year: REGIONS[i % len(REGIONS)]},
+            **{variable: {year: value} for variable, value in home.items()},
+        }
+    return Simulation(situation=situation)
+
+
+def check(simulation, year, shortfalls, settled=0):
+    """Compare the award with exact shortfalls. A family whose shortfall is
+    nil or more than ``settled`` pounds must fall on the right side."""
+    credit = simulation.calculate("guarantee_credit", year)
+    eligible = simulation.calculate("is_guarantee_credit_eligible", year)
+    receipt = simulation.calculate("in_receipt_of_guarantee_credit", year)
+    clear = np.array([s == 0 or abs(s) > settled for s in shortfalls])
+    positive = np.array([s > 0 for s in shortfalls])
+    at_or_below = np.array([s >= 0 for s in shortfalls])
+    # The draws must reach both sides of the guarantee and the guarantee.
+    assert (positive & clear).sum() > 20
+    assert (~at_or_below & clear).sum() > 20
+    wrong = clear & (
+        ((credit > 0) != positive)
+        | (receipt != positive)
+        | (np.asarray(eligible) != at_or_below)
+    )
+    assert not wrong.any(), [
+        (int(i), float(shortfalls[i]), float(credit[i])) for i in np.flatnonzero(wrong)
+    ][:10]
+    expected = np.array([float(max(s, 0)) for s in shortfalls])
+    assert np.abs(credit - expected).max() <= max(0.001, settled)
+
+
+# Year: couple's weekly guarantee, notional Class 2 for the year (3.45 a week,
+# ended on 6 April 2024) and the Class 4 main rate.
+TRADERS = {
+    2023: (Fraction("306.85"), Fraction("179.40"), Fraction("0.09")),
+    2024: (Fraction("332.95"), Fraction(0), Fraction("0.06")),
+    2025: (Fraction("346.60"), Fraction(0), Fraction("0.06")),
+}
+
+
+def trader_income(profit, pension, year):
+    """Income of a couple with 20,000 of savings, one of whom trades."""
+    _, class_2, class_4 = TRADERS[year]
+    notional = (Fraction("0.20") + class_4) * (profit - PERSONAL_ALLOWANCE) + class_2
+    tariff = 20 * 52
+    disregard = 10 * 52
+    return profit + pension + tariff - notional - disregard
+
+
+def trading_couple(profit, pension, class_3):
+    """A mixed-age couple that keeps Pension Credit under SI 2019/37 art. 4."""
+    claimant = {
+        "age": 75,
+        "state_pension": float(pension),
+        "pension_credit_reported": 100,
+        "would_claim_marriage_allowance": False,
+    }
+    trader = {
+        "age": 62,
+        "self_employment_income": float(profit),
+        "would_claim_marriage_allowance": False,
+        "ni_class_3": CLASS_3 if class_3 else 0,
+    }
+    home = {
+        "savings": 20_000,
+        "tenure_type": "RENT_FROM_COUNCIL",
+        "rent": 7_800,
+        "council_tax": 2_000,
+        "region": "WALES",
+    }
+    return [claimant, trader], {"claims_all_entitled_benefits": True}, home
+
+
+@pytest.mark.parametrize(
+    "profit, pension, shortfall",
+    [
+        # 12,603.40 + 3,021.88 + 1,040 - (179.40 + 29% x 33.40) - 520 =
+        # 15,956.194, against 306.85 x 52 = 15,956.20.
+        ("12603.40", "3021.88", "0.006"),
+        # 12,600.05 + 3,024.26 + 1,040 - (179.40 + 29% x 30.05) - 520 =
+        # 15,956.1955. The shortfall is under half a penny, but it is real.
+        ("12600.05", "3024.26", "0.0045"),
+        # A penny more pension: 15,956.2055.
+        ("12600.05", "3024.27", "-0.0055"),
+        # 13,310.86 + 2,519.59 + 1,040 - (179.40 + 29% x 740.86) - 520 =
+        # 15,956.2006, and a penny less pension.
+        ("13310.86", "2519.59", "-0.0006"),
+        ("13310.86", "2519.58", "0.0094"),
+        # 12,970 + 2,762 + 1,040 - (179.40 + 29% x 400) - 520 = 15,956.60, and
+        # 40 pence less pension, which is the guarantee.
+        ("12970", "2762", "-0.40"),
+        ("12970", "2761.60", "0"),
+    ],
+)
+def test_linked_awards_follow_the_real_shortfall(profit, pension, shortfall):
+    year = 2023
+    profit, pension, shortfall = map(Fraction, (profit, pension, shortfall))
+    assert Fraction("306.85") * 52 - trader_income(profit, pension, year) == shortfall
+    simulation = simulate(
+        [trading_couple(profit, pension, class_3) for class_3 in (False, True)], year
+    )
+    award = float(max(shortfall, 0))
+    np.testing.assert_allclose(
+        simulation.calculate("guarantee_credit", year), award, rtol=1e-5, atol=0
+    )
+    paid = shortfall > 0
+    for variable, amount in (
+        ("in_receipt_of_guarantee_credit", 1),
+        ("housing_benefit", 7_800),
+        ("simulated_council_tax_reduction_benunit", 2_000),
+    ):
+        result = simulation.calculate(variable, year)
+        if paid:
+            np.testing.assert_allclose(result, amount, atol=0.01, err_msg=variable)
+        else:
+            assert (result < amount).all(), variable
+
+
+@pytest.mark.parametrize("year", sorted(TRADERS))
+def test_traders_drawn_around_the_guarantee(year):
+    """Profit and pension in whole pence, income within two pence of the
+    guarantee. A third of the draws lie within 0.02 pence of a half penny."""
+    draw = random.Random(year)
+    weekly, _, class_4 = TRADERS[year]
+    families, shortfalls = [], []
+    while len(families) < 1_200:
+        profit = pounds(draw.randrange(1_257_100, 1_500_000))
+        gap = weekly * 52 - trader_income(profit, 0, year)
+        fraction = gap * 100 % 1
+        near_half = abs(fraction - Fraction(1, 2)) <= Fraction(2, 100)
+        if len(families) % 3 == 0 and not near_half:
+            continue
+        if draw.random() < 0.1:
+            # Some at the guarantee itself, where the profit allows it.
+            profit = Fraction(draw.randrange(12_600, 15_000))
+            gap = weekly * 52 - trader_income(profit, 0, year)
+        pension = pounds(int(gap * 100) + draw.choice((-1, 0, 1, 2)))
+        families.append(trading_couple(profit, pension, draw.random() < 0.5))
+        shortfalls.append(gap - pension)
+    assert shortfalls.count(0) > 5
+    check(simulate(families, year), year, shortfalls)
+
+
+def test_two_traders_with_income_equal_to_the_guarantee():
+    """The tax payable on profit is taken out of the tax deduction again. That
+    must leave nothing behind where two people pay some."""
+    year = 2023
+    draw = random.Random(1)
+    families, shortfalls = [], []
+    while len(families) < 200:
+        profits = [pounds(draw.randrange(1_257_100, 1_330_000)) for _ in range(2)]
+        # Two such profits are far over a couple's guarantee, so enter one
+        # beside their income.
+        notional = sum(
+            Fraction("0.29") * (p - PERSONAL_ALLOWANCE) + Fraction("179.40")
+            for p in profits
+        )
+        income = sum(profits) - notional - 520
+        guarantee = pounds(int(income * 100) + draw.choice((0, 1)))
+        people = [
+            {
+                "age": age,
+                "self_employment_income": float(profit),
+                "would_claim_marriage_allowance": False,
+                "pension_credit_reported": 100,
+            }
+            for age, profit in zip((65, 62), profits)
+        ]
+        families.append((people, {"minimum_guarantee": float(guarantee)}, {}))
+        shortfalls.append(guarantee - income)
+    simulation = simulate(families, year)
+    shortfall = simulation.calculate("guarantee_credit_shortfall", year)
+    np.testing.assert_allclose(
+        shortfall, np.array(shortfalls, dtype=float), rtol=1e-3, atol=1e-7
+    )
+
+
+def test_half_of_an_odd_penny_of_pension_contributions():
+    """Half of a contribution of an odd number of pence is an exact half penny."""
+    year = 2025
+    guarantee = Fraction("227.10") * 52
+    draw = random.Random(2)
+    families, shortfalls = [], []
+    for _ in range(400):
+        contribution = pounds(draw.randrange(1, 200_000))
+        gap = guarantee + contribution / 2
+        pension = pounds(int(gap * 100) + draw.choice((-1, 0, 1)))
+        person = {
+            "age": 67,
+            "state_pension": float(pension),
+            "personal_pension_contributions": float(contribution),
+        }
+        families.append(([person], {}, {}))
+        shortfalls.append(gap - pension)
+    check(simulate(families, year), year, shortfalls)
+
+
+def test_income_tax_and_class_1_leave_income_known_to_a_tenth_of_a_penny():
+    """These come from 32-bit incomes. A shortfall of nothing gives no credit,
+    and one of more than a tenth of a penny a year gives one."""
+    year = 2025
+    guarantee = Fraction("346.60") * 52
+    draw = random.Random(3)
+    families, shortfalls = [], []
+    for i in range(1_200):
+        # A partner's taxed pension, or a partner's wage under pension age.
+        amount = Fraction(draw.randrange(13_000, 17_000))
+        if draw.random() < 0.7:
+            amount += pounds(draw.randrange(100))
+        taxed_pension = i % 2 == 0
+        charge = Fraction("0.20") * (amount - PERSONAL_ALLOWANCE)
+        if not taxed_pension:
+            # Class 1 at 8% over 241.73 a week. 10 a week of pay is disregarded.
+            charge += Fraction("0.08") * (amount - Fraction("241.73") * 52) + 520
+        gap = guarantee - (amount - charge)
+        pension = pounds(int(gap * 100) + draw.choice((-1, 0, 1)))
+        source = "private_pension_income" if taxed_pension else "employment_income"
+        people = [
+            {
+                "age": 75,
+                "state_pension": float(pension),
+                "pension_credit_reported": 100,
+                "would_claim_marriage_allowance": False,
+            },
+            {
+                "age": 75 if taxed_pension else 64,
+                source: float(amount),
+                "would_claim_marriage_allowance": False,
+            },
+        ]
+        families.append((people, {}, {"region": "NORTH_WEST"}))
+        shortfalls.append(gap - pension)
+    assert shortfalls.count(0) > 5
+    check(simulate(families, year), year, shortfalls, settled=Fraction("0.0015"))
+
+
+@pytest.mark.parametrize(
+    "income, expected",
+    [(11_809.20, 0), (11_809.19, 0.01), (11_809.195, 0.005), (11_809.21, 0)],
+)
+def test_an_entered_income_is_used_as_entered(income, expected):
+    """The person's own income is 5,000, well under the guarantee."""
+    person = {"age": 67, "state_pension": 5_000}
+    simulation = simulate([([person], {"pension_credit_income": income}, {})], 2025)
+    credit = simulation.calculate("guarantee_credit", 2025)[0]
+    assert credit == pytest.approx(expected, abs=0.0006)
+    assert (credit > 0) == (expected > 0)
+    eligible = simulation.calculate("is_guarantee_credit_eligible", 2025)[0]
+    assert eligible == (income <= 11_809.20)
+
+
+class flat_income(Reform):
+    def apply(self):
+        class pension_credit_income(Variable):
+            value_type = float
+            entity = BenUnit
+            label = "Income for Pension Credit"
+            definition_period = YEAR
+
+            def formula(benunit, period, parameters):
+                return benunit.filled_array(11_800.0)
+
+        self.update_variable(pension_credit_income)
+
+
+class no_income(Reform):
+    def apply(self):
+        self.neutralize_variable("pension_credit_income")
+
+
+@pytest.mark.parametrize(
+    # The guarantee is 11,809.20.
+    "reform, credit",
+    [(flat_income, 9.20), (no_income, 11_809.20)],
+)
+def test_a_reformed_income_is_used(reform, credit):
+    person = {"age": {2025: 67}, "state_pension": {2025: 5_000}}
+    simulation = Simulation(situation={"people": {"person": person}}, reform=reform)
+    assert simulation.calculate("guarantee_credit", 2025)[0] == pytest.approx(
+        credit, abs=0.001
+    )
