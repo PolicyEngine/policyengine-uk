@@ -15,11 +15,13 @@ metadata:
 values:
   # The contributory benefits of gov.dwp.carers_allowance.overlapping_benefits:
   # reg. 4(5)(a) deducts each from a non-contributory benefit. Widowed parent's
-  # allowance is the whole payment: its additional pension, which reg. 12
-  # leaves out, is not separated. Reg. 6(1) and Schedule 1 para. 4 also deduct
+  # allowance leaves out its additional pension (reg. 12) where that is
+  # entered, and is otherwise the whole payment. Reg. 6(1) and Schedule 1 para. 4 also deduct
   # a war pension paid to a surviving spouse or civil partner.
   # war_widows_pension can include a survivor's payment under another armed
-  # forces scheme, which is not separated either. Disablement pensions
+  # forces scheme, a rent allowance or a payment for need, which reg. 2 leaves
+  # out of "war pension death benefit" and which are not separated, so the
+  # deduction can be too large where a report includes them. Disablement pensions
   # (industrial or war) are not on that list, and the model has no variable for
   # unemployability supplement, industrial death benefit or training allowance.
   2008-10-27:
@@ -28,5 +30,5 @@ values:
     - maternity_allowance
     - jsa_contrib
     - esa_contrib
-    - widowed_parents_allowance
+    - overlapping_widowed_parents_allowance
     - war_widows_pension

@@ -15,17 +15,19 @@ values:
   # incapacity benefit, severe disablement
   # allowance, maternity allowance, contribution-based JSA and contributory
   # ESA. Reg. 16(3)(e) lists widowed parent's allowance excluding additional
-  # pension; it is listed as the whole payment. Its other overlapping
-  # benefits (unemployability supplement, the other widow's and bereavement
-  # benefits, war widow's pension, industrial death benefit, training
-  # allowance) are not listed.
+  # pension, which is left out where it is entered, and (g) war widow's or
+  # widower's pension. Its other overlapping benefits (unemployability
+  # supplement, the other widow's and bereavement benefits, industrial death
+  # benefit, training allowance) are not in the model.
   2023-11-19:
     - carer_support_payment_overlapping_state_pension
     - incapacity_benefit
-    # The full award, so that a benefit that reduces it doesn't raise the
-    # payment.
-    - sda_overlapping_carer_benefits
+    # The allowance after its own overlaps: reg. 16(2)(a) takes off "the amount
+    # of the overlapping benefit paid", and the benefits that reduce it are
+    # listed here too.
+    - sda
     - maternity_allowance
     - jsa_contrib
     - esa_contrib
-    - widowed_parents_allowance
+    - overlapping_widowed_parents_allowance
+    - war_widows_pension

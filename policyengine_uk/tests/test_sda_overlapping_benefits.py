@@ -45,6 +45,10 @@ NOT_OVERLAPPING = ["iidb", "afcs", "private_pension_income"]
 REGIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
 
 
+# Someone of 50 with the other benefits in every week of the year.
+ALL_YEAR = {"age": 50, "sda_overlapping_benefit_weeks": 52}
+
+
 def simulate(people, year, reform=None, together=False):
     """One simulation of people who each live alone, or all in one household
     as separate benefit units."""
@@ -78,7 +82,7 @@ def test_contributory_benefits_reduce_the_allowance_in_every_year_and_nation(yea
         # One nation for each amount: nothing, part of the award, and more
         # than the award.
         for amount, left in [(0, full), (1_000, full - 1_000), (full + 1, 0)]:
-            people.append({"age": 50, "sda_reported": 1, name: amount})
+            people.append({**ALL_YEAR, "sda_reported": 1, name: amount})
             expected.append(left)
     result = simulate(people, year).calculate("sda", year)
     assert list(result) == pytest.approx(expected, abs=0.02)
@@ -106,6 +110,7 @@ def test_the_exact_limit_leaves_nothing_and_a_pound_less_leaves_a_pound():
 
 def test_additional_pension_does_not_reduce_the_allowance():
     person = {
+        **ALL_YEAR,
         "age": 85,
         "sda_reported": 1,
         "basic_state_pension": 2_000,
@@ -169,6 +174,7 @@ amounts = st.one_of(
             {
                 "age": st.integers(40, 90),
                 "sda_reported": st.sampled_from([0, 1, 4_000]),
+                "sda_overlapping_benefit_weeks": st.just(52),
                 **{name: amounts for name in OVERLAPPING + NOT_OVERLAPPING},
             }
         ),
@@ -186,7 +192,7 @@ def test_the_balance_is_the_award_less_only_the_overlapping_benefits(year, peopl
 
 def test_a_negative_input_does_not_offset_another_benefit():
     person = {
-        "age": 50,
+        **ALL_YEAR,
         "sda_reported": 1,
         "incapacity_benefit": -5_000,
         "maternity_allowance": 5_000,
@@ -250,6 +256,45 @@ def test_abolishing_the_allowance_restores_the_carer_benefits():
     )
 
 
+@pytest.mark.parametrize("entered", [{}, {"sda_pre_overlap": 6_206.20}])
+def test_abolishing_the_allowance_ends_the_childcare_it_opens(entered):
+    # A parent out of work counts as working for Tax-Free Childcare while
+    # entitled to the allowance (SI 2015/448 reg. 13(1)(b)(ii)). £8,000 of
+    # costs brings £1,600 for a child, and nothing once it is abolished.
+    situation = {
+        "people": {
+            "ill": {"age": {2026: 50}, "sda_reported": {2026: 1}},
+            "worker": {"age": {2026: 45}, "employment_income": {2026: 55_000}},
+            "child": {"age": {2026: 6}, "childcare_expenses": {2026: 8_000}},
+        },
+        "benunits": {
+            "family": {
+                "members": ["ill", "worker", "child"],
+                "would_claim_tfc": {2026: True},
+            }
+        },
+        "households": {
+            "home": {
+                "members": ["ill", "worker", "child"],
+                "region": {2026: "LONDON"},
+            }
+        },
+    }
+    situation["people"]["ill"].update({k: {2026: v} for k, v in entered.items()})
+
+    class abolish(Reform):
+        def apply(self):
+            self.neutralize_variable("sda")
+
+    paid = [
+        Simulation(situation=situation, reform=reform)
+        .calculate("tax_free_childcare", 2026)
+        .sum()
+        for reform in (None, abolish)
+    ]
+    assert paid == [1_600, 0]
+
+
 @pytest.mark.parametrize("amount, left", [(0, 4_495.40), (2_000, 2_495.40)])
 def test_an_amount_entered_beside_a_report_is_the_one_deducted(amount, left):
     people = [{**CARER_ON_SDA, "sda": amount}] * 4
@@ -260,7 +305,7 @@ def test_two_benefits_that_equal_the_allowance_leave_exactly_nothing():
     # £1,695.88 + £4,510.32 = £119.35 x 52.
     split = {"war_widows_pension": 1_695.88, "maternity_allowance": 4_510.32}
     less = {**split, "maternity_allowance": 4_510.31}
-    people = [{"age": 50, "sda_reported": 1, **facts} for facts in (split, less)]
+    people = [{**ALL_YEAR, "sda_reported": 1, **facts} for facts in (split, less)]
     result = simulate(people, 2026).calculate("sda", 2026)
     assert result[0] == 0
     assert result[1] == pytest.approx(0.01, abs=0.005)
@@ -277,3 +322,141 @@ def test_a_reformed_list_can_name_a_familys_benefit():
         reform={path: {"2026": ["child_benefit"]}},
     )
     assert simulation.calculate("sda", 2026)[0] == pytest.approx(5_206.20, abs=0.01)
+
+
+def weekly_rules(weeks, *weekly, rate=119.35):
+    """The allowance left for a year in which other benefits are paid at
+    ``weekly`` rates for ``weeks`` weeks."""
+    return (52 - weeks) * rate + weeks * max(rate - sum(weekly), 0)
+
+
+@pytest.mark.parametrize(
+    "benefits, weeks, left",
+    [
+        # New State Pension of £241.30 for the last 20 weeks: 32 x £119.35.
+        ({"state_pension_reported": 4_826}, 20, 3_819.20),
+        # 39 weeks of Maternity Allowance at £150: 13 x £119.35.
+        ({"maternity_allowance": 5_850}, 39, 1_551.55),
+        # 26 weeks at £95.55, less than the allowance: 26 x £23.80 more.
+        ({"jsa_contrib": 2_484.30}, 26, 3_721.90),
+        # A day is a seventh of a week (reg. 14).
+        ({"maternity_allowance": 150 / 7}, 1 / 7, 6_206.20 - 119.35 / 7),
+        # More weeks than a year has are a year.
+        ({"incapacity_benefit": 9_000}, 60, 0),
+        # Two benefits in the same 10 weeks, each under the allowance.
+        ({"incapacity_benefit": 900, "war_widows_pension": 900}, 10, 5_012.70),
+    ],
+)
+def test_benefits_for_part_of_the_year_leave_the_other_weeks(benefits, weeks, left):
+    person = {
+        "age": 66,
+        "sda_reported": 1,
+        "sda_overlapping_benefit_weeks": weeks,
+        **benefits,
+    }
+    result = simulate([person] * 4, 2026).calculate("sda", 2026)
+    assert list(result) == pytest.approx([left] * 4, abs=0.02)
+
+
+# The highest weekly rate of each benefit in 2026-27, or a little above it.
+HIGHEST_WEEKLY = {
+    "state_pension_reported": 241.30,
+    "maternity_allowance": 194.32,
+    "jsa_contrib": 95.55,
+    "esa_contrib": 145.90,
+    "widowed_parents_allowance": 156.65,
+    "war_widows_pension": 238.00,
+}
+
+
+@settings(
+    max_examples=4,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow],
+)
+@given(
+    cases=st.lists(
+        st.tuples(
+            st.dictionaries(
+                st.sampled_from(sorted(HIGHEST_WEEKLY)),
+                st.floats(0.05, 1),
+                min_size=1,
+                max_size=2,
+            ),
+            st.integers(1, 52),
+        ),
+        min_size=20,
+        max_size=40,
+    )
+)
+def test_without_the_weeks_no_one_is_further_from_the_rules_than_the_full_award(cases):
+    # On main the allowance was always paid in full.
+    people, right = [], []
+    for shares, weeks in cases:
+        if "maternity_allowance" in shares:
+            weeks = min(weeks, 39)
+        weekly = {name: HIGHEST_WEEKLY[name] * share for name, share in shares.items()}
+        people.append(
+            {
+                "age": 66,
+                "sda_reported": 1,
+                **{name: rate * weeks for name, rate in weekly.items()},
+            }
+        )
+        right.append(weekly_rules(weeks, *weekly.values()))
+    result = simulate(people, 2026).calculate("sda", 2026)
+    for person, paid, expected in zip(people, result, right):
+        assert abs(paid - expected) <= 119.35 * 52 - expected + 0.05, person
+
+
+def test_undated_amounts_that_must_cover_most_of_the_year():
+    # £5,850 of Maternity Allowance is for 39 weeks at most, so 13 are left:
+    # £1,551.55. A pensioner on £9,000 has more than the allowance all year.
+    people = [
+        {"age": 30, "sda_reported": 1, "maternity_allowance": 5_850},
+        {"age": 75, "sda_reported": 1, "state_pension_reported": 9_000},
+    ]
+    result = simulate(people, 2026).calculate("sda", 2026)
+    assert list(result) == pytest.approx([1_551.55, 0], abs=0.02)
+
+
+def test_scotland_deducts_the_allowance_paid():
+    # SSI 2023/302 reg. 16(2)(a): "the amount of the overlapping benefit paid".
+    # With an allowance of £20 a week, £520 of ESA leaves £520 of it:
+    # £4,495.40 - £520 - £520. For Carer's Allowance reg. 12 takes off the whole
+    # £1,040.
+    reform = {"gov.dwp.sda.maximum": {"2026": 20}}
+    carer = {**CARER_ON_SDA, "sda_overlapping_benefit_weeks": 52, "esa_contrib": 520}
+    simulation = simulate([carer] * 4, 2026, reform=reform)
+    assert list(simulation.calculate("sda", 2026)) == pytest.approx([520] * 4)
+    paid = simulation.calculate("carers_allowance", 2026) + simulation.calculate(
+        "carer_support_payment", 2026
+    )
+    scotland = [3_455.40 if region == "SCOTLAND" else 2_935.40 for region in REGIONS]
+    assert list(paid) == pytest.approx(scotland, abs=0.02)
+
+
+def test_a_war_widows_pension_comes_off_carer_support_payment():
+    # Reg. 16(3)(g): £4,495.40 - £1,000.
+    carer = {
+        "age": 50,
+        "care_hours": 40,
+        "would_claim_carers_allowance": True,
+        "war_widows_pension": 1_000,
+    }
+    simulation = simulate([carer] * 4, 2026)
+    paid = simulation.calculate("carer_support_payment", 2026)
+    assert paid[REGIONS.index("SCOTLAND")] == pytest.approx(3_495.40, abs=0.01)
+
+
+def test_additional_pension_in_widowed_parents_allowance_stays():
+    # £5,200 with £1,040 of additional pension: £6,206.20 - £4,160.
+    parent = {
+        **ALL_YEAR,
+        "sda_reported": 1,
+        "widowed_parents_allowance": 5_200,
+    }
+    split = {**parent, "widowed_parents_allowance_additional_pension": 1_040}
+    result = simulate([parent, split], 2026).calculate("sda", 2026)
+    assert list(result) == pytest.approx([1_006.20, 2_046.20], abs=0.02)

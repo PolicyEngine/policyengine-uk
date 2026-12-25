@@ -38,9 +38,10 @@ invariant 4:
    income. For pension-age families under the national pensioner schemes in
    England, Wales and Scotland, with State Pension, private pension, IIDB, IB
    and SDA, no earnings, no pension contributions and savings of at most
-   £10,000 (so neither scheme's deemed income from capital applies). Couples
-   have no rent: the schemes share out the Marriage Allowance differently
-   between the tax on rent, which neither counts, and on other income (#3538):
+   £10,000 (so neither scheme's deemed income from capital applies). For
+   couples with rent the two may differ by up to the Marriage Allowance's
+   £252: the schemes share it out differently between the tax on rent, which
+   neither counts, and on other income (#3538):
    Council Tax Reduction income is nil where guarantee credit is received
    (SI 2012/2885 Sch 1 para 13 and equivalents), Pension Credit income plus
    the savings credit where the award is savings credit only (para 14), and
@@ -186,6 +187,22 @@ GENERAL_RULES_PENSIONER = dict(
     savings=0.0,
     would_claim_pc=False,
 )
+# Couples can transfer £1,260 of the Personal Allowance, worth 20% of it.
+MARRIAGE_ALLOWANCE_CREDIT = 252.0
+# With £15,000 of private pension and £1,640 of rent, which neither scheme
+# counts, Council Tax Reduction assesses £14,766.00 and Pension Credit
+# £14,664.46 (#3538).
+COUPLE_WITH_RENT = dict(
+    ages=[67, 67],
+    state_pensions=[0.0, 0.0],
+    earnings=[0.0, 0.0],
+    benefits=[dict(iidb=0.0, incapacity_benefit=0.0, sda=False)] * 2,
+    property_income=1_640.0,
+    area="MAIDSTONE",
+    council_tax=2_000.0,
+    savings=0.0,
+    would_claim_pc=False,
+)
 # A pensioner whose reduction is partial before and after each change, so the
 # 20% taper in invariant 2 is checked.
 PARTIAL_AWARD_PENSIONER = dict(
@@ -320,13 +337,10 @@ def route(values):
 @PROPERTY_SETTINGS
 @given(st.lists(pension_age_family(), min_size=1, max_size=4))
 @example([GENERAL_RULES_PENSIONER])
+@example([COUPLE_WITH_RENT])
 def test_council_tax_reduction_and_pension_credit_assess_the_same_income(
     families,
 ):
-    families = [
-        dict(fam, property_income=0.0) if len(fam["ages"]) == 2 else fam
-        for fam in families
-    ]
     variants = [(fam, p, {}) for fam in families for p in PRIVATE_PENSIONS]
     v = calculate(variants)
     pensioner = v["council_tax_reduction_pensioner"].astype(bool)
@@ -337,9 +351,14 @@ def test_council_tax_reduction_and_pension_credit_assess_the_same_income(
     expected = np.select(
         [r == 2, r == 1], [0.0, pc_income + v["pension_credit"]], default=pc_income
     )
-    assert np.allclose(ctr_income, expected, atol=0.01), [
+    rented_by_couple = np.array(
+        [len(f["ages"]) == 2 and f["property_income"] > 0 for f, _, _ in variants]
+    )
+    within = np.where(rented_by_couple, MARRIAGE_ALLOWANCE_CREDIT + 0.01, 0.01)
+    apart = np.abs(ctr_income - expected)
+    assert np.all(apart <= within), [
         (variants[k][0], variants[k][1], ctr_income[k], expected[k], r[k])
-        for k in np.flatnonzero(~np.isclose(ctr_income, expected, atol=0.01))[:3]
+        for k in np.flatnonzero(apart > within)[:3]
     ]
     if families == [GENERAL_RULES_PENSIONER]:
         # Not vacuous: the general rules apply and count every benefit.

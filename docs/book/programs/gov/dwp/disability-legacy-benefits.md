@@ -67,12 +67,37 @@ sda = max(sda_pre_overlap - overlapping benefits, 0)
 
 The overlapping benefits (`gov.dwp.sda.overlapping_benefits`) are the State
 Pension without its additional pension or age addition, contributory ESA and
-JSA, Incapacity Benefit, Maternity Allowance, Widowed Parent's Allowance and
-war widow's or widower's pension. The
+JSA, Incapacity Benefit, Maternity Allowance, Widowed Parent's Allowance
+without its additional pension, and war widow's or widower's pension. The
 [Overlapping Benefits Regulations 1979](https://www.legislation.gov.uk/uksi/1979/597/contents)
 regulations 4, 6 and 12 deduct them. Rules that turn on entitlement rather than
 payment, such as those for a partner in Tax-Free Childcare, read
 `sda_pre_overlap`.
+
+The Regulations compare benefits for the same weeks, and the model holds annual
+amounts. Enter `sda_overlapping_benefit_weeks` for someone who had the other
+benefits for part of the year. The deduction is then at most the allowance for
+those weeks. Without it, the model takes them as paid all year, which can deduct
+too much. Two limits keep the result at least as near to the weekly rules as
+paying the allowance in full: Maternity Allowance takes off at most 39 weeks of
+the allowance, and in total no more than twice the allowance comes off for each
+week that the amounts must cover. For example, £4,826 of new State Pension in
+2026-27 is 20 weeks at the full £241.30. The Regulations leave £3,819.20 of the
+allowance. With the 20 weeks entered the model gives that, and without them
+£1,432.20.
+
+Some parts of a payment don't overlap, and reports don't show them. Enter the
+additional pension in Widowed Parent's Allowance as
+`widowed_parents_allowance_additional_pension`; without it the whole payment
+counts. `war_widows_pension` can also include a rent allowance, a payment for
+need or a payment under another armed forces scheme, which regulation 2 leaves
+out, and the model deducts those too.
+
+Losing the allowance can leave a household better off. Pension Credit can rise
+by as much, and even a small guarantee credit brings full Housing Benefit,
+Council Tax Reduction and a higher Winter Fuel Payment. Pension Credit's higher
+earnings disregard and the £20 disregard in pension-age Housing Benefit need the
+allowance to be paid, so they end when nothing is left of it.
 
 The model assumes recipients are entitled to the **maximum** age-related
 addition. This is a deliberate simplification: SDA was closed to new

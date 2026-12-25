@@ -1,0 +1,13 @@
+description: The Department for Work and Pensions pays Maternity Allowance for at most this number of weeks, the most for which it can reduce Severe Disablement Allowance.
+metadata:
+  economy: false
+  label: Weeks of Maternity Allowance that can overlap with Severe Disablement Allowance
+  period: year
+  unit: week
+  reference:
+    - title: Maternity Allowance, what you'll get ("for up to 39 weeks")
+      href: https://www.gov.uk/maternity-allowance/what-youll-get
+    - title: Social Security Contributions and Benefits Act 1992 s. 35(2)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/35
+values:
+  2008-10-27: 39
