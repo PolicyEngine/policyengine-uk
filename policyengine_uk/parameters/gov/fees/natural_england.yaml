@@ -982,3 +982,135 @@ biodiversity_gain_register_false_information:
     metadata:
       unit: currency-GBP
       label: "Biodiversity gain site register false information penalty"
+nature_levy_surcharge_liability_not_assumed:
+  description: "Nature restoration levy surcharge on the owner of a material interest when Natural England imposes levy liability because nobody assumed it (SI 2026/1020 reg 35): 2% of the levy amount, where that is more than £300 (over £15,000). The law sets the greater of 2% and £300; the £300 cases are in nature_levy_surcharge_liability_not_assumed_minimum, and each case goes in one of the two rows. Natural England may impose it. No surcharge may be imposed where the levy amount is less than £1,000. The regulations let Natural England waive a surcharge only where the liable person has died (reg 49(3)); an appeal can confirm, recalculate or reverse it (reg 55(8)). In force from 11 September 2026, the day after the regulations were made (reg 1(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Nature restoration levy surcharge, liability not assumed"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Nature restoration levy amounts surcharged because nobody assumed liability, counted once for each material interest surcharged, in cases where 2% is more than £300 (over £15,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-09-11: true
+    metadata:
+      unit: bool
+      label: "Nature restoration levy surcharge, liability not assumed in force"
+  rate:
+    description: "Nature restoration levy surcharge, liability not assumed."
+    values:
+      2026-09-11:
+        value: 0.02
+        metadata:
+          reference:
+            - title: "Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 35, made 10 September 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/1020/regulation/35
+    metadata:
+      unit: /1
+      label: "Nature restoration levy surcharge, liability not assumed"
+nature_levy_surcharge_liability_not_assumed_minimum:
+  description: "Nature restoration levy surcharge on the owner of a material interest when Natural England imposes levy liability because nobody assumed it (SI 2026/1020 reg 35), where 2% of the levy amount is £300 or less (£15,000 or less): £300. The law sets the greater of 2% and £300; the 2% cases are in nature_levy_surcharge_liability_not_assumed, and each case goes in one of the two rows. Natural England may impose it. No surcharge may be imposed where the levy amount is less than £1,000. The regulations let Natural England waive a surcharge only where the liable person has died (reg 49(3)); an appeal can confirm, recalculate or reverse it (reg 55(8)). In force from 11 September 2026, the day after the regulations were made (reg 1(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Nature restoration levy surcharge, liability not assumed, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Material interests surcharged because nobody assumed nature restoration levy liability, where 2% of the levy amount is £300 or less (£15,000 or less)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-09-11: true
+    metadata:
+      unit: bool
+      label: "Nature restoration levy surcharge, liability not assumed, minimum in force"
+  amount:
+    description: "Nature restoration levy surcharge, liability not assumed, minimum."
+    values:
+      2026-09-11:
+        value: 300
+        metadata:
+          reference:
+            - title: "Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 35, made 10 September 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/1020/regulation/35
+    metadata:
+      unit: currency-GBP
+      label: "Nature restoration levy surcharge, liability not assumed, minimum"
+nature_levy_surcharge_late_payment:
+  description: "Nature restoration levy surcharge for an amount not paid within 30 days, 6 months or 12 months beginning with the due date, with a separate surcharge for each of the three periods (SI 2026/1020 reg 36): 5% of the outstanding amount, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in nature_levy_surcharge_late_payment_minimum, and each case goes in one of the two rows. Natural England may impose it. No surcharge may be imposed where the outstanding amount is less than £1,000. The regulations let Natural England waive a surcharge only where the liable person has died (reg 49(3)); an appeal can confirm, recalculate or reverse it (reg 55(8)). In force from 11 September 2026, the day after the regulations were made (reg 1(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Nature restoration levy surcharge, late payment"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Nature restoration levy outstanding at each late payment surcharge, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-09-11: true
+    metadata:
+      unit: bool
+      label: "Nature restoration levy surcharge, late payment in force"
+  rate:
+    description: "Nature restoration levy surcharge, late payment."
+    values:
+      2026-09-11:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 36, made 10 September 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/1020/regulation/36
+    metadata:
+      unit: /1
+      label: "Nature restoration levy surcharge, late payment"
+nature_levy_surcharge_late_payment_minimum:
+  description: "Nature restoration levy surcharge for an amount not paid within 30 days, 6 months or 12 months beginning with the due date, with a separate surcharge for each of the three periods (SI 2026/1020 reg 36), where 5% of the outstanding amount is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in nature_levy_surcharge_late_payment, and each case goes in one of the two rows. Natural England may impose it. No surcharge may be imposed where the outstanding amount is less than £1,000. The regulations let Natural England waive a surcharge only where the liable person has died (reg 49(3)); an appeal can confirm, recalculate or reverse it (reg 55(8)). In force from 11 September 2026, the day after the regulations were made (reg 1(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Nature restoration levy surcharge, late payment, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Nature restoration levy late payment surcharges, where 5% of the outstanding amount is £300 or less (£6,000 or less)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-09-11: true
+    metadata:
+      unit: bool
+      label: "Nature restoration levy surcharge, late payment, minimum in force"
+  amount:
+    description: "Nature restoration levy surcharge, late payment, minimum."
+    values:
+      2026-09-11:
+        value: 300
+        metadata:
+          reference:
+            - title: "Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 36, made 10 September 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/1020/regulation/36
+    metadata:
+      unit: currency-GBP
+      label: "Nature restoration levy surcharge, late payment, minimum"

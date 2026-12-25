@@ -600,3 +600,103 @@
     firm_fee_units__natural_england__biodiversity_gain_register_false_information: [1]
   output:
     firm_fee__natural_england__biodiversity_gain_register_false_information: [0]
+
+- name: natural_england.nature_levy_surcharge_liability_not_assumed, 20000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_liability_not_assumed: [20000]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_liability_not_assumed: [400]
+
+- name: natural_england.nature_levy_surcharge_liability_not_assumed, nothing in 2026, before it starts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_liability_not_assumed: [20000]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_liability_not_assumed: [0]
+
+- name: natural_england.nature_levy_surcharge_liability_not_assumed, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_england__nature_levy_surcharge_liability_not_assumed: [20000]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_liability_not_assumed: [0]
+
+- name: natural_england.nature_levy_surcharge_liability_not_assumed_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_liability_not_assumed_minimum: [3]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_liability_not_assumed_minimum: [900]
+
+- name: natural_england.nature_levy_surcharge_liability_not_assumed_minimum, nothing in 2026, before it starts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_liability_not_assumed_minimum: [3]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_liability_not_assumed_minimum: [0]
+
+- name: natural_england.nature_levy_surcharge_liability_not_assumed_minimum, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_england__nature_levy_surcharge_liability_not_assumed_minimum: [3]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_liability_not_assumed_minimum: [0]
+
+- name: natural_england.nature_levy_surcharge_late_payment, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_late_payment: [10000]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_late_payment: [500]
+
+- name: natural_england.nature_levy_surcharge_late_payment, nothing in 2026, before it starts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_late_payment: [10000]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_late_payment: [0]
+
+- name: natural_england.nature_levy_surcharge_late_payment, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_england__nature_levy_surcharge_late_payment: [10000]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_late_payment: [0]
+
+- name: natural_england.nature_levy_surcharge_late_payment_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_late_payment_minimum: [3]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_late_payment_minimum: [900]
+
+- name: natural_england.nature_levy_surcharge_late_payment_minimum, nothing in 2026, before it starts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__natural_england__nature_levy_surcharge_late_payment_minimum: [3]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_late_payment_minimum: [0]
+
+- name: natural_england.nature_levy_surcharge_late_payment_minimum, nothing for a firm in Wales.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__natural_england__nature_levy_surcharge_late_payment_minimum: [3]
+  output:
+    firm_fee__natural_england__nature_levy_surcharge_late_payment_minimum: [0]

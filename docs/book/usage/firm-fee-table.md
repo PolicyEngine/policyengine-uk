@@ -2370,6 +2370,10 @@ What the rows leave out:
 | `natural_england.dead_specimens_registration` | Natural England | flat | input: registrations to sell dead specimens | England | 28 Mar 2025 | Wildlife Licence Charges (England) Order 2025 (SI 2025/236) art 3 and Schedule |
 | `natural_england.licence_charges_other` | Natural England | variable (`firm_natural_england_licence_charges_other_paid`) | amount supplied | England | 28 Mar 2025 | SI 2025/236 Schedule |
 | `natural_england.biodiversity_gain_register_false_information` | Natural England (register operator) | flat | input: biodiversity gain register false information penalties | England | 2024-02-12 | Biodiversity Gain Site Register (Financial Penalties and Fees) Regulations 2024 (SI 2024/46) regs 3 and 6, in force 12 February 2024 |
+| `natural_england.nature_levy_surcharge_liability_not_assumed` | Natural England | rate | input: nature restoration levy amounts surcharged because nobody assumed liability, counted once for each material interest surcharged, in cases where 2% is more than £300 (over £15,000), in pounds | England | 2026-09-11 | Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 35, made 10 September 2026 |
+| `natural_england.nature_levy_surcharge_liability_not_assumed_minimum` | Natural England | flat | input: material interests surcharged because nobody assumed nature restoration levy liability, where 2% of the levy amount is £300 or less (£15,000 or less) | England | 2026-09-11 | Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 35, made 10 September 2026 |
+| `natural_england.nature_levy_surcharge_late_payment` | Natural England | rate | input: nature restoration levy outstanding at each late payment surcharge, in cases where 5% is more than £300 (over £6,000), in pounds | England | 2026-09-11 | Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 36, made 10 September 2026 |
+| `natural_england.nature_levy_surcharge_late_payment_minimum` | Natural England | flat | input: nature restoration levy late payment surcharges, where 5% of the outstanding amount is £300 or less (£6,000 or less) | England | 2026-09-11 | Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 36, made 10 September 2026 |
 | `ni_water.trade_effluent_reception` | NI Water | rate | input: cubic metres of trade effluent discharged | Northern Ireland | 1 Apr 2026 | Water and Sewerage Services (NI) Order 2006; NI Water Scheme of Charges 2026/27 |
 | `ni_water.trade_effluent_volumetric` | NI Water | rate | input: cubic metres of trade effluent discharged | Northern Ireland | 1 Apr 2026 | Water and Sewerage Services (NI) Order 2006; NI Water Scheme of Charges 2026/27 |
 | `ni_water.trade_effluent_biological` | NI Water | rate | input: cubic metres discharged times the effluent's settled COD over the standard 260 mg/l (Ot/Os) | Northern Ireland | 1 Apr 2026 | Water and Sewerage Services (NI) Order 2006; NI Water Scheme of Charges 2026/27 |
@@ -3215,6 +3219,7 @@ two rows: a rate row for the cases where the share is more, and a flat row endin
 - Machine games duty still unpaid 6 and 12 months after the penalty date: 5% each time.
 - The excise civil penalty where duty is involved, and the first Insurance Premium Tax penalties for a late return or payment and for tax unpaid under a liability notice: the greater of 5% and £250.
 - Community Infrastructure Levy late payment surcharges after 30 days, 6 months and 12 months: the greater of 5% and £200.
+- Nature restoration levy surcharges in England from 11 September 2026: nobody assumed liability (the greater of 2% of the levy and £300) and late payment (the greater of 5% of the outstanding amount and £300).
 
 **Scottish and Northern Ireland penalties and charges:**
 
@@ -3234,7 +3239,7 @@ two rows: a rate row for the cases where the share is more, and a flat row endin
 - Community Infrastructure Levy surcharges set as the lower of 20% and a cap (£2,500 in regs 82 to 84, £1,000 in reg 86). The engine has no lower-of shape; the flat £50 and £500 surcharges and the late payment surcharges (reg 85) are built.
 - The Northern Ireland EU ETS excess emissions penalty: €100 per allowance, raised by the EU price index and converted at an official rate. Neither figure was read.
 - Business rates challenge false information penalties in England (£500, or £200 for a smaller proposer) and Wales (£200): the valuation officer may remit them in full (SI 2009/2268 reg 9B(4); WSI 2023/350 reg 17(4)).
-- Nature restoration levy surcharges: each is the greater or lower of a share and a sum, so it needs the levy amount.
+- The nature restoration levy surcharge for not reporting a material change (SI 2026/1020 reg 37): the lesser of 30% of the recalculated levy and £300. The engine has no lower-of shape; the surcharges in regs 35 and 36 are built.
 - Fixed Penalty Order items 30 (the driver's haulage permit offence), 31 (obstructing an examiner) and 32 (breaching a prohibition notice, which is given to the driver), and the £60 Northern Ireland penalty for other breaches of Taxis Act s.3, which any person can owe.
 - Not coded: the Clean Heat Market Mechanism penalties the administrator may waive or lower (regs 40, 42 to 44 and 46), and the Care Quality Commission sums for registered managers.
 - The Landfill Tax, Aggregates Levy and plastic packaging tax administrative penalties: HMRC may reduce each to any amount, including nil.
