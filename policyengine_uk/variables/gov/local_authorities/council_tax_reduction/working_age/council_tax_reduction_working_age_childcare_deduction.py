@@ -3,6 +3,7 @@ from datetime import date
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount, round_to_penny
 from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
     uc_childcare_element,
 )
@@ -38,8 +39,8 @@ def _annual_uc_element(benunit, period, parameters):
             benunit, period, parameters
         )
     p = parameters(period).gov.dwp.universal_credit.elements.childcare
-    expenses = max_(exact_amount(benunit.members("childcare_expenses", period)), 0)
-    element = min_(maximum, benunit.sum(expenses) * p.coverage_rate)
+    charges = uc_childcare_charges(benunit, period)
+    element = min_(maximum, charges * p.coverage_rate)
     return where(benunit("uc_childcare_element_claimed", period), element, 0)
 
 
