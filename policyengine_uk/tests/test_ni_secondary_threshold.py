@@ -85,7 +85,7 @@ def stored_weekly_st(system, year):
     class_1 = system.get_parameters_at_instant(
         str(year)
     ).gov.hmrc.national_insurance.class_1
-    return float(class_1.thresholds.secondary_threshold)
+    return float(class_1.employer_scale.components[1].threshold)
 
 
 def tolerance(*amounts):

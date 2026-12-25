@@ -40,7 +40,6 @@ RESPONSE_PARAMETERS = tuple(
     for path in (
         RESPONSE_SETTINGS,
         "gov.simulation.labour_supply_responses",
-        "gov.simulation.labor_supply_responses",
     )
 )
 

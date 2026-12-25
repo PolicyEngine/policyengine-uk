@@ -165,9 +165,9 @@ class TestMidYearRateChanges:
         at the rate in force on its date, not at a yearly average.
         """
         parameters = uk_system.get_parameters_at_instant("2022")
-        employee_rates = parameters.gov.hmrc.national_insurance.class_1.rates.employee
+        employee_scale = parameters.gov.hmrc.national_insurance.class_1.employee_scale
 
-        assert employee_rates.main == pytest.approx(0.1325)
+        assert employee_scale.components[1].rate == pytest.approx(0.1325)
 
 
 class TestScenarioOverrides:

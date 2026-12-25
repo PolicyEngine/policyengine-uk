@@ -27,13 +27,13 @@ from policyengine_uk.model_api import Scenario
 # Define baseline and reform scenarios
 baseline_scenario = Scenario(
     parameter_changes={
-        "gov.hmrc.national_insurance.class_1.rates.employee.main": 0.12,
+        "gov.hmrc.national_insurance.class_1.employee_scale[1].rate": 0.12,
     }
 )
 
 reform_scenario = Scenario(
     parameter_changes={
-        "gov.hmrc.national_insurance.class_1.rates.employee.main": 0.10,
+        "gov.hmrc.national_insurance.class_1.employee_scale[1].rate": 0.10,
     }
 )
 
@@ -165,13 +165,13 @@ For policies analysed by the OBR, compare your results with their published esti
 
 baseline_scenario = Scenario(
     parameter_changes={
-        "gov.hmrc.national_insurance.class_1.rates.employee.main": 0.12,
+        "gov.hmrc.national_insurance.class_1.employee_scale[1].rate": 0.12,
     }
 )
 
 reform_scenario = Scenario(
     parameter_changes={
-        "gov.hmrc.national_insurance.class_1.rates.employee.main": 0.10,
+        "gov.hmrc.national_insurance.class_1.employee_scale[1].rate": 0.10,
     }
 )
 
