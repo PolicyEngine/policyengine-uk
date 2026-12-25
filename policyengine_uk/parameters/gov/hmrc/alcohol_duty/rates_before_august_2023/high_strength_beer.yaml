@@ -1,0 +1,14 @@
+description: High strength beer duty, charged on top of general beer duty, per litre of pure alcohol, before 1 August 2023.
+values:
+  '2015-03-23': 5.48
+  '2017-03-13': 5.69
+metadata:
+  unit: currency-GBP
+  period: year
+  label: High strength beer duty before August 2023
+  reference:
+  - title: Alcoholic Liquor Duties Act 1979, section 37
+    href: https://www.legislation.gov.uk/ukpga/1979/4/section/37/2023-04-06
+  - title: HMRC historic Alcohol Duty rates
+    href: https://www.gov.uk/government/statistics/alcohol-bulletin/alcohol-bulletin-historic-duty-rates
+  preserve_calendar_dates: true
