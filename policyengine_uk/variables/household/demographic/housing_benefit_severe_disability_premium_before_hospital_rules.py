@@ -1,9 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic._severe_disability_rent import (
+    commercial_rent_payers,
     premium_after_rent_rules,
-)
-from policyengine_uk.variables.household.income._householder_rent import (
-    hb_commercial_payer,
 )
 
 
@@ -18,7 +16,8 @@ class housing_benefit_severe_disability_premium_before_hospital_rules(Variable):
         "severe_disability_premium, except that some residents no longer bar "
         "it. For a claim by the household head or their partner, regulation "
         "3(2)(e)(i) leaves out a lodger who pays them rent on a commercial "
-        "basis, with the lodger's partner. Unlike Income Support, it doesn't "
+        "basis, with the lodger's partner (regulation 8(1)(b)), whether the "
+        "liability is entered or worked out from the payment. Unlike Income Support, it doesn't "
         "leave out anyone else in the lodger's household. For a lodger's "
         "claim, regulation 3(2)(e)(ii) and (iii) leave out the landlord and "
         "the landlord's household. A payer whom regulation 9(1) treats as not "
@@ -27,7 +26,10 @@ class housing_benefit_severe_disability_premium_before_hospital_rules(Variable):
         "lodgers who each pay the same landlord don't reside with each other "
         "(regulation 3(4)). Where families share the rent, a resident counts "
         "for the families that non_dependant_normally_resides_with gives. The "
-        "model takes a benefit unit as a household."
+        "model takes a benefit unit as a household. An entry for "
+        "severe_disability_premium is the amount before these rules, which "
+        "can raise it and never lower it. An entry for this variable stands "
+        "until the hospital rules."
     )
     definition_period = YEAR
     unit = GBP
@@ -44,7 +46,7 @@ class housing_benefit_severe_disability_premium_before_hospital_rules(Variable):
     )
 
     def formula(benunit, period, parameters):
-        payer = hb_commercial_payer(benunit.members, period)
+        payer = commercial_rent_payers(benunit.members, period, housing_benefit=True)
         return premium_after_rent_rules(
             benunit, period, parameters, payer, payers_household=False
         )
