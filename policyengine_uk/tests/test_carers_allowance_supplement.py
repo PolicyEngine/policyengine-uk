@@ -99,3 +99,23 @@ def test_half_years_and_first_projected_uprating():
     # September 2026 CPI: £304.65 × 1.035 = £315.31275, nearest 5p.
     assert amount("2027-04-01") == pytest.approx(315.30)
     assert amount("2027-10-01") == pytest.approx(315.30)
+
+
+@pytest.mark.parametrize(
+    "allowance, support, weekly, expected",
+    [
+        (0, 100, 0, 2 * 304.65),
+        (100, 100, 11.70 * 52, 0),
+        (100, 0, 11.70 * 52, 0),
+    ],
+)
+def test_2026_alternative_supplements(allowance, support, weekly, expected):
+    sim = carer(
+        2026,
+        carers_allowance=allowance,
+        carer_support_payment=support,
+        scottish_carer_supplement=weekly,
+    )
+    assert sim.calculate("carers_allowance_supplement", 2026)[0] == pytest.approx(
+        expected
+    )

@@ -13,11 +13,12 @@ class carers_allowance_supplement(Variable):
         "qualifying date. Carer Support Payment first qualifies in the second "
         "half of 2023-24. From 15 March 2026 the weekly Scottish Carer "
         "Supplement replaces this payment for ordinary Carer Support Payment "
-        "awards. Scottish Carer's Allowance supplied thereafter is assumed "
-        "to be an article 4 transitional award. Overseas and saved Carer "
-        "Support Payment cases are outside the model."
+        "awards. From 2026-27 either benefit qualifies only if no weekly "
+        "supplement is paid. Annual inputs cannot distinguish weeks of "
+        "receipt. Overseas residence is outside the model."
     )
     reference = (
+        "https://www.mygov.scot/carers-allowance-supplement",
         "https://www.legislation.gov.uk/asp/2018/9/section/81",
         "https://www.legislation.gov.uk/ssi/2023/302/schedule/1/paragraph/9",
         "https://www.legislation.gov.uk/ssi/2025/340/schedule/1/paragraph/2",
@@ -28,11 +29,14 @@ class carers_allowance_supplement(Variable):
         year = period.start.year
         scotland = person.household("country", period) == Country.SCOTLAND
         first = second = person("carers_allowance", period) > 0
-        if 2023 <= year < 2026:
+        if year >= 2023:
             paid = person("carer_support_payment", period) > 0
             second = second | paid
             if year >= 2024:
                 first = first | paid
+            if year >= 2026:
+                weekly = person("scottish_carer_supplement", period) > 0
+                first = second = first & ~weekly
 
         def amount(month):
             return parameters(
