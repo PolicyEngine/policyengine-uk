@@ -487,3 +487,49 @@ def test_savings_credit_on_an_entered_income(income, credit):
     assert (award > 0) == (credit > 0)
     eligible = simulation.calculate("is_savings_credit_eligible", 2024)[0]
     assert eligible == (income > 15_663.44)
+
+
+# Single person's weekly standard minimum guarantee and savings credit threshold.
+SINGLE_RATES = {
+    2015: ("151.20", "126.50"),
+    2016: ("155.60", "133.82"),
+    2019: ("167.25", "144.38"),
+    2023: ("201.05", "174.49"),
+    2025: ("227.10", "198.27"),
+}
+
+
+@pytest.mark.parametrize("year", sorted(SINGLE_RATES))
+def test_a_single_person_at_the_end_of_savings_credit_in_each_year(year):
+    """Four people, one in each nation, at each distance. A neighbour's income
+    a penny away changes nobody else's award."""
+    guarantee, threshold = (Fraction(rate) * 52 for rate in SINGLE_RATES[year])
+    # 60% x (guarantee - threshold) is used up at 40% of 1.5 times as much.
+    ends = guarantee + Fraction("1.5") * (guarantee - threshold)
+    families, expected = [], []
+    for pence in (-2, -1, 0, 1):
+        for _ in REGIONS:
+            income = {"pension_credit_income": float(ends + pounds(pence))}
+            families.append(([{"age": 90}], income, {}))
+            expected.append(max(0.0, -0.004 * pence))
+    credit = simulate(families, year).calculate("savings_credit", year)
+    np.testing.assert_array_equal(credit > 0, np.array(expected) > 0)
+    np.testing.assert_allclose(credit, expected, atol=1e-6)
+
+
+STEEPER_TAPER = {"gov.dwp.pension_credit.savings_credit.rate.phase_out": {"2024": 0.5}}
+
+
+@pytest.mark.parametrize(
+    # 17,313.40 + 989.976 / 50% = 19,293.352.
+    "income, credit",
+    [(19_293.35, 0.001), (19_293.36, 0)],
+)
+def test_a_reformed_taper_ends_savings_credit_where_it_says(income, credit):
+    people, family, home = trading_couple(Fraction(0), Fraction(5_000), False)
+    people[0]["age"] = 80
+    family["pension_credit_income"] = income
+    simulation = simulate([(people, family, home)], 2024, reform=STEEPER_TAPER)
+    award = simulation.calculate("savings_credit", 2024)[0]
+    assert award == pytest.approx(credit, abs=1e-6)
+    assert (award > 0) == (credit > 0)
