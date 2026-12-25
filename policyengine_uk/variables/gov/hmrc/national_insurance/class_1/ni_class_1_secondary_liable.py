@@ -12,6 +12,7 @@ class ni_class_1_secondary_liable(Variable):
     entity = Person
     definition_period = YEAR
     value_type = bool
+    current_law_read = True
     reference = "https://www.legislation.gov.uk/ukpga/1992/4/section/6"
 
     def formula(person, period, parameters):

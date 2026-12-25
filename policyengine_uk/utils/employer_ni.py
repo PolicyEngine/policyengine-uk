@@ -41,6 +41,43 @@ def secondary_class_1_threshold(person, period, class_1):
     return np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
 
 
+def baseline_employer_ni_change(person, period):
+    """The baseline simulation's own pay response to employer NI, in pounds.
+
+    Nil unless the baseline differs from its own baseline: it is itself a
+    reform, or was given other inputs, such as a company car, after it was
+    built.
+
+    The formula that calls this reads its own variable on the baseline. Core
+    finds a circle by looking for the same variable, period and branch name
+    among the calculations under way in the simulation's tracer, whichever
+    simulation they belong to. So a baseline that shares a tracer already in
+    use works this out on a new one, and gets the shared one back. The shared
+    trace then leaves out the calculations this makes on the baseline.
+    """
+    baseline = person.simulation.current_law_simulation()
+    tracer = baseline.tracer
+    if tracer.stack:
+        baseline.tracer = type(tracer)()
+    try:
+        return np.asarray(
+            person.current_law("employer_ni_fixed_employer_cost_change", period)
+        )
+    finally:
+        baseline.tracer = tracer
+
+
+def baseline_ni_response(response, pay):
+    """The baseline's own pay response to employer NI, as it applies to `pay`.
+
+    `response` is an amount in pounds, worked out at the baseline's pay. This
+    simulation's `pay` before it can be lower, where the two are given
+    different earnings or labour supply responds. So a fall takes no more than
+    all of the pay, and a person with no pay has none to change.
+    """
+    return where(pay > 0, max_(response, -pay), 0)
+
+
 def salary_sacrifice_cost_terms(person, period, current_law=False):
     """The salary sacrifice terms in an employer's cost and NIC earnings.
 

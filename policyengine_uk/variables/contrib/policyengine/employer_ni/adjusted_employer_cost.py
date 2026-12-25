@@ -43,7 +43,10 @@ class adjusted_employer_cost(Variable):
         else:
             pen_con_subtracted_r = 0
 
-        employer_ni = r_r * max_(
-            0, ni_class_1_income - pen_con_subtracted_r + ni_only_earnings - t_r
+        # An employer pays no secondary Class 1 on an earner under 16.
+        employer_ni = (
+            r_r
+            * max_(0, ni_class_1_income - pen_con_subtracted_r + ni_only_earnings - t_r)
+            * person("ni_class_1_secondary_liable", period)
         )
-        return ni_class_1_income + employer_ni
+        return ni_class_1_income + employer_ni + person("ni_class_1a", period)
