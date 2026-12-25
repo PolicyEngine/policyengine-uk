@@ -569,20 +569,20 @@ def test_a_reform_for_others_leaves_a_tiny_award(reform):
 
 
 def test_half_pennies_of_profit_leave_no_trace():
-    """12,717.665 + 16,475.235 = 29,192.90 of profit, with notional tax at 20%
-    over two allowances of 12,570 and no contributions at 75: 80% x 29,192.90 +
-    5,028 - 520 = 27,862.32, which the guarantee is set to."""
+    """12,717.665 + 12,717.685 = 25,435.35 of profit, with notional tax at 20%
+    over two allowances of 12,570 and no contributions at 75: 80% x 25,435.35 +
+    5,028 - 520 = 24,856.28, which the guarantee is set to."""
     people = [
         {
             "age": 75,
             "self_employment_income": profit,
             "would_claim_marriage_allowance": False,
         }
-        for profit in (12_717.665, 16_475.235)
+        for profit in (12_717.665, 12_717.685)
     ]
-    income = Fraction("0.8") * Fraction("29192.90") + 5_028 - 520
-    assert income == Fraction("27862.32")
-    guarantee = {"minimum_guarantee": 27_862.32}
+    income = Fraction("0.8") * Fraction("25435.35") + 5_028 - 520
+    assert income == Fraction("24856.28")
+    guarantee = {"minimum_guarantee": 24_856.28}
     simulation = simulate([(people, guarantee, {})], 2023)
     assert simulation.calculate("guarantee_credit", 2023)[0] == 0
     assert simulation.calculate("is_guarantee_credit_eligible", 2023)[0]
