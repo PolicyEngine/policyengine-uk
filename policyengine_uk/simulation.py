@@ -2768,6 +2768,9 @@ class Simulation(CoreSimulation):
         variable = self.tax_benefit_system.get_variable(variable_name)
         if (
             period.unit != variable.definition_period
+            # An input given for several years at once is stored for all of
+            # them, and a formula works out one year.
+            or period.size != 1
             or variable.is_neutralized
             or self._abolished(variable_name, period)
         ):
