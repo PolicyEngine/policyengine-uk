@@ -419,3 +419,23 @@ def test_esa_history_preserves_both_elements(hours):
         assert result["uc_LCWRA_element"] == pytest.approx(429.80 * 12)
         assert result["uc_carer_element"] == pytest.approx(209.34 * 12)
         assert result["universal_credit"] == pytest.approx(24_649, abs=0.02)
+
+
+def test_apprentice_family_head_earns_enough_without_allowance():
+    people = family(
+        {
+            "employment_income_before_lsr": 8_000,
+            "hours_worked": 900,
+            "qualifies_for_apprentice_minimum_wage": True,
+            "is_benunit_head": True,
+        },
+        {"is_benunit_head": False},
+        child_age=3,
+        would_claim_carers_allowance=True,
+    )
+    variables = ["carers_allowance", HOLDER, HOURS, "universal_credit"]
+    for result in in_every_order(people, variables, family=SAME_PERSON):
+        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_3, abs=0.02)
+        assert result["universal_credit"] == pytest.approx(19_491.40, abs=0.02)

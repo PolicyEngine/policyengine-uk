@@ -6,7 +6,6 @@ from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.uc_lcwra import assessed_lcwra
 from policyengine_uk.utils.supplied_inputs import (
-    is_supplied_input,
     stored_supplied_value,
     supplied_input,
 )
@@ -104,8 +103,8 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     eligible reported recipient, then one without limited capability for work
     and work-related activity: Universal Credit's element for that would take the
     place of the carer element, which only the one with the entitlement can have
-    (s.70(7ZA) and (7A)). Then prefer a stated head of the family, then the
-    order of ``elder_then_less_work``. Other
+    (s.70(7ZA) and (7A)). Then use the same order as the carer element,
+    including stated heads after earnings and hours. Other
     members and units with other than two claimant/partner flags are outside
     this couple-only restriction.
     """
@@ -123,9 +122,6 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         limited = assessed_lcwra(person, period)
     able = preferred & ~np.asarray(limited, dtype=bool)
     preferred = np.where(benunit.any(able), able, preferred)
-    head = person("is_benunit_head", period)
-    if is_supplied_input(person, "is_benunit_head", period, head):
-        preferred = np.where(benunit.any(preferred & head), preferred & head, preferred)
     rank = rank_members(
         person, period, preferred, *elder_then_less_work(person, period)
     )
