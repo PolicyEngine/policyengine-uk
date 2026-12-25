@@ -23,16 +23,14 @@ YEAR = 2026
 # The most branches of each name that building the simulation below and
 # calculating OUTPUT_VARIABLES may make. A name not listed may make none.
 #
-# Branches are made inside branches. The Marriage Allowance election is
-# weighed again on each property allowance route and in each calculation for
-# a means test. On a route it needs no ``electing_households`` branch, because
-# the route already holds only the landlord couple's household. The property
-# allowance choice is made again only in the two means-test calculations that
-# keep property income: a pensioner's Council Tax Reduction leaves it out.
-#
-# Both choices are also made once for Universal Credit's health element. For
-# the outputs, a branch of some households (``household_subset``) counts
-# twice, because the simulation's current-law copy gets one too.
+# Branches are made inside branches. The property allowance choice is weighed
+# three times: for the simulation, and in the two means-test calculations that
+# keep property income (a pensioner's Council Tax Reduction leaves it out).
+# The Marriage Allowance election is weighed ten times: for the simulation, in
+# each of the three means-test calculations, and on both routes of each
+# property allowance choice. The branches holding only some households
+# (``household_subset``) count twice, because the simulation's current-law
+# copy gets one too.
 #
 # If this test fails, first look for a way to calculate less: share one
 # calculation between the formulas that need it, or keep the new one out of
@@ -41,14 +39,16 @@ YEAR = 2026
 # makes fewer, or a later rise back to it would pass.
 RECALCULATION_LIMITS = {
     # Weighing a couple's Marriage Allowance election: the couples'
-    # households, then their tax in the three cases compared.
-    "electing_households": 9,
-    "marriage_allowance_cases": 13,
+    # households, their tax in the three cases compared, and what each of them
+    # receives in a case that proposes no transfer.
+    "electing_households": 20,
+    "marriage_allowance_cases": 10,
+    "marriage_allowance_receipts": 10,
     # Weighing a landlord's property allowance against their loan interest:
     # the landlords' households, then their tax on each route.
-    "property_allowance_households": 7,
-    "property_allowance_used": 4,
-    "property_allowance_not_used": 4,
+    "property_allowance_households": 6,
+    "property_allowance_used": 3,
+    "property_allowance_not_used": 3,
     # Tax with some of everyone's income set to nil, for means tests.
     "means_test_adjusted_inputs": 3,
     # Whether a Universal Credit claimant's non-dependants get Pension Credit.
