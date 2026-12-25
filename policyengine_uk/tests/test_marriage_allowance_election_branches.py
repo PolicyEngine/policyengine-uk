@@ -42,6 +42,9 @@ couples and singles:
 7. Weighing the cases together gives what weighing them one after another over
    everyone gives, bit for bit. Where the copies cannot be made, they are
    weighed one after another.
+8. policyengine-core's own simulation, which its YAML test runner builds,
+   makes the same choices, with or without a simulation as its baseline, and
+   makes them again once an input changes and its results are dropped.
 """
 
 import numpy as np
@@ -49,6 +52,7 @@ import pytest
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.periods import period as as_period
+from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_uk import Simulation
 from policyengine_uk.utils.aggregate_impact.guard import discard_formula_results
@@ -485,6 +489,46 @@ def test_the_election_releases_its_branches(monkeypatch):
         assert not getattr(branch, "_model_values", {})
     # The simulation keeps the values it calculated before branching.
     assert simulation.get_array("adjusted_net_income", year) is not None
+
+
+@pytest.mark.parametrize("with_baseline", [False, True])
+def test_cores_own_simulation_makes_the_choice_again(with_baseline):
+    year = 2026
+    single = dict(ELECTING_COUPLE[0], adults=ELECTING_COUPLE[0]["adults"][:1])
+    inputs = situation([dict(single, married=False), *ELECTING_COUPLE], year)
+    system = Simulation(situation=inputs).tax_benefit_system
+
+    def build():
+        return SimulationBuilder().build_from_dict(system, inputs)
+
+    simulation, expected = build(), Simulation(situation=inputs)
+    assert not isinstance(simulation, Simulation)
+    if with_baseline:
+        simulation.baseline = build()
+    # At 26,000 the lower earner has no unused allowance to give up, and at
+    # 8,000 they do again.
+    for earnings in (None, 26_000.0, 8_000.0):
+        if earnings is not None:
+            values = np.asarray(expected.calculate("employment_income", year)).copy()
+            values[np.asarray(expected.calculate("age", year)) == 38] = earnings
+            simulation.set_input("employment_income", year, values)
+            # Unlike this model's, core's keeps its results until told.
+            simulation.drop_computed_arrays()
+            expected = Simulation(situation=inputs)
+            expected.set_input("employment_income", year, values)
+        for name in [
+            ELECTION,
+            "marriage_allowance",
+            "income_tax",
+            "personal_allowance",
+        ]:
+            assert same_bits(
+                np.asarray(simulation.calculate(name, year)),
+                np.asarray(expected.calculate(name, year)),
+            ), (name, earnings)
+        elects = simulation.calculate(ELECTION, year).any()
+        assert elects == (earnings != 26_000.0)
+    assert not simulation.branches
 
 
 def test_the_branches_do_not_decide_again_what_the_election_holds(monkeypatch):
