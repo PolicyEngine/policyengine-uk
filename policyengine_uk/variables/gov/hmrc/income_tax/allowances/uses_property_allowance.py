@@ -26,10 +26,13 @@ INDEPENDENT_OF_ROUTE = [
 # Marriage Allowance, or a shared winter fuel payment and so its charge), so
 # a second round rarely changes anything.
 MAX_ROUNDS = 3
-# Income tax is tax before the winter fuel payment charge plus the charge.
+# Income tax is tax before the winter fuel payment charge plus the charge, and
+# the Gift Aid charge. The last only tops a donor's tax up to a fixed amount, so
+# the route with the lower tax before it never has the higher tax after it.
 INCOME_TAX_PARTS = [
     "income_tax_before_winter_fuel_payment_charge",
     "winter_fuel_payment_charge",
+    "gift_aid_charge",
 ]
 # The tax before the charge, and the most the charge could be, need nobody's
 # benefits; the charge itself needs everyone's.
