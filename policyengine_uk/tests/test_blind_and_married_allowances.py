@@ -386,3 +386,169 @@ def test_a_change_to_one_year_moves_the_years_after_it():
     rise = gov.economic_assumptions.yoy_growth.september_cpi_uprating
     increase = Fraction(repr(float(rise("2029-01-01"))))
     assert amount("2029") == 5_000 + 10 * math.ceil(5_000 * increase / 10)
+
+
+def couple_with(year, wife, husband=None, **family):
+    """A husband of 92 with a pension of 30,000 and a wife of 73, claiming."""
+    people = {
+        "husband": {"age": 92, "gender": "MALE", "private_pension_income": 30_000},
+        "wife": {"age": 73, "gender": "FEMALE"} | wife,
+    }
+    people["husband"] |= husband or {}
+    for person in people.values():
+        person["is_claimant_or_partner"] = True
+    family = {
+        "is_married": True,
+        "claims_married_couples_allowance": True,
+        "married_couples_allowance_goes_to_husband": False,
+    } | family
+    return Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in person.items()}
+                for name, person in people.items()
+            },
+            "benunits": {
+                "couple": {"members": list(people)}
+                | {key: {year: value} for key, value in family.items()}
+            },
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+
+
+CLAIM = "married_couples_allowance_from_claim"
+
+
+@pytest.mark.parametrize(
+    "contribution, trading, pension, recipient",
+    [
+        # Pay of 70,000.02 less expenses of 1,000.05 is 68,999.97, the most that
+        # can be relieved (FA 2004 s. 190). Net income: 30,000 for each at the
+        # limit and above it, and a penny more for her below it.
+        (68_999.96, 0, 30_000, "wife"),
+        (68_999.97, 0, 30_000, None),
+        (68_999.98, 0, 30_000, None),
+        (68_999.99, 0, 30_000, None),
+        (75_000, 0, 30_000, None),
+        # Profits count as earnings too, so more is relieved. With profits of a
+        # penny the limit is 68,999.98.
+        (68_999.97, 0.01, 30_000, "wife"),
+        (68_999.98, 0.01, 30_000, None),
+        (68_999.99, 0.01, 30_000, None),
+        # Profits of 500 are far from the limit: she has 500.01 - 0.01 more.
+        (68_999.98, 500, 29_500.01, None),
+        (68_999.98, 500, 29_500.02, "wife"),
+        (68_999.98, 500, 29_500, "husband"),
+    ],
+)
+def test_a_contribution_above_earnings_is_relieved_up_to_earnings(
+    contribution, trading, pension, recipient
+):
+    simulation = couple_with(
+        2026,
+        {
+            "private_pension_income": pension,
+            "employment_income": 70_000.02,
+            "employment_expenses": 1_000.05,
+            "employee_pension_contributions": contribution,
+            "self_employment_income": trading,
+        },
+    )
+    got = simulation.calculate(CLAIM, 2026)
+    # 11,700, because neither income is above 39,200.
+    expected = [11_700 if name == recipient else 0 for name in ("husband", "wife")]
+    np.testing.assert_allclose(got, expected, atol=0.01)
+
+
+def test_drawn_contributions_near_earnings():
+    """400 wives whose contribution is within two pence of their earnings, with
+    and without profits and contributions relieved at source, in exact pence."""
+    rng = np.random.default_rng(55)
+    year = 2026
+    people, benunits, households, expected = {}, {}, {}, []
+    for number in range(400):
+        pay = int(rng.integers(100_000, 9_000_000))
+        expenses = int(rng.integers(0, 50_000)) * int(rng.integers(0, 2))
+        profit = int(rng.integers(1, 100_000)) * int(rng.integers(0, 2))
+        at_source = int(rng.integers(0, 200_000)) * int(rng.integers(0, 2))
+        earnings = pay - expenses + profit
+        contribution = max(0, earnings + int(rng.integers(-2, 3)))
+        relieved = min(contribution, earnings)
+        hers = 3_000_000
+        his = hers + int(rng.integers(-1, 2))
+        entries = {
+            "employment_income": pay,
+            "employment_expenses": expenses,
+            "self_employment_income": profit,
+            "employee_pension_contributions": contribution,
+            "personal_pension_contributions": at_source,
+            "private_pension_income": hers - (earnings - relieved),
+        }
+        members = [f"husband_{number}", f"wife_{number}"]
+        people[members[0]] = {
+            "age": {year: 92},
+            "gender": {year: "MALE"},
+            "private_pension_income": {year: his / 100},
+        }
+        people[members[1]] = {"age": {year: 73}, "gender": {year: "FEMALE"}} | {
+            name: {year: pence / 100} for name, pence in entries.items()
+        }
+        for name in members:
+            people[name]["is_claimant_or_partner"] = {year: True}
+        benunits[f"couple_{number}"] = {
+            "members": members,
+            "is_married": {year: True},
+            "claims_married_couples_allowance": {year: True},
+            "married_couples_allowance_goes_to_husband": {year: False},
+        }
+        households[f"home_{number}"] = {"members": members}
+        expected += [his > hers, hers > his]
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    got = simulation.calculate(CLAIM, year) > 0
+    np.testing.assert_array_equal(got, expected)
+
+
+@pytest.mark.parametrize(
+    "name, person, amount",
+    [
+        ("makes_marriage_allowance_election", "wife", True),
+        ("marriage_allowance_relinquished", "wife", 1_260),
+        ("marriage_allowance", "husband", 1_260),
+        ("marriage_allowance_tax_reduction", "husband", 252),
+    ],
+)
+@pytest.mark.parametrize("older_rules", [True, False])
+def test_a_claim_beside_an_entered_marriage_allowance_is_refused(
+    name, person, amount, older_rules
+):
+    """ITA 2007 s. 55B(2)(d): no Marriage Allowance for a couple that claims
+    Married Couple's Allowance."""
+    entered = {name: amount}
+    simulation = couple_with(
+        2026,
+        entered if person == "wife" else {},
+        entered if person == "husband" else {},
+        married_couples_allowance_goes_to_husband=older_rules,
+    )
+    with pytest.raises(ValueError, match=f"claims_married_couples_allowance.*{name}"):
+        simulation.calculate("income_tax", 2026)
+
+
+def test_entries_of_no_marriage_allowance_stand_beside_a_claim():
+    """His tax: (30,000 - 12,570) x 20% - 1,170 = 2,316."""
+    simulation = couple_with(
+        2026,
+        {"makes_marriage_allowance_election": False, "marriage_allowance": 0},
+        married_couples_allowance_goes_to_husband=True,
+    )
+    assert simulation.calculate("income_tax", 2026)[0] == pytest.approx(2_316, abs=0.01)
+    # Without a claim an entered election still stands: 3,486 - 252.
+    simulation = couple_with(
+        2026,
+        {"makes_marriage_allowance_election": True},
+        claims_married_couples_allowance=False,
+    )
+    assert simulation.calculate("income_tax", 2026)[0] == pytest.approx(3_234, abs=0.01)
