@@ -1,7 +1,6 @@
 import numpy as np
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 PENCE_PER_POUND = 100
@@ -13,17 +12,6 @@ def _to_pence(amount):
     return np.rint(np.asarray(amount, dtype=np.float64) * PENCE_PER_POUND).astype(
         np.int64
     )
-
-
-class jsa_contrib_assessed_age(Variable):
-    value_type = float
-    entity = Person
-    label = "Age for assessed contribution-based Jobseeker’s Allowance"
-    definition_period = YEAR
-    unit = "year"
-
-    def formula(person, period, parameters):
-        return person("age", period)
 
 
 class jsa_contrib_calculated(Variable):
@@ -52,8 +40,11 @@ class jsa_contrib_calculated(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.dwp.JSA.contrib
+        # Zero means that nobody entered an age for the award.
+        assessed_age = person("jsa_contrib_assessed_age", period)
+        age = where(assessed_age > 0, assessed_age, person("age", period))
         rate = where(
-            person("jsa_contrib_assessed_age", period) < p.higher_rate_age,
+            age < p.higher_rate_age,
             p.amount_18_24,
             p.amount_over_25,
         )
@@ -71,14 +62,11 @@ class jsa_contrib_calculated(Variable):
             weekly_pence >= _to_pence(p.minimum_weekly_amount), weekly_pence, 0
         )
         # Section 5(1) of the 1995 Act allows 182 days for one NI-year pair, not
-        # 182 days a year. The engine carries an input into later years that
-        # have none, so pay only weeks supplied for this year.
-        weeks = person("jsa_contrib_assessed_payable_weeks", period)
-        if not is_supplied_input(
-            person, "jsa_contrib_assessed_payable_weeks", period, weeks
-        ):
-            return person.empty_array()
-        payable_weeks = min_(max_(weeks, 0), p.maximum_payable_weeks)
+        # 182 days a year. The week count is zero in a year without its own.
+        payable_weeks = min_(
+            max_(person("jsa_contrib_assessed_payable_weeks", period), 0),
+            p.maximum_payable_weeks,
+        )
         conditions_met = person("jsa_contrib_assessed_conditions_met", period)
         would_claim = person("would_claim_jsa_contrib", period)
         return where(

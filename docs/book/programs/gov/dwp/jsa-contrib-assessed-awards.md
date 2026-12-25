@@ -33,14 +33,16 @@ All inputs below attach to the person for the model year.
 | `jsa_contrib_assessed_weekly_net_earnings` | Assessed weekly net earnings, in whole pennies, before the ordinary earnings disregard. | `0` |
 | `jsa_contrib_assessed_weekly_pension` | Assessed weekly qualifying own pension, PPF and FAS payments, in whole pennies, after excluding death and survivor payments. | `0` |
 | `jsa_contrib_assessed_payable_weeks` | Integer count of whole payable benefit weeks in the model year for this one assessed contribution-year pair, after waiting periods, linked spells, sanctions and entitlement used elsewhere. | `0` |
+| `jsa_contrib_assessed_age` | Optional. The person's age for the payable weeks, where it differs from the model's `age`. | `0`, for not entered |
 
 The weekly monetary facts are GBP amounts, such as `20.00`, rather than
 annual totals or integer penny counts. Their annual definition period holds
 a weekly assessment for that model year; it does not divide the amount by
 52 or by the number of months. All included weeks must share the supplied
 earnings, pension assessment and applicable age rate.
-The model uses annual `age` to select one age-related JSA rate for all
-assessed whole weeks, including when the person turns 25 during them.
+The model uses annual `age`, or `jsa_contrib_assessed_age` if entered, to select
+one age-related JSA rate for all assessed whole weeks, including when the person
+turns 25 during them.
 These assessment facts affect only the JSA calculation. Supply annual
 employment and pension income separately when they form part of the
 household's full-year income.
@@ -53,8 +55,9 @@ the person would claim. A zero payable-week count pays nothing.
 
 Supply `jsa_contrib_assessed_payable_weeks` for each year that has payable
 weeks. The calculation pays nothing in a year without its own supplied count,
-so weeks assessed for one year are not paid again in the next. The other
-inputs, including `jsa_contrib_use_assessed_award`, keep their latest earlier
+so weeks assessed for one year are not paid again in the next. An entered
+`jsa_contrib_assessed_age` applies only in its own year too. The other inputs,
+including `jsa_contrib_use_assessed_award`, keep their latest earlier
 value in a later year that has none. Assessed mode therefore stays on, and
 `jsa_contrib` is zero without a new count. To go back to reported awards in a
 later year, set `jsa_contrib_use_assessed_award` to `false` for that year, and
@@ -69,12 +72,9 @@ set to `false` for 2026, the switch of another person with no 2026 entry can go
 off too. So when an input changes for anyone in a year, enter it for everyone
 who uses an assessed award.
 
-`UKSingleYearDataset.from_simulation(simulation, year)` writes each input's value
-in the export year, carried forward or not. If the simulation holds an earlier
-year's count, the exported dataset holds it as its own year's, and a simulation
-built from that dataset pays the weeks again. Before you use the dataset, set
-`jsa_contrib_assessed_payable_weeks` to that year's own weeks, or to zero if it
-has none. `to_input_dataframe()` keeps each input in the year it was supplied for.
+`UKSingleYearDataset.from_simulation(simulation, year)` writes the weeks of the
+export year, which are zero if it has none of its own. A simulation built from
+that dataset pays the same award for the year as the one it came from.
 
 `UKMultiYearDataset.reset_uprating()` gives later years the first year's
 records. If a later year holds the same people, benefit units and households,
@@ -86,18 +86,27 @@ to cause this, even if the person is the same.
 
 A policyengine-core file also keeps each year’s weeks and assessment inputs,
 matched by person ID. The loader continues to keep each year’s payroll tax
-reports. Both a reset and the Core loader project demographic `age` from the
-first year. For assessed JSA they use the age supplied for the year of the
-weeks, stored separately as `jsa_contrib_assessed_age`. Someone aged 24 in
-2025 and 25 in 2026 receives £955.50 for ten weeks in 2026 with no deductions.
-Without a separate award age, the calculation uses the model’s `age`.
+reports.
+
+Both a reset and the Core loader give later years the first year's `age`.
+Without another age, a later year's award uses it. Someone aged 24 in 2025 and
+25 in 2026, with ten weeks in 2026 and no deductions, then gets £756.50, the
+rate for under 25. Enter `jsa_contrib_assessed_age: 25` for 2026 and the award is
+£955.50. The entered age affects no other benefit. If someone's `age` is
+corrected and no such age was entered, the award follows the corrected `age`.
 
 When the dataset includes `jsa_contrib_use_assessed_award`, a reset and the
 Core loader keep each supplied `jsa_contrib_reported`, including zero.
 A projection leaves a missing report absent so Core can uprate the last
-supplied one. If an older file already stores projected amounts as reports,
-remove those columns for the projected years before resetting it. Otherwise
-the model treats the amounts as supplied.
+supplied one. One year's tables taken out of a projected dataset, as in
+`simulation.dataset[2027]`, therefore hold no report, and a simulation built from
+them alone pays none. Use `UKSingleYearDataset.from_simulation(simulation, 2027)`,
+which writes the projected report, or join those tables to the years before them
+in a `UKMultiYearDataset`.
+
+If an older file already stores projected amounts as reports, remove those
+columns for the projected years before resetting it. Otherwise the model treats
+the amounts as supplied.
 
 Leave assessed mode off when any required assessment fact is unknown or
 incomplete. The model does not detect missing monetary facts, infer

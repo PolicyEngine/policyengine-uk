@@ -38,6 +38,7 @@ from policyengine_uk.utils.uc_reclaim import (
 )
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
+    check_reform_names_no_removed_parameter,
     uk_fiscal_year_period,
 )
 
@@ -52,12 +53,17 @@ from policyengine_uk.data.entity_contract import (
     identifier_positions,
     whole_identifiers,
 )
+from policyengine_uk.utils.entered_fractions import (
+    lost_fractions,
+    mark_entry,
+    move_marks,
+    record_entered_fractions,
+)
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
-    ASSESSED_AWARD_COUNTS,
     ASSESSED_AWARD_FACTS,
-    JSA_AGE,
+    ASSESSED_AWARD_YEAR_INPUTS,
     JSA_REPORT,
     JSA_SWITCH,
     BEREAVEMENT_SPLIT_INPUTS,
@@ -699,6 +705,7 @@ class Simulation(CoreSimulation):
 
     def apply_reform(self, reform: dict | tuple | Type[Reform]) -> None:
         """Apply a runtime reform while keeping generated CGT assumptions coherent."""
+        check_reform_names_no_removed_parameter(reform)
         # Reforms that set inputs (disable_simulated_benefits, adjust_budgets)
         # reach the simulation through its tax-benefit system's link. A clone
         # or branch may share its parent's system, so link the system to this
@@ -987,9 +994,12 @@ class Simulation(CoreSimulation):
                 if external or refresh_split
                 else nullcontext(stored)
             )
+            # _record_input marks each slot this stores.
+            self._entry_lost_fractions = lost_fractions(value)
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
                 # The split inspects stores without calling their formulas.
@@ -1231,6 +1241,13 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        mark_entry(
+            self,
+            variable,
+            branch,
+            period,
+            self.__dict__.get("_entry_lost_fractions"),
+        )
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1786,6 +1803,7 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
+        record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -2126,17 +2144,15 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = savings_income_projection
 
         # These inputs keep the years they were supplied for. A payroll report
-        # and an award count belong to one year, and an assessed fact applies
+        # and an award's weeks belong to one year, and an assessed fact applies
         # until a later one replaces it.
         kept_by_year = sorted(
-            ({"employment_income_tax_paid"} | ASSESSED_AWARD_COUNTS)
+            ({"employment_income_tax_paid"} | ASSESSED_AWARD_YEAR_INPUTS)
             .union(ASSESSED_AWARD_FACTS)
             .intersection(data)
         )
         if JSA_SWITCH in data and JSA_REPORT in data:
             kept_by_year.append(JSA_REPORT)
-        if ASSESSED_AWARD_COUNTS.intersection(data) and "age" in data:
-            kept_by_year.append(JSA_AGE)
         # Match them on the original IDs. Core stores only their low 32 bits,
         # and casting a large float directly can lose even those.
         supplied_ids = {}
@@ -2172,19 +2188,23 @@ class Simulation(CoreSimulation):
         # the first year's default to become a supplied input.
         supplied = {}
         for name in kept_by_year:
-            # Preserve the demographic projection for every other benefit.
-            source = "age" if name == JSA_AGE else name
-            if source not in self.input_variables:
+            if name not in self.input_variables:
                 continue
-            if name != JSA_AGE:
-                self.input_variables.remove(name)
-            holder = self.get_holder(source)
+            self.input_variables.remove(name)
+            holder = self.get_holder(name)
             base_ids = supplied_ids[period_(first_time_period)]
             absent = holder.default_array()
+            earlier = None
             for period in sorted(
                 holder.get_input_periods(self.branch_name), key=lambda p: p.start
             ):
                 values = holder.get_array(period, self.branch_name)
+                if name == JSA_REPORT and earlier is not None:
+                    # Someone without a record in a later year keeps the last
+                    # report, uprated, as Core uprates a year without reports.
+                    absent = supplied[name, earlier] * self._index_growth(
+                        holder.variable.uprating, earlier, period
+                    )
                 # The rebuild keeps the first year's people. Only a period
                 # without stored IDs implicitly uses their original order.
                 ids = supplied_ids.get(period)
@@ -2194,8 +2214,8 @@ class Simulation(CoreSimulation):
                 if name in ASSESSED_AWARD_FACTS:
                     # Someone without a record in a later year keeps the fact.
                     absent = values
-                if name != JSA_AGE or period != period_(first_time_period):
-                    supplied[name, period] = values
+                supplied[name, period] = values
+                earlier = period
 
         dataset = UKSingleYearDataset.from_simulation(
             self,
@@ -2316,6 +2336,7 @@ class Simulation(CoreSimulation):
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -2538,7 +2559,9 @@ class Simulation(CoreSimulation):
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
+            marks = self.__dict__.get("_entered_fractions")
             self._move_default_values(variable_donor, variable_target)
+            move_marks(self, marks, variable_donor, variable_target)
             return
 
         for simulation in list(self.branches.values()) + [self]:

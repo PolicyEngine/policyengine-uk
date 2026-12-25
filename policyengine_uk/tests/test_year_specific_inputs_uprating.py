@@ -13,6 +13,7 @@ from policyengine_uk.data import (
 )
 from policyengine_uk.data.economic_assumptions import (
     ASSESSED_AWARD_FACTS,
+    ASSESSED_AWARD_YEAR_INPUTS,
     YEAR_SPECIFIC_INPUTS,
     apply_uprating,
     extend_single_year_dataset,
@@ -278,8 +279,9 @@ def test_no_assessed_award_fact_is_uprated():
         for names in economic_assumptions._uprating_index_map().values()
         for name in names
     }
-    assert not mapped & ASSESSED_AWARD_FACTS
-    for name in ASSESSED_AWARD_FACTS:
+    kept = ASSESSED_AWARD_FACTS | ASSESSED_AWARD_YEAR_INPUTS
+    assert not mapped & kept
+    for name in kept:
         assert system.variables[name].uprating is None
 
 
@@ -315,6 +317,7 @@ def _someone_else(dataset):
     [
         {"jsa_contrib_use_assessed_award": False},
         {"jsa_contrib_use_assessed_award": False, JSA_WEEKS: 0},
+        {"jsa_contrib_assessed_age": 24.0},
         {"jsa_contrib_assessed_weekly_net_earnings": 20.0},
         {
             "bsp_add_calculated_award": False,
@@ -323,7 +326,7 @@ def _someone_else(dataset):
             "bsp_instalments_received_before_year": -1,
         },
     ],
-    ids=["switch", "zero weeks", "earnings", "zero instalments"],
+    ids=["switch", "zero weeks", "age", "earnings", "zero instalments"],
 )
 def test_resetting_uprating_drops_another_persons_facts(facts):
     dataset = UKMultiYearDataset(
@@ -486,19 +489,84 @@ def test_a_core_file_keeps_the_facts_of_someone_missing_for_a_year(tmp_path):
         )
 
 
-def test_a_zero_count_stops_an_exported_dataset_paying_carried_weeks():
-    # A single-year export gives each input its value in that year, carried
-    # forward or not, so its reader enters that year's own weeks.
-    source = _with_person_facts(_observation(2025, JSA_WEEKS, 26), JSA_FACTS)
-    exported = UKSingleYearDataset.from_simulation(Simulation(dataset=source), 2026)
-    assert exported.person[JSA_WEEKS].tolist() == [26]
-    exported.person[JSA_WEEKS] = 0
+def test_a_core_file_keeps_the_report_of_someone_missing_for_a_year(tmp_path):
+    base = _two_people(
+        jsa_contrib_use_assessed_award=False, jsa_contrib_reported=[600.0, 955.5]
+    )
+    later = {
+        # Person 3 replaces person 1 in 2026.
+        ("person_id", 2026): [3, 2],
+        ("jsa_contrib_reported", 2026): [50.0, 123.0],
+    }
+    simulation = Simulation(dataset=_core_file(tmp_path / "gap.h5", base, later))
 
-    assert Simulation(dataset=exported).calculate("jsa_contrib", 2026).item() == 0
+    # CPI takes person 1's 600 to 618.66 and 639.82, as with no later reports.
+    for year, awards in (
+        (2025, [600.0, 955.5]),
+        (2026, [618.66, 123.0]),
+        (2027, [639.82, 127.21]),
+    ):
+        assert simulation.calculate("jsa_contrib", year).tolist() == pytest.approx(
+            awards, abs=0.01
+        )
 
 
-def test_a_core_file_uses_the_award_years_age(tmp_path):
-    # At 25 in 2026-27, ten weeks are £95.55 x 10.
+@pytest.mark.parametrize("saved", [False, True], ids=["memory", "file"])
+@pytest.mark.parametrize(
+    "weeks, awards",
+    [
+        # 2025-26: £92.05 a week. 2026-27: £95.55 a week.
+        ((26, None), (2_393.30, 0, 0)),
+        ((16, 10), (1_472.80, 955.50, 0)),
+        ((None, 26), (0, 2_484.30, 0)),
+    ],
+)
+def test_an_exported_year_pays_what_its_simulation_pays(tmp_path, saved, weeks, awards):
+    source = Simulation(
+        dataset=UKMultiYearDataset(
+            datasets=[
+                _with_person_facts(_observation(year, JSA_WEEKS, count), JSA_FACTS)
+                for year, count in zip((2025, 2026, 2027), (*weeks, None))
+            ]
+        )
+    )
+    for year, award in zip((2025, 2026, 2027), awards):
+        exported = UKSingleYearDataset.from_simulation(source, year)
+        if saved:
+            exported.save(str(tmp_path / f"{year}.h5"))
+            exported = UKSingleYearDataset(str(tmp_path / f"{year}.h5"))
+        reloaded = Simulation(dataset=exported)
+        # The export holds that year's own weeks, so the year after pays none.
+        for simulation in (source, reloaded):
+            assert simulation.calculate("jsa_contrib", year).item() == pytest.approx(
+                award, abs=0.01
+            )
+        assert reloaded.calculate("jsa_contrib", year + 1).item() == 0
+
+
+def test_an_exported_year_holds_the_projected_report():
+    # CPI takes 600 to 639.82 in two years. The projected dataset itself holds
+    # no report for 2027, so that a reset can tell a supplied one from it.
+    reported = {"jsa_contrib_use_assessed_award": False, "jsa_contrib_reported": 600.0}
+    source = Simulation(
+        dataset=_with_person_facts(_observation(2025, JSA_WEEKS), reported)
+    )
+    assert "jsa_contrib_reported" not in source.dataset[2027].person
+    exported = UKSingleYearDataset.from_simulation(source, 2027)
+    # policyengine.py joins the year it takes to the years before it.
+    joined = UKMultiYearDataset(
+        datasets=[source.dataset[year].copy() for year in (2025, 2026, 2027)]
+    )
+    for dataset in (None, exported, joined):
+        simulation = source if dataset is None else Simulation(dataset=dataset)
+        assert simulation.calculate("jsa_contrib", 2027).item() == pytest.approx(
+            639.82, abs=0.01
+        )
+
+
+def test_a_core_file_uses_an_age_entered_for_the_award_year(tmp_path):
+    # At 25 in 2026-27, ten weeks are £95.55 x 10. The file's later `age` isn't
+    # read, as on main, so the award year's age is entered for the award.
     years = {
         year: _with_person_facts(
             _observation(year, JSA_WEEKS, 10), {**JSA_FACTS, "age": age}
@@ -507,6 +575,7 @@ def test_a_core_file_uses_the_award_years_age(tmp_path):
     }
     direct = Simulation(dataset=UKMultiYearDataset(datasets=list(years.values())))
     later = {(name, 2026): years[2026].person[name] for name in ("age", JSA_WEEKS)}
+    later["jsa_contrib_assessed_age", 2026] = [25.0]
     core = Simulation(dataset=_core_file(tmp_path / "age.h5", years[2025], later))
 
     assert direct.calculate("jsa_contrib", 2026).item() == pytest.approx(
@@ -681,14 +750,118 @@ def test_return_to_reported_jsa(route, first, second):
 
 
 @pytest.mark.parametrize("route", ["reset", "core"])
-def test_turning_25_with_ten_new_weeks(route):
+@pytest.mark.parametrize(
+    "entered, award",
+    [
+        # A limit: without an age for the award, both routes keep the first
+        # year's 24, which gives £75.65 x 10.
+        (None, 756.50),
+        (0, 756.50),
+        (24, 756.50),
+        # From 25: £95.55 x 10.
+        (25, 955.50),
+    ],
+)
+def test_turning_25_with_ten_new_weeks(route, entered, award):
     base = _with_person_facts(
         _observation(2025, JSA_WEEKS, 13), {**JSA_FACTS, "age": 24}
     )
     later = _with_person_facts(_observation(2026, JSA_WEEKS, 10), {"age": 25})
+    if entered is not None:
+        later.person["jsa_contrib_assessed_age"] = float(entered)
     sim = _award_simulation(route, base, later)
     assert sim.calculate("age", 2026).item() == 24
-    assert sim.calculate("jsa_contrib", 2026).item() == pytest.approx(955.50, abs=0.01)
+    assert sim.calculate("jsa_contrib", 2026).item() == pytest.approx(award, abs=0.01)
+    # The age belongs to 2026, so 2027 has none of its own.
+    assert sim.calculate("jsa_contrib_assessed_age", 2027).item() == 0
+
+
+@pytest.mark.parametrize("saved", [False, True], ids=["memory", "file"])
+@pytest.mark.parametrize("corrected", ["2026", "both years, and reset again"])
+@pytest.mark.parametrize("route", ["reset", "core"])
+def test_a_corrected_age_sets_the_rate(tmp_path, route, corrected, saved):
+    # Ten weeks in each year, with an age of 24 by mistake. At 26, 2026-27 pays
+    # £95.55 x 10.
+    years = [
+        _with_person_facts(_observation(year, JSA_WEEKS, 10), {**JSA_FACTS, "age": 24})
+        for year in (2025, 2026)
+    ]
+    simulation = _award_simulation(route, *years)
+    # £75.65 x 10.
+    assert simulation.calculate("jsa_contrib", 2026).item() == pytest.approx(
+        756.50, abs=0.01
+    )
+    dataset = simulation.dataset
+    if saved:
+        dataset.save(str(tmp_path / "years.h5"))
+        dataset = UKMultiYearDataset(str(tmp_path / "years.h5"))
+    dataset[2026].person["age"] = 26
+    if corrected != "2026":
+        dataset[2025].person["age"] = 25
+        dataset.reset_uprating()
+        dataset = apply_uprating(dataset, parameters)
+    simulation = Simulation(dataset=dataset)
+    assert simulation.calculate("jsa_contrib", 2026).item() == pytest.approx(
+        955.50, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("route", ["reset", "core", "projection"])
+def test_a_saved_file_holds_only_columns_that_someone_entered(tmp_path, route):
+    base = _with_person_facts(
+        _observation(2025, JSA_WEEKS, 13),
+        {**JSA_FACTS, "jsa_contrib_reported": 0.0, "age": 24},
+    )
+    later = _with_person_facts(_observation(2026, JSA_WEEKS, 10), {"age": 25})
+    if route == "projection":
+        simulation = Simulation(dataset=base)
+    else:
+        simulation = _award_simulation(route, base, later)
+    for year in (2025, 2026, 2027):
+        simulation.calculate("jsa_contrib", year)
+
+    simulation.dataset.save(str(tmp_path / "years.h5"))
+    saved = UKMultiYearDataset(str(tmp_path / "years.h5"))
+    for year in saved.years:
+        assert not set(saved[year].person) - set(base.person)
+        assert (JSA_WEEKS in saved[year].person) == (
+            year == 2025 or (year == 2026 and route != "projection")
+        )
+    # A single year too, once the awards have been worked out.
+    for year in (2025, 2026, 2027):
+        exported = UKSingleYearDataset.from_simulation(simulation, year)
+        assert not set(exported.person) - set(base.person)
+
+
+def test_an_age_entered_for_one_claimant_leaves_the_others_rate():
+    # Both are 25 or over in 2026-27, so each has £95.55 x 10. Entering an age
+    # for one fills the other's with zero, which means that none was entered.
+    def person(age, **award):
+        return {
+            "age": {2026: age, 2027: age},
+            **{name: {2026: True} for name in JSA_FACTS},
+            JSA_WEEKS: {2026: 10, 2027: 10},
+            **award,
+        }
+
+    simulation = Simulation(
+        situation={
+            "people": {
+                "a": person(24, jsa_contrib_assessed_age={2026: 25}),
+                "b": person(40),
+            },
+            "benunits": {"a": {"members": ["a"]}, "b": {"members": ["b"]}},
+            "households": {"home": {"members": ["a", "b"]}},
+        }
+    )
+    assert simulation.calculate("jsa_contrib", 2026).tolist() == pytest.approx(
+        [955.50, 955.50], abs=0.01
+    )
+    # The age was entered for 2026 alone, so 2027 uses the model's 24.
+    contrib = system.parameters("2027-04-06").gov.dwp.JSA.contrib
+    assert simulation.calculate("jsa_contrib", 2027).tolist() == pytest.approx(
+        [contrib.amount_18_24 * 10, contrib.amount_over_25 * 10], abs=0.01
+    )
 
 
 @pytest.mark.parametrize("route", ["reset", "core"])
@@ -696,6 +869,7 @@ def test_award_ages_and_reports_follow_person_ids(route):
     base = _two_people(age=[24, 40], jsa_contrib_reported=[0.0, 600.0])
     later = _two_people(
         age=[41, 25],
+        jsa_contrib_assessed_age=[41.0, 25.0],
         jsa_contrib_use_assessed_award=[False, True],
         jsa_contrib_reported=[123.0, 0.0],
         **{JSA_WEEKS: [0, 10]},

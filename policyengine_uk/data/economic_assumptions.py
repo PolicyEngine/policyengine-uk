@@ -254,12 +254,21 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912). Assessed
-# contributory JSA weeks belong to the year supplied (#3217).
+# belongs to the year its first assessment period starts (#1912).
+# The Child Maintenance Service assesses the facts behind a maintenance rate for
+# one year, so a later year needs all of its own (#669). Assessed contributory
+# JSA weeks, and an age entered for them, belong to the year supplied (#3217).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
+        "child_maintenance_service_assessed_gross_weekly_income",
+        "child_maintenance_service_assessed_route",
+        "child_maintenance_service_basic_rate_assessment_confirmed",
+        "child_maintenance_service_qualifying_children",
+        "child_maintenance_service_relevant_other_children",
+        "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "jsa_contrib_assessed_age",
         "jsa_contrib_assessed_payable_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
@@ -272,14 +281,10 @@ YEAR_SPECIFIC_INPUTS = frozenset(
 )
 JSA_REPORT = "jsa_contrib_reported"
 JSA_SWITCH = "jsa_contrib_use_assessed_award"
-JSA_AGE = "jsa_contrib_assessed_age"
+JSA_WEEKS = "jsa_contrib_assessed_payable_weeks"
 
-# A year without weeks pays none.
-ASSESSED_AWARD_COUNTS = frozenset(
-    {
-        "jsa_contrib_assessed_payable_weeks",
-    }
-)
+# A year without weeks pays none, and one without an entered age uses `age`.
+ASSESSED_AWARD_YEAR_INPUTS = frozenset({JSA_WEEKS, "jsa_contrib_assessed_age"})
 # The facts that decide whether and how the weeks above pay. A
 # later year without them uses the latest earlier value, so uprating leaves them
 # alone. But reset_uprating keeps a later year's own, because the first year's
@@ -452,9 +457,7 @@ def extend_single_year_dataset(
             # In assessed datasets Core can uprate a missing report. Keeping
             # it absent distinguishes projections from supplied zeros on reload.
             if JSA_SWITCH in dataset.person:
-                next_year.tables[0].drop(
-                    columns=[JSA_REPORT, JSA_AGE], errors="ignore", inplace=True
-                )
+                next_year.person.drop(columns=JSA_REPORT, errors="ignore", inplace=True)
             for table in next_year.tables:
                 for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
                     table.columns
@@ -1331,10 +1334,10 @@ def reset_uprating(
 
     A year with observations to keep must hold the first year's people, benefit
     units and households, each person in the same ones. A person who moves to
-    another household, or whose household has another ID, breaks this. Award
-    facts, or counts of zero or less, don't by themselves make a year one of
-    these: if its records differ in any of these ways, they are dropped with the
-    rest of that year's records.
+    another household, or whose household has another ID, breaks this. Assessed
+    JSA inputs without a week count above zero don't by themselves make a year
+    one of these: if its records differ in any of these ways, they are dropped
+    with the rest of that year's records.
     """
     kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
     if _has_jsa_switch(dataset):
@@ -1362,7 +1365,8 @@ def reset_uprating(
         if year == first_year:
             continue
         if any(
-            name not in ASSESSED_AWARD_COUNTS or (table[name] > 0).any()
+            name not in ASSESSED_AWARD_YEAR_INPUTS
+            or (name == JSA_WEEKS and (table[name] > 0).any())
             for table in current.tables
             for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns)
         ):
@@ -1394,11 +1398,6 @@ def reset_uprating(
                     target[column] = getattr(aligned[year], name)[column]
                 elif column in target:
                     del target[column]
-            # Keep the age used for these weeks without ageing other benefits.
-            if name == "person" and ASSESSED_AWARD_COUNTS.intersection(target):
-                person = aligned[year].person
-                if "age" in person:
-                    target[JSA_AGE] = person.get(JSA_AGE, person["age"])
         resets[year] = reset
 
     # Every year is ready, so a failure above leaves the dataset as it was.

@@ -11,10 +11,13 @@ class jsa_contrib_assessed_payable_weeks(Variable):
         "spells, sanctions and entitlement already used elsewhere. This "
         "supplied count does not infer or reset an entitlement clock. It pays "
         "only in the year it is supplied for: supply a new count for each "
-        "later year with payable weeks. A single-year dataset exported from a "
-        "simulation holds an earlier year's count as its own: enter that "
-        "year's own weeks, zero if none, before using it."
+        "later year with payable weeks. A year without its own count has zero "
+        "weeks."
     )
     definition_period = YEAR
     unit = "week"
     default_value = 0
+
+    def formula(person, period, parameters):
+        # Weeks assessed for one year are not payable again in the next.
+        return person.empty_array()
