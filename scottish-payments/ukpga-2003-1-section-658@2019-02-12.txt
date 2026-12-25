@@ -1,0 +1,28 @@
+https://www.legislation.gov.uk/ukpga/2003/1/section/658/2019-02-12
+Part 10
+Social security income
+Chapter 2
+Tax on social security income
+Amount charged to tax
+(658)
+(1)
+The amount of social security income which is charged to tax under this Part for a particular tax year is as follows.
+(2)
+In relation to a taxable benefit, the amount charged to tax is the net taxable social security income for the tax year.
+(3)
+The net taxable social security income for a taxable benefit for a tax year is given by the formula—
+TSSI-PGD
+where—
+TSSI means the amount of taxable social security income for that benefit for that year (see subsections (4) to (7)), and
+PGD means the amount of the deduction (if any) allowed from the benefit under Part 12 (payroll giving).
+(4)
+In relation to bereavement allowance, carer’s allowance, carer's allowance supplement, contributory employment and support allowance, incapacity benefit income support, welfare supplementary payments payable pursuant to the loss of contributory employment and support allowance and welfare supplementary payments payable pursuant to the loss of, or a reduction in the amount payable of, income support (which are listed in Table A), the amount of taxable social security income is determined in accordance with section 661.
+(5)
+In relation to any other benefit listed in Table A, the amount of taxable social security income is the amount of the benefit that falls to be charged to tax.
+(6)
+In relation to foreign benefits to which section 678 applies, the amount of taxable social security income is determined in accordance with section 679.
+(7)
+In determining for the purposes of this Act the amount of taxable social security income, any exempt income is to be excluded.
+Words in s. 658(4) inserted (12.2.2019) by Finance Act 2019 (c. 1), s. 12(3)
+Words in s. 658(4) inserted (18.3.2008 for specified purposes, 27.10.2008 in so far as not already in force) by Welfare Reform Act 2007 (c. 5), s. 70(2), Sch. 3 para. 24(2); S.I. 2008/787, art. 2(1)(4)(f), Sch.
+Words in s. 658(4) substituted (with effect in accordance with reg. 2 of the amending S.I.) by The Taxation of Northern Ireland Welfare Supplementary Payments Regulations 2017 (S.I. 2017/338), regs. 1, 4
