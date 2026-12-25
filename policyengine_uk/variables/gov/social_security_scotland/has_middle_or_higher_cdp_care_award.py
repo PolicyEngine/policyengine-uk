@@ -1,21 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import supplied_by, supplied_input_periods
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_by
 
 # The model gives one answer for the year. An award paid for at least half of it
 # is nearer to one for the whole year than to none.
 SHARE_OF_YEAR = 0.5
-
-
-def latest_entry(person, variable, period):
-    """The start of the latest period, up to this one, with an entry."""
-    return max(
-        (
-            entered.start
-            for entered in supplied_input_periods(person, variable)
-            if entered.start <= period.start
-        ),
-        default=None,
-    )
 
 
 class has_middle_or_higher_cdp_care_award(Variable):
@@ -30,8 +18,8 @@ class has_middle_or_higher_cdp_care_award(Variable):
         "that read this hold while the award is paid, and the model gives one "
         "answer for the year. The category is the one that cdp_care reads: "
         "cdp_care_category, or dla_sc_category where no Scottish category is "
-        "entered. A category from an earlier year than the amount says nothing "
-        "about it. Conditions for sums of money read "
+        "entered. It must be entered for the same year: an earlier year's "
+        "category says nothing about this year's amount. Conditions for sums of money read "
         "has_highest_cdp_care_award, which tests the amount alone."
     )
     reference = "https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12"
@@ -51,15 +39,11 @@ class has_middle_or_higher_cdp_care_award(Variable):
         variable = "cdp_care_category"
         if not supplied_by(person, variable, period):
             variable = "dla_sc_category"
-        amount_entry = latest_entry(person, "cdp_care", period)
-        category_entry = latest_entry(person, variable, period)
-        if (
-            amount_entry is None
-            or category_entry is None
-            or category_entry < amount_entry
-        ):
-            return full_year
         category = person(variable, period)
+        # An earlier year's category carries forward, but an amount doesn't:
+        # cdp_care works out a full year where none is entered.
+        if not is_supplied_input(person, variable, period, category):
+            return full_year
         c = category.possible_values
         rate = select(
             [category == c.HIGHER, category == c.MIDDLE],
