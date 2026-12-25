@@ -1,5 +1,6 @@
 description: Vehicle excise duty zero emission expensive car threshold.
 values:
+  '2017-04-01': 40000
   '2024-04-01': 40000
   '2025-04-01': 40000
   '2026-04-01': 50000

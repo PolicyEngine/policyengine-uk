@@ -289,7 +289,11 @@ def personal_reliefs_for_income_tax(
     A notional tax may also count the statutory receipt where it remains in
     force. The signed CPS amount includes the receipt and the donor's deduction.
     """
-    allowances = ["personal_allowance", "blind_persons_allowance"]
+    allowances = [
+        "personal_allowance",
+        "blind_persons_allowance",
+        "blind_persons_allowance_from_claim",
+    ]
     transfer = "cps_personal_allowance_transfer"
     if transfer not in person.simulation.tax_benefit_system.variables:
         if include_marriage_allowance:
@@ -303,9 +307,13 @@ def personal_reliefs_for_income_tax(
     return reliefs
 
 
+# The Step 2 reliefs (ITA 2007 s. 23) still held in net income. Trade loss relief
+# is already deducted there.
+STEP_2_RELIEFS = ("charitable_investment_gifts", "other_deductions")
+
+
 def step_2_reliefs(person, period):
-    # Trade loss relief is already deducted in net income.
-    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+    return add(person, period, list(STEP_2_RELIEFS))
 
 
 def non_pension_reliefs_at_step_3(person, period):

@@ -257,6 +257,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669).
+# The part of a year that a benefit cap grace period covers is that year's
+# (#1818).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
@@ -267,6 +269,8 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "housing_benefit_benefit_cap_grace_period_weeks",
+        "uc_benefit_cap_grace_period_months",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
