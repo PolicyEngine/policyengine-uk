@@ -8,6 +8,7 @@ from policyengine_uk.utils.income_tax import (
     employee_pension_relief,
     has_supplied_income_base,
     non_pension_reliefs_at_step_3,
+    personal_allowance_amount,
     personal_allowance_before_election,
     reliefs_before_personal_allowance,
     step_3_income,
@@ -220,7 +221,7 @@ def create_expanded_ma_reform(
                 p.gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate,
                 allowances.marriage_allowance.max,
             )
-            amount = allowances.personal_allowance.amount * share
+            amount = personal_allowance_amount(person, period, p.gov) * share
             increment = allowances.marriage_allowance.rounding_increment
             rounded = np.ceil(amount / increment) * increment
             # 2015-16 is a fixed amount (ITA 2007 s. 55B(4)(a)) unless the
