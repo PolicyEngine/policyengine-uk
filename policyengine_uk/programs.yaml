@@ -904,7 +904,7 @@ programs:
     parameter_prefix: gov.social_security_scotland.carers_allowance_supplement
     verified_start_year: 2018
     verified_end_year: 2026
-    notes: Annual receipt approximates qualifying dates. From 2019 amounts use the statutory minimum before any inflation adjustment.
+    notes: Annual receipt approximates qualifying dates. Published payments through 2026-27 rise with September CPI thereafter.
 
   - id: scottish_child_payment
     name: Scottish Child Payment

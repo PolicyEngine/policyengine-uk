@@ -3,6 +3,7 @@
 import pytest
 
 from policyengine_uk import Simulation
+from policyengine_uk.system import system
 
 
 def carer(year, country="SCOTLAND", **inputs):
@@ -28,17 +29,17 @@ def test_carer_in_scotland_2018():
     "year, expected",
     [
         (2017, 0),
-        (2019, 52 * (73.10 - 66.15)),
-        (2020, 52 * (74.35 - 67.25) + 230.10),
-        (2021, 52 * (74.70 - 67.60) + 231.40),
-        (2022, 52 * (77 - 69.70)),
-        (2023, 52 * (84.80 - 76.75)),
-        (2024, 52 * (90.50 - 81.90)),
-        (2025, 52 * (92.05 - 83.30)),
+        (2019, 2 * 226.20),
+        (2020, 460.20 + 230.10),
+        (2021, 231.40 + 462.80),
+        (2022, 2 * 245.70),
+        (2023, 2 * 270.50),
+        (2024, 2 * 288.60),
+        (2025, 2 * 293.50),
         (2026, 0),
     ],
 )
-def test_annual_award_at_actual_jsa_floor(year, expected):
+def test_annual_award_at_published_rates(year, expected):
     sim = carer(year)
     assert sim.calculate("carers_allowance_supplement", year)[0] == pytest.approx(
         expected
@@ -51,11 +52,11 @@ def test_annual_award_at_actual_jsa_floor(year, expected):
         (2022, {"country": "ENGLAND"}, 0),
         (2022, {"state_pension": 5000}, 0),
         (2022, {"carers_allowance": 0, "carer_support_payment": 100}, 0),
-        (2023, {"carers_allowance": 0, "carer_support_payment": 100}, 209.30),
-        (2024, {"carers_allowance": 1, "carer_support_payment": 1}, 447.20),
+        (2023, {"carers_allowance": 0, "carer_support_payment": 100}, 270.50),
+        (2024, {"carers_allowance": 1, "carer_support_payment": 1}, 577.20),
         (2025, {"state_pension": 5000}, 0),
-        (2025, {"state_pension": 4000}, 455),
-        (2026, {"carers_allowance": 1, "carer_support_payment": 0}, 473.20),
+        (2025, {"state_pension": 4000}, 587),
+        (2026, {"carers_allowance": 1, "carer_support_payment": 0}, 609.30),
     ],
 )
 def test_receipt_on_qualifying_dates(year, inputs, expected):
@@ -76,7 +77,7 @@ def test_supplement_reaches_household_once():
         "gov_spending",
     ):
         difference = paid.calculate(variable, 2025) - unpaid.calculate(variable, 2025)
-        assert difference[0] == pytest.approx(455, abs=0.01), variable
+        assert difference[0] == pytest.approx(587, abs=0.01), variable
     # UC Regulations 2013 reg. 66 and SI 2018/872 arts. 2-7.
     for variable in (
         "universal_credit",
@@ -87,3 +88,14 @@ def test_supplement_reaches_household_once():
         "housing_benefit",
     ):
         assert paid.calculate(variable, 2025)[0] == unpaid.calculate(variable, 2025)[0]
+
+
+def test_half_years_and_first_projected_uprating():
+    amount = system.parameters.gov.social_security_scotland.carers_allowance_supplement.amount
+    assert amount("2020-04-01") == 460.20
+    assert amount("2020-10-01") == 230.10
+    assert amount("2021-04-01") == 231.40
+    assert amount("2021-10-01") == 462.80
+    # September 2026 CPI: £304.65 × 1.035 = £315.31275, nearest 5p.
+    assert amount("2027-04-01") == pytest.approx(315.30)
+    assert amount("2027-10-01") == pytest.approx(315.30)
