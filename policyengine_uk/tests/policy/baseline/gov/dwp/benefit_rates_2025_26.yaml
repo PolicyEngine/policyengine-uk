@@ -238,6 +238,13 @@
         age: 70
         pip_dl_category: STANDARD
         pip_m_category: STANDARD
+    benunits:
+      benunit:
+        members: [dla_recipient, pip_recipient]
+    households:
+      household:
+        members: [dla_recipient, pip_recipient]
+        region: LONDON
   output:
     # 73.90 x 52 = 3,842.80 and 29.20 x 52 = 1,518.40
     dla_sc: [3_842.80, 0]

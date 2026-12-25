@@ -4,6 +4,8 @@
 - name: Scotland rounds weekly UC charges before applying the June limits
   # Reg 78(3) step 4. £9,180 / 12 = £765 per month, then
   # £765 / 0.85 × 12 / 52 = £207.6923... rounded to £207.69.
+  # Before 28 June Universal Credit pays its old limit, £646.35 a month:
+  # £646.35 / 0.85 × 12 / 52 = £175.48, above the old weekly limit of £175.
   # (88 × £175 + 278 × £207.69) × 52 / 366 = £10,391.17.
   period: 2023
   absolute_error_margin: 0.01
@@ -22,11 +24,11 @@
         region: SCOTLAND
   output:
     council_tax_reduction_working_age_has_universal_credit: true
-    uc_childcare_element: 9_180
+    uc_childcare_element: 2 * 646.35 + 10 * 765
     council_tax_reduction_working_age_childcare_deduction: 10_391.17
 
 - name: Scotland rounds a weekly UC charge of £200.005 up to £200.01
-  # Reg 78(3) step 4. £10,400.26 × 0.85 = £8,840.221 annually.
+  # Reg 78(3) step 4. £10,400.26 × 0.85 = £8,840.221 annually from 28 June.
   # £8,840.221 / 0.85 / 52 = £200.005, rounded to £200.01.
   # (88 × £175 + 278 × £200.01) × 52 / 366 = £10,087.83.
   period: 2023
@@ -46,7 +48,7 @@
         region: SCOTLAND
   output:
     council_tax_reduction_working_age_has_universal_credit: true
-    uc_childcare_element: 8_840.221
+    uc_childcare_element: 2 * 646.35 + 10 * 8_840.221 / 12
     council_tax_reduction_working_age_childcare_deduction: 10_087.83
 
 - name: Scotland rounds a weekly UC charge of £1.385 up to £1.39
