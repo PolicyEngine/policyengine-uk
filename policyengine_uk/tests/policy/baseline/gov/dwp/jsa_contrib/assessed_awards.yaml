@@ -559,3 +559,65 @@
     jsa_contrib_assessed_weekly_net_earnings: 20
     jsa_contrib_assessed_weekly_pension: 70
     jsa_contrib_assessed_payable_weeks: 26
+
+- name: "Case 32, weeks assessed for one year are not paid again in the next."
+  period: 2026
+  absolute_error_margin: 0.01
+  # Act 1995 s. 5(1) allows 182 days for the same two contribution years.
+  # 2026: 95.55 x 26 = 2,484.30, all 182 days. No weeks are supplied for 2027.
+  # The engine still carries the count and the switch forward.
+  input:
+    age: 40
+    jsa_contrib_use_assessed_award:
+      2026: true
+    jsa_contrib_assessed_conditions_met:
+      2026: true
+    would_claim_jsa_contrib:
+      2026: true
+    jsa_contrib_assessed_weekly_net_earnings:
+      2026: 0
+    jsa_contrib_assessed_weekly_pension:
+      2026: 0
+    jsa_contrib_assessed_payable_weeks:
+      2026: 26
+  output:
+    jsa_contrib_use_assessed_award:
+      2026: true
+      2027: true
+    jsa_contrib_assessed_payable_weeks:
+      2026: 26
+      2027: 26
+    jsa_contrib_calculated:
+      2026: 2_484.30
+      2027: 0
+    jsa_contrib:
+      2026: 2_484.30
+      2027: 0
+
+- name: "Case 33, a second year pays the weeks supplied for it."
+  period: 2026
+  absolute_error_margin: 0.01
+  # 2025: 92.05 x 16 = 1,472.80. 2026: 95.55 x 10 = 955.50. Together 26 weeks.
+  # The other assessment inputs are supplied for 2025 only and still hold in
+  # 2026.
+  input:
+    age:
+      2025: 40
+      2026: 41
+    jsa_contrib_use_assessed_award:
+      2025: true
+    jsa_contrib_assessed_conditions_met:
+      2025: true
+    would_claim_jsa_contrib:
+      2025: true
+    jsa_contrib_assessed_weekly_net_earnings:
+      2025: 0
+    jsa_contrib_assessed_weekly_pension:
+      2025: 0
+    jsa_contrib_assessed_payable_weeks:
+      2025: 16
+      2026: 10
+  output:
+    jsa_contrib:
+      2025: 1_472.80
+      2026: 955.50
