@@ -145,6 +145,20 @@ def test_removing_the_surcharge_leaves_nothing_to_defer(reform, entered, deferre
         assert eligible == (deferred > 0)
 
 
+@pytest.mark.parametrize("take_up, deferred", [(0, 0), (0.75, 1_875), (1, 2_500)])
+def test_take_up_is_a_share_of_the_charge(take_up, deferred):
+    sim = simulation(20_000, {"take_up": take_up, "deduct_from_tax": True})
+    assert value(sim, "high_value_council_tax_surcharge_deferred") == deferred
+    assert value(sim, "high_value_council_tax_surcharge") == 2_500 - deferred
+
+
+@pytest.mark.parametrize("take_up", [-0.25, 1.25, float("nan")])
+def test_take_up_outside_0_to_1_is_refused(take_up):
+    sim = simulation(20_000, {"take_up": take_up, "deduct_from_tax": True})
+    with pytest.raises(ValueError, match="take_up is a share, so it must be from 0"):
+        sim.calculate("high_value_council_tax_surcharge", YEAR)
+
+
 def split(rng, total, parts):
     """Whole pence that add up to ``total``, at random."""
     cuts = sorted(rng.randint(0, total) for _ in range(parts - 1))
