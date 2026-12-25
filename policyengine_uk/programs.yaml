@@ -660,7 +660,7 @@ programs:
     group: student_support
     parameter_prefix: gov.dfe.parents_learning_allowance
     verified_start_year: 2025
-    notes: First-pass England model using the published maximum amount and household-income cutoff, with higher-education evidence as the default course proxy and an explicit override for edge cases such as 120-credit or teacher-training routes
+    notes: First-pass England model using the maximum amount, the reduction for dependants' income and the income limit, with higher-education evidence as the default course proxy and an explicit override for edge cases such as 120-credit or teacher-training routes
 
   - id: adult_dependants_grant
     name: Adult Dependants' Grant
@@ -675,7 +675,7 @@ programs:
     group: student_support
     parameter_prefix: gov.dfe.adult_dependants_grant
     verified_start_year: 2025
-    notes: First-pass England model using the published maximum amount and household-income tests, with automatic 25-plus couple detection and explicit inputs for under-25 spouse/civil-partner and non-partner adult dependant cases
+    notes: First-pass England model using the maximum amount, the reduction for dependants' income and the income limits, with automatic 25-plus couple detection and explicit inputs for under-25 spouse/civil-partner and non-partner adult dependant cases
 
   - id: travel_grant
     name: Travel Grant

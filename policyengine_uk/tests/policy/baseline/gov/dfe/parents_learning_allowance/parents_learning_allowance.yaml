@@ -20,7 +20,7 @@
     parents_learning_allowance_eligible: [true, false]
     parents_learning_allowance: [2_024, 0]
 
-- name: Parents' Learning Allowance still pays the maximum just below the cutoff
+- name: Parents' Learning Allowance pays £50 just below the income limit
   period: 2025
   input:
     people:
@@ -40,9 +40,10 @@
         country: ENGLAND
   output:
     parents_learning_allowance_eligible: [true, false]
-    parents_learning_allowance: [2_024, 0]
+    parents_learning_allowance: [50, 0]
 
-- name: Parents' Learning Allowance is nil at the published cutoff
+# £2,024 - (£18,957.98 - £14,910) / 2 = £0.01, which reg 47(6) raises to £50.
+- name: Parents' Learning Allowance is £50 at exactly the income limit
   period: 2025
   input:
     people:
@@ -61,10 +62,32 @@
         members: ["student", "child"]
         country: ENGLAND
   output:
+    parents_learning_allowance_eligible: [true, false]
+    parents_learning_allowance: [50, 0]
+
+- name: Parents' Learning Allowance is nil a penny above the income limit
+  period: 2025
+  input:
+    people:
+      student:
+        age: 21
+        is_parent: true
+        parents_learning_allowance_course_eligible: true
+        parents_learning_allowance_household_income: 18_957.99
+      child:
+        age: 3
+    benunits:
+      benunit:
+        members: ["student", "child"]
+    households:
+      household:
+        members: ["student", "child"]
+        country: ENGLAND
+  output:
     parents_learning_allowance_eligible: [false, false]
     parents_learning_allowance: [0, 0]
 
-- name: Parents' Learning Allowance uses the maintenance-loan income proxy by default
+- name: Parents' Learning Allowance counts no income for a lone parent with none
   period: 2025
   absolute_error_margin: 0.01
   input:
