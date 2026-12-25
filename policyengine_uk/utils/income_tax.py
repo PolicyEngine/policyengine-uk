@@ -486,7 +486,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     # risks giving relief at a lower dividend rate (#3346). The savings
     # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
     if period.start.year < 2016:
-        # The model lacks the historical dividend tax credit.
+        # Until #3598 models the 2015-16 dividend credit, keep the old limit.
         dividend_shortfall = dividends > 0
     else:
         starter = rates.savings_starter_rate

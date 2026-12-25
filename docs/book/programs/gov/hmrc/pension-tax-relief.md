@@ -219,13 +219,22 @@ by as much of the contribution as it takes off income above their allowance.
 A single saver in London with £17,570 of wages and £6,000 of interest who pays
 £5,000 gross into a personal pension saves £1,000 in 2026-27.
 
-The model skips this adjustment for people with dividends in 2015-16,
-when the historical dividend tax credit applied. From 2016-17 it skips it
-if dividends exceed the dividend allowance and the contribution exceeds
-taxable non-savings income plus interest above the starting band and savings
-allowance. In Scotland it also skips it when the contribution reaches the
-below-basic starter band introduced in 2018-19. In these cases the model
-can still restore some starting band and misstate the combined tax and relief.
+In Scotland from 2018-19, deducting a contribution from the starter band
+saves 19% while the provider claims 20%. The model offsets the missing
+relief against tax on interest where possible. For the same saver in Scotland
+in 2026-27, £3,967 of the contribution saves only 19%. The £39.67 shortfall
+divided by 20% leaves £198.35 of the starting band available. The model
+charges 20% on £4,801.65 of interest, giving £960.33 after relief.
+
+Until the model includes the 2015-16 dividend credit, it keeps the previous
+starting band for savers with dividends that year. From 2016-17 it keeps
+that band if dividends exceed the dividend allowance and taxable non-savings
+income plus taxed interest cannot cover the contribution and any Scottish
+adjustment. Relief can then fall on dividends at a lower rate. This can
+cause a sharp drop in modelled tax. With £17,570 of wages, £6,000 of
+interest and £6,000 of dividends in London in 2026-27, increasing a gross
+contribution from £10,000 to £10,001 cuts tax from £591.25 to £53.64,
+a £537.61 fall instead of the 20p of extra provider relief.
 
 Otherwise this matches HMRC's published
 statistics on the *fiscal cost of pension tax relief*, which also report the

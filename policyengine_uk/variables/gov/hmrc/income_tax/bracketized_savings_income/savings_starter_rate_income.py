@@ -12,8 +12,9 @@ class savings_starter_rate_income(Variable):
         "base already reflects allowance deductions; dividends sit above "
         "savings and do not directly reduce the starting-rate band. The model "
         "normally offsets its deduction for relief at source when computing "
-        "the band, with exceptions for historical dividend credits and relief "
-        "that may fall on dividends or the Scottish starter band."
+        "the band. The offset accounts for the Scottish starter rate and "
+        "excludes cases where relief may fall on taxable dividends or the "
+        "historical dividend credit applies."
     )
     definition_period = YEAR
     reference = list(
