@@ -42,9 +42,8 @@ couples' households:
 7. That receipt, and a charge on what is left of it in a counterfactual with
    earnings set to nil. The cases that propose no receipt must let such a
    counterfactual work it out again, not fix it.
-8. A charge on the wealthiest tenth of households. Equal wealth is ranked in
-   household order, so the copies of one household must not be ranked against
-   each other.
+8. A charge on the wealthiest tenth of households. The copies of one household
+   must not be ranked against each other.
 
 Each choice works income tax out once (test_one_choice_makes_one_tax_calculation),
 except where the receipt is redefined or supplied, as in 6 and 7.
