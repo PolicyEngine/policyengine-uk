@@ -123,26 +123,30 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
             person, period, parameters, applicant=head
         )
     )
-    # Scotland, where the applicant or partner has Universal Credit: either
-    # one's limited capability for work ends a premium that rests on an award
-    # (SSI 2021/249 Sch 1 para 12(8)(b)).
+    # Scotland: limited capability for work of anyone the family's Universal
+    # Credit award is made to ends a premium that rests on a listed benefit,
+    # whichever of a couple applies (SSI 2021/249 Sch 1 para 12(8)(b)).
     scotland = parameters(period).gov.local_authorities.scotland.council_tax_reduction
     if scotland.working_age.disability_premium_bars_partner_limited_capability:
         applicant = working_age_applicant_or_partner(person, period)
 
-        def qualifies(either_partner):
+        has_award = applicant & person("is_uc_single_or_joint_claimant", period)
+        has_award = has_award & benunit.project(
+            benunit("council_tax_reduction_universal_credit_award", period)
+        )
+
+        def qualifies(bars_alone):
             return benunit.any(
                 applicant
                 & meets_legacy_disability_premium_condition(
-                    person, period, parameters, applicant, either_partner
+                    person, period, parameters, applicant, bars_alone
                 )
             )
 
         disability = disability & ~(
             is_scotland_scheme(benunit.household("country", period))
-            & ctr_applicant_is_uc_claimant(benunit, period)
             & qualifies(False)
-            & ~qualifies(True)
+            & ~qualifies(has_award)
         )
     return (
         where(head_applies_alone, head_disabled, disability),

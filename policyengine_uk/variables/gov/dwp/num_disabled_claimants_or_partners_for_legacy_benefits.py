@@ -15,17 +15,22 @@ def has_limited_capability_for_work(person, period):
     """An employment and support allowance award of the person's own, credits
     for limited capability for work, or Universal Credit's assessment of it.
     That assessment defaults to the generic disability input, which gives the
-    premium by itself."""
+    premium by itself. The credits are also given for incapacity for work, which
+    doesn't bar the premium: a recipient of Incapacity Benefit or Severe
+    Disablement Allowance has them for that."""
+    incapacity = (person("incapacity_benefit", period) > 0) | (
+        person("sda_reported", period) > 0
+    )
     return (
         person("has_own_esa_award", period)
-        | person("receives_limited_capability_for_work_credits", period)
+        | (person("receives_limited_capability_for_work_credits", period) & ~incapacity)
         | person("uc_limited_capability_for_work", period)
         | person("uc_limited_capability_for_WRA", period)
     )
 
 
 def limited_capability_rules_out_disability_premium(
-    person, period, applicant, either_partner=False
+    person, period, applicant, bars_alone=False
 ):
     """Whether limited capability for work rules the premium out for a
     member's family.
@@ -34,17 +39,17 @@ def limited_capability_rules_out_disability_premium(
     not entitled to it (SI 2006/213 Sch 3 para 13(9)). The bar is on the
     claimant, and a partner's award can give the premium (para 12(b)(ii)), so a
     couple can claim through a member without limited capability: only where
-    neither is without it is the premium ruled out. With ``either_partner``,
-    one partner's limited capability is enough. ``applicant`` marks the people
-    who make the claim."""
+    neither is without it is the premium ruled out. ``applicant`` marks the
+    people who make the claim, and ``bars_alone`` those whose limited capability
+    is enough by itself."""
     limited_capability = has_limited_capability_for_work(person, period)
-    if either_partner:
-        return person.benunit.any(applicant & limited_capability)
-    return ~person.benunit.any(applicant & ~limited_capability)
+    return ~person.benunit.any(applicant & ~limited_capability) | person.benunit.any(
+        bars_alone & limited_capability
+    )
 
 
 def meets_legacy_disability_premium_condition(
-    person, period, parameters, applicant=None, either_partner=False
+    person, period, parameters, applicant=None, bars_alone=False
 ):
     """Identify the member whose disability qualifies the family for the premium.
 
@@ -70,7 +75,7 @@ def meets_legacy_disability_premium_condition(
             has_award_for_legacy_disability_premium(person, period, parameters)
             & under_age
             & ~limited_capability_rules_out_disability_premium(
-                person, period, applicant, either_partner
+                person, period, applicant, bars_alone
             )
         )
     )

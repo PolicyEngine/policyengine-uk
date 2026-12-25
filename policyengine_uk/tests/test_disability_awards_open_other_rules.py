@@ -488,6 +488,41 @@ def test_limited_capability_and_scottish_council_tax_reduction(year, partner_bar
     assert scottish_premium([pip, limited], year, "WALES") > 0
 
 
+def test_only_a_universal_credit_award_lets_a_partner_bar_the_scottish_premium():
+    year = 2025
+    adult = {"age": 40, "is_claimant_or_partner": True}
+    pip = {**adult, "pip_m_category": "STANDARD"}
+    limited = {**adult, "uc_limited_capability_for_work": True}
+    not_joint = {**limited, "uc_is_ineligible_partner": True}
+    # A joint award, no award, and an award to the first partner alone.
+    cases = [(limited, True, False), (limited, False, True), (not_joint, True, True)]
+    people, benunits, homes = {}, {}, {}
+    for i, (partner, claims, _) in enumerate(cases):
+        names = [f"a{i}", f"b{i}"]
+        for name, facts in zip(names, [pip, partner]):
+            people[name] = {key: {year: value} for key, value in facts.items()}
+        benunits[f"family{i}"] = {"members": names, "would_claim_uc": {year: claims}}
+        homes[f"home{i}"] = {"members": names, "region": {year: "SCOTLAND"}}
+    simulation = Simulation(
+        situation={"people": people, "benunits": benunits, "households": homes}
+    )
+    premium = simulation.calculate(
+        "council_tax_reduction_working_age_adult_premiums", year
+    )
+    assert (premium > 0).tolist() == [expected for *_, expected in cases]
+
+
+def test_credits_for_incapacity_do_not_rule_the_premium_out():
+    credits = {"age": 40, "receives_limited_capability_for_work_credits": True}
+    families = [
+        ([{**credits, "incapacity_benefit": 9_000}], "LONDON"),
+        ([{**credits, "sda_reported": 1}], "LONDON"),
+        ([{**credits, "pip_m_category": "STANDARD"}], "LONDON"),
+    ]
+    premium = simulate(families, 2015).calculate("disability_premium", 2015)
+    assert (premium > 0).tolist() == [True, True, False]
+
+
 def test_a_household_head_who_applies_alone_is_the_one_tested():
     year = 2024
     pip = {"pip_m_category": "STANDARD"}
