@@ -38,16 +38,55 @@ and carer conditions retain their existing definitions.
 
 This bounded interface addresses [issue #2181](https://github.com/PolicyEngine/policyengine-uk/issues/2181).
 Primitive relationship, personal liability and history facts, automatic
-inference and mixed-subset treatment remain unmodelled. Co-ownership,
-commercial landlord/lodger and engaged charity-carer facts are not inferred.
+inference and mixed-subset treatment remain unmodelled. Co-ownership and
+engaged charity-carer facts are not inferred. The shared test counts commercial
+lodgers and resident landlords; Income Support and Housing Benefit leave them
+out, as the next section describes.
 The independent Scottish working-age CTR, CTR head-applies-alone, Pension Credit,
-bedroom and non-dependant deduction predicates remain unchanged. The three
+bedroom and non-dependant deduction predicates remain unchanged. The
 references below do not certify every downstream CTR or DfE regime or Northern
 Ireland legal coverage. No full issue closure, national accuracy, rate or
 verified-year coverage claim follows from this input.
+
+## Commercial lodgers and resident landlords
+
+`income_support_severe_disability_premium` and
+`housing_benefit_severe_disability_premium_before_hospital_rules` start from the
+shared `severe_disability_premium` and leave out a commercial lodger or a
+resident landlord who isn't a close relative.
+
+Who owes rent to the household head is settled person by person:
+
+- A value entered for `pays_rent_to_householder` stands for that person. An
+  entry of `false` therefore keeps a paying single lodger as a resident who
+  counts.
+- For everybody else the model works it out from their own payments, also when a
+  situation enters the input for someone in the same home or in another one.
+- A claimant or partner then shares the other's liability (Housing Benefit
+  Regulations 2006, regulation 8(1)(b)), whether it was entered or worked out,
+  and even if `false` was entered for them.
+
+What an entered amount does:
+
+- `severe_disability_premium` and `pension_age_severe_disability_premium` are
+  amounts before the lodger is left out. Leaving the lodger out can raise them
+  and never lowers them, in the hospital rules either.
+- `housing_benefit_severe_disability_premium_before_hospital_rules` and
+  `income_support_severe_disability_premium` stand, whoever lives in the home.
+- The hospital rules for a couple put the statutory amount in place of an
+  entry for `housing_benefit_severe_disability_premium_before_hospital_rules`
+  where they change what is due, and in place of an entered shared or
+  pension-age premium where they would do so if the lodger counted.
+  Example for 2025-26: a couple, one of them on PIP and the other in hospital
+  with PIP stopped, enter £5,000 for `severe_disability_premium`. Alone they get
+  one rate, 52 × £82.90 = £4,310.80. With a commercial lodger they keep £5,000,
+  because the hospital rules matter only once the lodger is left out.
+- An entered total, `working_age_benefits_premiums` or
+  `pension_age_benefits_premiums`, stands: leaving a lodger out adds nothing.
 
 ## References
 
 - [Housing Benefit Regulations 2006, regulation 3](https://www.legislation.gov.uk/uksi/2006/213/regulation/3).
 - [Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006, regulation 3](https://www.legislation.gov.uk/uksi/2006/214/regulation/3).
 - [Income Support (General) Regulations 1987, regulation 3](https://www.legislation.gov.uk/uksi/1987/1967/regulation/3).
+- [Housing Benefit Regulations 2006, regulation 8](https://www.legislation.gov.uk/uksi/2006/213/regulation/8).

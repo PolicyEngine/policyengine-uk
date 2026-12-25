@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
+    _premium_counting_lodgers,
     _working_age_hospital_scope,
 )
 
@@ -93,9 +95,19 @@ class benefits_premiums(Variable):
     )
 
     def formula(benunit, period, parameters):
+        def hb_premium_for(name, total):
+            # An entered total stands: the rent rules add nothing to it.
+            hb_name = "housing_benefit_severe_disability_premium"
+            premium = benunit(hb_name, period)
+            if is_supplied_input(
+                benunit, name, period, total
+            ) and not is_supplied_input(benunit, hb_name, period, premium):
+                _, premium = _premium_counting_lodgers(benunit, period, parameters)
+            return premium
+
         shared_working_age = benunit("working_age_benefits_premiums", period)
         shared_sdp = benunit("severe_disability_premium", period)
-        hb_sdp = benunit("housing_benefit_severe_disability_premium", period)
+        hb_sdp = hb_premium_for("working_age_benefits_premiums", shared_working_age)
         # Keep the original total exactly when HB changes no component.
         working_age_hb = where(
             _working_age_hospital_scope(benunit, period, parameters)
@@ -103,10 +115,11 @@ class benefits_premiums(Variable):
             shared_working_age - shared_sdp + hb_sdp,
             shared_working_age,
         )
+        shared_pension_age = benunit("pension_age_benefits_premiums", period)
         pension_age_premiums = (
-            benunit("pension_age_benefits_premiums", period)
+            shared_pension_age
             - benunit("pension_age_severe_disability_premium", period)
-            + benunit("housing_benefit_severe_disability_premium", period)
+            + hb_premium_for("pension_age_benefits_premiums", shared_pension_age)
         )
         return where(
             benunit("housing_benefit_pension_age_regulations_apply", period),
