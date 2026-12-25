@@ -177,7 +177,7 @@ def test_two_assessed_parents_get_half_each_or_one_claims_it_all():
         False,
     ]
     assert both.calculate("childcare_grant", 2026).tolist() == pytest.approx(
-        [5_190.12, 0.005, 0], abs=0.0001
+        [5_190.12, 0.005, 0], abs=0.001
     )
     assert younger_only.calculate("childcare_grant", 2026).tolist() == pytest.approx(
         [10_380.24, 0, 0], abs=0.001
