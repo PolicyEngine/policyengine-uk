@@ -196,9 +196,15 @@ def test_a_withdrawal_varied_along_an_axis_is_charged_once():
 
 def test_a_withdrawal_is_charged_once_in_each_nation_and_from_the_first_year():
     # The charge was 20% from 6 March 2020 to 5 April 2021 (SI 2020/506), and
-    # Lifetime ISAs began on 6 April 2017, so 2015 has no charge.
+    # ordinary withdrawals in the launch year had no charge (SI 2017/466, reg 6(9)).
     nations = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
-    for entered, charged in ((2015, 0), (2017, 5_000), (2020, 4_000), (2023, 5_000)):
+    for entered, charged in (
+        (2015, 0),
+        (2017, 0),
+        (2018, 5_000),
+        (2020, 4_000),
+        (2023, 5_000),
+    ):
         simulation = Simulation(
             situation={
                 "people": {n: {"age": {2015: 25}} for n in nations},
