@@ -1,0 +1,13 @@
+description: Dependants' income above which Adult Dependants' Grant is reduced.
+values:
+  2025-01-01: 8_746
+  2026-01-01: 8_746
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Adult Dependants' Grant reduction threshold
+  reference:
+    - title: Education (Student Support) Regulations 2011, regulation 47(1A), 2025/26
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2025-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 47(1A), 2026/27
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/47/2026-08-01
