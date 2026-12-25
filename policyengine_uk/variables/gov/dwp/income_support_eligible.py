@@ -79,8 +79,8 @@ class income_support_eligible(Variable):
         # s.124(1)(e), reg 4ZA and Sch 1B: the claimant falls within a
         # prescribed category. The model covers three of them. Para 1 is a
         # lone parent responsible for a child under 5; Schedule 1B para 1
-        # says "under 5". The annual model includes the limit itself,
-        # comparing completed years even when age includes a fraction.
+        # says "under 5", and the model retains the existing inclusive
+        # comparison pending a separate decision on the annual-age model.
         # Para 2 is "a single claimant or a lone parent with whom a child is
         # placed" by a local authority or voluntary organisation, and para 2A
         # the same where an adoption agency places the child for adoption. A
@@ -90,12 +90,12 @@ class income_support_eligible(Variable):
         # or one placed for adoption. The looked-after flag also marks a
         # child living away in a local authority's care, whom para 2 does not
         # cover, and the model cannot tell the two apart. Para 4 is a carer.
-        youngest_child_within_limit = (
-            np.floor(benunit("youngest_child_age_for_legacy_benefits", period))
+        youngest_child_5_or_under = (
+            benunit("youngest_child_age_for_legacy_benefits", period)
             <= IS.eligibility.lone_parent_youngest_child_age_limit
         )
         lone_parent_with_young_child = (
-            benunit("is_lone_parent", period) & youngest_child_within_limit
+            benunit("is_lone_parent", period) & youngest_child_5_or_under
         )
         placed_child = (
             person("is_child_or_young_person_placed_with_family", period)
