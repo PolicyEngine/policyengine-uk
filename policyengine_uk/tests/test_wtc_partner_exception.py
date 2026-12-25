@@ -174,6 +174,16 @@ def test_a_dependent_young_persons_award_is_not_the_partners():
     assert simulation.calculate("WTC_maximum_rate", 2024)[0] == 0
 
 
+def test_years_before_2015_keep_the_disability_input():
+    # The model has no Carer's Allowance rates for them.
+    for disabled in [True, False]:
+        partner = (0, {"is_disabled_for_benefits": disabled})
+        simulation = simulate([([(16, {}), partner], 0)], 2013, regions=["LONDON"])
+        # Other rules for ending legacy benefits have no 2013 values either.
+        simulation.set_input("legacy_benefits_closed", 2013, [False])
+        assert simulation.calculate("is_WTC_eligible", 2013)[0] == disabled
+
+
 def test_a_reform_to_the_lower_hours():
     path = "gov.dwp.tax_credits.working_tax_credit.min_hours.lower"
     families = [([(16, {}), (0, {"pip": 100})], 0), ([(20, {}), (0, {"pip": 100})], 0)]

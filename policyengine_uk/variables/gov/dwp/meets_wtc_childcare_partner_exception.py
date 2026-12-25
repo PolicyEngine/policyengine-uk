@@ -26,7 +26,9 @@ class meets_wtc_childcare_partner_exception(Variable):
         "the model. Supply the condition directly for a qualifying case those "
         "inputs cannot identify: a hospital stay, custody, a disability "
         "premium in Housing Benefit, or contributory Employment and Support "
-        "Allowance after 28 weeks of entitlement."
+        "Allowance after 28 weeks of entitlement. Before 2015, for which the "
+        "model has no rates of these benefits, it is the generic disability "
+        "input."
     )
     definition_period = YEAR
     reference = (
@@ -35,6 +37,10 @@ class meets_wtc_childcare_partner_exception(Variable):
     )
 
     def formula(person, period, parameters):
+        # The model has no carer or disability benefit rates before 2015.
+        return person("is_disabled_for_benefits", period)
+
+    def formula_2015(person, period, parameters):
         meets_exception = person("is_disabled_for_benefits", period) | person(
             "is_entitled_to_carer_benefit", period
         )
