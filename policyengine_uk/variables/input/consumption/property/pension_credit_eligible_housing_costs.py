@@ -14,5 +14,12 @@ class pension_credit_eligible_housing_costs(Variable):
         "ground rent on a long tenancy and eligible service charges, after paragraph "
         "13 exclusions and before non-dependant deductions. Exclude rent covered by "
         "Housing Benefit and mortgage interest. Enter separately because "
-        "housing_service_charges can include ineligible costs such as repairs."
+        "housing_service_charges can include ineligible costs such as repairs. "
+        "Other families’ awards are checked without this addition to avoid a "
+        "circular calculation. Report any Housing Benefit already accounting for "
+        "non-dependants. In 2026–27, £250 weekly wages plus £192.22 Universal "
+        "Credit and £44.95 Child Benefit give a £119.85 deduction instead of "
+        "£46.85 for a full-time worker. A 24-year-old on Universal Credit with "
+        "no earnings or a 75-year-old receiving Pension Credit is exempt from "
+        "the £20.40 deduction."
     )
