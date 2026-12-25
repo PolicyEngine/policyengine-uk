@@ -240,6 +240,26 @@ def test_supplying_calculated_tax(supplied):
         )
 
 
+def test_lower_supplied_tax_preserves_partners_deduction():
+    sim = household(
+        MERTON,
+        dict(
+            age=72,
+            private_pension_income=12570,
+            legacy_means_test_deducted_income_tax=0,
+            **trust(2000),
+        ),
+        dict(
+            age=72,
+            private_pension_income=15570,
+            legacy_means_test_deducted_income_tax=600,
+        ),
+    )
+    # Removing the trust cannot turn the first partner's zero bill into
+    # a credit against the other partner's £600 deduction.
+    assert sim.calculate(HB, 2026)[0] == pytest.approx(12570 + 15570 - 600, abs=0.005)
+
+
 def test_other_household_keeps_its_supplied_tax_base():
     # The other household reports no taxable earnings. The first household's
     # trust must not cause a fresh assessment of the second one's pension.

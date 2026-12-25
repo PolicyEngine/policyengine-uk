@@ -217,7 +217,15 @@ def _assess_tax(benunit, period, inputs, output):
                 person.simulation, period, inputs, baseline, recalculate=recalculate
             )
             inputs.update(
-                {name: reduced[name] + delta for name, delta in differences.items()}
+                {
+                    # Preserve genuine negative assessments, but don't invent
+                    # a credit that offsets another member's tax deduction.
+                    name: max_(
+                        reduced[name] + delta,
+                        min_(0, min_(reduced[name], supplied[name])),
+                    )
+                    for name, delta in differences.items()
+                }
             )
 
     def assess(people, period):
