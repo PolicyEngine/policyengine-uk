@@ -1,5 +1,3 @@
-from functools import partial
-
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
@@ -277,7 +275,7 @@ def _tax_on_other_counted_income(
             finance_costs,
         )
 
-        def tax_and_raised_limits(branch_person, period, taken_off=None):
+        def tax_and_raised_limits(branch_person, period):
             # A couple makes one Marriage Allowance election for the year, and
             # a landlord one choice about the property allowance. Do not let
             # them choose again because the branch leaves some income out. The
@@ -290,34 +288,31 @@ def _tax_on_other_counted_income(
                 set_model_value(branch, name, period, choice)
             if supplied_relief is not None:
                 branch.delete_arrays("property_finance_costs_relieved", period)
-            if taken_off is not None:
-                set_model_value(
-                    branch,
-                    "adjusted_net_income",
-                    period,
-                    branch_person("adjusted_net_income", period) - taken_off,
-                )
             due = _income_tax_after_reductions(branch_person, period)
             raised = at_source > 0
             if raised.any():
                 raised &= _pays_above_basic_rate(
                     branch_person, period, parameters, gross_gift
                 )
-            return due, raised
+            incomes = {
+                name: branch_person(name, period)
+                for name in ("net_income", "adjusted_net_income")
+            }
+            return due, raised, incomes
 
-        due, raised = calculated_tax(person, period, inputs, tax_and_raised_limits)
+        due, raised, incomes = calculated_tax(
+            person, period, inputs, tax_and_raised_limits
+        )
         if (at_source > 0).any():
             # A contribution relieved at source comes off adjusted net income
             # (ITA 2007 s. 58 Step 3), whether or not it raises a limit: FA 2004
             # s. 192(4) asks what is taxed "apart from this section", so before
-            # that. Where it does raise them, it does what a Gift Aid gift does.
+            # that. Where it does raise them, it does so as a Gift Aid gift does.
+            # Hold net income too, which would follow the lower figure.
+            inputs["net_income"] = incomes["net_income"]
+            inputs["adjusted_net_income"] = incomes["adjusted_net_income"] - at_source
             inputs["gift_aid_grossed_up"] = gross_gift + at_source * raised
-            due, _ = calculated_tax(
-                person,
-                period,
-                inputs,
-                partial(tax_and_raised_limits, taken_off=at_source * ~raised),
-            )
+            due, _, _ = calculated_tax(person, period, inputs, tax_and_raised_limits)
         return due
 
     # Take two partners with reports one at a time. Under some reforms, one
