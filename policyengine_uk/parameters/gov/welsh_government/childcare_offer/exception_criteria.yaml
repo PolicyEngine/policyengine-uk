@@ -11,6 +11,7 @@ values:
     - incapacity_benefit  # Incapacity benefit and long term incapacity benefit
     - is_entitled_to_carer_benefit  # Carer's Allowance, including an underlying entitlement
     - receives_uc_carer_element  # The carer element of Universal Credit
+    - sda_pre_overlap  # entitlement before overlapping benefits
     - sda  # Severe disablement allowance
     - esa_contrib  # Employment and support allowance (contribution-based)
     - claimant_or_partner_esa_income  # Employment and support allowance (income-related)

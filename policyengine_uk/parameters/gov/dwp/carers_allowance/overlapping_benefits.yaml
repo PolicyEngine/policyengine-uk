@@ -30,7 +30,8 @@ values:
   2008-10-27:
     - overlapping_state_pension
     - incapacity_benefit
-    - sda
+    # Preserve the unreduced award used before SDA was adjusted (reg. 12).
+    - sda_overlapping_carer_benefits
     - maternity_allowance
     - jsa_contrib
     - esa_contrib
