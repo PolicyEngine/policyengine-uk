@@ -84,17 +84,20 @@ Otherwise the year's assessment inputs are dropped with the rest of its records,
 and a count above zero is refused. A new household or benefit unit ID is enough
 to cause this, even if the person is the same.
 
-`jsa_contrib_reported` isn't one of these inputs. A reset, and a policyengine-core
-file with several years, project it from the first year. So someone who goes back
-to reported awards is paid the first year's report, uprated, and not the one
-stored for the later year. Enter the later year's report after the last uprating.
+A policyengine-core file also keeps each year’s weeks and assessment inputs,
+matched by person ID. The loader continues to keep each year’s payroll tax
+reports. Both a reset and the Core loader project demographic `age` from the
+first year. For assessed JSA they use the age supplied for the year of the
+weeks, stored separately as `jsa_contrib_assessed_age`. Someone aged 24 in
+2025 and 25 in 2026 receives £955.50 for ten weeks in 2026 with no deductions.
+Without a separate award age, the calculation uses the model’s `age`.
 
-A policyengine-core dataset file with several years also keeps each year's
-weeks and other assessment inputs, matched by person ID. The
-loader projects everything else, `age` included, from the first year. Someone
-who is 24 in the first year and 25 in the second is therefore paid the rate for
-under 25 in both. A `UKMultiYearDataset` keeps each year's own ages, unless it is
-reset.
+When the dataset includes `jsa_contrib_use_assessed_award`, a reset and the
+Core loader keep each supplied `jsa_contrib_reported`, including zero.
+A projection leaves a missing report absent so Core can uprate the last
+supplied one. If an older file already stores projected amounts as reports,
+remove those columns for the projected years before resetting it. Otherwise
+the model treats the amounts as supplied.
 
 Leave assessed mode off when any required assessment fact is unknown or
 incomplete. The model does not detect missing monetary facts, infer
