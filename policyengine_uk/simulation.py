@@ -133,6 +133,10 @@ from policyengine_uk.utils.state_pension import (
     has_reformed_pension_type,
     record_split_omissions,
 )
+from policyengine_uk.utils.school_travel import (
+    SCHOOL_TRAVEL_INPUTS,
+    check_school_travel_input,
+)
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
     STUDENT_LOAN_TAKE_UP,
@@ -359,10 +363,25 @@ def _pre_encode_enum_columns(
                 if not isinstance(arr, np.ndarray):
                     arr = np.asarray(arr, dtype=object)
                 if arr.dtype.kind in ("i", "u"):
-                    # Already integer - record possible_values if not yet seen
+                    # Already integer - record possible_values if not yet seen.
+                    # A negative position would decode as a member counted from
+                    # the end of the list.
+                    last = len(var_def.possible_values) - 1
+                    off_list = np.unique(arr[(arr < 0) | (arr > last)])
+                    if len(off_list):
+                        raise ValueError(
+                            f"The {table_name} table for {year} stores "
+                            f"{off_list.tolist()} for {col_name}, whose "
+                            f"positions run from 0 to {last}."
+                        )
                     enum_columns[col_name] = var_def.possible_values
                     continue
-                encoded = var_def.possible_values.encode(arr)
+                if col_name in SCHOOL_TRAVEL_INPUTS:
+                    encoded = check_school_travel_input(var_def, table[col_name])
+                    if (encoded.view(np.ndarray) < 0).any():
+                        raise ValueError(f"Invalid position for {col_name} in {year}.")
+                else:
+                    encoded = var_def.possible_values.encode(arr)
                 table[col_name] = encoded.view(np.ndarray).astype(np.int16)
                 enum_columns[col_name] = var_def.possible_values
         single_year._enum_columns = enum_columns
@@ -941,6 +960,12 @@ class Simulation(CoreSimulation):
         elif variable_name == STUDENT_LOAN_TAKE_UP:
             # Before core stores the values: only booleans and 0 or 1.
             check_boolean_input(variable_name, value)
+        elif variable_name in SCHOOL_TRAVEL_INPUTS:
+            # Before numpy reads a month as its first day, or True as one mile.
+            variable = self.tax_benefit_system.get_variable(
+                variable_name, check_existence=True
+            )
+            value = check_school_travel_input(variable, value)
         # What is set here is supplied, even a value equal to the model's own,
         # so forget the model value (set_model_value) of each period the call
         # stores a value for, and only those. set_model_value records its
