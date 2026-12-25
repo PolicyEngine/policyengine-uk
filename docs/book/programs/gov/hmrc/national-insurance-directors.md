@@ -59,15 +59,16 @@ floating-point representation; this is not a new payroll rounding rule.
 The [Health and Social Care Levy (Repeal) Act 2022][repeal], Schedule
 paragraph 5, sets the two rates.
 The director route uses the existing `ni_class_1_income` earnings definition,
-including its statutory-pay components, and the existing final `ni_liable`
+including its statutory-pay components, and the monthly `ni_class_1_primary_liable`
 age gate. Income-tax and other NI formulas and rates remain unchanged.
 Their outputs need not all be unchanged: the existing Class 4 annual
 maximum uses primary Class 1 contributions, so it can change for a director
 who also has trading profits. That is propagation through the existing cap,
 not a new Class 4 rule or a certification of all mixed-income cases.
 
-No contribution is due on earnings paid before 16 or after State Pension age
-(SSCBA 1992 s. 6(1) and (3)). The model pays a director evenly at month ends and
+No primary Class 1 contribution is due on pay before 16 or after State Pension age
+(SSCBA 1992 s. 6(1) and (3)). Employer liability continues after pension age.
+In the two special-rate years the model assumes equal month-end payments and
 leaves out the paydays outside those ages, as for other employees, but keeps the
 annual thresholds whole. A director paid £30,000 who reaches State Pension age on
 6 October 2022 has £15,000 before then: 12.73% × (£15,000 − £11,908) = £393.61.
@@ -106,6 +107,13 @@ guidance][rates2023] gives the same table:
 | Above £50,270 | 2% |
 
 £30,000 of annual NI earnings produces (£30,000 − £12,570) × 11.5% = £2,004.45.
+
+For a director liable all year, the saving against the model’s ordinary
+12% main rate is at most 0.5% × (£50,270 − £12,570) = £188.50. A director
+who turns 66 on 6 October 2023 has six liable paydays. At £30,000 annual
+pay, employee NI falls from £1,045.80 to £279.45. At £120,000 it rises from
+£2,959.30 to £4,530.10 because £60,000 of liable earnings fills the whole
+main-rate band and leaves £9,730 charged at 2%.
 
 ## What else reads the employee rates
 
