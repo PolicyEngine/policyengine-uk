@@ -11,6 +11,9 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
+    london_applicant_decisions,
+)
 
 
 def working_age_applicant_or_partner(person, period):
@@ -112,13 +115,16 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         person("receives_severe_disability_premium_qualifying_benefit", period)
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
+    applicant_lcw, applicant_support = london_applicant_decisions(
+        benunit, period, parameters
+    )
     head_disabled = head_has(
         person("is_disabled_for_benefits", period)
         | (person("adult_disability_payment", period) > 0)
         | (person("child_disability_payment", period) > 0)
     )
     return (
-        where(head_applies_alone, head_disabled, disability),
+        where(head_applies_alone, head_disabled, disability) & ~applicant_lcw,
         where(
             head_applies_alone,
             head_has(
@@ -128,7 +134,8 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
                 )
             ),
             enhanced,
-        ),
+        )
+        | applicant_support,
         where(head_applies_alone, head_severe, severe),
         ~head_applies_alone & severe_double,
     )

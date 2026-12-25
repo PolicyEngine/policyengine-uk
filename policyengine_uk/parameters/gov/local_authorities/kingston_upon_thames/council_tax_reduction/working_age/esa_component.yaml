@@ -12,9 +12,9 @@ work_related_activity:
     unit: currency-GBP
     period: week
     reference: &sources
-      - title: Kingston upon Thames Council Tax Reduction Scheme 2025-26, Schedule 3 paragraphs 18 to 24
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025-26, Schedule 3 paragraphs 1, 2, 17 and 18 to 24
         href: https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf
-      - title: Kingston upon Thames Council Tax Reduction Scheme 2026-27, Schedule 3 paragraphs 18 to 24
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026-27, Schedule 3 paragraphs 1, 2, 17 and 18 to 24
         href: https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf
 support:
   description: Weekly support component for a qualifying applicant or partner in Kingston upon Thames.
@@ -24,6 +24,50 @@ support:
     2026-04-01: 39.20
   metadata:
     label: Kingston upon Thames Council Tax Reduction support component
+    unit: currency-GBP
+    period: week
+    reference: *sources
+main_phase_single:
+  description: Weekly single or lone-parent main-phase allowance in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 90.50
+    2026-04-01: 90.50
+  metadata:
+    label: Kingston upon Thames CTR single or lone-parent main-phase allowance
+    unit: currency-GBP
+    period: week
+    reference: *sources
+main_phase_couple:
+  description: Weekly couple allowance with an ESA component in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 142.25
+    2026-04-01: 142.25
+  metadata:
+    label: Kingston upon Thames CTR couple allowance with an ESA component
+    unit: currency-GBP
+    period: week
+    reference: *sources
+enhanced_single:
+  description: Weekly single enhanced disability premium for a support decision in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 17.10
+    2026-04-01: 17.10
+  metadata:
+    label: Kingston upon Thames CTR single enhanced disability premium for a support decision
+    unit: currency-GBP
+    period: week
+    reference: *sources
+enhanced_couple:
+  description: Weekly couple enhanced disability premium for a support decision in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 24.50
+    2026-04-01: 24.50
+  metadata:
+    label: Kingston upon Thames CTR couple enhanced disability premium for a support decision
     unit: currency-GBP
     period: week
     reference: *sources
