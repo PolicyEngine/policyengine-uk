@@ -179,15 +179,19 @@ def edit(sim, action, name, row):
         missing = [part for part in (SHARE, ADDON) if recorded(sim, part) is None]
         if len(missing) == 1:
             # Check the invalid intermediate state, then finish removing the pair.
-            # A supplied component is read as it is. A computed dictionary of a
-            # partly calculated pension supplies all three.
+            abolitions = getattr(
+                sim.tax_benefit_system.parameters(d).gov, "abolitions", None
+            )
             if all(recorded(sim, part) is None for part in COMPONENTS) and not getattr(
-                getattr(sim.tax_benefit_system.parameters(d).gov, "abolitions", None),
-                "additional_state_pension",
-                False,
+                abolitions, "additional_state_pension", False
             ):
                 with pytest.raises(ValueError, match=missing[0]):
                     calculate(sim, "new_state_pension", d)
+            else:
+                # A supplied or abolished component sets the split aside, so
+                # nobody has it and its missing part raises no error. A computed
+                # dictionary of a partly calculated pension supplies all three.
+                assert not calculate(sim, "state_pension_uses_split", d).any()
             for part in (SHARE, ADDON):
                 sim.delete_arrays(part, d)
 
