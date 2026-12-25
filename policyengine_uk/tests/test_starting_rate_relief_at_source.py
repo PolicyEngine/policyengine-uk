@@ -142,8 +142,9 @@ def test_a_partners_contribution_does_not_move_a_savers_band():
 
 def test_dividends_still_move_the_allowance_for_the_least_tax():
     """The search shares out the allowance with the same limit: more dividends
-    or interest never lower the bill, and a contribution never saves a basic
-    rate taxpayer more than 20% of itself."""
+    or interest never lower the bill. A contribution up to the wages above the
+    allowance never saves a basic rate taxpayer more than 20% of itself. Above
+    them, someone with dividends keeps the limit as it was (#3346)."""
     rng = np.random.default_rng(12)
     people = [
         {
@@ -156,7 +157,9 @@ def test_dividends_still_move_the_allowance_for_the_least_tax():
     paid = [{**person, AT_SOURCE: 3_600} for person in people]
     before = tax(2026, [[person] for person in people])
     after = tax(2026, [[person] for person in paid])
-    assert (before - after <= 720.01).all()
+    within = np.array([person[WAGES] >= 12_570 + 3_600 for person in people])
+    assert within.sum() > 30
+    assert (before - after <= 720.01)[within].all()
     assert (after <= before + 0.01).all()
 
 
