@@ -31,11 +31,11 @@ class num_relevant_children_for_housing_benefit_childcare(Variable):
         child_or_young_person = person(
             "is_child_or_young_person_for_legacy_benefits", period
         )
-        disabled = (
-            person("is_disabled_for_benefits", period)
-            | person("is_blind", period)
-            | (add(person, period, p.disabled_child_benefits) > 0)
+        disabled = person("is_disabled_for_benefits", period) | person(
+            "is_blind", period
         )
+        for benefit in p.disabled_child_benefits:
+            disabled = disabled | (person(benefit, period) > 0)
         limit = p.child_age_limit
         age_limit = where(disabled, limit.disabled, limit.standard)
         return benunit.sum(child_or_young_person & (person("age", period) < age_limit))

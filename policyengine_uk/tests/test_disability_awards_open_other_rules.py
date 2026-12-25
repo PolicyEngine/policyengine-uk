@@ -408,3 +408,53 @@ def test_an_award_raises_housing_benefits_childcare_age_limit(year):
         "num_relevant_children_for_housing_benefit_childcare", year
     )
     assert list(result) == ([1] * 4 + [0, 1, 1, 1] + [0] * 4) * len(REGIONS)
+
+
+def test_limited_capability_for_work_rules_the_premium_out():
+    """SI 2006/213 Sch 3 para 13(9) bars the claimant, so a couple can claim
+    through a partner without limited capability (para 12(b)(ii))."""
+    adult = {"age": 40, "is_claimant_or_partner": True}
+    pip = {**adult, "pip_m_category": "STANDARD"}
+    esa = {"esa_contrib_reported": 4_000}
+    credits = {"receives_limited_capability_for_work_credits": True}
+    families = [
+        ([pip], 1),
+        ([{**pip, **esa}], 0),
+        ([{**pip, "esa_income_reported": 4_000}], 0),
+        ([{**pip, **credits}], 0),
+        ([{**pip, "esa_contrib_reported": 0}], 1),
+        ([{**pip, **esa}, adult], 1),
+        ([{**pip, **esa}, {**adult, **esa}], 0),
+        # The generic disability input still counts.
+        ([{**pip, **esa, "is_disabled_for_benefits": True}], 1),
+    ]
+    simulation = simulate([(members, "LONDON") for members, _ in families], 2024)
+    counted = simulation.calculate(
+        "num_disabled_claimants_or_partners_for_legacy_benefits", 2024
+    )
+    assert counted.tolist() == [expected for _, expected in families]
+
+
+def test_a_neighbours_allowance_does_not_rule_the_premium_out():
+    pip = {"age": 40, "pip_m_category": "STANDARD"}
+    families = [
+        ([pip], "LONDON"),
+        ([{**pip, "esa_contrib_reported": 4_000}], "LONDON"),
+    ]
+    simulation = simulate(families, 2024, one_household=True)
+    premium = simulation.calculate("disability_premium", 2024)
+    assert (premium > 0).tolist() == [True, False]
+
+
+def test_a_negative_award_does_not_cancel_a_childs_other_award():
+    disabled = {"child_disability_payment": 1_000, "dla": -2_000}
+    simulation = simulate(
+        [
+            ([PARENT, child(**disabled)], "SCOTLAND"),
+            ([PARENT, child(16, **disabled)], "SCOTLAND"),
+        ],
+        2024,
+    )
+    lower = simulation.calculate("uc_individual_disabled_child_element", 2024)
+    assert lower[1] == pytest.approx(LOWER[2024] * 12, abs=0.02)
+    assert simulation.calculate("tax_free_childcare_child_age_eligible", 2024)[3]

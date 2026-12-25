@@ -6,11 +6,10 @@ def is_disabled_child_for_tax_free_childcare(person, period, parameters):
 
     The model also accepts the generic disability input."""
     benefits = parameters(period).gov.hmrc.tax_free_childcare.disabled_child_benefits
-    return (
-        person("is_disabled_for_benefits", period)
-        | person("is_blind", period)
-        | (add(person, period, benefits) > 0)
-    )
+    disabled = person("is_disabled_for_benefits", period) | person("is_blind", period)
+    for benefit in benefits:
+        disabled = disabled | (person(benefit, period) > 0)
+    return disabled
 
 
 class tax_free_childcare_child_age_eligible(Variable):

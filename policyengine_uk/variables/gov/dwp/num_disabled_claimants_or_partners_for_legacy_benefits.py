@@ -11,13 +11,31 @@ def has_award_for_legacy_disability_premium(person, period, parameters):
     return qualifying_award
 
 
+def limited_capability_rules_out_disability_premium(person, period):
+    """Whether limited capability for work rules the premium out for a
+    member's family.
+
+    A claimant who has, or is treated as having, limited capability for work is
+    not entitled to it (SI 2006/213 Sch 3 para 13(9)). An employment and
+    support allowance award, or credits for limited capability, show that. The
+    bar is on the claimant, and a partner's award can give the premium (para
+    12(b)(ii)), so a couple can claim through a member without limited
+    capability: only where neither is without it is the premium ruled out."""
+    claimant = person("is_claimant_or_partner", period)
+    limited_capability = person("has_own_esa_award", period) | person(
+        "receives_limited_capability_for_work_credits", period
+    )
+    return ~person.benunit.any(claimant & ~limited_capability)
+
+
 def meets_legacy_disability_premium_condition(person, period, parameters):
     """Identify the member whose disability qualifies the family for the premium.
 
     A person under the qualifying age for State Pension Credit qualifies with
     a listed benefit or blindness, whether or not the generic disability input
-    is set. The generic input and the two Scottish payments still count at any
-    age, in every scheme. Housing Benefit has an age limit for them too, but
+    is set, unless limited capability for work rules the premium out. The generic
+    input and the two Scottish payments still count at any age and whatever the
+    capability for work, in every scheme. Housing Benefit has an age limit for them too, but
     Scotland's Council Tax Reduction, which shares this test, dropped its age
     limit for the enhanced premium in June 2022 (S.S.I. 2022/161), so a limit
     here needs a separate test for each scheme."""
@@ -29,6 +47,7 @@ def meets_legacy_disability_premium_condition(person, period, parameters):
         | (
             has_award_for_legacy_disability_premium(person, period, parameters)
             & under_age
+            & ~limited_capability_rules_out_disability_premium(person, period)
         )
     )
 
@@ -41,9 +60,10 @@ class num_disabled_claimants_or_partners_for_legacy_benefits(Variable):
         "Claimants and partners satisfying the model's disability indicator "
         "or receiving a benefit that qualifies for the disability premium "
         "(gov.dwp.disability_premia.disability_qualifying_benefits). "
-        "The count is restricted to claimants and partners. The model does "
-        "not test whether a claimant is treated as having limited capability "
-        "for work, which rules the premium out."
+        "The count is restricted to claimants and partners. Limited capability "
+        "for work, shown by an employment and support allowance award or "
+        "credits, rules the premium out for those benefits, but not for the "
+        "disability indicator or the two Scottish payments."
     )
     definition_period = YEAR
     reference = (
