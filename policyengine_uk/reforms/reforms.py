@@ -1,4 +1,7 @@
-from .cps.marriage_tax_reforms import create_period_aware_marriage_tax_reform
+from .cps.marriage_tax_reforms import (
+    create_period_aware_expanded_ma_reform,
+    create_period_aware_marriage_neutral_reform,
+)
 from .conservatives.household_based_hitc import (
     create_period_aware_household_hitc_reform,
 )
@@ -12,22 +15,67 @@ from .scotland.scottish_child_payment_reform import (
 from policyengine_core.model_api import *
 from policyengine_core import periods
 
+from policyengine_uk.utils.dated_reforms import apply_legacy_overrides
 
-def create_structural_reforms_from_parameters(parameters, period):
+
+# The reforms that choose their formula in each year, by the parameter that
+# switches each one on, in the order they apply. The expanded Marriage
+# Allowance has two switches.
+PERIOD_AWARE_REFORMS = {
+    "gov.contrib.cps.marriage_tax_reforms.expanded_ma.remove_income_condition": (
+        create_period_aware_expanded_ma_reform
+    ),
+    "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax": (
+        create_period_aware_marriage_neutral_reform
+    ),
+    "gov.contrib.conservatives.cb_hitc_household": (
+        create_period_aware_household_hitc_reform
+    ),
+    "gov.contrib.scotland.scottish_child_payment.in_effect": (
+        create_period_aware_scottish_child_payment_reform
+    ),
+}
+SWITCHES = (
+    *PERIOD_AWARE_REFORMS,
+    "gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate",
+)
+
+
+def switched_on_reforms(parameters, period, pending=()):
+    """The ``PERIOD_AWARE_REFORMS`` the parameters switch on at any date.
+
+    ``pending`` holds the overrides a scenario has still to make to these
+    parameters, such as a reform dictionary's ``"2027-01-01"`` key. They count
+    as made, and ``parameters`` itself is not changed.
+    """
+    pending = [override for override in pending if override.path in SWITCHES]
+    if pending:
+        parameters = parameters.clone()
+        apply_legacy_overrides(parameters, pending)
+    reforms = {
+        switch: create(parameters, period)
+        for switch, create in PERIOD_AWARE_REFORMS.items()
+    }
+    return {switch: reform for switch, reform in reforms.items() if reform is not None}
+
+
+def create_structural_reforms_from_parameters(parameters, period, pending=()):
     period = periods.period(period)
-    reforms = [
-        create_period_aware_marriage_tax_reform(parameters, period),
-        create_period_aware_household_hitc_reform(parameters, period),
-        # disable_simulated_benefits and adjust_budgets set inputs as the
-        # simulation is built. The other reforms choose their formula in each
-        # year.
+    period_aware = switched_on_reforms(parameters, period, pending)
+    # These two set inputs as the simulation is built, from the parameters as
+    # they are then.
+    input_setting = (
         disable_simulated_benefits(parameters, period),
         adjust_budgets(parameters, period),
-        create_period_aware_scottish_child_payment_reform(parameters, period),
+    )
+    reforms = [
+        *period_aware.values(),
+        *(reform for reform in input_setting if reform is not None),
     ]
-    reforms = tuple(filter(lambda x: x is not None, reforms))
 
     class combined_reform(Reform):
+        installed = frozenset(period_aware)
+
         def apply(self):
             for reform in reforms:
                 reform.apply(self)
@@ -67,6 +115,31 @@ def parameter_ever_true(parameters, path):
     return finite_parameter_activation(
         [parameters.get_child(path)], lambda values: bool(values[0])
     )
+
+
+def period_aware_formula(original, replacement, active):
+    """A formula that uses ``replacement`` in the years ``active`` allows, and
+    ``original`` in the others."""
+
+    def selected_definition(root, period):
+        return replacement if active(root, period) else original
+
+    def formula(population, period, parameters):
+        simulation = population.simulation
+        root = simulation.tax_benefit_system.parameters
+        selected = selected_definition(root, period)
+        if selected.is_neutralized:
+            return simulation.get_holder(selected.name).default_array()
+        selected_formula = selected.get_formula(period)
+        if selected_formula is None:
+            return simulation._run_formula(selected, population, period)
+        if selected_formula.__code__.co_argcount == 2:
+            return selected_formula(population, period)
+        return selected_formula(population, period, parameters)
+
+    formula._period_aware_definition = selected_definition
+    formula._period_aware_parts = (original, replacement, active)
+    return formula
 
 
 def apply_period_aware_reform(system, reform, names, active):
@@ -114,24 +187,6 @@ def apply_period_aware_reform(system, reform, names, active):
         replacement = system.variables[name].clone()
         routed = replacement.clone()
 
-        def route(original, replacement):
-            def selected_definition(root, period):
-                return replacement if active(root, period) else original
-
-            def formula(population, period, parameters):
-                simulation = population.simulation
-                root = simulation.tax_benefit_system.parameters
-                selected = selected_definition(root, period)
-                selected_formula = selected.get_formula(period)
-                if selected_formula is None:
-                    return simulation._run_formula(selected, population, period)
-                if selected_formula.__code__.co_argcount == 2:
-                    return selected_formula(population, period)
-                return selected_formula(population, period, parameters)
-
-            formula._period_aware_definition = selected_definition
-            return formula
-
         starts = set(original.formulas) | set(replacement.formulas)
         if any(
             variable.adds or variable.subtracts for variable in (original, replacement)
@@ -142,5 +197,74 @@ def apply_period_aware_reform(system, reform, names, active):
         routed.formulas.clear()
         routed.adds = None
         routed.subtracts = None
-        routed.formulas[min(starts)] = route(original, replacement)
+        routed.formulas[min(starts)] = period_aware_formula(
+            original, replacement, active
+        )
         system.variables[name] = routed
+
+
+def on_new_definition(variable, old, new):
+    """``variable``, an update of ``old``, as the same update of ``new``.
+
+    An update that states no formula, ``adds`` or ``subtracts`` for some or
+    all dates keeps those of the variable it updates (``update_variable``).
+    Those it kept from ``old`` are replaced by those of ``new``, and those it
+    states itself stay.
+    """
+    if new is old:
+        return variable
+    stated = {
+        start: formula
+        for start, formula in variable.formulas.items()
+        if old.formulas.get(start) is not formula
+    }
+    first = min(stated, default=None)
+    kept = {
+        start: formula
+        for start, formula in new.formulas.items()
+        if first is None or start < first
+    }
+    variable = variable.clone()
+    variable.formulas.clear()
+    variable.formulas.update({**kept, **stated})
+    for key in ("adds", "subtracts"):
+        if getattr(variable, key) is getattr(old, key):
+            setattr(variable, key, getattr(new, key))
+    return variable
+
+
+def use_restated_sums(variables):
+    """Give a sum that a later update states to the definitions it updates.
+
+    A reform class that states ``adds`` or ``subtracts`` for a variable with a
+    ``period_aware_formula`` inherits that formula, and Core runs a formula in
+    place of a sum. So the sum is passed on to the original and the
+    replacement: each uses it, unless it has a formula of its own.
+    """
+
+    def with_sum(definition, stated):
+        definition = definition.clone()
+        for key, value in stated.items():
+            setattr(definition, key, value)
+        return definition
+
+    for variable in variables.values():
+        stated = {
+            key: getattr(variable, key)
+            for key in ("adds", "subtracts")
+            if getattr(variable, key) is not None
+        }
+        if not stated:
+            continue
+        routed = {
+            start: formula._period_aware_parts
+            for start, formula in variable.formulas.items()
+            if hasattr(formula, "_period_aware_parts")
+        }
+        if not routed:
+            continue
+        for start, (original, replacement, active) in routed.items():
+            variable.formulas[start] = period_aware_formula(
+                with_sum(original, stated), with_sum(replacement, stated), active
+            )
+        variable.adds = variable.subtracts = None
