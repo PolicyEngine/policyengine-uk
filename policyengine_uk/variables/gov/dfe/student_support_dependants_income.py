@@ -25,20 +25,14 @@ class student_support_dependants_income(Variable):
     )
 
     def formula(person, period, parameters):
-        # Reg 42(2): a child's net income is after Income Tax and National
-        # Insurance. Add the exact pence that the stored amounts stand for.
-        child_net_income = max_(
-            0,
-            exact_amount(person("net_income", period))
-            - exact_amount(person("income_tax", period))
-            - exact_amount(person("national_insurance", period)),
-        )
         claimant_or_partner = person("student_support_is_claimant_or_partner", period)
         is_child = (
             person("is_dependent_child_for_student_support", period)
             & ~claimant_or_partner
         )
-        child_income = child_net_income * is_child
+        child_income = where(
+            is_child, exact_amount(person("student_support_child_net_income", period)), 0
+        )
         # A student living with their parents has brothers and sisters there, not
         # children.
         children_income = where(

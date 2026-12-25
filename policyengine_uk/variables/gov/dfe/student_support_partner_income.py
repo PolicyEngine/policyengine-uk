@@ -28,8 +28,7 @@ class student_support_partner_income(Variable):
         # Add the exact pence that the stored 32-bit amounts stand for.
         residual_income = max_(
             0,
-            exact_amount(person("net_income_before_trade_loss_relief", period))
-            - exact_amount(person("pension_contributions_relief", period))
+            exact_amount(person("student_support_residual_income", period))
             - p.student_support_contribution.child_deduction
             * person("maintenance_loan_in_higher_education", period),
         )

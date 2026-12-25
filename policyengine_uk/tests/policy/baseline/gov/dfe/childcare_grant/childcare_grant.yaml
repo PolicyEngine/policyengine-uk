@@ -81,8 +81,11 @@
   output:
     childcare_grant: [17_796.48, 0, 0]
 
-- name: Childcare Grant income limit is strict for one child
+# Reg. 47(2C): the grant is nil only when dependants' income exceeds the
+# limit. At the limit, £10,380.24 - (£20,107.23 - £9,727) leaves £0.01.
+- name: Childcare Grant leaves one penny at the income limit for one child
   period: 2025
+  absolute_error_margin: 0.001
   input:
     people:
       student:
@@ -91,6 +94,30 @@
         current_education: TERTIARY
         childcare_grant_full_time_student: true
         childcare_grant_household_income: 20_107.23
+      child:
+        age: 2
+        childcare_expenses: 5_000
+    benunits:
+      benunit:
+        members: ["student", "child"]
+    households:
+      household:
+        members: ["student", "child"]
+        country: ENGLAND
+  output:
+    childcare_grant_eligible: [true, false]
+    childcare_grant: [0.01, 0]
+
+- name: Childcare Grant is nil one penny above the income limit for one child
+  period: 2025
+  input:
+    people:
+      student:
+        age: 19
+        is_parent: true
+        current_education: TERTIARY
+        childcare_grant_full_time_student: true
+        childcare_grant_household_income: 20_107.24
       child:
         age: 2
         childcare_expenses: 5_000
@@ -294,7 +321,7 @@
     childcare_grant_eligible: [false, false]
     childcare_grant: [0, 0]
 
-- name: Childcare Grant excludes nanny-provided care from 2026 onward
+- name: Childcare Grant excludes nanny-provided care in 2026/27 by default
   period: 2026
   input:
     people:
