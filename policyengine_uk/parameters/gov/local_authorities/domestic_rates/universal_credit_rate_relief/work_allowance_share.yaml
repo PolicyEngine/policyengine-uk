@@ -1,0 +1,10 @@
+description: Share of the Universal Credit work allowance that Rate Relief takes off net earnings in Northern Ireland.
+values:
+  2017-09-27: 0.5
+metadata:
+  label: Rate Relief share of the work allowance
+  unit: /1
+  period: year
+  reference:
+    - title: The Rate Relief Regulations (Northern Ireland) 2017, regulation 10(7)(a)(i)
+      href: https://www.legislation.gov.uk/nisr/2017/184/regulation/10

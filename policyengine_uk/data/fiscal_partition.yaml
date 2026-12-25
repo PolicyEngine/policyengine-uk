@@ -135,8 +135,6 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
-      gov.contrib.abolish_domestic_rates:
-        - domestic_rates
   household_tax:
     label: Taxes borne by the household
     description: >-
@@ -149,8 +147,6 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
-      gov.contrib.abolish_domestic_rates:
-        - domestic_rates
   pre_budget_change_household_tax:
     label: Taxes borne by the household, pre-budget-change definition
     description: >-
@@ -162,8 +158,6 @@ totals:
     dropped_when:
       gov.contrib.abolish_council_tax:
         - council_tax
-      gov.contrib.abolish_domestic_rates:
-        - domestic_rates
 
   gov_spending:
     label: Government spending in respect of the household
@@ -507,7 +501,7 @@ tax_heads:
     zero_at_baseline: expected
   - id: domestic_rates
     label: Northern Ireland domestic rates
-    variable: domestic_rates
+    variable: domestic_rates_payable
     entity: household
     obr_line: Council tax
     obr_table_3_1: null
@@ -544,11 +538,19 @@ tax_heads:
       £0.89bn of LPS domestic
       rates paid in 2024-25. policyengine-uk-data issue 520 tracks the level
       and the data build's obr/domestic_rates target, which it reads from the
-      Table 4.1 line alone. Measured 2026-10-25.
+      Table 4.1 line alone. Measured 2026-10-25, on
+      the bill before the reliefs the head now takes off.
     report_group: local_taxes
     payer: household
     totals: [gov_tax, household_tax, pre_budget_change_household_tax]
     sign: nonnegative
+    reads:
+      - head: nics_individual
+        route: domestic_rates_payable -> domestic_rates_less_reliefs -> universal_credit_rate_relief -> uc_earned_income_before_work_allowance -> national_insurance
+        why: Rate Relief is a means test on Universal Credit's net earnings, which deduct National Insurance
+      - head: council_tax
+        route: domestic_rates_payable -> domestic_rates_less_reliefs -> council_tax_reduction -> council_tax_benefit -> council_tax
+        why: relief stops where the support a Northern Ireland household reports has met the bill; no Northern Ireland household pays council tax
   - id: business_rates
     label: Business rates
     variable: business_rates
@@ -840,8 +842,9 @@ overlap_guards:
     kind: geographic_exclusivity
     heads: [council_tax, domestic_rates]
     property: >-
-      No household has both. Both are inputs, so this is a property of the
-      data, checked on the certified dataset.
+      No household has both. council_tax and the bill behind
+      domestic_rates_payable (domestic_rates) are inputs, so this is a
+      property of the data, checked on the certified dataset.
   - id: vat_level_and_change
     kind: level_and_change
     heads: [vat, vat_change]
