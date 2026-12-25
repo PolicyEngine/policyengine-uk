@@ -22,13 +22,9 @@ def esa_decisions(person, period):
     converted = person("has_converted_esa_award", period)
     current = (person("esa_contrib", period) > 0) | converted
     work = work_given & person("uc_limited_capability_for_work", period)
-    # A negative WRA answer alone leaves a current award in the work group.
-    work = work | (current & wra_given & (not work_given))
-    use_component = entered("esa_includes_support_component") or not (
-        work_given or wra_given
-    )
+    typed = entered("esa_includes_support_component")
     support = (wra_given & person("uc_limited_capability_for_WRA", period)) | (
-        current & use_component & person("esa_includes_support_component", period)
+        current & person("esa_includes_support_component", period) & (typed | ~work)
     )
     return work | support | converted, support
 
