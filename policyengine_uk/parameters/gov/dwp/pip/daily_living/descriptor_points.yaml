@@ -1,0 +1,370 @@
+description: The points that each daily living descriptor scores in the Personal Independence Payment assessment.
+metadata:
+  label: PIP daily living descriptor points
+  unit: integer
+  propagate_metadata_to_children: true
+  reference:
+    - title: Social Security (Personal Independence Payment) Regulations 2013, Schedule 1 Part 2
+      href: https://www.legislation.gov.uk/uksi/2013/377/schedule/1
+    - title: Social Security (Personal Independence Payment) Regulations 2013, reg. 5(2)
+      href: https://www.legislation.gov.uk/uksi/2013/377/regulation/5
+preparing_food:
+  metadata:
+    label: PIP points for preparing food
+  A:
+    description: "PIP points for preparing food, descriptor a: prepares and cooks a simple meal unaided."
+    metadata:
+      label: PIP points for preparing food, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for preparing food, descriptor b: needs an aid or appliance to prepare or cook a simple meal."
+    metadata:
+      label: PIP points for preparing food, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for preparing food, descriptor c: can cook a simple meal with a microwave but not a conventional cooker."
+    metadata:
+      label: PIP points for preparing food, descriptor c
+    values:
+      2013-04-08: 2
+  D:
+    description: "PIP points for preparing food, descriptor d: needs prompting to prepare or cook a simple meal."
+    metadata:
+      label: PIP points for preparing food, descriptor d
+    values:
+      2013-04-08: 2
+  E:
+    description: "PIP points for preparing food, descriptor e: needs supervision or assistance to prepare or cook a simple meal."
+    metadata:
+      label: PIP points for preparing food, descriptor e
+    values:
+      2013-04-08: 4
+  F:
+    description: "PIP points for preparing food, descriptor f: cannot prepare and cook food."
+    metadata:
+      label: PIP points for preparing food, descriptor f
+    values:
+      2013-04-08: 8
+taking_nutrition:
+  metadata:
+    label: PIP points for taking nutrition
+  A:
+    description: "PIP points for taking nutrition, descriptor a: takes nutrition unaided."
+    metadata:
+      label: PIP points for taking nutrition, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for taking nutrition, descriptor b: needs an aid or appliance or supervision to take nutrition, or assistance to cut up food."
+    metadata:
+      label: PIP points for taking nutrition, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for taking nutrition, descriptor c: needs a therapeutic source, such as tube feeding, to take nutrition."
+    metadata:
+      label: PIP points for taking nutrition, descriptor c
+    values:
+      2013-04-08: 2
+  D:
+    description: "PIP points for taking nutrition, descriptor d: needs prompting to take nutrition."
+    metadata:
+      label: PIP points for taking nutrition, descriptor d
+    values:
+      2013-04-08: 4
+  E:
+    description: "PIP points for taking nutrition, descriptor e: needs assistance to manage a therapeutic source."
+    metadata:
+      label: PIP points for taking nutrition, descriptor e
+    values:
+      2013-04-08: 6
+  F:
+    description: "PIP points for taking nutrition, descriptor f: needs another person to convey food and drink to their mouth."
+    metadata:
+      label: PIP points for taking nutrition, descriptor f
+    values:
+      2013-04-08: 10
+managing_therapy:
+  metadata:
+    label: PIP points for managing therapy or monitoring a health condition
+  A:
+    description: "PIP points for managing therapy or monitoring a health condition, descriptor a: has no medication, therapy or condition to manage, or manages it unaided."
+    metadata:
+      label: PIP points for managing therapy or monitoring a health condition, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for managing therapy or monitoring a health condition, descriptor b: needs an aid or appliance to manage medication, or help to manage medication or monitor a health condition."
+    metadata:
+      label: PIP points for managing therapy or monitoring a health condition, descriptor b
+    values:
+      2013-04-08: 1
+  C:
+    description: "PIP points for managing therapy or monitoring a health condition, descriptor c: needs help with therapy that takes up to 3.5 hours a week."
+    metadata:
+      label: PIP points for managing therapy or monitoring a health condition, descriptor c
+    values:
+      2013-04-08: 2
+  D:
+    description: "PIP points for managing therapy or monitoring a health condition, descriptor d: needs help with therapy that takes over 3.5 and up to 7 hours a week."
+    metadata:
+      label: PIP points for managing therapy or monitoring a health condition, descriptor d
+    values:
+      2013-04-08: 4
+  E:
+    description: "PIP points for managing therapy or monitoring a health condition, descriptor e: needs help with therapy that takes over 7 and up to 14 hours a week."
+    metadata:
+      label: PIP points for managing therapy or monitoring a health condition, descriptor e
+    values:
+      2013-04-08: 6
+  F:
+    description: "PIP points for managing therapy or monitoring a health condition, descriptor f: needs help with therapy that takes over 14 hours a week."
+    metadata:
+      label: PIP points for managing therapy or monitoring a health condition, descriptor f
+    values:
+      2013-04-08: 8
+washing_and_bathing:
+  metadata:
+    label: PIP points for washing and bathing
+  A:
+    description: "PIP points for washing and bathing, descriptor a: washes and bathes unaided."
+    metadata:
+      label: PIP points for washing and bathing, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for washing and bathing, descriptor b: needs an aid or appliance to wash or bathe."
+    metadata:
+      label: PIP points for washing and bathing, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for washing and bathing, descriptor c: needs supervision or prompting to wash or bathe."
+    metadata:
+      label: PIP points for washing and bathing, descriptor c
+    values:
+      2013-04-08: 2
+  D:
+    description: "PIP points for washing and bathing, descriptor d: needs assistance to wash their hair or their body below the waist."
+    metadata:
+      label: PIP points for washing and bathing, descriptor d
+    values:
+      2013-04-08: 2
+  E:
+    description: "PIP points for washing and bathing, descriptor e: needs assistance to get in or out of a bath or shower."
+    metadata:
+      label: PIP points for washing and bathing, descriptor e
+    values:
+      2013-04-08: 3
+  F:
+    description: "PIP points for washing and bathing, descriptor f: needs assistance to wash their body between the shoulders and waist."
+    metadata:
+      label: PIP points for washing and bathing, descriptor f
+    values:
+      2013-04-08: 4
+  G:
+    description: "PIP points for washing and bathing, descriptor g: needs another person to wash their entire body."
+    metadata:
+      label: PIP points for washing and bathing, descriptor g
+    values:
+      2013-04-08: 8
+managing_toilet_needs:
+  metadata:
+    label: PIP points for managing toilet needs or incontinence
+  A:
+    description: "PIP points for managing toilet needs or incontinence, descriptor a: manages toilet needs or incontinence unaided."
+    metadata:
+      label: PIP points for managing toilet needs or incontinence, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for managing toilet needs or incontinence, descriptor b: needs an aid or appliance to manage toilet needs or incontinence."
+    metadata:
+      label: PIP points for managing toilet needs or incontinence, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for managing toilet needs or incontinence, descriptor c: needs supervision or prompting to manage toilet needs."
+    metadata:
+      label: PIP points for managing toilet needs or incontinence, descriptor c
+    values:
+      2013-04-08: 2
+  D:
+    description: "PIP points for managing toilet needs or incontinence, descriptor d: needs assistance to manage toilet needs."
+    metadata:
+      label: PIP points for managing toilet needs or incontinence, descriptor d
+    values:
+      2013-04-08: 4
+  E:
+    description: "PIP points for managing toilet needs or incontinence, descriptor e: needs assistance to manage incontinence of the bladder or the bowel."
+    metadata:
+      label: PIP points for managing toilet needs or incontinence, descriptor e
+    values:
+      2013-04-08: 6
+  F:
+    description: "PIP points for managing toilet needs or incontinence, descriptor f: needs assistance to manage incontinence of both the bladder and the bowel."
+    metadata:
+      label: PIP points for managing toilet needs or incontinence, descriptor f
+    values:
+      2013-04-08: 8
+dressing_and_undressing:
+  metadata:
+    label: PIP points for dressing and undressing
+  A:
+    description: "PIP points for dressing and undressing, descriptor a: dresses and undresses unaided."
+    metadata:
+      label: PIP points for dressing and undressing, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for dressing and undressing, descriptor b: needs an aid or appliance to dress or undress."
+    metadata:
+      label: PIP points for dressing and undressing, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for dressing and undressing, descriptor c: needs prompting to dress, undress or know when to stay clothed, or prompting or assistance to choose suitable clothing."
+    metadata:
+      label: PIP points for dressing and undressing, descriptor c
+    values:
+      2013-04-08: 2
+  D:
+    description: "PIP points for dressing and undressing, descriptor d: needs assistance to dress or undress their lower body."
+    metadata:
+      label: PIP points for dressing and undressing, descriptor d
+    values:
+      2013-04-08: 2
+  E:
+    description: "PIP points for dressing and undressing, descriptor e: needs assistance to dress or undress their upper body."
+    metadata:
+      label: PIP points for dressing and undressing, descriptor e
+    values:
+      2013-04-08: 4
+  F:
+    description: "PIP points for dressing and undressing, descriptor f: cannot dress or undress at all."
+    metadata:
+      label: PIP points for dressing and undressing, descriptor f
+    values:
+      2013-04-08: 8
+communicating_verbally:
+  metadata:
+    label: PIP points for communicating verbally
+  A:
+    description: "PIP points for communicating verbally, descriptor a: expresses and understands verbal information unaided."
+    metadata:
+      label: PIP points for communicating verbally, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for communicating verbally, descriptor b: needs an aid or appliance to speak or hear."
+    metadata:
+      label: PIP points for communicating verbally, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for communicating verbally, descriptor c: needs communication support to express or understand complex verbal information."
+    metadata:
+      label: PIP points for communicating verbally, descriptor c
+    values:
+      2013-04-08: 4
+  D:
+    description: "PIP points for communicating verbally, descriptor d: needs communication support to express or understand basic verbal information."
+    metadata:
+      label: PIP points for communicating verbally, descriptor d
+    values:
+      2013-04-08: 8
+  E:
+    description: "PIP points for communicating verbally, descriptor e: cannot express or understand verbal information even with communication support."
+    metadata:
+      label: PIP points for communicating verbally, descriptor e
+    values:
+      2013-04-08: 12
+reading_and_understanding:
+  metadata:
+    label: PIP points for reading and understanding signs, symbols and words
+  A:
+    description: "PIP points for reading and understanding signs, symbols and words, descriptor a: reads and understands written information unaided or with glasses or contact lenses."
+    metadata:
+      label: PIP points for reading and understanding signs, symbols and words, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for reading and understanding signs, symbols and words, descriptor b: needs an aid or appliance other than glasses or contact lenses to read or understand written information."
+    metadata:
+      label: PIP points for reading and understanding signs, symbols and words, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for reading and understanding signs, symbols and words, descriptor c: needs prompting to read or understand complex written information."
+    metadata:
+      label: PIP points for reading and understanding signs, symbols and words, descriptor c
+    values:
+      2013-04-08: 2
+  D:
+    description: "PIP points for reading and understanding signs, symbols and words, descriptor d: needs prompting to read or understand basic written information."
+    metadata:
+      label: PIP points for reading and understanding signs, symbols and words, descriptor d
+    values:
+      2013-04-08: 4
+  E:
+    description: "PIP points for reading and understanding signs, symbols and words, descriptor e: cannot read or understand signs, symbols or words at all."
+    metadata:
+      label: PIP points for reading and understanding signs, symbols and words, descriptor e
+    values:
+      2013-04-08: 8
+engaging_with_people:
+  metadata:
+    label: PIP points for engaging with other people face to face
+  A:
+    description: "PIP points for engaging with other people face to face, descriptor a: engages with other people unaided."
+    metadata:
+      label: PIP points for engaging with other people face to face, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for engaging with other people face to face, descriptor b: needs prompting to engage with other people."
+    metadata:
+      label: PIP points for engaging with other people face to face, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for engaging with other people face to face, descriptor c: needs social support to engage with other people."
+    metadata:
+      label: PIP points for engaging with other people face to face, descriptor c
+    values:
+      2013-04-08: 4
+  D:
+    description: "PIP points for engaging with other people face to face, descriptor d: cannot engage with other people because of overwhelming psychological distress or a substantial risk of harm."
+    metadata:
+      label: PIP points for engaging with other people face to face, descriptor d
+    values:
+      2013-04-08: 8
+making_budgeting_decisions:
+  metadata:
+    label: PIP points for making budgeting decisions
+  A:
+    description: "PIP points for making budgeting decisions, descriptor a: manages complex budgeting decisions unaided."
+    metadata:
+      label: PIP points for making budgeting decisions, descriptor a
+    values:
+      2013-04-08: 0
+  B:
+    description: "PIP points for making budgeting decisions, descriptor b: needs prompting or assistance to make complex budgeting decisions."
+    metadata:
+      label: PIP points for making budgeting decisions, descriptor b
+    values:
+      2013-04-08: 2
+  C:
+    description: "PIP points for making budgeting decisions, descriptor c: needs prompting or assistance to make simple budgeting decisions."
+    metadata:
+      label: PIP points for making budgeting decisions, descriptor c
+    values:
+      2013-04-08: 4
+  D:
+    description: "PIP points for making budgeting decisions, descriptor d: cannot make any budgeting decisions at all."
+    metadata:
+      label: PIP points for making budgeting decisions, descriptor d
+    values:
+      2013-04-08: 6

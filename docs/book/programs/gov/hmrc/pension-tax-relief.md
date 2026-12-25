@@ -34,6 +34,13 @@ by their pension contributions, up to the annual limit for relief in
 - and only for people under `gov.hmrc.pensions.pension_contributions_relief_age_limit`
   (75).
 
+A net pay arrangement gives little or no relief to someone with little or no
+tax to save. From 2024-25 HMRC pays them the difference from relief at source
+(`low_earners_pension_payment`;
+[Finance Act 2004 s. 193A](https://www.legislation.gov.uk/ukpga/2004/12/section/193A)):
+on wages of £12,000 and £600 paid in, £600 × 20% = £120. It is a payment and
+not a deduction, so it doesn't change taxable income.
+
 So someone with no earnings who makes a £3,600 gross contribution to a
 personal pension gets a £3,600 `pension_contributions_relief`, while the same
 payment as an employee contribution gets none. That £3,600 is the deduction

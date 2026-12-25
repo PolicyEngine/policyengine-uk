@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_childcare_charges import uc_childcare_charges
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_maximum_childcare_element_amount import (
     uc_childcare_limit_by_assessment_period,
 )
@@ -34,23 +35,28 @@ class uc_childcare_element(Variable):
     label = "Universal Credit childcare element"
     documentation = (
         "The share of childcare charges that regulation 34 pays, up to the "
-        "maximum amount in regulation 36. The year's charges are spread "
-        "evenly, so in 2023-24, when the maximum rose on 28 June, each "
-        "assessment period's share meets its own limit."
+        "maximum amount in regulation 36. Only charges for a child the "
+        "claimants are responsible for count, until the 1 September after the "
+        "child's 16th birthday, and those entered for a claimant or partner. A "
+        "foster child's don't. The year's charges are spread evenly, so in "
+        "2023-24, when the maximum rose on 28 June, each assessment period's "
+        "share meets its own limit."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/33",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/34",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/36",
+        "https://www.legislation.gov.uk/uksi/2013/376/regulation/4",
         "https://www.legislation.gov.uk/uksi/2023/593/made",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/34",
     )
     defined_for = "uc_childcare_element_claimed"
 
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.universal_credit.elements.childcare
-        expenses = max_(benunit.members("childcare_expenses", period), 0)
-        covered_expenses = benunit.sum(expenses) * p.coverage_rate
+        covered_expenses = uc_childcare_charges(benunit, period) * p.coverage_rate
         max_childcare = benunit("uc_maximum_childcare_element_amount", period)
         periods = uc_childcare_element_by_assessment_period(
             benunit, period, parameters, max_childcare, covered_expenses

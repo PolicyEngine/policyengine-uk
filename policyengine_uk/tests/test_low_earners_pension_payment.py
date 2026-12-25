@@ -1,0 +1,327 @@
+"""The low earner's pension payment (FA 2004 s. 193A), from 2024-25.
+
+HMRC pays someone in a net pay pension scheme the basic rate on their
+contributions less the income tax the contributions saved. The amounts in the
+examples are worked out by hand.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+PAYMENT = "low_earners_pension_payment"
+CONTRIBUTIONS = "employee_pension_contributions"
+IN_EFFECT = "gov.hmrc.pensions.low_earners_pension_payment.in_effect"
+
+
+def simulate(year, people, region="LONDON", benunits=None, households=None, **options):
+    names = [f"person_{i}" for i in range(len(people))]
+    benunits = benunits or [[name] for name in names]
+    households = households or [names]
+    return Simulation(
+        situation={
+            "people": {
+                name: {
+                    "age": {year: 40},
+                    **{key: {year: value} for key, value in person.items()},
+                }
+                for name, person in zip(names, people)
+            },
+            "benunits": {
+                f"benunit_{i}": {"members": members}
+                for i, members in enumerate(benunits)
+            },
+            "households": {
+                f"household_{i}": {"members": members, "region": {year: region}}
+                for i, members in enumerate(households)
+            },
+        },
+        **options,
+    )
+
+
+def worker(wages, contributions=600, **others):
+    return {"employment_income": wages, CONTRIBUTIONS: contributions, **others}
+
+
+@pytest.mark.parametrize("region", ["LONDON", "WALES", "NORTHERN_IRELAND"])
+def test_the_payment_outside_scotland(region):
+    people = [
+        # No tax with or without the £600: 20% of £600.
+        worker(12_000),
+        # £430 of the £600 saved tax, £86: £120 - £86.
+        worker(13_000),
+        # All of it saved 20%.
+        worker(13_170),
+        worker(30_000),
+        worker(60_000),
+        # At the allowance, and nothing paid in or less than nothing.
+        worker(12_570),
+        worker(12_000, 0),
+        worker(12_000, -600),
+        # The relief frees allowance for dividends taxed at 8.75%:
+        # £120 - £52.50.
+        worker(12_570, dividend_income=20_000),
+        # No relief from age 75.
+        worker(12_000, age=75),
+        # Relief at source already gives the basic rate.
+        {"employment_income": 12_000, "personal_pension_contributions": 600},
+    ]
+    payment = simulate(2025, people, region).calculate(PAYMENT, 2025)
+    np.testing.assert_allclose(
+        payment, [120, 34, 0, 0, 0, 120, 0, 0, 67.5, 0, 0], atol=0.02
+    )
+
+
+def test_the_payment_in_scotland():
+    people = [
+        worker(12_000),
+        # £430 at the 19% starter rate, £81.70: £120 - £81.70.
+        worker(13_000),
+        # All £600 at 19%: the last 1%.
+        worker(14_000),
+        # Taxable income of £3,430 falls to £2,830, just above the £2,827
+        # starter band: all at 20%.
+        worker(16_000),
+        # £3 of the £600 at 20% less, so £597 at 20% and £3 at 19%.
+        worker(15_994),
+        worker(40_000),
+    ]
+    payment = simulate(2025, people, "SCOTLAND").calculate(PAYMENT, 2025)
+    np.testing.assert_allclose(payment, [120, 38.3, 6, 0, 0.03, 0], atol=0.011)
+
+
+@pytest.mark.parametrize("year, expected", [(2015, 0), (2023, 0), (2024, 120)])
+def test_it_starts_in_2024_25(year, expected):
+    payment = simulate(year, [worker(9_000)]).calculate(PAYMENT, year)
+    np.testing.assert_allclose(payment, [expected], atol=0.01)
+
+
+def test_it_reaches_income_and_spending_but_no_tax_or_benefit():
+    # A couple with a child, and a second family in the same home.
+    people = [
+        worker(12_000),
+        worker(0, 0),
+        {"age": 5},
+        worker(11_000, 1_000),
+    ]
+    layout = dict(
+        benunits=[["person_0", "person_1", "person_2"], ["person_3"]],
+        households=[[f"person_{i}" for i in range(4)]],
+    )
+    law = simulate(2025, people, **layout)
+    without = simulate(2025, people, reform={IN_EFFECT: {"2025": False}}, **layout)
+    np.testing.assert_allclose(
+        law.calculate(PAYMENT, 2025), [120, 0, 0, 200], atol=0.01
+    )
+    for variable in ("household_net_income", "household_benefits", "gov_spending"):
+        rise = law.calculate(variable, 2025) - without.calculate(variable, 2025)
+        np.testing.assert_allclose(rise, [320], atol=0.02, err_msg=variable)
+    for variable in ("income_tax", "national_insurance", "universal_credit"):
+        np.testing.assert_array_equal(
+            law.calculate(variable, 2025), without.calculate(variable, 2025)
+        )
+
+
+def test_a_marriage_allowance_recipient_who_owes_no_tax_is_paid():
+    # The Marriage Allowance (£252) covers the tax on £13,800 less £12,570,
+    # £246, with or without the £600. It is in ITA 2007 Part 3 Chapter 3A,
+    # which s. 193A(2)(b) does not name, so the £600 saved nothing.
+    people = [worker(9_000), worker(13_800)]
+    simulation = simulate(2025, people, benunits=[["person_0", "person_1"]])
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [120, 120], atol=0.02
+    )
+
+
+@pytest.mark.parametrize(
+    "region, expected",
+    [
+        ("LONDON", [514, 514, 514, 0]),
+        # Step 3 does not name the Scottish and Welsh rules, and the basic
+        # rate alone is less than net pay saved.
+        ("WALES", [0, 0, 514, 0]),
+    ],
+)
+def test_large_contributions_by_a_higher_rate_taxpayer(region, expected):
+    people = [
+        # Net pay saves £11,432, all the tax. Relief at source would give
+        # £10,000 and £9,730 x 20% from the higher limit: £11,946.
+        worker(60_000, 50_000),
+        # £9,432 against £9,000 + £4,730 x 20% = £9,946.
+        worker(55_000, 45_000),
+        # Never at the higher rate: £30,000 x 20% - £5,486.
+        worker(40_000, 30_000),
+        # Income stays over the allowance: the two are equal.
+        worker(60_000, 40_000),
+    ]
+    payment = simulate(2026, people, region).calculate(PAYMENT, 2026)
+    np.testing.assert_allclose(payment, expected, atol=0.05)
+
+
+def test_charges_and_reductions_count_in_the_tax_saved():
+    people = [
+        # Taxed on £52,430, £13,432, and nothing with the contributions.
+        # Relief at source: £12,000 + £14,730 x 20% = £14,946, less £13,432
+        # and, with two children, the Child Benefit charge also saved.
+        worker(65_000, 60_000),
+        {"age": 5},
+        {"age": 3},
+        # A reduction of £11,000 leaves £432 of the £11,432 to save. Step 3
+        # saves no more than that: £2,000 + £432 - £432.
+        worker(60_000, 10_000, other_tax_credits=11_000),
+    ]
+    simulation = simulate(
+        2025, people, benunits=[["person_0", "person_1", "person_2"], ["person_3"]]
+    )
+    nothing_paid = simulate(
+        2025,
+        [{**people[0], CONTRIBUTIONS: 0}, *people[1:]],
+        benunits=[["person_0", "person_1", "person_2"], ["person_3"]],
+    )
+    charge = nothing_paid.calculate("CB_HITC", 2025)[0]
+    assert 500 < charge < 600
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [1_514 - charge, 0, 0, 2_000], atol=0.05
+    )
+
+
+def test_the_charges_use_the_benefits_the_family_receives():
+    # The relief changes income, not awards. This pensioner couple get
+    # Pension Credit, so no winter fuel charge would arise without it:
+    # £5,600 - £4,686.
+    pensioners = [
+        worker(36_000, 28_000, age=70),
+        {"age": 70},
+        {"age": 5},
+        {"age": 8},
+    ]
+    simulation = simulate(
+        2025, pensioners, benunits=[[f"person_{i}" for i in range(4)]]
+    )
+    assert simulation.calculate("pension_credit", 2025)[0] > 0
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [914, 0, 0, 0], atol=0.05
+    )
+
+
+def test_relief_at_source_still_counts_for_the_limits_and_the_taper():
+    people = [
+        # £39,430 within a limit of £40,700, all at 20%: £7,886 saved, and
+        # £48,000 x 20% = £9,600 at source. The couple make no Marriage
+        # Allowance election, since the contributions leave no tax to reduce.
+        worker(9_000, 0),
+        worker(52_000, 48_000, personal_pension_contributions=3_000),
+        # £10,000 at source brings adjusted net income to £100,000, so the
+        # allowance is whole. £97,430 with the limit at £47,700 bears £29,432.
+        # £20,000 + £49,730 x 20% = £29,946.
+        worker(110_000, 100_000, personal_pension_contributions=10_000),
+    ]
+    simulation = simulate(
+        2025, people, benunits=[["person_0", "person_1"], ["person_2"]]
+    )
+    np.testing.assert_allclose(
+        simulation.calculate(PAYMENT, 2025), [0, 1_714, 514], atol=0.05
+    )
+
+
+def test_two_contributors_in_a_couple_are_measured_one_at_a_time():
+    # Each partner's payment is what it would be if the other's
+    # contributions were simply part of the facts: £120 and £34.
+    people = [worker(12_000), worker(13_000)]
+    together = simulate(2025, people, benunits=[["person_0", "person_1"]])
+    np.testing.assert_allclose(together.calculate(PAYMENT, 2025), [120, 34], atol=0.02)
+
+
+def test_relief_at_source_does_not_use_up_net_pay_relief():
+    # Relief at source is no deduction from income in law. Wages less the
+    # £600 stay over £12,570, so net pay saved the full 20%; with wages of
+    # £13,000 it saved 20% of £430.
+    people = [
+        worker(16_000, personal_pension_contributions=3_600),
+        worker(13_500, personal_pension_contributions=800),
+        worker(13_000, personal_pension_contributions=800),
+        worker(12_000, personal_pension_contributions=800),
+    ]
+    payment = simulate(2025, people).calculate(PAYMENT, 2025)
+    np.testing.assert_allclose(payment, [0, 0, 34, 120], atol=0.02)
+
+
+def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
+    """A higher rate taxpayer can't give up allowance (ITA 2007 s. 55C(1)(c)).
+    The spouse on £30,000 receives the allowance only because of the relief."""
+    contributors = [
+        # £11,946 with Step 3, less £11,432 saved.
+        worker(60_000, 50_000),
+        # £45,000 x 20% less £37,700 x 20%.
+        worker(50_270, 45_000),
+        # £10,054 is less than the £13,404.62 of tax on wages and dividends.
+        worker(50_270, 50_270, dividend_income=20_000),
+        # Able to elect with or without the relief: £120 - £86 for wages of
+        # £13,000, whose cut allowance of £11,310 leaves all £600 saving 20%.
+        worker(13_000),
+        worker(11_000),
+        # Still taxed after the relief: £12,000 leaves £138 of tax with the cut
+        # allowance. £38,270 x 20% = £7,654, less £7,540 - £138.
+        worker(50_270, 38_270),
+    ]
+    people = [p for one in contributors for p in (one, worker(30_000, 0))]
+    couples = [[f"person_{i}", f"person_{i + 1}"] for i in range(0, 12, 2)]
+    simulation = simulate(2025, people, benunits=couples, households=couples)
+    elects = simulation.calculate("makes_marriage_allowance_election", 2025)
+    payment = simulation.calculate(PAYMENT, 2025)
+    assert elects[:6:2].all()
+    np.testing.assert_allclose(payment[::2], [514, 1_460, 0, 0, 120, 252], atol=0.02)
+    np.testing.assert_allclose(payment[1::2], 0)
+
+
+def test_a_marriage_allowance_the_contributions_bring_counts_as_tax_saved():
+    # s. 193A(2)(a). The £2,000 takes the second spouse out of the dividend
+    # upper rate, so they gain a £252 reduction on top of the tax saved on
+    # dividends. That is more than £2,000 x 20%.
+    people = [worker(5_000, 0), worker(12_570, 2_000, dividend_income=37_800)]
+    simulation = simulate(2025, people, benunits=[["person_0", "person_1"]])
+    np.testing.assert_allclose(simulation.calculate(PAYMENT, 2025), [0, 0], atol=0.02)
+
+
+@pytest.mark.parametrize(
+    "year, region",
+    [(2024, "LONDON"), (2025, "SCOTLAND"), (2026, "WALES"), (2029, "SCOTLAND")],
+)
+def test_net_pay_and_payment_match_relief_at_source(year, region):
+    """For drawn single people, tax saved plus the payment is the greater of
+    the tax saved and the basic rate, measured with a second simulation in
+    which nobody pays in."""
+    rng = np.random.default_rng(year)
+    people = []
+    for _ in range(120):
+        wages = int(rng.choice([rng.integers(0, 20_000), rng.integers(0, 150_000)]))
+        people.append(
+            worker(
+                wages,
+                int(rng.integers(0, max(1, min(wages, 8_000)))),
+                dividend_income=int(rng.choice([0, 0, 300, 9_000, 60_000])),
+                savings_interest_income=int(rng.choice([0, 0, 700, 7_000])),
+                property_income=int(rng.choice([0, 0, 0, 9_000])),
+            )
+        )
+    layout = dict(households=[[f"person_{i}"] for i in range(len(people))])
+    simulation = simulate(year, people, region, **layout)
+    stopped = [{**person, CONTRIBUTIONS: 0} for person in people]
+    counterfactual = simulate(year, stopped, region, **layout)
+    paid_in = np.array([person[CONTRIBUTIONS] for person in people])
+    saved = np.array(
+        counterfactual.calculate("income_tax_pre_charges", year), dtype=float
+    ) - simulation.calculate("income_tax_pre_charges", year)
+    expected = np.maximum(0, 0.2 * paid_in - saved)
+    payment = simulation.calculate(PAYMENT, year)
+    assert (payment > 0).sum() > 10
+    np.testing.assert_allclose(payment, expected, atol=0.06)
+
+
+def test_other_households_do_not_change_a_payment():
+    # The second calculation of tax holds only some households.
+    people = [worker(12_000), worker(30_000), worker(13_000)]
+    apart = simulate(2025, people, households=[[f"person_{i}"] for i in range(3)])
+    np.testing.assert_allclose(apart.calculate(PAYMENT, 2025), [120, 0, 34], atol=0.02)

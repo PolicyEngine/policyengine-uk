@@ -257,6 +257,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669).
+# The PIP descriptors and activity points carry forward by their own rule
+# (utils/pip.py), which reads a copy in a later year as a new assessment (#1069).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
@@ -267,6 +269,20 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "pip_dl_activity_points",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_activity_points",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
