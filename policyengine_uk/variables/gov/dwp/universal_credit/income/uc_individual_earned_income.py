@@ -9,7 +9,8 @@ class uc_individual_earned_income(Variable):
         "The person's earned income for Universal Credit before the work "
         "allowance: their earnings less their own pension contributions, "
         "income tax and National Insurance, or the amount the minimum income "
-        "floor treats them as having where that applies."
+        "floor treats them as having in periods when it applies. The benefit "
+        "unit calculation accounts for the coronavirus suspension."
     )
     definition_period = YEAR
     unit = GBP

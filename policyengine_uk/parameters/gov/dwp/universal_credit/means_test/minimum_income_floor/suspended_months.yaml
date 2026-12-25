@@ -1,0 +1,25 @@
+description: Number of monthly Universal Credit assessment periods in the tax year when the general coronavirus suspension of the minimum income floor applies.
+# Use assessment periods ending in April to March. Individual extensions
+# after July 2021 depend on decisions the annual model cannot observe.
+values:
+  2013-04-29: 0
+  2020-04-06: 12
+  2021-04-06: 4
+  2022-04-06: 0
+metadata:
+  label: Universal Credit minimum income floor suspension months
+  period: year
+  unit: month
+  reference:
+    - title: The Social Security (Coronavirus) (Further Measures) Regulations 2020 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2020/371/regulation/2/made
+    - title: Social Security Advisory Committee, Occasional Paper 24
+      href: https://www.gov.uk/government/publications/a-review-of-the-covid-19-temporary-measures/a-review-of-the-covid-19-temporary-measures-occasional-paper-24
+    - title: The Universal Credit (Extension of Coronavirus Measures) Regulations 2021 reg. 3
+      href: https://www.legislation.gov.uk/uksi/2021/313/regulation/3/made
+    - title: The Universal Credit (Coronavirus) (Restoration of the Minimum Income Floor) Regulations 2021 reg. 2
+      href: https://www.legislation.gov.uk/uksi/2021/807/regulation/2/made
+    - title: The Social Security (Coronavirus) (Further Measures) Regulations (Northern Ireland) 2020 reg. 2
+      href: https://www.legislation.gov.uk/nisr/2020/53/regulation/2/made
+    - title: The Universal Credit (Extension of Coronavirus Measures) Regulations (Northern Ireland) 2021 reg. 3
+      href: https://www.legislation.gov.uk/nisr/2021/67/regulation/3/made

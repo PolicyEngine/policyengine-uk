@@ -16,7 +16,37 @@ class uc_income_reduction(Variable):
         unearned_income_reduction = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
         total_reduction = earned_income_reduction + unearned_income_reduction
-        return min_(
-            maximum_credit,
-            total_reduction,
+        annual = min_(maximum_credit, total_reduction)
+        suspended = p.minimum_income_floor.suspended_months
+        # Only a partial suspension needs two earnings calculations.
+        if not 0 < suspended < MONTHS_IN_YEAR:
+            return annual
+
+        claimants = benunit.members("is_uc_assessed_claimant", period)
+        actual = add_for_members(
+            benunit, period, ["uc_individual_earned_income_before_mif"], claimants
         )
+        with_floor = add_for_members(
+            benunit, period, ["uc_individual_earned_income"], claimants
+        )
+        active = MONTHS_IN_YEAR - suspended
+        allowance = benunit("uc_work_allowance", period)
+        uplift = parameters(
+            period
+        ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+        base = (maximum_credit - uplift.amount * uplift.months) / MONTHS_IN_YEAR
+
+        def reduction(earnings, months, uplift_months):
+            tapered = p.reduction_rate * max_(0, earnings - allowance)
+            monthly = (tapered + unearned_income_reduction) / MONTHS_IN_YEAR
+            return uplift_months * min_(base + uplift.amount, monthly) + (
+                months - uplift_months
+            ) * min_(base, monthly)
+
+        # Both the suspension and the temporary increase start the tax
+        # year in force. In 2021-22 they overlap for April through July.
+        overlap = min_(suspended, uplift.months)
+        split = reduction(actual, suspended, overlap) + reduction(
+            with_floor, active, uplift.months - overlap
+        )
+        return where(with_floor > actual, split, annual)
