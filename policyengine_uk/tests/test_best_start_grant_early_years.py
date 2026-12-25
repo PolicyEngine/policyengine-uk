@@ -153,7 +153,7 @@ def test_reported_maternity_grant_is_not_counted_twice():
         return float(simulation.calculate("ssmg", year)[0])
 
     # £500 grant. Scotland's own grant replaced it for births from 10 December
-    # 2018; the first birth below is on 6 October 2018, the second in January.
+    # 2018; the first birth below is on 6 April 2018, the second in January.
     assert reported(2017, "SCOTLAND") == 500
     assert reported(2018, "SCOTLAND") == 500
     assert reported(2018, "SCOTLAND", age=-0.25) == 0
@@ -187,7 +187,7 @@ def test_drawn_families(year):
         total = babies * later + (first - later) * (babies > 0 and not older)
         total += other * (children.count(2) + children.count(5))
         if year == 2019:
-            # Aged two and a half when applications opened (born October 2016).
+            # Just over three when applications opened (born April 2016).
             total += other * children.count(3)
         expected.append(total * (award > 0))
     np.testing.assert_allclose(grants(year, families), expected, atol=0.02)
