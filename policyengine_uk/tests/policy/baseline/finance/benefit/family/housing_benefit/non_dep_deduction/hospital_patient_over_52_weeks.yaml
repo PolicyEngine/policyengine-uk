@@ -825,3 +825,125 @@
   output:
     lha_renter_has_non_dependant: false
     uc_housing_costs_element: 5_337.96
+
+- name: A joint tenant's absent foster child does not hide the young person still at home
+  # The renter pays half of £26,000. The young person of 18 is a non-dependant
+  # for Universal Credit (Sch 4 paras 9(2) and 28(4)), so the renter keeps the
+  # two-bedroom rate: £905 x 12 = 10,860. The cap leaves 13,346.40.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: *young_renter
+      teenager: *young_person_for_housing_benefit
+      friend:
+        age: 40
+        is_claimant_or_partner: true
+      foster_child:
+        age: 17
+        is_claimant_or_partner: false
+        is_looked_after_by_local_authority: true
+        current_education: NOT_IN_EDUCATION
+        is_qualifying_young_person_for_universal_credit: false
+        is_child_or_qualifying_young_person_for_child_benefit: false
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family:
+        members: [renter, teenager]
+        is_responsible_for_child_or_young_person_for_legacy_benefits: false
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      friend_family:
+        members: [friend, foster_child]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, teenager, friend, foster_child]
+        rent: 26_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    benunits:
+      family:
+        lha_renter_has_non_dependant: true
+        LHA_allowed_bedrooms: 2
+        uc_housing_costs_element: 10_860
+        universal_credit: 13_346.40
+
+- name: The parent of an absent child under five pays the housing cost contribution
+  # Reg. 4(7) ends responsibility after six months away, so Sch 4 para 16(2)(i)
+  # no longer exempts the son: 12 x £96.55 = 1,158.60 off a rent of 10,000.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: &renter_of_62
+        age: 62
+        is_household_head: true
+        is_claimant_or_partner: true
+      son: &son_of_40
+        age: 40
+        is_claimant_or_partner: true
+      grandchild:
+        age: 4
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      renter_family:
+        members: [renter]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      son_family:
+        members: [son, grandchild]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, son, grandchild]
+        rent: 10_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    benunits:
+      renter_family:
+        LHA_allowed_bedrooms: 2
+        uc_non_dep_deductions: 1_158.60
+        uc_housing_costs_element: 8_841.40
+        universal_credit: 13_940.20
+
+- name: Another child under five at home still exempts the parent
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: *renter_of_62
+      son: *son_of_40
+      grandchild:
+        age: 4
+        is_hospital_patient_for_over_52_weeks: true
+      second_grandchild:
+        age: 2
+    benunits:
+      renter_family:
+        members: [renter]
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+      son_family:
+        members: [son, grandchild, second_grandchild]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        members: [renter, son, grandchild, second_grandchild]
+        rent: 10_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    benunits:
+      renter_family:
+        uc_non_dep_deductions: 0
+        uc_housing_costs_element: 10_000

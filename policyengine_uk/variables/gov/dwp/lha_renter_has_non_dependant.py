@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
+    absent_other_family_non_dependants,
     other_family_non_dependants,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
@@ -32,11 +33,7 @@ def someone_stays_when_a_patient_leaves(benunit, period, counted):
     )
     away_from_other_family = counted & (
         benunit.max(
-            person.household.sum(
-                away
-                & person("is_non_dependant_of_household_head", period)
-                & ~uc_commercial_payer(person, period)
-            )
+            person.household.sum(absent_other_family_non_dependants(benunit, period))
         )
         > 0
     )

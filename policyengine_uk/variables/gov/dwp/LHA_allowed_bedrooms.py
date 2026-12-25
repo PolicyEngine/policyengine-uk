@@ -79,6 +79,50 @@ def bedrooms_for_children(
     )
 
 
+def passed_on_to_the_counting_claim(benunit, period, in_unit, fostered):
+    """Of the people in ``in_unit`` and ``fostered``, those whom their own
+    family's claim does not treat as its non-dependants, so that the claim that
+    counts the household's non-dependants can (UC Regs 2013 Sch 4 para 9(2)(f);
+    see other_family_non_dependants)."""
+    own_claim = (
+        benunit("benunit_is_rent_liable", period)
+        & benunit("uc_householder_rent_is_allowed", period)
+        & benunit("is_uc_eligible", period)
+        & benunit("claims_universal_credit", period)
+    )
+    counted = benunit("uc_non_dependants_counted", period)
+    return (in_unit & ~benunit.project(own_claim | counted)) | (
+        fostered & ~benunit.project(counted)
+    )
+
+
+def foster_child_not_qualifying(person, period):
+    """A foster child of 16 or 17 who is neither a child nor a qualifying young
+    person for Universal Credit, and owes no rent on a commercial basis."""
+    return (
+        person("is_lha_foster_child", period)
+        & ~person("is_child_for_universal_credit", period)
+        & ~person("is_qualifying_young_person_for_universal_credit", period)
+        & ~uc_commercial_payer(person, period)
+    )
+
+
+def absent_other_family_non_dependants(benunit, period):
+    """Those whom other_family_non_dependants would count if they still lived in
+    the home (lives_elsewhere)."""
+    person = benunit.members
+    away = lives_elsewhere(person, period) & ~uc_commercial_payer(person, period)
+    in_unit = ~person("is_uc_assessed_claimant", period) & ~person(
+        "is_child_or_qualifying_young_person_for_universal_credit", period
+    )
+    return away & (
+        person("is_non_dependant_of_household_head", period)
+        | passed_on_to_the_counting_claim(
+            benunit, period, in_unit, foster_child_not_qualifying(person, period)
+        )
+    )
+
+
 def other_family_non_dependants(benunit, period):
     """People outside the family whom the Universal Credit claim that counts
     the household's non-dependants (uc_non_dependants_counted) treats as its
@@ -113,24 +157,12 @@ def other_family_non_dependants(benunit, period):
     no_one_responsible = (
         person("is_child_for_universal_credit", period) | qualifying
     ) & ~responsible
-    own_claim = (
-        benunit("benunit_is_rent_liable", period)
-        & benunit("uc_householder_rent_is_allowed", period)
-        & benunit("is_uc_eligible", period)
-        & benunit("claims_universal_credit", period)
-    )
-    counted = benunit("uc_non_dependants_counted", period)
     in_unit = person("is_benefit_unit_non_dependant_for_universal_credit", period)
-    fostered = (
-        person("is_lha_foster_child", period)
-        & ~person("is_child_for_universal_credit", period)
-        & ~qualifying
-        & ~uc_commercial_payer(person, period)
-        & ~lives_elsewhere(person, period)
+    fostered = foster_child_not_qualifying(person, period) & ~lives_elsewhere(
+        person, period
     )
-    passed_on = ~other_family & (
-        (in_unit & ~benunit.project(own_claim | counted))
-        | (fostered & ~benunit.project(counted))
+    passed_on = ~other_family & passed_on_to_the_counting_claim(
+        benunit, period, in_unit, fostered
     )
     return (other_family & ~no_one_responsible) | passed_on
 
