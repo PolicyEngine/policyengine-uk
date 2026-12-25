@@ -50,11 +50,12 @@ and a non-dependant family of one or two adults:
    ESA(IR) and SPC count only for the person they are payable to, read from
    the model's is_on_* status (HB Regs 2006 reg 2(1), (3), (3A)); where the
    claimant or partner reports the award, or no one does, that is the
-   reporter or the benefit unit's head, which the test checks. Universal
-   Credit counts for the claimants it assesses: the members the generated
-   is_uc_claimant flags name (by default the claimant and partner), the two
-   eldest where the inputs flag more, which the test checks. Earned income is
-   Universal Credit's own calculation (invariant 13).
+   reporter or the benefit unit's head (for ESA(IR), the member who can
+   claim it), which the test checks. Universal Credit counts for the
+   claimants it assesses: the members the generated is_uc_claimant flags name
+   (by default the claimant and partner), the two eldest where the inputs
+   flag more, which the test checks. Earned income is Universal Credit's own
+   calculation (invariant 13).
 10. (In test_rent_of_sharers_boarders_and_lodgers_properties.py.)
 11. Banding: for a non-dependant in remunerative work who is neither exempt nor
    on IS, JSA(IB) or ESA(IR), the council deducts the amount of the band whose lower
@@ -354,6 +355,11 @@ def calculate(sim, year):
             "is_on_income_based_jsa",
             "is_on_income_related_esa",
             "is_on_pension_credit",
+            "is_SP_age",
+            "is_carer_for_benefits",
+            "esa_income_claimant_remunerative_work",
+            "esa_income_remunerative_work_hours",
+            "esa_income_report_closed",
         ],
         benunit=[
             "housing_benefit_non_dep_deductions",
@@ -458,6 +464,27 @@ def aggregate(individual, persons, couple, benunit_count, each_member):
             )
             for age in [24, 25]
         ],
+        # An income-related ESA award entered for a non-dependant couple whose
+        # head works 20 hours a week, so only the other member can claim it.
+        dict(
+            country="ENGLAND",
+            claimant_age=70,
+            claimant_disability=None,
+            benefits={**dict.fromkeys(BENEFITS, 0.0), "esa_income": 1_000.0},
+            non_dependants=[
+                dict(
+                    age=age,
+                    education="NOT_IN_EDUCATION",
+                    earnings=earnings,
+                    other_income=0.0,
+                    hours=hours,
+                    income_rise=0.0,
+                    self_employment=0.0,
+                    approved_training=False,
+                )
+                for age, earnings, hours in [(45, 10_400.0, 20.0), (42, 0.0, 0.0)]
+            ],
+        ),
     ],
     year=2026,
     explicit_uc_claimants=False,
@@ -508,8 +535,53 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
         for b, members in members_of.items()
     }
 
+    def entered_esa_payee(members):
+        """The payee of an income-related ESA award no member reports: one
+        whose award hasn't ended, then one who can be the claimant (under
+        pensionable age and not in remunerative work, Welfare Reform Act 2007
+        s.1(3)(c) and Sch 1 para 6(1)(e), with a partner who works less than
+        24 hours a week or is a carer, para 6(1)(f) and ESA Regs 2008 regs
+        42(1) and 43(2)(c)), then the head, or else the elder. If neither can
+        be the claimant, a member over pensionable age still gives way to one
+        under it."""
+
+        def first(group):
+            return max(
+                group, key=lambda j: (r["is_benunit_head"][j], persons_age(j), -j)
+            )
+
+        def works_24_hours(j):
+            return (
+                r["esa_income_remunerative_work_hours"][j] >= 24
+                and not r["is_carer_for_benefits"][j]
+            )
+
+        pair = [j for j in members if couple[j]]
+        current = [j for j in pair if not r["esa_income_report_closed"][j]] or pair
+        able = [
+            j
+            for j in current
+            if not r["is_SP_age"][j]
+            and not r["esa_income_claimant_remunerative_work"][j]
+            and not any(works_24_hours(k) for k in pair if k != j)
+        ]
+        holder = first(able or current)
+        under_pensionable_age = [j for j in pair if not r["is_SP_age"][j]]
+        if under_pensionable_age and holder not in under_pensionable_age:
+            return first(under_pensionable_age)
+        return holder
+
+    def persons_age(j):
+        nd = persons[j]["non_dependant"]
+        return (
+            population[persons[j]["household"]]["claimant_age"]
+            if nd is None
+            else nd["age"]
+        )
+
     def payee_of(i, benefit):
-        """The award's payee: the member who reports it, or the head."""
+        """The award's payee: the member who reports it, or, where none does,
+        the head (for income-related ESA, entered_esa_payee)."""
         person = persons[i]
         household = population[person["household"]]
         reporter = household.get("reporter")
@@ -521,6 +593,8 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
         )
         if reported:
             return person["position"] == reporter
+        if benefit == "esa_income":
+            return i == entered_esa_payee(members_of[person["benunit"]])
         return bool(r["is_benunit_head"][i])
 
     f32 = np.float32
@@ -565,8 +639,8 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
         # IS, JSA(IB), ESA(IR) and SPC count for their payee (HB reg 2(1),
         # (3)-(3A)): the model's is_on_* status. Where the reporter, if any, is
         # the claimant or partner, that is the reporter, or the benefit unit's
-        # head where none reports. Universal Credit counts for the claimants
-        # it assesses.
+        # head where none reports (for ESA(IR), the member who can claim it).
+        # Universal Credit counts for the claimants it assesses.
         on = {b: bool(r[IS_ON[b]][i]) for b in REPORTED}
         reporter = household.get("reporter")
         reporter_index = (
