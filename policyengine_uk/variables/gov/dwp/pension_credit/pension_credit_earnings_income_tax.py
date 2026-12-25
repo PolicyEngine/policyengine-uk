@@ -52,10 +52,17 @@ def assessed_tax(person, period, parameters, assessment):
     return where(earnings, tax, person(PRE_CHARGE_TAX, period))
 
 
-def calculated_income_tax(person, period, inputs):
-    """Price a changed tax base without inheriting a fixed liability."""
+def calculated_income_tax(
+    person, period, inputs, output=PRE_CHARGE_TAX, recalculate=()
+):
+    """Price a changed tax base without inheriting a fixed liability, or a
+    fixed value of the variables in ``recalculate``."""
     return person_variable_with_inputs(
-        person.simulation, period, inputs, PRE_CHARGE_TAX, recalculate=(PRE_CHARGE_TAX,)
+        person.simulation,
+        period,
+        inputs,
+        output,
+        recalculate=(PRE_CHARGE_TAX, *recalculate),
     )
 
 
