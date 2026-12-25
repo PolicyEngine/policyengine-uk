@@ -1,0 +1,765 @@
+# Source oracles: Education Act 1996 Schedule 35B paragraphs 2,4,6,9,11,12,14,15;
+# section 444(5), section 8 and section 579. Official DfE May 2026 guidance
+# physical pages 11,13,16-18,20. Facts are authority-certified constituents.
+# Negative examples explicitly rule out other statutory routes. These outputs
+# concern the supported noncash component, not a final council provision decision.
+# Enum and Boolean outputs are exact; no error margin applies.
+- name: "Case 1, Guidance I and J allow the three nearest suitable schools above two walking miles."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 11
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2015-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 2.5
+        school_travel_nearer_suitable_school_count: 0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 11
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2015-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 3
+        school_travel_road_distance: 3
+        school_travel_nearer_suitable_school_count: 1
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person3:
+        age: 11
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2015-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person4:
+        age: 11
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2015-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 1.5
+        school_travel_road_distance: 1.5
+        school_travel_nearer_suitable_school_count: 0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person5:
+        age: 11
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2015-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.2
+        school_travel_road_distance: 2.2
+        school_travel_nearer_suitable_school_count: 1
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person6:
+        age: 11
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2015-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 5.5
+        school_travel_road_distance: 5.5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2", "person3", "person4", "person5", "person6"]
+    households:
+      household:
+        members: ["person1", "person2", "person3", "person4", "person5", "person6"]
+  output:
+    school_travel_eligibility_status: ["ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true, true, true, true, true]
+    school_travel_statutory_eligible: [true, true, true, false, true, true]
+- name: "Case 2, Guidance K permits the nearest school meeting the religion or belief preference."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 13
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2013-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 8
+        school_travel_road_distance: 8
+        school_travel_nearer_suitable_school_count: 3
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "YES"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 13
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2013-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 8
+        school_travel_road_distance: 8
+        school_travel_nearer_suitable_school_count: 3
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "YES"
+        school_travel_nearer_suitable_belief_school: "YES"
+    benunits:
+      benunit:
+        members: ["person1", "person2"]
+    households:
+      household:
+        members: ["person1", "person2"]
+  output:
+    school_travel_eligibility_status: ["ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true]
+    school_travel_statutory_eligible: [true, false]
+- name: "Case 3, Three-nearest-school rights begin on the eleventh birthday, not a school-year proxy."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 11
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2015-06-16"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5.5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 11
+        school_travel_assessment_date: "2026-06-16"
+        school_travel_verified_date_of_birth: "2015-06-16"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5.5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2"]
+    households:
+      household:
+        members: ["person1", "person2"]
+  output:
+    school_travel_eligibility_status: ["NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true]
+    school_travel_statutory_eligible: [false, true]
+- name: "Case 4, Primary extended rights require more than two walking miles."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 9
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2017-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2
+        school_travel_road_distance: 2
+        school_travel_nearer_suitable_school_count: 0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 9
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2017-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.001
+        school_travel_road_distance: 2.001
+        school_travel_nearer_suitable_school_count: 0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2"]
+    households:
+      household:
+        members: ["person1", "person2"]
+  output:
+    school_travel_eligibility_status: ["NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true]
+    school_travel_statutory_eligible: [false, true]
+- name: "Case 5, Secondary extended rights use a strict walking lower boundary."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.001
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2"]
+    households:
+      household:
+        members: ["person1", "person2"]
+  output:
+    school_travel_eligibility_status: ["NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true]
+    school_travel_statutory_eligible: [false, true]
+- name: "Case 6, The secondary upper boundary includes six road miles."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 6
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 6.001
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2"]
+    households:
+      household:
+        members: ["person1", "person2"]
+  output:
+    school_travel_eligibility_status: ["ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true]
+    school_travel_statutory_eligible: [true, false]
+- name: "Case 7, The religion or belief upper boundary includes fifteen road miles."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 15
+        school_travel_nearer_suitable_school_count: 3
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "YES"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 15.001
+        school_travel_nearer_suitable_school_count: 3
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "YES"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2"]
+    households:
+      household:
+        members: ["person1", "person2"]
+  output:
+    school_travel_eligibility_status: ["ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true]
+    school_travel_statutory_eligible: [true, false]
+- name: "Case 8, A road route above two miles cannot replace the shorter walking lower-bound route."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 1.8
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1"]
+    households:
+      household:
+        members: ["person1"]
+  output:
+    school_travel_eligibility_status: "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"
+    school_travel_eligibility_available: true
+    school_travel_statutory_eligible: false
+- name: "Case 9, Zero nearer schools is known while missing and fractional counts stay distinct."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person3:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 3
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person4:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person5:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 0.5
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2", "person3", "person4", "person5"]
+    households:
+      household:
+        members: ["person1", "person2", "person3", "person4", "person5"]
+  output:
+    school_travel_eligibility_status: ["ELIGIBLE_IN_SUPPORTED_COMPONENT", "ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "MISSING_FACTS", "INVALID_FACTS"]
+    school_travel_eligibility_available: [true, true, true, false, false]
+    school_travel_statutory_eligible: [true, true, false, false, false]
+- name: "Case 10, Targeted rights differ from expanded and universal meals without cash proxies."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-09-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "TARGETED_FSM_512ZB4"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 12
+        school_travel_assessment_date: "2026-09-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person3:
+        age: 7
+        school_travel_assessment_date: "2026-09-15"
+        school_travel_verified_date_of_birth: "2019-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 1.5
+        school_travel_road_distance: 1.5
+        school_travel_nearer_suitable_school_count: 0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2", "person3"]
+    households:
+      household:
+        members: ["person1", "person2", "person3"]
+  output:
+    school_travel_eligibility_status: ["ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [true, true, true]
+    school_travel_statutory_eligible: [true, false, false]
+- name: "Case 11, An unknown financial basis and an asserted maximum-WTC-only basis are not ordinary negatives."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "UNKNOWN"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 2
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "MAX_WTC_ONLY"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person3:
+        age: 7
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2019-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 1.0
+        school_travel_road_distance: 1.0
+        school_travel_nearer_suitable_school_count: 0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "MAX_WTC_ONLY"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2", "person3"]
+    households:
+      household:
+        members: ["person1", "person2", "person3"]
+  output:
+    school_travel_eligibility_status: ["MISSING_FACTS", "UNSUPPORTED_CONTEXT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [false, false, true]
+    school_travel_statutory_eligible: [false, false, false]
+- name: "Case 12, Only an unruled-out route makes an invalid fact relevant, ahead of unsupported WTC."
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "YES"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 2.5
+        school_travel_road_distance: 5
+        school_travel_nearer_suitable_school_count: 0.5
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "MAX_WTC_ONLY"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person2:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 1.0
+        school_travel_road_distance: -2
+        school_travel_nearer_suitable_school_count: 0.5
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+      person3:
+        age: 12
+        school_travel_assessment_date: "2026-06-15"
+        school_travel_verified_date_of_birth: "2014-01-15"
+        school_travel_assessment_territory: "ENGLAND"
+        school_travel_assessment_context: "REGISTERED_SINGLE_NEW_ASSESSMENT"
+        school_travel_compulsory_school_age: "YES"
+        school_travel_qualifying_school: "YES"
+        school_travel_nearer_school_arrangements: "NO"
+        school_travel_suitable_boarding_arrangements: "NO"
+        school_travel_walking_distance: 1.0
+        school_travel_mobility_assessment: "ABLE_TO_WALK"
+        school_travel_route_safety: "SAFE_ACCOMPANIED_ROUTE"
+        school_travel_financial_basis: "NEITHER_TARGETED_FSM_NOR_CURRENT_MAX_WTC"
+        school_travel_religion_or_belief_preference: "NO"
+        school_travel_nearer_suitable_belief_school: "NO"
+    benunits:
+      benunit:
+        members: ["person1", "person2", "person3"]
+    households:
+      household:
+        members: ["person1", "person2", "person3"]
+  output:
+    school_travel_eligibility_status: ["INVALID_FACTS", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT", "NOT_ELIGIBLE_IN_SUPPORTED_COMPONENT"]
+    school_travel_eligibility_available: [false, true, true]
+    school_travel_statutory_eligible: [false, false, false]

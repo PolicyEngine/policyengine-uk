@@ -225,11 +225,28 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912).
+# belongs to the year its first assessment period starts (#1912). A school
+# travel assessment holds on its own date (#461).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "school_travel_assessment_context",
+        "school_travel_assessment_date",
+        "school_travel_assessment_territory",
+        "school_travel_compulsory_school_age",
+        "school_travel_financial_basis",
+        "school_travel_mobility_assessment",
+        "school_travel_nearer_school_arrangements",
+        "school_travel_nearer_suitable_belief_school",
+        "school_travel_nearer_suitable_school_count",
+        "school_travel_qualifying_school",
+        "school_travel_religion_or_belief_preference",
+        "school_travel_road_distance",
+        "school_travel_route_safety",
+        "school_travel_suitable_boarding_arrangements",
+        "school_travel_verified_date_of_birth",
+        "school_travel_walking_distance",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
