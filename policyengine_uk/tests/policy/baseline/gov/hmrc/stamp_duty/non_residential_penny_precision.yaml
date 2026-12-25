@@ -1,0 +1,37 @@
+# Finance Act 2003 s. 55(2) Table B before 17 March 2016, on the whole price:
+# 1% from more than £150,000, 3% from more than £250,000, 4% from more than £500,000.
+- name: Non-residential property at the £500,000 limit pays 3% in 2015-16
+  period: 2015
+  input:
+    region: LONDON
+    non_residential_property_purchased: 500000
+  output:
+    stamp_duty_land_tax: 15000
+
+- name: Non-residential property a penny above £500,000 pays 4% in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    non_residential_property_purchased: 500000.01
+  output:
+    stamp_duty_land_tax: 20000
+
+- name: Non-residential property a penny above £250,000 pays 3% in Northern Ireland in 2015-16
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    region: NORTHERN_IRELAND
+    non_residential_property_purchased: 250000.01
+  output:
+    stamp_duty_land_tax: 7500
+
+- name: Slices make a penny worth nothing from 2016-17
+  # £100,000 x 2% + £250,000 x 5%.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    region: LONDON
+    non_residential_property_purchased: 500000.01
+  output:
+    stamp_duty_land_tax: 14500
