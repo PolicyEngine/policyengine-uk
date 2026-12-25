@@ -110,7 +110,7 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
     # rounding. Neither benefit uses the private four-bedroom ceiling here.
     spare = rooms - allowed
     rate = np.where(spare == 1, p.one_spare, p.two_or_more_spare)
-    reduced = rent * (1 - rate)
+    reduced = np.where(spare > 0, rent * (1 - rate), rent)
     if not uc:
         protected = exact_pence(
             benunit("housing_benefit_protected_social_rent", period)
@@ -118,6 +118,4 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
         reduced = np.maximum(reduced, protected)
     # Keep the original precision for the subsequent UC contribution,
     # including in batches containing unreported and private rents.
-    return np.where(affected & (spare > 0), reduced, rent).astype(
-        rent.dtype, copy=False
-    )
+    return np.where(affected, reduced, rent).astype(rent.dtype, copy=False)

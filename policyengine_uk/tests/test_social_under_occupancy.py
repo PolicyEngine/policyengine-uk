@@ -320,3 +320,9 @@ def test_drawn_shared_homes(year, rent_input):
         cut = rent_input is None and country != "NORTHERN_IRELAND" and spare > 0
         expected_hb.extend([4800 if not cut else 4128 if spare == 1 else 3600] * 2)
     check(data, [4800] * len(expected_hb), expected_hb, year)
+
+
+def test_protected_rent_without_spare_room():
+    data = home(1)
+    data["benunits"]["family"]["housing_benefit_protected_social_rent"] = {2026: 12000}
+    check(data, 9600, 12000)
