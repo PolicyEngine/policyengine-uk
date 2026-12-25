@@ -149,3 +149,33 @@ def test_omitted_inputs_preserve_original_sums_bit_for_bit():
         assert (
             sim.calculate(name, 2025).tobytes() == original.astype(np.float32).tobytes()
         ), name
+
+
+@pytest.mark.parametrize(
+    "year, dla, award, current, expected",
+    [
+        (2025, 148.40, 137.25, 139.60, 8.36),
+        (2026, 150.95, 139.60, 144.90, 8.51),
+        (2024, 139.10, 128.65, 137.25, 7.83),
+        (2023, 156.90, 126.35, 139.10, 22.91),
+    ],
+)
+def test_reassessment_before_april(year, dla, award, current, expected):
+    sim = home(year=year, dla=dla, pip=current, weeks=1)
+    sim.set_input("pip_at_reassessment_weekly", year, [award])
+    assert sim.calculate(PAYMENT, year)[0] == pytest.approx(expected)
+    assert sim.calculate("pip", year)[0] == pytest.approx(current * 52)
+
+
+def test_half_year_pip_receipts():
+    sim = home(weeks=26)
+    sim.set_input("pip", 2025, [2139.80])
+    sim.set_input("pip_at_reassessment_weekly", 2025, [82.30])
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(1120.08, abs=0.001)
+    assert sim.calculate("pip", 2025)[0] == pytest.approx(2139.80)
+
+
+def test_zero_reassessment_award_excludes_part_three():
+    sim = home()
+    sim.set_input("pip_at_reassessment_weekly", 2025, [0])
+    assert sim.calculate(PAYMENT, 2025)[0] == 0

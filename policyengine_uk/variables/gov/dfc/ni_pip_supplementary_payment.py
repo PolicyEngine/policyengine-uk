@@ -11,8 +11,8 @@ class ni_pip_supplementary_payment(Variable):
     unit = GBP
     documentation = (
         "Part 3 payment for a lower PIP award after transfer from DLA, including "
-        "after a successful appeal. Assumes a constant PIP rate over the weeks "
-        "due. The annual model cannot track regulation 12 revisions, including "
+        "after a successful appeal. Uses the PIP award at reassessment when "
+        "provided. The annual model cannot track regulation 12 revisions, including "
         "the protection against recalculation when PIP falls. Regulation 22 "
         "disregards the payment for social security benefits."
     )
@@ -30,7 +30,9 @@ class ni_pip_supplementary_payment(Variable):
         )
         # Recover whole weekly pennies before comparing or truncating the loss.
         dla = np.rint(person("pre_transfer_dla_weekly", period) * 100)
-        pip = np.rint(person("pip", period) * 100 / WEEKS_IN_YEAR)
+        award = person("pip_at_reassessment_weekly", period)
+        current_pence = person("pip", period) * 100 / WEEKS_IN_YEAR
+        pip = np.rint(where(award == -1, current_pence, award * 100))
         loss = dla - pip
         eligible = in_ni & (pip > 0) & (loss >= p.minimum_loss * 100)
         weekly_pence = np.floor(loss * p.rate)
