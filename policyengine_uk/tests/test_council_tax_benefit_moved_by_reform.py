@@ -216,3 +216,112 @@ def test_a_simulation_built_from_a_dataset_keeps_it_too():
         before.calculate(AWARD, 2025), after.calculate(AWARD, 2025)
     )
     assert after.calculate(AWARD, 2025).tolist() == [3_000, 300]
+
+
+# £30 a month more for the eldest child, for people with no children.
+UNRELATED = {
+    "gov.hmrc.child_benefit.amount.eldest": {"2026-01-01.2026-12-31": 30.0},
+}
+MORE_UNIVERSAL_CREDIT = {
+    f"{ALLOWANCE}.COUPLE_OLD": {"2026-01-01.2026-12-31": 696.97},
+}
+
+
+def reformed(homes, changes, modifier=None):
+    return Simulation(
+        situation=built(homes, 2026),
+        scenario=Scenario(parameter_changes=changes, simulation_modifier=modifier),
+    )
+
+
+def test_an_unrelated_reform_leaves_marginal_rates_and_gains_to_work_alone():
+    # Each measures on other pay, which can move the claim by itself.
+    from policyengine_uk.dynamics.participation import calculate_gain_to_work
+
+    homes = [couple(pay=pay) for pay in (4_500, 5_000, 6_000)]
+    reform = reformed(homes, UNRELATED)
+    rates = [
+        each.calculate("marginal_tax_rate", 2026) for each in (reform.baseline, reform)
+    ]
+    np.testing.assert_array_equal(*rates)
+    gains = [
+        calculate_gain_to_work(
+            each, 2026, count_adults=2, impute_nonworker_wages=False
+        )["gain_to_work"]
+        for each in (reform.baseline, reform)
+    ]
+    np.testing.assert_array_equal(*gains)
+
+
+def test_pay_set_later_counts_on_both_sides():
+    reform = reformed([couple()], UNRELATED)
+    assert reform.calculate(AWARD, 2026) == [3_000]
+    # On £2,000 the award of Universal Credit is current law's own doing.
+    reform.set_input("employment_income", 2026, [0, 2_000])
+    assert reform.calculate(AWARD, 2026) == [300]
+
+
+def joint_tenants(*families):
+    """Families who share a rented home's bill, each with the couple's facts."""
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    everyone = []
+    for i, home in enumerate(families):
+        members = [f"person {i} {j}" for j in (0, 1)]
+        for name, facts in zip(members, home["people"]):
+            facts = {**facts}
+            if i:
+                facts.pop("is_household_head", None)
+            situation["people"][name] = {k: {2026: v} for k, v in facts.items()}
+        situation["benunits"][f"family {i}"] = {
+            "members": members,
+            "would_claim_uc": {2026: True},
+            "liable_for_share_of_household_rent": {2026: True},
+        }
+        everyone += members
+    home = {**families[0]["home"], "tenure_type": "RENT_PRIVATELY"}
+    situation["households"]["home"] = {
+        "members": everyone,
+        **{k: {2026: v} for k, v in home.items()},
+    }
+    return situation
+
+
+def test_joint_tenants_stay_within_a_lower_bill():
+    def lower_the_bill(simulation):
+        simulation.set_input("council_tax", 2026, [1_000])
+
+    reform = Simulation(
+        situation=joint_tenants(couple(), couple()),
+        scenario=Scenario(
+            parameter_changes=MORE_UNIVERSAL_CREDIT, simulation_modifier=lower_the_bill
+        ),
+    )
+    assert reform.calculate(SUPPORTED, 2026).tolist() == [False, False]
+    assert reform.calculate(AWARD, 2026).sum() <= 1_000
+
+
+def test_a_held_report_gives_way_to_a_simulated_award_beside_it():
+    # The first family's report of £3,000 is all of the bill. The reform moves
+    # it into the simulated scheme, and gives the second family, too well off
+    # before, a quarter of the bill: £750. That leaves £2,250.
+    first = couple(pay=4_500)
+    first["people"][0]["council_tax_benefit_reported"] = 3_000
+    second = couple(partner_age=70, pay=60_000)
+    second["people"][0]["council_tax_benefit_reported"] = 0
+    pensioners = "gov.local_authorities.england.council_tax_reduction.pensioners"
+    year = "2026-01-01.2026-12-31"
+    situation = joint_tenants(first, second)
+    reform = Simulation(
+        situation=situation,
+        scenario=Scenario(
+            parameter_changes={
+                f"{ALLOWANCE}.COUPLE_OLD": {year: 630.0},
+                f"{pensioners}.means_test.withdrawal_rate": {year: 0.0},
+            }
+        ),
+    )
+    before = reform.baseline.calculate(AWARD, 2026).tolist()
+    after = reform.calculate(AWARD, 2026).tolist()
+    assert before == [3_000, 0]
+    assert after[1] > 0
+    assert sum(after) == pytest.approx(3_000)

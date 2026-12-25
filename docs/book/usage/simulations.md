@@ -1039,11 +1039,15 @@ not. A small Universal Credit award, for example, takes a mixed-age couple in
 England out of the pension-age scheme. The gap between the simulated and the
 reported reduction is not an effect of the reform, and the model cannot work out
 what the other scheme would pay. So `council_tax_benefit` keeps the family's
-current-law reduction, up to the bill after the reform. `reform_source` and
+current-law reduction, within the bill after the reform. Current law is worked out
+on the inputs the simulation has at the time, so a change of pay made to measure
+a marginal rate is not taken for an effect of the reform. `reform_source` and
 `source_changed` still show the scheme the reform puts the family under. This
 needs a simulation that holds its own current law, as one built with a reform
 does. It can miss a real gain or loss, where the two schemes would pay different
-amounts.
+amounts, or where the reform also changes the pension-age reduction itself. A
+reform made by setting inputs, such as take-up, changes them on both sides, so
+a claim it moves still switches source.
 
 ## English council tax joint liability
 
