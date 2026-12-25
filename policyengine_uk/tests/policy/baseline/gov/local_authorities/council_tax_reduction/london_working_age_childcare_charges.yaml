@@ -703,3 +703,25 @@
   output:
     council_tax_reduction_working_age_childcare_deduction: [0, 2_600]
     council_tax_reduction: [405.59, 925.59]
+
+- name: A parent total cannot identify two children in paid care
+  # Merton para 57(3). With 25,810.40 after disregards and 14,108.12 allowed, the single cap leaves 2,602.28 on the taper.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 34_000, weekly_hours: 35, childcare_expenses: 15_600, council_tax_reduction_eligible_childcare_expenses: 15_600}
+      p01: {age: 3, childcare_expenses: 0}
+      p02: {age: 5, childcare_expenses: 0}
+      p10: {age: 35, employment_income: 34_000, weekly_hours: 35}
+      p11: {age: 3, childcare_expenses: 7800}
+      p12: {age: 5, childcare_expenses: 7800}
+    benunits:
+      f0: {members: [p00, p01, p02], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [p10, p11, p12], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01, p02], region: LONDON, local_authority: MERTON, council_tax: 2_000}
+      h1: {members: [p10, p11, p12], region: LONDON, local_authority: MERTON, council_tax: 2_000}
+  output:
+    council_tax_reduction_working_age_childcare_deduction: [9_100, 15_600]
+    council_tax_reduction: [1_479.54, 2_000]
