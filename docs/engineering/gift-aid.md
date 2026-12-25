@@ -105,9 +105,7 @@ Several limitations remain relevant when interpreting mixed-income results:
 
 - Adjusted net income does not implement the s. 58 Step 4 add-back of relief
   for trade union or police organisation payments.
-- Gifts are assumed to qualify. The model does not charge the donor for a
-  shortfall in income tax and capital gains tax covering the tax attributed to
-  gifts under [ss. 423–424](https://www.legislation.gov.uk/ukpga/2007/3/section/424).
+- Gifts are assumed to qualify.
 
 ## Relief bounds in tests
 
