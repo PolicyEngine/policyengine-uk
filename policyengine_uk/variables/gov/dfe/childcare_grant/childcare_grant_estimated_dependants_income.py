@@ -11,10 +11,11 @@ class childcare_grant_estimated_dependants_income(Variable):
         "partner, the children's net income "
         "(student_support_child_net_income) and the income entered for "
         "another adult dependant "
-        "(adult_dependants_grant_other_adult_income). Child maintenance paid "
-        "to the student counts as the children's income. The student's own "
-        "income does not count. The model uses this year's incomes, where "
-        "the law uses the tax year two before the academic year."
+        "(adult_dependants_grant_other_adult_income, counted only where "
+        "adult_dependants_grant_has_other_adult_dependant is true). Child "
+        "maintenance paid to the student counts as the children's income. The "
+        "student's own income does not count. The model uses this year's "
+        "incomes, where the law uses the tax year two before the academic year."
     )
     definition_period = YEAR
     unit = GBP
