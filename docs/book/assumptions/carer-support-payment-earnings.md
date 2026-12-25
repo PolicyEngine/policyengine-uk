@@ -53,8 +53,10 @@ Carer's Allowance route retained for Scotland in earlier model years. This
 change does not extend coverage back to the 2023 pilot.
 
 The existing caring-hours, reported-receipt and take-up conditions remain.
-The minimum age of 16 applies. The cared-for person's qualifying-benefit
-conditions and the full claim-status rules are separate gaps.
+The minimum age of 16 applies. The model assumes the cared-for person
+gets a qualifying benefit unless `cares_for_severely_disabled_person` is
+false. A reported award still counts. The full claim-status rules remain
+a gap.
 [Regulation 13](https://www.legislation.gov.uk/ssi/2023/302/regulation/13) bars
 people under 20 in full-time education that is not advanced, or in approved
 training. The model applies the bar where
