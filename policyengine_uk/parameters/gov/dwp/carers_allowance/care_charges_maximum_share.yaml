@@ -1,0 +1,13 @@
+description: The most a carer's charges for care while at work can take off their earnings for the Carer's Allowance earnings limit, as a share of their net earnings.
+metadata:
+  label: Carer's Allowance maximum care charges share
+  unit: /1
+  period: year
+  economy: false
+  reference:
+    - title: Social Security Benefit (Computation of Earnings) Regulations 1996 (SI 1996/2745) reg. 10(3)(b)
+      href: https://www.legislation.gov.uk/uksi/1996/2745/regulation/10
+    - title: Social Security Benefit (Computation of Earnings) Regulations 1996 (SI 1996/2745) reg. 13(3)
+      href: https://www.legislation.gov.uk/uksi/1996/2745/regulation/13
+values:
+  1996-11-25: 0.5
