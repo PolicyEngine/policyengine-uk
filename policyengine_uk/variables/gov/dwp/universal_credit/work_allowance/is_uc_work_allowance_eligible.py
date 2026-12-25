@@ -6,10 +6,7 @@ class is_uc_work_allowance_eligible(Variable):
     entity = BenUnit
     label = "Family receives a Universal Credit Work Allowance"
     definition_period = YEAR
-    reference = (
-        "https://www.legislation.gov.uk/uksi/2013/376/regulation/22",
-        "https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2015-04-15",
-    )
+    reference = "https://www.legislation.gov.uk/uksi/2013/376/regulation/22"
 
     def formula(benunit, period, parameters):
         person = benunit.members
@@ -28,8 +25,4 @@ class is_uc_work_allowance_eligible(Variable):
             "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
             period,
         )
-        # Until 11 April 2016 everyone had one (reg. 22 as first in force).
-        before = parameters(
-            period
-        ).gov.dwp.universal_credit.means_test.work_allowance_before_april_2016
-        return has_LCW | has_children | bool(before.in_effect)
+        return has_LCW | has_children
