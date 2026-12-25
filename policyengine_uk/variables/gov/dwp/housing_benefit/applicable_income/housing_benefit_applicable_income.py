@@ -16,7 +16,6 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_ea
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
 )
-from policyengine_uk.variables.household.demographic.country import Country
 
 
 def taxable_part_2_income(person, period, counted):
@@ -24,8 +23,8 @@ def taxable_part_2_income(person, period, counted):
 
     The counted receipts take the allowances first, as in
     part_2_legacy_income_tax, so receipts the council leaves out cannot use up
-    the property allowance. The finance costs relieved go with the same choice:
-    nobody gets both the allowance and the relief.
+    the property allowance. The choice of that allowance goes with them, because
+    nobody gets both the allowance and the relief for finance costs.
     """
     if not any((amount > 0).any() for amount in counted.values()):
         return {}
@@ -40,9 +39,7 @@ def taxable_part_2_income(person, period, counted):
                 "taxable_savings_interest_income", period
             ),
             "taxable_dividend_income": people("taxable_dividend_income", period),
-            "property_finance_costs_relieved": people(
-                "property_finance_costs_relieved", period
-            ),
+            "uses_property_allowance": people("uses_property_allowance", period),
         }
 
     receipts = {
@@ -148,14 +145,14 @@ def hb_income_before_deductions(benunit, period, parameters):
         benunit("housing_benefit_widowed_parents_allowance_income", period)
     )
     pension_age = benunit("housing_benefit_pension_age_regulations_apply", period)
-    in_great_britain = benunit.household("country", period) != Country.NORTHERN_IRELAND
-    pension_age_great_britain = pension_age & in_great_britain
+    # HB (SPC) Regs 2006 Sch 5 paras 22 and 24, and Northern Ireland's Sch 6
+    # paras 23 and 25 (SR 2006/406), have the same £10,000 rule.
     part_2_capital = part_2_capital_total(benunit, period, members)
     counted, pension_disregard, miscellaneous_disregard = council_part_2_income(
         benunit,
         period,
         members,
-        pension_age_great_britain,
+        pension_age,
         part_2_capital,
         "part_2_capital_income_disregarded_for_housing_benefit",
     )
@@ -182,7 +179,7 @@ def hb_income_before_deductions(benunit, period, parameters):
         add_exactly(["pension_contributions"]) * p.pension_contribution_deduction_rate
     )
 
-    def estimated_tax(people):
+    def estimated_tax(people, adjustment=0):
         # The shared tax deduction uses the ordinary income sources and counts
         # the extra tax earnings cause, before the winter fuel payment charge.
         # It keeps only the tax on Part 2 receipts the council counts. Working-
@@ -204,9 +201,9 @@ def hb_income_before_deductions(benunit, period, parameters):
                 counted,
                 pension_disregard,
                 # At pension age deduct tax only on counted income, including
-                # in Northern Ireland (SR 2006/406 reg 31), where the model
-                # does not add back Part 2 receipts under the GB rules.
+                # in Northern Ireland (SR 2006/406 reg 31).
                 miscellaneous_disregard * benunit.project(pension_age),
+                adjustment,
             )
             - uncounted_rent_tax
         )
@@ -281,8 +278,10 @@ class housing_benefit_applicable_income(Variable):
         "miscellaneous income outside Part 2 capital as other income. For working-age "
         "claimants, councils treat ordinary rent, interest and dividends as "
         "capital under regulation 46(4) and Schedule 5 paragraph 17. On the "
-        "pension-age general route in Great Britain, the formula applies "
-        "Schedule 5 paragraphs 22 and 24. It counts reported Part 2 capital "
+        "pension-age general route, the formula applies Schedule 5 paragraphs "
+        "22 and 24, or Schedule 6 paragraphs 23 and 25 in Northern Ireland. "
+        "Both set the £10,000 limit from 2 November 2009, and the model uses "
+        "it in every year. It counts reported Part 2 capital "
         "income once if the claimant's and partner's Part 2 capital totals "
         "more than £10,000, then subtracts the capped separate payment "
         "disregard for Housing Benefit. At £10,000 or less it removes the "
@@ -304,8 +303,15 @@ class housing_benefit_applicable_income(Variable):
         "deduction. Their other counted income then bears the rest of the "
         "tax due on both, but no less than its tax without the pay and no "
         "more than the tax it adds on top of the pay. The regulations do not "
-        "prescribe this split. The model leaves out tax on uncounted income, "
-        "and charges such as the High Income Child Benefit Charge."
+        "prescribe this split. Each of those taxes is worked out in full on "
+        "the income it covers, but keeps the couple's Marriage Allowance "
+        "election and the person's choice about the property allowance. A "
+        "personal pension contribution counts as the taxpayer's own relief "
+        "does, by raising the rate limits. For a person with a report the "
+        "model leaves out tax on uncounted income, and charges such as the "
+        "High Income Child Benefit Charge. If the pay moves that charge from "
+        "one partner to the other, the estimate for a partner without a "
+        "report holds between nothing and what the couple's earnings add to it."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
@@ -320,6 +326,7 @@ class housing_benefit_applicable_income(Variable):
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/21",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/27",
         "https://www.legislation.gov.uk/nisr/2006/406/regulation/31",
+        "https://www.legislation.gov.uk/nisr/2006/406/schedule/6/paragraph/25",
         "https://www.legislation.gov.uk/uksi/2006/213/schedule/5/paragraph/4",
         "https://www.legislation.gov.uk/nisr/2006/405/schedule/6/paragraph/4",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
