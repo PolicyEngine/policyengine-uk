@@ -25,8 +25,7 @@ def simulate(claimants, **awards):
     for i, inputs in enumerate(claimants):
         members = [f"claimant_{i}", f"child_{i}"]
         people[members[0]] = {
-            "age": {YEAR: 30},
-            **{name: {YEAR: value} for name, value in inputs.items()},
+            **{name: {YEAR: value} for name, value in {"age": 30, **inputs}.items()},
         }
         people[members[1]] = {"age": {YEAR: 2}}
         benunits[f"family_{i}"] = {
@@ -153,3 +152,22 @@ def test_drawn_gifts_beside_exact_fractions():
                 over * 0.0041,
                 atol=0.0001,
             )
+
+
+def test_a_reported_state_pension_counts_to_the_penny():
+    """The model splits the reported amount into the basic and the additional
+    pension in 32 bits. £9,622.22 and £6,867.78 less the £300 are £16,190."""
+    rng = np.random.default_rng(16_190)
+    known = [962_222, 665_729, 1_063_413]
+    pensions = np.concatenate([known, rng.integers(100_000, 1_150_000, 297)])
+    pennies = np.where(np.arange(300) < 3, 0, rng.integers(-1, 2, 300))
+    claimants = [
+        {
+            "age": 70,
+            "state_pension_reported": pension / 100,
+            "private_pension_income": (1_649_000 + penny - pension) / 100,
+        }
+        for pension, penny in zip(pensions, pennies)
+    ]
+    within = list(pennies <= 0)
+    assert meets_criteria(claimants) == (within, within)

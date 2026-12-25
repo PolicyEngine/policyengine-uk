@@ -61,7 +61,17 @@ def _state_pension(part, parameters):
         "state_pension_age_addition",
         "category_d_state_pension",
     )
-    return sum(map(part, components)) * (1 + contrib.cec.state_pension_increase)
+    total = sum(map(part, components))
+    # The model splits a reported pension into its parts in 32 bits, so a part
+    # can be a step off its penny, and so can their sum. A fraction further from
+    # the penny than those steps stays.
+    whole = np.round(total, 2)
+    with np.errstate(invalid="ignore", under="ignore", over="ignore"):
+        near = np.abs(total - whole) <= np.minimum(
+            STEPS * np.spacing(np.asarray(total, dtype=np.float32)), 0.002
+        )
+    total = np.where(near, whole, total)
+    return total * (1 + contrib.cec.state_pension_increase)
 
 
 # The formulas that join amounts in 32 bits, each with the same rule here.
