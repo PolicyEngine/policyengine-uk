@@ -1,0 +1,171 @@
+- name: A child with 26 weeks of middle-rate care and a regular overnight carer qualifies
+  period: 2026
+  input:
+    country: SCOTLAND
+    age: 9
+    is_child_or_qualifying_young_person_for_universal_credit: true
+    cdp_care: 1994.20  # £76.70 × 26
+    cdp_care_category: MIDDLE
+    has_non_resident_overnight_carer: true
+  output:
+    meets_lha_overnight_care_condition: true
+    LHA_additional_bedrooms: 1
+    has_middle_or_higher_cdp_care_award: true
+    has_highest_cdp_care_award: false
+
+- name: Sums of money do not count 26 weeks at the highest rate as a whole year
+  # £114.60 x 26 = 2,979.60. Universal Credit's higher addition is due only while the
+  # award is paid (UC Regs 2013 reg 24(2)): about 6 x 514.71 = 3,088. The model has one
+  # answer for the year. The lower addition, 1,977.48, is nearer than the higher one,
+  # 6,176.52. main gives the same figures.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: [SCOTLAND, SCOTLAND]
+    age: [9, 17]
+    cdp_care: [2979.60, 0]
+    cdp_care_category: [HIGHER, NONE]
+    adp_daily_living: [0, 2979.60]
+    adp_daily_living_category: [NONE, ENHANCED]
+    is_child_or_young_person_for_legacy_benefits: [true, true]
+    is_child_or_qualifying_young_person_for_universal_credit: [true, true]
+    is_uc_claimant: [false, false]
+  output:
+    has_middle_or_higher_cdp_care_award: [true, false]
+    has_highest_cdp_care_award: [false, false]
+    has_enhanced_adp_daily_living_award: [false, false]
+    is_severely_disabled_for_benefits: [false, false]
+    child_winter_heating_payment: [0, 0]
+    housing_benefit_child_disability_premiums: [4391.92, 4391.92]  # 84.46 x 52
+    uc_individual_disabled_child_element: [1977.48, 1977.48]
+    uc_individual_severely_disabled_child_element: [0, 0]
+
+- name: A category entered for an earlier year says nothing about this year's amount
+  # 2025: the highest rate, with no amount. 2026: only amounts, 52 x £30.30 = 1,575.60 at
+  # the lowest rate, and 26 x £76.70 = 1,994.20. main gives the same figures.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    country: [SCOTLAND, SCOTLAND]
+    age: [9, 9]
+    is_child_or_qualifying_young_person_for_universal_credit: [true, true]
+    is_uc_claimant: [false, false]
+    cdp_care_category:
+      2025: [HIGHER, MIDDLE]
+    cdp_care:
+      2026: [1575.60, 1994.20]
+    has_non_resident_overnight_carer: [true, true]
+  output:
+    has_middle_or_higher_cdp_care_award: [false, false]
+    has_highest_cdp_care_award: [false, false]
+    meets_lha_overnight_care_condition: [false, false]
+    uc_individual_disabled_child_element: [1977.48, 1977.48]
+    uc_individual_severely_disabled_child_element: [0, 0]
+
+- name: A part-year award counts from half the year, at its category's own rate
+  # The tolerance is £1 a week. Middle: (76.70 - 1) x 26 = 1,968.20. Highest:
+  # (114.60 - 1) x 26 = 2,953.60. A payment of £1 is not nearer to a whole year, and
+  # 1,994.20 at the highest rate is 17 weeks. main counts none of them.
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    cdp_care: [1968.21, 1968.19, 2953.61, 2953.59, 1994.20, 1, -5]
+    cdp_care_category: [MIDDLE, MIDDLE, HIGHER, HIGHER, HIGHER, HIGHER, HIGHER]
+  output:
+    has_middle_or_higher_cdp_care_award: [true, false, true, false, false, false, false]
+
+- name: Without a Scottish category the Disability Living Allowance category gives the rate
+  # As in cdp_care. A Scottish category that is entered decides alone.
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND]
+    cdp_care: [1994.20, 1994.20]
+    dla_sc_category: [MIDDLE, LOWER]
+  output:
+    has_middle_or_higher_cdp_care_award: [true, false]
+
+- name: A 17-year-old renter with part-year middle CDP is exempt from UC housing cost contributions
+  period: 2026
+  input:
+    people:
+      renter:
+        age: 17
+        is_uc_single_or_joint_claimant: true
+        cdp_care: 1994.20
+        cdp_care_category: MIDDLE
+      non_dependant:
+        age: 24
+        is_uc_single_or_joint_claimant: false
+        is_benefit_unit_non_dependant_for_universal_credit: true
+        uc_individual_non_dep_deduction_eligible: true
+    benunits:
+      family:
+        members: [renter, non_dependant]
+        benunit_is_rent_liable: true
+        uc_householder_rent_is_allowed: true
+        is_uc_eligible: true
+        claims_universal_credit: true
+    households:
+      home:
+        members: [renter, non_dependant]
+        country: SCOTLAND
+  output:
+    uc_non_dep_deductions: 0
+    uc_non_dep_deductions_renter_exempt: true
+
+- name: Without categories only amounts reaching the annual thresholds count
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    cdp_care: [1575.60, 3988.40, 5959.20, 1994.20, 0, 0, 0]
+    adp_daily_living: [0, 0, 0, 0, 3988.40, 5959.20, 2979.60]
+  output:
+    has_middle_or_higher_cdp_care_award: [false, true, true, false, false, false, false]
+    has_highest_cdp_care_award: [false, false, true, false, false, false, false]
+    has_enhanced_adp_daily_living_award: [false, false, false, false, false, true, false]
+
+- name: Lower categories do not veto full amounts and qualifying categories cannot override zero
+  period: 2026
+  input:
+    country: [SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND, SCOTLAND]
+    cdp_care: [787.80, 5959.20, 0, 0, 0, 0]
+    cdp_care_category: [LOWER, LOWER, HIGHER, NONE, NONE, NONE]
+    adp_daily_living: [0, 0, 0, 1994.20, 5959.20, 0]
+    adp_daily_living_category: [NONE, NONE, NONE, STANDARD, STANDARD, ENHANCED]
+  output:
+    has_middle_or_higher_cdp_care_award: [false, true, false, false, false, false]
+    has_highest_cdp_care_award: [false, true, false, false, false, false]
+    has_enhanced_adp_daily_living_award: [false, false, false, false, true, false]
+
+- name: CDP is not in effect in 2020
+  period: 2020
+  input:
+    country: SCOTLAND
+    cdp_care_category: HIGHER
+    cdp_care: 5959.20
+  output:
+    has_middle_or_higher_cdp_care_award: false
+    has_highest_cdp_care_award: false
+
+- name: ADP is not in effect in 2021
+  period: 2021
+  input:
+    country: SCOTLAND
+    adp_daily_living_category: ENHANCED
+    adp_daily_living: 5959.20
+  output:
+    has_enhanced_adp_daily_living_award: false
+
+- name: Scottish categories alone do not generate Scottish payments in England
+  period: 2026
+  input:
+    country: [ENGLAND, ENGLAND]
+    age: [9, 30]
+    cdp_care_category: [HIGHER, NONE]
+    adp_daily_living_category: [NONE, ENHANCED]
+  output:
+    cdp_care: [0, 0]
+    adp_daily_living: [0, 0]
+    has_middle_or_higher_cdp_care_award: [false, false]
+    has_highest_cdp_care_award: [false, false]
+    has_enhanced_adp_daily_living_award: [false, false]
