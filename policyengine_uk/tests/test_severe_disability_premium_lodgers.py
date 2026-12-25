@@ -482,7 +482,8 @@ def test_former_partner_paying_for_their_previous_shared_home(country, host):
     assert first(simulation, HB_PREMIUM) == 0
     if host == HOST:
         assert first(simulation, HB_AMOUNT) == pytest.approx(WITHOUT, abs=0.01)
-        assert first(simulation, IS_AMOUNT) == pytest.approx(WITH, abs=0.01)
+        expected = WITHOUT if country == "NORTHERN_IRELAND" else WITH
+        assert first(simulation, IS_AMOUNT) == pytest.approx(expected, abs=0.01)
 
 
 @pytest.mark.parametrize("neutralised", [False, True])
@@ -535,3 +536,52 @@ def test_lodger_lifts_the_pension_age_bar_independently_of_shared_amount(shared)
     assert first(simulation, HB_AMOUNT) == pytest.approx(
         52 * (244.40 + 82.90), abs=0.01
     )
+
+
+@pytest.mark.parametrize("name", ["working_age_benefits_premiums", "benefits_premiums"])
+@pytest.mark.parametrize("mode", ["neutralised", "entered", "neighbour"])
+def test_disabled_tenant_keeps_disregard_with_zero_total(name, mode):
+    tenant = dict(age=40, employment_income=9_000, is_disabled_for_benefits=True)
+    claim = dict(CLAIM, housing_benefit_on_passporting_benefit=False)
+    if mode == "entered":
+        claim[name] = 0
+    homes = [([([tenant], claim)], {"rent": 6_000})]
+    if mode == "neighbour":
+        homes.append(([([dict(age=45)], {name: 1_000})], {"rent": 6_000}))
+    options = {"reform": without(name)} if mode == "neutralised" else {}
+    simulation = simulate(*homes, **options)
+    # 65% taper after the £20 weekly disregard and £92.05 allowance.
+    expected = 6_000 - 0.65 * (9_000 - 52 * (20 + 92.05))
+    assert first(simulation, "housing_benefit") == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("lodger", [True, False])
+@pytest.mark.parametrize("commercial", [True, False])
+def test_separate_rent_to_claimants_mother(lodger, commercial):
+    son = dict(HOST, rent_paid_as_lodger=1_040, householder_relationship="PARENT")
+    families = [([son], CLAIM), ([dict(age=75, aa_category="LOWER")], CLAIM)]
+    if lodger:
+        terms = "COMMERCIAL" if commercial else "NON_COMMERCIAL"
+        families.append(([dict(LODGER, householder_rent_agreement_type=terms)], CLAIM))
+    simulation = simulate((families, {}))
+    assert first(simulation, IS_PREMIUM) == pytest.approx(SINGLE, abs=0.01)
+
+
+def test_northern_ireland_keeps_shared_income_support_premium():
+    families, _ = host_home(LODGER)
+    simulation = simulate((families, {"country": "NORTHERN_IRELAND"}))
+    assert (
+        first(simulation, IS_PREMIUM)
+        == first(simulation, "severe_disability_premium")
+        == 0
+    )
+    assert first(simulation, HB_PREMIUM) == pytest.approx(SINGLE, abs=0.01)
+
+
+def test_regulation_9_counts_payers_partner():
+    payer = dict(
+        LODGER, pip_dl_category="STANDARD", housing_benefit_regulation_9_exclusion=True
+    )
+    simulation = simulate(host_home(payer, dict(age=29)))
+    assert first(simulation, HB_PREMIUM) == 0
+    assert first(simulation, IS_PREMIUM) == pytest.approx(SINGLE, abs=0.01)
