@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.overlapping_benefits import (
+    award_after_overlap,
+    war_widows_pension_in,
+)
 
 
 class carer_support_payment(Variable):
@@ -17,7 +21,9 @@ class carer_support_payment(Variable):
         "Where the overlapping benefit is above the carer rate in some weeks "
         "and lower or absent in others, for example when it is paid for part "
         "of the year, the annual comparison pays less than the weekly rule "
-        "would; annual inputs carry no dates to do better."
+        "would; annual inputs carry no dates to do better. A war widow's "
+        "pension is the exception: war_widows_pension_weeks gives the weeks "
+        "it was paid for, and it comes off only in those."
     )
     definition_period = YEAR
     unit = GBP
@@ -34,4 +40,9 @@ class carer_support_payment(Variable):
         overlapping = max_(
             person("carer_support_payment_overlapping_benefits", period), 0
         )
-        return max_(pre_overlap - overlapping, 0)
+        benefits = parameters(
+            period
+        ).gov.social_security_scotland.carer_support_payment.overlapping_benefits
+        pension, share = war_widows_pension_in(person, period, overlapping, benefits)
+        paid, _ = award_after_overlap(pre_overlap, overlapping, pension, share)
+        return paid

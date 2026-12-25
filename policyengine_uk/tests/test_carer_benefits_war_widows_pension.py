@@ -141,3 +141,55 @@ def test_a_reformed_list_can_name_a_familys_benefit(region, programme):
         for name in ["carers_allowance", "carer_support_payment"]
     )
     assert total == pytest.approx(86.45 * 52 - 1_000, abs=0.01)
+
+
+def test_a_pension_for_part_of_the_year_comes_off_in_its_own_weeks():
+    """£188.15 a week for the last 24 weeks of 2026-27 (SI 2006/606 Sch. 2). It is
+    more than £86.45, so nothing is due in those weeks, and 28 x £86.45 =
+    £2,420.60 in the others. At £50 a week, 24 x (£86.45 - £50) = £874.80 more.
+    Beside £10 a week of incapacity benefit all year, 28 x £76.45 + 24 x £26.45."""
+    part = {**CARER, "war_widows_pension_weeks": 24}
+    people = [
+        {**part, "war_widows_pension": 188.15 * 24},
+        {**part, "war_widows_pension": 50 * 24},
+        {**part, "war_widows_pension": 50 * 24, "incapacity_benefit": 10 * 52},
+        {**part, "war_widows_pension": 0},
+        # No weeks, more than a year of them, and fewer than none.
+        {**part, "war_widows_pension": 3_000, "war_widows_pension_weeks": 0},
+        {**part, "war_widows_pension": 3_000, "war_widows_pension_weeks": 60},
+        {**part, "war_widows_pension": 3_000, "war_widows_pension_weeks": -5},
+    ]
+    left = [2_420.60, 3_295.40, 2_775.40, 4_495.40, 4_495.40, 1_495.40, 4_495.40]
+    rows = [person for person in people for _ in REGIONS]
+    simulation, total = paid(rows, 2026, REGIONS * len(people))
+    expected = [amount for amount in left for _ in REGIONS]
+    assert total == pytest.approx(expected, abs=0.02)
+    # The Scottish Carer Supplement, £11.70 a week, only where a payment is left.
+    supplement = simulation.calculate("scottish_carer_supplement", 2026)
+    weeks = [28, 52, 52, 52, 52, 52, 52]
+    assert list(supplement[2::4]) == pytest.approx(
+        [11.70 * count for count in weeks], abs=0.02
+    )
+
+
+def test_the_weeks_apply_to_their_own_year_only():
+    """The pension carries on into 2027-28 at more than the carer's rate, for the
+    whole year, so nothing is left."""
+    person = {**CARER, "war_widows_pension_reported": 188.15 * 52}
+    names = ["war_widows_pension_weeks"]
+    simulation, total = paid([{**person, names[0]: 24}], 2026, ["LONDON"])
+    assert total == pytest.approx([2_420.60], abs=0.02)
+    assert simulation.calculate("carers_allowance_pre_overlap", 2027)[0] > 0
+    assert simulation.calculate("carers_allowance", 2027).tolist() == [0]
+
+
+def test_a_negative_benefit_pays_nobody_without_a_pension():
+    """No war pension here. On main an incapacity benefit entered as -£500 paid
+    £500 of each carer benefit to someone who isn't a carer, and added £500 to a
+    carer's allowance."""
+    people = [{"age": 50, "incapacity_benefit": -500}] * 4
+    people += [{**CARER, "incapacity_benefit": -500}] * 4
+    simulation, total = paid(people, 2026, REGIONS * 2)
+    assert total == pytest.approx([0] * 4 + [4_495.40] * 4, abs=0.02)
+    entitled = simulation.calculate("is_entitled_to_carer_benefit", 2026)
+    assert entitled.tolist() == [False] * 4 + [True] * 4

@@ -198,13 +198,13 @@ def reassigned_payments(fam):
     return [(moved[2 * j], moved[2 * j + 1]) for j in range(len(fam["adults"]))]
 
 
-def carer_benefit_after_tax(get):
+def carer_benefit_after_tax(get, support_payment="carer_support_payment"):
     """The carer benefits paid less the family's income tax. The two runs a
     test compares have the same other taxed income, and war pensions aren't
     taxed, so the difference is the change in the carer benefit after tax."""
     return (
         get("carers_allowance")
-        + get("carer_support_payment")
+        + get(support_payment)
         - get("income_tax_before_winter_fuel_payment_charge")
     )
 
@@ -341,12 +341,22 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
         "council_tax_reduction_applicable_income",
     ]:
         compared = same_route & (a[income] > 0) & (b[income] > 0)
+        expected = paid_change.copy()
         if income == "council_tax_reduction_applicable_income":
-            # Scotland's pension-age scheme counts Carer Support Payment before
-            # the overlap (#2820), so it doesn't follow the payment.
+            # The model counts Carer Support Payment before the overlap in
+            # Scotland's pension-age scheme. That is its present reading of the
+            # law, which #2820 leaves open. So there only the tax on the
+            # payment moves this income.
+            before = "carer_support_payment_pre_overlap"
+            change = (
+                a["pension_credit"]
+                - b["pension_credit"]
+                + carer_benefit_after_tax(with_payments, before)
+                - carer_benefit_after_tax(without, before)
+            )
             for i, fam in enumerate(families):
-                if fam["country"] == "SCOTLAND" and fam["carer"] is not None:
-                    compared[i] = False
+                if fam["country"] == "SCOTLAND":
+                    expected[i] = change[i]
         assert np.allclose(
-            (a[income] - b[income])[compared], paid_change[compared], atol=0.01
+            (a[income] - b[income])[compared], expected[compared], atol=0.01
         ), (families, income)

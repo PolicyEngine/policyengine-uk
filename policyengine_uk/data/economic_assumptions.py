@@ -237,6 +237,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
         "unused_pension_annual_allowance",
+        "war_widows_pension_weeks",
     }
 )
 
