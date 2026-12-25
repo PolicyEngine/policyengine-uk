@@ -13,7 +13,7 @@ class sdlt_on_residential_property_rent(Variable):
     def formula(household, period, parameters):
         stamp_duty = parameters(period).gov.hmrc.stamp_duty
         cumulative_rent = household("cumulative_residential_rent", period)
-        rent = household("rent", period)
+        rent = household("rent_after_contributed_change", period)
         return stamp_duty.residential.rent.calc(
             cumulative_rent + rent
         ) - stamp_duty.residential.rent.calc(cumulative_rent)
