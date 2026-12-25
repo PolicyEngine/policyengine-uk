@@ -124,36 +124,73 @@ def has_paid_carer(
             & stated_counts,
         )
 
-    named = attributed & stated_counts
-    has_listed_carer = attribute_carers(
-        person,
-        period,
-        receives=listed_receives,
-        has_carer_element=listed_element,
-        could_be_cared_for=named & ~award_stopped,
+    # Keep one award per carer, in the input's documented order. As in
+    # attribute_carers, a partner's UC element for the same person adds no carer.
+    same_person = person.benunit(
+        "partners_care_for_same_severely_disabled_person", period
     )
-    has_unlisted_carer = attribute_carers(
-        person,
-        period,
-        receives=(receives | carer_element) & ~(listed_receives | listed_element),
-        has_carer_element=carer_element & False,
-        could_be_cared_for=named & ~award_stopped & ~has_listed_carer,
+    partner_receives = person.benunit.any(
+        person("is_claimant_or_partner", period) & receives
     )
-    # A stated benefit is a listed one here, so an unlisted carer in the household
-    # is the carer of someone in the family whose carer's benefit isn't stated.
-    claimant_or_partner = person("is_claimant_or_partner", period)
+    element = carer_element & ~(same_person & partner_receives & ~receives)
     stated = person("carer_benefit_for_caring_for_this_person", period)
-    not_stated = (
-        named
-        & claimant_or_partner
-        & ~award_stopped
-        & (stated == stated.possible_values.NOT_STATED)
+    benefits = stated.possible_values
+    awards = np.select(
+        [receives & ~support_payment_only, element],
+        [
+            benefits.CARERS_ALLOWANCE.index,
+            benefits.UNIVERSAL_CREDIT_CARER_ELEMENT.index,
+        ],
+        default=benefits.CARER_SUPPORT_PAYMENT.index,
     )
-    unlisted_carers = person.benunit.sum(claimant_or_partner & has_unlisted_carer)
-    cared_for_by_unlisted = not_stated & (
-        person.get_rank(
-            person.benunit, has_listed_carer.astype(int), condition=not_stated
-        )
-        < unlisted_carers
-    )
-    return named & ~cared_for_by_unlisted
+    listed = listed_receives | (element & carer_element_counts)
+    result = attributed & stated_counts
+    # Only an unlisted award can override the default for an unspecified
+    # carer outside the home. Include stated unlisted awards in the matching.
+    carers = receives | element
+    targets = attributed & ~award_stopped
+    household = person.household.reference_entity.members_entity_id
+    homes = {}
+    for i in np.flatnonzero(
+        (targets | carers) & person.household.any(carers & ~listed)
+    ):
+        homes.setdefault(household[i], []).append(i)
+    for members in homes.values():
+        wanted = {
+            i: None if stated[i] == benefits.NOT_STATED.index else stated[i]
+            for i in members
+            if targets[i]
+        }
+        paid = {i: awards[i] for i in members if carers[i]}
+        for i, carer in _match_carers(wanted, paid, listed, person.ids).items():
+            if wanted[i] is None:
+                result[i] = listed[carer]
+    return result
+
+
+def _match_carers(wanted, paid, listed, ids):
+    """Match named people to distinct carers in one home.
+
+    Match stated types first. Each successful search adds one person without
+    dropping any earlier match, moving carers along an augmenting path if
+    needed. This maximises stated matches, then total matches. Prefer listed
+    awards for unspecified care and break ties by stable person ID.
+    """
+    carers = sorted(paid, key=lambda i: (not listed[i], str(ids[i])))
+    assigned = {}
+
+    def place(target, seen):
+        for carer in carers:
+            if carer == target or carer in seen:
+                continue
+            if wanted[target] not in (None, paid[carer]):
+                continue
+            seen.add(carer)
+            if carer not in assigned or place(assigned[carer], seen):
+                assigned[carer] = target
+                return True
+        return False
+
+    for target in sorted(wanted, key=lambda i: (wanted[i] is None, str(ids[i]))):
+        place(target, set())
+    return {target: carer for carer, target in assigned.items()}
