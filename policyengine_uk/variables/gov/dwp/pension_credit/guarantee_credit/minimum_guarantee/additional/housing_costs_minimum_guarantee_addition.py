@@ -7,6 +7,8 @@ from policyengine_uk.variables.household.income._householder_rent import (
 )
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
+    _deductions_by_residence,
+    resides_with_every_joint_occupier,
     _sum_of_rounded_shares,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
@@ -26,8 +28,8 @@ class housing_costs_minimum_guarantee_addition(Variable):
     )
     documentation = (
         "Paragraph 13 costs less paragraph 14 deductions. Families entering costs "
-        "are treated as joint occupiers sharing the same non-dependants. Reported "
-        "Housing Benefit stands for a deduction already made under regulation 55."
+        "are treated as joint occupiers sharing the same non-dependants. "
+        "Exclude adults already deducted under Housing Benefit regulation 55."
     )
 
     def formula(benunit, period, parameters):
@@ -51,8 +53,7 @@ class housing_costs_minimum_guarantee_addition(Variable):
         if not non_dep.any():
             return rounded_costs
 
-        # Paragraph 14(6), (7)(dd). Do not read calculated HB or Pension
-        # Credit here, as both awards depend on this guarantee.
+        # Paragraph 14(6). Retain the reported HB proxy for unmodelled claims.
         exempt = benunit(
             "housing_benefit_non_dep_deductions_claimant_exempt", period
         ) | benunit.any(partners & (person("housing_benefit_reported", period) > 0))
@@ -66,12 +67,9 @@ class housing_costs_minimum_guarantee_addition(Variable):
                 period,
                 np.zeros(benunit.count),
             )
-            amounts = (
-                _deductions(
-                    branch.populations["benunit"], period, partners, scale, limits
-                )
-                * non_dep
-            )
+            family = branch.populations["benunit"]
+            non_dep = non_dep & ~_deducted_for_housing_benefit(family, period, partners)
+            amounts = _deductions(family, period, partners, scale, limits) * non_dep
         # Paragraph 14(3)-(5): one higher amount per couple. Apportion each
         # weekly deduction to the nearest penny by the costs each family pays.
         higher = benunit.project(benunit.max(amounts * partners))
@@ -148,3 +146,31 @@ def _deductions(benunit, period, partners, scale, limits):
     ) & ~on_support_or_jsa
     weekly = where(working, where(partners, joint, gross) / WEEKS_IN_YEAR, 0)
     return where(exempt, 0, scale.calc(max_(0, weekly)) * WEEKS_IN_YEAR)
+
+
+def _deducted_for_housing_benefit(benunit, period, partners):
+    # Paragraph 14(7)(dd). HB computes potential deductions even for owners
+    # without rent. Only a claim with eligible rent can use one.
+    person = benunit.members
+    claim = benunit("would_claim_housing_benefit", period) & benunit(
+        "housing_benefit_eligible", period
+    )
+    if not claim.any():
+        return benunit.project(claim)
+    charged = (
+        claim
+        & (benunit("housing_benefit_eligible_rent", period) > 0)
+        & (benunit("housing_benefit_non_dep_deductions", period) > 0)
+    )
+    individual = person("household_benefits_individual_non_dep_deduction", period) > 0
+    liable = benunit.any(person("is_liable_for_household_rent", period))
+    every = resides_with_every_joint_occupier(benunit, period, rent_liable=liable)
+    deducted = individual & every & person.household.any(benunit.project(charged))
+    for occupiers, amounts in _deductions_by_residence(
+        benunit, period, individual, 0, rent_liable=liable
+    ):
+        deducted |= (amounts > 0) & person.household.any(
+            benunit.project(charged & occupiers)
+        )
+    # HB takes a single deduction for a couple.
+    return deducted | (partners & person.benunit.any(partners & deducted))
