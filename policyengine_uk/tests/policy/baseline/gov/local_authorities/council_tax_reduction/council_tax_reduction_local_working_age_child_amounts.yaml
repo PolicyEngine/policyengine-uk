@@ -535,7 +535,7 @@
 
 - name: A child placed for adoption takes no place in the two-child limits
   # The scheme leaves the placed 12-year-old out of the family, so the children
-  # aged 7 and 4 are its first and second: 2 x 4,402.32 = 8,804.64. With 52 x
+  # aged 7 and 4 are its only two: 2 x 4,402.32 = 8,804.64. With 52 x
   # 92.05 = 4,786.60 for the parent, the applicable amount is above the income of
   # 12,000 less the disregards, so Kingston upon Thames pays the whole 2,000 and
   # Newham its 80% maximum, 1,600.
@@ -578,6 +578,148 @@
   output:
     council_tax_reduction_local_working_age_child_amounts: [8_804.64, 8_804.64]
     council_tax_reduction: [2_000, 1_600]
+
+- name: Newham counts a third child who is second for Child Tax Credit
+  # The 18-year-old has left education. Until the Child Benefit terminal date she is a
+  # young person for Council Tax Reduction, but Child Tax Credit doesn't count her, so
+  # the children aged 7 and 4 are its first and second and have its exception. Newham:
+  # 3 x 4,402.32 = 13,206.96, and with 52 x 92.05 = 4,786.60 for the parent,
+  # 17,993.56. That is above the 17,000 pension less 20% x (17,000 - 12,570) = 886
+  # tax, 16,114, so the award is the 80% maximum, 1,600. Kingston upon Thames takes no
+  # exceptions, so its first two are the 18- and 7-year-old: 2 x 4,402.32 =
+  # 8,804.64, and the award is 2,000 - 20% x (16,114 - 13,591.24) = 1,495.45.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k: {age: 40, private_pension_income: 17_000}
+      k1: {age: 18, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true}
+      k2: {age: 7}
+      k3: {age: 4}
+      n: {age: 40, private_pension_income: 17_000}
+      n1: {age: 18, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true}
+      n2: {age: 7}
+      n3: {age: 4}
+    benunits:
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [8_804.64, 13_206.96]
+    council_tax_reduction_applicable_amount: [13_591.24, 17_993.56]
+    council_tax_reduction_applicable_income: [16_114, 16_114]
+    council_tax_reduction: [1_495.45, 1_600]
+
+- name: The first two for Child Tax Credit have an amount in Newham in 2018 too
+  # A family like that in 2018-19, when the exception for a first or second child was
+  # narrower. The model assumes the same result: 3 x 52 x 66.90 = 10,436.40. Kingston
+  # upon Thames: 2 x 3,478.80 = 6,957.60.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k: {age: 40}
+      k1: {age: 18, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true}
+      k2: {age: 1, date_of_birth: 20170601}
+      k3: {age: 0}
+      n: {age: 40}
+      n1: {age: 18, current_education: NOT_IN_EDUCATION, is_before_child_benefit_terminal_date: true}
+      n2: {age: 1, date_of_birth: 20170601}
+      n3: {age: 0}
+    benunits:
+      k:
+        members: [k, k1, k2, k3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k:
+        members: [k, k1, k2, k3]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [6_957.60, 10_436.40]
+
+- name: A child placed for adoption takes a place in Newham's Child Tax Credit order
+  # The 12-year-old was placed after the 7-year-old's birth and before the births of
+  # the children aged 1 and 0, and the authority pays nothing for them. Newham's family
+  # has three children, so one born after its date needs a Child Tax Credit exception.
+  # That credit's first two are the 7- and 12-year-old, so only the 7-year-old has an
+  # amount: 1 x 4,402.32. (The model orders by date of birth, which gives the same two.)
+  # Kingston upon Thames counts the first two in its own family: 2 x 4,402.32 = 8,804.64.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      k: {age: 40}
+      k1: {age: 12, is_placed_for_adoption: true}
+      k2: {age: 7}
+      k3: {age: 1}
+      k4: {age: 0}
+      n: {age: 40}
+      n1: {age: 12, is_placed_for_adoption: true}
+      n2: {age: 7}
+      n3: {age: 1}
+      n4: {age: 0}
+    benunits:
+      k:
+        members: [k, k1, k2, k3, k4]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      n:
+        members: [n, n1, n2, n3, n4]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      k:
+        members: [k, k1, k2, k3, k4]
+        region: LONDON
+        local_authority: KINGSTON_UPON_THAMES
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      n:
+        members: [n, n1, n2, n3, n4]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [8_804.64, 4_402.32]
 
 - name: Newham counts twins born second and third, and Kingston upon Thames one of them
   # The exception goes on every child of the birth except the first, so one twin
@@ -1145,3 +1287,69 @@
         savings: 0
   output:
     council_tax_reduction_local_working_age_child_amounts: [0, 0]
+
+- name: A shared Newham bill limits what three families get together
+  # Three families share the rent and the 1,800 bill. The pensioner's claim leaves
+  # out the student (SI 2012/2885 Sch 1 para 7(5)), so it pays 1,800 / 2 = 900. Newham's
+  # working-age claims count all three (paras 29(3), 29(5) and 75): at most 80% x
+  # 1,800 / 3 = 480 each. The student has a child, so her applicable amount is
+  # 52 x (92.05 + 84.66) = 9,188.92, above her 7,000, and her claim comes to 480. The
+  # claims of 480 and 480 are above the 900 that is left, and the model gives each
+  # half of it. The scheme doesn't say how to do that: it is the model's own rule.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &shared_newham_home
+    people:
+      pensioner: {age: 75, is_household_head: true}
+      student: {age: 40, in_HE: true, private_pension_income: 7_000}
+      child: {age: 6}
+      single: {age: 25}
+    benunits:
+      pensioner_family: &shared_newham_pensioner
+        members: [pensioner]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      student_family: &shared_newham_student
+        members: [student, child]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+      single_family: &shared_newham_single
+        members: [single]
+        liable_for_share_of_household_rent: true
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner, student, child, single]
+        region: LONDON
+        local_authority: NEWHAM
+        tenure_type: RENT_PRIVATELY
+        council_tax: 1_800
+        savings: 0
+  output:
+    council_tax_reduction_local_working_age_child_amounts: [0, 4_402.32, 0]
+    council_tax_reduction_joint_liability_share: [0.5, 0.333333, 0.333333]
+    newham_council_tax_reduction: [0, 480, 480]
+    universal_credit: [0, 0, 4_801.68]
+    council_tax_benefit: [900, 450, 450]
+    council_tax_reduction: 1_800
+
+- name: Without the child's amount the same Newham bill isn't used up
+  # The student's applicable amount is then 4,786.60, and 25% x (7,000 - 4,786.60) =
+  # 553.35 is above her maximum of 480, so she gets nothing. The single person, who has
+  # no children, gets the whole 480: 30 more than above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_newham_home
+    benunits:
+      pensioner_family: *shared_newham_pensioner
+      student_family:
+        <<: *shared_newham_student
+        council_tax_reduction_local_working_age_child_amounts: 0
+      single_family: *shared_newham_single
+  output:
+    newham_council_tax_reduction: [0, 0, 480]
+    council_tax_benefit: [900, 0, 480]
+    council_tax_reduction: 1_380
