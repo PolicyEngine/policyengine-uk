@@ -9,6 +9,8 @@ values:
     - taxable_savings_interest_income
     - taxable_dividend_income
     - taxable_miscellaneous_income
+    # Nil before 2026-27, when carried interest became trading income.
+    - carried_interest_profits
     
 metadata:
   unit: list

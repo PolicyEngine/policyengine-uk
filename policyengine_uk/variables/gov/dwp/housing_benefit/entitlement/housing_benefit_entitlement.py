@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.single_precision import (
     exact_amount,
     exact_pence,
@@ -93,6 +94,11 @@ class housing_benefit_entitlement(Variable):
     )
 
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "housing_benefit_entitlement"
+        )
+        if without is not None:
+            return without
         # Where a maximum rent (LHA) is determined, it is the eligible rent
         # (SI 2006/213 and SI 2006/214 reg 12D(2)(a); NI SR 2006/405 and
         # SR 2006/406 reg 13C(2)(a)). LHA_cap is the LHA rate or, where the
