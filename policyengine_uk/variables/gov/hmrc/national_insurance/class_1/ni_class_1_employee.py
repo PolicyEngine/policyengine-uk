@@ -7,7 +7,7 @@ class ni_class_1_employee(Variable):
     definition_period = MONTH
     value_type = float
     unit = GBP
-    defined_for = "ni_liable"
+    defined_for = "ni_class_1_primary_liable"
     adds = [
         "ni_class_1_employee_primary",
         "ni_class_1_employee_additional",
