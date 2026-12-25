@@ -40,7 +40,9 @@ families (the sources #1952 added):
 4. Metamorphic. Pension Credit income and Guarantee Credit depend on the
    claimant's and partner's payments only as a collection: reassigning the
    amounts between the two sources and between the claimant and partner
-   changes neither, because each payment has its own £10 a week.
+   changes neither, because each payment has its own £10 a week. Families
+   whose Carer Support Payment changes are left out: a war widow's pension
+   comes off it and an AFCS payment doesn't (SSI 2023/302 reg 16(3)(g)).
 5. Housing Benefit and Council Tax Reduction disregard war pensions in full on
    every route. Comparing each family with and without its payments, where
    neither run pays Guarantee Credit, both runs take the same route
@@ -48,7 +50,8 @@ families (the sources #1952 added):
    Benefit applicable income and Council Tax Reduction applicable income
    change by exactly the change in Pension Credit paid: on the
    savings-credit-only route they add the savings credit payable (HB (SPC)
-   Regs 2006 reg 27), which the payments reduce, and nothing else.
+   Regs 2006 reg 27), which the payments reduce, and nothing else. Families
+   whose Carer Support Payment changes are left out, as in invariant 4.
 """
 
 import numpy as np
@@ -275,10 +278,26 @@ def test_guarantee_credit_does_not_rise_with_an_afcs_payment(families):
 def test_reassigning_payments_between_sources_and_partners(families):
     get = pension_grid(families)
     get_moved = pension_grid(families, payments=reassigned_payments)
+    same = same_carer_support_payment(families, get, get_moved)
     for variable in ["pension_credit_income", "guarantee_credit"]:
         original, after = get(variable), get_moved(variable)
         for i, fam in enumerate(families):
-            assert np.allclose(original[i], after[i], atol=0.01), (fam, variable)
+            assert np.allclose(original[i][same[i]], after[i][same[i]], atol=0.01), (
+                fam,
+                variable,
+            )
+
+
+def same_carer_support_payment(families, get, get_other):
+    """Where two runs pay the same Carer Support Payment. Only a carer in
+    Scotland, whose family has a war widow's pension, can have it changed."""
+    same = np.isclose(
+        get("carer_support_payment"), get_other("carer_support_payment"), atol=0.01
+    )
+    for i, fam in enumerate(families):
+        can_change = fam["country"] == "SCOTLAND" and fam["carer"] is not None
+        assert can_change or same[i].all(), fam
+    return same
 
 
 def no_payments(fam):
@@ -301,7 +320,7 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
     ]
     a = {v: with_payments(v) for v in variables}
     b = {v: without(v) for v in variables}
-    same_route = (
+    same_route = same_carer_support_payment(families, with_payments, without) & (
         (a["guarantee_credit"] <= 0)
         & (b["guarantee_credit"] <= 0)
         & (
