@@ -47,7 +47,20 @@ to both members of a couple. The model tests each person who is awarded
 Universal Credit: both members of a couple who claim together, and only the
 claimant where the partner can't be part of the claim
 (`uc_is_ineligible_partner`). It measures a child's age
-on 15 January, the middle of the winter.
+on 15 January, the middle of the winter. The child must count as part of the
+family under the benefit being claimed. A foster child does not count under
+either test. A child placed for adoption who is no longer looked after by a
+local authority counts for Universal Credit. Income Support, income-based
+Jobseeker's Allowance and income-related Employment and Support Allowance
+exclude adoption placements too.
+
+For each Universal Credit claimant, the model infers a contract of service or
+an office from full-time or part-time employee status, positive wages, statutory
+sick, maternity or paternity pay, or a declared full-year category A directorship.
+These are annual indicators. Set `is_employed_or_holds_office` to true or false
+to override them for the cold period, for example if a job ended before winter.
+Gainful self-employment is tested separately. Neither restriction applies when
+the award includes a disabled child amount.
 
 A couple's income-related Employment and Support Allowance counts the group of
 the member whose award it is. The model takes that to be the member who reports
@@ -219,6 +232,12 @@ It pays one flat amount a year (£62.00 from April 2026) whatever the weather,
 and the model has it as `winter_heating_payment`. Pension Age Winter Heating
 Payment, which replaced Winter Fuel Payment there, is separate
 (`pension_age_winter_heating_payment`).
+
+The 2021-22 cutoff applies only to Cold Weather Payment. In later Scottish
+winters, who holds an income-related Employment and Support Allowance award
+entered for a couple can still affect other results. For example, an award
+without a support component can change which partner the model treats as
+having limited capability for work-related activity under Universal Credit.
 
 ## References
 
