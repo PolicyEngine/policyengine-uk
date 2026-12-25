@@ -144,7 +144,7 @@ def test_annual_non_dependant_rates():
     for year, low, threshold, below, high in rates:
         scale = parameters(
             year
-        ).gov.dwp.pension_credit.guarantee_credit.non_dependant_deduction
+        ).gov.dwp.pension_credit.guarantee_credit.non_dependant_deduction.amount
         incomes = np.array([0, threshold - 0.01, threshold])
         assert scale.calc(incomes) == pytest.approx([low, below, high])
 
