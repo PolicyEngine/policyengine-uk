@@ -3,7 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_de
     universal_credit_award,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
-    commercial_payer_to_householder,
+    ctr_commercial_payer,
 )
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
@@ -42,8 +42,11 @@ class housing_costs_minimum_guarantee_addition(Variable):
         other_family = ~benunit.project(costs > 0)
         non_dep = (
             (person("age", period) >= limits.age_threshold)
-            & other_family
-            & ~commercial_payer_to_householder(person, period)
+            & (
+                other_family
+                | person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
+            )
+            & ~ctr_commercial_payer(person, period)
         )
         if not non_dep.any():
             return rounded_costs
