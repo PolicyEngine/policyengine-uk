@@ -20,6 +20,7 @@ from policyengine_uk.utils.supplied_inputs import (
     replaces_definition,
     supplied_input,
 )
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 from policyengine_uk.variables.gov.hmrc.income_tax.net_income import net_income
 from policyengine_uk.variables.gov.hmrc.income_tax.reliefs.net_income_before_trade_loss_relief import (
     net_income_before_trade_loss_relief,
@@ -50,10 +51,17 @@ def plan_2_interest_income(person, period, parameters):
 
     def before_losses():
         name = "net_income_before_trade_loss_relief"
+        if redefines(person, net_income_before_trade_loss_relief, period):
+            return pence(name, period)
+        # Whose subtotal is worked out from its parts: everyone's, or that of
+        # the people in households a situation gave no subtotal for.
+        not_given = None
         if reads_nonderived_value(
             person.get_holder(name), period, person.simulation.branch_name
-        ) or redefines(person, net_income_before_trade_loss_relief, period):
-            return pence(name, period)
+        ):
+            not_given = people_not_given(person.simulation, name, period)
+            if not_given is None:
+                return pence(name, period)
 
         # Mirror net_income_before_trade_loss_relief without its float32 sum.
         gov = parameters(period).gov
@@ -67,7 +75,9 @@ def plan_2_interest_income(person, period, parameters):
         )
         if gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
             total += pence("basic_income", period)
-        return total
+        if not_given is None:
+            return total
+        return where(not_given, total, pence(name, period))
 
     return student_loan_income(pence, period) / 100
 

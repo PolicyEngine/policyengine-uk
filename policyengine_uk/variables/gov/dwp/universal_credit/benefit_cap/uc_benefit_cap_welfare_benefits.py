@@ -79,15 +79,16 @@ class uc_benefit_cap_welfare_benefits(Variable):
         # Universal Credit depend on Housing Benefit, whose non-dependant
         # deductions read universal_credit. A value a scenario stores as the
         # model's own (set_model_value) supplies neither.
-        if supplied_input(benunit, "benefit_cap_welfare_benefits", period) is not None:
-            if (
-                supplied_input(benunit, "housing_benefit_pre_benefit_cap", period)
-                is None
-            ):
-                raise ValueError(supplied_total_without_housing_benefit(period))
-            return benunit("benefit_cap_welfare_benefits", period) - benunit(
-                "housing_benefit_pre_benefit_cap", period
+        # Subtract the entries themselves: calculating either would work it out
+        # for other households, whose Housing Benefit can need this.
+        total = supplied_input(benunit, "benefit_cap_welfare_benefits", period)
+        if total is not None:
+            housing_benefit = supplied_input(
+                benunit, "housing_benefit_pre_benefit_cap", period
             )
+            if housing_benefit is None:
+                raise ValueError(supplied_total_without_housing_benefit(period))
+            return total - housing_benefit
         # The rest follows benefit_cap_welfare_benefits, in the same order.
         couple = benefit_cap_couple(benunit, period)
         income_based = award_of_couple(

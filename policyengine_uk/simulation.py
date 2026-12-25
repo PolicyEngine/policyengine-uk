@@ -136,6 +136,25 @@ from policyengine_uk.utils.state_pension import (
     has_reformed_pension_type,
     record_split_omissions,
 )
+from policyengine_uk.utils.unrelated_inputs import (
+    after_move,
+    answers_when_filling,
+    before_move,
+    carried_apart,
+    carries_filled_rows,
+    fill_rows,
+    finish_run,
+    forget_omission,
+    has_omissions,
+    households_being_filled,
+    omissions_by_id,
+    record_omissions_by_id,
+    record_unrelated_omissions,
+    separate_households,
+    start_run,
+    unrelated_rows,
+    value_without_input,
+)
 from policyengine_uk.utils.stored_draws import (
     REGISTERED_DRAW_NAMES,
     STUDENT_LOAN_TAKE_UP,
@@ -899,6 +918,11 @@ class Simulation(CoreSimulation):
         # the values the new populations hold, and only those: an equal value
         # a rebuild stores later (from a situation or a frame) is supplied.
         keep_population_records(self, adopted)
+        self._has_unrelated_omissions = any(
+            has_omissions(holder)
+            for population in populations.values()
+            for holder in population._holders.values()
+        )
         unchanged = {
             name
             for population in populations.values()
@@ -1004,6 +1028,7 @@ class Simulation(CoreSimulation):
             getattr(self, "_construction_reform_state", None)
         )
         copy_model_values(self, clone)
+        clone._filling_unrelated_rows = set()
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
         clone._cgt_input_provenance = copy.deepcopy(
             getattr(self, "_cgt_input_provenance", {})
@@ -1184,9 +1209,31 @@ class Simulation(CoreSimulation):
             stored = self._stored_household_total(variable, period)
             if stored is not None:
                 return stored
-        result = super()._run_formula(variable, population, period)
+        if getattr(self, "_has_unrelated_omissions", False):
+            answers, token = start_run(
+                self, answers_when_filling(self, variable.name, period)
+            )
+            try:
+                result = super()._run_formula(variable, population, period)
+            finally:
+                finish_run(token)
+            if answers.asked:
+                run = super()._run_formula
+                result = separate_households(
+                    self,
+                    variable,
+                    period,
+                    result,
+                    answers,
+                    lambda: run(variable, population, period),
+                    households_being_filled(self, variable.name, period),
+                )
+        else:
+            result = super()._run_formula(variable, population, period)
         if result is None and variable.name.startswith(UK_TOTAL_PREFIX):
             return self._uk_total_without_weights(variable, period)
+        if result is None and getattr(self, "_has_unrelated_omissions", False):
+            result = carried_apart(self, variable, period)
         if (
             result is not None
             or variable.name != SAVINGS_INTEREST
@@ -1226,6 +1273,7 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        forget_omission(self.get_holder(variable), branch, period)
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1773,14 +1821,13 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )  # Import here to avoid circular dependency
+        # Import here to avoid circular dependency
+        from policyengine_uk.utils.situation_builder import SituationBuilder
 
-        builder = SimulationBuilder()
+        builder = SituationBuilder()
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
-        record_split_omissions(self.persons, situation, builder)
+        record_split_omissions(self.persons, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -1792,6 +1839,12 @@ class Simulation(CoreSimulation):
         # defaults there, a value core never stored (a later year holds the
         # input), so its record was never shown; the caller calculated nothing.
         self._forget_cgt_default_records(period=self.default_input_period)
+        # Last, so that building the simulation calculates none of the values
+        # an input was not given for.
+        record_unrelated_omissions(self, builder)
+        self.dataset._unrelated_omissions = omissions_by_id(
+            self, self.default_input_period
+        )
 
     def build_from_dataset_source(
         self, dataset_source: Union[str, os.PathLike]
@@ -2015,6 +2068,34 @@ class Simulation(CoreSimulation):
             for name in components:
                 self.calculate(name, stored_period)
 
+    def input_to_export(self, variable_name: str, period: Period, values):
+        """``values``, the input recorded for the variable and period, as a
+        reloaded simulation has to be given it. An export holds a whole array,
+        so the rows a situation gave nothing for take the values this
+        simulation works out for them, not the default stored there."""
+        holder = self.get_holder(variable_name)
+        if unrelated_rows(holder, period, self.branch_name) is None:
+            return values
+        worked_out = np.asarray(self.calculate(variable_name, period))
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if variable.value_type is CoreEnum:
+            return variable.possible_values.encode(worked_out)
+        return worked_out
+
+    def to_input_dict(self, include_computed_variables: bool = False) -> dict:
+        data = super().to_input_dict(include_computed_variables)
+        if include_computed_variables:
+            return data
+        for name, years in data.items():
+            entity = self.tax_benefit_system.get_variable(name).entity.key
+            for when in years:
+                exported = self.input_to_export(name, period_(when), None)
+                if exported is not None:
+                    years[when] = self.map_result(
+                        exported, entity, self.persons.entity.key
+                    ).tolist()
+        return data
+
     def to_input_dataframe(
         self, include_computed_variables: bool = False
     ) -> pd.DataFrame:
@@ -2198,11 +2279,15 @@ class Simulation(CoreSimulation):
             dataset: UKSingleYearDataset containing one year of data
         """
 
+        # The snapshot of a situation says who was given nothing for an input.
+        omissions = getattr(dataset, "_unrelated_omissions", None)
+        year = int(dataset.time_period)
         dataset = self._extend_dataset_with_cgt_provenance(dataset)
         _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         self.dataset = dataset
         self.build_from_multi_year_dataset(dataset)
         self._restore_cgt_extension_provenance(dataset)
+        record_omissions_by_id(self, omissions, year)
 
     def build_from_multi_year_dataset(self, dataset: UKMultiYearDataset) -> None:
         """Build simulation from a multi-year UK dataset.
@@ -2507,15 +2592,18 @@ class Simulation(CoreSimulation):
             variable_donor: Variable to move values from.
             variable_target: Variable to move values to.
         """
+        # The write covers the whole array, but a household that a situation
+        # gave no donor value keeps what it was given for the recipient.
+        kept = before_move(self, variable_donor, variable_target)
         if (
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
             self._move_default_values(variable_donor, variable_target)
-            return
-
-        for simulation in list(self.branches.values()) + [self]:
-            simulation._move_cgt_values(variable_donor, variable_target)
+        else:
+            for simulation in list(self.branches.values()) + [self]:
+                simulation._move_cgt_values(variable_donor, variable_target)
+        after_move(self, variable_target, kept)
 
     def _move_default_values(self, variable_donor: str, variable_target: str) -> None:
         """Move ordinary default slots using snapshots and actual input stores."""
@@ -2692,7 +2780,70 @@ class Simulation(CoreSimulation):
                         self.calculate(name, source)
                     if split:
                         return self.calculate(variable_name, source)
+        value = self._value_with_unrelated_rows(variable_name, period)
+        if value is not None:
+            return value
         return super()._calculate(variable_name, period)
+
+    def _value_with_unrelated_rows(self, variable_name: str, period: Period):
+        """The input a situation gave some households, with the others' rows
+        worked out as if it had not been entered. None where the engine's own
+        answer stands (see ``policyengine_uk.utils.unrelated_inputs``)."""
+        population = self.get_variable_population(variable_name)
+        holder = population._holders.get(variable_name)
+        if holder is None or not has_omissions(holder):
+            return None
+        variable = self.tax_benefit_system.get_variable(variable_name)
+        if (
+            period.unit != variable.definition_period
+            # An input given for several years at once is stored for all of
+            # them, and a formula works out one year.
+            or period.size != 1
+            or variable.is_neutralized
+            or self._abolished(variable_name, period)
+        ):
+            return None
+        stored = holder.get_array(period, self.branch_name)
+        missing = unrelated_rows(holder, period, self.branch_name)
+        if stored is not None and missing is None:
+            return None
+        if stored is None and not carries_filled_rows(self, variable, holder, period):
+            return None
+        filling = self.__dict__.setdefault("_filling_unrelated_rows", set())
+        if (variable_name, period) in filling:
+            return None
+        # Core skips the fast cache for a mapped or traced read.
+        kept = (getattr(self, "_fast_cache", None) or {}).get((variable_name, period))
+        if kept is not None:
+            return kept
+        state = self._calculation_start()
+        filling.add((variable_name, period))
+        try:
+            value = value_without_input(self, variable, holder, period)
+        finally:
+            filling.discard((variable_name, period))
+            # A formula that reads its own earlier years ends in a spiral when
+            # none holds an input. Core then deletes what every calculation on
+            # the stack stored, which must not take the entered input.
+            if stored is not None and self.invalidated_caches:
+                self.invalidated_caches.discard((variable_name, period))
+        if stored is None:
+            if value is None:
+                return None
+        else:
+            # Without a value to work out, it is the default. Core can store
+            # something else there: a share of the default it spread over the
+            # months, or a copy of the value given to a group listed before.
+            if value is None:
+                value = holder.default_array()
+            value = fill_rows(missing, value, stored)
+        # The holder keeps the input as entered, so only the fast cache holds
+        # this. Number it as a store, so that what reads it counts as later
+        # and an input that changes it drops both.
+        holder._record_store(period, next_sequence_number())
+        if hasattr(self, "_fast_cache") and self._may_keep(state):
+            self._fast_cache[(variable_name, period)] = value
+        return value
 
     def calculate(
         self,
