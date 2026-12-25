@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
 
 class WTC_worker_element(Variable):
@@ -27,4 +28,6 @@ class WTC_worker_element(Variable):
             & benunit.any(claimant & (hours >= WTC.min_hours.lower))
             & (benunit.sum(hours * claimant) >= WTC.min_hours.default)
         )
-        return (individually_qualifies | jointly_qualifies) * WTC.elements.worker
+        return (individually_qualifies | jointly_qualifies) * element_for_year(
+            WTC.elements.worker, period
+        )

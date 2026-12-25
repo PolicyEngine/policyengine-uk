@@ -31,7 +31,8 @@ Invariants, for Child Benefit, Child Tax Credit and Pension Credit:
 5. The disability amounts count dependants only. With a disabled child and
    a disabled qualifying young person in the unit, the CTC disabled and
    severely disabled child elements and the Pension Credit disabled child
-   additions equal the rates times the disabled dependants, whatever the
+   additions equal the rates (tax credits by the day, rounded up to the
+   penny) times the disabled dependants, whatever the
    claimant's and partner's own disability.
 
 The household structure is supplied (is_claimant_or_partner), so the tests
@@ -312,6 +313,11 @@ def test_lone_qualifying_young_person_gets_no_child_amount_for_themselves():
             )
 
 
+def tax_credit_rate(annual_rate):
+    """An element for a year of 365 days (SI 2002/2008 reg 8(3) Steps 1 and 2)."""
+    return np.ceil(round(annual_rate * 100 / 365, 6)) * 365 / 100
+
+
 def test_disability_amounts_count_disabled_dependants_and_never_claimants():
     # Invariant 5. A claimant aged 17 at school or 40, a partner aged 18 at
     # school, a child of 10 and a 17-year-old at school, over every
@@ -350,6 +356,11 @@ def test_disability_amounts_count_disabled_dependants_and_never_claimants():
         sim = simulate(units, year)
         gov = sim.tax_benefit_system.parameters(f"{year}-06-01").gov
         elements = gov.dwp.tax_credits.child_tax_credit.elements
+        disabled_rate = tax_credit_rate(elements.dis_child_element)
+        # One rate covers disability and severe disability (SI 2002/2007 reg 7).
+        severe_rate = tax_credit_rate(
+            elements.dis_child_element + elements.severe_dis_child_element
+        )
         child = gov.dwp.pension_credit.guarantee_credit.child
         # Sch. IIA para. 10: the 17-year-old is the eldest, born before 6
         # April 2017, so takes the first-child amount; the child of 10 takes
@@ -378,10 +389,12 @@ def test_disability_amounts_count_disabled_dependants_and_never_claimants():
                 )
                 * 52,
             ),
-            "CTC_child_element": np.full(len(units), 2 * elements.child_element),
-            "CTC_disabled_child_element": elements.dis_child_element * disabled,
+            "CTC_child_element": np.full(
+                len(units), 2 * tax_credit_rate(elements.child_element)
+            ),
+            "CTC_disabled_child_element": disabled_rate * disabled,
             "CTC_severely_disabled_child_element": (
-                elements.severe_dis_child_element * severe
+                (severe_rate - disabled_rate) * severe
             ),
             "child_minimum_guarantee_addition": weekly_addition * 52,
         }
