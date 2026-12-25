@@ -140,3 +140,13 @@ def test_matches_agree_with_exhaustive_search(home):
         reverse,
     )
     assert {reverse[i]: reverse[j] for i, j in reordered.items()} == matches
+
+
+def test_hospital_carer_documentation_distinguishes_shared_attribution():
+    from policyengine_uk.variables.household.demographic.would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay import (
+        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay as stopped,
+    )
+
+    doc = stopped.documentation.lower()
+    assert "shared attribution" in doc
+    assert "pensioner council tax reduction excludes the patient" in doc
