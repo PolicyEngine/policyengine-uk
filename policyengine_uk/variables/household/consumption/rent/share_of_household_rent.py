@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 
 
 class share_of_household_rent(Variable):
@@ -10,7 +13,9 @@ class share_of_household_rent(Variable):
         "people liable for it in this family over all the people liable for "
         "it (UC Regs 2013 Sch 4 para 24(4): A / B x C; HB Regs 2006 reg "
         "12B(4)). The household head's family has the whole rent unless other "
-        "families are liable for a share."
+        "families are liable for a share. In an owned home with a qualifying "
+        "site or mooring payment, it is the family's share of that payment "
+        "(see has_qualifying_site_or_mooring_liability)."
     )
     definition_period = YEAR
     unit = "/1"
@@ -21,7 +26,7 @@ class share_of_household_rent(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        liable = person("is_liable_for_household_rent", period)
+        liable = liable_for_rent_or_site(person, period)
         liable_people = benunit.max(person.household.sum(liable))
         head_family = benunit("benunit_contains_household_head", period)
         return where(
