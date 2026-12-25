@@ -105,7 +105,7 @@ def test_commercial_lodger():
 
 def test_projected_scale():
     dwp = home({"age": 45}).tax_benefit_system.parameters(2030).gov.dwp
-    pc = dwp.pension_credit.guarantee_credit.non_dependant_deduction
+    pc = dwp.pension_credit.guarantee_credit.non_dependant_deduction.amount
     hb = dwp.housing_benefit.non_dep_deduction.amount
     assert pc.amounts == pytest.approx(hb.amounts)
     assert pc.thresholds == pytest.approx(hb.thresholds)
@@ -143,25 +143,35 @@ def test_fractional_weekly_cost():
     assert addition(sim)[0] == pytest.approx(150.02 - 20.40)
 
 
+@pytest.mark.parametrize("benefit", ["pension_credit", "housing_benefit"])
 @pytest.mark.parametrize(
-    "name,value,age,hours,expected",
+    "name,value,age,hours,before,after",
     [
-        ("age_threshold", 21, 20, 16, 0),
-        ("remunerative_work_hours", 20, 45, 18, 20.40),
-        ("income_related_benefit_age_limit", 27, 26, 0, 0),
+        ("age_threshold", 21, 20, 16, 46.85, 0),
+        ("remunerative_work_hours", 20, 45, 18, 46.85, 20.40),
+        ("income_related_benefit_age_limit", 27, 26, 0, 20.40, 0),
     ],
 )
-def test_shared_limits(name, value, age, hours, expected):
+def test_limits_are_pension_credits_own(
+    benefit, name, value, age, hours, before, after
+):
+    # A reform of Housing Benefit's limits alone doesn't move Pension Credit.
     sim = home(
         {
             "age": age,
             "weekly_hours": hours,
             "employment_income": 250 * 52 if hours else 0,
             "universal_credit_reported": 0 if hours else 520,
+            "current_education": "NOT_IN_EDUCATION",
         }
     )
-    limits = sim.tax_benefit_system.parameters.gov.dwp.housing_benefit.non_dep_deduction
+    dwp = sim.tax_benefit_system.parameters.gov.dwp
+    limits = {
+        "pension_credit": dwp.pension_credit.guarantee_credit.non_dependant_deduction,
+        "housing_benefit": dwp.housing_benefit.non_dep_deduction,
+    }[benefit]
     getattr(limits, name).update(period="2026", value=value)
+    expected = after if benefit == "pension_credit" else before
     assert addition(sim)[0] == pytest.approx(150 - expected)
 
 
