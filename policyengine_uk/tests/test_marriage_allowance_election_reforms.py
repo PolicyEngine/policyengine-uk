@@ -50,7 +50,10 @@ From #3045, which PolicyEngine/policyengine-uk#1963 left as limits:
    elector, so the charge falls on their partner only. With both spouses
    electing in one branch, the charge landed on the wrong side of the
    comparison and the model elected where no election costs less.
-8. A charge on a low earner that their election lifts, beside a charge on
+8. A charge on what tax without earnings would be. The calculation without
+   earnings makes its own election while the model weighs one, as it does once
+   the election is made, so the charge weighed is the charge paid.
+9. A charge on a low earner that their election lifts, beside a charge on
    their partner of more than the £252 reduction. The election raises the
    partner's tax but lowers the couple's, so the model must make it.
 """
@@ -64,12 +67,14 @@ from policyengine_uk import Simulation
 from policyengine_uk.model_api import YEAR, Person, Variable, where
 from policyengine_uk.utils.measurement_branches import measurement_branch
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    person_variable_with_inputs,
     person_variable_with_inputs_zeroed,
 )
 
 TAX_YEAR = 2026
 ELECTION = "makes_marriage_allowance_election"
 RELINQUISHED = "marriage_allowance_relinquished"
+TAX = "income_tax_before_winter_fuel_payment_charge"
 CHOICES = ([False, False], [True, False], [False, True])
 
 
@@ -294,6 +299,92 @@ class CB_HITC(Variable):
         )
 
 
+def charge_on_tax_without_earnings(rate):
+    """income_tax_charges on each spouse with earnings who gives up allowance:
+    ``rate`` times the income tax their partner would pay if nobody had
+    earnings. A negative rate is a relief."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            earns = person("employment_income", period) > 0
+            if not earns.any():
+                return np.zeros(person.count)
+            tax = person_variable_with_inputs_zeroed(
+                person.simulation, period, ["employment_income"], TAX
+            )
+            gives_up = person(RELINQUISHED, period) > 0
+            return rate * earns * gives_up * (person.benunit.sum(tax) - tax)
+
+    return income_tax_charges
+
+
+class ChargeOnTaxWithoutEarnings(Reform):
+    def apply(self):
+        self.update_variable(charge_on_tax_without_earnings(2))
+
+
+class ReliefOnTaxWithoutEarnings(Reform):
+    def apply(self):
+        self.update_variable(charge_on_tax_without_earnings(-2))
+
+
+def charge_on_the_election_without_earnings(rate):
+    """income_tax_charges of ``rate`` times the allowance each spouse would give up if
+    nobody had earnings, whatever they give up. The calculation without earnings
+    has the charge too, and works it out from another without earnings."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            return rate * person_variable_with_inputs_zeroed(
+                person.simulation, period, ["employment_income"], RELINQUISHED
+            )
+
+    return income_tax_charges
+
+
+class ChargeOnTheElectionWithoutEarnings(Reform):
+    def apply(self):
+        self.update_variable(charge_on_the_election_without_earnings(0.1))
+
+
+class HigherChargeOnTheElectionWithoutEarnings(Reform):
+    def apply(self):
+        self.update_variable(charge_on_the_election_without_earnings(0.3))
+
+
+def charge_on_the_election_with_half_the_pay():
+    """income_tax_charges of 10% of the allowance each spouse who elects would give
+    up on half the pay. The calculation with half the pay has the charge too, and
+    works it out from another with a quarter of the pay."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            half = {"employment_income": person("employment_income", period) / 2}
+            given_up = person_variable_with_inputs(
+                person.simulation, period, half, RELINQUISHED
+            )
+            return 0.1 * given_up * (person(RELINQUISHED, period) > 0)
+
+    return income_tax_charges
+
+
+class ChargeOnTheElectionWithHalfThePay(Reform):
+    def apply(self):
+        self.update_variable(charge_on_the_election_with_half_the_pay())
+
+
 def charge_on_a_masked_amount():
     class income_tax_charges(Variable):
         value_type = float
@@ -367,6 +458,30 @@ AT_THE_ALLOWANCE = [
         property_finance_costs=400.0,
     ),
     dict(age=38, employment_income=13_000.0),
+]
+# Without earnings nobody in the first two couples elects, and the second
+# spouse pays (13,000 - 12,570) x 20% = 86. In the third the first spouse elects.
+PENSIONS_AND_PAY = [
+    dict(age=60, employment_income=100.0, private_pension_income=11_900.0),
+    dict(age=60, employment_income=17_000.0, private_pension_income=13_000.0),
+]
+MORE_PAY = [dict(PENSIONS_AND_PAY[0], employment_income=1_200.0), PENSIONS_AND_PAY[1]]
+ELECTS_WITHOUT_PAY = [
+    dict(age=60, employment_income=3_000.0, private_pension_income=9_000.0),
+    dict(age=60, private_pension_income=20_000.0),
+]
+# Without earnings the first spouse has 3,000 of savings interest, and the second
+# a pension of 13,000 and the property.
+PARTNER_LETS_PROPERTY = [
+    dict(age=60, employment_income=12_000.0, savings_interest_income=3_000.0),
+    dict(
+        age=72,
+        employment_income=5_000.0,
+        private_pension_income=13_000.0,
+        property_income=1_700.0,
+        property_rental_income=2_000.0,
+        property_finance_costs=100.0,
+    ),
 ]
 # The first spouse lets property with finance costs, so their route is a
 # choice. With the election the couple makes (the second spouse's), it is actual
@@ -536,6 +651,40 @@ def test_the_couple_makes_the_least_tax_election(case):
         (ChargeReadFromAPartnersElection, OLDER, [False, False], [3_486, 0]),
         # 3,486 and the £400 charge with no election; 3,486 - 252 + 300 with one.
         (ChargeAnElectionMoves, OLDER, [False, True], [3_534, 0]),
+        # The first spouse's election would cost them (12,000 - 11,310) x 20%
+        # and a charge of 2 x 86, 310 in all, and save 252.
+        (ChargeOnTaxWithoutEarnings, PENSIONS_AND_PAY, [False, False], [0, 3_486]),
+        # Electing takes the first spouse's own tax from 106 to 358, for a
+        # relief of 172 and the partner's 252.
+        (ReliefOnTaxWithoutEarnings, MORE_PAY, [True, False], [186, 3_234]),
+        # The first spouse pays 10% x 1,260 whether they elect or not. Electing
+        # costs them (12,000 - 11,310) x 20% = 138 and saves 252.
+        (
+            ChargeOnTheElectionWithoutEarnings,
+            ELECTS_WITHOUT_PAY,
+            [True, False],
+            [264, 1_234],
+        ),
+        # Without earnings the first spouse's election would save 252 and bring
+        # a charge of 30% x 1,260 = 378, so nobody elects and there is no charge.
+        # With earnings it costs them (12,000 - 11,310) x 20% = 138, their savings
+        # being in the starting rate band. The second spouse pays
+        # (18,000 + 2,000 - 1,000 - 12,570) x 20% - 252 = 1,034.
+        (
+            HigherChargeOnTheElectionWithoutEarnings,
+            PARTNER_LETS_PROPERTY,
+            [True, False],
+            [138, 1_034],
+        ),
+        # On half the pay the first spouse's election would cost them
+        # (11,950 - 11,310) x 20% = 128 and a charge of 126, and save 252. So
+        # nobody elects there, and on full pay the election brings no charge.
+        (
+            ChargeOnTheElectionWithHalfThePay,
+            PENSIONS_AND_PAY,
+            [True, False],
+            [138, 3_234],
+        ),
     ],
     ids=[
         "letting gap",
@@ -546,6 +695,11 @@ def test_the_couple_makes_the_least_tax_election(case):
         "partner charged",
         "read from the election",
         "charge moved",
+        "charge on tax without earnings",
+        "relief on tax without earnings",
+        "charge on the election without earnings",
+        "charge that stops the election without earnings",
+        "charge on the election with half the pay",
     ],
 )
 def test_the_least_tax_election_by_hand(reform, people, election, tax):
@@ -554,6 +708,43 @@ def test_the_least_tax_election_by_hand(reform, people, election, tax):
     np.testing.assert_allclose(
         simulation.calculate("income_tax", TAX_YEAR), tax, atol=0.01
     )
+
+
+@pytest.mark.parametrize(
+    "reform, people",
+    [
+        (ChargeOnTaxWithoutEarnings, PENSIONS_AND_PAY),
+        (ReliefOnTaxWithoutEarnings, MORE_PAY),
+        (ChargeOnTheElectionWithoutEarnings, ELECTS_WITHOUT_PAY),
+        (HigherChargeOnTheElectionWithoutEarnings, PARTNER_LETS_PROPERTY),
+        (ChargeOnTheElectionWithHalfThePay, PENSIONS_AND_PAY),
+        (ChargeOnALettingGap, LOWER_PAID_LANDLORD),
+        (ChargeOnALettingGap, WITHIN_THE_ALLOWANCE),
+    ],
+    ids=[
+        "charge",
+        "relief",
+        "election without earnings",
+        "no election without earnings",
+        "half the pay",
+        "landlord",
+        "small receipts",
+    ],
+)
+def test_the_couple_pays_the_tax_the_election_was_weighed_on(reform, people):
+    """Each choice is stored as if the model had made it, not as an input, so a
+    calculation without earnings makes its own. The couple pays the least."""
+    totals = {}
+    for choice in CHOICES:
+        simulation = couple(people, reform)
+        simulation.get_holder(ELECTION).put_in_cache(
+            np.array(choice), as_period(TAX_YEAR), simulation.branch_name, derived=True
+        )
+        totals[tuple(choice)] = simulation.calculate(TAX, TAX_YEAR).sum()
+    simulation = couple(people, reform)
+    assert simulation.calculate(TAX, TAX_YEAR).sum() == min(totals.values()), totals
+    chosen = tuple(simulation.calculate(ELECTION, TAX_YEAR).tolist())
+    assert totals[chosen] == min(totals.values())
 
 
 @pytest.mark.parametrize("first", ["uses_property_allowance", ELECTION, "income_tax"])
