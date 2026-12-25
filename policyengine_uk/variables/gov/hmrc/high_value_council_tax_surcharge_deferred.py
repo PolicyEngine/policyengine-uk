@@ -12,7 +12,7 @@ class high_value_council_tax_surcharge_deferred(Variable):
         "The part of this year's High Value Council Tax Surcharge that the "
         "household defers until it sells or otherwise passes on the home, or "
         "chooses to pay sooner: the amount owed, where the household is "
-        "eligible, times the take-up share. "
+        "eligible, times the take-up share, which must be from 0 to 1. "
         "With a take-up share below 1 this is an average over eligible "
         "households, not what any one of them defers. By default the "
         "high_value_council_tax_surcharge in the tax totals includes this "
@@ -31,6 +31,11 @@ class high_value_council_tax_surcharge_deferred(Variable):
         if surcharge_abolished(household, period, parameters):
             return 0
         p = parameters(period).gov.hmrc.council_tax.high_value_surcharge.deferral
+        if not 0 <= p.take_up <= 1:
+            raise ValueError(
+                "gov.hmrc.council_tax.high_value_surcharge.deferral.take_up is a "
+                f"share, so it must be from 0 to 1, not {p.take_up}."
+            )
         liability = household("high_value_council_tax_surcharge_liability", period)
         eligible = household(
             "high_value_council_tax_surcharge_deferral_eligible", period
