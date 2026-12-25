@@ -34,39 +34,6 @@ uc_in_force:
     reference:
       - title: Universal Credit Regulations 2013, regulation 1
         href: https://www.legislation.gov.uk/uksi/2013/376/regulation/1
-ni_uc_uncompensated:
-  description: Whether Northern Ireland Universal Credit applies the reduction without a statutory supplementary payment.
-  values:
-    2013-04-01: false
-    2017-09-27: true
-    2025-03-20: false
-  metadata:
-    label: Uncompensated Universal Credit social rent reduction in Northern Ireland
-    unit: bool
-    reference:
-      - title: Universal Credit Regulations (Northern Ireland) 2016, Schedule 4 paragraph 35
-        href: https://www.legislation.gov.uk/nisr/2016/216/schedule/4/paragraph/35
-      - title: Welfare Reform commencement order (Northern Ireland) 2017
-        href: https://www.legislation.gov.uk/nisr/2017/190/made
-      - title: Welfare Supplementary Payment (Universal Credit) (Social Sector Size Criteria) Regulations (Northern Ireland) 2025, regulations 1 to 5
-        href: https://www.legislation.gov.uk/nisr/2025/58/made
-ni_hb_uncompensated:
-  description: Whether Northern Ireland Housing Benefit applies the reduction without a statutory supplementary payment, assuming no disqualifying move.
-  values:
-    2013-04-01: false
-    # Both the reduction and the supplement started on 20 February 2017.
-    2020-04-01: true
-    2022-04-28: false
-  metadata:
-    label: Uncompensated Housing Benefit social rent reduction in Northern Ireland
-    unit: bool
-    reference:
-      - title: Housing Benefit Regulations (Northern Ireland) 2006, B14
-        href: https://www.legislation.gov.uk/nisr/2006/405/regulation/B14
-      - title: Housing Benefit (Welfare Supplementary Payment) Regulations (Northern Ireland) 2017, regulations 2 and 3
-        href: https://www.legislation.gov.uk/nisr/2017/35
-      - title: Welfare Supplementary Payments (Amendment) Act (Northern Ireland) 2022, section 2(3)
-        href: https://www.legislation.gov.uk/nia/2022/22/section/2
 sanctuary_exemption:
   description: Whether qualifying sanctuary scheme homes are exempt from social rent size criteria.
   values:

@@ -67,6 +67,8 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
     p = parameters(period).gov.dwp.social_rent
     country = benunit.household("country", period)
     ni = country == country.possible_values.NORTHERN_IRELAND
+    # Include the effect of Northern Ireland compensation in both awards.
+    affected &= ~ni
     affected &= ~benunit("is_shared_ownership_tenancy", period)
     if p.sanctuary_exemption:
         affected &= ~benunit("meets_sanctuary_scheme_exemption", period)
@@ -81,16 +83,14 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
         listed = person("is_claimant_or_partner", period) | person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         )
-        affected &= np.where(ni, p.ni_uc_uncompensated, p.uc_in_force)
+        affected &= p.uc_in_force
         affected &= ~joint & ~benunit.any(liable & ~listed)
         allowed = benunit("LHA_allowed_bedrooms", period)
     else:
         # A13(2)(d) applies even on a working-age mixed-age claim.
         pension_age = person("has_attained_state_pension_credit_qualifying_age", period)
         mobile = benunit.household("accommodation_type", period)
-        affected &= (~ni | p.ni_hb_uncompensated) & ~benunit.any(
-            person("is_claimant_or_partner", period) & pension_age
-        )
+        affected &= ~benunit.any(person("is_claimant_or_partner", period) & pension_age)
         affected &= mobile != mobile.possible_values.MOBILE
         affected &= ~benunit("in_specified_or_temporary_accommodation", period)
         allowed = benunit("housing_benefit_LHA_allowed_bedrooms", period)

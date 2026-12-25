@@ -143,7 +143,7 @@ def test_protection(fact, value, uc, hb):
 
 @pytest.mark.parametrize(
     "year,uc,hb",
-    [(2019, 8256, 9600), (2021, 8256, 8256), (2024, 8256, 9600), (2026, 9600, 9600)],
+    [(2019, 9600, 9600), (2021, 9600, 9600), (2024, 9600, 9600), (2026, 9600, 9600)],
 )
 def test_northern_ireland(year, uc, hb):
     data = home(2, year, age=40)
