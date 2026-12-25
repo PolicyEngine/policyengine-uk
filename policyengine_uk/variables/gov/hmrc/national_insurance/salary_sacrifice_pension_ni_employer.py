@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
-    secondary_class_1_rate,
+    by_secondary_rate,
     secondary_class_1_threshold,
 )
 
@@ -48,6 +48,5 @@ class salary_sacrifice_pension_ni_employer(Variable):
         threshold = secondary_class_1_threshold(person, period, class_1)
         above_threshold = max_(earnings - threshold, 0)
         above_threshold_without_excess = max_(earnings - excess - threshold, 0)
-        return secondary_class_1_rate(person, period, class_1) * (
-            above_threshold - above_threshold_without_excess
-        )
+        charged = above_threshold - above_threshold_without_excess
+        return by_secondary_rate(person, period, lambda rate: rate * charged, class_1)

@@ -1,3 +1,4 @@
+from policyengine_core.model_api import where
 from policyengine_core.periods import MONTH, YEAR
 
 
@@ -29,6 +30,26 @@ def full_year_director_schedule(class_1):
         if schedule.in_effect:
             return schedule
     return None
+
+
+def by_employee_schedule(person, period, parameters, amount):
+    """``amount(schedule)`` for each person: with None for the ordinary employee
+    schedule, and with the annual schedule for a full-year category A director.
+
+    The whole amount is worked out for each group and only then selected. A
+    reform's rate can be a 64-bit number, which changes the precision of all the
+    arithmetic after it. So the ordinary rate can't move a director's amount,
+    even in its last bit.
+    """
+    ordinary = amount(None)
+    directors = full_year_director_schedule(
+        parameters(period).gov.hmrc.national_insurance.class_1
+    )
+    if directors is None:
+        return ordinary
+    return where(
+        person("is_full_year_category_a_director", period), amount(directors), ordinary
+    )
 
 
 def average_employee_additional_rate(parameters, period):

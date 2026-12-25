@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     salary_sacrifice_cost_terms,
-    secondary_class_1_rate,
+    by_secondary_rate,
     secondary_class_1_rate_changes,
     secondary_class_1_threshold,
 )
@@ -29,14 +29,12 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # worked out.
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        r_b = secondary_class_1_rate(person, period, baseline_class_1)
         # The secondary threshold, or the UST/AUST where a zero rate applies.
         t_b = secondary_class_1_threshold(person, period, baseline_class_1)
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         reform_parameters = parameters(period)
         reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
-        r_r = secondary_class_1_rate(person, period, reform_class_1)
         t_r = secondary_class_1_threshold(person, period, reform_class_1)
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
@@ -92,11 +90,9 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Calculate baseline employer cost
         pen_con_subtracted_b = employer_pension_contributions if p_b else 0
 
-        baseline_employer_ni = r_b * max_(
+        charged_b = max_(
             ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b - t_b, 0
         )
-        c_b = ni_class_1_income + baseline_employer_ni
-
         pen_con_subtracted_r = employer_pension_contributions if p_r else 0
 
         # Calculate new NIC earnings keeping employer cost constant. Solve
@@ -110,24 +106,29 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # below a threshold but NIC earnings are above it, and where a reform
         # moves the threshold across a person's earnings.
         k_r = pen_con_subtracted_r + t_r - ni_only_earnings_r
-        one_plus_r_r = secondary_class_1_rate(person, period, reform_class_1, plus=1)
-        new_ni_class_1_income = where(c_b <= k_r, c_b, (c_b + r_r * k_r) / one_plus_r_r)
-
-        # Find difference in employment income: the reformed pay before this
-        # change includes the reform's own salary sacrifice pay terms.
+        # The reformed pay before this change includes the reform's own salary
+        # sacrifice pay terms.
         previous_employment_income = pay_before_sacrifice + sacrifice_pay_r
-        new_employment_income = (
-            new_ni_class_1_income - benefits - employer_pension_contributions
-        )
 
-        # Pay cannot fall below zero.
-        pay_change = max_(
-            new_employment_income - previous_employment_income,
-            -previous_employment_income,
-        )
+        def pay_change_at(r_b, r_r):
+            c_b = ni_class_1_income + r_b * charged_b
+            new_ni_class_1_income = where(
+                c_b <= k_r, c_b, (c_b + r_r * k_r) / (1 + r_r)
+            )
+            new_employment_income = (
+                new_ni_class_1_income - benefits - employer_pension_contributions
+            )
+            # Pay cannot fall below zero.
+            pay_change = max_(
+                new_employment_income - previous_employment_income,
+                -previous_employment_income,
+            )
+            # Apply incidence percentage
+            return pay_change * employee_incidence
 
-        # Apply incidence percentage
-        interpolated_pay_change = pay_change * employee_incidence
+        interpolated_pay_change = by_secondary_rate(
+            person, period, pay_change_at, baseline_class_1, reform_class_1
+        )
 
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change.

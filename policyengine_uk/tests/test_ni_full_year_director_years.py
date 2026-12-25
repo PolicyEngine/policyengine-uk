@@ -112,8 +112,9 @@ def test_no_reform_leaves_two_peoples_pay_alone(year, directors):
     assert pay.tolist() == [30_000, 30_000]
 
 
-def simulate(people, year, reform=None):
-    """Each person alone in a household. ``reform`` maps paths to values."""
+def simulate(people, year, reform=None, unit=None):
+    """Each person alone in a household. ``reform`` maps paths to values, and
+    ``unit`` holds inputs for every benefit unit."""
     return Simulation(
         situation={
             "people": {
@@ -121,7 +122,11 @@ def simulate(people, year, reform=None):
                 for i, person in enumerate(people)
             },
             "benunits": {
-                f"unit_{i}": {"members": [f"person_{i}"]} for i in range(len(people))
+                f"unit_{i}": {
+                    "members": [f"person_{i}"],
+                    **{name: {year: value} for name, value in (unit or {}).items()},
+                }
+                for i in range(len(people))
             },
             "households": {
                 f"home_{i}": {"members": [f"person_{i}"]} for i in range(len(people))
@@ -450,3 +455,63 @@ def test_a_person_past_pension_age_has_no_contributions_taken_off():
     np.testing.assert_allclose(
         earnings, [(30_000 - 3_486) / 52] * 2, rtol=0, atol=0.002
     )
+
+
+@pytest.mark.parametrize("rate", [None, 0.2, np.float64(0.2)], ids=str)
+def test_an_ordinary_rate_reform_never_ends_a_directors_esa(rate):
+    """14,813.04 of pay less 448.608 of tax, 2,243.04 x 11.5% = 257.9496 and half
+    of 10,844.96 of pension contributions is 167.00005 a week. To a hundredth of
+    a penny that is the 167 limit, so the award of 5,000 stays. The rate is for
+    other employees, whatever kind of number holds it."""
+    director = {
+        "age": 40,
+        "employment_income": 14_813.04,
+        "personal_pension_contributions": 10_844.96,
+        "hours_worked": 780,
+        "esa_income_reported": 5_000,
+        "is_full_year_category_a_director": True,
+    }
+    reform = rate and {f"{CLASS_1}.employee_scale[1].rate": rate}
+    for people in ([director], [director, {"age": 40, "employment_income": 30_000}]):
+        simulation = simulate(people, 2023, reform, {"would_claim_uc": False})
+        earnings = simulation.calculate("esa_exempt_work_earnings", 2023)
+        assert earnings[0] == pytest.approx(167, abs=0.0001)
+        assert simulation.calculate("esa_income", 2023)[0] == 5_000
+
+
+@pytest.mark.parametrize("year", [2022, 2023])
+@pytest.mark.parametrize("number", [float, np.float64])
+def test_ordinary_rates_leave_directors_alone_to_the_last_bit(year, number):
+    """Only the kind of number that holds the rate differs between the two."""
+    people = [
+        {**person, "is_full_year_category_a_director": True}
+        for person in drawn_people(year, 40)
+    ] + [
+        {"age": 40, "employment_income": pay, "is_full_year_category_a_director": True}
+        for pay in (100, 9_100, 238_000, 1_000_000)
+    ]
+    # The cap makes the salary sacrifice amounts and pay changes run.
+    base = {SACRIFICE_CAP: 1_000}
+    if year == 2022:
+        base[DIRECTOR_EMPLOYER_RATE] = 0.16
+    ordinary = {
+        EMPLOYER_RATE: number(0.18),
+        f"{CLASS_1}.employee_scale[1].rate": number(0.2),
+        f"{CLASS_1}.employee_scale[2].rate": number(0.05),
+    }
+    # In 2023-24 everyone shares the employer rate.
+    if year == 2023:
+        del ordinary[EMPLOYER_RATE]
+    without = simulate(people, year, base)
+    with_reform = simulate(people, year, {**base, **ordinary})
+    for variable in [
+        *OUTPUTS,
+        "salary_sacrifice_pension_ni_employee",
+        "salary_sacrifice_pension_ni_employer",
+        "esa_exempt_work_earnings",
+    ]:
+        np.testing.assert_array_equal(
+            with_reform.calculate(variable, year),
+            without.calculate(variable, year),
+            err_msg=variable,
+        )

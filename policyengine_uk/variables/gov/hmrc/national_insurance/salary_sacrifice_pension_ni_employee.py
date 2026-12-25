@@ -54,17 +54,19 @@ class salary_sacrifice_pension_ni_employee(Variable):
                 monthly_charge += rate_change * (
                     max_(earnings - limit, 0) - max_(earnings - excess - limit, 0)
                 )
-            directors = full_year_director_schedule(class_1)
-            if directors is not None:
-                annual_earnings = person("ni_class_1_income", period)
-                annual_excess = person("salary_sacrifice_pension_ni_excess", period)
-                annual_charge = directors.employee_scale.calc(
-                    annual_earnings
-                ) - directors.employee_scale.calc(annual_earnings - annual_excess)
-                monthly_charge = where(
-                    person("is_full_year_category_a_director", period),
-                    annual_charge / MONTHS_IN_YEAR,
-                    monthly_charge,
-                )
             charge += monthly_charge
-        return charge
+        directors = full_year_director_schedule(
+            parameters(period).gov.hmrc.national_insurance.class_1
+        )
+        if directors is None:
+            return charge
+        # A director has one charge for the year. Select it after the ordinary
+        # sums, so that neither changes the other's precision.
+        earnings = person("ni_class_1_income", period)
+        excess = person("salary_sacrifice_pension_ni_excess", period)
+        scale = directors.employee_scale
+        return where(
+            person("is_full_year_category_a_director", period),
+            scale.calc(earnings) - scale.calc(earnings - excess),
+            charge,
+        )

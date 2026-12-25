@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     salary_sacrifice_cost_terms,
-    secondary_class_1_rate,
+    by_secondary_rate,
     secondary_class_1_threshold,
 )
 
@@ -49,7 +49,6 @@ class baseline_employer_cost(Variable):
         # Calculate baseline employer cost
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        r_b = secondary_class_1_rate(person, period, baseline_class_1)
         # The secondary threshold, or the UST/AUST where a zero rate applies.
         t_b = secondary_class_1_threshold(person, period, baseline_class_1)
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
@@ -59,7 +58,12 @@ class baseline_employer_cost(Variable):
         else:
             pen_con_subtracted_b = 0
 
-        baseline_employer_ni = r_b * max_(
+        charged = max_(
             0, ni_class_1_income - pen_con_subtracted_b + ni_only_earnings - t_b
         )
-        return ni_class_1_income + baseline_employer_ni
+        return by_secondary_rate(
+            person,
+            period,
+            lambda rate: ni_class_1_income + rate * charged,
+            baseline_class_1,
+        )

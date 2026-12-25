@@ -54,25 +54,27 @@ def _secondary_rates(class_1):
     return rate, directors.employer_rate if directors.in_effect else rate
 
 
-def secondary_class_1_rate(person, period, class_1, plus=0):
-    """The secondary percentage on earnings above the threshold, for the
-    category each person is in.
+def by_secondary_rate(person, period, amount, *class_1):
+    """``amount`` at the secondary percentage for the category each person is
+    in. It takes one rate for each Class 1 parameter node in ``class_1``.
 
-    `class_1` is a Class 1 parameter node, as for secondary_class_1_threshold.
-    `plus` is added to the rate: with 1, the result is what £1 of pay above the
-    threshold costs an employer. Adding 1 to the 32-bit result would round
-    twice, and move pay by pennies.
+    The whole amount is worked out at the ordinary rates and at the rates for
+    directors, and only then selected. A reform's rate can be a 64-bit number,
+    which changes the precision of all the arithmetic after it. So the ordinary
+    rate can't move a director's amount, even in its last bit, and everyone else
+    is charged exactly as with one rate for all.
     """
-    rate, director_rate = _secondary_rates(class_1)
-    if not class_1.directors.full_year_category_a_2022_23.in_effect:
-        return plus + rate
-    # In the type that arithmetic with the 32-bit earnings gives the scalar
-    # rate, so that everyone else is charged exactly as with the scalar.
+    rates = [_secondary_rates(node) for node in class_1]
+    ordinary = amount(*(rate for rate, _ in rates))
+    if not any(
+        node.directors.full_year_category_a_2022_23.in_effect for node in class_1
+    ):
+        return ordinary
     return where(
         person("is_full_year_category_a_director", period),
-        plus + director_rate,
-        plus + rate,
-    ).astype(np.result_type(np.float32, rate))
+        amount(*(float(director_rate) for _, director_rate in rates)),
+        ordinary,
+    )
 
 
 def secondary_class_1_rate_changes(person, period, baseline_class_1, reform_class_1):

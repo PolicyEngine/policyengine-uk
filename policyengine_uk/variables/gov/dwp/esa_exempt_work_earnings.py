@@ -1,7 +1,9 @@
+import numpy as np
+
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import (
     average_employee_additional_rate,
-    full_year_director_schedule,
+    by_employee_schedule,
 )
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 from policyengine_uk.utils.single_precision import exact_amount, whole_pence
@@ -91,13 +93,14 @@ class esa_exempt_work_earnings(Variable):
 
         pay = person("employment_income", period)
         nics = p.gov.hmrc.national_insurance
-        tax_on_pay, class_1_on_pay, pension_from_pay = esa_pay_deductions(
-            person, period, parameters
-        )
-        net_pay = max_(
-            0,
-            pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2,
-        )
+
+        def net_pay(directors):
+            tax_on_pay, class_1_on_pay, pension_from_pay = esa_pay_deductions(
+                person, period, parameters, directors
+            )
+            net = max_(0, pay - tax_on_pay - class_1_on_pay - pension_from_pay / 2)
+            # Add the exact pence that the stored 32-bit amounts stand for.
+            return exact_amount(net)
 
         # Self-employment, reg 98(3) and reg 99. Reg 99(1): tax at the basic
         # rate on the profit less the personal reliefs. The UK basic rate is
@@ -155,12 +158,15 @@ class esa_exempt_work_earnings(Variable):
             - notional_class_2
             - personal_pension_from_profit / 2,
         )
-        # Add the exact pence that the stored 32-bit amounts stand for.
-        return (exact_amount(net_pay) + exact_amount(net_profit)) / WEEKS_IN_YEAR
+        exact_net_pay = by_employee_schedule(person, period, parameters, net_pay)
+        return (exact_net_pay + exact_amount(net_profit)) / WEEKS_IN_YEAR
 
 
-def esa_pay_deductions(person, period, parameters):
-    """PAYE, employee Class 1 and pension contributions allocated to wages."""
+def esa_pay_deductions(person, period, parameters, directors=None):
+    """PAYE, employee Class 1 and pension contributions allocated to wages.
+
+    ``directors`` is the annual schedule for full-year category A directors, or
+    None for the ordinary employee rates (see by_employee_schedule)."""
     p = parameters(period)
     income_tax = p.gov.hmrc.income_tax
     rates = income_tax.rates
@@ -202,15 +208,8 @@ def esa_pay_deductions(person, period, parameters):
         + additional_rate * pay_above_upper_limit
     )
     # A director's contributions come off the pay at the director's own rates.
-    directors = full_year_director_schedule(class_1)
     if directors is not None:
-        class_1_on_pay = where(
-            person("is_full_year_category_a_director", period),
-            # In the ordinary amount's type, so that the sums made from it are
-            # to the last bit those of a year without a director schedule.
-            directors.employee_scale.calc(pay).astype(class_1_on_pay.dtype),
-            class_1_on_pay,
-        )
+        class_1_on_pay = directors.employee_scale.calc(pay).astype(np.float32)
     class_1_on_pay = person("ni_liable", period) * class_1_on_pay
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit

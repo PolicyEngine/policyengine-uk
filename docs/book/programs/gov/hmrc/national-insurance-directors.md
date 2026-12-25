@@ -103,10 +103,11 @@ the pay with the earnings limits
 the director rates above, in both years. Universal Credit takes off the
 employee contributions the model works out, so it follows the director rates
 too. So do Housing Benefit, Income Support, Pension Credit, council tax
-reduction, Carer's Allowance and Carer Support Payment. A director's smaller
-contributions leave more pay to count, which can lower these awards. Income-related
-ESA, Carer's Allowance and Carer Support Payment stop altogether once earnings
-pass a limit.
+reduction and Carer's Allowance. A director's smaller contributions leave more
+pay to count, which can lower these awards. Income-related ESA and Carer's
+Allowance stop altogether once earnings pass a limit. Carer Support Payment
+reads the same earnings, but the model pays it only from 2025–26, when no
+director rates apply.
 
 The Universal Credit minimum income floor is worked out on assumed earnings, not
 on the director's own pay, and this input does not change it. By default it takes
@@ -125,7 +126,12 @@ Schedule paragraph 5, sets 14.53% for directors for the whole year, above the
 NI on salary sacrifice above the cap use the same rate.
 
 Where a reform changes employer NI, the model by default changes pay so that the
-employer's cost [stays the same][incidence]. That applies to a person only if the
+employer's cost [stays the same][incidence], as far as it can. Pay can't fall
+below zero, and the parameter for employee incidence can pass on only a part. For
+example, a director in 2022–23 has £100 of pay and £12,000 of employer pension
+contributions. If a reform charges those, pay falls to zero, and the cost still
+rises from £12,100 to £12,421.37: (£12,000 − £9,100) × 14.53% = £421.37. The change
+of pay applies to a person only if the
 reform changes the rate, the threshold or the pension exemption of the employer
 charge on that person. A reform of the ordinary rate in 2022–23 leaves a
 director's pay alone, and a reform of the director rate leaves other employees'
