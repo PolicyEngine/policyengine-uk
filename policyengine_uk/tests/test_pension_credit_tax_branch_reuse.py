@@ -566,6 +566,84 @@ def test_a_function_can_return_several_results():
     np.testing.assert_array_equal(ask()[0]["tax"], expected)
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda branch, interest: branch.set_input(
+            "savings_interest_income", CLAIM_YEAR, interest
+        ),
+        lambda branch, interest: branch.delete_arrays("savings_interest_income"),
+    ],
+    ids=["set", "delete"],
+)
+def test_a_branch_whose_inputs_its_caller_changed_is_not_shared(monkeypatch, change):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    inputs = {variable: np.zeros(5) for variable in ALL_EARNINGS}
+
+    def tax_after_change(person, period):
+        change(person.simulation, np.zeros(5))
+        return person(PRE_CHARGE_TAX, period)
+
+    changed = person_variable_with_inputs(
+        sim,
+        periods.period(CLAIM_YEAR),
+        inputs,
+        tax_after_change,
+        recalculate=(PRE_CHARGE_TAX,),
+    )
+    unchanged = tax_without_earnings(sim)
+    assert len(calculations) == 2
+    assert changed[2] == 0 < unchanged[2]
+    # The first caller gave its branch up, arrays included.
+    assert [holds_arrays(branch) for branch in calculations] == [False, True]
+
+
+def test_a_couples_payroll_reports_do_not_repeat_the_calculation(monkeypatch):
+    """The tax on each partner's other income is worked out on a branch that
+    holds a property allowance choice of their own. Setting one partner's on
+    the other's branch would make Core run the whole calculation again."""
+    people = {
+        "one": {
+            "age": 58,
+            "employment_income": 9_000,
+            "employment_income_tax_paid": 600,
+            "private_pension_income": 6_000,
+        },
+        "two": {
+            "age": 58,
+            "employment_income": 17_570,
+            "employment_income_tax_paid": 800,
+            "private_pension_income": 2_000,
+            "property_income": 500,
+            "property_rental_income": 500,
+        },
+    }
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {
+                    variable: {CLAIM_YEAR: value} for variable, value in amounts.items()
+                }
+                for name, amounts in people.items()
+            },
+            "benunits": {"couple": {"members": list(people)}},
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    runs = []
+    run_formula = Simulation._run_formula
+
+    def recorded_run_formula(simulation, variable, population, period):
+        if simulation is sim:
+            runs.append(variable.name)
+        return run_formula(simulation, variable, population, period)
+
+    monkeypatch.setattr(Simulation, "_run_formula", recorded_run_formula)
+    sim.calculate("housing_benefit_applicable_income", CLAIM_YEAR)
+    assert runs.count("housing_benefit_applicable_income") == 1
+
+
 def test_a_callers_branch_of_the_same_name_stays():
     sim = Simulation(situation=means_tested_claims())
     before = tax_without_earnings(sim)
