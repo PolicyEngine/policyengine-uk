@@ -35,7 +35,9 @@ counts because each branch costs time in every run and branches made inside
 branches multiply, while a count, unlike a time, is the same on every machine.
 Raise a limit only when a rule cannot be worked out without the extra
 calculation, after looking for one it could share, and say why in the pull
-request; lower it when a change makes fewer.
+request; lower it when a change makes fewer, and remove it when the model no
+longer makes that kind, because the test also fails when a listed kind is never
+made.
 
 ## Microsimulation Data
 

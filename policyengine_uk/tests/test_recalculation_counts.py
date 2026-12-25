@@ -23,11 +23,17 @@ YEAR = 2026
 # The most branches of each name that building the simulation below and
 # calculating OUTPUT_VARIABLES may make. A name not listed may make none.
 #
+# Branches are made inside branches: the election is weighed again on each
+# property allowance route, and both choices are made again in each
+# calculation for a means test. A branch of some households
+# (``household_subset``) is counted twice once the simulation is built,
+# because its current-law copy gets one too.
+#
 # If this test fails, first look for a way to calculate less: share one
 # calculation between the formulas that need it, or keep the new one out of
 # the branches that would repeat it. Raise a limit only when a rule needs the
 # extra calculation, and say why in the pull request. Lower it when a change
-# makes fewer.
+# makes fewer, or a later rise back to it would pass.
 RECALCULATION_LIMITS = {
     # Weighing a couple's Marriage Allowance election: the couples'
     # households, then their tax in the three cases compared.
@@ -118,64 +124,85 @@ OUTPUT_VARIABLES = {
 
 SOCIAL_RENT = {"rent": 9_000, "tenure_type": "RENT_FROM_COUNCIL"}
 
-# Each household's families, as their members and whether they are a married
-# couple, and the household's own inputs. Between them they need every
+# Each household's families and its own inputs. Between them they need every
 # comparison in RECALCULATION_LIMITS.
 HOUSEHOLDS = {
-    "single_worker": (
-        [({"adult": {"age": 30, "employment_income": 28_000}}, False)],
-        {},
-    ),
-    "single_unemployed_renter": ([({"adult": {"age": 45}}, False)], SOCIAL_RENT),
-    "single_trader": (
-        [({"adult": {"age": 50, "self_employment_income": 15_000}}, False)],
-        {"council_tax": 1_500},
-    ),
-    "lone_parent_renter": (
-        [
-            (
-                {
+    # Rent from a lodger above the Rent a Room limit is taxed, and Council Tax
+    # Reduction takes off the tax on it as if the worker had no earnings.
+    "worker_with_lodger": {
+        "families": [
+            {
+                "married": False,
+                "members": {
+                    "worker": {
+                        "age": 30,
+                        "employment_income": 28_000,
+                        "rent_from_boarders_and_lodgers": 9_000,
+                    }
+                },
+            }
+        ],
+        "inputs": {},
+    },
+    "unemployed_renter": {
+        "families": [{"married": False, "members": {"adult": {"age": 45}}}],
+        "inputs": SOCIAL_RENT,
+    },
+    "single_trader": {
+        "families": [
+            {
+                "married": False,
+                "members": {"trader": {"age": 50, "self_employment_income": 15_000}},
+            }
+        ],
+        "inputs": {"council_tax": 1_500},
+    },
+    "lone_parent_renter": {
+        "families": [
+            {
+                "married": False,
+                "members": {
                     "parent": {"age": 35, "employment_income": 12_000},
                     "child": {"age": 6},
                 },
-                False,
-            )
+            }
         ],
-        SOCIAL_RENT,
-    ),
-    "one_earner_family": (
-        [
-            (
-                {
+        "inputs": SOCIAL_RENT,
+    },
+    "one_earner_family": {
+        "families": [
+            {
+                "married": True,
+                "members": {
                     "earner": {"age": 38, "employment_income": 40_000},
                     "spouse": {"age": 36},
                     "older_child": {"age": 8},
                     "younger_child": {"age": 4},
                 },
-                True,
-            )
+            }
         ],
-        {},
-    ),
+        "inputs": {},
+    },
     # The lower earner gives up part of their allowance.
-    "couple_transferring_allowance": (
-        [
-            (
-                {
+    "couple_transferring_allowance": {
+        "families": [
+            {
+                "married": True,
+                "members": {
                     "higher_earner": {"age": 40, "employment_income": 30_000},
                     "lower_earner": {"age": 40, "employment_income": 5_000},
                 },
-                True,
-            )
+            }
         ],
-        {},
-    ),
+        "inputs": {},
+    },
     # Profits within the property allowance, with loan interest to relieve
     # instead: the landlord's choice is weighed on tax.
-    "landlord_couple": (
-        [
-            (
-                {
+    "landlord_couple": {
+        "families": [
+            {
+                "married": True,
+                "members": {
                     "landlord": {
                         "age": 50,
                         "employment_income": 30_000,
@@ -184,15 +211,16 @@ HOUSEHOLDS = {
                     },
                     "spouse": {"age": 50, "employment_income": 6_000},
                 },
-                True,
-            )
+            }
         ],
-        {},
-    ),
-    "working_pensioner_couple": (
-        [
-            (
-                {
+        "inputs": {},
+    },
+    # Wages and a trade, so tax is worked out without each and without both.
+    "working_pensioner_couple": {
+        "families": [
+            {
+                "married": True,
+                "members": {
                     "employee": {
                         "age": 70,
                         "employment_income": 14_000,
@@ -204,16 +232,17 @@ HOUSEHOLDS = {
                         "state_pension_reported": 5_000,
                     },
                 },
-                True,
-            )
+            }
         ],
-        {"council_tax": 1_500, **SOCIAL_RENT},
-    ),
-    "working_pensioner_with_savings": (
-        [
-            (
-                {
-                    "adult": {
+        "inputs": {"council_tax": 1_500, **SOCIAL_RENT},
+    },
+    # Savings interest, which a pensioner's Council Tax Reduction leaves out.
+    "working_pensioner_with_savings": {
+        "families": [
+            {
+                "married": False,
+                "members": {
+                    "pensioner": {
                         "age": 75,
                         "employment_income": 2_000,
                         "private_pension_income": 6_000,
@@ -221,18 +250,25 @@ HOUSEHOLDS = {
                         "state_pension_reported": 9_000,
                     }
                 },
-                False,
-            )
+            }
         ],
-        {"council_tax": 1_200, **SOCIAL_RENT},
-    ),
-    "renter_with_adult_child": (
-        [
-            ({"parent": {"age": 55, "employment_income": 9_000}}, False),
-            ({"adult_child": {"age": 24, "employment_income": 11_000}}, False),
+        "inputs": {"council_tax": 1_200, **SOCIAL_RENT},
+    },
+    # The adult child is a family of their own, a non-dependant for the
+    # parent's Universal Credit.
+    "renter_with_adult_child": {
+        "families": [
+            {
+                "married": False,
+                "members": {"parent": {"age": 55, "employment_income": 9_000}},
+            },
+            {
+                "married": False,
+                "members": {"adult_child": {"age": 24, "employment_income": 11_000}},
+            },
         ],
-        {"council_tax": 1_500, **SOCIAL_RENT},
-    ),
+        "inputs": {"council_tax": 1_500, **SOCIAL_RENT},
+    },
 }
 
 
@@ -243,20 +279,20 @@ def described_households():
         return {variable: {YEAR: value} for variable, value in inputs.items()}
 
     situation = {"people": {}, "benunits": {}, "households": {}}
-    for household, (families, household_inputs) in HOUSEHOLDS.items():
+    for household_name, household in HOUSEHOLDS.items():
         everyone = []
-        for number, (family, married) in enumerate(families):
-            members = [f"{household}_{role}" for role in family]
-            for member, person_inputs in zip(members, family.values()):
-                situation["people"][member] = for_year(person_inputs)
-            situation["benunits"][f"{household}_family_{number}"] = {
-                "members": members,
-                **for_year({"is_married": married}),
+        for number, family in enumerate(household["families"]):
+            names = [f"{household_name}_{role}" for role in family["members"]]
+            for name, inputs in zip(names, family["members"].values()):
+                situation["people"][name] = for_year(inputs)
+            situation["benunits"][f"{household_name}_family_{number}"] = {
+                "members": names,
+                **for_year({"is_married": family["married"]}),
             }
-            everyone += members
-        situation["households"][household] = {
+            everyone += names
+        situation["households"][household_name] = {
             "members": everyone,
-            **for_year(household_inputs),
+            **for_year(household["inputs"]),
         }
     return situation
 
