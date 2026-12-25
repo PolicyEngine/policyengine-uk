@@ -13,7 +13,7 @@ class ni_class_4_maximum(Variable):
         ni = parameters(period).gov.hmrc.national_insurance
         upl = ni.class_4.contribution_scale.components[2].threshold
         lpl = ni.class_4.contribution_scale.components[1].threshold
-        step_1 = upl - lpl
+        step_1 = max(upl - lpl, 0)
         # Regulation 100 writes its percentages out, but in every year from
         # 2015-16 they match the Class 4 rates: 9% and 2% (Steps Two, Five,
         # Eight and Nine) to 2021-22 and in 2023-24; 9.73% and 2.73% for

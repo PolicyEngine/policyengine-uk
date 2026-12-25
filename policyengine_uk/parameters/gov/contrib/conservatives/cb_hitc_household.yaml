@@ -1,6 +1,12 @@
-description: Child Benefit HITC assesses the joint income of a household to determine the amount of Child Benefit that is repayable.
+description: >-
+  The High Income Child Benefit Charge goes by the combined adjusted net income of everyone in
+  the benefit unit (a single adult or a couple, with their dependent children) instead of the
+  higher earner's own. The income of other benefit units in the same home does not count.
 values:
   2000-01-01: false
 metadata:
   unit: bool
-  label: Household-based high Income Tax charge
+  label: Child Benefit charge on the family's combined income
+  reference:
+    - title: Spring Budget 2024, "Child Benefit"
+      href: https://www.gov.uk/government/publications/spring-budget-2024/spring-budget-2024-html
