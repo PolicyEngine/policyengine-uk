@@ -1,6 +1,6 @@
-"""Pay with a few pounds of Class 1 contributions beside a trading profit, within
-a fiftieth of a penny a week of the point where the Carer's Allowance earnings
-limit is passed. The expected excess is worked out here in exact fractions for
+"""Draw weekly targets within a fiftieth of a penny of the first excluded
+penny, before rounding annual pension contributions to pennies. Compare the
+resulting mixed earnings with an exact-fraction calculation for
 2024-25: no income tax, because the pension contributions take taxable pay below
 the personal allowance, and Class 1 at 8% above £241.73 x 52."""
 
