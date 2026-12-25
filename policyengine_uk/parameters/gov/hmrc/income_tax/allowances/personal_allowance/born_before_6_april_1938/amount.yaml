@@ -1,0 +1,16 @@
+description: Personal Allowance for a person born before 6 April 1938, where it is greater than the ordinary allowance. It is zero from 2016-17, when Parliament removed it.
+values:
+  2015-04-06: 10_660
+  2016-04-06:
+    value: 0
+    metadata:
+      reference:
+        - title: Finance Act 2015 s. 5 (5) and (11)
+          href: https://www.legislation.gov.uk/ukpga/2015/11/section/5/enacted
+metadata:
+  period: year
+  unit: currency-GBP
+  label: Personal allowance for people born before 6 April 1938
+  reference:
+    - title: Income Tax Act 2007 s. 37, as in force for 2015-16
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06

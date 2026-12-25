@@ -1,6 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.class_2 import class_2_liable
-from policyengine_uk.utils.income_tax import personal_reliefs_for_income_tax
+from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.income_tax import (
+    extra_allowance_outside_notional_tax,
+    personal_reliefs_for_income_tax,
+)
 
 
 class pension_credit_self_employment_deductions(Variable):
@@ -14,7 +17,9 @@ class pension_credit_self_employment_deductions(Variable):
         "14), in place of those actually payable on the profit: a notional "
         "income tax at the basic rate (the Scottish basic rate for a Scottish "
         "taxpayer) on the profit less only the personal reliefs of ITA 2007 "
-        "Part 3 Chapters 2, 3 and 3A appropriate to their circumstances; "
+        "Part 3 Chapters 2, 3 and 3A appropriate to their circumstances "
+        "(in 2015-16, without the higher Personal Allowance of people born "
+        "before 6 April 1938); "
         "Class 4 contributions at the main rate on the profit between the "
         "lower and upper profits limits, where Class 4 is payable at all; and "
         "the Class 2 contributions payable, until reg. 14(2)(a) was omitted on "
@@ -26,6 +31,7 @@ class pension_credit_self_employment_deductions(Variable):
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/17B",
         "https://www.legislation.gov.uk/uksi/1996/2745/regulation/13",
         "https://www.legislation.gov.uk/uksi/1996/2745/regulation/14",
+        "https://www.legislation.gov.uk/uksi/1996/2745/regulation/14/2015-04-06",
         "https://www.legislation.gov.uk/uksi/1996/2745/regulation/14/2023-04-06",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/11/2023-04-06",
     )
@@ -55,7 +61,7 @@ class pension_credit_self_employment_deductions(Variable):
         # equals max(0, rate * max(0, profit - reliefs) - rate * amount).
         reliefs = personal_reliefs_for_income_tax(
             person, period, include_marriage_allowance=True
-        )
+        ) - extra_allowance_outside_notional_tax(person, period, parameters)
         notional_tax = max_(
             0,
             basic_rate * max_(0, profit - reliefs)
