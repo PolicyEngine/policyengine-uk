@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.partly_entered_inputs import entered_or_worked_out
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class income_support_applicable_amount(Variable):
@@ -60,8 +62,14 @@ class income_support_applicable_amount(Variable):
         # never apply to Income Support.
         premiums = benunit("working_age_benefits_premiums", period)
         # The shared premiums count a commercial lodger and a resident
-        # landlord as non-dependants, and regulation 3(2A) does not.
-        shared = benunit("severe_disability_premium", period)
-        severe = benunit("income_support_severe_disability_premium", period)
-        premiums = where(severe != shared, premiums - shared + severe, premiums)
+        # landlord as non-dependants, and regulation 3(2A) does not. A total
+        # that was entered stands.
+        if not is_supplied_input(
+            benunit, "working_age_benefits_premiums", period, premiums
+        ):
+            shared = benunit("severe_disability_premium", period)
+            severe = entered_or_worked_out(
+                benunit, "income_support_severe_disability_premium", period
+            )
+            premiums = where(severe != shared, premiums - shared + severe, premiums)
         return personal_allowance + premiums
