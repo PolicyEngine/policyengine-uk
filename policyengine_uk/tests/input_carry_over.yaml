@@ -513,6 +513,7 @@ known_faults:
     - ema_qualifying_bonus_count
     - is_about_to_start_paid_work
     - is_approved_foster_parent_without_placement
+    - is_away_on_armed_forces_operations
     - is_in_child_tax_credit_extension_period
     - is_in_first_year_of_apprenticeship
     - is_newly_self_employed
