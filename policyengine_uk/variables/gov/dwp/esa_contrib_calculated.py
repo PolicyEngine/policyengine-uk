@@ -1,14 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
-
-
-def weeks_entered_for_this_year(person, name, period):
-    """Whole weeks entered for the period itself. The engine carries an input
-    into later years that have none, and an award's weeks are paid once."""
-    weeks = person(name, period)
-    if not is_supplied_input(person, name, period, weeks):
-        return person.empty_array()
-    return max_(weeks, 0)
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 
 
 class esa_contrib_calculated(Variable):
@@ -42,16 +33,7 @@ class esa_contrib_calculated(Variable):
     # The rates start in April 2015.
     def formula_2015_01_01(person, period, parameters):
         p = parameters(period).gov.dwp.ESA.contrib
-        support, work_related, assessment = (
-            weeks_entered_for_this_year(
-                person, f"esa_contrib_assessed_{group}_weeks", period
-            )
-            for group in ("support_group", "work_related_group", "assessment_phase")
-        )
-        # A year holds 52 whole weeks: keep the later groups' weeks first.
-        support = min_(support, WEEKS_IN_YEAR)
-        work_related = min_(work_related, WEEKS_IN_YEAR - support)
-        assessment = min_(assessment, WEEKS_IN_YEAR - support - work_related)
+        support, work_related, assessment = assessed_award_weeks(person, period)
 
         # Reg. 62(1)(b)(ii).
         assessment_rate = where(
@@ -68,7 +50,7 @@ class esa_contrib_calculated(Variable):
             100 * p.pension_reduction_rate * max_(pension - p.pension_disregard, 0)
         )
         reduction = np.floor(np.round(reduction_in_pence, 4)) / 100
-        award = sum(
+        return sum(
             weeks * max_(rate - reduction, 0)
             for weeks, rate in (
                 (support, p.main_rate + p.support_component),
@@ -76,4 +58,3 @@ class esa_contrib_calculated(Variable):
                 (assessment, assessment_rate),
             )
         )
-        return person("esa_contrib_assessed_conditions_met", period) * award

@@ -9,7 +9,8 @@ class esa_contrib_assessed_conditions_met(Variable):
         "Whether the person meets the conditions for a contributory (new "
         "style) award: the National Insurance contributions, limited "
         "capability for work, being under State Pension age and a claim. The "
-        "model does not test them."
+        "model does not test them. A pension that reduces the award to nil "
+        "does not change the answer: the person is still entitled."
     )
     definition_period = YEAR
     default_value = False

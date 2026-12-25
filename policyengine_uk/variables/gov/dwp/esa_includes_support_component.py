@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 
 
 class esa_includes_support_component(Variable):
@@ -18,7 +19,7 @@ class esa_includes_support_component(Variable):
         "Resources Survey 2024-25 about nine in ten ESA recipients who answer "
         "say they are in the support group. An award worked out from entered "
         "facts (esa_contrib_use_assessed_award) includes it only with weeks in "
-        "the support group."
+        "the support group in the year."
     )
     definition_period = YEAR
     reference = (
@@ -28,9 +29,10 @@ class esa_includes_support_component(Variable):
 
     def formula(person, period, parameters):
         # An award worked out from entered facts says which group it is for.
+        support, _, _ = assessed_award_weeks(person, period)
         known_other_group = (
             person("esa_contrib_use_assessed_award", period)
-            & (person("esa_contrib_assessed_support_group_weeks", period) <= 0)
+            & (support == 0)
             & (person("esa_income_reported", period) <= 0)
         )
         return person("has_own_esa_award", period) & ~known_other_group

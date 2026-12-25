@@ -26,6 +26,29 @@ In 2025-26 a person of 50 is in the support group all year and has a pension of
 £85 comes off: £10.00. The award is £130.55 × 52 = £6,788.60. It is taxable, and
 Universal Credit counts all of it.
 
+## What the award tells other benefits
+
+A large pension can reduce the payment to nil. The person is still entitled to
+the allowance and still has limited capability for work, so keep
+`esa_contrib_assessed_conditions_met` at `true` and enter the weeks. Housing
+Benefit and Council Tax Reduction then give no disability premium for a hospital
+stay, the person can't get Income Support, and the childcare schemes still count
+the parent as unable to work. An award of any length counts for the whole year.
+
+Universal Credit takes over the decision about the person's group:
+
+- At least 26 weeks in the support group in the year give limited capability for
+  work and work-related activity, and the higher health element.
+- At least 26 weeks in the two groups together give limited capability for work.
+  Until 2016-17 that brings the lower health element.
+
+The model gives an element for a whole year or not at all, so it uses the answer
+that holds for at least half of the 52 weeks. The work allowance follows the same
+answer. With fewer weeks it falls back on `is_disabled_for_benefits`, but an
+award with no support group weeks in the year always rules the higher element
+out. To give another answer, set `uc_limited_capability_for_WRA` or
+`uc_limited_capability_for_work`.
+
 ## What the model leaves out
 
 The calculation follows the Great Britain regulations. Northern Ireland has its
@@ -36,7 +59,22 @@ work out part weeks, sanctions, or the rules for hospital and prison. From April
 2017 it pays no work-related activity component, so it leaves out people who
 kept that component after 3 April 2017.
 
+Some facts need their own input:
+
+- The work-related activity group's payments stop after 365 days, but limited
+  capability for work can go on. Set `uc_limited_capability_for_work` if the
+  weeks left to enter are fewer than 26.
+- Housing Benefit does not read the group for its main-phase personal allowance.
+  Set `housing_benefit_has_main_phase_esa` for that. The £20 earnings disregard
+  and the components for that phase are not modelled.
+- An award reduced to nil does not bring the earnings disregards or the higher
+  allowance for people under 25 that Council Tax Reduction gives with the
+  allowance. For the permitted-work disregard, set
+  `receives_limited_capability_for_work_credits`.
+
 ## Sources
 
 - Welfare Reform Act 2007, [section 1A](https://www.legislation.gov.uk/ukpga/2007/5/section/1A) and [section 2](https://www.legislation.gov.uk/ukpga/2007/5/section/2).
+- Universal Credit Regulations 2013, [regulation 28](https://www.legislation.gov.uk/uksi/2013/376/regulation/28), [regulation 39](https://www.legislation.gov.uk/uksi/2013/376/regulation/39) and [regulation 40](https://www.legislation.gov.uk/uksi/2013/376/regulation/40).
+- Social Security (Credits) Regulations 1975, [regulation 8B](https://www.legislation.gov.uk/uksi/1975/556/regulation/8B).
 - Employment and Support Allowance Regulations 2013, [regulation 62](https://www.legislation.gov.uk/uksi/2013/379/regulation/62) and [regulation 67](https://www.legislation.gov.uk/uksi/2013/379/regulation/67).
