@@ -1,11 +1,35 @@
+from datetime import date
+
+import numpy as np
+
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_valuation import round_to_penny
 from policyengine_uk.utils.excise import fiscal_year_segments
+from policyengine_uk.utils.single_precision import exact_amount, lower_bound
 from policyengine_uk.variables.gov.dwp.support_for_mortgage_interest._qualifying_benefit import (
     gets_legacy_benefit,
     gets_universal_credit,
     income_above_guarantee,
     on_pension_credit_route,
 )
+
+
+def lowest_whole_pence(stored):
+    """The amount in pounds that a stored 32-bit amount stands for.
+
+    Above £131,072 one stored number can stand for two whole numbers of pence.
+    This takes the lower, so that insurance equal to the loan on the debt
+    entered always covers the loan worked out here.
+    """
+    lowest = np.ceil(lower_bound(stored) * 100) / 100
+    return where(lowest.astype(np.float32) == stored, lowest, exact_amount(stored))
+
+
+def whole_days(share, year):
+    """A stored 32-bit share of the tax year, as the days it stands for."""
+    days = (date(year + 1, 4, 6) - date(year, 4, 6)).days
+    exact = np.rint(share.astype(np.float64) * days) / days
+    return where(exact.astype(np.float32) == share, exact, share)
 
 
 class support_for_mortgage_interest_loan(Variable):
@@ -25,7 +49,8 @@ class support_for_mortgage_interest_loan(Variable):
         "mortgage insurance payments (not on Pension Credit), for the part of "
         "the year after the waiting period. Each part of that period takes the "
         "standard interest rate in force then, with income and deductions "
-        "spread evenly over the year. Nil before 6 April 2018, when help "
+        "spread evenly over the year. The year's loan is rounded once, to the "
+        "nearest penny. Nil before 6 April 2018, when help "
         "with mortgage interest was part of the benefits instead: the model "
         "does not include that. "
         "Deductions for non-dependants are Housing Benefit's, and all of them "
@@ -78,12 +103,12 @@ class support_for_mortgage_interest_loan(Variable):
             p.capital_limit.higher,
             p.capital_limit.lower,
         )
-        covered = min_(capital, limit)
+        covered = min_(lowest_whole_pence(capital), limit)
         # An entitled Universal Credit claimant has no unearned income above
         # their maximum amount, nor a claimant of an older benefit any income
         # above their applicable amount.
         excess_income = where(
-            pension_credit, income_above_guarantee(benunit, period), 0
+            pension_credit, max_(0, income_above_guarantee(benunit, period)), 0
         )
         # Reg. 14 uses the qualifying benefit's own deductions. Those for
         # Pension Credit and ESA have the same weekly amounts as Housing
@@ -91,13 +116,16 @@ class support_for_mortgage_interest_loan(Variable):
         # other housing costs to share them with.
         non_dependants = where(
             legacy | pension_credit,
-            benunit("housing_benefit_non_dep_deductions", period),
+            exact_amount(benunit("housing_benefit_non_dep_deductions", period)),
             0,
         )
 
         # Reg. 8(1): the loan starts after the qualifying period.
         served = max_(
-            0, benunit("support_for_mortgage_interest_months_on_benefit", period)
+            0,
+            exact_amount(
+                benunit("support_for_mortgage_interest_months_on_benefit", period)
+            ),
         )
         qualifying_period = select(
             [universal_credit, legacy],
@@ -118,9 +146,12 @@ class support_for_mortgage_interest_loan(Variable):
         )
         payable_until = where(
             on_esa_alone,
-            benunit.max(
-                person("esa_income_payable_share", period)
-                * person("is_claimant_or_partner", period)
+            whole_days(
+                benunit.max(
+                    person("esa_income_payable_share", period)
+                    * person("is_claimant_or_partner", period)
+                ),
+                year,
             ),
             1,
         )
@@ -149,8 +180,12 @@ class support_for_mortgage_interest_loan(Variable):
             pension_credit,
             0,
             max_(
-                0, benunit("support_for_mortgage_interest_insurance_payments", period)
+                0,
+                exact_amount(
+                    benunit("support_for_mortgage_interest_insurance_payments", period)
+                ),
             ),
         )
         entitled = universal_credit | legacy | pension_credit
-        return entitled * max_(0, payable - insurance)
+        # Every amount above is in 64 bits, and this is the only rounding.
+        return entitled * round_to_penny(max_(0, payable - insurance), False)
