@@ -326,6 +326,23 @@ def test_a_deleted_input_is_not_exported_with_a_later_model_value():
         assert value(reloaded, "income_tax", DATA_YEAR) == 0
 
 
+def test_deleting_the_last_input_after_storing_a_model_value():
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, adjusted_net_income=30_000.0)
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    name = "adjusted_net_income"
+    for period in recipient.get_holder(name).get_known_periods():
+        if period.start.year > DATA_YEAR:
+            recipient.delete_arrays(name, period)
+    set_model_value(recipient, name, 2024, [50_000])
+    recipient.delete_arrays(name, DATA_YEAR)
+    exported = UKSingleYearDataset.from_simulation(recipient, 2024)
+    # His only income is interest below the personal allowance.
+    for source in (recipient.to_input_dataframe(), exported):
+        assert value(Simulation(dataset=source), "income_tax", 2024) == 0
+    assert name not in exported.person
+
+
 def test_an_input_deleted_for_one_year_is_still_exported_for_another():
     donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, adjusted_net_income=30_000.0)
     donor.set_input("adjusted_net_income", DATA_YEAR + 1, [31_000])

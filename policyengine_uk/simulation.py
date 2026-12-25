@@ -892,8 +892,10 @@ class Simulation(CoreSimulation):
         once none of its supplied values is left: a value the model stores
         later (``set_model_value``) would be written as a supplied one."""
         adopted = getattr(self, "_adopted_names", None) or ()
+        model_values = getattr(self, "_model_values", None) or {}
         if variable not in adopted or any(
-            name == variable for name, *_ in self._user_input_keys or ()
+            key[0] == variable and key not in model_values
+            for key in self._user_input_keys or ()
         ):
             return
         self._adopted_names = adopted - {variable}
