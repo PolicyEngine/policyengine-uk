@@ -8,7 +8,8 @@
 #   individual, 16 hours: 12.71 x 16 x 52 / 12 = 881.23, so 881
 #   administrative, one claimant, 18 hours: 991.38, so 991
 #   administrative, couple, 29 hours: 1,597.22, so 1,597
-# Earnings below are twelve times a threshold, or one pound a year less.
+# Earnings below are twelve times a monthly threshold (52 times a weekly one in
+# 2015-16), or a pound or a penny a year less.
 #
 # Most cases state is_uc_entitled, because rent or children, which would give
 # a family with these earnings an award, play no part in the rule. The first
@@ -925,8 +926,8 @@
       household:
         members: [claimant]
   output:
-    # On 6 October 2015 the rule compared weekly pay with 73.10 + 5 = 78.10 and
-    # had no rounding. 4,056 / 52 = 78.
+    # On 6 October 2015 the rule compared weekly pay with 73.10 + 5 = 78.10,
+    # without rounding it to a whole pound. 4,056 / 52 = 78.
     uc_meets_administrative_earnings_threshold: [false]
 
 - name: Weekly administrative threshold in 2015-16, reached
