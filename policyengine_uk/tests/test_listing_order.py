@@ -40,9 +40,6 @@ ON_PURPOSE = {
     "child_benefit_child_index",
     "child_benefit_respective_amount",
     "child_index",
-    # One of two equal spouses gives up part of the Personal Allowance, and the
-    # tax on that spouse's pension follows. The couple's total is checked below.
-    "council_tax_reduction_income_tax_on_other_counted_income",
     "ctc_child_limit_position",
     "is_CTC_child_element_included",
     "is_CTC_child_limit_exception",
@@ -404,35 +401,3 @@ def test_order_changes_nothing_where_ages_are_equal(year):
 def test_every_exception_is_a_variable():
     named = ON_PURPOSE | TOO_SLOW | KNOWN_FAILURES | KNOWN_FAILURES_AT_EQUAL_AGES
     assert named <= set(system.variables)
-
-
-def test_equal_spouses_pay_the_same_tax_together_in_either_order():
-    """Without their pay each spouse has a pension of £12,000 and dividends of
-    £5,000, so one of them elects to give up £1,260 of the £12,570 allowance.
-    The pension above the £11,310 left bears £690 at 20%, £138. Which of two
-    equals elects is a tie, and the couple's £138 must not depend on it."""
-    spouse = {
-        "age": 73,
-        "is_claimant_or_partner": True,
-        "employment_income_before_lsr": 70_000.0,
-        "dividend_income": 5_000.0,
-        "state_pension_reported": 12_000.0,
-    }
-    for order in (("first", "second"), ("second", "first")):
-        members = list(order)
-        tables = {
-            "person": {name: dict(spouse) for name in members},
-            "benunit": {"couple": {"members": members, "is_married": True}},
-            "household": {
-                "home": {
-                    "members": members,
-                    "region": "SOUTH_EAST",
-                    "council_tax": 2_500.0,
-                }
-            },
-        }
-        sim = simulate(tables, 2026)
-        tax = sim.calculate(
-            "council_tax_reduction_income_tax_on_other_counted_income", 2026
-        )
-        assert float(tax.sum()) == pytest.approx(138, abs=0.01)

@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
-from policyengine_uk.utils.part_2_tax import calculated_tax, tax_on_disregarded_income
+from policyengine_uk.utils.part_2_tax import tax_on_disregarded_income
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -11,23 +11,19 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     PRE_CHARGE_TAX,
     assessed_tax,
     calculated_income_tax,
-    earnings_sources,
     employment_tax_change,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._legacy import (
     applicant_has_universal_credit,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_oxford_working_age,
     is_westminster_working_age,
     uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
-    entered_charges_without_pay,
     pensioner_assessments,
     pensioner_income_tax_inputs,
-    tax_and_reliefs,
-    tax_less_charges_left_out,
-    tax_on_pay_and_counted_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     oxford_working_age_scheme,
@@ -117,17 +113,7 @@ class council_tax_reduction_tax_deduction(Variable):
         "disregard the tax deducted from earnings and the tax payable on "
         "income taken into account, so the formula deducts T less T(E), "
         "never negative, plus T(E, U) when the claim includes wages "
-        "but no trade, or T(E, S, U) otherwise. Setting U, or a disregarded "
-        "pension, to nil keeps the income-tested reliefs of T(E) or T(E, S), "
-        "so it cannot create a relief. The tax on earnings and on other "
-        "income together cannot exceed T less the Step 7 charges that the "
-        "wages do not bring in; a supplied T can be below the calculated tax. "
-        "A supplied charge counts as the same charge calculated does: the part "
-        "that the wages bring in is tax on them. "
-        "Where keeping the reliefs changes the tax on the other income, the two "
-        "together also stop at the tax with only U left out, so a relief that U "
-        "uses up beside the wages isn't lost. "
-        "T(E, U) or T(E, S, U) is the tax on other income "
+        "but no trade, or T(E, S, U) otherwise. This is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -373,42 +359,26 @@ class council_tax_reduction_tax_deduction(Variable):
             deductible = person(
                 "council_tax_reduction_income_tax_on_other_counted_income", period
             )
-            # A supplied assessment can be less than the calculated tax on the
-            # income left out, so one partner's share can be negative. Apply
-            # the floor to the joint deduction.
+            # Marriage Allowance can move tax between partners. Apply the
+            # floor to the joint deduction after combining both effects.
             tax_on_other_counted_income = max_(0, total(deductible))
             counted, pension_disregard = ctr_part_2_income(benunit, period)
             if (pension_disregard > 0).any():
                 for assessment, claims in pensioner_assessments(
                     benunit, period, parameters, members
                 ):
-                    disregarded = pension_disregard * benunit.project(claims)
-                    if not (disregarded > 0).any():
-                        continue
-                    # Leaving out the pension cannot create a relief either.
-                    earnings = dict.fromkeys(
-                        earnings_sources(parameters, period, assessment),
-                        np.zeros(person.count),
-                    )
-                    _, available, reliefs = calculated_tax(
-                        person, period, earnings, tax_and_reliefs
-                    )
-
-                    def tax_payable(people, period, available=available):
-                        # The tax on other counted income stops at the tax
-                        # available, so compare the pension on the same basis.
-                        return min_(people(PRE_CHARGE_TAX, period), available)
-
                     inputs = pensioner_income_tax_inputs(
-                        person, period, parameters, counted, assessment, reliefs
+                        person, period, parameters, counted, assessment
                     )
                     disregarded_pension_tax = tax_on_disregarded_income(
                         person,
                         period,
                         inputs,
-                        {"private_pension_income": disregarded},
+                        {
+                            "private_pension_income": pension_disregard
+                            * benunit.project(claims)
+                        },
                         deductible,
-                        tax_payable,
                     )
                     tax_on_other_counted_income -= min_(
                         tax_on_other_counted_income,
@@ -422,46 +392,13 @@ class council_tax_reduction_tax_deduction(Variable):
             england_and_wales_notional = total(
                 person("pension_credit_self_employment_deductions", period)
             )
-            # A supplied assessment can disagree with the calculated one. The
-            # schemes disregard tax payable, so never deduct more than that.
-            due_without_pay = None
-            pensioner_earnings_tax = tax_on_employed_earnings
-            entered = entered_charges_without_pay(benunit, period, parameters, members)
-            if entered is not None:
-                # An entered charge counts as the same charge calculated does.
-                due_without_pay, brought_in_by_pay = entered
-                pensioner_earnings_tax = max_(
-                    0,
-                    total(employment_tax_change(person, period, parameters))
-                    + brought_in_by_pay,
-                )
-            income_tax_payable = pensioner_earnings_tax + tax_on_other_counted_income
-            income_tax_payable = min_(
-                income_tax_payable,
-                tax_less_charges_left_out(
-                    benunit,
-                    period,
-                    parameters,
-                    members,
-                    tax,
-                    income_tax_payable * pensioner_scheme,
-                    due_without_pay,
-                    tax_on_pay_and_counted_income(
-                        benunit,
-                        period,
-                        parameters,
-                        members,
-                        tax,
-                        counted,
-                        pension_disregard,
-                    ),
-                ),
-            )
         else:
-            income_tax_payable = zeros
+            tax_on_other_counted_income = zeros
             england_and_wales_notional = zeros
         notional = where(scotland, scottish_notional, england_and_wales_notional)
-        pensioner_deduction = income_tax_payable + notional + class_1
+        pensioner_deduction = (
+            tax_on_employed_earnings + tax_on_other_counted_income + notional + class_1
+        )
 
         return select(
             [with_universal_credit, without_universal_credit, pensioner_scheme],
