@@ -1,0 +1,28 @@
+description: >
+  Land and property sources that Housing Benefit counts alongside a family's
+  own recorded savings and investments (`benunit_reported_capital`). That
+  record leaves out land and property, so it replaces the savings and
+  investment sources only. The model values these sources under regulation 47
+  (regulation 45 of the pension-age regulations) and shares them among all
+  the claimants and partners in the home, whether or not a family has a
+  record. Only sources also present in `sources` count.
+metadata:
+  label: Housing Benefit property capital sources
+  period: year
+  unit: list
+  reference:
+    - title: The Housing Benefit Regulations 2006 reg. 47
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/47
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations 2006 reg. 45
+      href: https://www.legislation.gov.uk/uksi/2006/214/regulation/45
+    - title: The Housing Benefit Regulations (Northern Ireland) 2006 reg. 44
+      href: https://www.legislation.gov.uk/nisr/2006/405/regulation/44
+    - title: The Housing Benefit (Persons who have attained the qualifying age for state pension credit) Regulations (Northern Ireland) 2006 reg. 43
+      href: https://www.legislation.gov.uk/nisr/2006/406/regulation/43
+values:
+  2006-04-10:
+    - owned_land
+    - other_residential_property_value
+    - non_residential_property_value
+    - overseas_property_value
+    - other_property_value
