@@ -1,0 +1,10 @@
+description: Most weeks of statutory paternity pay for one birth, used to estimate the weeks a yearly amount covers for the tax credit income test.
+values:
+  2015-04-06: 2
+metadata:
+  label: Statutory paternity pay maximum weeks
+  unit: week
+  period: year
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, section 171ZE(2)
+      href: https://www.legislation.gov.uk/ukpga/1992/4/section/171ZE

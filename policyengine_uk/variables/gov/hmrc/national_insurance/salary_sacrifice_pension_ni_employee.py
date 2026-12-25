@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employee_ni import (
+    director_paydays,
     employee_additional_rate,
     full_year_director_schedule,
 )
@@ -17,7 +18,7 @@ class salary_sacrifice_pension_ni_employee(Variable):
         "top slice of earnings: it bears the main rate between the primary "
         "threshold and the upper earnings limit, the additional rate above "
         "the limit, and nothing below the threshold or for a person who is "
-        "not liable to primary contributions (ni_liable). "
+        "not liable to primary contributions (ni_class_1_primary_liable). "
         "\n\n"
         "This measures part of ni_class_1_employee, which already charges the "
         "NIC-only excess. Do not add it to a National Insurance total."
@@ -26,7 +27,6 @@ class salary_sacrifice_pension_ni_employee(Variable):
     definition_period = YEAR
     value_type = float
     unit = GBP
-    defined_for = "ni_liable"
     reference = (
         "https://policyengine.org/uk/research/uk-salary-sacrifice-cap",
         "https://www.legislation.gov.uk/ukpga/1992/4/section/8",
@@ -54,7 +54,7 @@ class salary_sacrifice_pension_ni_employee(Variable):
                 monthly_charge += rate_change * (
                     max_(earnings - limit, 0) - max_(earnings - excess - limit, 0)
                 )
-            charge += monthly_charge
+            charge += person("ni_class_1_primary_liable", month) * monthly_charge
         directors = full_year_director_schedule(
             parameters(period).gov.hmrc.national_insurance.class_1
         )
@@ -62,8 +62,9 @@ class salary_sacrifice_pension_ni_employee(Variable):
             return charge
         # A director has one charge for the year. Select it after the ordinary
         # sums, so that neither changes the other's precision.
-        earnings = person("ni_class_1_income", period)
-        excess = person("salary_sacrifice_pension_ni_excess", period)
+        share = director_paydays(person, period) / MONTHS_IN_YEAR
+        earnings = person("ni_class_1_income", period) * share
+        excess = person("salary_sacrifice_pension_ni_excess", period) * share
         scale = directors.employee_scale
         return where(
             person("is_full_year_category_a_director", period),
