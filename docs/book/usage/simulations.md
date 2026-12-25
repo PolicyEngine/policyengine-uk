@@ -205,11 +205,19 @@ condition without changing the Universal Credit fact. Explicit Housing
 Benefit inputs do not use the fallback or emit its migration notice.
 
 Core stores an input as a population array for a period. A stored Housing
-Benefit array takes precedence over the calculated default for that array;
-there is no separate per-person omission mask. Supply the Housing Benefit
-fact for every relevant person when providing such an array. Do not rely on
-partially specified person rows to inherit the Universal Credit fact
-individually.
+Benefit array takes precedence over the calculated default for that array.
+A situation that gives an input to one household leaves the others' values
+calculated, but anyone left out in the same household takes the variable's
+default. An array set with `set_input`, or in a dataset, covers everyone.
+Each household's inputs are stored as if it were simulated alone, so one can give
+a year where another gives a month.
+`Simulation.dataset` keeps note of who gave nothing, but a copy of it or a saved
+file does not. Its unentered values then count as entered defaults. The frame
+`to_input_dataframe` returns holds the values worked out for them, so a later
+reform does not change those.
+Supply the Housing Benefit fact for every relevant person in the household. Do
+not rely on partially specified person rows to inherit the Universal Credit
+fact individually.
 
 These inputs classify the annual scenario supplied by the caller. The model
 does not calculate the gap from placement or approval dates, change status

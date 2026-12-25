@@ -27,7 +27,8 @@ def input_dataframe(simulation):
     """Project actual supplied arrays to people, including formula overrides.
 
     The simulation's existing input record, storage marks and UK model-value
-    markers remain authoritative. Export neither calculates nor records data.
+    markers remain authoritative. Export calculates only the
+    rows of households a situation gave no value for an input it exports.
     """
     branch_names = simulation._get_visible_branch_names()
     input_keys = getattr(simulation, "_user_input_keys", set())
@@ -44,6 +45,8 @@ def input_dataframe(simulation):
             values = _recorded_array(simulation, name, period, branch_names, input_keys)
             if values is not None:
                 columns[f"{name}__{period}"] = simulation.map_result(
-                    values, variable.entity.key, simulation.persons.entity.key
+                    simulation.input_to_export(name, period, values),
+                    variable.entity.key,
+                    simulation.persons.entity.key,
                 )
     return pd.DataFrame(columns)

@@ -520,9 +520,10 @@ REVIEWED_READERS = {
         "marriage_allowance_tax_reduction.py": 1,
     },
     "allowances": {
-        # Route the raw aggregate, check its provenance for comparisons,
-        # and read it through the effective or pooled allowance amount.
-        "income_tax.py": 4,
+        # Route the raw aggregate, check its provenance for comparisons and
+        # which households it was entered for, and read it through the
+        # effective or pooled allowance amount.
+        "income_tax.py": 5,
         # Four routed reads, three uses of the resulting allocation column,
         # and one rounding check of the raw aggregate and its components.
         "income_tax_allocation.py": 8,

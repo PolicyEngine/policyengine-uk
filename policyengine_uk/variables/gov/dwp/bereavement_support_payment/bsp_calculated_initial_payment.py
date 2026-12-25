@@ -1,9 +1,11 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.unrelated_inputs import periods_told_of
 
 
 def bsp_input_periods(person, name):
     """Return genuinely supplied periods, excluding calculated holder caches."""
-    return person.get_holder(name).get_input_periods(person.simulation.branch_name)
+    periods = person.get_holder(name).get_input_periods(person.simulation.branch_name)
+    return periods_told_of(person, name, periods)
 
 
 def bsp_supplied_array_at_or_before(person, name, period):

@@ -7,6 +7,7 @@ from policyengine_uk.utils.income_tax import (
     cps_debit_for_comparison,
 )
 from policyengine_uk.utils.supplied_inputs import set_model_value
+from policyengine_uk.utils.unrelated_inputs import people_not_given
 
 # Inputs to income tax that do not depend on how property profits are
 # computed. Resolving them before branching lets both branches reuse them.
@@ -51,6 +52,12 @@ CHARGE_DEFINITIONS = [
 
 
 def ceiling_bounds_the_charge(simulation, period):
+    """Whether ``people_bounded_by_the_ceiling`` finds a bound for everyone."""
+    bounded, entered = people_bounded_by_the_ceiling(simulation, period)
+    return bounded and not entered.any()
+
+
+def people_bounded_by_the_ceiling(simulation, period):
     """Whether income tax is tax before the charge plus the charge, and the
     ceiling bounds the charge, for the period.
 
@@ -60,8 +67,12 @@ def ceiling_bounds_the_charge(simulation, period):
     person under pensionable age), and no structural reform replaces one (a
     reform can taper the charge) or neutralises income tax or the ceiling.
     Nothing calculates them before this election, which they all wait on, so
-    a value held for the period is an input.
+    a value held for the period is an input. Where a situation gave it to
+    some households only, the ceiling still bounds the others' charge.
+
+    Returns whether both hold for anyone, and the people for whom they do not.
     """
+    everyone = np.ones(simulation.populations["person"].count, dtype=bool)
     system = simulation.tax_benefit_system
     income_tax = system.get_variable("income_tax")
     # A neutralised variable keeps its parts but is nil.
@@ -71,22 +82,26 @@ def ceiling_bounds_the_charge(simulation, period):
         or income_tax.is_neutralized
         or system.get_variable(CEILING).is_neutralized
     ):
-        return False
+        return False, everyone
+    entered = ~everyone
     for name in ["income_tax", CEILING] + CHARGE_DEFINITIONS:
         if simulation.get_array(name, period) is not None:
-            return False
+            others = people_not_given(simulation, name, period)
+            if others is None:
+                return False, everyone
+            entered |= ~others
     for name in [CEILING] + CHARGE_DEFINITIONS:
         formula = system.get_variable(name).get_formula(period)
         if formula is None:
-            return False
+            return False, everyone
         # The model keeps each formula in a file named after its variable
         # under policyengine_uk/variables. A replacement kept in such a file
         # would pass; structural reforms live elsewhere (policyengine_uk/
         # reforms, or the caller's own code).
         source = Path(formula.__code__.co_filename)
         if source.name != f"{name}.py" or "variables" not in source.parts:
-            return False
-    return True
+            return False, everyone
+    return True, entered
 
 
 def with_route(households, name, period, uses_allowance, variables, restored_debit):
@@ -234,7 +249,7 @@ class uses_property_allowance(Variable):
         rounds = np.ones(person.count, dtype=int)
         changed = np.zeros(person.count, dtype=bool)
         done = deciders == 0
-        bounded = ceiling_bounds_the_charge(simulation, period)
+        bounded, entered = people_bounded_by_the_ceiling(simulation, period)
         # A landlord weighs the benefit unit's tax because the route can change
         # a spouse's Marriage Allowance.
         benunit_total = person.benunit.sum
@@ -271,6 +286,11 @@ class uses_property_allowance(Variable):
                     tax_not_using = benunit_total(tax_not_using)
                     most_charge_using = benunit_total(most_charge_using)
                     most_charge_not_using = benunit_total(most_charge_not_using)
+                    # Nothing bounds the charge where an input sets it.
+                    most_charge_using = where(entered, np.inf, most_charge_using)
+                    most_charge_not_using = where(
+                        entered, np.inf, most_charge_not_using
+                    )
                     # On each route the charge is between nothing and its
                     # ceiling, so the allowance saves at least the saving before
                     # the charge less the ceiling using it, and at most that
