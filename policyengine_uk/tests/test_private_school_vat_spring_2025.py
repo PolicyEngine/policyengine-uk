@@ -90,11 +90,51 @@ def test_a_reform_of_one_year_covers_all_its_terms():
     assert school_vat(2023, {EXEMPT: False})[0] == pytest.approx([6_750, 0], abs=0.01)
 
 
-@pytest.mark.parametrize("year, terms", [(2024, 0), (2025, 1), (2026, 3)])
-def test_a_reform_given_by_dates_covers_the_terms_within_them(year, terms):
-    """Exempting calendar 2025 exempts its spring, summer and autumn terms."""
-    level, _ = school_vat(year, dated={EXEMPT: {"2025-01-01.2025-12-31": True}})
-    assert level == pytest.approx([3 * 750 * terms, 0], abs=0.01)
+RESTORED = "2025-01-01.2100-12-31"
+
+
+@pytest.mark.parametrize(
+    "dates, untaxed",
+    [
+        # Each form covers the fiscal years it covered before #3357. Spring 2025
+        # is exempt only if the dates include it.
+        ("2024", {2024}),
+        ("2025", {2025}),
+        ("2026", {2026}),
+        ("2026-01-01.2026-12-31", {2026}),
+        ("2025-01-01.2025-12-31", {2024, 2025}),
+        (RESTORED, {2024, 2025, 2026}),
+        ("2024-01-01.2024-12-31", set()),
+    ],
+)
+def test_reforms_given_by_dates_cover_whole_fiscal_years(dates, untaxed):
+    changes = {EXEMPT: {dates: True}}
+    for year, terms in ((2024, 1), (2025, 3), (2026, 3)):
+        level, change = school_vat(year, dated=changes)
+        owed = 0 if year in untaxed else 3 * 750 * terms
+        assert level == pytest.approx([owed, 0], abs=0.01)
+        assert change == pytest.approx([owed - 3 * 750 * terms, 0], abs=0.01)
+
+
+@pytest.mark.parametrize("year, value, taxed", [(2026, True, 0), (2024, False, 1)])
+def test_a_reform_dict_keyed_by_new_years_day_sets_the_whole_year(year, value, taxed):
+    simulation = Simulation(
+        situation={
+            "people": {
+                "head": {"age": {year: 40}},
+                "a": {"age": {year: 10}, "attends_private_school": {year: True}},
+            },
+            "benunits": {"family": {"members": ["head", "a"]}},
+            "households": {"home": {"members": ["head", "a"]}},
+        },
+        reform={
+            FEES: {str(year): 15_000},
+            BASIS: {str(year): 0.75},
+            EXEMPT: {f"{year}-01-01": value},
+        },
+    )
+    vat = simulation.calculate("private_school_vat", year)
+    assert vat == pytest.approx([2_250 * taxed], abs=0.01)
 
 
 def test_a_traced_simulation_agrees():

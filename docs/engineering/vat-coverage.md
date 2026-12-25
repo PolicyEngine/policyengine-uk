@@ -561,8 +561,9 @@ base.
 
 Finance Act 2025 s. 49 taxes education provided on or after 1 January 2025,
 so model year 2024 bears VAT on the spring term only. `private_school_vat`
-reads the exemption in each of three terms and takes the year's fees as equal
-between them. The share for 2024-25 is the £460m part-year costing over the
+reads that one term from the exemption's own dates and takes the year's fees as
+equal between the three terms. Every other year, and every reform of one, reads
+the exemption once for the whole fiscal year. The share for 2024-25 is the £460m part-year costing over the
 year's £170,994m of receipts.
 
 ## Later Microcosm cuts (24 October 2026)

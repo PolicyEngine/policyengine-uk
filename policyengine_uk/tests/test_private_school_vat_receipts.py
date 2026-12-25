@@ -200,8 +200,11 @@ def test_published_microcosm_receipts_check_is_unchanged():
     # share is added back to general VAT, as those receipts include it.
     sim = simulation(year=2024, full=407.40e9, reduced=0, energy_vat=2.33e9)
     general = amount(sim, "vat", 2024) - 2.33e9
+    gross = 0.2 * 407.40e9 / FACTOR
+    # What the model returns: general VAT without the 460 of 170,994.
+    assert general == pytest.approx(gross * (1 - 0.00269))
     combined = general / (1 - share(2024)) + 2.33e9
-    expected = 0.2 * 407.40e9 / FACTOR + 2.33e9
+    expected = gross + 2.33e9
     assert combined == pytest.approx(expected)
     assert combined / 170.994e9 == pytest.approx(1, rel=0.001)
 
