@@ -1,4 +1,4 @@
-description: Benefits, and certified blindness, which confer severe disability in children for Pension Credit.
+description: Benefits which confer severe disability in children for Pension Credit.
 metadata:
   economy: false
   propagate_metadata_to_children: true
@@ -12,5 +12,3 @@ values:
   - receives_enhanced_pip_dl
   - has_highest_cdp_care_award
   - has_enhanced_adp_daily_living_award
-  # Para. 9(3)(b), with or without a disability benefit.
-  - is_blind

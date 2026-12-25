@@ -23,7 +23,7 @@ RATES = {
     2026: (69.98, 37.93, 118.46, 81.07),
 }
 
-NATIONS = ("ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
+NATIONS = ("ENGLAND", "WALES", "SCOTLAND")
 
 
 def simulate(year, families, nations=("ENGLAND",), together=False, **options):
@@ -72,7 +72,7 @@ def test_blind_child_gets_the_higher_amount(year):
     ]
     weekly = [child + severe, child, eldest + severe, eldest + child + severe]
     assert addition(simulate(year, families, NATIONS), year) == pytest.approx(
-        [52 * amount for amount in weekly] * 4, abs=0.02
+        [52 * amount for amount in weekly] * 3, abs=0.02
     )
 
 
@@ -124,6 +124,19 @@ def test_blind_child_of_another_family_in_the_home():
     simulation = simulate(2025, families, together=True)
     assert addition(simulation, 2025)[0] == pytest.approx(67.42 * 52, abs=0.02)
     assert simulation.calculate("pension_credit", 2025)[1] == 0
+
+
+def test_northern_ireland_is_unchanged():
+    # SI 2002/1792 covers Great Britain; SR 2003/28 has not been read.
+    child, _, severe, _ = RATES[2025]
+    families = [
+        [pensioner(), {"age": 1, "is_blind": True}],
+        [pensioner(), {"age": 1, "is_blind": True, "dla_sc_category": "HIGHER"}],
+    ]
+    simulation = simulate(2025, families, ("NORTHERN_IRELAND",))
+    assert addition(simulation, 2025) == pytest.approx(
+        [52 * child, 52 * (child + severe)], abs=0.02
+    )
 
 
 def test_no_amount_for_a_child_before_february_2019():
