@@ -32,6 +32,14 @@ corrected tax at its top gives the tax on that slice. This preserves the
 original scale calculation when the gift is zero and handles gifts that cross
 several thresholds.
 
+Where the tax treated as deducted from the gifts is more than the donor's
+income tax and capital gains tax, `gift_aid_charge` holds the difference.
+[Section 423](https://www.legislation.gov.uk/ukpga/2007/3/section/423) takes
+away the donor's allowances to make up the difference, and
+[s. 424](https://www.legislation.gov.uk/ukpga/2007/3/section/424) charges what
+is left. The model puts both in the charge and leaves the allowances alone.
+`income_tax` adds the charge, but the tax that means tests deduct leaves it out.
+
 `net_income` holds the model's income base before pension relief, personal
 allowances and Gift Aid adjustments. Taxable-income calculations and allowance
 allocation use this base. When adjusted net income is supplied explicitly,
@@ -97,9 +105,7 @@ Several limitations remain relevant when interpreting mixed-income results:
 
 - Adjusted net income does not implement the s. 58 Step 4 add-back of relief
   for trade union or police organisation payments.
-- Gifts are assumed to qualify. The model does not charge the donor for a
-  shortfall in income tax and capital gains tax covering the tax attributed to
-  gifts under [ss. 423–424](https://www.legislation.gov.uk/ukpga/2007/3/section/424).
+- Gifts are assumed to qualify.
 
 ## Relief bounds in tests
 
