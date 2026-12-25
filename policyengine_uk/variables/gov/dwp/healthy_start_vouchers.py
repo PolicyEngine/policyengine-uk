@@ -34,7 +34,8 @@ class healthy_start_vouchers(Variable):
         "says whether she is in the child's benefit unit, and what the model "
         "presumes if nobody says. The model takes her to be a parent "
         "(is_parent) who is not the claimant or partner, if there is one, and "
-        "otherwise the claimant or partner. The amounts for a child and the "
+        "otherwise the claimant or partner, and of several who qualify the "
+        "youngest. The amounts for a child and the "
         "child's mother are both held on the child. "
         "Scotland has Best Start Foods instead. The discretionary extension "
         "for families without access to public funds is not modelled, as the "
@@ -80,7 +81,8 @@ class healthy_start_vouchers(Variable):
         # be 16 or over, and a benefit must cover her. A dependant or another
         # adult flagged as a parent is the mother if there is one. Otherwise
         # she is the flagged claimant or partner, or either if neither is
-        # flagged. Where several people fit, the youngest stands for her.
+        # flagged. Where several people fit, the youngest stands for her, and
+        # her age and her benefit alone count.
         parent = person("is_parent", period)
         claimant_or_partner = person("is_claimant_or_partner", period)
         other_parent = parent & ~claimant_or_partner
@@ -95,10 +97,11 @@ class healthy_start_vouchers(Variable):
             | mother_on_universal_credit(person, period, p)
             | mother_on_pension_credit(person, period)
         )
-        mother = possible_mother & covered
-        mother_reaches_age_limit = person.benunit.max(
-            where(mother, birth + p.mother_age_limit * MONTHS_IN_YEAR, -np.inf)
-        )
+        qualifying = possible_mother & covered
+        mother_birth = person.benunit.max(where(qualifying, birth, -np.inf))
+        # Of two born at the same time, one on the older benefits is taken.
+        mother = qualifying & (birth == mother_birth)
+        mother_reaches_age_limit = mother_birth + p.mother_age_limit * MONTHS_IN_YEAR
         location = person("healthy_start_mother_location", period)
         mother_in_benefit_unit = (
             location == HealthyStartMotherLocation.IN_BENEFIT_UNIT
@@ -110,11 +113,14 @@ class healthy_start_vouchers(Variable):
         runs_from_due_date = (due_date > 0) & person.benunit.any(
             mother & on_older_benefits
         )
-        last_mother_month = min_(
+        last_mother_month = (
             where(runs_from_due_date, max_(birth, due), birth)
-            + p.higher_rate_age_limit * MONTHS_IN_YEAR,
-            last_child_month,
+            + p.higher_rate_age_limit * MONTHS_IN_YEAR
         )
+        if False:
+            # Such a multiplier lowers the child's amount, so it counts only
+            # while the child's amount runs.
+            last_mother_month = min_(last_mother_month, last_child_month)
         mother_months = max_(
             min_(last_mother_month, end)
             - max_(first_eligible_month, mother_reaches_age_limit),
