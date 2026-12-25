@@ -32,8 +32,8 @@ def contributions(pay, year=2015, **kwargs):
 
 
 def test_employee_on_30000_in_2015():
-    # Rebate base = 30,000 - 5,824. The employer threshold is 8,112.
-    assert contributions(30_000) == pytest.approx((2_294.336, 2_198.56), abs=0.005)
+    # Rebate base = 30,000 - 12 × 486. The employer threshold is 8,112.
+    assert contributions(30_000) == pytest.approx((2_294.448, 2_198.832), abs=0.005)
 
 
 def test_default():
@@ -48,7 +48,7 @@ def test_limits(limit, offset):
     # The model uses 52 weekly limits (UEL £42,380). Also check the
     # statutory annual UEL (£42,385). Only the rebate changes here.
     pay = limit + offset
-    band = min(max(pay - 5_824, 0), 34_216)
+    band = min(max(pay - 5_832, 0), 34_212)
     primary = 0.12 * max(min(pay, 42_380) - 8_060, 0)
     additional = 0.02 * max(pay - 42_380, 0)
     secondary = 0.138 * max(pay - 8_112, 0)
@@ -82,7 +82,7 @@ def test_director():
 def test_under_21_zero_secondary_rate():
     # SSCBA s.9A(6) preserves liability even at 0%.
     assert contributions(30_000, age=19) == pytest.approx(
-        (2_294.336, -821.984), abs=0.005
+        (2_294.448, -821.712), abs=0.005
     )
 
 
@@ -112,12 +112,33 @@ def test_entered_primary(paid):
 def test_turning_sixteen(elapsed, months):
     sim = simulation(30_000, age=15)
     sim.set_input("months_since_last_birthday", 2015, [elapsed])
-    credit = months * (30_000 - 5_824) / 12 * 0.034
-    if months == 3:
-        assert round(credit, 2) == 205.50
+    credit = months * 2_014 * 0.034
+    # Three months give £205.428 after rounding the monthly limit
+    # (the annual-limit calculation gives £205.50).
     assert sim.calculate("ni_class_1_employer", 2015)[0] == pytest.approx(
         -credit, abs=0.005
     )
     assert sim.calculate("ni_class_1_employee", 2015)[0] == pytest.approx(
-        months * (219.40 - (30_000 - 5_824) / 12 * 0.014), abs=0.005
+        months * (219.40 - 2_014 * 0.014), abs=0.005
     )
+
+
+@pytest.mark.parametrize(
+    "monthly, band",
+    [
+        (485, 0),
+        (486, 0),
+        (487, 1),
+        (3_336, 2_850),
+        (3_337, 2_851),
+        (3_338, 2_851),
+    ],
+)
+def test_monthly_limits(monthly, band):
+    employee, employer = contributions(12 * monthly)
+    primary = max(0, 12 * monthly - 8_060) * 0.12
+    secondary = max(0, 12 * monthly - 8_112) * 0.138
+    assert employee + employer == pytest.approx(
+        primary + secondary - 12 * band * 0.048, abs=0.005
+    )
+    assert employee == pytest.approx(max(0, primary - 12 * band * 0.014), abs=0.005)

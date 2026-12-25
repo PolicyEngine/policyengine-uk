@@ -12,9 +12,23 @@ class ni_class_1_contracted_out_earnings(Variable):
 
     def formula(person, period, parameters):
         class_1 = parameters(period).gov.hmrc.national_insurance.class_1
-        # Use the same 52 weekly limits and even pay as the primary charge.
-        lower = class_1.thresholds.lower_earnings_limit * WEEKS_IN_YEAR
-        upper = class_1.contracted_out.upper_accrual_point * WEEKS_IN_YEAR
         earnings = person("ni_class_1_income", period.this_year)
-        member = person("is_in_contracted_out_pension_scheme", period.this_year)
-        return member * max_(min_(earnings, upper) - lower, 0) / MONTHS_IN_YEAR
+        return monthly_rebate_band(person, period.this_year, class_1, earnings)
+
+
+def monthly_rebate_band(person, year, class_1, earnings):
+    """Even pay, before testing liability on the month's payday."""
+    member = person("is_in_contracted_out_pension_scheme", year)
+    director = person("is_full_year_category_a_director", year)
+
+    # SI 2001/1004 regs 8 and 11(2)(b), (4). Directors have an annual
+    # period. Round monthly limits up before applying them to pay.
+    def annual_limit(weekly):
+        annual = weekly * WEEKS_IN_YEAR
+        return where(
+            director, annual, np.ceil(annual / MONTHS_IN_YEAR) * MONTHS_IN_YEAR
+        )
+
+    lower = annual_limit(class_1.thresholds.lower_earnings_limit)
+    upper = annual_limit(class_1.contracted_out.upper_accrual_point)
+    return member * max_(min_(earnings, upper) - lower, 0) / MONTHS_IN_YEAR
