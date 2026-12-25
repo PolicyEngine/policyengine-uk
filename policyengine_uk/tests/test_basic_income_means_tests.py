@@ -115,6 +115,25 @@ def test_excluded_taxable_payment_in_merton(weekly):
     np.testing.assert_allclose(actual, list(expected.values()), atol=0.005, rtol=0)
 
 
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_counted_payment_is_other_income_without_wages():
+    span = "2026-01-01.2026-12-31"
+    simulation = merton_simulation(
+        {
+            SWITCH + "include_in_means_tests": {span: True},
+            SWITCH + "include_in_taxable_income": {span: False},
+        },
+        [dict(age=60)],
+        [2_000],
+    )
+    for scheme in ("housing_benefit", "council_tax_reduction"):
+        np.testing.assert_array_equal(
+            simulation.calculate(scheme + "_applicable_income", 2026), [2_000]
+        )
+    bi = simulation.tax_benefit_system.parameters.gov.contrib.ubi_center.basic_income
+    assert "other income" in bi.interactions.include_in_means_tests.description
+
+
 def merton_simulation(reform, cases, amounts):
     people, units, homes = {}, {}, {}
     for index, case in enumerate(cases):
