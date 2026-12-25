@@ -103,8 +103,8 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     eligible reported recipient, then one without limited capability for work
     and work-related activity: Universal Credit's element for that would take the
     place of the carer element, which only the one with the entitlement can have
-    (s.70(7ZA) and (7A)). Then use the same order as the carer element,
-    including stated heads after earnings and hours. Other
+    (s.70(7ZA) and (7A)). A stated family head comes before age unless
+    only that partner meets the childcare earnings test. Other
     members and units with other than two claimant/partner flags are outside
     this couple-only restriction.
     """
@@ -122,8 +122,26 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         limited = assessed_lcwra(person, period)
     able = preferred & ~np.asarray(limited, dtype=bool)
     preferred = np.where(benunit.any(able), able, preferred)
+    age, earns_enough, pay, hours, *family_head, household_head = elder_then_less_work(
+        person, period
+    )
+    # Only a stated head can displace the elder. Keep the element's usual
+    # order in families without one, including in mixed simulations.
+    priority = ()
+    if family_head:
+        (not_head,) = family_head
+        has_head = benunit.any(preferred & ~not_head)
+        priority = (has_head & earns_enough, not_head)
     rank = rank_members(
-        person, period, preferred, *elder_then_less_work(person, period)
+        person,
+        period,
+        preferred,
+        *priority,
+        age,
+        earns_enough,
+        pay,
+        hours,
+        household_head,
     )
     selected = preferred & (rank == 0)
     restricted = (

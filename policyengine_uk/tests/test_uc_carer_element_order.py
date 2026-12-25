@@ -421,6 +421,32 @@ def test_esa_history_preserves_both_elements(hours):
         assert result["universal_credit"] == pytest.approx(24_649, abs=0.02)
 
 
+@pytest.mark.parametrize(
+    "age, region, income, expected",
+    [
+        (
+            70,
+            "NORTH_WEST",
+            {"state_pension": 9_000, "private_pension_income": 20_000},
+            30_581.40,
+        ),
+        (70, "NORTH_WEST", {"state_pension": 9_000}, 13_615.40),
+        (70, "SCOTLAND", {"state_pension": 9_000}, 14_234.95),
+        (58, "NORTH_WEST", {"esa_contrib": 7_000}, 11_415.40),
+        (58, "NORTH_WEST", {"private_pension_income": 30_000}, 31_181.40),
+    ],
+)
+def test_younger_family_head_keeps_carer_benefit(age, region, income, expected):
+    # Review's main benchmarks include £86.45 x 52 before any overlap.
+    carer = {"care_hours": 35, "would_claim_carers_allowance": True}
+    people = {
+        "head": {**carer, "age": 60 if age == 70 else 50, "is_benunit_head": True},
+        "elder": {**carer, "age": age, "is_benunit_head": False, **income},
+    }
+    for result in in_every_order(people, ["household_net_income"], region=region):
+        assert round(result["household_net_income"], 2) == expected
+
+
 def test_apprentice_family_head_earns_enough_without_allowance():
     people = family(
         {
