@@ -98,6 +98,24 @@ def test_repeated_twelve_month_key_suggests_calendar_year(monkeypatch):
         home([3000, 9000])
 
 
+def test_three_shared_non_dependants_and_one_paying_tenant():
+    people = {
+        "a": dict(age=75, is_household_head=True, is_liable_for_household_rent=True),
+        "b": dict(age=75, is_household_head=False, is_liable_for_household_rent=True),
+    }
+    families = {
+        "a": (["a"], dict(benunit_rent=12000)),
+        "b": (["b"], dict(benunit_rent=0)),
+    }
+    for name in ("sam", "alex", "pat"):
+        people[name] = dict(age=30, is_liable_for_household_rent=False)
+        families[name] = ([name], {})
+    sim = shared_home(people, families)
+    # A bears all three charges of £20.40 a week for 52 weeks.
+    check_deductions(sim, [3182.40, 0, 0, 0])
+    assert sim.calculate("housing_benefit", YEAR)[0] == pytest.approx(8817.60)
+
+
 def test_pension_age_tenants():
     check_deductions(home([3000, 9000], age=75), [265.20, 795.60])
 
