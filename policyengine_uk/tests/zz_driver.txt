@@ -1,0 +1,33 @@
+"""Run the cases in argv[1] against the package on PYTHONPATH; write argv[2]."""
+import json, sys, os
+import numpy as np
+import policyengine_uk
+assert policyengine_uk.__file__.startswith(os.environ["TREE"]), policyengine_uk.__file__
+from policyengine_uk import Simulation, CountryTaxBenefitSystem
+job = json.load(open(sys.argv[1]))
+V = CountryTaxBenefitSystem().variables
+out = {}
+missing = set()
+for key, block in job["blocks"].items():
+    year = block["year"]
+    sit = {"people": {}, "benunits": {}, "households": {}}
+    for h, home in enumerate(block["homes"]):
+        members = []
+        for f, fam in enumerate(home["families"]):
+            names = []
+            for i, p in enumerate(fam["people"]):
+                n = f"p{h}_{f}_{i}"; names.append(n)
+                missing |= {k for k in p if k not in V}
+                sit["people"][n] = {k: {year: v} for k, v in p.items() if k in V}
+            missing |= {k for k in fam.get("facts", {}) if k not in V}
+            sit["benunits"][f"b{h}_{f}"] = {"members": names, **{k: {year: v} for k, v in fam.get("facts", {}).items() if k in V}}
+            members += names
+        sit["households"][f"h{h}"] = {"members": members, **{k: {year: v} for k, v in home["facts"].items()}}
+    sim = Simulation(situation=sit, reform=block.get("reform"))
+    res = {}
+    for v in job["outputs"]:
+        if v not in V: missing.add(v); continue
+        a = np.asarray(sim.calculate(v, year, map_to="household"), dtype=float)
+        res[v] = [round(float(x), 2) for x in a]
+    out[key] = res
+json.dump({"out": out, "missing": sorted(missing)}, open(sys.argv[2], "w"))

@@ -155,7 +155,27 @@ def test_head_totals_agree_with_the_model_weighted_sums(measured):
     assert receipts + double_counted == pytest.approx(model, rel=tolerance)
 
 
+def detail_is_withheld(measured):
+    """Whether measure withheld the year's household detail.
+
+    It ranks households into deciles on HBAI income. Where a component of that
+    income comes from fewer than 10 records, it publishes no decile figure and
+    returns no household detail (test_aggregate_impact_measure.py checks this
+    on made-up households). The published result must say the same.
+    """
+    result, households, _, _ = measured
+    suppressed = {
+        str(YEAR) in metric.get("suppressed", [])
+        for metric in result["metrics"]
+        if metric["section"] == "deciles"
+    }
+    assert suppressed == {str(YEAR) not in households}
+    return suppressed == {True}
+
+
 def test_household_detail_is_complete(measured):
+    if detail_is_withheld(measured):
+        return
     _, households, _, _ = measured
     columns = dict(households[str(YEAR)])
     # The suppressed components the income leaves out: metadata, not a
@@ -195,8 +215,8 @@ def test_relative_reforms_scale_their_parameters_and_move_their_targets(measured
 
 def test_the_published_result_holds_aggregates_only(measured):
     """result.json may be public: no household-length arrays, no single values."""
-    result, households, _, _ = measured
-    n_households = len(households[str(YEAR)]["household_id"])
+    result, _, _, sim = measured
+    n_households = len(sim.calculate("household_id", YEAR))
 
     def numeric_lists(node):
         if isinstance(node, dict):
