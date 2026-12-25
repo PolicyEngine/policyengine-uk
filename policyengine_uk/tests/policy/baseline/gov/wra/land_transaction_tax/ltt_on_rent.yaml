@@ -9,13 +9,16 @@
 # 2025-26 (£225,000).
 # No tax is chargeable on residential lease rent: Land Transaction Tax and
 # Anti-avoidance of Devolved Taxes (Wales) Act 2017 schedule 6 paragraph 27(1).
+# The bands apply to the net present value of the rent over the term of a lease
+# granted in the year (schedule 6 paragraphs 29 and 31), which these cases enter
+# directly.
 
 - name: Case 1, non-residential lease rent above £2 million in 2025-26.
   period: 2025
   absolute_error_margin: 0.01
   input:
     country: WALES
-    non_residential_rent: 2_100_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     # 1% x (2,000,000 - 225,000) + 2% x (2,100,000 - 2,000,000)
     # = 17,750 + 2,000 = 19,750
@@ -28,7 +31,7 @@
   absolute_error_margin: 0.01
   input:
     country: WALES
-    non_residential_rent: 2_000_100
+    new_non_residential_lease_rent_net_present_value: 2_000_100
   output:
     # 1% x (2,000,000 - 225,000) + 2% x 100 = 17,750 + 2 = 17,752
     ltt_on_non_residential_property_rent: 17_752
@@ -38,7 +41,7 @@
   absolute_error_margin: 0.01
   input:
     country: WALES
-    non_residential_rent: 2_100_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     # 1% x (2,000,000 - 150,000) + 2% x 100,000 = 18,500 + 2,000 = 20,500
     ltt_on_non_residential_property_rent: 20_500
@@ -48,11 +51,10 @@
   absolute_error_margin: 0.01
   input:
     country: WALES
-    cumulative_residential_rent: 2_000_000
-    rent: 200_000
+    new_residential_lease_rent_net_present_value: 2_200_000
   output:
     # Schedule 6 paragraph 27(1). Charged, the rent bands would give
-    # 2% x 200,000 = 4,000.
+    # 17,750 + 2% x 200,000 = 21,750.
     ltt_on_residential_property_rent: 0
     ltt_on_rent: 0
     land_transaction_tax: 0
@@ -62,8 +64,8 @@
   absolute_error_margin: 0.01
   input:
     country: WALES
-    rent: 300_000
-    non_residential_rent: 2_100_000
+    new_residential_lease_rent_net_present_value: 300_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     ltt_on_residential_property_rent: 0
     ltt_on_rent: 19_750
