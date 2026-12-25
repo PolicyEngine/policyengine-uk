@@ -33,6 +33,7 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_BENEFIT_VARIABLES = [
     "basic_income",
     "epg_subsidy",
     "cost_of_living_support_payment",
+    "northern_ireland_energy_payment",
     "energy_bills_rebate",
     "household_energy_payment",
     "carer_support_payment",
