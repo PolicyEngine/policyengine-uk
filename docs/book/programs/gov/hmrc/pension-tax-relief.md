@@ -204,6 +204,14 @@ income tax in the model in 2025-26, against £2,000 of relief at source in law
 £2,000 plus £2,500 less tax on dividends moved from the 33.75% upper rate to
 the 8.75% ordinary rate). With £12,000 of earnings and £40,000 of dividends,
 the same contribution saves £1,308 in the model, below the £2,000 in law.
+
+The deduction doesn't move the 0% starting rate for savings. Section 192
+raises no limit for it, so the model lowers the person's £5,000 limit
+([Income Tax Act 2007 s. 12](https://www.legislation.gov.uk/ukpga/2007/3/section/12))
+by as much of the contribution as it takes off income above their allowance.
+Someone with £17,570 of wages and £6,000 of interest who pays £5,000 gross
+into a personal pension saves £1,000 in 2026-27, not £2,000.
+
 Otherwise this matches HMRC's published
 statistics on the *fiscal cost of pension tax relief*, which also report the
 total across both mechanisms.
