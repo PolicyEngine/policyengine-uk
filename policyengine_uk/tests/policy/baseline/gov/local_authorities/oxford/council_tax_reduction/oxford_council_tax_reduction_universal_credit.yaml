@@ -1068,9 +1068,8 @@
 # supplement, and does not cap an award with a carer element (reg 83(1)(j)).
 # Oxford ignores 48.15 x 52 = 2,503.80 of the carer element and counts both
 # payments whole, since it ignores the part above Carer's Allowance only in
-# Appendix 5, for applicants without Universal Credit. The model pays the
-# supplement for 52 weeks whenever the carer support payment is positive
-# (scottish_carer_supplement), so each case supplies the supplement.
+# Appendix 5, for applicants without Universal Credit. These cases supply
+# the supplement for the specified award weeks.
 
 - name: Oxford counts 13 weeks of the Scottish Carer Supplement after a move from Scotland
   # Carer support payment for 13 weeks, 13 x 86.45 = 1,123.85, and the
@@ -1118,6 +1117,49 @@
     oxford_council_tax_reduction_universal_credit_other_income: 3_613.35
     oxford_council_tax_reduction_universal_credit_income: 24_991.14
     oxford_council_tax_reduction: 1_350
+
+- name: Oxford counts 13 weeks of Carer Additional Person Payment after a move from Scotland
+  # One additional person brings 13 x 10.40 = 135.20. With 10,000 housing,
+  # UC is 24,905.44 - 1,123.85 = 23,781.59. Appendix 3 counts other income
+  # of 2,337.40 + 1,123.85 + 152.10 + 135.20 = 3,748.55. Assessable income
+  # is 23,781.59 - 2,503.80 + 3,748.55 = 25,026.34 (481.28 a week).
+  # Band 2 gives 75% of 1,800. Omitting 135.20 gives band 1 (478.68).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        is_carer_for_benefits: true
+        carers_allowance: 0
+        would_claim_carers_allowance: false
+        carer_support_payment: 1_123.85
+        scottish_carer_supplement: 152.10
+        carer_additional_people_count: 1
+      person2:
+        age: 5
+      person3:
+        age: 8
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 10_000
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    carer_additional_person_payment: [135.20, 0, 0]
+    universal_credit: 23_781.59
+    oxford_council_tax_reduction: 1_350
+    oxford_council_tax_reduction_universal_credit_other_income: 3_748.55
+    oxford_council_tax_reduction_universal_credit_income: 25_026.34
 
 - name: Oxford counts a whole carer support payment above a year of Carer's Allowance
   # The model takes the carer support payment it is given. Here it holds
