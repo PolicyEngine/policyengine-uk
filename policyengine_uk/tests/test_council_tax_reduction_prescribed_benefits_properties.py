@@ -37,9 +37,10 @@ invariant 4:
 1. Differential: Council Tax Reduction and Pension Credit assess the same
    income. For pension-age families under the national pensioner schemes in
    England, Wales and Scotland, with State Pension, private pension, IIDB, IB
-   and SDA, no earnings, no rent (neither scheme counts it, and they share out
-   the tax on it differently), no pension contributions and savings of at most
-   £10,000 (so neither scheme's deemed income from capital applies):
+   and SDA, no earnings, no pension contributions and savings of at most
+   £10,000 (so neither scheme's deemed income from capital applies). Couples
+   have no rent: the schemes share out the Marriage Allowance differently
+   between the tax on rent, which neither counts, and on other income (#3538):
    Council Tax Reduction income is nil where guarantee credit is received
    (SI 2012/2885 Sch 1 para 13 and equivalents), Pension Credit income plus
    the savings credit where the award is savings credit only (para 14), and
@@ -322,11 +323,11 @@ def route(values):
 def test_council_tax_reduction_and_pension_credit_assess_the_same_income(
     families,
 ):
-    variants = [
-        (dict(fam, property_income=0.0), p, {})
+    families = [
+        dict(fam, property_income=0.0) if len(fam["ages"]) == 2 else fam
         for fam in families
-        for p in PRIVATE_PENSIONS
     ]
+    variants = [(fam, p, {}) for fam in families for p in PRIVATE_PENSIONS]
     v = calculate(variants)
     pensioner = v["council_tax_reduction_pensioner"].astype(bool)
     assert np.all(pensioner)
