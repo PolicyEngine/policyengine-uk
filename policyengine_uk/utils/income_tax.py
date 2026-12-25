@@ -458,6 +458,30 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         str(period)
     ).gov.hmrc.income_tax
     rates = income_tax.rates
+    extra_band = 0
+    scale = rates.scotland.rates
+    basic_rate = rates.uk.rates[0]
+    if len(scale.rates) > 1 and scale.rates[0] < basic_rate:
+        # The Scottish starter slice saves only 19% through the deduction.
+        # Give the missing percentage point through the savings band, up
+        # to the interest available. Only the restored band can be removed,
+        # even when the contribution exceeds the whole £5,000 limit.
+        remaining = np.maximum(0, left)
+        starter_slice = np.minimum(
+            hidden, np.maximum(0, scale.thresholds[1] - remaining)
+        )
+        missing = starter_slice * (basic_rate - scale.rates[0])
+        restored = np.maximum(0, rates.savings_starter_rate.allowance - remaining)
+        adjusted = np.maximum(0, np.minimum(hidden, restored) - missing / basic_rate)
+        # Round towards relief at the model's float32 precision so a
+        # rounded-up tax charge cannot eat into the starter-rate credit.
+        adjusted = np.nextafter(adjusted.astype(np.float32), np.float32(0))
+        applies = person("pays_scottish_income_tax", period) & (missing > 0)
+        hidden = np.where(applies, adjusted, hidden)
+        # Once taxed interest runs out, extra band can release allowances
+        # against dividends at less than basic rate too.
+        extra_band = np.where(applies, missing / basic_rate, 0)
+
     # Only the excess over taxable wages, pension, rent and taxed interest
     # risks giving relief at a lower dividend rate (#3346). The savings
     # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
@@ -469,24 +493,9 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
         taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
         dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
-            at_source > in_law + taxed_interest
+            at_source + extra_band > in_law + taxed_interest
         )
-
-    scale = rates.scotland.rates
-    basic_rate = rates.uk.rates[0]
-    first_full_rate = next(
-        (
-            limit
-            for rate, limit in zip(scale.rates, scale.thresholds)
-            if rate >= basic_rate
-        ),
-        0,
-    )
-    scottish = np.asarray(person("pays_scottish_income_tax", period))
-    # Before 2018-19 there was no Scottish band below basic rate. A
-    # contribution can exhaust taxable wages without reaching such a band.
-    reaches_starter = scottish & (np.maximum(0, left) < first_full_rate)
-    return np.where(dividend_shortfall | reaches_starter, 0, hidden)
+    return np.where(dividend_shortfall, 0, hidden)
 
 
 def starting_rate_limit(person, period, income_tax):

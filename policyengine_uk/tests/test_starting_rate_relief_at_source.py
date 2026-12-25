@@ -133,15 +133,42 @@ def test_scotland_keeps_the_same_limit():
 
 
 def test_dividend_and_scottish_starter_shortfalls_keep_the_unadjusted_limit():
-    """The limit stays put where the model gives too little relief (#3346): for a
-    contribution that comes off dividends too, and for one that reaches the
-    Scottish starter rate. The first person's bill in law is £77.25: £1,486 on
+    """Neither shortfall should push tax above the legal amount (#3346).
+    The first person's bill in law is £77.25: £1,486 on
     wages, £1,000 on interest and £591.25 on dividends, less £3,000."""
     dividends = {WAGES: 20_000, INTEREST: 6_000, DIVIDENDS: 6_000, AT_SOURCE: 15_000}
     assert tax(2026, [[dividends]])[0] <= 77.25
     # In law £3,967 x 19% + £1,033 x 20% + £5,000 x 20% - £1,000 = £960.33.
     scot = {**SAVER, AT_SOURCE: 5_000}
     assert tax(2026, [[scot]], region="SCOTLAND")[0] <= 960.33
+
+
+@pytest.mark.parametrize(
+    "paid, interest, dividends, expected",
+    [
+        (5_033, 6_000, 0, 1_753.73),
+        (5_034, 6_000, 0, 1_753.53),
+        (9_000, 6_000, 0, 960.33),
+        (9_000, 1_100, 0, 0),
+        (9_000, 6_000, 1_500, 1_067.83),
+        (6_000, 6_000, 0, 1_560.33),
+    ],
+)
+def test_scottish_starter_relief(paid, interest, dividends, expected):
+    # £3,967 at 19% and £5,033 at 20% give £1,760.33 before provider
+    # relief of 20% of paid. Add 20% above £1,000 interest and 10.75%
+    # above £500 dividends. The £20 on £100 cannot absorb £39.67.
+    person = {WAGES: 21_570, INTEREST: interest, DIVIDENDS: dividends, AT_SOURCE: paid}
+    assert tax(2026, [[person]], region="SCOTLAND")[0] == pytest.approx(
+        expected, abs=0.01
+    )
+
+
+def test_scottish_relief_exhausts_interest_before_taxable_dividends():
+    # £960.33 on wages + £1,000 on interest + £32.25 on dividends
+    # is less than the £2,000 provider relief. The model floors tax at zero.
+    person = {**SAVER, DIVIDENDS: 800, AT_SOURCE: 10_000}
+    assert tax(2026, [[person]], region="SCOTLAND")[0] == 0
 
 
 def test_announced_2027_interest_rate():
