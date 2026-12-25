@@ -23,6 +23,9 @@ from policyengine_core.periods import period
 
 from policyengine_uk import Simulation
 from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
+    working_age_earnings,
+)
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -155,7 +158,9 @@ def test_amounts_carried_to_a_later_year_still_make_up_the_whole():
 CAP_EARNINGS_LIMIT = 1_057_200
 
 
-@pytest.mark.parametrize("country", ["ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize(
+    "country", ["ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+)
 def test_unearned_parts_leave_earnings_exactly_as_they_were(country):
     rng = np.random.default_rng(3570)
     pay = np.where(
@@ -179,6 +184,27 @@ def test_unearned_parts_leave_earnings_exactly_as_they_were(country):
     assert below_allowance.sum() > 1_000
     assert (earned[0][below_allowance] == earned[1][below_allowance]).all()
     assert earned[1].astype(float) == pytest.approx(earned[0].astype(float), abs=0.01)
+
+
+def test_unearned_parts_leave_scottish_council_tax_reduction_earnings_alone():
+    rng = np.random.default_rng(249)
+    pay = rng.integers(1, 1_250_000, N)
+    royalties = rng.integers(1, 3_000_000, N)
+    sim = simulation(
+        employment_income=pay,
+        miscellaneous_income=royalties,
+        miscellaneous_income_from_royalties=royalties,
+    )
+    sim.set_input("country", YEAR, np.full(N, "SCOTLAND"))
+    sim.set_input(
+        "council_tax_reduction_working_age_has_universal_credit", YEAR, np.full(N, True)
+    )
+    parameters = sim.tax_benefit_system.get_parameters_at_instant
+    net, _ = working_age_earnings(
+        sim.persons, period(YEAR), lambda p: parameters(p.start)
+    )
+    # Pay below the personal allowance bears no tax or contributions.
+    assert (net == (pay / 100).astype(np.float32)).all()
 
 
 # Maximum amount 424.90 x 12 + 303.94 x 3 x 12 + 20,000 of housing costs =
