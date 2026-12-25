@@ -60,6 +60,8 @@ def test_first_licence_by_co2():
 
 def test_first_licence_for_diesels_that_miss_rde2_is_one_band_up():
     expected = {
+        # Table 2's first row runs from 0 g/km, so there is no £10 band.
+        0: 140,
         50: 140,
         75: 295,
         90: 380,

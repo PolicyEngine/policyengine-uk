@@ -187,7 +187,7 @@ programs:
     variable: vehicle_excise_duty
     budget: tax
     parameter_prefix: gov.dft.vehicle_excise_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
     notes: One car per person with supplied vehicle characteristics. Excludes vans, motorcycles, eVED and population imputation.
 
