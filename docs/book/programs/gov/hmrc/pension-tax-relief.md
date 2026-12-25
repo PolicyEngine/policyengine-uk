@@ -212,16 +212,20 @@ income tax in the model in 2025-26, against £2,000 of relief at source in law
 the 8.75% ordinary rate). With £12,000 of earnings and £40,000 of dividends,
 the same contribution saves £1,308 in the model, below the £2,000 in law.
 
-The deduction doesn't move the 0% starting rate for savings. Section 192
-raises no limit for it, so the model lowers the person's £5,000 limit
+Relief at source leaves the statutory starting rate limit for savings
+unchanged. To offset its deduction, the model normally lowers the £5,000 limit
 ([Income Tax Act 2007 s. 12](https://www.legislation.gov.uk/ukpga/2007/3/section/12))
 by as much of the contribution as it takes off income above their allowance.
-Someone with £17,570 of wages and £6,000 of interest who pays £5,000 gross
-into a personal pension saves £1,000 in 2026-27, not £2,000.
-The model leaves the limit alone in two cases, because it gives too little
-relief there and lowering the limit would charge more than the law: where the
-contribution is more than that income and the person has dividends, and where it
-reaches a Scottish rate below 20%. Those people can still pay too little.
+A single saver in London with £17,570 of wages and £6,000 of interest who pays
+£5,000 gross into a personal pension saves £1,000 in 2026-27.
+
+The model skips this adjustment for people with dividends in 2015-16,
+when the historical dividend tax credit applied. From 2016-17 it skips it
+if dividends exceed the dividend allowance and the contribution exceeds
+taxable non-savings income plus interest above the starting band and savings
+allowance. In Scotland it also skips it when the contribution reaches the
+below-basic starter band introduced in 2018-19. In these cases the model
+can still restore some starting band and misstate the combined tax and relief.
 
 Otherwise this matches HMRC's published
 statistics on the *fiscal cost of pension tax relief*, which also report the

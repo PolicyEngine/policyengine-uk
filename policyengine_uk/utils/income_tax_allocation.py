@@ -27,11 +27,14 @@ Parliament raises the basic and higher rate limits by the contribution where
 higher or additional rate tax is chargeable (s. 192(4)), and for a Scottish
 taxpayer the Scottish basic rate limit and the Scottish rate limits above it
 where a Scottish rate above the Scottish basic rate is chargeable
-(s. 192(4A)). Deducting the contribution from the bottom of non-savings
+(s. 192(4A)). Section 192(4B) covers claims where Welsh higher or additional
+rate tax is chargeable. Deducting the contribution from the bottom of non-savings
 income moves every slice of income down against those limits, as raising
 them does. It would move the income down against the starting rate limit for
-savings too, which s. 192 leaves alone, so the model lowers that limit by as
-much (``starting_rate_limit_used_by_relief_at_source``). Neither arrangement gives a Step 2 deduction the taxpayer can set
+savings too, which s. 192 leaves alone. The search uses the same adjustment
+and exceptions as the final calculation
+(``starting_rate_limit_used_by_relief_at_source``). Neither arrangement
+gives a Step 2 deduction the taxpayer can set
 against savings or dividends, so the search holds
 ``min(pension relief, non-savings income)`` on non-savings income and shares
 only the rest.

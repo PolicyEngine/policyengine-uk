@@ -1,10 +1,8 @@
 """Relief at source leaves the starting rate for savings alone (#3586).
 
 ITA 2007 s. 12 taxes savings at 0% in the first £5,000 of income after the
-allowance. FA 2004 s. 192 lets a saver keep back 20% of a gross personal
-pension contribution, and raises only the basic and higher rate limits. So
-for a basic rate taxpayer the contribution lowers tax by 20% of itself and no
-more. The model's income_tax includes that relief.
+allowance. FA 2004 s. 192 gives relief at source at the relevant rate
+without raising that limit. The model's income_tax includes provider relief.
 """
 
 import numpy as np
@@ -134,7 +132,7 @@ def test_scotland_keeps_the_same_limit():
     assert bills == pytest.approx([2_760.33, 1_760.33], abs=0.01)
 
 
-def test_nobody_is_charged_more_than_the_law_asks():
+def test_dividend_and_scottish_starter_shortfalls_keep_the_unadjusted_limit():
     """The limit stays put where the model gives too little relief (#3346): for a
     contribution that comes off dividends too, and for one that reaches the
     Scottish starter rate. The first person's bill in law is £77.25: £1,486 on

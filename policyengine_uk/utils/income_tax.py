@@ -414,8 +414,8 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
 
     The model takes a personal pension contribution off non-savings income,
     which gives basic rate relief on it. In law the relief is given at source
-    (FA 2004 s. 192(1)) and that income stays in place: the contribution raises
-    the basic and higher rate limits (s. 192(4)) but not the starting rate limit
+    (FA 2004 s. 192(1)) and that income stays in place. A qualifying claim
+    can raise rate limits (s. 192(4)–(4B)) but never the starting rate limit
     for savings (ITA 2007 s. 12(3)). So the non-savings income left after
     allowances sits higher in law than in the model, by up to the
     contribution, and uses up that much more of the limit. A net pay

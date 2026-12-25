@@ -10,10 +10,10 @@ class savings_starter_rate_income(Variable):
         "Savings within the annual starting-rate band left after taxable "
         "non-savings income, including property income. The non-savings "
         "base already reflects allowance deductions; dividends sit above "
-        "savings and do not directly reduce the starting-rate band. A pension "
-        "contribution with relief at source leaves the band as it would be "
-        "without it, as the law gives that relief outside taxable income "
-        "(starting_rate_limit)."
+        "savings and do not directly reduce the starting-rate band. The model "
+        "normally offsets its deduction for relief at source when computing "
+        "the band, with exceptions for historical dividend credits and relief "
+        "that may fall on dividends or the Scottish starter band."
     )
     definition_period = YEAR
     reference = list(
