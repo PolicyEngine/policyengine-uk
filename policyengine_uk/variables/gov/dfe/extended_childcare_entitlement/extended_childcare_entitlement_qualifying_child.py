@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_term_share import (
+    foster_term_fraction,
+)
 
 
 class extended_childcare_entitlement_qualifying_child(Variable):
@@ -9,7 +12,7 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         "A young child for whom working parents can take up the extended "
         "childcare entitlement in at least one of the year's terms: under "
         "compulsory school age and in England (Childcare Act 2016 "
-        "s.1(2)(a)-(b)), not looked after by a local authority, and old "
+        "s.1(2)(a)-(b)), not looked after by a local authority except for eligible foster children, and old "
         "enough by the start of a term (SI 2022/1134 regs 13(2) and 27; SI "
         "2016/1257 regs 3(1) and 35 before 1 December 2022; see "
         "extended_childcare_entitlement_term_share), and not yet at school "
@@ -22,6 +25,8 @@ class extended_childcare_entitlement_qualifying_child(Variable):
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/ukpga/2016/5/section/1",
+        "https://www.legislation.gov.uk/uksi/2022/1134/regulation/9",
+        "https://www.legislation.gov.uk/uksi/2018/794/made",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/13",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/16",
         "https://www.legislation.gov.uk/uksi/2022/1134/regulation/27",
@@ -110,11 +115,61 @@ class extended_childcare_entitlement_qualifying_child(Variable):
             "is_child_parental_leave_is_for", period
         ) & person.benunit.any(relies_on_leave)
 
+        placement_qualifies = not_looked_after
+        agreed = person("foster_parent_work_agreed_for_free_hours", period)
+        if np.any(agreed):
+            # Family eligibility can now come from just one child. Keep the
+            # ordinary work test for every other child in that family.
+            ordinary = ~person.benunit.any(
+                claimant_or_partner
+                & ~person("extended_childcare_entitlement_work_condition", period)
+            )
+            foster = (
+                foster_term_fraction(person, period, parameters) > 0
+            ) & foster_work_conditions(
+                person, period, p.extended_childcare_entitlement, claimant_or_partner
+            )
+            placement_qualifies = where(
+                agreed,
+                foster,
+                not_looked_after & (~person.benunit.any(agreed) | ordinary),
+            )
+
         return (
             under_compulsory_school_age
             & in_england
             & meets_minimum_age
-            & not_looked_after
+            & placement_qualifies
             & (before_school > 0)
             & ~leave_waives_nothing
         )
+
+
+def foster_work_conditions(person, period, p, adults):
+    # The child's agreement confirms outside work for the head only.
+    # Reg 16(3)(a)(i) waives the minimum, but reg 14(3)(c) keeps the cap.
+    carer = adults & person("is_benunit_head", period)
+    within_limit = person("adjusted_net_income", period) <= p.income.limit
+    partner = adults & ~carer
+    # A non-fostering partner needs qualifying work or the existing
+    # reg 15(4) exception, now also beside a low-paid foster parent.
+    exclusions = list(p.exemption.partner_exclusion_criteria)
+    excluded = (
+        person.benunit.any(carer & (add(person, period, exclusions) > 0))
+        if exclusions
+        else False
+    )
+    exempt = (
+        person(
+            "extended_childcare_entitlement_limited_capability_or_specified_benefit",
+            period,
+        )
+        & (within_limit | (not p.exemption.income_limit_applies))
+        & np.logical_not(excluded)
+    )
+    partner_meets = (
+        person("extended_childcare_entitlement_work_condition", period) | exempt
+    )
+    return person.benunit.any(carer & within_limit) & ~person.benunit.any(
+        partner & ~partner_meets
+    )
