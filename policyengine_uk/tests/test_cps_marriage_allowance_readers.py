@@ -502,8 +502,9 @@ REVIEWED_READERS = {
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).
         "esa_exempt_work_earnings.py": 2,
-        # Personal reliefs and provenance for a supplied aggregate's debit.
-        "income_tax.py": 2,
+        # Personal reliefs, provenance for a supplied aggregate's debit, and
+        # whether the allowance is supplied, for notional tax on profit.
+        "income_tax.py": 3,
         "income_tax_allocation.py": 1,
         # A branch output, the entitlement check and the cut the elector
         # makes. The cut is the masked transferable amount, zero for covered
