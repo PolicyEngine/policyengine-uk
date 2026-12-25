@@ -9,13 +9,15 @@ from policyengine_uk.variables.household.income.pays_rent_to_householder import 
 )
 
 
-def joint_hb_bedrooms(benunit, period, parameters, tenants):
+def social_hb_bedrooms(benunit, period, parameters, tenants):
     """B13(5)-(9) counts the whole dwelling before apportionment.
 
     Adding private entitlements would omit cross-family child sharing and
     count shared non-dependants more than once.
     """
     person = benunit.members
+
+    placed = person("is_child_or_young_person_placed_with_family", period)
 
     def total(values):
         return benunit.max(person.household.sum(values))
@@ -26,18 +28,22 @@ def joint_hb_bedrooms(benunit, period, parameters, tenants):
     separate = person.benunit.any(
         person("is_member_of_couple_who_cannot_share_bedroom", period)
     )
-    adults = total(age >= 16) - total(couple & ~separate) / 2
-    placed = person("is_child_or_young_person_placed_with_family", period)
-    child = (age < 16) & ~(placed & benunit.project(tenants))
+
+    def occupants(group):
+        # Reg 21(3) excludes placements with this claimant or partner only.
+        return total(group) - benunit.sum(group & placed)
+
+    adults = occupants(age >= 16) - total(couple & ~separate) / 2
+    child = age < 16
     own = person("is_child_who_cannot_share_bedroom", period)
     sharing = child & ~own
     young = age < 10
     male = person("is_male", period)
-    children = total(child & own) + child_bedrooms(
-        total(sharing & young & male),
-        total(sharing & ~young & male),
-        total(sharing & young & ~male),
-        total(sharing & ~young & ~male),
+    children = occupants(child & own) + child_bedrooms(
+        occupants(sharing & young & male),
+        occupants(sharing & ~young & male),
+        occupants(sharing & young & ~male),
+        occupants(sharing & ~young & ~male),
     )
     carers = household_total_over_families(
         benunit,
@@ -93,11 +99,7 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
         affected &= ~benunit.any(person("is_claimant_or_partner", period) & pension_age)
         affected &= mobile != mobile.possible_values.MOBILE
         affected &= ~benunit("in_specified_or_temporary_accommodation", period)
-        allowed = benunit("housing_benefit_LHA_allowed_bedrooms", period)
-        if (affected & joint).any():
-            allowed = np.where(
-                joint, joint_hb_bedrooms(benunit, period, parameters, tenants), allowed
-            )
+        allowed = social_hb_bedrooms(benunit, period, parameters, tenants)
 
     # Apply the same percentage to each HB rent share without intermediate
     # rounding. Neither benefit uses the private four-bedroom ceiling here.

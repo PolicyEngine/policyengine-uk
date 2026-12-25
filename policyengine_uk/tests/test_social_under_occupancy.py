@@ -236,3 +236,41 @@ def test_private_and_unknown_bedrooms_in_mixed_batch():
             amounts[:2], np.array([9600.37, 7000], dtype=np.float32)
         )
         assert amounts[2] == pytest.approx(9600.37 * 0.86, abs=0.001)
+
+
+@pytest.mark.parametrize("rooms,amount", [(2, 4800), (3, 4128)])
+def test_adult_joint_tenant_in_family(rooms, amount):
+    data = home(rooms, age=45)
+    add_person(data, "son", 25)
+    for member in data["people"].values():
+        member["is_liable_for_household_rent"] = {2026: True}
+    assert Simulation(situation=data).calculate(HB, 2026)[0] == amount
+
+
+def two_tenants(rooms, rent_input=None):
+    data = home(rooms, age=40)
+    data["people"]["tenant"]["is_household_head"] = {2026: True}
+    add_person(data, "other", 40, family="other")
+    data["benunits"]["other"]["housing_benefit_applicable_income"] = {2026: 0}
+    if rent_input:
+        group = "people" if rent_input == "personal_rent" else "benunits"
+        for member in data[group].values():
+            member[rent_input] = {2026: 4800}
+    else:
+        data["benunits"]["other"]["liable_for_share_of_household_rent"] = {2026: True}
+    return data
+
+
+@pytest.mark.parametrize("age", [8, 16, 17])
+def test_placement_with_one_joint_tenant(age):
+    data = two_tenants(4)
+    add_person(data, "child", age)
+    placement = "is_looked_after_child" if age == 17 else "is_placed_for_adoption"
+    data["people"]["child"].update(
+        {
+            placement: {2026: True},
+            "is_child_or_qualifying_young_person_for_child_benefit": {2026: True},
+        }
+    )
+    # Both count the carer's room. Only the other tenant counts the child.
+    check(data, [4800, 4800], [4128, 4800])
