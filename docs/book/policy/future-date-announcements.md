@@ -30,11 +30,15 @@ into one value per model year from 2015 to at least 2040, where model year
   dates, and the code that reads them handles the dates itself (the
   alcohol and tobacco duty formulas, for example, split each fiscal year
   into dated segments with `policyengine_uk/utils/excise.py`);
-- parameters with `read_on_6_october: true` (the minimum wage rates) take
-  the 30 April value, and from 6 October to 31 December also hold the value
-  in force on 6 October. Annual formulas see only the first. The Universal
-  Credit earnings thresholds, which are read halfway through the year, use
-  the second.
+- parameters with `read_on_6_october: true` (the minimum wage rates) hold
+  the 30 April value from 1 January to 5 October, and the value in force on
+  6 October from then to 31 December. Annual formulas see only the first.
+  The Universal Credit earnings thresholds, which are read halfway through
+  the year, use the second. In a reform dictionary, a key for 1 January
+  alone, or for January alone, sets the year's value, and the thresholds then
+  use it too. A key for any other single day or month counts for them only if
+  it covers 6 October, and then it comes first. A key that repeats the value
+  already there changes nothing.
 
 Example from
 [`gov/hmrc/income_tax/allowances/personal_allowance/amount.yaml`](https://github.com/PolicyEngine/policyengine-uk/blob/main/policyengine_uk/parameters/gov/hmrc/income_tax/allowances/personal_allowance/amount.yaml):
