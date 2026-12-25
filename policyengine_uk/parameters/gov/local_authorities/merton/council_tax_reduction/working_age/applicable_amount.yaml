@@ -1,0 +1,105 @@
+description: Amounts for the family's children and young persons in the applicable amount of a working-age applicant without Universal Credit under Merton's Council Tax Support scheme.
+metadata:
+  label: Merton working-age Council Tax Reduction applicable amounts
+child_or_young_person:
+  description: Weekly amount for each child or young person in the family in Merton's working-age Council Tax Reduction scheme.
+  values:
+    # The council's texts for 2023-24, 2025-26 and 2026-27 print these amounts.
+    # The other years take the Housing Benefit amounts, because the council says it
+    # uses the same applicable amount as Housing Benefit.
+    2015-04-01: 66.90
+    2020-04-01: 68.27
+    2021-04-01: 68.60
+    2022-04-01: 70.80
+    2023-04-01: 77.78
+    2024-04-01: 83.24
+    2025-04-01: 84.66
+    2026-04-01: 87.88
+  metadata:
+    label: Merton working-age CTR child or young person amount
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Merton Council Tax Support Scheme 2023, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2023 https://www.merton.gov.uk/system/files/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202023-24_0.pdf
+      - title: Merton Council Tax Support Scheme 2025, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2025 https://www.merton.gov.uk/sites/default/files/2025-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202025-26.pdf
+      - title: Merton Council Tax Support Scheme 2026, para. 26(1)(b) and Sch. 3 para. 3
+        href: &scheme_2026 https://www.merton.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%20L%20B%20Merton%202026-27.pdf
+      - title: Merton Council, Calculating Council Tax Support (the same applicable amount as Housing Benefit)
+        href: &council_page https://www.merton.gov.uk/council-tax-benefits-and-housing/benefits/council-tax-support/calculating-council-tax-support
+      - title: SI 2012/2885 Sch. 2 (the prescribed amounts for each year, the same as Housing Benefit)
+        href: &prescribed_amounts https://www.legislation.gov.uk/uksi/2012/2885/schedule/2
+disabled_child_premium:
+  description: Weekly disabled child premium for each child or young person who qualifies in Merton's working-age Council Tax Reduction scheme.
+  values:
+    2015-04-01: 60.06
+    2017-04-01: 60.90
+    2018-04-01: 62.86
+    2019-04-01: 64.19
+    2020-04-01: 65.52
+    2021-04-01: 65.94
+    2022-04-01: 68.04
+    2023-04-01: 74.69
+    2024-04-01: 80.01
+    2025-04-01: 81.37
+    2026-04-01: 84.46
+  metadata:
+    label: Merton working-age CTR disabled child premium
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Merton Council Tax Support Scheme 2023, Sch. 3 paras. 13 and 17
+        href: *scheme_2023
+      - title: Merton Council Tax Support Scheme 2025, Sch. 3 paras. 13 and 17
+        href: *scheme_2025
+      - title: Merton Council Tax Support Scheme 2026, Sch. 3 paras. 13 and 17
+        href: *scheme_2026
+      - title: SI 2012/2885 Sch. 2 (the prescribed amounts for each year, the same as Housing Benefit)
+        href: *prescribed_amounts
+child_enhanced_disability_premium:
+  description: Weekly enhanced disability premium for each child or young person who qualifies in Merton's working-age Council Tax Reduction scheme.
+  values:
+    2015-04-01: 24.43
+    2017-04-01: 24.78
+    2018-04-01: 25.48
+    2019-04-01: 26.04
+    2020-04-01: 26.60
+    2021-04-01: 26.67
+    2022-04-01: 27.44
+    2023-04-01: 30.17
+    2024-04-01: 32.20
+    2025-04-01: 32.75
+    2026-04-01: 33.99
+  metadata:
+    label: Merton working-age CTR enhanced disability premium for a child or young person
+    unit: currency-GBP
+    period: week
+    uprating: gov.benefit_uprating_cpi
+    reference:
+      - title: Merton Council Tax Support Scheme 2023, Sch. 3 paras. 12 and 17
+        href: *scheme_2023
+      - title: Merton Council Tax Support Scheme 2025, Sch. 3 paras. 12 and 17
+        href: *scheme_2025
+      - title: Merton Council Tax Support Scheme 2026, Sch. 3 paras. 12 and 17
+        href: *scheme_2026
+      - title: SI 2012/2885 Sch. 2 (the prescribed amounts for each year, the same as Housing Benefit)
+        href: *prescribed_amounts
+family_premium:
+  description: Weekly family premium for a family with a child or young person in Merton's working-age Council Tax Reduction scheme. The council pays it for a claim made on or after 1 May 2016 at nil.
+  values:
+    2015-04-01: 17.45
+    2016-05-01: 0
+  metadata:
+    label: Merton working-age CTR family premium
+    unit: currency-GBP
+    period: week
+    reference:
+      - title: Merton Council Tax Support Scheme 2023, Sch. 3 para. 4
+        href: *scheme_2023
+      - title: Merton Council Tax Support Scheme 2026, Sch. 3 para. 4
+        href: *scheme_2026
+      - title: The Housing Benefit Regulations 2006, Sch. 3 para. 3 (the amount for 2015-16 and later)
+        href: &housing_benefit https://www.legislation.gov.uk/uksi/2006/213/schedule/3
