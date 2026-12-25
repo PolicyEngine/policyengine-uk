@@ -1057,11 +1057,11 @@ class Simulation(CoreSimulation):
             if baseline is self:
                 continue
             baseline.baseline = None
-            if getattr(self, "parent_branch", None) is not None:
-                # An input is stored under the name of the branch it was set on.
-                # Read those this branch reads.
-                baseline.branch_name = self.branch_name
-                baseline.parent_branch = self.parent_branch
+            # An input is stored under the name of the branch it was set on, so
+            # read those that this simulation reads, whether or not either is a
+            # branch.
+            baseline.branch_name = self.branch_name
+            baseline.parent_branch = getattr(self, "parent_branch", None)
             baseline.build_from_populations(populations)
             # The populations came with the other simulation's variable
             # definitions, which its reform may have changed.
