@@ -1,0 +1,1 @@
+Added `rules/registry.toml`, which lists the source checks that pull requests must pass, and a check in the Lint job that fails when a formula uses policyengine-core in a way its shared formula rules don't allow and `main` doesn't already.

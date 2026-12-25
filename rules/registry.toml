@@ -648,3 +648,186 @@ nodes = ["policyengine_uk/tests/code_health/test_docs_toc.py"]
 workflow = ".github/workflows/test-suite.yaml"
 job = "Python"
 invocation = 'pytest "$TESTS"'
+
+# --- Core's shared formula rules ---------------------------------------------
+#
+# policyengine-core states these rules and has the check that finds what breaks
+# them. A finding that main already has fails nothing, and isn't listed here.
+# core.formulas.supplied-inputs and core.formulas.survey-data are left out: core
+# has no public call yet that a formula could use instead.
+
+[[include]]
+package = "policyengine_uk"
+check = "check-formulas"
+rules = [
+  "core.formulas.current-law",
+  "core.formulas.population-calls",
+  "core.formulas.branches",
+  "core.formulas.stored-values",
+  "core.formulas.state-outside-values",
+  "core.formulas.parameters-argument",
+  "core.formulas.dated-parameters",
+  "core.formulas.formula-functions",
+  "core.formulas.variable-definitions",
+  "core.formulas.outside-data",
+  "core.formulas.stores-values",
+  "core.formulas.growth",
+]
+[[include.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "policyengine-core check-formulas"
+
+# Shared helpers that recalculate current law with some inputs held fixed, or
+# compare the two systems' rules. These stay.
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/labour_supply_responses.py"
+function = "measurement_branches"
+finding = "simulation.current_law_simulation()"
+reason = "Shared helper. It calculates current law again with each person's hours held fixed, to measure labour supply responses."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "measure_capital_gains_mtrs"
+finding = "simulation.current_law_simulation()"
+reason = "Shared helper. It calculates current law's marginal rates again at the same gains as the reform's."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "rules_match_baseline"
+finding = "simulation.current_law_system"
+reason = "Shared helper. It compares the two systems' rules, to skip a measurement whose result is zero."
+
+# Reads that move to one of core's declared calls. Each row goes with its read.
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/contrib/policyengine/employer_ni/baseline_employer_cost.py"
+function = "baseline_employer_cost.formula"
+finding = "person.simulation.current_law_system.parameters(period)"
+reason = "Core has no parameters.current_law(period) yet."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/contrib/policyengine/employer_ni/employer_ni_fixed_employer_cost_change.py"
+function = "employer_ni_fixed_employer_cost_change.formula"
+finding = "person.simulation.current_law_system.parameters(period)"
+reason = "Core has no parameters.current_law(period) yet."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/baseline_vat.py"
+function = "baseline_vat.formula"
+finding = "parameters(period).baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/baseline_private_school_vat.py"
+function = "baseline_private_school_vat.formula"
+finding = "parameters(period).baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/domestic_energy_vat.py"
+function = "baseline_domestic_energy_vat.formula"
+finding = "household.simulation.tax_benefit_system.parameters.baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/hmrc/fuel_duty_vat_change.py"
+function = "fuel_duty_vat_change.formula_2015"
+finding = "household.simulation.tax_benefit_system.parameters.baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/trading_allowance.py"
+function = "trading_allowance_reliefs"
+finding = "parameters(f'{_data_year(person, period)}-04-30').baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/deductions/_deduction_amounts.py"
+function = "reference_standard_allowance"
+finding = "parameters(f'{period.start.year}-04-30').baseline"
+reason = "Core has no parameters.current_law(period) yet, so it reads the copy of current law's parameters kept on the parameter tree."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/state_pension.py"
+function = "current_law_state_pension"
+finding = "policyengine_uk.tax_benefit_system.processed_parameters"
+reason = "Core has no parameters.current_law(period) yet, so it imports the package's own unreformed parameters."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/capital_gains.py"
+function = "_resolve"
+finding = "policyengine_uk.tax_benefit_system.processed_parameters"
+reason = "Core has no parameters.current_law(period) yet, so it imports the package's own unreformed parameters."
+until = "The function reads parameters.current_law(period), once core has it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/income/reclaim/_amounts.py"
+function = "taper_rate"
+finding = "policyengine_uk.tax_benefit_system.projected_timelines"
+reason = "It needs the dates on which current law's taper rate changes, which core has no public call for."
+until = "The formula reads the taper rate's dates from its own parameters (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/scenarios/uc_reform.py"
+function = "_lcwra_amount_is_overridden"
+finding = "policyengine_uk.tax_benefit_system.reform_parameter_defines"
+reason = "It asks which parameters current law defines, to find a reform's own LCWRA amount."
+until = "The function asks the simulation's own system (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/scenarios/uc_reform.py"
+function = "_lcwra_amount_is_overridden"
+finding = "policyengine_uk.tax_benefit_system.parameter_reads_calendar_years"
+reason = "It asks which parameters are read by calendar year, to find a reform's own LCWRA amount."
+until = "The function asks the simulation's own system (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/deductions/uc_award_carries_deductions.py"
+function = "uc_award_carries_deductions.formula"
+finding = "simulation.supplied_current_law_value('universal_credit_pre_benefit_cap', period)"
+reason = "It uses the awards that a finished current-law run supplied, before it calculates any."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/deductions/uc_award_carries_deductions.py"
+function = "uc_award_carries_deductions.formula"
+finding = "simulation.current_law_simulation()"
+reason = "It calculates current law's award only for the households that hold one, to save time."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restricted_branch"
+finding = "getattr(simulation, 'baseline', None)"
+reason = "The branch it makes needs a current-law simulation that holds the same households."
+until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
