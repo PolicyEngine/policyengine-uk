@@ -2,10 +2,10 @@
 
 ``Simulation.build_from_populations`` copies the donor's populations, inputs
 included. It also copies the dataset and what the donor records about it, so an
-export for one year holds the donor's inputs for that year. A change to either
-dataset does not reach the other. Populations whose dataset holds other
-households, or whose inputs the simulation would not read, are refused. After any
-error the simulation is as it was.
+export for one year holds the donor's inputs for that year. The two share no
+array, so a change to either does not reach the other. Populations that the
+simulation could not describe, or whose inputs it would not read, are refused.
+After any error both simulations are as they were.
 """
 
 import copy
@@ -14,8 +14,11 @@ import threading
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import HealthCheck, example, given, settings
+from hypothesis import strategies as st
 from policyengine_core.periods import YEAR
 from policyengine_core.reforms import Reform
+from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.variables import Variable
 
 import policyengine_uk.simulation as uk_simulation
@@ -31,6 +34,11 @@ from policyengine_uk.data.savings_income_projection import (
 )
 from policyengine_uk.entities import Person
 from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.state_pension import (
+    SPLIT_INPUTS,
+    StatePensionSplitIgnoredWarning,
+)
+from policyengine_uk.utils.supplied_inputs import set_model_value
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -97,6 +105,45 @@ def metadata(dataset):
     return copy.deepcopy((declared, dataset._cgt_extension_provenance))
 
 
+def arrays(simulation):
+    """Every array a simulation holds, by name: its inputs and values, the
+    model's values, its identifiers and memberships, and its dataset's columns
+    and row labels."""
+    found = dict(getattr(simulation, "_model_values", None) or {})
+    for key, population in simulation.populations.items():
+        for name, held in vars(population).items():
+            if name == "ids" or name.startswith(("_members", "_ordered")):
+                found[key, name] = held
+        for name, holder in population._holders.items():
+            for slot, array in holder._memory_storage._arrays.items():
+                found[key, name, slot] = array
+            for slot, array in getattr(holder, "_split_omissions", {}).items():
+                found[key, name, "omissions", slot] = array
+    dataset = simulation.dataset
+    for year, single in getattr(dataset, "datasets", {0: dataset}).items():
+        for key, table in zip(single.table_names, single.tables):
+            found.update({(year, key, name): table[name] for name in table})
+            # A range of row numbers is worked out when asked for, not held.
+            if not isinstance(table.index, pd.RangeIndex):
+                found[year, key, "rows"] = table.index.to_numpy()
+    return {
+        name: np.asarray(array) for name, array in found.items() if array is not None
+    }
+
+
+def owners(simulation):
+    """The simulation that each population and each of its holders names."""
+    return {
+        id(owner)
+        for population in simulation.populations.values()
+        for owner in (
+            population.simulation,
+            *(holder.simulation for holder in population._holders.values()),
+            *(holder.population.simulation for holder in population._holders.values()),
+        )
+    }
+
+
 def gains_records(simulation):
     application = simulation.capital_gains_projection_metadata["application"]
     return application["by_variable"][GAINS]
@@ -106,6 +153,8 @@ def test_an_export_after_adoption_reloads_to_the_donors_results():
     # The report of £5,967 is £114.75 a week. The full new State Pension rose
     # from £203.85 a week in 2023-24 to £221.20 in 2024-25 (SI 2023/316 and
     # SI 2024/242), so he gets £114.75 / £203.85 x £221.20 x 52 in 2024-25.
+    # His £1,000 of interest grows by the OBR's forecast of savings income per
+    # person, the donor's rule, and not by GDP per head.
     donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
     recipient = pensioner(2, GDP_PER_HEAD)
     recipient.build_from_populations(donor.populations)
@@ -125,9 +174,12 @@ def test_an_export_after_adoption_reloads_to_the_donors_results():
         assert value(simulation, "state_pension", 2024) == pytest.approx(
             5_967 / 203.85 * 221.20, abs=0.01
         )
-        # The file stores £1,000 in single precision, so allow for rounding.
+        growth = simulation.tax_benefit_system.parameters(
+            "2024-04-30"
+        ).gov.economic_assumptions.yoy_growth.obr.per_capita
+        assert growth.savings_income != growth.gdp
         assert value(simulation, "savings_interest_income", 2024) == pytest.approx(
-            value(donor, "savings_interest_income", 2024)
+            1_000 * (1 + growth.savings_income), abs=0.01
         )
 
     later = UKSingleYearDataset.from_simulation(recipient, 2024)
@@ -214,6 +266,63 @@ def test_a_change_to_one_dataset_does_not_reach_the_other(edited):
     assert value(other, "state_pension", DATA_YEAR) == pytest.approx(5_967)
 
 
+def test_a_change_to_a_column_the_donor_reads_does_not_reach_the_other():
+    # The loader keeps a single-precision column as the input itself, and the
+    # identifier column as the population's identifiers.
+    donor = pensioner(
+        1,
+        OBR_SAVINGS_INCOME_2022_2025,
+        state_pension_reported=np.array([5_967], dtype=np.float32),
+        hours_worked=np.array([520], dtype=np.float32),
+    )
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    table = donor.dataset[DATA_YEAR].tables[0]
+    table[REPORT].array[0] = 5_200
+    table["hours_worked"].array[0] = 104
+    donor.get_holder("age").get_array(DATA_YEAR)[0] = 40
+    assert value(donor, REPORT, DATA_YEAR) == 5_200
+    # None of these has been read yet.
+    assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_967)
+    assert value(recipient, "weekly_hours", DATA_YEAR) == 10
+    exported = UKSingleYearDataset.from_simulation(recipient, DATA_YEAR)
+    assert exported.person[REPORT].tolist() == [5_967]
+    reloaded = Simulation(dataset=exported)
+    assert value(reloaded, "state_pension", DATA_YEAR) == pytest.approx(5_967)
+
+
+def test_a_value_the_model_stored_is_not_exported_as_supplied():
+    # Income of £1,000 is under the allowance. If the model's own £50,000 came
+    # back as a supplied amount, net income and the tax on it would follow it.
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025)
+    set_model_value(donor, "adjusted_net_income", DATA_YEAR, [50_000])
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    assert value(recipient, "adjusted_net_income", DATA_YEAR) == 50_000
+    assert "adjusted_net_income" not in recipient.input_variables
+    exported = UKSingleYearDataset.from_simulation(recipient, DATA_YEAR)
+    assert "adjusted_net_income" not in exported.person
+    for source in (exported, recipient.to_input_dataframe()):
+        reloaded = Simulation(dataset=source)
+        assert value(reloaded, "net_income", DATA_YEAR) == pytest.approx(1_000)
+        assert value(reloaded, "income_tax", DATA_YEAR) == 0
+
+
+@pytest.mark.parametrize("entered", [False, True])
+def test_a_universal_credit_health_element_is_exported_only_if_entered(entered):
+    # A simulation stores the element from 2026-27 when it is built, as the
+    # model's own value unless one was entered.
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025)
+    if entered:
+        donor.set_input("uc_LCWRA_element", DATA_YEAR, [1_200])
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    exported = UKSingleYearDataset.from_simulation(recipient, DATA_YEAR)
+    assert ("uc_LCWRA_element" in exported.benunit) == entered
+    if entered:
+        assert exported.benunit["uc_LCWRA_element"].tolist() == [1_200]
+
+
 def test_a_household_subset_is_refused_before_anything_changes():
     donor = pensioner(
         [1, 2, 3], OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0
@@ -233,6 +342,52 @@ def test_a_household_subset_is_refused_before_anything_changes():
     recipient.build_from_populations(donor.populations)
     taken = recipient.dataset[DATA_YEAR].household["household_id"]
     assert taken.tolist() == [1, 2, 3]
+
+
+def test_a_household_subset_does_not_take_other_populations():
+    whole = pensioner([1, 2], GDP_PER_HEAD, state_pension_reported=5_200.0)
+    donor = pensioner(3, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
+    with household_subset(whole, "first", np.array([True, False])) as subset:
+        populations = subset.simulation.populations
+        for branch in (subset.simulation, subset.simulation.get_branch("inner")):
+            with pytest.raises(ValueError, match="household subset"):
+                branch.build_from_populations(donor.populations)
+        assert subset.simulation.populations is populations
+        assert value(subset.simulation, "state_pension", DATA_YEAR) == pytest.approx(
+            5_200
+        )
+    assert owners(donor) == {id(donor)}
+
+
+def test_populations_of_a_core_simulation_are_refused():
+    person = {"age": {2023: 40}, "employment_income": {2023: 30_000}}
+    donor = CoreSimulation(
+        tax_benefit_system=CountryTaxBenefitSystem(),
+        situation={
+            "people": {"person": person},
+            "benunits": {"benunit": {"members": ["person"]}},
+            "households": {"household": {"members": ["person"]}},
+        },
+    )
+    recipient = pensioner(2, GDP_PER_HEAD, state_pension_reported=5_200.0)
+    before = recipient.__dict__.copy()
+    with pytest.raises(ValueError, match="policyengine-core simulation"):
+        recipient.build_from_populations(donor.populations)
+    assert all(recipient.__dict__[name] is before[name] for name in before)
+    assert owners(recipient) == {id(recipient)}
+    assert owners(donor) == {id(donor)}
+    assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_200)
+    assert value(donor, "employment_income", DATA_YEAR) == 30_000
+
+
+def test_populations_of_two_simulations_are_refused():
+    donors = [pensioner(number, GDP_PER_HEAD) for number in (1, 2)]
+    recipient = pensioner(3, GDP_PER_HEAD)
+    mixed = {**donors[0].populations, "household": donors[1].populations["household"]}
+    with pytest.raises(ValueError, match="more than one simulation"):
+        recipient.build_from_populations(mixed)
+    for simulation in (*donors, recipient):
+        assert owners(simulation) == {id(simulation)}
 
 
 def test_inputs_set_on_a_named_branch_are_read_or_refused():
@@ -308,6 +463,7 @@ def test_an_error_while_copying_leaves_the_simulation_as_it_was():
     assert value(recipient, "person_id", DATA_YEAR) == 2
     assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_200)
     assert value(donor, "state_pension", DATA_YEAR) == pytest.approx(5_967)
+    assert owners(donor) == {id(donor)}
 
 
 def test_a_simulation_whose_reform_adds_a_variable_takes_other_populations():
@@ -325,8 +481,55 @@ def test_a_simulation_whose_reform_adds_a_variable_takes_other_populations():
     recipient = pensioner(2, GDP_PER_HEAD, reform=AddVariable)
     assert "made_up_amount" in recipient.tax_benefit_system.variables
     recipient.build_from_populations(donor.populations)
-    assert recipient.input_variables == donor.input_variables
+    # The health element is the model's own (above).
+    assert set(donor.input_variables) - set(recipient.input_variables) == {
+        "uc_LCWRA_element"
+    }
+    assert set(recipient.input_variables) < set(donor.input_variables)
     assert value(recipient, "state_pension", DATA_YEAR) == pytest.approx(5_967)
+
+
+@pytest.mark.parametrize("name", SPLIT_INPUTS)
+def test_a_simulation_whose_reform_removes_a_split_variable_takes_a_split(name):
+    class RemoveVariable(Reform):
+        def apply(self):
+            del self.variables[name]
+
+    split = {"state_pension_flat_share": 0.5, "state_pension_addon_weekly_base": 10.0}
+    donor = pensioner(
+        1,
+        OBR_SAVINGS_INCOME_2022_2025,
+        state_pension_reported=5_967.0,
+        **{**split, "state_pension_split_type": "NEW"},
+    )
+    recipient = pensioner(2, GDP_PER_HEAD, reform=RemoveVariable)
+    assert name not in recipient.tax_benefit_system.variables
+    recipient.build_from_populations(donor.populations)
+    assert value(recipient, "person_id", DATA_YEAR) == 1
+    # It holds no input of the variable, as if built from the donor's data, so
+    # it still takes later inputs.
+    assert name not in {key[0] for key in recipient._user_input_keys}
+    recipient.set_input("hours_worked", DATA_YEAR, [520])
+    assert value(recipient, "weekly_hours", DATA_YEAR) == 10
+    # Its own file leaves the split out; the donor's still holds it.
+    assert name not in recipient.dataset[DATA_YEAR]._person_for_export()
+    assert name in donor.dataset[DATA_YEAR]._person_for_export()
+
+
+def test_a_split_that_does_not_fit_is_reported_for_the_people_taken():
+    # Both reports are far below what their splits add up to.
+    split = {
+        "state_pension_flat_share": 0.9,
+        "state_pension_addon_weekly_base": 99.0,
+        "state_pension_split_type": "NEW",
+    }
+    donor = pensioner(1, GDP_PER_HEAD, state_pension_reported=5_967.0, **split)
+    recipient = pensioner(2, GDP_PER_HEAD, state_pension_reported=5_200.0, **split)
+    recipient.calculate("state_pension", 2024)
+    assert recipient._state_pension_split_ignored_warned
+    recipient.build_from_populations(donor.populations)
+    with pytest.warns(StatePensionSplitIgnoredWarning, match="1 split that does"):
+        recipient.calculate("state_pension", 2024)
 
 
 def test_gains_the_donor_projected_stay_projected():
@@ -379,3 +582,142 @@ def test_adoption_leaves_the_donors_records_alone():
     assert donor.dataset is dataset
     assert donor.input_variables == names
     assert f"hours_worked__{DATA_YEAR}" not in donor.to_input_dataframe()
+
+
+# What the property below reads. The first two years are the data's and one it
+# projects.
+RESULTS = (
+    "age",
+    "employment_income",
+    "savings_interest_income",
+    "hours_worked",
+    "state_pension",
+    "income_tax",
+    "national_insurance",
+    "universal_credit",
+    "household_net_income",
+)
+RESULT_YEARS = (2023, 2026)
+BASIC_RATE_25 = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2023": 0.25}}
+PERSON = st.tuples(
+    st.integers(16, 90),
+    st.sampled_from([0, 12_570, 30_000, 60_000]),
+    st.sampled_from([0, 1_000]),
+    st.sampled_from([0, 5_200]),
+)
+SOURCE = st.tuples(st.booleans(), st.lists(PERSON, min_size=1, max_size=3))
+
+
+def built(source, first_id, reform=None):
+    """A simulation of single people, from data or from a situation."""
+    from_data, people = source
+    names = ("age", "employment_income", "savings_interest_income", REPORT)
+    if from_data:
+        columns = {
+            name: np.array(amounts, dtype=np.float32)
+            for name, amounts in zip(names, zip(*people))
+        }
+        ids = first_id + np.arange(len(people))
+        return pensioner(ids, OBR_SAVINGS_INCOME_2022_2025, reform=reform, **columns)
+    each = {
+        f"p{first_id + number}": {
+            name: {DATA_YEAR: amount} for name, amount in zip(names, person)
+        }
+        for number, person in enumerate(people)
+    }
+    return Simulation(
+        situation={
+            "people": each,
+            "benunits": {f"b{name}": {"members": [name]} for name in each},
+            "households": {
+                f"h{name}": {"members": [name], "region": {DATA_YEAR: "LONDON"}}
+                for name in each
+            },
+        },
+        reform=reform,
+    )
+
+
+def results(simulation):
+    return {
+        (name, year): np.array(simulation.calculate(name, year), dtype=float)
+        for name in RESULTS
+        for year in RESULT_YEARS
+    }
+
+
+@settings(
+    max_examples=6,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[
+        HealthCheck.too_slow,
+        HealthCheck.function_scoped_fixture,
+        HealthCheck.data_too_large,
+    ],
+)
+@example(
+    given_source=(True, [(40, 30_000, 1_000, 0), (70, 0, 1_000, 5_200)]),
+    own_source=(False, [(30, 12_570, 0, 0)]),
+    reformed=True,
+    later=520,
+    model=50_000,
+)
+@example(
+    given_source=(False, [(70, 0, 0, 5_200)]),
+    own_source=(True, [(40, 60_000, 0, 0), (20, 0, 0, 0)]),
+    reformed=False,
+    later=None,
+    model=None,
+)
+@given(
+    given_source=SOURCE,
+    own_source=SOURCE,
+    reformed=st.booleans(),
+    later=st.sampled_from([None, 0, 520]),
+    model=st.sampled_from([None, 0, 50_000]),
+)
+def test_the_simulation_answers_as_one_built_from_the_donors_facts(
+    given_source, own_source, reformed, later, model
+):
+    """For the people drawn here, from data or a situation, with or without a
+    reform to the donor, an input set later and a value stored by the model: the
+    recipient gives what a new simulation with the donor's facts and its own
+    policy gives, whatever happens to the donor afterwards."""
+
+    def with_facts(reform=None):
+        simulation = built(given_source, 1, reform)
+        count = simulation.populations["person"].count
+        if later is not None:
+            simulation.set_input("hours_worked", DATA_YEAR, np.full(count, later))
+        if model is not None:
+            set_model_value(
+                simulation, "adjusted_net_income", DATA_YEAR, np.full(count, model)
+            )
+        return simulation
+
+    donor = with_facts(BASIC_RATE_25 if reformed else None)
+    donors = results(donor)
+    recipient = built(own_source, 11)
+    recipient.calculate("household_net_income", DATA_YEAR)
+    recipient.build_from_populations(donor.populations)
+
+    assert owners(donor) == {id(donor)}
+    assert owners(recipient) == {id(recipient)}
+    held = arrays(donor)
+    shared = [
+        (name, other)
+        for name, taken in arrays(recipient).items()
+        for other, array in held.items()
+        if array.size and np.may_share_memory(taken, array)
+    ]
+    assert shared == []
+    for key, amounts in results(donor).items():
+        np.testing.assert_array_equal(amounts, donors[key], err_msg=str(key))
+    # Overwrite the donor's numbers before the recipient reads any.
+    for array in held.values():
+        if array.dtype.kind in "fiu" and array.flags.writeable:
+            array[...] = 7
+    expected = results(with_facts())
+    for key, amounts in results(recipient).items():
+        np.testing.assert_array_equal(amounts, expected[key], err_msg=str(key))
