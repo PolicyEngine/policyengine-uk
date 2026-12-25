@@ -1,0 +1,13 @@
+description: Whether Northern Ireland's benefit cap payment for Housing Benefit goes only to people who have been entitled to a capped benefit every day since the cap started. SR 2022/32 removed that condition from 10 February 2022.
+values:
+  2016-03-18: true
+  2022-02-10: false
+metadata:
+  label: Northern Ireland benefit cap payment limited to continuing claimants
+  unit: bool
+  period: year
+  reference:
+    - title: The Welfare Supplementary Payments Regulations (Northern Ireland) 2016, regulation 4(2) and (10) as in force in 2017
+      href: https://www.legislation.gov.uk/nisr/2016/178/regulation/4/2017-04-06
+    - title: The Welfare Supplementary Payment (Amendment) Regulations (Northern Ireland) 2022, regulation 3(2)
+      href: https://www.legislation.gov.uk/nisr/2022/32/regulation/3/made
