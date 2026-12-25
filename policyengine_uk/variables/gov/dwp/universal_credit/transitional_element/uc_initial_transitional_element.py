@@ -8,7 +8,7 @@ class uc_initial_transitional_element(Variable):
     entity = BenUnit
     definition_period = MONTH
     unit = GBP
-    label = "Initial Universal Credit transitional element in Great Britain"
+    label = "Initial Universal Credit transitional element"
     documentation = (
         "The initial element in pounds for the month the first assessment "
         "period starts. Enter the claim, start date and migration "
@@ -17,29 +17,26 @@ class uc_initial_transitional_element(Variable):
         "legacy amount equal to indicative UC all give zero. Only a "
         "QUALIFYING migration claim can receive the element. This separate "
         "amount leaves ordinary Universal Credit unchanged and excludes "
-        "later periods."
+        "later periods, which uc_transitional_element adds."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/52",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/55",
         "https://www.legislation.gov.uk/uksi/2014/1230/regulation/61",
+        "https://www.legislation.gov.uk/nisr/2016/226/regulation/53",
+        "https://www.legislation.gov.uk/nisr/2016/226/regulation/56",
     )
 
     def formula(benunit, period, parameters):
         year = period.this_year
+        # The Northern Ireland rules match Great Britain's: SR 2016/226 regs 53
+        # and 56, in force on the same day. A household with no known country
+        # has no element.
         country = benunit.household("country", year)
-        countries = country.possible_values
-        gb_country = (
-            (country == countries.ENGLAND)
-            | (country == countries.SCOTLAND)
-            | (country == countries.WALES)
-        )
-        # Country decides, as elsewhere in the model, so a known GB country
-        # counts even where the finer region is unknown. When another
-        # household supplies country, Core fills a missing one with England,
-        # so a Northern Ireland region still rules out GB.
         region = benunit.household("region", year)
-        gb = gb_country & (region != region.possible_values.NORTHERN_IRELAND)
+        in_uk = (country != country.possible_values.UNKNOWN) | (
+            region == region.possible_values.NORTHERN_IRELAND
+        )
         start = benunit("uc_migration_first_assessment_start", year)
         p = parameters(period).gov.dwp.universal_credit.elements
         first_period = (start >= np.datetime64(date(*p.transitional_start_date))) & (
@@ -59,7 +56,7 @@ class uc_initial_transitional_element(Variable):
         # Reg 52 requires a strict excess even when indicative UC is nil.
         claim = benunit("uc_migration_claim", year)
         qualifies = (
-            gb
+            in_uk
             & first_period
             & (claim == claim.possible_values.QUALIFYING)
             & np.isfinite(legacy)
