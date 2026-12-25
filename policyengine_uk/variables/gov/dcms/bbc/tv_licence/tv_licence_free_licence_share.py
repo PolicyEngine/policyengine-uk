@@ -8,7 +8,9 @@ class tv_licence_free_licence_share(Variable):
         "Share of the year for which the household qualifies for the complete "
         "age-based TV licence exemption. Where Pension Credit is required, "
         "the qualifying older person must belong to the recipient's benefit "
-        "unit. This excludes the blind discount."
+        "unit. A resident of accommodation covered by the residential care "
+        "licence (lives_in_tv_licence_residential_care_accommodation) "
+        "qualifies on age alone. This excludes the blind discount."
     )
     entity = Household
     definition_period = YEAR
@@ -22,11 +24,19 @@ class tv_licence_free_licence_share(Variable):
         "https://www.gov.uk/government/publications/pension-credit-technical-guidance/a-detailed-guide-to-pension-credit-for-advisers-and-others",
         "https://www.nidirect.gov.uk/articles/free-tv-licences",
         "https://www.legislation.gov.uk/uksi/2004/692/regulation/5",
+        "https://www.legislation.gov.uk/uksi/2004/692/regulation/6",
+        "https://assets.publishing.service.gov.uk/media/6a578e479e63154454413739/Licence_Fee_Trust_Statement_Accessible.pdf",
     )
 
     def formula(household, period, parameters):
         person = household.members
         receives_pc = person.benunit("pension_credit", period) > 0
+        # The BBC gives residents aged 75 or over in qualifying residential
+        # care accommodation a free licence without Pension Credit, as
+        # SI 2004/692 reg 6(3) did before August 2020.
+        in_residential_care = household(
+            "lives_in_tv_licence_residential_care_accommodation", period
+        )
         free_licence_share = 0
         for aged_rules, share in fiscal_year_segments(
             parameters.gov.dcms.bbc.tv_licence.discount.aged,
@@ -35,7 +45,9 @@ class tv_licence_free_licence_share(Variable):
             aged = person("age", period) >= aged_rules.min_age
             has_aged = household.any(aged)
             has_aged_with_pc = household.any(aged & receives_pc)
-            meets_pc_requirement = not_(aged_rules.must_claim_pc) | has_aged_with_pc
+            meets_pc_requirement = (
+                not_(aged_rules.must_claim_pc) | has_aged_with_pc | in_residential_care
+            )
             free_licence_share += (
                 has_aged * meets_pc_requirement * aged_rules.discount * share
             )

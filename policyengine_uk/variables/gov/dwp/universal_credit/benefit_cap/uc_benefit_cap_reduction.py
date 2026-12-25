@@ -18,10 +18,12 @@ class uc_benefit_cap_reduction(Variable):
         "uc_benefit_cap_reduction_after_floor, is the smaller of the two "
         "under current law. A binding protected floor can lower that amount "
         "further. That applied amount is the Universal Credit part of "
-        "benefit_cap_reduction. Where a grace period covers part of the year "
-        "(reg. 82(1)(b), uc_benefit_cap_grace_period_months), this is still "
-        "a whole year's reduction, and the applied amount leaves out the "
-        "months the period covers."
+        "benefit_cap_reduction. It is multiplied by the share of the year the "
+        "cap is in operation where the family lives "
+        "(benefit_cap_share_of_year_in_operation). Where a grace period "
+        "covers part of the year (reg. 82(1)(b), "
+        "uc_benefit_cap_grace_period_months), this still includes the months "
+        "the period covers, and the applied amount leaves them out."
     )
     definition_period = YEAR
     unit = GBP
@@ -41,5 +43,9 @@ class uc_benefit_cap_reduction(Variable):
         welfare_benefits = benunit("uc_benefit_cap_welfare_benefits", period)
         excess = max_(welfare_benefits - benunit("uc_benefit_cap", period), 0)
         reduction = max_(excess - benunit("uc_childcare_element", period), 0)
-        has_award = benunit("universal_credit_pre_benefit_cap", period) > 0
-        return where(has_award, reduction, 0)
+        award = benunit("universal_credit_pre_benefit_cap", period)
+        share = benunit("benefit_cap_share_of_year_in_operation", period)
+        # In a part year the cap can take at most that share of the award, so
+        # limit the reduction to the award before taking the share.
+        part_year = min_(reduction, award) * share
+        return where(award > 0, where(share < 1, part_year, reduction), 0)

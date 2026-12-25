@@ -93,10 +93,13 @@ biggest divergences are:
 
 1. **Wage-floor / NLW handling** — RF models the floor and spillovers
    explicitly; PolicyEngine uprates earnings by the OBR average-earnings
-   index and only invokes the NLW when a reform query asks for it.
+   index with no floor. Minimum wage rates enter only through the benefit and
+   childcare rules that read them.
 2. **Housing-cost projection** — RF uses PIPR for private rents and
-   social-rent policy for social rents; PolicyEngine uprates rents using
-   `policyengine-uk-data` local-authority targets and ONS rent indices.
+   social-rent policy for social rents. PolicyEngine uses regional PIPR to
+   2025 and then the OBR's UK private rents forecast for private rents. For
+   social rents it uses observed rent growth in England to 2025 and then the
+   England social rent cap (see [`growthfactors.md`](./growthfactors.md)).
 3. **Calibration targets** — PolicyEngine carries finer-grained
    local-authority targets for council tax and rents that the public RF
    nowcast does not surface.
