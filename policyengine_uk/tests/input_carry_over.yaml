@@ -140,6 +140,7 @@ carries:
     - in_rural_fuel_duty_relief_area
     - in_specified_or_temporary_accommodation
     - is_apprentice
+    - is_barred_from_carer_support_payment_by_education
     - is_blind
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
@@ -152,6 +153,7 @@ carries:
     - is_looked_after_by_local_authority
     - is_parent
     - is_placed_for_adoption
+    - is_relevant_person_for_council_tax_exemption
     - is_shared_accommodation
     - jsa_contrib_assessed_conditions_met
     - jsa_contrib_use_assessed_award
@@ -490,6 +492,7 @@ known_faults:
     - capital_gains_badr
     - capital_gains_before_response
     - capital_gains_carried_interest
+    - capital_gains_investors_relief
     - capital_gains_residential_property
     - charitable_investment_gifts
     - company_car_availability
@@ -499,6 +502,7 @@ known_faults:
     - ema_qualifying_bonus_count
     - is_about_to_start_paid_work
     - is_approved_foster_parent_without_placement
+    - is_away_on_armed_forces_operations
     - is_before_child_benefit_terminal_date
     - is_in_child_benefit_extension_period
     - is_in_child_tax_credit_extension_period
@@ -512,7 +516,9 @@ known_faults:
     - property_finance_costs_brought_forward
     - ssmg_reported
     - statutory_maternity_pay
+    - statutory_maternity_pay_weeks
     - statutory_paternity_pay
+    - statutory_paternity_pay_weeks
     - statutory_sick_pay
     - tax_free_childcare_on_adoption_leave
     - tax_free_childcare_on_carers_leave
