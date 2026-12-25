@@ -59,10 +59,12 @@ class housing_benefit_net_earnings(Variable):
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.means_test
         person = benunit.members
+        bi = parameters(period).gov.contrib.ubi_center.basic_income
         net_earnings = person_net_earnings(
             person,
             period,
             p.pension_contribution_deduction_rate,
+            include_taxable_basic_income=bi.interactions.include_in_taxable_income,
             use_reported_employment_tax=True,
             parameters=parameters,
         )

@@ -176,6 +176,7 @@ def person_net_earnings(
     pension_contribution_deduction_rate,
     statutory_pay_is_earnings=True,
     *,
+    include_taxable_basic_income=False,
     use_reported_employment_tax=False,
     parameters=None,
 ):
@@ -254,6 +255,10 @@ def person_net_earnings(
             "miscellaneous_income_before_trading_allowance",
         ]
     )
+    # In HB and CTR, taxable basic income bears its share of tax without
+    # becoming earnings. Excluded payments have already been removed.
+    if include_taxable_basic_income:
+        income_before_losses += max_(person("basic_income", period), 0)
     # Benefits in kind are taxed with the pay but are not earnings.
     benefits_in_kind = person("benefits_in_kind", period)
     income_before_losses = income_before_losses + benefits_in_kind

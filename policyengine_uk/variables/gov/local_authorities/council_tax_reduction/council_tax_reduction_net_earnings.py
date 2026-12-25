@@ -42,7 +42,13 @@ class council_tax_reduction_net_earnings(Variable):
         rate = benunit(
             "council_tax_reduction_pension_contribution_deduction_rate", period
         )
-        net_earnings = person_net_earnings(person, period, benunit.project(rate))
+        bi = parameters(period).gov.contrib.ubi_center.basic_income
+        net_earnings = person_net_earnings(
+            person,
+            period,
+            benunit.project(rate),
+            include_taxable_basic_income=bi.interactions.include_in_taxable_income,
+        )
         # The applicant and partner (SI 2012/2885 Sch 1 para 11 and the
         # Welsh and Scottish equivalents).
         applicant_or_partner = person(

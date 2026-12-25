@@ -134,6 +134,30 @@ def test_counted_payment_is_other_income_without_wages():
     assert "other income" in bi.interactions.include_in_means_tests.description
 
 
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_counted_taxable_payment_preserves_disregard_on_low_wages():
+    span = "2026-01-01.2026-12-31"
+    simulation = merton_simulation(
+        {
+            SWITCH + "include_in_means_tests": {span: True},
+            SWITCH + "include_in_taxable_income": {span: True},
+        },
+        [dict(age=age, employment_income=260) for age in (60, 72)],
+        [14_000, 14_000],
+    )
+    # Tax is (£14,260 - £12,570) x 20% = £338. Wages bear £338 x
+    # 260 / 14,260. The £5 weekly disregard covers all £253.84 left.
+    for scheme in ("housing_benefit", "council_tax_reduction"):
+        income = simulation.calculate(scheme + "_applicable_income", 2026)
+        # Working-age Merton CTR uses its own tax calculation.
+        expected = (
+            [13_668.16, 13_668.16]
+            if scheme == "housing_benefit"
+            else [13_714, 13_668.16]
+        )
+        np.testing.assert_allclose(income, expected, atol=0.005, rtol=0)
+
+
 def merton_simulation(reform, cases, amounts):
     people, units, homes = {}, {}, {}
     for index, case in enumerate(cases):
