@@ -2,7 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
-from policyengine_uk.utils.single_precision import exact_amount, whole_pence
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 def add_exact(entity, period, variables):
@@ -59,15 +59,24 @@ class wales_childcare_offer_parent_condition(Variable):
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.
-        # Compare over a year, to the penny: pay and profit that add up to the
-        # minimum can come out a fraction of a penny below it.
-        earnings = add(person, period, p.income.countable_sources)
-        minimum_weekly_earnings = (
-            person("minimum_wage", period) * p.income.minimum_weekly_hours
+        # Pay and profit that add up to the minimum can come out a fraction of a
+        # penny below it, so add their exact pence over the year. From £131,072
+        # a stored amount can stand for two different pennies, so adding the
+        # pence of one would bring out its error: compare those as stored.
+        minimum_wage = person("minimum_wage", period)
+        hours = p.income.minimum_weekly_hours
+        sources = p.income.countable_sources
+        as_stored = add(person, period, sources) / WEEKS_IN_YEAR >= minimum_wage * hours
+        minimum_earnings = exact_amount(minimum_wage) * hours * WEEKS_IN_YEAR
+        # The allowance covers only the rounding of a 64-bit sum.
+        to_the_penny = (
+            add_exact(person, period, sources) >= minimum_earnings - 0.000_001
         )
-        working = person("in_work", period) & (
-            whole_pence(earnings)
-            >= whole_pence(minimum_weekly_earnings * WEEKS_IN_YEAR)
+        one_penny_fits = np.all(
+            [np.abs(person(name, period)) < 131_072 for name in sources], axis=0
+        )
+        working = person("in_work", period) & where(
+            one_penny_fits, to_the_penny, as_stored
         )
 
         # Para 71: enrolled on a further or higher education course.

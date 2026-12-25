@@ -175,6 +175,44 @@ def test_pay_and_profit_count_together_to_the_penny(year, minimum_wage_pence, kn
     assert_split_as_undivided(year, undivided, split)
 
 
+def test_large_losses_leave_the_minimum_where_it_is():
+    """Pay set against a loss of £57,000 to £122,000, a penny either side of the
+    minimum of £10.42 x 16 x 52 = £8,669.44. Added in 32 bits, main refuses some
+    who earn exactly that; rounding such a sum lets in some a penny short."""
+    least = 8_669_44
+    known = {
+        -1: ((78_611_09, -69_941_66),),
+        0: ((78_611_10, -69_941_66),),
+        1: (),
+    }
+    names = ("employment_income", "self_employment_income")
+    undivided, split = [], []
+    for penny in PENNY_EITHER_SIDE:
+        total = least + penny
+        undivided.append(parent({"employment_income": total / 100}))
+        losses = [57_000_00 + step * 40_609 for step in range(160)]
+        parts = [*known[penny], *((total + loss, -loss) for loss in losses)]
+        split.append([parent(incomes_of(part, names)) for part in parts])
+    assert_split_as_undivided(2023, undivided, split)
+
+
+def test_a_larger_amount_keeps_the_answer_of_main():
+    """From £131,072 a stored amount can stand for two pennies, so nothing done
+    with it finds the right side by a penny. A pound either side is safe, and
+    £99,245.84 with a loss of £90,576.41 is a penny short."""
+    names = ("employment_income", "self_employment_income")
+    parts = [
+        (99_245_84, -90_576_41),
+        (208_668_44, -200_000_00),
+        (208_670_44, -200_000_00),
+        # Less than half a penny short in one amount.
+        (8_669_43.6, 0),
+    ]
+    families = [parent(incomes_of(part, names)) for part in parts]
+    answers = np.asarray(simulate(2023, families).calculate(CONDITION, 2023))
+    np.testing.assert_array_equal(answers[::2], [False, False, True, False])
+
+
 def test_a_reformed_limit_is_met_to_the_penny():
     reform = Reform.from_dict(
         {
