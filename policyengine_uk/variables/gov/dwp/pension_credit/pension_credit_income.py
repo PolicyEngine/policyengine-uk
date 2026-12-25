@@ -3,7 +3,7 @@ from policyengine_uk.utils.part_2_capital import (
     allocate_part_2_disregard,
     part_2_capital_income_components,
 )
-from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.utils.part_2_tax import on_counted_income, part_2_legacy_income_tax
 
 
 class pension_credit_income(Variable):
@@ -88,18 +88,30 @@ class pension_credit_income(Variable):
         miscellaneous_disregard = matched.get("miscellaneous_income", 0) - counted.get(
             "miscellaneous_income", 0
         )
-        income_tax = max_(
-            0,
-            part_2_legacy_income_tax(
-                benunit,
+
+        def deductions(unit):
+            tax = part_2_legacy_income_tax(
+                unit,
                 period,
                 parameters,
                 is_claimant_or_partner,
                 counted,
                 pension_disregard,
-                miscellaneous_disregard,
             )
-            - benunit("pension_credit_self_employment_income_tax", period),
+            return (
+                max_(
+                    0, tax - unit("pension_credit_self_employment_income_tax", period)
+                ),
+                unit("pension_credit_earnings_disregard", period),
+            )
+
+        income_tax, earnings_disregard = on_counted_income(
+            benunit,
+            period,
+            parameters,
+            "pension_credit",
+            deductions,
+            miscellaneous=miscellaneous_disregard,
         )
         tax = income_tax + benunit.sum(
             (
@@ -118,5 +130,4 @@ class pension_credit_income(Variable):
         pen_con_deduction_rate = pc.income.pension_contributions_deduction
         deductions = tax + pension_contributions * pen_con_deduction_rate
         # Schedule VI earnings disregards (reg. 17(9)).
-        earnings_disregard = benunit("pension_credit_earnings_disregard", period)
         return max_(0, total - deductions - earnings_disregard)

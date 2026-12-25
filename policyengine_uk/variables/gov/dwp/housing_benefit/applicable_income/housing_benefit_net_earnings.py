@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import counted_income_formula
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
 )
@@ -54,6 +55,7 @@ class housing_benefit_net_earnings(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/40",
     )
 
+    @counted_income_formula("housing_benefit")
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.means_test
         person = benunit.members

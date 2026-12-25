@@ -3,7 +3,7 @@ from policyengine_uk.utils.part_2_capital import (
     council_part_2_income,
     part_2_capital_total,
 )
-from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
+from policyengine_uk.utils.part_2_tax import on_counted_income, part_2_legacy_income_tax
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
@@ -141,43 +141,50 @@ def hb_income_before_deductions(benunit, period, parameters):
         add_exactly(["pension_contributions"]) * p.pension_contribution_deduction_rate
     )
 
-    def estimated_tax(people):
-        # The shared tax deduction uses the ordinary income sources and counts
-        # the extra tax earnings cause, before the winter fuel payment charge.
-        # It keeps only the tax on Part 2 receipts the council counts. Working-
-        # age rules leave out rent from non-dependants, so they leave out its
-        # tax too.
-        uncounted_rent_tax = where(
-            pension_age,
-            0,
-            tax_on_disregarded_non_dependant_rent(
-                benunit, period, people, housing_benefit=True
-            ),
-        )
-        return (
-            part_2_legacy_income_tax(
-                benunit,
-                period,
-                parameters,
-                people,
-                counted,
-                pension_disregard,
-                # At pension age deduct tax only on counted income, including
-                # in Northern Ireland (SR 2006/406 reg 31).
-                miscellaneous_disregard * benunit.project(pension_age),
+    def deduction(benunit):
+        def estimated_tax(people):
+            # The shared tax deduction uses the ordinary income sources and counts
+            # the extra tax earnings cause, before the winter fuel payment charge.
+            # It keeps only the tax on Part 2 receipts the council counts. Working-
+            # age rules leave out rent from non-dependants, so they leave out its
+            # tax too.
+            uncounted_rent_tax = where(
+                pension_age,
+                0,
+                tax_on_disregarded_non_dependant_rent(
+                    benunit, period, people, housing_benefit=True
+                ),
             )
-            - uncounted_rent_tax
+            return (
+                part_2_legacy_income_tax(
+                    benunit,
+                    period,
+                    parameters,
+                    people,
+                    counted,
+                    pension_disregard,
+                )
+                - uncounted_rent_tax
+            )
+
+        # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
+        # tax on income the council takes into account.
+        return legacy_applicable_income_tax(
+            benunit,
+            period,
+            parameters,
+            p.pension_contribution_deduction_rate,
+            statutory_pay_is_earnings=True,
+            estimated_tax=estimated_tax,
         )
 
-    # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard
-    # tax on income the council takes into account.
-    income_tax = legacy_applicable_income_tax(
+    income_tax = on_counted_income(
         benunit,
         period,
         parameters,
-        p.pension_contribution_deduction_rate,
-        statutory_pay_is_earnings=True,
-        estimated_tax=estimated_tax,
+        "housing_benefit",
+        deduction,
+        miscellaneous=miscellaneous_disregard,
     )
     tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
     increased_income_reduced_by_tax_and_pensions = (

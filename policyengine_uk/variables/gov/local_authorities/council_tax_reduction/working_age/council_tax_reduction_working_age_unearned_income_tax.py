@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import on_counted_income
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
 )
@@ -28,5 +29,15 @@ class council_tax_reduction_working_age_unearned_income_tax(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        tax = working_age_unearned_income_tax(person, period, parameters)
+        # These schemes count miscellaneous receipts even when marked.
+        tax = on_counted_income(
+            benunit,
+            period,
+            parameters,
+            "council_tax_reduction",
+            lambda unit: working_age_unearned_income_tax(
+                unit.members, period, parameters
+            ),
+            miscellaneous=0,
+        )
         return benunit.sum(working_age_applicant_or_partner(person, period) * tax)

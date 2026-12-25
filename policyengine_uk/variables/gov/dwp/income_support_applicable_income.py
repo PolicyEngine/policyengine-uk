@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.part_2_tax import on_counted_income
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
 )
@@ -78,12 +79,18 @@ class income_support_applicable_income(Variable):
         if bi.interactions.include_in_means_tests:
             INCOME_COMPONENTS.append("basic_income")
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
-        income_tax = legacy_applicable_income_tax(
+        income_tax = on_counted_income(
             benunit,
             period,
             parameters,
-            IS.means_test.pension_contribution_deduction_rate,
-            statutory_pay_is_earnings=False,
+            "income_support",
+            lambda unit: legacy_applicable_income_tax(
+                unit,
+                period,
+                parameters,
+                IS.means_test.pension_contribution_deduction_rate,
+                statutory_pay_is_earnings=False,
+            ),
         )
         tax = income_tax + add_for_members(
             benunit, period, ["national_insurance"], members
