@@ -68,6 +68,9 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "northern_ireland_energy_payment",
     "winter_fuel_allowance",
     "pawhp",
+    # A social fund benefit, so it counts under DWP's general definition of
+    # income. The HBAI report doesn't name it among the payments DWP imputes.
+    "cold_weather_payment",
     # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
     "tax_free_childcare",
     "healthy_start_vouchers_in_income",

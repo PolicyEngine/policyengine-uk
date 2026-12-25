@@ -26,9 +26,11 @@ claimant and partner:
    them. Where only one partner qualifies and the other is blind, the model
    assumes the qualifying partner makes the HB claim, as reg 63(1) allows.
 2. Boundary: on the private-pension step where Guarantee Credit ends,
-   household net income, excluding the TV licence fee, does not fall. The
-   free TV licence for over-75s on Pension Credit is a genuine statutory
-   cliff, so it is excluded.
+   household net income, excluding the TV licence fee and Cold Weather
+   Payment, does not fall. The free TV licence for over-75s on Pension Credit
+   and Cold Weather Payment, which any Pension Credit award qualifies for
+   (SI 1988/1724 reg 1A(2)(a)), are genuine statutory cliffs, so they are
+   excluded.
 3. Schedule: over State Pension age the premium is a whole number (0, 1 or
    2) of weekly severe disability rates, equals severe_disability_premium
    and, for these households in 2026, the separately calculated Pension
@@ -141,6 +143,7 @@ def grid(families):
         for variable in [
             "household_net_income",
             "tv_licence",
+            "cold_weather_payment",
             "minimum_guarantee",
             "guarantee_credit",
             "housing_benefit_eligible",
@@ -176,7 +179,7 @@ def test_pension_age_applicable_amounts_cover_the_minimum_guarantee(families):
 @given(st.lists(standalone_family(), min_size=1, max_size=4))
 def test_net_income_does_not_fall_where_guarantee_credit_ends(families):
     g = grid(families)
-    net = g["household_net_income"] + g["tv_licence"]
+    net = g["household_net_income"] + g["tv_licence"] - g["cold_weather_payment"]
     step = np.diff(net, axis=1)
     gc = g["guarantee_credit"]
     ends = (gc[:, :-1] > 0) & (gc[:, 1:] <= 0)
