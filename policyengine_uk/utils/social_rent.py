@@ -83,6 +83,11 @@ def rent_after_size_criteria(benunit, period, parameters, rent, social, *, uc):
     liable = person("is_liable_for_household_rent", period)
     tenants = benunit.any(liable) | (benunit("share_of_household_rent", period) > 0)
     joint = household_total_over_families(benunit, 1, tenants) > 1
+    # Separate rent bills do not tell us how many rooms each family rents.
+    # Keep explicit joint tenancies on the whole-dwelling rules.
+    paying = social & (benunit("benunit_rent", period) > 0)
+    separate_bills = household_total_over_families(benunit, 1, paying) > 1
+    affected &= joint | ~separate_bills
     if uc:
         # Sch 4 para 35(4) apportions the full bill when someone outside
         # the listed persons is liable. Only 34 and 35(3) invoke 36.

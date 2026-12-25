@@ -274,3 +274,49 @@ def test_placement_with_one_joint_tenant(age):
     )
     # Both count the carer's room. Only the other tenant counts the child.
     check(data, [4800, 4800], [4128, 4800])
+
+
+@pytest.mark.parametrize("rent_input", ["personal_rent", "benunit_rent"])
+def test_separate_rents(rent_input):
+    check(two_tenants(2, rent_input), [4800, 4800], [4800, 4800])
+
+
+@pytest.mark.parametrize("year", [2015, 2019, 2024, 2026])
+@pytest.mark.parametrize("rent_input", [None, "personal_rent", "benunit_rent"])
+def test_drawn_shared_homes(year, rent_input):
+    rng = Random(3655 + year)
+    data = {"people": {}, "benunits": {}, "households": {}}
+    expected_hb = []
+    # 500 joint tenancies and 250 of each kind of separate bill per year.
+    for i in range(500 if rent_input is None else 250):
+        rooms = rng.randint(1, 7)
+        case = two_tenants(rooms, rent_input)
+        dwelling = case["households"]["home"]
+        dwelling["tenure_type"] = {
+            2026: rng.choice(["RENT_FROM_COUNCIL", "RENT_FROM_HA"])
+        }
+        country = rng.choice(["ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND"])
+        dwelling["country"] = {2026: country}
+        children = []
+        for j in range(rng.randrange(5)):
+            age, male = rng.randint(1, 15), rng.choice([True, False])
+            children.append((age, male))
+            add_person(
+                case,
+                f"child{j}",
+                age,
+                family=rng.choice(["family", "other"]),
+                male=male,
+            )
+        for group, items in case.items():
+            for name, facts in items.items():
+                data[group][f"{i}_{name}"] = {
+                    key: [f"{i}_{m}" for m in value]
+                    if key == "members"
+                    else {year: value[2026]}
+                    for key, value in facts.items()
+                }
+        spare = rooms - 2 - fewest_rooms(children)
+        cut = rent_input is None and country != "NORTHERN_IRELAND" and spare > 0
+        expected_hb.extend([4800 if not cut else 4128 if spare == 1 else 3600] * 2)
+    check(data, [4800] * len(expected_hb), expected_hb, year)
