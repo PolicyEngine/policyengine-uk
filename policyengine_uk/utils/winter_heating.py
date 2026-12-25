@@ -52,6 +52,8 @@ from policyengine_uk.utils.dates import (
     grid_month,
     yyyymmdd_to_grid_months,
 )
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 
 # The reported award behind each relevant-benefit receipt variable: the
 # member who reports it is the one the benefit is paid to.
@@ -167,8 +169,9 @@ def is_excluded_relevant_benefit_partner(
     The payment goes to the member a relevant benefit is paid to. Where it is
     paid to both (a joint award), or to neither of those who qualify, the
     model takes the claimant to be the member who reports the award paid to
-    them; failing that, the benefit-unit head; failing that, the elder. A
-    report of an award that is not paid does not count. The choice matters
+    them; failing that, the benefit-unit head; failing that, the elder. Where
+    both report it, the model takes the elder, or the head if they are the
+    same age. A report of an award that is not paid does not count. The choice matters
     beyond the couple: whether someone else in the household lives with an
     entitled person aged 80 or over depends on whom the couple's payment is
     made to (SI 2000/729 reg 2(2)(b); SI 2025/969 reg 3(5) and (6); SSI
@@ -189,8 +192,13 @@ def is_excluded_relevant_benefit_partner(
         default=3,
     )
     payee = couple_member & (
-        person.get_rank(
-            person.benunit, precedence * 1_000 - age, condition=couple_member
+        rank_members(
+            person,
+            period,
+            couple_member,
+            precedence,
+            -age,
+            *stated_heads(person, period),
         )
         == 0
     )
