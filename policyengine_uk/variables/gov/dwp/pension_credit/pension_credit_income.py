@@ -5,7 +5,11 @@ from policyengine_uk.utils.part_2_capital import (
 )
 from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
 from policyengine_uk.utils.single_precision import STEPS, exact_pence
-from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.utils.supplied_inputs import (
+    redefines,
+    replaces_definition,
+    stored_as_input,
+)
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_self_employment_deductions import (
     notional_deductions,
     pension_credit_self_employment_deductions,
@@ -133,17 +137,24 @@ def assessed_income(benunit, period, parameters):
     notional = person("pension_credit_self_employment_deductions", period)
     worked_out = notional_deductions(person, period, parameters)
     entered = exact_pence(notional)
-    if replaces_definition(person, pension_credit_self_employment_deductions, period):
-        # A caller or a reform sets the deduction, and it is used as it is.
-        # It can still be the ordinary amount, for someone who entered
-        # nothing: the stored number is then the same to its last digit.
-        calculated = (entered != np.rint(entered)) & (
-            notional == np.asarray(worked_out, dtype=np.float32)
-        )
+    # A caller or a reform can set the deduction, and it is used as it is. It
+    # can still be the ordinary amount for some people: the stored number is
+    # then the same to its last digit. A caller's whole pence stay whole.
+    same = notional == np.asarray(worked_out, dtype=np.float32)
+    if stored_as_input(person, "pension_credit_self_employment_deductions", period):
+        calculated = same & (entered != np.rint(entered))
+    elif redefines(person, pension_credit_self_employment_deductions, period):
+        calculated = same
     else:
         calculated = close(notional, worked_out)
     notional = where(calculated, 100 * worked_out, entered)
-    fraction = ~calculated & (notional != np.rint(notional)) & is_claimant_or_partner
+    # The deduction is worked out exactly from whole pence only.
+    exact_sources = np.ones(person.count, dtype=bool)
+    for source in ("self_employment_income", "married_couples_allowance_deduction"):
+        pence = exact_pence(person(source, period))
+        exact_sources = exact_sources & (pence == np.rint(pence))
+    fraction = where(calculated, ~exact_sources, notional != np.rint(notional))
+    fraction = fraction & is_claimant_or_partner
     known = known & ~benunit.any(fraction)
 
     deductions = (

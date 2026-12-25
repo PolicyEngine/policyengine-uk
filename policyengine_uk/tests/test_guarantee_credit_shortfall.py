@@ -533,3 +533,56 @@ def test_a_reformed_taper_ends_savings_credit_where_it_says(income, credit):
     award = simulation.calculate("savings_credit", 2024)[0]
     assert award == pytest.approx(credit, abs=1e-6)
     assert (award > 0) == (credit > 0)
+
+
+class no_deduction_in_scotland(Reform):
+    def apply(self):
+        ordinary = self.get_variable("pension_credit_self_employment_deductions")
+
+        class pension_credit_self_employment_deductions(Variable):
+            value_type = float
+            entity = Person
+            label = "Notional deductions"
+            definition_period = YEAR
+
+            def formula(person, period, parameters):
+                amount = ordinary.formulas["0001-01-01"](person, period, parameters)
+                return amount * ~person("pays_scottish_income_tax", period)
+
+        self.update_variable(pension_credit_self_employment_deductions)
+
+
+@pytest.mark.parametrize("reform", [None, no_deduction_in_scotland])
+def test_a_reform_for_others_leaves_a_tiny_award(reform):
+    """The deduction is 179.40 + 29% x 8,430.69 = 2,624.3001, too large for a
+    32-bit number to hold its last digit. Income is 21,000.69 + 2,099.81 -
+    2,624.3001 - 520 = 19,956.1999, 0.0001 under 15,956.20 + 4,000."""
+    people, family, home = trading_couple(
+        Fraction("21000.69"), Fraction("2099.81"), False
+    )
+    family["additional_minimum_guarantee"] = 4_000
+    home["savings"] = 0
+    simulation = simulate([(people, family, home)], 2023, reform=reform)
+    credit = simulation.calculate("guarantee_credit", 2023)[0]
+    assert credit == pytest.approx(0.0001, abs=1e-6)
+    assert credit > 0
+
+
+def test_half_pennies_of_profit_leave_no_trace():
+    """12,717.665 + 16,475.235 = 29,192.90 of profit, with notional tax at 20%
+    over two allowances of 12,570 and no contributions at 75: 80% x 29,192.90 +
+    5,028 - 520 = 27,862.32, which the guarantee is set to."""
+    people = [
+        {
+            "age": 75,
+            "self_employment_income": profit,
+            "would_claim_marriage_allowance": False,
+        }
+        for profit in (12_717.665, 16_475.235)
+    ]
+    income = Fraction("0.8") * Fraction("29192.90") + 5_028 - 520
+    assert income == Fraction("27862.32")
+    guarantee = {"minimum_guarantee": 27_862.32}
+    simulation = simulate([(people, guarantee, {})], 2023)
+    assert simulation.calculate("guarantee_credit", 2023)[0] == 0
+    assert simulation.calculate("is_guarantee_credit_eligible", 2023)[0]
