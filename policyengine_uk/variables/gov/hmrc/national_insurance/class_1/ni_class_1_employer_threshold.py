@@ -16,15 +16,4 @@ class ni_class_1_employer_threshold(Variable):
 
     def formula(person, period, parameters):
         class_1 = parameters(period).gov.hmrc.national_insurance.class_1
-        thresholds = class_1.thresholds
-        # Sections 1(1)(c) and 6(1)(d) allow alternative elections.
-        # Assume the employer chooses the most favourable available rate.
-        veteran = person("claims_veteran_employer_ni_relief", period)
-        site = person("claims_special_tax_site_employer_ni_relief", period)
-        return max_(
-            secondary_class_1_threshold(person, period, class_1),
-            max_(
-                veteran * thresholds.veteran_upper_secondary_threshold,
-                site * thresholds.special_tax_site_upper_secondary_threshold,
-            ),
-        )
+        return secondary_class_1_threshold(person, period, class_1)

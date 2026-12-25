@@ -4,18 +4,21 @@ import pytest
 
 from policyengine_uk import Simulation
 
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
 VETERAN = "claims_veteran_employer_ni_relief"
 SITE = "claims_special_tax_site_employer_ni_relief"
 
 
-def job(year=2025, pay=30_000, age=35, **inputs):
+def job(year=2025, pay=30_000, age=35, reform=None, **inputs):
     person = {"age": age, "employment_income": pay, **inputs}
     return Simulation(
+        reform=reform,
         situation={
             "people": {"worker": {key: {year: value} for key, value in person.items()}},
             "benunits": {"unit": {"members": ["worker"]}},
             "households": {"home": {"members": ["worker"], "region": {year: "LONDON"}}},
-        }
+        },
     )
 
 
@@ -38,6 +41,9 @@ def test_no_claim():
 def test_annual_limit(claim, limit, extra):
     sim = job(pay=limit + extra, **{claim: True})
     assert sim.calculate("ni_class_1_employer", 2025)[0] == pytest.approx(0.15 * extra)
+    assert sim.calculate("adjusted_employer_cost", 2025)[0] == pytest.approx(
+        limit + 1.15 * extra, abs=0.005
+    )
 
 
 @pytest.mark.parametrize(
@@ -100,3 +106,81 @@ def test_after_last_possible_site_claim():
     sim = job(2038, pay=25_000, **{SITE: True})
     # Even a job begun on 30 September 2034 has exhausted its three years.
     assert sim.calculate("ni_class_1_employer_threshold", 2038)[0] < 25_000
+
+
+@pytest.mark.parametrize(
+    "claims,cost", [({}, 33_750), ({VETERAN: True}, 30_000), ({SITE: True}, 30_750)]
+)
+def test_reported_cost(claims, cost):
+    sim = job(**claims)
+    for variable in ("employer_cost", "adjusted_employer_cost"):
+        assert sim.calculate(variable, 2025)[0] == cost
+
+
+@pytest.mark.parametrize(
+    "claims,parameter,value,cost,limit,rate",
+    [
+        ({}, "employer_scale[1].rate", 0.16, 33_750, 5_000, 0.16),
+        ({VETERAN: True}, "employer_scale[1].rate", 0.16, 30_000, 50_270, 0.16),
+        ({SITE: True}, "employer_scale[1].rate", 0.16, 30_750, 25_000, 0.16),
+        (
+            {SITE: True, VETERAN: True},
+            "employer_scale[1].rate",
+            0.16,
+            30_000,
+            50_270,
+            0.16,
+        ),
+        (
+            {VETERAN: True},
+            "thresholds.veteran_upper_secondary_threshold",
+            0,
+            30_000,
+            5_000,
+            0.15,
+        ),
+        (
+            {SITE: True},
+            "thresholds.special_tax_site_upper_secondary_threshold",
+            28_000,
+            30_750,
+            28_000,
+            0.15,
+        ),
+    ],
+)
+def test_fixed_cost(claims, parameter, value, cost, limit, rate):
+    reform = {f"gov.hmrc.national_insurance.class_1.{parameter}": {"2026": value}}
+    sim = job(2026, reform=reform, **claims)
+    # Solve pay + rate * max(pay - limit, 0) = baseline cost.
+    pay = min(cost, (cost + rate * limit) / (1 + rate))
+    for variable, expected in {
+        "employment_income": pay,
+        "employer_ni_fixed_employer_cost_change": pay - 30_000,
+        "ni_class_1_employer": cost - pay,
+        "baseline_employer_cost": cost,
+        "adjusted_employer_cost": cost,
+        "employer_cost": cost,
+        "ni_class_1_employee": (pay - 241.73 * 52) * 0.08,
+    }.items():
+        assert sim.calculate(variable, 2026)[0] == pytest.approx(expected, abs=0.005), (
+            variable
+        )
+
+
+def test_site_cap_crossing():
+    sim = job(
+        2029,
+        pay=24_000,
+        pension_contributions_via_salary_sacrifice=5_000,
+        employer_pension_contributions=5_000,
+        reform={
+            "gov.contrib.behavioral_responses.salary_sacrifice_broad_base_haircut_rate": {
+                "2029": 0
+            }
+        },
+        **{SITE: True},
+    )
+    # £3,000 above the cap takes NIC earnings to £27,000.
+    assert sim.calculate("salary_sacrifice_pension_ni_employer", 2029)[0] == 300
+    assert sim.calculate("adjusted_employer_cost", 2029)[0] == 29_300
