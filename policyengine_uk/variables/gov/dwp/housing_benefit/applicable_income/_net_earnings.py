@@ -1,4 +1,9 @@
+from functools import wraps
+
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    person_variable_with_inputs,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -6,6 +11,51 @@ HB_STATUTORY_PAY = [
     "statutory_maternity_pay",
     "statutory_paternity_pay",
 ]
+
+
+def without_excluded_basic_income(*, ctr=False):
+    """Price both the tax deduction and net earnings on the same inputs.
+
+    Remove the payment before allocating tax between wages, counted income
+    and disregarded sources. Keep supplied tax and payroll reports intact.
+    """
+
+    def decorate(assessment):
+        @wraps(assessment)
+        def evaluate(benunit, period, parameters, *args):
+            bi = parameters(period).gov.contrib.ubi_center.basic_income
+            switches = bi.interactions
+            if (
+                switches.include_in_means_tests
+                or not switches.include_in_taxable_income
+            ):
+                return assessment(benunit, period, parameters, *args)
+
+            amount = benunit.members("basic_income", period)
+            if not amount.any():
+                return assessment(benunit, period, parameters, *args)
+            retained = np.zeros_like(amount)
+            if ctr:
+                # Scotland and Wales assess working-age claims separately.
+                devolved = benunit("council_tax_reduction_devolved_working_age", period)
+                retained = where(benunit.project(devolved), amount, 0)
+                if np.array_equal(amount, retained):
+                    return assessment(benunit, period, parameters, *args)
+
+            def adjusted(person, period):
+                # This callback runs inside the original formula. Keep its
+                # calculation stack so enum inputs stay encoded (Simulation.calculate).
+                person.simulation.tracer = benunit.simulation.tracer
+                units = person.simulation.populations["benunit"]
+                return assessment(units, period, parameters, *args)
+
+            return person_variable_with_inputs(
+                benunit.simulation, period, {"basic_income": retained}, adjusted
+            )
+
+        return evaluate
+
+    return decorate
 
 
 def _legacy_payroll_report(
