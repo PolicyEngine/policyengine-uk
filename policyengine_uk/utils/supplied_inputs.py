@@ -111,7 +111,6 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "extended_childcare_entitlement_total_per_child",
         "gas_consumption_kwh",
         "guarantee_credit",
-        "has_council_tax_disabled_band_reduction",
         "housing_benefit_applicable_income",
         "housing_benefit_applicable_income_childcare_element",
         "housing_benefit_applicable_income_disregard",
