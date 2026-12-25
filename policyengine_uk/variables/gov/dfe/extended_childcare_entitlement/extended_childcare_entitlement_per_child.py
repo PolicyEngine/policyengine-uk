@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dfe.extended_childcare_entitlement.extended_childcare_entitlement_term_share import (
+    apply_foster_start,
+)
 from policyengine_uk.utils.childcare import (
     childcare_term_value,
     uses_legacy_childcare_inputs,
@@ -45,7 +48,8 @@ class extended_childcare_entitlement_per_child(Variable):
 
     def formula(person, period, parameters):
         if not uses_legacy_childcare_inputs(person, period):
-            return childcare_term_value(person, period, parameters, "extended")
+            value = childcare_term_value(person, period, parameters, "extended")
+            return apply_foster_start(value, person, period, parameters)
         # Opaque annual inputs retain the complete original valuation route.
         total_value = person("extended_childcare_entitlement_total_per_child", period)
 
@@ -66,6 +70,7 @@ class extended_childcare_entitlement_per_child(Variable):
         # starts school are already out of both the total and the universal
         # hours: a child starting school is years past the minimum age.
         term_share = person("extended_childcare_entitlement_term_share", period)
+        term_share = apply_foster_start(term_share, person, period, parameters)
         universal = person("universal_childcare_entitlement", period)
         targeted = person("targeted_childcare_entitlement", period)
         claims_universal = person.benunit("would_claim_universal_childcare", period)
