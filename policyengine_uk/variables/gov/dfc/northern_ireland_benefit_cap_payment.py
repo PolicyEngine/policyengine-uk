@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_unit import has_sixteen_year_old_dependant
 
 
 class northern_ireland_benefit_cap_payment(Variable):
@@ -52,20 +51,26 @@ class northern_ireland_benefit_cap_payment(Variable):
         # Housing Benefit: a child or young person who normally lives with the
         # person, placed there or not (SR 2016/178 regulation 3(2); HB Regs
         # 2006 reg. 20(1)).
+        # A person on Income Support, income-based Jobseeker's Allowance or
+        # Employment and Support Allowance, or Universal Credit of their own
+        # is not a young person (regulation 3(1); HB Regs 2006 reg. 19(2)).
         person = benunit.members
+        age = person("age", period)
+        own_benefits = person("receives_benefits_in_own_right", period)
+        sixteen_year_old = (
+            (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
+        )
+        child = person("is_child_or_qualifying_young_person_for_child_benefit", period)
         has_housing_benefit_child = benunit.any(
-            person("is_child_or_qualifying_young_person_for_child_benefit", period)
-        ) | has_sixteen_year_old_dependant(benunit, period)
+            (child | sixteen_year_old) & ~((age >= 16) & own_benefits)
+        )
         # Nobody is responsible under Universal Credit for a child the local
         # authority looks after (SR 2025/60 regulation 18(6)(b)).
-        age = person("age", period)
         has_universal_credit_sixteen_year_old = benunit.any(
-            (age >= 16)
-            & (age < 17)
-            & ~person("is_claimant_or_partner", period)
+            sixteen_year_old
             & ~person("is_uc_assessed_claimant", period)
             & ~person("is_looked_after_by_local_authority", period)
-            & ~person("receives_benefits_in_own_right", period)
+            & ~own_benefits
         )
         has_universal_credit_child = (
             benunit(

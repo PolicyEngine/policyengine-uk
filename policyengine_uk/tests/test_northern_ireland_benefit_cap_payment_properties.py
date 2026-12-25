@@ -119,6 +119,7 @@ def test_universal_credit_payment_and_totals(year, payment):
         "household_benefits",
         "gov_spending",
         "hbai_benefits",
+        "pre_budget_change_household_benefits",
         "household_net_income",
         "hbai_household_net_income",
     ]:
@@ -166,6 +167,21 @@ def test_a_placed_child_brings_the_housing_benefit_payment():
     payment = simulation.calculate(PAYMENT, 2023)
     np.testing.assert_allclose(payment[:5], reduction[:5], atol=0.01)
     assert payment[5] == 0
+
+
+def test_a_child_with_benefits_of_their_own_brings_no_payment():
+    """SR 2016/178 reg. 3(1) and HB Regs 2006 reg. 19(2): a person of 16 or
+    over on Income Support or Universal Credit isn't a young person."""
+    units = [dict(adults=[35], children=[16], rent=30_000, uc=False)] * 2
+    inputs = situation(2023, units)
+    inputs["people"]["c0_0"]["receives_benefits_in_own_right"] = {2023: True}
+    simulation = Simulation(situation=inputs)
+    assert (
+        simulation.calculate("housing_benefit_benefit_cap_reduction", 2023) > 0
+    ).all()
+    payment = simulation.calculate(PAYMENT, 2023)
+    assert payment[0] == 0
+    assert payment[1] > 0
 
 
 def test_payment_ends_after_2027_28():
