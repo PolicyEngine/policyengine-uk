@@ -332,9 +332,9 @@
     personal_pension_contributions: [5_970, 5_970]
     care_hours: [40, 40]
   output:
-    # PAYE 20% × (14,000 - 12,570) = 286. Class 1 ≈ 8% × 1,430 = 114.40.
-    # (14,000 - 286 - 114.40 - 5,970 / 2) / 52 = £204.12 after dropping fractions of a penny.
-    carers_allowance_earnings: [10_614.60, 10_614.60]
+    # PAYE 20% × (14,000 - 12,570) = 286. Monthly NI = 8% × (14,000 - 12,569.96) / 12 → £9.53.
+    # (14,000 - 286 - 12 × 9.53 - 5,970 / 2) / 52 = £204.12 after dropping fractions of a penny.
+    carers_allowance_earnings: [10_614.64, 10_614.64]
     carers_allowance: [0, 0]
 
 - name: Case 22, higher Welsh PAYE brings the carer under £204 a week.
@@ -348,9 +348,9 @@
     care_hours: 40
     gov.hmrc.income_tax.rates.wales.basic: 0.11
   output:
-    # PAYE 21% × (14,000 - 12,570) = 300.30. Class 1 ≈ 8% × 1,430 = 114.40.
-    # (14,000 - 300.30 - 114.40 - 5,970 / 2) / 52 = £203.85.
-    carers_allowance_earnings: 10_600.30
+    # PAYE 21% × (14,000 - 12,570) = 300.30. Monthly NI = 8% × (14,000 - 12,569.96) / 12 → £9.53.
+    # (14,000 - 300.30 - 12 × 9.53 - 5,970 / 2) / 52 = £203.85.
+    carers_allowance_earnings: 10_600.34
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance: 86.45 * 52
 
