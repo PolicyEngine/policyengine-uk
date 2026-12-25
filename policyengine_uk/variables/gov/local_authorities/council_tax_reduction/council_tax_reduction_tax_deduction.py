@@ -25,6 +25,10 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     pensioner_assessments,
     pensioner_income_tax_inputs,
     tax_and_reliefs,
+    tax_less_charges_left_out,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
+    oxford_working_age_scheme,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
@@ -37,15 +41,18 @@ from policyengine_uk.variables.household.demographic.country import Country
 
 
 def _oxford_payroll_report(benunit, period, parameters, oxford, members):
-    """Payroll deductions for Oxford's working-age calculation before Appendix 3."""
+    """Payroll deductions for Oxford's working-age income under paragraphs 14
+    to 27: every assessed applicant before Appendix 3, and one without an award
+    of Universal Credit since."""
     person = benunit.members
     reported, use_report = uc_payroll_report(person, period, parameters)
     use_report &= members & benunit.project(oxford)
     if not use_report.any():
         return reported, use_report
 
-    # Oxford counts UC alongside wages. Keep the same deduction when the
-    # taper exhausts the award or the family takes Tax-Free Childcare instead.
+    # Oxford takes the income tax on pay off earnings (para 18), and an award
+    # of UC rests on the reported tax. Keep the same deduction when the taper
+    # exhausts the award or the family takes Tax-Free Childcare instead.
     maximum = benunit("uc_maximum_amount", period)
     tapered_to_nil = (maximum > benunit("uc_unearned_income", period)) & (
         benunit("uc_income_reduction", period) >= maximum
@@ -58,8 +65,13 @@ def _oxford_payroll_report(benunit, period, parameters, oxford, members):
             | benunit("forgoes_universal_credit_for_tax_free_childcare", period)
         )
     )
+    # Under Appendix 3 an applicant with an award has DWP's net earnings
+    # instead, which already use the report.
+    award_before_appendix_3 = applicant_has_universal_credit(
+        benunit, period
+    ) & uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
     use_report &= person("is_uc_assessed_claimant", period) & benunit.project(
-        applicant_has_universal_credit(benunit, period) | assessed_without_award
+        award_before_appendix_3 | assessed_without_award
     )
 
     # Limit each report before combining the applicant's and partner's income.
@@ -106,8 +118,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "but no trade, or T(E, S, U) otherwise. Setting U, or a disregarded "
         "pension, to nil keeps the income-tested reliefs of T(E) or T(E, S), "
         "so it cannot create a relief. The tax on earnings and on other "
-        "income together cannot exceed T, which a supplied amount can set "
-        "below the calculated tax. T(E, U) or T(E, S, U) is the tax on other income "
+        "income together cannot exceed T less the Step 7 charges that the "
+        "wages do not bring in; a supplied T can be below the calculated tax. "
+        "T(E, U) or T(E, S, U) is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -163,11 +176,11 @@ class council_tax_reduction_tax_deduction(Variable):
         "(rent_a_room_income_tax_without_earnings). Without an award, the "
         "working-age schemes leave out the share of that tax attributable "
         "to disregarded non-dependant payments. That share is bounded "
-        "between zero and one even for signed payments. Before Appendix 3, "
-        "Oxford counts the Universal Credit award alongside wages and "
-        "uses qualifying payroll reports even where the earnings taper "
-        "reduces Universal Credit to nil or the family takes Tax-Free "
-        "Childcare instead. Each report replaces the tax on that person's "
+        "between zero and one even for signed payments. For a working-age "
+        "Oxford family assessed for Universal Credit, the formula uses "
+        "qualifying payroll reports where the earnings taper reduces "
+        "Universal Credit to nil or the family takes Tax-Free Childcare "
+        "instead, and before Appendix 3 also where there is an award. Each report replaces the tax on that person's "
         "pay and employment benefits in kind, up to the pay left after "
         "Class 1 and Oxford's pension deduction. " + DECISION
     )
@@ -240,7 +253,7 @@ class council_tax_reduction_tax_deduction(Variable):
             )
             estimated = person("legacy_means_test_deducted_income_tax", period)
             payroll = 0
-            oxford = uses_pre_appendix_3_oxford_ctr(benunit, period, parameters)
+            oxford = oxford_working_age_scheme(benunit, period)
             if oxford.any():
                 reported, use_report = _oxford_payroll_report(
                     benunit, period, parameters, oxford, members
@@ -370,9 +383,15 @@ class council_tax_reduction_tax_deduction(Variable):
                         earnings_sources(parameters, period, assessment),
                         np.zeros(person.count),
                     )
-                    _, _, reliefs = calculated_tax(
+                    _, available, reliefs = calculated_tax(
                         person, period, earnings, tax_and_reliefs
                     )
+
+                    def tax_payable(people, period, available=available):
+                        # The tax on other counted income stops at the tax
+                        # available, so compare the pension on the same basis.
+                        return min_(people(PRE_CHARGE_TAX, period), available)
+
                     inputs = pensioner_income_tax_inputs(
                         person, period, parameters, counted, assessment, reliefs
                     )
@@ -382,6 +401,7 @@ class council_tax_reduction_tax_deduction(Variable):
                         inputs,
                         {"private_pension_income": disregarded},
                         deductible,
+                        tax_payable,
                     )
                     tax_on_other_counted_income -= min_(
                         tax_on_other_counted_income,
@@ -395,15 +415,24 @@ class council_tax_reduction_tax_deduction(Variable):
             england_and_wales_notional = total(
                 person("pension_credit_self_employment_deductions", period)
             )
+            # A supplied assessment can disagree with the calculated one. The
+            # schemes disregard tax payable, so never deduct more than that.
+            income_tax_payable = tax_on_employed_earnings + tax_on_other_counted_income
+            income_tax_payable = min_(
+                income_tax_payable,
+                tax_less_charges_left_out(
+                    benunit,
+                    period,
+                    parameters,
+                    members,
+                    tax,
+                    income_tax_payable * pensioner_scheme,
+                ),
+            )
         else:
-            tax_on_other_counted_income = zeros
+            income_tax_payable = zeros
             england_and_wales_notional = zeros
         notional = where(scotland, scottish_notional, england_and_wales_notional)
-        # A supplied assessment can disagree with the calculated one. The
-        # schemes disregard tax payable, so never deduct more than that.
-        income_tax_payable = min_(
-            tax_on_employed_earnings + tax_on_other_counted_income, max_(0, tax)
-        )
         pensioner_deduction = income_tax_payable + notional + class_1
 
         return select(
