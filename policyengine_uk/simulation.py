@@ -1226,7 +1226,7 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
-        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+        if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE, "benunit_rent"):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
             holder = self.get_holder(variable)

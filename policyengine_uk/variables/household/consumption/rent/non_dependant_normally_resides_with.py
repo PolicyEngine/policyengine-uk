@@ -318,13 +318,16 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # has been multiplied by the claimant's payment.
     claim, family, complete, weights = _hb_rent_weights(benunit, period, tenant_family)
 
+    # Hosts who pay nothing between them keep the split without payments.
+    unsplit_claim, unsplit_family, _, _ = direct_rent_weights(benunit, period)
+
     def payment_share(amounts, fraction, occupiers):
         total = household_total_over_families(benunit, family, occupiers)
         known = complete & (total > 0)
         return (
             amounts,
-            where(known, claim * occupiers, fraction * claim),
-            where(known, total, max_(family, 1)),
+            where(known, claim * occupiers, fraction * unsplit_claim),
+            where(known, total, max_(unsplit_family, 1)),
         )
 
     parts = [payment_share(*part) for part in parts]

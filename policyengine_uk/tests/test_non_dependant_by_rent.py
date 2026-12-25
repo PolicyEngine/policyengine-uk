@@ -3,7 +3,13 @@
 import numpy as np
 import pytest
 
-from policyengine_uk.tests.test_claimant_rent import YEAR, shared_home
+from policyengine_uk.tests.test_claimant_rent import YEAR, property_system, shared_home
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_property_system():
+    yield
+    property_system.cache_clear()
 
 
 def home(rents, *, age=40, personal=False, lodging=0):
