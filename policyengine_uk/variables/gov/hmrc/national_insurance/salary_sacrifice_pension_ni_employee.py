@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import employee_additional_rate
+from policyengine_uk.utils.employee_ni import (
+    director_paydays,
+    employee_additional_rate,
+    full_year_director_schedule,
+)
 
 
 class salary_sacrifice_pension_ni_employee(Variable):
@@ -50,17 +54,20 @@ class salary_sacrifice_pension_ni_employee(Variable):
                 monthly_charge += rate_change * (
                     max_(earnings - limit, 0) - max_(earnings - excess - limit, 0)
                 )
-            directors = class_1.directors.full_year_category_a_2022_23
-            if directors.in_effect:
-                annual_earnings = person("ni_class_1_income", period)
-                annual_excess = person("salary_sacrifice_pension_ni_excess", period)
-                annual_charge = directors.employee_scale.calc(
-                    annual_earnings
-                ) - directors.employee_scale.calc(annual_earnings - annual_excess)
-                monthly_charge = where(
-                    person("is_full_year_category_a_director", period),
-                    annual_charge / MONTHS_IN_YEAR,
-                    monthly_charge,
-                )
             charge += person("ni_class_1_primary_liable", month) * monthly_charge
-        return charge
+        directors = full_year_director_schedule(
+            parameters(period).gov.hmrc.national_insurance.class_1
+        )
+        if directors is None:
+            return charge
+        # A director has one charge for the year. Select it after the ordinary
+        # sums, so that neither changes the other's precision.
+        share = director_paydays(person, period) / MONTHS_IN_YEAR
+        earnings = person("ni_class_1_income", period) * share
+        excess = person("salary_sacrifice_pension_ni_excess", period) * share
+        scale = directors.employee_scale
+        return where(
+            person("is_full_year_category_a_director", period),
+            scale.calc(earnings) - scale.calc(earnings - excess),
+            charge,
+        )
