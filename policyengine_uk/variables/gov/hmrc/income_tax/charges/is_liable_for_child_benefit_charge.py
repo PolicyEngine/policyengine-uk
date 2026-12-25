@@ -17,7 +17,9 @@ class is_liable_for_child_benefit_charge(Variable):
         "claimant, or a couple neither of whom is flagged as a parent, anyone "
         "else aged 20 or over in the benefit unit counts too, because the "
         "inference can take a much younger partner for the claimant's child, "
-        "or a grandparent for a partner. Supplying is_claimant_or_partner "
+        "or a grandparent for a partner. Beside "
+        "such a couple, someone at least 20 years younger than both is taken "
+        "for their child and is not charged. Supplying is_claimant_or_partner "
         "settles who counts. "
         "Between equal incomes the person entitled to Child Benefit is charged, "
         "because their partner is charged only for an income that exceeds "
@@ -43,8 +45,15 @@ class is_liable_for_child_benefit_charge(Variable):
             no_parent = ~person.benunit.any(
                 can_be_charged & person("is_parent", period)
             )
+            # Someone this much younger than both of the couple is presumed to be
+            # their child, as is_claimant_or_partner presumes.
+            presumed_child = parameters(
+                period
+            ).household.demographic.benefit_unit.presumed_child
+            youngest = person.benunit.min(where(can_be_charged, age, np.inf))
+            not_their_child = youngest - age < presumed_child.minimum_age_gap_at_any_age
             can_be_charged = can_be_charged | (
-                (one_claimant | no_parent) & (age >= age_limit)
+                (one_claimant | (no_parent & not_their_child)) & (age >= age_limit)
             )
         # A unit with no such person: those aged 20 or over, such as where only
         # another household's claimants are supplied, or else anyone, such as a

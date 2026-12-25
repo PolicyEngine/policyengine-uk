@@ -304,6 +304,15 @@ def test_any_adult_can_be_charged_when_nobody_is_flagged_as_a_parent():
         assert result["CB_HITC"].tolist() == [0, 0, 1_406, 0]
 
 
+def test_a_couples_grown_up_child_is_not_charged_without_flags():
+    """The member of 22 is over 20 years younger than both of the couple, 45 and
+    43, so is taken for their child."""
+    pay = ((45, 20_000), (43, 10_000), (22, 90_000))
+    family = [dict(age=age, employment_income=amount) for age, amount in pay]
+    result, _ = simulate(2026, [("LONDON", [[*family, {"age": 5}]])], ["CB_HITC"])
+    assert result["CB_HITC"].tolist() == [0, 0, 0, 0]
+
+
 def test_a_reform_to_the_threshold_reads_the_parent():
     """With the taper from £20,000 to £40,000, £30,000 is charged 50%: £703."""
     band = "gov.hmrc.income_tax.charges.CB_HITC.phase_out_"
