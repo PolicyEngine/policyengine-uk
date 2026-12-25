@@ -336,6 +336,14 @@ def tree_under(reform):
     ).tax_benefit_system.parameters
 
 
+@pytest.fixture(scope="module", autouse=True)
+def release_trees():
+    # Drop the cached parameter trees once this module's tests are done,
+    # instead of keeping them for the rest of the test process.
+    yield
+    tree_under.cache_clear()
+
+
 def projected_households(reform, year, weights=WEIGHTS["weights of 600 and 400"]):
     projected = extend_single_year_dataset(
         whole_uk_dataset(weights, year), tree_under(reform)

@@ -20,8 +20,8 @@ start: the index is 1 in the reform's first year, as for a series without the
 setting. A reform that starts later, in the first growth year, doesn't.
 
 The two `uk_totals` series combine a column's growth with population growth,
-each as its own index has it: no growth up to the year in which that index is
-1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
+each as its own index has it: no growth up to the year in which that index
+is 1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
 population joins it from 2021. An input carried forward by the indices then
 keeps step with the household amounts and weights it sums, from any year and
 under any reform of the growth rates. Setting the level of an index itself,
@@ -42,12 +42,13 @@ weights in the data: weights set in a simulation do not change the totals of the
 projected years, which are stored when the data are loaded.
 
 Index levels are rounded to five decimals, so the ratio of two later levels
-can differ from the listed growth by up to about 2 parts in 100,000. An input
-supplied for one year and read in a later one grows by that ratio. A property
-value that close to a price limit can land on the other side of it, and the
-tax bill then moves by the whole step at that limit. Dataset
-projection multiplies by the growth rates themselves. The exception is
-residential property, which reads the `obr.house_prices` index.
+can differ from the listed growth: from 2022 to 2032, by up to about 3 parts
+in 100,000, and over longer spans by more. An input supplied for one year and
+read in a later one grows by that ratio. A property value that close to a
+price limit can land on the other side of it, and the tax bill then moves by
+the whole step at that limit. Dataset projection multiplies by the growth
+rates themselves. The exception is residential property, which reads the
+`obr.house_prices` index.
 
 The dedicated `capital_gains` growth/index paths copy GDP per capita by
 default. A simulation can instead supply a versioned aggregate gains
