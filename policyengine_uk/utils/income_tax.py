@@ -298,7 +298,7 @@ def personal_reliefs_for_income_tax(
 
 def step_2_reliefs(person, period):
     # Trade loss relief is already deducted in net income.
-    return add(person, period, ["charitable_investment_gifts", "other_deductions"])
+    return add(person, period, ["relievable_investment_gifts", "other_deductions"])
 
 
 def non_pension_reliefs_at_step_3(person, period):
@@ -379,7 +379,7 @@ def income_after_trade_losses(person, period):
 
 def investment_gift_relief(person, period, parameters, income=None):
     """ITA 2007 s.25(4): only income left after employee relief is available."""
-    gifts = person("charitable_investment_gifts", period)
+    gifts = person("relievable_investment_gifts", period)
     if not np.any(gifts):
         return gifts
     if income is None:

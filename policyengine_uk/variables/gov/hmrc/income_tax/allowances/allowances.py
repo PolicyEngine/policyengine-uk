@@ -14,7 +14,7 @@ class allowances(Variable):
         "personal_allowance",
         "blind_persons_allowance",
         "covenanted_payments",
-        "charitable_investment_gifts",
+        "relievable_investment_gifts",
         "other_deductions",
         "pension_contributions_relief",
     ]

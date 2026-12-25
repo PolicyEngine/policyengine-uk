@@ -153,3 +153,17 @@ def test_child_income_excluded_from_charge_and_opt_out(
     )
     assert simulation.calculate("child_benefit", 2026)[0] == 1_200
     assert simulation.calculate("CB_HITC", 2026).tolist() == [charge, 0, 0]
+
+
+@pytest.mark.parametrize("supplied", [False, True])
+@pytest.mark.parametrize("gift", [-10_000, 0, 10_000])
+def test_negative_gift_is_nil(household, supplied, gift):
+    relief = max(0, gift)
+    ani = 100_000 - relief
+    inputs = {"adjusted_net_income": ani} if supplied else {}
+    value = household(100_000, gift, **inputs)
+    assert value("adjusted_net_income") == ani
+    assert value("personal_allowance") == 12_570
+    assert value("net_income") == 100_000
+    assert value("allowances") == 12_570 + relief
+    assert value("income_tax") == pytest.approx(27_432 - 0.4 * relief)
