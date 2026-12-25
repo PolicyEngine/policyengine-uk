@@ -22,6 +22,17 @@ def after_afip(person, period, annual, care=0, *, pip=False):
     deduction = where(person("afip_already_adjusted", period), 0, deduction)
     if pip:
         deduction = where(can_claim_pip(person, period), deduction, 0)
+    elif period.start.year >= 2025:
+        # Scottish Adult DLA uses legacy categories. Transfers finished in
+        # December 2025. Preserve main’s unadjusted amount in the mixed year.
+        adult_scot = (person.household("country", period) == Country.SCOTLAND) & (
+            person("age", period) >= 18
+        )
+        if period.start.year == 2025:
+            deduction = where(adult_scot, 0, deduction)
+        else:
+            # SSI 2025/3 reg 5(b) excludes entitlement, even for partial AFIP.
+            annual = where(adult_scot & (afip(person, period) > 0), 0, annual)
     balance = annual - deduction
     return where((deduction > 0) & (balance < HALF_PENNY), 0, balance)
 

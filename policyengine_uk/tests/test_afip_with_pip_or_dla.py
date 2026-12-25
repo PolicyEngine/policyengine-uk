@@ -121,6 +121,13 @@ def test_afip_payment_history(adjusted, award, total):
     assert get(total) == pytest.approx(standard if adjusted else 0)
 
 
+@pytest.mark.parametrize("year,expected", [(2025, (110.40 + 77.05) * 52), (2026, 0)])
+def test_scottish_adult_dla_transfer(year, expected):
+    get = payments("SCOTLAND", 62, year, **{AFIP: 100}, **DLA)
+    assert get("dla") == pytest.approx(expected)
+    assert bool(get("receives_highest_dla_sc")) == (year == 2025)
+
+
 @pytest.mark.parametrize("year", [2015, 2016])
 def test_northern_ireland_pip_commencement(year):
     get = payments(
