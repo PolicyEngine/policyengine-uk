@@ -55,9 +55,13 @@ def stated_carer_benefit(person, period):
         supplied = supplied_input(person, name, period)
         if supplied is not None:
             stated = stated | (supplied > 0)
-    # Before the couple limit: where both report one, the model's pick between
-    # them doesn't cancel the other's report.
-    return stated & unlimited_carer_benefit_entitlement(person, period)
+    stated = stated & unlimited_carer_benefit_entitlement(person, period)
+    # Where only one partner states one but the couple limit gives it to the
+    # other, whose award is larger, the statement doesn't hold. Where both do,
+    # the limit's pick between them doesn't cancel either.
+    partner = person("is_claimant_or_partner", period)
+    both = person.benunit.sum(stated & partner) >= 2
+    return stated & (both | person("is_entitled_to_carer_benefit", period))
 
 
 def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):

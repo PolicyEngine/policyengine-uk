@@ -460,15 +460,17 @@ def test_where_both_report_the_allowance_the_one_who_can_holds_it(ages):
         assert result["uc_carer_element"] == pytest.approx(2_512.08, abs=0.01)
 
 
-def test_a_marginal_rise_does_not_move_it_in_the_taper_year():
-    """2030-31, when the allowance starts to taper with pay. A rise for the one
-    who reports it doesn't bring the other the element."""
+def test_a_partner_whom_the_model_pays_the_allowance_keeps_the_element():
+    """2030-31, when the allowance starts to taper with pay. The first reports it
+    on £13,500, but the other's is larger, so the model pays that one, and the
+    element goes with it, as on main."""
     people = family(
         {**REPORTS, **LIMITED, "age": 40, "employment_income_before_lsr": 13_500},
-        {"would_claim_carers_allowance": True, "employment_income_before_lsr": 14_000},
+        {"would_claim_carers_allowance": True},
     )
-    for result in in_every_order(
-        people, [HOLDER, "marginal_tax_rate"], 2030, family=SAME_PERSON
-    ):
-        assert holders(result) == []
-        assert 0 < result["marginal_tax_rate"]["first"] < 1
+    names = [HOLDER, "carers_allowance", "uc_carer_element"]
+    for result in in_every_order(people, names, 2030, family=SAME_PERSON):
+        assert result["carers_allowance"]["first"] == 0
+        assert result["carers_allowance"]["second"] > 0
+        assert holders(result) == ["second"]
+        assert result["uc_carer_element"] > 0
