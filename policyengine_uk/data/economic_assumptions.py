@@ -19,6 +19,9 @@ from policyengine_uk.data.isa_income import (
     ordinary_interest,
 )
 from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
+    UK_TOTAL_GROWTH,
+)
 
 import copy
 import hashlib
@@ -134,6 +137,19 @@ SAVINGS_INCOME_GROWTH_FIRST_YEAR, SAVINGS_INCOME_GROWTH_LAST_YEAR = (
     SAVINGS_INCOME_SERIES_YEARS[OBR_SAVINGS_INCOME_2022_2025]
 )
 
+# A UK total sums a column at the household weights, so it grows with both. Its
+# own series, uk_totals, has no growth before the indices of the two start. The
+# projection grows them in those years too, so it reads their series. In a
+# dataset without weights each household counts as one in every year, so its
+# totals grow with the column alone.
+POPULATION_GROWTH = "gov.economic_assumptions.yoy_growth.ons.population"
+UK_TOTAL_COLUMN_GROWTH = {
+    f"gov.economic_assumptions.yoy_growth.uk_totals.{name}": (
+        f"gov.economic_assumptions.yoy_growth.{path}"
+    )
+    for name, (path, _) in UK_TOTAL_GROWTH.items()
+}
+
 
 def growth_rate(
     parameters: ParameterNode,
@@ -154,6 +170,19 @@ def growth_rate(
         if years is None or not years[0] <= int(str(year)[:4]) <= years[1]:
             index_name = GDP_PER_HEAD_GROWTH
     return parameters.get_child(index_name)(year)
+
+
+def uk_total_growth_rate(
+    parameters: ParameterNode, index_name: str, year, weights_grow: bool
+) -> float:
+    """Growth into ``year`` of the UK totals listed under ``index_name``: the
+    growth of the column they sum, combined with that of the household weights
+    where ``weights_grow``."""
+    column = parameters.get_child(UK_TOTAL_COLUMN_GROWTH[index_name])(year)
+    if not weights_grow:
+        return column
+    weights = parameters.get_child(POPULATION_GROWTH)(year)
+    return (1 + column) * (1 + weights) - 1
 
 
 # The last year a single-year dataset is projected to: 2032, fiscal year
@@ -225,18 +254,17 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912). A pregnancy
+# belongs to the year its first assessment period starts (#1912).
+# The Child Maintenance Service assesses the facts behind a maintenance rate for
+# one year, so a later year needs all of its own (#669). A pregnancy
 # and a Lifetime ISA withdrawal happen once, so their inputs pay or charge only
-# in the year they are given for. A start-up period, an adopter's first year, a
-# foster child under 1 and leave from work last a year or two at most. An input here that has no formula reads as its
+# in the year they are given for. An input here that has no formula reads as its
 # default in any other year (Simulation._run_formula).
-YEAR_SPECIFIC_INPUTS = frozenset(
+ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",
         "best_start_foods_pregnancy_paid_weeks",
         "best_start_pregnancy_weeks",
-        "childcare_grant_assessed_dependants_income",
-        "employment_income_tax_paid",
         "lifetime_isa_withdrawals",
         "lifetime_isa_withdrawals_towards_first_home",
         "tax_free_childcare_on_adoption_leave",
@@ -249,6 +277,18 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_is_in_pregnancy_or_post_confinement_period",
         "uc_is_in_startup_period",
         "uc_is_responsible_foster_parent_of_child_under_one",
+    }
+)
+YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
+    {
+        "child_maintenance_service_assessed_gross_weekly_income",
+        "child_maintenance_service_assessed_route",
+        "child_maintenance_service_basic_rate_assessment_confirmed",
+        "child_maintenance_service_qualifying_children",
+        "child_maintenance_service_relevant_other_children",
+        "child_maintenance_service_shared_care_nights",
+        "childcare_grant_assessed_dependants_income",
+        "employment_income_tax_paid",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
@@ -596,6 +636,9 @@ def apply_uprating(
     _materialize_in_place_enum_tables(dataset)
 
     first_year = min(dataset.datasets.keys())
+    # Weights that the first year stores grow in every later year. Where a
+    # later year stores none, Core carries them forward by population.
+    weights_grow = "household_weight" in dataset.datasets[first_year].household
     for year in dataset.datasets.keys():
         if year == first_year:
             continue  # Don't uprate the first year
@@ -606,6 +649,7 @@ def apply_uprating(
             prev_year,
             tax_benefit_system_parameters,
             base_year=first_year,
+            weights_grow=weights_grow,
         )
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
@@ -625,10 +669,13 @@ def apply_single_year_uprating(
     previous_year: UKSingleYearDataset,
     parameters: ParameterNode,
     base_year: int | None = None,
+    weights_grow: bool | None = None,
 ):
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
-    # year); without it, the previous year is taken as that year.
+    # year); without it, the previous year is taken as that year. weights_grow
+    # is whether that year stores household weights, which the UK totals then
+    # grow with; without it, the previous year decides.
 
     # Before any write, the enum decoding and the URL cache release among
     # them, so a refused year is left as it was.
@@ -663,11 +710,18 @@ def apply_single_year_uprating(
             current_year.savings_income_projection,
         ]
     )
+    if weights_grow is None:
+        weights_grow = "household_weight" in previous_year.household
     uprating = _uprating_index_map()
     for index_name, variables in uprating.items():
-        index_rel_change = growth_rate(
-            parameters, index_name, current_year.time_period, savings_rule
-        )
+        if index_name in UK_TOTAL_COLUMN_GROWTH:
+            index_rel_change = uk_total_growth_rate(
+                parameters, index_name, current_year.time_period, weights_grow
+            )
+        else:
+            index_rel_change = growth_rate(
+                parameters, index_name, current_year.time_period, savings_rule
+            )
         for variable in variables:
             if variable in YEAR_SPECIFIC_INPUTS:
                 continue
@@ -739,7 +793,7 @@ def apply_single_year_uprating(
 
     # Stored arrays take precedence over Core's variable-level uprating.
     # Reproduce the index growth Core used after the old dataset horizon for
-    # inputs missing from the projection map (for example salary sacrifice).
+    # inputs missing from the projection map (_unmapped_uprating_indices).
     if int(current_year.time_period) > LEGACY_PROJECTION_END_YEAR:
         for variable, index_name in _unmapped_uprating_indices(uprating).items():
             # Handled above for new additive data; deliberately unchanged for

@@ -20,6 +20,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 import yaml
+from policyengine_core.data import Dataset
 from policyengine_core.model_api import Reform, Variable
 from policyengine_core.periods import MONTH, YEAR
 
@@ -197,7 +198,12 @@ def test_a_withdrawal_is_charged_once_in_each_nation_and_from_the_first_year():
     # The charge was 20% from 6 March 2020 to 5 April 2021 (SI 2020/506), and
     # Lifetime ISAs began on 6 April 2017, so 2015 has no charge.
     nations = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
-    for entered, charged in ((2015, 0), (2017, 5_000), (2020, 4_000), (2023, 5_000)):
+    for entered, charged in (
+        (2015, 0),
+        (2017, 5_000),
+        (2020, 4_000),
+        (2023, 5_000),
+    ):
         simulation = Simulation(
             situation={
                 "people": {n: {"age": {2015: 25}} for n in nations},
@@ -353,6 +359,90 @@ def test_a_reform_formula_that_starts_later_leaves_earlier_years_alone():
     )
     charges = values(simulation, CHARGE)
     assert [charges[year][0] for year in YEARS] == [5_000, 0, 2_000, 2_000]
+
+
+@pytest.mark.parametrize("ids", ["2028", "2028-05"], ids=["by-year", "by-month"])
+def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
+    # 2028 lists its people and families in the opposite order to 2026.
+    class FamilyData(Dataset):
+        def __init__(self):
+            pass
+
+        def load_dataset(self):
+            return {
+                "person_id": {"2026": [1, 2], ids: [2, 1]},
+                "person_benunit_id": {"2026": [10, 20], ids: [20, 10]},
+                "person_household_id": {"2026": [1, 2], ids: [2, 1]},
+                "benunit_id": {"2026": [10, 20], ids: [20, 10]},
+                "household_id": {"2026": [1, 2]},
+                "household_weight": {"2026": [1.0, 1.0]},
+                "region": {"2026": ["SCOTLAND", "SCOTLAND"]},
+                "council_tax": {"2026": [0, 0]},
+                "rent": {"2026": [0, 0]},
+                "tenure_type": {"2026": ["OWNED_OUTRIGHT"] * 2},
+                "age": {"2026": [25, 25]},
+                WITHDRAWN: {"2028-05": [0, 8_000]},
+                BABIES: {"2028-05": [1, 3]},
+            }
+
+    simulation = Simulation(dataset=FamilyData())
+    assert values(simulation, CHARGE) == {
+        2026: [0, 0],
+        2027: [0, 0],
+        2028: [2_000, 0],
+        2029: [0, 0],
+    }
+    assert values(simulation, BABIES, (2027, 2028, 2029)) == {
+        2027: [1, 1],
+        2028: [3, 1],
+        2029: [1, 1],
+    }
+
+
+def test_core_dataset_keeps_each_years_observations():
+    class FamilyData(Dataset):
+        def __init__(self):
+            pass
+
+        def load_dataset(self):
+            return {
+                "person_id": {2026: [1, 2], 2027: [2, 1]},
+                "person_benunit_id": {2026: [10, 20]},
+                "person_household_id": {2026: [1, 2]},
+                "benunit_id": {2026: [10, 20], 2027: [10, 5]},
+                "household_id": {2026: [1, 2]},
+                "household_weight": {2026: [1.0, 1.0]},
+                "region": {2026: ["SCOTLAND", "SCOTLAND"]},
+                "council_tax": {2026: [0, 0]},
+                "rent": {2026: [0, 0]},
+                "tenure_type": {2026: ["OWNED_OUTRIGHT"] * 2},
+                "age": {2026: [25, 25]},
+                WITHDRAWN: {2026: [20_000, 0], 2027: [0, 20_000]},
+                BABIES: {2027: [2, 3]},
+                "employment_income_tax_paid": {2027: [0, 500]},
+                PREGNANT: {2027: [0, 26]},
+                FOOD_WEEKS: {2027: [0, 28]},
+                CONFINED: {2027: [False, True]},
+                "lifetime_isa_withdrawals_towards_first_home": {2034: [8_000, 0]},
+            }
+
+    simulation = Simulation(dataset=FamilyData())
+    assert values(simulation, CHARGE) == {
+        2026: [5_000, 0],
+        2027: [5_000, 0],
+        2028: [0, 0],
+        2029: [0, 0],
+    }
+    assert values(simulation, "employment_income_tax_paid", (2027,)) == {2027: [500, 0]}
+    for name, amount in ((BABIES, 2), (PREGNANT, 26), (FOOD_WEEKS, 28), (CONFINED, 1)):
+        default = system.variables[name].default_value
+        assert values(simulation, name, (2026, 2027, 2028)) == {
+            2026: [default, default],
+            2027: [amount, default],
+            2028: [default, default],
+        }
+    home = "lifetime_isa_withdrawals_towards_first_home"
+    assert values(simulation, home, (2034, 2035)) == {2034: [8_000, 0], 2035: [0, 0]}
 
 
 def test_a_projected_dataset_leaves_the_stopped_inputs_in_their_year():
