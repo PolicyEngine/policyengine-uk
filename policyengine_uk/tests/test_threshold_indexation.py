@@ -418,7 +418,8 @@ def synthetic_parameters(last_years, rates, horizon, bases):
                                 bases["personal_allowance"],
                                 2021,
                                 last_years["personal_allowance"],
-                            )
+                            ),
+                            "maximum_ANI": {"values": {"2021-04-06": 100_000}},
                         }
                     },
                     "rates": {
@@ -439,6 +440,26 @@ def synthetic_parameters(last_years, rates, horizon, bases):
                                         last_years["basic_rate_limit"],
                                         "04-01",
                                     ),
+                                },
+                                {
+                                    "rate": {"values": {"2015-04-06": 0.45}},
+                                    "threshold": series(125_140, 2021, 2030),
+                                },
+                            ]
+                        },
+                        "dividends": {
+                            "brackets": [
+                                {
+                                    "rate": {"values": {"2015-04-06": 0.1075}},
+                                    "threshold": {"values": {"2015-04-06": 0}},
+                                },
+                                {
+                                    "rate": {"values": {"2015-04-06": 0.3575}},
+                                    "threshold": series(37_700, 2021, 2030),
+                                },
+                                {
+                                    "rate": {"values": {"2015-04-06": 0.3935}},
+                                    "threshold": series(125_140, 2021, 2030),
                                 },
                             ]
                         },
@@ -708,8 +729,8 @@ def test_no_rise_when_september_cpi_falls():
 
 
 def test_a_basic_rate_limit_above_the_additional_rate_threshold_is_kept():
-    # 14.2% a year takes the BRL past the fixed £125,140 additional rate
-    # threshold by 2039; the parameter still follows s21(3).
+    # 14.2% a year takes the BRL past the £125,140 at which the additional rate
+    # starts in 2030-31 by 2039; the parameter still follows s21(3).
     system = system_with_september_cpi(
         {f"{year}-09-01": 0.142 for year in range(2030, 2039)}
     )
@@ -869,7 +890,7 @@ def test_income_tax_and_nics_use_the_indexed_thresholds_in_2031(system):
 
 
 def test_canonical_threshold_registration_keeps_incoming_savings_writer():
-    """The merged indexation owns ten unique paths, including annual savings."""
+    """The merged indexation owns thirteen unique paths, savings included."""
     from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
         INDEXED_THRESHOLDS,
     )
@@ -877,6 +898,9 @@ def test_canonical_threshold_registration_keeps_incoming_savings_writer():
     expected = {
         "gov.hmrc.income_tax.allowances.personal_allowance.amount",
         "gov.hmrc.income_tax.rates.uk[1].threshold",
+        "gov.hmrc.income_tax.rates.uk[2].threshold",
+        "gov.hmrc.income_tax.rates.dividends[1].threshold",
+        "gov.hmrc.income_tax.rates.dividends[2].threshold",
         "gov.hmrc.income_tax.rates.savings_starter_rate.allowance",
         "gov.hmrc.national_insurance.class_1.employee_scale[1].threshold",
         "gov.hmrc.national_insurance.class_1.employee_scale[2].threshold",
