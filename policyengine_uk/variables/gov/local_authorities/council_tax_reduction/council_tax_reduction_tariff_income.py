@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.tariff_income import tariff_steps
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
     is_wales_scheme,
@@ -11,7 +12,7 @@ def tariff_amount(capital, tariff, capital_limit):
     # `amount` for any part of a step, counting capital up to
     # `capital_limit`.
     excess = max_(0, min_(capital, capital_limit) - tariff.threshold)
-    return np.ceil(excess / tariff.step) * tariff.amount
+    return tariff_steps(excess, tariff.step) * tariff.amount
 
 
 class council_tax_reduction_tariff_income(Variable):
