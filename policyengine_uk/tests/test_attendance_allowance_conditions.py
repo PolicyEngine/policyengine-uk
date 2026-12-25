@@ -184,6 +184,30 @@ def test_reforms_to_the_age_and_the_list():
     assert list(result > 0) == [False, True, True]
 
 
+@pytest.mark.parametrize(
+    "region, paid", [("LONDON", False), ("NORTHERN_IRELAND", True)]
+)
+def test_a_reform_can_list_a_familys_benefit_in_one_nation(region, paid):
+    simulation = Simulation(
+        situation={
+            "people": {
+                "claimant": {"age": {2026: 75}, "aa_category": {2026: "HIGHER"}}
+            },
+            "benunits": {
+                "family": {"members": ["claimant"], "child_benefit": {2026: 100}}
+            },
+            "households": {"home": {"members": ["claimant"], "region": {2026: region}}},
+        },
+        reform={
+            "gov.dwp.attendance_allowance.excluding_benefits": {
+                "2026": ["child_benefit"]
+            }
+        },
+    )
+    result = simulation.calculate("attendance_allowance", 2026)
+    assert (result[0] > 0) == paid
+
+
 @settings(
     max_examples=6,
     deadline=None,

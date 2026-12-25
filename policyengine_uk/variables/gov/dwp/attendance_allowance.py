@@ -38,7 +38,10 @@ class attendance_allowance(Variable):
             (aa.excluding_benefits_northern_ireland, northern_ireland),
         ):
             for benefit in benefits:
-                excluded = excluded | (applies & (person(benefit, period) > 0))
+                # A reform can list a family's benefit, which rules out each member.
+                entity = person.entity.get_variable(benefit).entity
+                holder = person if entity.is_person else getattr(person, entity.key)
+                excluded = excluded | (applies & (holder(benefit, period) > 0))
         category = person("aa_category", period)
         categories = category.possible_values
         weekly_rate = select(
