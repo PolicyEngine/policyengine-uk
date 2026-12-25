@@ -1,10 +1,10 @@
 """Employee Class 1 deducted in the carer benefits earnings test."""
 
 import numpy as np
-from policyengine_core.model_api import MONTH, MONTHS_IN_YEAR, WEEKS_IN_YEAR
+from policyengine_core.model_api import MONTH, MONTHS_IN_YEAR
 
 from policyengine_uk.utils.capital_valuation import exact_amount
-from policyengine_uk.utils.employee_ni import employee_additional_rate
+from policyengine_uk.utils.employee_ni import employee_additional_rate, model_payday
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
@@ -19,9 +19,7 @@ def carers_class_1(person, period, parameters):
     """Rebuild the model's payroll bands before float32 storage loses ties."""
     income = exact_amount(person("ni_class_1_income", period))
     class_1 = parameters(period).gov.hmrc.national_insurance.class_1
-    scale = class_1.employee_scale.components
-    above = np.maximum(0, income - scale[2].threshold * WEEKS_IN_YEAR)
-    main = np.maximum(0, income - scale[1].threshold * WEEKS_IN_YEAR) - above
+    pay = income / MONTHS_IN_YEAR
     directors = class_1.directors.full_year_category_a_2022_23
     if directors.in_effect:
         # The model spreads an annual director charge over twelve months.
@@ -41,8 +39,16 @@ def carers_class_1(person, period, parameters):
             # An actual deduction takes precedence over the payroll estimate.
             total += exact_amount(deduction)
             continue
+        # Regulation 11(2A) and (3) prescribe distinct monthly amounts.
+        bands = parameters(
+            model_payday(month)
+        ).gov.hmrc.national_insurance.class_1.monthly
+        if not hasattr(bands, "primary_threshold"):
+            return exact_amount(person("ni_class_1_employee", period))
+        above = np.maximum(0, pay - bands.upper_earnings_limit)
+        main = np.maximum(0, pay - bands.primary_threshold) - above
         additional = employee_additional_rate(parameters, month) * above
-        monthly = _payroll_round((scale[1].rate * main + additional) / MONTHS_IN_YEAR)
+        monthly = _payroll_round(bands.main_rate * main + additional)
         if directors.in_effect:
             monthly = np.where(director, charge / MONTHS_IN_YEAR, monthly)
         total += person("ni_class_1_primary_liable", month) * monthly

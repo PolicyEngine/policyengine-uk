@@ -6,7 +6,7 @@
 # pension contributions (Computation of Earnings Regulations 1996 reg.
 # 10(4)), and trading profit less a notional basic-rate tax and main-rate
 # Class 4 (regs. 13(4) and 14). A fraction of a penny is disregarded (reg. 5).
-# 2026-27: personal allowance and NI primary threshold £12,570, employee
+# 2026-27: personal allowance £12,570 and monthly NI primary threshold £1,048, employee
 # Class 1 main rate 8%, Class 4 lower profits limit £12,570 at 6%, basic rate
 # 20%. Carer's Allowance £86.45 a week.
 
@@ -32,8 +32,8 @@
     care_hours: 40
     country: ENGLAND
   output:
-    # Tax 20% x 2,430 = 486; NI 8% x 2,430 = 194.40.
-    carers_allowance_earnings: 15_000 - 486 - 194.40
+    # Tax 20% x 2,430 = 486; NI 12 x 8% x (1,250 - 1,048) = 193.92.
+    carers_allowance_earnings: 15_000 - 486 - 193.92
     is_gainfully_employed_for_carers_allowance: true
     carers_allowance_pre_overlap: 0
     carers_allowance: 0
@@ -332,9 +332,9 @@
     personal_pension_contributions: [5_970, 5_970]
     care_hours: [40, 40]
   output:
-    # PAYE 20% × (14,000 - 12,570) = 286. Monthly NI = 8% × (14,000 - 12,569.96) / 12 → £9.53.
-    # (14,000 - 286 - 12 × 9.53 - 5,970 / 2) / 52 = £204.12 after dropping fractions of a penny.
-    carers_allowance_earnings: [10_614.64, 10_614.64]
+    # PAYE 20% × (14,000 - 12,570) = 286. Monthly NI = 8% × (14,000 - 12,576) / 12 → £9.49.
+    # (14,000 - 286 - 12 × 9.49 - 5,970 / 2) / 52 = £204.13 after dropping fractions of a penny.
+    carers_allowance_earnings: [10_615.12, 10_615.12]
     carers_allowance: [0, 0]
 
 - name: Case 22, higher Welsh PAYE brings the carer under £204 a week.
@@ -348,9 +348,9 @@
     care_hours: 40
     gov.hmrc.income_tax.rates.wales.basic: 0.11
   output:
-    # PAYE 21% × (14,000 - 12,570) = 300.30. Monthly NI = 8% × (14,000 - 12,569.96) / 12 → £9.53.
-    # (14,000 - 300.30 - 12 × 9.53 - 5,970 / 2) / 52 = £203.85.
-    carers_allowance_earnings: 10_600.34
+    # PAYE 21% × (14,000 - 12,570) = 300.30. Monthly NI = 8% × (14,000 - 12,576) / 12 → £9.49.
+    # (14,000 - 300.30 - 12 × 9.49 - 5,970 / 2) / 52 = £203.86.
+    carers_allowance_earnings: 10_600.82
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance: 86.45 * 52
 

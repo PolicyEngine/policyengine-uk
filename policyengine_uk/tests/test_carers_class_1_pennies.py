@@ -34,24 +34,24 @@ def test_carer_at_the_limit():
 
 
 def test_monthly_deduction():
-    # (13,462.89 - 241.73 x 52) x 8% / 12 -> 5.95 each month.
+    # (13,462.89 - 1048 x 12) x 8% / 12 -> 5.91 each month.
     sim = carer(
         "2025", employment_income=13462.89, personal_pension_contributions=6040.72
     )
     assert sim.calculate("carers_allowance", 2025)[0] == 0
     assert sim.calculate("carers_allowance_earnings", 2025)[0] == pytest.approx(
-        13462.89 - 178.578 - 12 * 5.95 - 3020.36, abs=0.001
+        13462.89 - 178.578 - 12 * 5.91 - 3020.36, abs=0.001
     )
 
 
 @pytest.mark.parametrize(
     "year,limit,rate,pay,monthly_ni,country",
     [
-        # (9,000.40 - 155 x 52) x 12% / 12 = 9.404.
-        ("2015", 110, 62.10, 9000.40, 9.40, "ENGLAND"),
-        ("2024", 151, 81.90, 13462.89, 5.95, "ENGLAND"),
-        ("2026", 204, 86.45, 13462.89, 5.95, "ENGLAND"),
-        ("2026", 204, 86.45, 13462.89, 5.95, "SCOTLAND"),
+        # (9,000.40 - 672 x 12) x 12% / 12 = 9.364.
+        ("2015", 110, 62.10, 9000.40, 9.36, "ENGLAND"),
+        ("2024", 151, 81.90, 13462.89, 5.91, "ENGLAND"),
+        ("2026", 204, 86.45, 13462.89, 5.91, "ENGLAND"),
+        ("2026", 204, 86.45, 13462.89, 5.91, "SCOTLAND"),
     ],
 )
 @pytest.mark.parametrize("pence", [-1, 0, 1])
@@ -81,9 +81,9 @@ def test_trader():
 
 
 def test_rounding_up_restores_award():
-    # (13,463.50 - 12,569.96) x 8% / 12 = 5.9569... -> 5.96.
+    # (13,469.50 - 12,576) x 8% / 12 = 5.9569... -> 5.96.
     sim = carer(
-        "2026", employment_income=13463.50, employee_pension_contributions=5566.96
+        "2026", employment_income=13469.50, employee_pension_contributions=5578.96
     )
     assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
         10608.50, abs=0.001
@@ -94,10 +94,10 @@ def test_rounding_up_restores_award():
 
 
 def test_monthly_halfpenny():
-    # (13,463.21 - 12,569.96) x 8% / 12 = 5.955 exactly.
-    sim = carer("2026", employment_income=13463.21, employee_pension_contributions=6000)
+    # (13,469.25 - 12,576) x 8% / 12 = 5.955 exactly.
+    sim = carer("2026", employment_income=13469.25, employee_pension_contributions=6000)
     assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
-        13463.21 - 12 * 5.95 - 3000, abs=0.001
+        13469.25 - 12 * 5.95 - 3000, abs=0.001
     )
 
 
@@ -110,4 +110,75 @@ def test_supplied_director_deduction():
     )
     assert sim.calculate("carers_allowance_earnings", 2022)[0] == pytest.approx(
         12258 - 120, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "year,country,pay,pension,earnings,award",
+    [
+        # (£831.35 - £680) × 12% = £18.162 per month.
+        ("2017", "ENGLAND", 9976.20, 7452.48, 6032.04, 3260.40),
+        # (£1,121.94 - £1,048) × 8% = £5.9152 per month.
+        ("2026", "ENGLAND", 13463.28, 5566.56, 10608.96, 0),
+        ("2026", "SCOTLAND", 13463.28, 5566.56, 10608.96, 0),
+    ],
+)
+def test_monthly_earnings_limit(year, country, pay, pension, earnings, award):
+    sim = carer(
+        year, country, employment_income=pay, employee_pension_contributions=pension
+    )
+    benefit = "carer_support_payment" if country == "SCOTLAND" else "carers_allowance"
+    assert sim.calculate(benefit, year)[0] == pytest.approx(award, abs=0.001)
+    assert sim.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
+        earnings, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "year,annual_ni",
+    [
+        # Monthly pay £1,100. July 2022 changes the threshold and November the rate.
+        ("2022", 3 * 36.70 + 4 * 6.89 + 5 * 6.24),
+        # The rate falls from 12% to 10% in January 2024.
+        ("2023", 9 * 6.24 + 3 * 5.20),
+    ],
+)
+def test_monthly_changes(year, annual_ni):
+    sim = carer(year, employment_income=13200, employee_pension_contributions=2400)
+    assert sim.calculate("carers_allowance_earnings", year)[0] == pytest.approx(
+        13200 - annual_ni - 1200, abs=0.001
+    )
+
+
+def test_monthly_upper_limit():
+    # £5,000 a month, with no PAYE after net-pay pension contributions.
+    sim = carer("2026", employment_income=60000, employee_pension_contributions=48000)
+    ni = (4189 - 1048) * 0.08 + (5000 - 4189) * 0.02
+    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
+        60000 - 12 * ni - 24000, abs=0.001
+    )
+
+
+def test_unverified_monthly_thresholds_keep_liability():
+    sim = carer(
+        "2027", employment_income=13463.28, employee_pension_contributions=5566.56
+    )
+    assert sim.calculate("carers_allowance_earnings", 2027)[0] == pytest.approx(
+        13463.28 - (13463.28 - 241.73 * 52) * 0.08 - 2783.28, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "pay,pension,monthly_ni",
+    [(13463.21, 6000, 5.91), (13463.50, 5566.96, 5.92)],
+)
+def test_monthly_pay_near_rounding_boundary(pay, pension, monthly_ni):
+    # At 8% above £1,048 these give £5.91473... and £5.91666...
+    sim = carer("2026", employment_income=pay, employee_pension_contributions=pension)
+    earnings = pay - monthly_ni * 12 - pension / 2
+    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
+        earnings, abs=0.001
+    )
+    assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
+        4495.40 if earnings < 204.01 * 52 else 0, abs=0.001
     )
