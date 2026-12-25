@@ -338,17 +338,13 @@ def awards_in_each_period(family, plain, i):
     if not any(incomes) or not annual:
         return [annual / 12] * 12
     maximum = float(plain["uc_maximum_amount"][i]) / 12
-    # Rebuild before the annual reduction is stored as float32. At a tie
-    # (e.g. 1,903.065 a month) that storage can move it below half a penny.
-    reduction = round(
-        (
-            plain["taper"][i] * float(plain["uc_earned_income"][i])
-            + float(plain["uc_unearned_income"][i])
-        )
-        / 12,
-        4,
+    earnings = plain["taper"][i] * float(plain["uc_earned_income"][i]) / 12
+    other = float(plain["uc_unearned_income"][i]) / 12
+    award = (
+        to_the_penny(maximum)
+        - to_the_penny(round(earnings, 4))
+        - to_the_penny(round(other, 4))
     )
-    award = to_the_penny(maximum) - to_the_penny(reduction)
     return [max(0, award - income) for income in incomes]
 
 
@@ -659,3 +655,41 @@ def test_shared_home_pension_credit_recipient():
     assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
         0
     ] == pytest.approx(1800 - 52 * 10.60, abs=0.002)
+
+
+def test_scottish_income_thresholds():
+    # 728.84 - 550.04 - 100.00 leaves 78.80. Only 78.79 preserves UC.
+    # 728.84 - 550.06 - 100.01 - 78.77 exhausts UC exactly.
+    families = [
+        {
+            "people": [
+                {
+                    "age": 35,
+                    "would_claim_scp": True,
+                    "student_grant_counted_for_benefits": grant,
+                    "uc_student_income_assessment_periods": 12,
+                    "spousal_maintenance_income": maintenance,
+                },
+                {"age": 5},
+            ],
+            "benunit": {
+                "would_claim_uc": True,
+                "claims_all_entitled_benefits": True,
+                "uc_housing_costs_element": 0,
+                "uc_deduction_rate": 0,
+                "uc_earned_income": earned,
+            },
+            "household": {"country": "SCOTLAND", "region": "SCOTLAND", "savings": 0},
+        }
+        for earned, maintenance, grant in [
+            (12000.96, 1200.05, 2265.48),
+            (12000.96, 1200.05, 2265.96),
+            (12001.20, 1200.06, 2265.24),
+        ]
+    ]
+    sim = simulate(families, 2026)
+    np.testing.assert_allclose(
+        sim.calculate("universal_credit", 2026), [0.12, 0, 0], atol=0.002
+    )
+    scp = sim.calculate("scottish_child_payment", 2026).reshape(3, -1).sum(axis=1)
+    np.testing.assert_allclose(scp, [1466.40, 0, 0], atol=0.002)

@@ -66,23 +66,19 @@ def counted_student_income(benunit, period, parameters):
     return counted * benunit.project(benunit("uc_unearned_income", period) == modelled)
 
 
-def income_reduction_without_student_income(benunit, period, parameters):
-    p = parameters(period).gov.dwp.universal_credit.means_test
-    return p.reduction_rate * benunit("uc_earned_income", period) + unearned_income(
-        benunit, period, parameters, leave_out=[STUDENT_INCOME]
-    )
-
-
 def monthly_award_before_student_income(benunit, period, parameters):
-    """Round both components for the periods used to calculate student awards."""
+    """Round each reg. 22 deduction separately under regs. 6 and 73."""
+    p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
-    reduction = income_reduction_without_student_income(
-        benunit, period, parameters
+    earnings = benunit("uc_earned_income", period).astype(np.float64)
+    other = unearned_income(
+        benunit, period, parameters, leave_out=[STUDENT_INCOME]
     ).astype(np.float64)
     return max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)
-        - nearest_penny(reduction / MONTHS_IN_YEAR),
+        - nearest_penny(p.reduction_rate * earnings / MONTHS_IN_YEAR)
+        - nearest_penny(other / MONTHS_IN_YEAR),
     )
 
 
