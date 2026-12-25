@@ -140,9 +140,23 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "pension_credit_deemed_income",
         "pension_credit_entitlement",
         "personal_allowance",
+        "pip_dl_activity_points",
         "pip_dl_category",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
         "pip_dl_points",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_activity_points",
         "pip_m_category",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
         "pip_m_points",
         "receives_carer_benefit",
         "receives_carer_support_payment",
@@ -186,17 +200,36 @@ REQUIRED_STORED_INPUTS = frozenset(
 
 
 # Variables whose input for an earlier year a formula reads even in a year that
-# has an input of its own: an assessed year's PIP points, the Class 4 balance of
+# has an input of its own: an assessed year's PIP points and an earlier year's
+# category of PIP or Adult Disability Payment, the Class 4 balance of
 # earlier losses, and the evidence of earlier study for a maintenance loan. A
 # dataset for one year cannot hold those earlier inputs, so its export names
 # them (exported_input). test_dataset_export_later_inputs.py lists the files that
 # read earlier inputs, so a new one there is a prompt to add to this set.
 READS_EARLIER_INPUTS = frozenset(
     {
+        "adp_daily_living_category",
+        "adp_mobility_category",
         "current_education",
         "in_HE",
         "ni_class_4_trading_loss",
+        "pip_dl_activity_points",
+        "pip_dl_category",
+        "pip_dl_communicating_verbally",
+        "pip_dl_dressing_and_undressing",
+        "pip_dl_engaging_with_people",
+        "pip_dl_making_budgeting_decisions",
+        "pip_dl_managing_therapy",
+        "pip_dl_managing_toilet_needs",
         "pip_dl_points",
+        "pip_dl_preparing_food",
+        "pip_dl_reading_and_understanding",
+        "pip_dl_taking_nutrition",
+        "pip_dl_washing_and_bathing",
+        "pip_m_activity_points",
+        "pip_m_category",
+        "pip_m_moving_around",
+        "pip_m_planning_and_following_journeys",
         "pip_m_points",
         "trading_loss",
     }
