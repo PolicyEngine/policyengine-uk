@@ -6,7 +6,7 @@ does not deduct the surcharge, so the test does not depend on its own result.
 
 A reform that removes the surcharge itself leaves nothing to defer.
 
-Both limits hold to the penny, however many amounts make up the total.
+These examples check penny boundaries. Large inputs can lose pence before summing.
 """
 
 import random
