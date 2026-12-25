@@ -66,8 +66,9 @@
     aa_category: HIGHER
     is_WTC_eligible: true
   output:
-    # WTC Regs 2002 reg 17(2) and Sch 2 para 6: 1,705 a year in 2024-25.
-    WTC_severely_disabled_element: 1_705
+    # WTC Regs 2002 reg 17(2) and Sch 2 para 6: 1,705 a year in 2024-25,
+    # which is 4.68 a day or 1,708.20 (SI 2002/2008 reg 7(3)).
+    WTC_severely_disabled_element: 1_708.20
 
 # Attendance Allowance is read from its award category. Only when no category
 # is given is an amount compared with the annual higher rate less GBP 10 a
@@ -183,8 +184,9 @@
         members: [adult]
         is_WTC_eligible: true
   output:
-    # WTC Regs 2002 reg 17(4) and Sch 2 para 6: 1,705 a year in 2024-25.
-    WTC_severely_disabled_element: 1_705
+    # WTC Regs 2002 reg 17(4) and Sch 2 para 6: 1,705 a year in 2024-25,
+    # which is 4.68 a day or 1,708.20 (SI 2002/2008 reg 7(3)).
+    WTC_severely_disabled_element: 1_708.20
 
 # UC Regs 2013 reg 24(2)(b) gives the higher rate of the disabled child
 # addition for the DLA care component at the highest rate, the PIP daily living
