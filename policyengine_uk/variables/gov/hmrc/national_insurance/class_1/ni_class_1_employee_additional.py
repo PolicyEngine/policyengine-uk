@@ -20,12 +20,22 @@ class ni_class_1_employee_additional(Variable):
     def formula(person, period, parameters):
         income = person("ni_class_1_income", period)
         class_1 = parameters(period).gov.hmrc.national_insurance.class_1
+        # SSCBA 1992 s. 6(1)(a): no contribution is payable on earnings that do
+        # not exceed the primary threshold, even where a reform puts the upper
+        # earnings limit below it.
+        primary_threshold = (
+            class_1.employee_scale.components[1].threshold
+            * WEEKS_IN_YEAR
+            / MONTHS_IN_YEAR
+        )
         upper_earnings_limit = (
             class_1.employee_scale.components[2].threshold
             * WEEKS_IN_YEAR
             / MONTHS_IN_YEAR
         )
-        upper_earnings_limit_income = max_(income - upper_earnings_limit, 0)
+        upper_earnings_limit_income = (income > primary_threshold) * max_(
+            income - upper_earnings_limit, 0
+        )
         ordinary = (
             employee_additional_rate(parameters, period) * upper_earnings_limit_income
         )
@@ -39,6 +49,7 @@ class ni_class_1_employee_additional(Variable):
         annual_additional = scale.rates[2] * max_(
             annual_income - scale.thresholds[2], 0
         )
+        annual_additional *= annual_income > scale.thresholds[1]
         return where(
             person("is_full_year_category_a_director", period.this_year),
             annual_additional / MONTHS_IN_YEAR,
