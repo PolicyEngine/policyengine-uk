@@ -232,6 +232,8 @@ def test_kingston_incapacitated_partner(expenses, weekly):
             40,
             1000,
             dict(
+                # Negative answers alone cannot indicate assessment in progress.
+                esa_includes_support_component=False,
                 uc_limited_capability_for_work=False,
                 uc_limited_capability_for_WRA=False,
             ),
@@ -464,9 +466,19 @@ def test_childcare_with_unselected_main_phase_partner():
             ),
             846.16,
         ),
-        (dict(uc_limited_capability_for_WRA=False), 488.40),
+        (
+            # A positive work decision identifies the work group without support.
+            dict(
+                uc_limited_capability_for_WRA=False,
+                uc_limited_capability_for_work=True,
+                esa_includes_support_component=False,
+            ),
+            488.40,
+        ),
         (
             dict(
+                # Negative answers alone cannot indicate assessment in progress.
+                esa_includes_support_component=False,
                 uc_limited_capability_for_work=False,
                 uc_limited_capability_for_WRA=False,
             ),
@@ -486,3 +498,80 @@ def test_merton_explicit_esa_answers(answers, award):
     assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
         0
     ] == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize("area", ["MERTON", "KINGSTON_UPON_THAMES"])
+def test_workers_answer_does_not_change_partners_esa(area):
+    sim = family(
+        area,
+        {
+            "worker": dict(
+                age=45,
+                employment_income=12000,
+                weekly_hours=20,
+                uc_limited_capability_for_work=False,
+            ),
+            "partner": dict(age=45, esa_contrib=4000),
+        },
+    )
+    # Schedule 3 couple allowance and support, Schedule 7 £20 disregard.
+    award = 1500 - 0.2 * (16000 - 52 * (20 + 150.15 + 50.35))
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(award, abs=0.01)
+
+
+def test_other_households_answer_does_not_change_esa():
+    sim = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {2026: 40},
+                    "private_pension_income": {2026: 8000},
+                    "esa_contrib": {2026: 4000},
+                },
+                "other": {
+                    "age": {2026: 40},
+                    "uc_limited_capability_for_work": {2026: True},
+                },
+            },
+            "benunits": {
+                name: {
+                    "members": [name],
+                    "would_claim_uc": {2026: False},
+                    "would_claim_council_tax_reduction": {2026: True},
+                }
+                for name in ("adult", "other")
+            },
+            "households": {
+                name: {
+                    "members": [name],
+                    "region": {2026: "LONDON"},
+                    "local_authority": {2026: area},
+                    "council_tax": {2026: 1500},
+                }
+                for name, area in (("adult", "MERTON"), ("other", "CAMDEN"))
+            },
+        }
+    )
+    award = 1500 - 0.2 * (12000 - 52 * (95.55 + 50.35 + 22))
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(award, abs=0.01)
+
+
+def test_negative_answers_alone_keep_main_phase_support():
+    sim = family(
+        "MERTON",
+        {
+            "adult": dict(
+                age=40,
+                esa_contrib=4000,
+                uc_limited_capability_for_work=False,
+                uc_limited_capability_for_WRA=False,
+            )
+        },
+    )
+    assert sim.calculate("council_tax_reduction_esa_component", 2026)[
+        0
+    ] == pytest.approx(52 * 50.35, abs=0.01)
