@@ -433,3 +433,16 @@ def test_an_entered_award_counts_like_a_reported_one(entered):
         people[name].update(nothing)
     for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
         assert holders(result) == []
+
+
+@pytest.mark.parametrize("year, held", [(2015, ["second"]), (2016, [])])
+def test_the_allowance_kept_it_from_a_partner_only_from_november_2015(year, held):
+    """The rule began on 3 November 2015 (SI 2015/1754), after the model reads
+    2015-16. £150.39 x 12 = £1,804.68 in that year."""
+    people = family({**REPORTS, **LIMITED}, {})
+    for result in in_every_order(
+        people, [HOLDER, "uc_carer_element"], year, family=SAME_PERSON
+    ):
+        assert holders(result) == held
+        expected = 1_804.68 if held else 0
+        assert result["uc_carer_element"] == pytest.approx(expected, abs=0.02)

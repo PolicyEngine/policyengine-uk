@@ -44,7 +44,8 @@ class uc_carer_element_included_for_claimant(Variable):
         "earns less, then the one who works fewer hours, then the head of "
         "the family. One person only can have Carer's Allowance or Carer "
         "Support Payment and this element for the same severely disabled "
-        "person (SSCBA 1992 s. 70(7) and (7A); reg. 29(1), (5) and (6)), so "
+        "person (SSCBA 1992 s. 70(7ZA) and (7A) from 3 November 2015; reg. "
+        "29(1), (5) and (6)), so from 2016-17 "
         "a partner whose carer benefit is entered comes before all of that, "
         "then the only partner who could have one. Where both could and "
         "neither is entered, the couple may elect either (s. 70(7ZA)), so the "
@@ -123,7 +124,11 @@ class uc_carer_element_included_for_claimant(Variable):
         # matters only when it is included.
         lcwra_included = benunit("uc_LCWRA_element", period) > 0
         partner = person("is_claimant_or_partner", period)
-        stated = partner & stated_carer_benefit(person, period)
+        # From 3 November 2015.
+        one_person = parameters(
+            period
+        ).gov.dwp.universal_credit.elements.carer.excludes_partner_with_carer_benefit
+        stated = one_person & partner & stated_carer_benefit(person, period)
         lcwra_rank = rank_members(
             person, period, limited_capability, carer, stated, *elder_then_less_work
         )
@@ -135,7 +140,9 @@ class uc_carer_element_included_for_claimant(Variable):
         same_person = benunit("partners_care_for_same_severely_disabled_person", period)
         # SSCBA 1992 s. 70(7) and (7A): one person only can have a carer benefit
         # or this element for the same severely disabled person.
-        possible = partner & unlimited_carer_benefit_entitlement(person, period)
+        possible = (
+            one_person & partner & unlimited_carer_benefit_entitlement(person, period)
+        )
         carer_rank = rank_members(
             person, period, qualifies, ~stated, ~possible, *elder_then_less_work
         )
