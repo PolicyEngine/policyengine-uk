@@ -49,3 +49,30 @@ def test_maternity_pay_in_joint_income():
     )
     # £444 is in the £365 to £485 band.
     assert addition(sim)[0] == pytest.approx(150 - 105.20)
+
+
+def test_older_brother():
+    sim = home({"age": 72, "state_pension": 300 * 52})
+    assert addition(sim)[0] == pytest.approx(150 - 20.40)
+
+
+def test_working_head():
+    sim = home(
+        {
+            "age": 45,
+            "weekly_hours": 35,
+            "employment_income": 700 * 52,
+            "is_household_head": True,
+        }
+    )
+    assert addition(sim)[0] == pytest.approx(150 - 131.45)
+
+
+def test_joint_owners_do_not_count_each_other():
+    sim = home({"age": 72, "state_pension": 300 * 52}, second_cost=50)
+    assert addition(sim) == pytest.approx([150, 50])
+
+
+def test_commercial_lodger():
+    sim = home({"age": 45, "pays_rent_to_householder": True})
+    assert addition(sim)[0] == pytest.approx(150)

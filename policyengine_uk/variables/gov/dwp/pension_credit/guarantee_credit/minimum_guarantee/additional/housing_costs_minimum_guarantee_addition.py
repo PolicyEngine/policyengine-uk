@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.household.income._householder_rent import (
+    commercial_payer_to_householder,
+)
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     _sum_of_rounded_shares,
@@ -30,12 +33,11 @@ class housing_costs_minimum_guarantee_addition(Variable):
             return costs
         person = benunit.members
         partners = person("is_claimant_or_partner", period)
-        other_family = person(
-            "is_non_dependant_of_household_head", period
-        ) & ~benunit.project(costs > 0)
-        non_dep = (person("age", period) >= 18) & (
-            other_family
-            | person("is_benefit_unit_non_dependant_for_legacy_benefits", period)
+        other_family = ~benunit.project(costs > 0)
+        non_dep = (
+            (person("age", period) >= 18)
+            & other_family
+            & ~commercial_payer_to_householder(person, period)
         )
         if not non_dep.any():
             return costs
