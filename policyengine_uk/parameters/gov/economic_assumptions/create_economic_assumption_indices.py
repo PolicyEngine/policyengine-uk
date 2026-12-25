@@ -51,6 +51,23 @@ def growth_horizon(yoy_growth: ParameterNode) -> int:
     )
 
 
+def index_start_year(parameter: Parameter) -> int:
+    """The year in which a growth series' index is 1. Its first step is the
+    growth of the year after.
+
+    By default the first growth year is the index base, so its growth is not in
+    the index. A series can set `index_base_year` to an earlier year to anchor
+    the index there instead, so the first growth step is included. The anchor is
+    an index level of 1, not a growth observation. A reform can state growth in
+    or before that year (an undated change starts in 2000); the index then
+    starts in the reform's first year, as it does for a series without the
+    setting.
+    """
+    first_growth_year = int(parameter.values_list[-1].instant_str[:4])
+    base_year = (parameter.metadata or {}).get("index_base_year")
+    return first_growth_year if base_year is None else min(first_growth_year, base_year)
+
+
 def create_economic_assumption_indices(
     parameters: ParameterNode,
 ) -> ParameterNode:
@@ -84,7 +101,7 @@ def create_economic_assumption_indices(
                 mirror_node,
             )
         else:
-            start_year = int(descendant.values_list[-1].instant_str[:4])
+            start_year = index_start_year(descendant)
             base_year, base_level = INDEX_BASES.get(full_name, (start_year, 1.0))
             if not start_year <= base_year <= horizon:
                 base_year, base_level = start_year, 1.0
