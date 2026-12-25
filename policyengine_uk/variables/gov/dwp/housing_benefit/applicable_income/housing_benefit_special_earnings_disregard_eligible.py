@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.partly_entered_inputs import entered_or_worked_out
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
     _working_age_hospital_scope,
 )
@@ -67,7 +68,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # Working-age para. 3(2) asks whether the applicable amount includes
         # the disability premium or the severe disability premium.
         working = (benunit("disability_premium", period) > 0) | (
-            benunit(
+            entered_or_worked_out(
+                benunit,
                 "housing_benefit_severe_disability_premium_before_hospital_rules",
                 period,
             )
