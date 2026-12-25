@@ -233,3 +233,29 @@
         members: [claimant, partner]
   output:
     income_support_applicable_income: 1_960  # 3,000 - 20 x 52
+
+- name: Northern Ireland retains the previous treatment of a war pension
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        is_claimant_or_partner: true
+        income_support_reported: 4_706
+        afcs_reported: 5_000
+      child:
+        age: 3
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_IS: true
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child]
+        region: NORTHERN_IRELAND
+  output:
+    income_support_applicable_income: 0
+    income_support: 4_706

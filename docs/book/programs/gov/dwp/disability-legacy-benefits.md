@@ -71,6 +71,11 @@ nearly all recipients qualify for the highest age-related addition.
 
 ## Income Support income treatment
 
+These rules apply in Great Britain. For Northern Ireland, the model keeps
+its previous treatment. It counts Widowed Parent's Allowance above £10 a
+week and omits the other benefits listed below because current disregard
+amounts under SR 1987/459 could not be verified.
+
 Under [regulation 40](https://www.legislation.gov.uk/uksi/1987/1967/regulation/40)
 and [Schedule 9](https://www.legislation.gov.uk/uksi/1987/1967/schedule/9),
 Income Support counts the claimant's and partner's SDA, Industrial Injuries
