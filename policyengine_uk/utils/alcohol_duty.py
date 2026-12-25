@@ -5,9 +5,8 @@ them, and cider and wine on their volume, in steps of strength. Finance (No. 2)
 Act 2023 replaced it. Each function returns pounds per litre of drink.
 
 What counts as beer, cider, wine or spirits comes from section 44 and Schedule 6
-of the 2023 Act, which HMRC's paper on the reform says replaced the 1979 Act's
-definitions without amending them: nothing is charged at 1.2% or less, and cider
-ends below 8.5%.
+of the 2023 Act: nothing is charged at 1.2% or less, and cider ends below 8.5%.
+HMRC's table of historic rates has the same limit for cider before August 2023.
 """
 
 from policyengine_core.model_api import select, where

@@ -95,10 +95,11 @@ of the 2023 Act: nothing is charged at 1.2% or less, cider ends below 8.5%, and 
 fermented drink that is not beer, cider, wine or spirits is an "other fermented
 product", which HMRC's table says was "previously known as made wine". HMRC's
 [paper on the reform](https://www.gov.uk/government/publications/reform-of-alcohol-duty-rates-and-reliefs/reform-of-alcohol-duty-and-reliefs)
-says that these definitions replaced the 1979 Act's "without being amended", so the
-model applies them before August 2023 too: a drink fermented from apples or pears of
-8.5% or more pays the made-wine rates. HMRC's table also ends the cider bands below
-8.5%.
+says that the definition of alcoholic product was replaced "without being amended",
+and HMRC's table ends the cider bands below 8.5% before August 2023 too. So the model
+applies the same limit then: a drink fermented from apples or pears of 8.5% or more
+pays the made-wine rates. This is read from those texts together, as the 1979 Act's own
+definition of cider (section 1) was not at hand.
 
 The result `alcohol_duty` sums the six product-duty outputs. In 2026/27,
 100 litres of 5% beer gives £113.80 with no draught relief, or £98.03 when all of
