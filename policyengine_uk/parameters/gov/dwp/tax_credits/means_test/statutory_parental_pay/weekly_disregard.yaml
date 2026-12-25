@@ -1,0 +1,10 @@
+description: Amount of statutory maternity or paternity pay for each week of payment that the tax credit income test leaves out.
+values:
+  2015-04-06: 100
+metadata:
+  label: Tax credits weekly statutory parental pay disregard
+  unit: currency-GBP
+  period: week
+  reference:
+    - title: The Tax Credits (Definition and Calculation of Income) Regulations 2002, regulation 4(1)(h)
+      href: https://www.legislation.gov.uk/uksi/2002/2006/regulation/4
