@@ -1,0 +1,19 @@
+description: Student Finance England ignores the household income of a care leaver when it works out their maintenance loan if this is true.
+metadata:
+  unit: bool
+  period: year
+  label: Maintenance loan ignores a care leaver's income
+  reference:
+    - title: Education (Student Support) Regulations 2011, regulation 80A(5)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 80B(7)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80B/2026-08-01
+    - title: Education (Student Support) Regulations 2011, regulation 80C(4)
+      href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80C/2026-08-01
+    - title: SI 2026/130, regulations 2(2)(b) and 8
+      href: https://www.legislation.gov.uk/uksi/2026/130/made
+values:
+  # As for the loan's amounts, a year here is the academic year that starts in
+  # it. The rule applies to academic years beginning on or after 1 August 2026.
+  2016-01-01: false
+  2026-01-01: true
