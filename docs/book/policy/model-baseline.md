@@ -80,7 +80,7 @@ Following the energy crisis, the government introduced an [Energy Price Guarante
 
 ### Autumn Budget 2021
 
-The government reduced the [Universal Credit taper rate from 63% to 55%](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/means_test/reduction_rate.yaml#L5) and increased [work allowances by £500 annually](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/means_test/work_allowance.yaml#L39) from 24 November 2021. The model reads both at 30 April, so they apply from 2022-23.
+The government reduced the [Universal Credit taper rate from 63% to 55%](https://github.com/PolicyEngine/policyengine-uk/blob/2da212abcf2086337fc088a4a1236f4ae7b6af63/policyengine_uk/parameters/gov/dwp/universal_credit/means_test/reduction_rate.yaml#L5) and raised the work allowances by £42 a month from 24 November 2021. For 2021-22 the model uses the new values for the five assessment periods that end on or after that day.
 
 ### End of COVID-19 support
 

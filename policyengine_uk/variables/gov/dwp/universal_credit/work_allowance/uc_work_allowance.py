@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_assessment_periods import assessment_period_values
 
 
 def allowance_before_april_2016(benunit, period, amounts):
@@ -29,38 +30,57 @@ def allowance_before_april_2016(benunit, period, amounts):
     )
 
 
+def uc_work_allowance_by_assessment_period(benunit, period, parameters):
+    """The monthly work allowance in each of the year's assessment periods."""
+    p = parameters(period).gov.dwp.universal_credit.means_test
+    housing = benunit("uc_housing_costs_element", period) > 0
+    eligible = benunit("is_uc_work_allowance_eligible", period)
+    before = p.work_allowance_before_april_2016
+    if before.in_effect:
+        monthly_allowance = where(
+            housing,
+            allowance_before_april_2016(benunit, period, before.with_housing),
+            allowance_before_april_2016(benunit, period, before.without_housing),
+        )
+        return [eligible * monthly_allowance] * MONTHS_IN_YEAR
+    with_housing, without_housing = [
+        assessment_period_values(
+            benunit, period, p.work_allowance[name], f"means_test.work_allowance.{name}"
+        )
+        for name in ("with_housing", "without_housing")
+    ]
+    return [
+        eligible * where(housing, lower, higher)
+        for lower, higher in zip(with_housing, without_housing)
+    ]
+
+
 class uc_work_allowance(Variable):
     value_type = float
     entity = BenUnit
     label = "Universal Credit work allowance"
     documentation = (
-        "Twelve times the monthly work allowance in regulation 22. Until 11 "
-        "April 2016 (model year 2015) the amount depended on whether the "
-        "claim was single or joint, and people with neither a child nor "
-        "limited capability for work had one too."
+        "The year's work allowance: twelve times the monthly amount in "
+        "regulation 22. In 2021-22 it adds seven months at the amounts of "
+        "April 2021 and five at those of 24 November 2021, which apply to "
+        "assessment periods ending on or after that day. Until 11 April 2016 "
+        "(model year 2015) the amount depended on whether the claim was single "
+        "or joint, and people with neither a child nor limited capability for "
+        "work had one too."
     )
     definition_period = YEAR
     unit = GBP
+    defined_for = "is_uc_work_allowance_eligible"
     reference = (
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/22",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/22/2015-04-15",
         "https://www.legislation.gov.uk/uksi/2015/1649/made",
+        "https://www.legislation.gov.uk/uksi/2021/1283/made",
+        "https://www.legislation.gov.uk/nisr/2021/302/made",
     )
-    defined_for = "is_uc_work_allowance_eligible"
 
     def formula(benunit, period, parameters):
-        p = parameters(period).gov.dwp.universal_credit.means_test
-        housing = benunit("uc_housing_costs_element", period) > 0
-        monthly_allowance = where(
-            housing,
-            p.work_allowance.with_housing,
-            p.work_allowance.without_housing,
-        )
-        before = p.work_allowance_before_april_2016
-        if before.in_effect:
-            monthly_allowance = where(
-                housing,
-                allowance_before_april_2016(benunit, period, before.with_housing),
-                allowance_before_april_2016(benunit, period, before.without_housing),
-            )
-        return monthly_allowance * MONTHS_IN_YEAR
+        months = uc_work_allowance_by_assessment_period(benunit, period, parameters)
+        if all(np.array_equal(month, months[0]) for month in months):
+            return months[0] * MONTHS_IN_YEAR
+        return sum(months)
