@@ -47,7 +47,7 @@ def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit)
         person, period, parameters, statutory_pay_counts=False
     )
     tested = where(under_esa_rules, esa_earnings / WEEKS_IN_YEAR, earnings)
-    exempt = worker & (tested > 0) & (tested <= limit)
+    exempt = worker & (earnings > 0) & (tested <= limit)
     # The family earnings cap limits this to the partner's actual earnings.
     worker_pay = benunit.sum(exempt * earnings)
     return min_(benunit.max(exempt * limit), worker_pay + partner_limit)
