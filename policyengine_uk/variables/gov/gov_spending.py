@@ -72,6 +72,7 @@ GOV_SPENDING_VARIABLES = [
     "scottish_young_parent_top_up",
     "tax_credit_covid_support_payment",
     "education_maintenance_allowance",
+    "carer_additional_person_payment",
     "armed_forces_independence_payment",
     "northern_ireland_energy_payment",
 ]

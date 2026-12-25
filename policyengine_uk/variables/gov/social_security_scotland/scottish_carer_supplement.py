@@ -76,17 +76,20 @@ class scottish_carer_supplement(Variable):
 
     def formula(person, period, parameters):
         csp = parameters(period).gov.social_security_scotland.carer_support_payment
-        payable = person("carer_support_payment", period)
-        # The model computes the entitlement before the overlapping-benefit
-        # reduction as 52 weekly rates or nothing; a supplied payment with no
-        # such entitlement gives its own weeks.
-        amount = max_(person("carer_support_payment_pre_overlap", period), payable)
-        # 52 weekly rates in the amount's dtype, the value the model stores for
-        # a full year's entitlement, so that a full year counts exactly 52
-        # weeks. The share of the year is the award weeks over 52.
-        full_year = np.asarray(csp.rate * WEEKS_IN_YEAR, dtype=amount.dtype)
-        has_rate = full_year > 0
-        share = where(has_rate, amount / where(has_rate, full_year, 1), 0)
-        # The model counts 52 award weeks in a year.
-        year_of_supplement = csp.supplement * WEEKS_IN_YEAR
-        return where(payable > 0, year_of_supplement * min_(share, 1), 0)
+        return carer_support_component(person, period, csp.rate, csp.supplement)
+
+
+def carer_support_component(person, period, csp_rate, weekly_rate):
+    """Pay a component for the estimated share of the year with CSP payable."""
+    payable = person("carer_support_payment", period)
+    # The model computes the entitlement before the overlapping-benefit
+    # reduction as 52 weekly rates or nothing; a supplied payment with no
+    # such entitlement gives its own weeks.
+    amount = max_(person("carer_support_payment_pre_overlap", period), payable)
+    # 52 weekly rates in the amount's dtype, the value the model stores for
+    # a full year's entitlement, so that a full year counts exactly 52
+    # weeks. The share of the year is the award weeks over 52.
+    full_year = np.asarray(csp_rate * WEEKS_IN_YEAR, dtype=amount.dtype)
+    has_rate = full_year > 0
+    share = where(has_rate, amount / where(has_rate, full_year, 1), 0)
+    return where(payable > 0, weekly_rate * WEEKS_IN_YEAR * min_(share, 1), 0)

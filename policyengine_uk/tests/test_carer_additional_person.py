@@ -1,0 +1,129 @@
+"""SSI 2023/302 regs 14B and 16(1B), using synthetic households."""
+
+import numpy as np
+import pytest
+from policyengine_uk import Simulation
+from policyengine_uk.tax_benefit_system import statutory_parameters
+
+
+def household(count, year=2026, country="SCOTLAND", **inputs):
+    person = dict(
+        age=40,
+        care_hours=35,
+        would_claim_carers_allowance=True,
+        carer_additional_people_count=count,
+    )
+    person.update(inputs)
+    return Simulation(
+        situation={
+            "people": {"p": {name: {year: value} for name, value in person.items()}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "country": {year: country}}},
+        }
+    )
+
+
+def test_two_cared_for_people_2026():
+    sim = household(1)
+    assert sim.calculate("carer_support_payment", 2026)[0] == pytest.approx(52 * 86.45)
+    assert sim.calculate("carer_additional_person_payment", 2026)[0] == pytest.approx(
+        52 * 10.40
+    )
+
+
+@pytest.mark.parametrize(
+    "count, year, inputs, expected",
+    [
+        (2, 2026, {}, 2 * 52 * 10.40),
+        (1, 2025, {}, 0),
+        (1, 2026, {"care_hours": 34}, 0),
+        (1, 2026, {"age": 72, "state_pension": 52 * 100}, 0),
+        (1, 2026, {"age": 72, "state_pension": 52 * 50}, 52 * 10.40),
+        (1, 2026, {"care_hours": 0, "carer_support_payment": 13 * 86.45}, 13 * 10.40),
+    ],
+)
+def test_award_weeks(count, year, inputs, expected):
+    sim = household(count, year, **inputs)
+    assert sim.calculate("carer_additional_person_payment", year)[0] == pytest.approx(
+        expected
+    )
+
+
+def test_payment_flows_to_cash_totals_once():
+    before, after = (household(n, private_pension_income=16000) for n in (0, 1))
+    for name in (
+        "household_benefits",
+        "gov_spending",
+        "household_net_income",
+        "hbai_benefits",
+        "hbai_household_net_income",
+    ):
+        delta = after.calculate(name, 2026) - before.calculate(name, 2026)
+        assert delta[0] == pytest.approx(52 * 10.40, abs=0.01), name
+    for name in (
+        "income_tax",
+        "social_security_income",
+        "uc_unearned_income",
+        "housing_benefit_applicable_income",
+        "pension_credit_income",
+        "council_tax_reduction_applicable_income",
+        "universal_credit",
+        "housing_benefit",
+        "pension_credit",
+        "council_tax_benefit",
+        "scottish_carer_supplement",
+    ):
+        np.testing.assert_array_equal(
+            after.calculate(name, 2026), before.calculate(name, 2026)
+        )
+
+
+def test_rate_changes():
+    # The processed annual tree uses an April snapshot for the whole year.
+    rate = statutory_parameters().get_child(
+        "gov.social_security_scotland.carer_additional_person_payment.rate"
+    )
+    for date, expected in [
+        ("2026-03-14", 0),
+        ("2026-03-15", 10),
+        ("2026-04-04", 10),
+        ("2026-04-05", 10.40),
+    ]:
+        assert rate.get_at_instant(date) == expected
+
+
+def test_default_in_all_nations():
+    rng = np.random.default_rng(3495)
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    countries = ["ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+    for i, country in enumerate(countries * 4):
+        key = str(i)
+        situation["people"][key] = {
+            "age": {2026: int(rng.integers(25, 60))},
+            "care_hours": {2026: 35 if i < 8 else 0},
+            "employment_income": {2026: int(rng.integers(0, 5000))},
+            "would_claim_carers_allowance": {2026: True},
+        }
+        situation["benunits"][key] = {"members": [key]}
+        situation["households"][key] = {"members": [key], "country": {2026: country}}
+    default = Simulation(situation=situation)
+    assert np.count_nonzero(default.calculate("carer_support_payment", 2026)) == 2
+    assert not default.calculate("carer_additional_people_count", 2026).any()
+    assert not default.calculate("carer_additional_person_payment", 2026).any()
+    # Compare the omitted count with suppressing the payment directly.
+    for person in situation["people"].values():
+        person["carer_additional_person_payment"] = {2026: 0}
+    zero = Simulation(situation=situation)
+    for name in (
+        "household_benefits",
+        "gov_spending",
+        "household_net_income",
+        "hbai_benefits",
+        "hbai_household_net_income",
+        "income_tax",
+        "universal_credit",
+    ):
+        assert (
+            default.calculate(name, 2026).tobytes()
+            == zero.calculate(name, 2026).tobytes()
+        ), name
