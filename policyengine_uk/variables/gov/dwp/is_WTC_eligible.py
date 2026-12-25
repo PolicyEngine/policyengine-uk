@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entered_couple import is_claimant_or_entered_partner
 
 
 class is_WTC_eligible(Variable):
@@ -43,8 +44,13 @@ class is_WTC_eligible(Variable):
         meets_higher = total_hours >= WTC.min_hours.default
         # A family DWP moved off its legacy benefits keeps no tax credits,
         # even under a reform that restores them (SI 2014/1230 regs 8, 46).
+        # Only the claimant's or partner's own award shows a claim by this
+        # family (TCA 2002 s.3(1) and (3)).
         already_claiming = (
-            (add(benunit, period, ["working_tax_credit_reported"]) > 0)
+            benunit.any(
+                is_claimant_or_entered_partner(person, period)
+                & (person("working_tax_credit_reported", period) > 0)
+            )
             & ~benunit("legacy_benefits_closed", period)
             & ~benunit("wtc_terminated_by_universal_credit_claim", period)
         )
@@ -98,8 +104,13 @@ class is_WTC_eligible(Variable):
             working_at_minimum_age & partner_has_exception
         )
         parents = joint_parents & (meets_joint_hours | one_works_beside_exception)
+        # Only the claimant's or partner's own award shows a claim by this
+        # family (TCA 2002 s.3(1) and (3)).
         already_claiming = (
-            (add(benunit, period, ["working_tax_credit_reported"]) > 0)
+            benunit.any(
+                is_claimant_or_entered_partner(person, period)
+                & (person("working_tax_credit_reported", period) > 0)
+            )
             & ~benunit("legacy_benefits_closed", period)
             & ~benunit("wtc_terminated_by_universal_credit_claim", period)
         )
