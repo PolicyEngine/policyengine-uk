@@ -1,0 +1,12 @@
+description: Adjusted net income above which the Personal Allowance for people born before 6 April 1938 is reduced towards the ordinary allowance.
+values:
+  2015-04-06: 27_700
+metadata:
+  period: year
+  unit: currency-GBP
+  label: Income limit of the personal allowance for people born before 6 April 1938
+  reference:
+    - title: Income Tax Act 2007 s. 37, as in force for 2015-16
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06
+    - title: Finance Act 2015 s. 2 (1)(a)
+      href: https://www.legislation.gov.uk/ukpga/2015/11/section/2/enacted
