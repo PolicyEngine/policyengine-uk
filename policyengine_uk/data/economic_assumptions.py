@@ -230,6 +230,7 @@ YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "is_in_esa_assessment_phase",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
