@@ -1122,6 +1122,13 @@ class Simulation(CoreSimulation):
             self.input_variables = self._adopted_input_names(donor)
             # Those names that stand for supplied values (delete_arrays).
             self._adopted_names = frozenset(self.input_variables)
+        # The marks of entries in fractions of a penny are one for each person
+        # (utils.entered_fractions), so the replaced people's do not fit these.
+        self._entered_fractions = {
+            key: lost.copy()
+            for key, lost in (donor.__dict__.get("_entered_fractions") or {}).items()
+            if key in self._user_input_keys
+        }
         # Warn about these people's State Pension split too, if it is ignored.
         self.__dict__.pop("_state_pension_split_ignored_warned", None)
         # Whether the dataset leaves out a State Pension split depends on this
