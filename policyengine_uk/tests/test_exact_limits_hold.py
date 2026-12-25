@@ -43,8 +43,6 @@ KNOWN_FAILURES = {
     "savings allowance, higher rate limit": {"exact", "above"},
     "Winter Fuel Payment charge": {"exact"},
     "Child Benefit charge, first step": {"exact"},
-    "maintenance loan at 60 or over": {"below", "below, undivided"},
-    "ESA permitted work earnings": {"exact"},
     "earned income, two-year-olds' places": {"exact"},
 }
 
