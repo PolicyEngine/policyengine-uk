@@ -40,6 +40,7 @@ OVERLAPS = (
 )
 FLAT_SHARE = "state_pension_flat_share"
 ADDON_BASE = "state_pension_addon_weekly_base"
+USES_SPLIT = "state_pension_uses_split"
 TOTAL = 8320.0
 PARTS = (4407.0, 0.0, 3913.0)
 
@@ -321,7 +322,7 @@ def test_an_export_adds_the_pension_and_nothing_else(first, reform, split):
             if column.split("__")[0] in COMPONENTS
         }
         assert years >= {str(DATA_YEAR), str(DATA_YEAR + 1)}
-        names = (*COMPONENTS, *(OVERLAPS if split else ()))
+        names = (*COMPONENTS, *((USES_SPLIT,) if split else ()))
         assert set(exported) - set(core) == {
             f"{name}__{when}" for when in years for name in names
         } - set(core)
@@ -343,15 +344,148 @@ def test_the_pension_that_overlaps_with_a_carer_benefit_survives(export, calcula
             )
 
 
+class NeutralizedAdditional(Reform):
+    def apply(self):
+        self.neutralize_variable(ADDON)
+
+
+def carer_with_a_split(export, reform=None, calculated=ADDON):
+    """A pensioner with a supplied split and GBP 4,000 of Carer's Allowance
+    before overlap: the simulation, and one loaded from its export."""
+    original = native_simulation()
+    original.set_input("carers_allowance_pre_overlap", DATA_YEAR, [4000])
+    values(original, calculated)
+    return original, Microsimulation(dataset=export(original), reform=reform)
+
+
+ABOLISHED = {"gov.contrib.abolish_state_pension": True}
+
+
+@pytest.mark.parametrize(
+    "export", [Simulation.to_input_dataframe, computed_frame, dictionary_frame]
+)
+def test_abolishing_the_pension_after_a_reload_ends_its_overlap(export):
+    # The pension of GBP 8,320 is more than the allowance, so none is paid.
+    original, same_policy = carer_with_a_split(export)
+    for simulation in (original, same_policy):
+        assert values(simulation, "carers_allowance").tolist() == [0]
+    # Without a pension nothing overlaps, and the whole GBP 4,000 is paid.
+    _, abolished = carer_with_a_split(export, ABOLISHED)
+    for name in ("state_pension", *OVERLAPS):
+        assert values(abolished, name).tolist() == [0]
+    assert values(abolished, "carers_allowance").tolist() == [4000]
+
+
 @pytest.mark.parametrize("export", EXPORTS)
-def test_a_year_without_parameters_still_exports_what_was_supplied(export):
-    original = native_simulation(weighted=False)
-    original.set_input(ADDON, 1990, [100])
-    with pytest.raises(ParameterNotFoundError):
-        values(original, BASIC, 1990)
+def test_a_component_neutralized_after_a_reload_leaves_the_overlap(export):
+    # The second person's GBP 200 a week is GBP 30.50 above the full rate. The
+    # split gives 0.75 * 169.50 * 52 = 6610.50 of basic pension, and all that
+    # is left without the additional pension overlaps.
+    original = native_simulation(mixed=True)
+    values(original, ADDON)
     exported = export(original)
-    assert exported[f"{ADDON}__1990"].tolist() == [100]
-    assert f"{BASIC}__1990" not in exported
+    assert exported[f"{USES_SPLIT}__{DATA_YEAR}"].tolist() == [True, True]
+    reloaded = Microsimulation(dataset=exported, reform=NeutralizedAdditional)
+    for name in ("state_pension", *OVERLAPS):
+        np.testing.assert_allclose(
+            values(reloaded, name), [4407, 6610.5], atol=0.01, rtol=0
+        )
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+def test_a_benefit_already_calculated_stays_as_exported(export):
+    # Every exported value is a supplied one after a reload. The pension and the
+    # allowance of nil that the simulation had calculated don't follow the reform.
+    _, supplied = carer_with_a_split(export, ABOLISHED, calculated="carers_allowance")
+    assert values(supplied, "state_pension").tolist() == [TOTAL]
+    assert values(supplied, "carers_allowance").tolist() == [0]
+    # The default frame holds only what was supplied, so it is worked out anew.
+    _, anew = carer_with_a_split(
+        Simulation.to_input_dataframe, ABOLISHED, calculated="carers_allowance"
+    )
+    assert values(anew, "state_pension").tolist() == [0]
+    assert values(anew, "carers_allowance").tolist() == [4000]
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+@pytest.mark.parametrize(
+    ("year", "supplied", "pension_type", "missing", "left_out"),
+    [
+        # No rule for State Pension age: nothing but the supplied part.
+        (1990, ADDON, None, "gov.dwp.state_pension.age", (BASIC, NEW)),
+        # No September CPI index before 2010, so no additional pension.
+        (2005, BASIC, None, "september_cpi_uprating", (ADDON,)),
+        # No full rate of the new State Pension before 2015.
+        (2005, BASIC, "NEW", "new_state_pension.amount", (NEW, ADDON)),
+    ],
+)
+def test_a_year_without_parameters_still_exports_what_was_supplied(
+    export, year, supplied, pension_type, missing, left_out
+):
+    original = native_simulation(split=False, weighted=False)
+    original.set_input(supplied, year, [100])
+    if pension_type:
+        original.set_input("state_pension_type", year, np.array([pension_type]))
+    with pytest.raises(ParameterNotFoundError, match=missing):
+        values(original, left_out[0], year)
+    exported = export(original)
+    assert exported[f"{supplied}__{year}"].tolist() == [100]
+    assert {name for name in COMPONENTS if f"{name}__{year}" not in exported} == set(
+        left_out
+    )
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+def test_early_data_still_export_what_was_supplied_for_a_later_year(export):
+    # In 2020 this person has a new State Pension, which had no full rate in
+    # 2012 to work out their share of it from.
+    data = year_dataset([pensioner(66, 60)], 2012)
+    original = Simulation(dataset=UKMultiYearDataset(datasets=[data]))
+    original.set_input(BASIC, 2020, [1000])
+    for name in (NEW, ADDON):
+        with pytest.raises(ParameterNotFoundError, match="new_state_pension.amount"):
+            values(original, name, 2020)
+    exported = export(original)
+    assert [column for column in exported if column.split("__")[0] in COMPONENTS] == [
+        f"{BASIC}__2020"
+    ]
+    assert exported[f"{BASIC}__2020"].tolist() == [1000]
+
+
+@pytest.mark.parametrize("calculated", [(ADDON,), COMPONENTS])
+def test_a_dictionary_with_the_wrong_data_year_keeps_the_overlap(calculated):
+    # GBP 160 and GBP 200.25 a week, the second with the age addition of 25p.
+    data = year_dataset(
+        [pensioner(75, 160), pensioner(85, 200.25)],
+        DATA_YEAR,
+        person_inputs={
+            FLAT_SHARE: [0.5, 0.75],
+            ADDON_BASE: [75.25, 72.875],
+            "state_pension_split_type": "BASIC",
+        },
+    )
+    original = Microsimulation(dataset=UKMultiYearDataset(datasets=[data]))
+    original.drop_computed_arrays()
+    original.set_input("carers_allowance_pre_overlap", DATA_YEAR, [4000, 4000])
+    values(original, "is_SP_age", DATA_YEAR - 1)
+    for name in calculated:
+        values(original, name)
+    # The reload takes 2023, which has no report, as the data year.
+    reloaded = Microsimulation(dataset=dictionary_frame(original))
+    assert min(reloaded.dataset.years) == DATA_YEAR - 1
+    # The full rate of 169.50 * 52 = GBP 8,814 caps the second person's overlap,
+    # and only Carer Support Payment's counts the GBP 13 of age addition.
+    expected = {
+        "state_pension": [8320, 10413],
+        OVERLAPS[0]: [8320, 8814],
+        OVERLAPS[1]: [8320, 8827],
+        "carers_allowance": [0, 0],
+    }
+    for name, amounts in expected.items():
+        for simulation in (original, reloaded):
+            np.testing.assert_allclose(
+                values(simulation, name), amounts, atol=0.01, rtol=0
+            )
 
 
 class AdditionalThatFails(Reform):
@@ -374,6 +508,113 @@ def test_an_error_in_a_reform_is_raised_and_not_left_out(export):
     values(original, BASIC)
     with pytest.raises(TypeError):
         export(original)
+
+
+def additional_pension_from(calculation):
+    """A reform whose additional State Pension is ``calculation``'s result."""
+
+    class additional_state_pension(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            return calculation(person, period, parameters)
+
+    class RedefinedPension(Reform):
+        def apply(self):
+            self.update_variable(additional_state_pension)
+
+    return RedefinedPension
+
+
+def broken(person, period, parameters):
+    raise TypeError("fault in reform")
+
+
+def reads_a_rate_that_1990_lacks(person, period, parameters):
+    rate = parameters(period).gov.dwp.state_pension.basic_state_pension.amount
+    return person.filled_array(rate)
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+@pytest.mark.parametrize(
+    ("calculation", "error", "message"),
+    [
+        (broken, TypeError, "fault in reform"),
+        (reads_a_rate_that_1990_lacks, ParameterNotFoundError, "basic_state_pension"),
+    ],
+)
+def test_an_error_in_a_reform_is_raised_in_an_early_year_too(
+    export, calculation, error, message
+):
+    # The model lacks parameters for 1990, but this error isn't about its own
+    # formulas. Leaving the amount out would hide the fault.
+    original = native_simulation(
+        split=False, weighted=False, reform=additional_pension_from(calculation)
+    )
+    original.set_input(BASIC, 1990, [1000])
+    original.set_input(NEW, 1990, [0])
+    with pytest.raises(error, match=message):
+        values(original, ADDON, 1990)
+    with pytest.raises(error, match=message):
+        export(original)
+
+
+def earnings_after_pension_age(simulation, period):
+    """Two amounts of a branch: one it works out and stores, and one input."""
+    return simulation.calculate("is_SP_age", period) * simulation.calculate(
+        "employment_income", period
+    )
+
+
+def of_a_branch(person, period, parameters):
+    return earnings_after_pension_age(person.simulation.get_branch("scenario"), period)
+
+
+def of_a_branch_of_a_branch(person, period, parameters):
+    scenario = person.simulation.get_branch("scenario")
+    return earnings_after_pension_age(scenario.get_branch("inner"), period)
+
+
+def of_the_parents_other_branch(person, period, parameters):
+    simulation = person.simulation
+    if simulation.branch_name == "exported":
+        simulation = simulation.parent_branch
+    return earnings_after_pension_age(simulation.get_branch("scenario"), period)
+
+
+@pytest.mark.parametrize("export", EXPORTS)
+@pytest.mark.parametrize(
+    "calculation", [of_a_branch, of_a_branch_of_a_branch, of_the_parents_other_branch]
+)
+def test_a_reform_that_reads_a_named_branch_finds_its_inputs(export, calculation):
+    reform = additional_pension_from(calculation)
+    original = root = native_simulation(split=False, reform=reform)
+    branches = [root.get_branch("scenario")]
+    if calculation is of_a_branch_of_a_branch:
+        branches.append(branches[0].get_branch("inner"))
+    if calculation is of_the_parents_other_branch:
+        original = root.get_branch("exported")
+    branches[-1].set_input("employment_income", DATA_YEAR, [1000])
+    values(original, BASIC)
+    # Core's own export can store weights, so let it do that first.
+    CoreSimulation.to_input_dict(original, include_computed_variables=True)
+    simulations = [root, original, *branches]
+    held = [dict(simulation.branches) for simulation in simulations]
+    before = [stored_periods(simulation) for simulation in simulations]
+
+    exported = export(original)
+    # The branch pays GBP 1,000. A new branch without its input would pay nil.
+    assert exported[f"{ADDON}__{DATA_YEAR}"].tolist() == [1000]
+    assert [dict(simulation.branches) for simulation in simulations] == held
+    assert [stored_periods(simulation) for simulation in simulations] == before
+
+    reloaded = Microsimulation(dataset=exported, reform=reform)
+    for simulation in (original, reloaded):
+        np.testing.assert_allclose(
+            values(simulation, "state_pension"), [TOTAL + 1000], atol=0.01, rtol=0
+        )
 
 
 @pytest.mark.parametrize("export", EXPORTS)
@@ -736,11 +977,6 @@ def test_population_axes_keep_each_replicated_pension_and_identifier(export):
     np.testing.assert_allclose(
         values(reloaded, "state_pension"), [TOTAL] * 3, atol=0.01, rtol=0
     )
-
-
-class NeutralizedAdditional(Reform):
-    def apply(self):
-        self.neutralize_variable(ADDON)
 
 
 class RedefinedAdditional(Reform):
