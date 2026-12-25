@@ -20,8 +20,8 @@ equal its supplied source, or, with no supplied source, the holder's default.
 The check reads policyengine-core's private members: ``Holder._branch_storing``,
 ``Holder._memory_storage``, ``Holder._disk_storage``,
 ``Holder._stored_sequence_number`` and core's carry-over order
-``_latest_input_key``. Tests pin the behaviour it relies on, and
-policyengine.py runs them on each core version before pinning it (see
+``_latest_input_key``. Tests pin the behaviour it relies on; they are among the
+tests to run on a core version before pinning it (see
 tests/code_health/test_core_approval_list.py).
 """
 

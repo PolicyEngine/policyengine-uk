@@ -374,8 +374,8 @@ def test_core_mid_month_default_cannot_supply_july():
     "route", ["family", "flat", "axis", "default", "data frame", "set_input"]
 )
 def test_a_month_has_one_spelling(route, key, value):
-    # Core keeps inputs under the text supplied, so one household's second
-    # spelling could replace another household's amount.
+    # Core before 3.49.27 kept inputs under the text supplied, so one
+    # household's second spelling could replace another household's amount.
     name = "uc_reclaim_earnings"
     history = _history()
     history[name][key] = value

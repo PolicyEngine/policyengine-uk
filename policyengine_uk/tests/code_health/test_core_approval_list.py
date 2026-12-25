@@ -1,12 +1,12 @@
 """The list of tests that show a policyengine-core version works with this model.
 
 pyproject.toml states which core versions policyengine-uk accepts: a minimum,
-and any later version known not to work. No single version is singled out
-beyond that. policyengine.py chooses the exact core version that ships beside
-policyengine-uk. Before it pins one, it installs the published wheel with that
-core and runs the test files that policyengine_uk/tests/core_approval_tests.txt
-lists, one path below policyengine_uk/tests on each line. This repository's CI
-runs the same tests on the core version in uv.lock.
+and every later version except any it excludes because it is known not to work.
+policyengine.py chooses the exact core version that ships beside
+policyengine-uk. policyengine_uk/tests/core_approval_tests.txt lists the test
+files to run on the published wheel with a core version before pinning it
+(PolicyEngine/policyengine.py#879), one path below policyengine_uk/tests on each
+line. This repository's CI runs the same tests on the core version in uv.lock.
 
 These tests matter because the model relies on more than core's public
 behaviour: the stored-draw check (policyengine_uk.utils.stored_draws) reads
@@ -40,7 +40,7 @@ def test_the_approval_list_names_test_files_that_the_package_holds():
 
 
 def test_the_approval_tests_need_no_dataset():
-    """policyengine.py runs them without credentials for the dataset."""
+    """They can then run on the published wheel without credentials for it."""
     for name in APPROVAL_TESTS.read_text(encoding="utf-8").splitlines():
         source = (PACKAGE / "tests" / name).read_text(encoding="utf-8")
         assert "mark.microsimulation" not in source, name
