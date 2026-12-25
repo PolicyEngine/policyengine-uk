@@ -1,0 +1,19 @@
+description: The monthly Class 1 primary threshold used to estimate employee contributions deducted in carer benefit earnings tests.
+metadata:
+  label: Monthly Class 1 primary threshold
+  preserve_calendar_dates: true
+  period: month
+  unit: currency-GBP
+  reference:
+    - https://www.legislation.gov.uk/uksi/2001/1004/regulation/11
+values:
+  2015-04-06: 672
+  2017-04-06: 680
+  2018-04-06: 702
+  2019-04-06: 719
+  2020-04-06: 792
+  2021-04-06: 797
+  2022-04-06: 823
+  2022-07-06: 1048
+  # End of verified monthly coverage. Use the modelled liability thereafter.
+  2027-04-06: null

@@ -8,6 +8,8 @@ metadata:
   reference:
     - title: The Social Security (Overlapping Benefits) Regulations 1979 reg. 4
       href: https://www.legislation.gov.uk/uksi/1979/597/regulation/4
+    - title: The Social Security (Overlapping Benefits) Regulations 1979 Sch. 1 para. 4
+      href: https://www.legislation.gov.uk/uksi/1979/597/schedule/1
     - title: The Social Security (Overlapping Benefits) Regulations 1979 reg. 12
       href: https://www.legislation.gov.uk/uksi/1979/597/regulation/12
     - title: The Employment and Support Allowance (Consequential Provisions) (No. 2) Regulations 2008 reg. 51(3)
@@ -22,8 +24,10 @@ values:
   # graduated retirement benefit. Industrial injuries benefits are outside
   # reg. 4(1)(a), and Schedule 1 adjusts Carer's Allowance only by
   # unemployability supplement, death benefits paid to a surviving spouse and
-  # training allowance, so war disablement pensions and AFCS payments do not
-  # reduce it. Widowed parent's allowance, a Part II benefit, is listed as
+  # training allowance, so war disablement pensions and AFCS disablement
+  # payments do not reduce it, but a war widow's or widower's pension does
+  # (reg. 6(1)). war_widows_pension can include a survivor's payment under
+  # another armed forces scheme, which is not separated. Widowed parent's allowance, a Part II benefit, is listed as
   # the whole payment: its additional pension is not separated. Benefits the
   # model does not hold (the other widow's benefits, bereavement allowance,
   # unemployability supplement, training allowance) are not listed.
@@ -35,3 +39,4 @@ values:
     - jsa_contrib
     - esa_contrib
     - widowed_parents_allowance
+    - war_widows_pension
