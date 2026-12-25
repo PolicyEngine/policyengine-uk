@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
+    esa_decisions,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
@@ -18,9 +21,9 @@ class council_tax_reduction_esa_component(Variable):
         "Schedule 3 paragraphs 18 to 24 in Merton, Newham and Kingston upon "
         "Thames. Both partners may meet the conditions for the earnings "
         "disregard, but only the applicant's component counts if both qualify. "
-        "Use the ESA support group or a capability decision as evidence that "
-        "a contributory award has passed assessment. For a past claim, require "
-        "continuing credits or a capability decision."
+        "Supply a capability decision after assessment or an exception, a "
+        "current support component or a converted award. Credits alone do "
+        "not establish a decision."
     )
 
     def formula(person, period, parameters):
@@ -37,17 +40,17 @@ class council_tax_reduction_esa_component(Variable):
             & ~disability
             & ~benunit("council_tax_reduction_working_age_has_universal_credit", period)
         )
-        lcwra = person("uc_limited_capability_for_WRA", period)
-        support = person("esa_includes_support_component", period) | lcwra
-        assessed = lcwra | person("uc_limited_capability_for_work", period)
-        current = (person("esa_contrib", period) > 0) & (support | assessed)
-        past = person("had_main_phase_esa_claim", period) & (
-            assessed | person("receives_limited_capability_for_work_credits", period)
+        assessed, support = esa_decisions(person, period)
+        claim = (
+            (person("esa_contrib", period) > 0)
+            | person("had_main_phase_esa_claim", period)
+            | person("has_converted_esa_award", period)
         )
         qualifies = (
             working_age_applicant_or_partner(person, period)
             & benunit.project(eligible)
-            & (current | past)
+            & claim
+            & assessed
         )
         p = parameters(period).gov.local_authorities
         rates = [
