@@ -1,6 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+    reports_site_payment,
+)
 
 
 def household_total_over_families(benunit, value, families):
@@ -23,7 +27,7 @@ def personal_rent_amounts(person, period):
     # When the tenants account for the bill, unequal direct payments
     # are not evidence of additional lodging. The default personal rent
     # puts an entire family's share on one person and is not a breakdown.
-    direct = net * person("is_liable_for_household_rent", period)
+    direct = net * liable_for_rent_or_site(person, period)
     bill = exact_pence(person.household("rent", period))
     accounted_for = (
         is_supplied_input(person, "personal_rent", period, personal)
@@ -46,7 +50,7 @@ def householder_rent_pence(benunit, period):
     # The survey can also put the whole bill on someone outside the tenancy.
     # Never use an identified lodging payment to meet that bill.
     net, paid, accounted_for = personal_rent_amounts(person, period)
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     landlord_pence = where(
         benunit.any(accounted_for & liable),
         benunit.sum(net * liable),
@@ -64,6 +68,9 @@ def householder_rent_pence(benunit, period):
         & (bill > 0)
         & (household_total_over_families(benunit, family_rent, tenant) == bill)
     )
+    # An owner's own amount for a site or mooring is no unpaid lodging, even if
+    # another family reports the same bill.
+    family_split = family_split | reports_site_payment(benunit, period)
     landlord_pence = where(family_split, family_rent, landlord_pence)
     balance = landlord_pence
     personal = max_(0, paid)
