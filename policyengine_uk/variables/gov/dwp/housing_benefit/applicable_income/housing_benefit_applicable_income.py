@@ -7,6 +7,7 @@ from policyengine_uk.utils.part_2_tax import part_2_legacy_income_tax
 from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
+    excluded_basic_income_tax,
     legacy_applicable_income_tax,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
@@ -132,9 +133,8 @@ def hb_income_before_deductions(benunit, period, parameters):
         + part_2_income_adjustment
     )
 
-    if not bi.interactions.include_in_means_tests:
-        # Basic income is already in personal benefits, deduct if needed
-        increased_income -= add_exactly(["basic_income"])
+    if bi.interactions.include_in_means_tests:
+        increased_income += add_exactly(["basic_income"])
     # Reduce increased income by pension contributions and tax
     p = parameters(period).gov.dwp.housing_benefit.means_test
     pension_contributions = (
@@ -167,6 +167,7 @@ def hb_income_before_deductions(benunit, period, parameters):
                 miscellaneous_disregard * benunit.project(pension_age),
             )
             - uncounted_rent_tax
+            - excluded_basic_income_tax(benunit, period, parameters, people)
         )
 
     # HB Regs 2006 Sch 5 para 1 and HB (SPC) Regs 2006 reg 33(12) disregard

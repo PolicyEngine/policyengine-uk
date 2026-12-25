@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    calculated_income_tax,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -6,6 +9,25 @@ HB_STATUTORY_PAY = [
     "statutory_maternity_pay",
     "statutory_paternity_pay",
 ]
+
+
+def excluded_basic_income_tax(benunit, period, parameters, members):
+    """Extra tax caused by basic income excluded from HB or CTR."""
+    interactions = parameters(period).gov.contrib.ubi_center.basic_income.interactions
+    if (
+        interactions.include_in_taxable_income
+        and not interactions.include_in_means_tests
+    ):
+        person = benunit.members
+        amount = person("basic_income", period)
+        if amount.any():
+            # Price both bases so a supplied liability is not treated as
+            # the estimate. Keep signed changes between partners.
+            extra = calculated_income_tax(person, period, {}) - calculated_income_tax(
+                person, period, {"basic_income": np.zeros_like(amount)}
+            )
+            return benunit.sum(extra * members)
+    return 0
 
 
 def _legacy_payroll_report(
