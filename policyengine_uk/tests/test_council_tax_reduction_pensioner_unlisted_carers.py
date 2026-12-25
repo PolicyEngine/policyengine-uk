@@ -22,6 +22,8 @@ ALLOWANCE = {"receives_carers_allowance": True}
 ELEMENT = {"has_uc_award_with_carer_element": True}
 SUPPORT = {"receives_carer_support_payment": True}
 DISABLED = {"aa_category": "HIGHER"}
+# Attendance Allowance starts at pension age, so younger residents have this.
+DISABLED_RESIDENT = {"pip_dl_category": "ENHANCED"}
 
 
 def premium_and_reduction(nation, year, pension, *families):
@@ -60,7 +62,9 @@ def premium_and_reduction(nation, year, pension, *families):
 @pytest.mark.parametrize(
     "nation, year, pension, premium, reduction",
     [
-        ("ENGLAND", 2024, 14_000, 81.50 * 52, 955.89),
+        # The man of 73 reached pension age after April 2016, so the couple get no
+        # Savings Credit.
+        ("ENGLAND", 2024, 14_000, 81.50 * 52, 1_022.80),
         ("WALES", 2026, 18_000, 86.05 * 52, 116.16),
     ],
 )
@@ -76,7 +80,7 @@ def test_an_unlisted_payment_gives_the_couple_no_other_carer(
     ]
     residents = [
         {"age": 45, "is_blind": True, **SUPPORT},
-        {**DISABLED, "age": 43, **ELEMENT},
+        {**DISABLED_RESIDENT, "age": 43, **ELEMENT},
     ]
     result = premium_and_reduction(nation, year, pension, couple, residents)
     assert result == pytest.approx([premium, reduction], abs=0.01)
@@ -135,7 +139,9 @@ def test_a_named_partner_whose_carer_could_be_on_an_unlisted_benefit(
         {**DISABLED, "age": 80, CARER_STOPPED: True, CARED_FOR: False},
         {**DISABLED, "age": 78, CARED_FOR: True},
     ]
-    residents = [{**DISABLED, "age": 40, CARED_FOR: False, **c} for c in carers]
+    residents = [
+        {**DISABLED_RESIDENT, "age": 40, CARED_FOR: False, **c} for c in carers
+    ]
     residents[1][CARED_FOR] = True
     families = [residents] if together else [[r] for r in residents]
     premium, _ = premium_and_reduction(nation, year, 14_000, couple, *families)
@@ -156,7 +162,7 @@ def test_the_model_takes_a_carer_in_the_family_before_a_resident(
         {**DISABLED, "age": 78},
     ]
     premium, _ = premium_and_reduction(
-        "WALES", 2026, 14_000, couple, [{**DISABLED, "age": 40, **resident}]
+        "WALES", 2026, 14_000, couple, [{**DISABLED_RESIDENT, "age": 40, **resident}]
     )
     assert premium == pytest.approx(weekly * 52, abs=0.01)
 
@@ -172,7 +178,7 @@ def test_a_stated_benefit_decides(stated, weekly):
         {**DISABLED, "age": 78, CARED_FOR: True, STATED: stated},
     ]
     residents = [
-        [{**DISABLED, "age": 40, CARED_FOR: False, **carer}]
+        [{**DISABLED_RESIDENT, "age": 40, CARED_FOR: False, **carer}]
         for carer in (ALLOWANCE, SUPPORT)
     ]
     premium, _ = premium_and_reduction("WALES", 2026, 14_000, couple, *residents)
@@ -188,6 +194,6 @@ def test_a_stated_benefit_that_no_carer_at_home_gets_does_not_count(carer, weekl
         {**DISABLED, "age": 80, CARER_STOPPED: True},
     ]
     premium, _ = premium_and_reduction(
-        "WALES", 2026, 14_000, couple, [{**DISABLED, "age": 40, **carer}]
+        "WALES", 2026, 14_000, couple, [{**DISABLED_RESIDENT, "age": 40, **carer}]
     )
     assert premium == pytest.approx(weekly * 52, abs=0.01)
