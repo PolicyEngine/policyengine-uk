@@ -1,0 +1,71 @@
+# Full-year category A directors in 2023-24. The National Insurance
+# Contributions (Reduction in Rates) Act 2023 Sch. para 1 sets a main rate of
+# 11.5% for the whole year. The annual thresholds are 12,570 and 50,270, and
+# the additional rate is 2%. These are annual amounts, not payroll deductions.
+- name: Full-year category A director in 2023-24 at the primary threshold
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 12_570
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee: 0
+
+- name: Full-year category A director in 2023-24 in the main band
+  # (30,000 - 12,570) x 11.5% = 2,004.45. Income tax is
+  # (30,000 - 12,570) x 20% = 3,486.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    region: LONDON
+    employment_income: 30_000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee_primary: 2_004.45
+    ni_class_1_employee_additional: 0
+    ni_class_1_employee: 2_004.45
+    national_insurance: 2_004.45
+    income_tax: 3_486
+
+- name: Full-year category A director in 2023-24 at the upper earnings limit
+  # (50,270 - 12,570) x 11.5% = 4,335.50.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 50_270
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee_primary: 4_335.50
+    ni_class_1_employee_additional: 0
+    ni_class_1_employee: 4_335.50
+
+- name: Full-year category A director in 2023-24 above the upper earnings limit
+  # 4,335.50 + (60,000 - 50,270) x 2% = 4,335.50 + 194.60 = 4,530.10.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60_000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_employee_primary: 4_335.50
+    ni_class_1_employee_additional: 194.60
+    ni_class_1_employee: 4_530.10
+
+- name: Salary sacrifice above the cap uses the 2023-24 director rates
+  # Pay of 48,000 and 4,000 of sacrifice that counts for National Insurance
+  # only. The 4,000 crosses the upper earnings limit: 2,270 x 11.5% +
+  # 1,730 x 2% = 261.05 + 34.60 = 295.65.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 48_000
+    salary_sacrifice_pension_ni_excess: 4_000
+    is_full_year_category_a_director: true
+  output:
+    ni_class_1_income: 52_000
+    salary_sacrifice_pension_ni_employee: 295.65
