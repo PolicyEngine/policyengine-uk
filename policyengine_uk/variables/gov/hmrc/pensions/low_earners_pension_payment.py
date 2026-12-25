@@ -1,0 +1,350 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.child_benefit import (
+    child_benefit_charge_percentage,
+    round_down_to_pounds,
+)
+from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.income_tax import (
+    add_with_statutory_marriage_allowance,
+    employee_pension_relief,
+    statutory_marriage_allowance_value,
+    uses_welsh_income_tax,
+    welsh_income_tax_scale,
+)
+from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    person_variable_with_inputs,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.charges.winter_fuel_payment_charge import (
+    WINTER_FUEL_PAYMENTS,
+)
+
+# s. 193A(2)(b)(i): one measure of the relief leaves out the reduction for the
+# married couple's allowance (ITA 2007 Part 3 Chapter 3). The Marriage
+# Allowance is in Chapter 3A, which the section does not name, so it counts.
+EXCLUDED_REDUCTIONS = ("capped_mcad",)
+MARRIAGE_ALLOWANCE = "marriage_allowance_tax_reduction"
+# Choices the model makes from the tax position. They stay as made when tax is
+# worked out again without the contributions, except an election the person
+# could not then have made (see ``payment_to``).
+CHOICES = (
+    "makes_marriage_allowance_election",
+    "marriage_allowance_relinquished",
+    "uses_property_allowance",
+)
+
+
+def tax_reductions(person, period, excluded=()):
+    """The Step 6 tax reductions other than those in ``excluded``."""
+    parameters = person.simulation.tax_benefit_system.parameters
+    names = [
+        name
+        for name in parameters(period).gov.hmrc.income_tax.step_6_tax_reductions
+        if name not in excluded
+    ]
+    if not names:
+        return np.zeros(person.count)
+    reductions = add_step_6_reductions(person, period, names)
+    if MARRIAGE_ALLOWANCE in names:
+        # An election held as made skips the recipient's income conditions
+        # (ITA 2007 s. 55B(2)), which the contributions can change.
+        reductions = reductions - statutory_marriage_allowance_value(
+            person, MARRIAGE_ALLOWANCE, period
+        ) * ~person("meets_marriage_allowance_income_conditions", period)
+    return max_(0, reductions)
+
+
+def tax_after_reductions(person, period, excluded=()):
+    """Income tax after Step 6, without the reductions in ``excluded``."""
+    return max_(
+        0,
+        person("income_tax_pre_charges", period)
+        - tax_reductions(person, period, excluded),
+    )
+
+
+def tax_measures(person, period):
+    """Income tax after Step 6, as it is and without the married couple's
+    allowance (s. 193A(2)(a) and (b)), and the income that sets the charges."""
+    return (
+        tax_after_reductions(person, period),
+        tax_after_reductions(person, period, EXCLUDED_REDUCTIONS),
+        person("is_higher_earner", period),
+        person("adjusted_net_income", period),
+        person("total_income", period),
+    )
+
+
+def may_elect(person, period):
+    """Whether the person, with their allowance cut as it stands, may give part
+    of it to a spouse (ITA 2007 s. 55C(1)(c) and (ca))."""
+    return (person("meets_marriage_allowance_income_conditions", period),)
+
+
+def income_charges(person, period, parameters):
+    """A function giving the Step 7 charges on Child Benefit and on winter
+    fuel payments at given incomes, for the benefits the person's family in
+    fact receives: the relief changes their income, not their awards. The
+    annual allowance charge falls on what is paid in, whether or not it is
+    relieved, so it is left out."""
+    charges = parameters(period).gov.hmrc.income_tax.charges
+    child = charges.CB_HITC
+    child_benefit = round_down_to_pounds(person.benunit("child_benefit", period))
+    winter = charges.winter_fuel_payment
+    winter_payment = np.zeros(person.count)
+    if winter.in_effect:
+        exempt = (
+            add_with_statutory_marriage_allowance(
+                person,
+                period,
+                winter.relevant_benefits,
+                "winter_fuel_payment.relevant_benefits",
+            )
+            > 0
+        )
+        winter_payment = add(person, period, WINTER_FUEL_PAYMENTS) * ~exempt
+
+    def charged(is_higher_earner, adjusted_net_income, total_income):
+        percentage = child_benefit_charge_percentage(
+            adjusted_net_income, child.phase_out_start, child.phase_out_end
+        )
+        return (
+            round_down_to_pounds(percentage * child_benefit) * (is_higher_earner > 0)
+            + (total_income > winter.income_threshold) * winter_payment
+        )
+
+    return charged
+
+
+def rate_position(person, period):
+    """Income that the named rates can reach, the Personal Allowance, and
+    income tax after Step 6."""
+    # The property rates of 2027-28 are not the rates s. 192(4) names.
+    income = person("earned_taxable_income", period)
+    if period.start.year < 2027:
+        income = person("non_savings_taxable_income", period)
+    return (
+        income,
+        person("personal_allowance", period),
+        tax_after_reductions(person, period),
+    )
+
+
+def relief_at_source_rules(person, period, parameters):
+    """The basic rate of the person's nation, the taxable income up to which
+    a lower rate applies (the Scottish starter band), and the income above
+    which relief at source raises their rate limits (s. 192(4) to (4B))."""
+    rates = parameters(period).gov.hmrc.income_tax.rates
+    basic = where(
+        uses_welsh_income_tax(person, period),
+        welsh_income_tax_scale(rates).rates[0],
+        rates.uk.rates[0],
+    )
+    scotland = rates.scotland.rates
+    starter = len(scotland.rates) > 1 and scotland.rates[1] > scotland.rates[0]
+    scottish_basic = 1 if starter else 0
+    scottish = person("pays_scottish_income_tax", period)
+    return (
+        where(scottish, scotland.rates[scottish_basic], basic),
+        where(scottish & starter, scotland.thresholds[1] if starter else 0, 0),
+        where(
+            scottish, scotland.thresholds[scottish_basic + 1], rates.uk.thresholds[1]
+        ),
+    )
+
+
+def payment_to(
+    person, period, parameters, contributor, contributions, rate, basic_rate_limit
+):
+    """The payment to each ``contributor``, at most one in a household."""
+    relief = person("pension_contributions_relief", period)
+    # The person's contributions relieved at source. The model gives their
+    # relief as a deduction from income. In law it is not one: it lowers
+    # adjusted net income (ITA 2007 s. 58) and raises the rate limits of
+    # someone taxed above the basic rate (s. 192(4) to (4B)), as Gift Aid does.
+    at_source = where(contributor, max_(0, relief - contributions), 0)
+    gift = person("gift_aid_grossed_up", period)
+    nil = np.zeros(person.count)
+    held = {name: person(name, period) for name in CHOICES}
+    # What the contributor would have chosen without the relief.
+    held_without_relief = dict(held)
+    with household_subset(
+        person.simulation, "low_earners_pension_payment", contributor
+    ) as homes:
+
+        def where_no_relief(net_pay):
+            return held_without_relief if net_pay is nil else held
+
+        def outcomes(net_pay, output, raised=0, **changes):
+            """``output`` with ``net_pay`` as the contributor's only deduction
+            for pension contributions, and rate limits raised by ``raised``."""
+            inputs = {
+                **where_no_relief(net_pay),
+                "pension_contributions_relief": where(contributor, net_pay, relief),
+                "employee_pension_contributions": where(
+                    contributor & (net_pay == 0),
+                    0,
+                    person("employee_pension_contributions", period),
+                ),
+                "gift_aid_grossed_up": gift + raised,
+                **changes,
+            }
+            if at_source.any():
+                net_income = person("net_income", period)
+                inputs["net_income"] = net_income
+                inputs["adjusted_net_income"] = (
+                    net_income
+                    - gift
+                    - inputs["pension_contributions_relief"]
+                    - at_source
+                )
+            values = person_variable_with_inputs(
+                homes.simulation,
+                period,
+                {name: homes.take(value) for name, value in inputs.items()},
+                output,
+            )
+            return [homes.expand(value) for value in values]
+
+        def raised_by_relief_at_source(net_pay):
+            if not at_source.any():
+                return np.zeros(person.count)
+            income, _, _ = outcomes(net_pay, rate_position)
+            return at_source * (income > basic_rate_limit + gift)
+
+        elects = contributor & (held["marriage_allowance_relinquished"] > 0)
+        if elects.any():
+            # The relief can keep someone out of the higher rate. Without it
+            # they could not elect, and would keep their whole allowance.
+            (allowed,) = outcomes(nil, may_elect, raised_by_relief_at_source(nil))
+            barred = elects & ~(allowed > 0)
+            held_without_relief["makes_marriage_allowance_election"] = where(
+                barred, False, held["makes_marriage_allowance_election"]
+            )
+            held_without_relief["marriage_allowance_relinquished"] = where(
+                barred, 0, held["marriage_allowance_relinquished"]
+            )
+        raised = raised_by_relief_at_source(nil)
+        before = outcomes(nil, tax_measures, raised)
+        after = (
+            outcomes(
+                contributions, tax_measures, raised_by_relief_at_source(contributions)
+            )
+            if at_source.any()
+            else tax_measures(person, period)
+        )
+        charged = income_charges(person, period, parameters)
+        charges_saved = charged(*before[2:]) - charged(*after[2:])
+        tax_saved = max_(before[0] - after[0], before[1] - after[1]) + charges_saved
+        relief_at_source = rate * contributions
+        # Step 3 names s. 192(4) alone, not the provisions for Scottish and
+        # Welsh taxpayers. Hold the Personal Allowance: only the limits move.
+        named = ~person("pays_scottish_income_tax", period) & ~uses_welsh_income_tax(
+            person, period
+        )
+        if (contributor & named).any():
+            income, allowance, tax = outcomes(nil, rate_position, raised)
+            extends = contributor & named & (income > basic_rate_limit + gift)
+            if extends.any():
+                _, _, tax_extended = outcomes(
+                    nil,
+                    rate_position,
+                    raised + contributions * extends,
+                    personal_allowance=allowance,
+                )
+                relief_at_source = relief_at_source + where(
+                    extends, max_(0, tax - tax_extended), 0
+                )
+    return max_(0, relief_at_source - max_(0, tax_saved))
+
+
+class low_earners_pension_payment(Variable):
+    value_type = float
+    entity = Person
+    label = "Low earner's pension payment"
+    documentation = (
+        "The payment HMRC makes, from 2024-25, to people whose employee "
+        "pension contributions got less relief under a net pay arrangement "
+        "than relief at source would have given (FA 2004 s. 193A). It is the "
+        "basic rate on the relieved contributions, less the income tax they "
+        "saved. The tax saved is the higher of the actual figure and the "
+        "figure without the married couple's allowance (s. 193A(2)), each "
+        "with the charges on Child Benefit and winter fuel payments. For "
+        "someone taxed at the higher or additional rate, relief at source "
+        "also includes the tax saved by raising their rate limits (Step 3; "
+        "s. 192(4) names neither the savings higher rate nor the dividend "
+        "upper rate, and Step 3 does not "
+        "name the rules for Scottish and Welsh taxpayers). Marriage "
+        "Allowance elections stay as made, unless the person could not have "
+        "elected without the relief (ITA 2007 s. 55C(1)(c)). The payment is "
+        "not taxable and does not count for benefits. HMRC pays it after the tax year; the model counts it "
+        "in the year of the contributions, and assumes that everyone claims "
+        "it. Community investment tax relief, which s. 193A(2)(b)(ii) also "
+        "leaves out, is not separate from other_tax_credits."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = [
+        dict(
+            title="Finance Act 2004 s. 193A",
+            href="https://www.legislation.gov.uk/ukpga/2004/12/section/193A",
+        ),
+        dict(
+            title="The Registered Pension Schemes (Net Pay Arrangements) Regulations 2026",
+            href="https://www.legislation.gov.uk/uksi/2026/671/made",
+        ),
+        dict(
+            title="Low earner's pension payment: what you need to know",
+            href="https://www.gov.uk/government/publications/low-earners-pension-payment/low-earners-pension-payment-what-you-need-to-know",
+        ),
+    ]
+
+    def formula(person, period, parameters):
+        nil = np.zeros(person.count)
+        p = parameters(period).gov.hmrc.pensions.low_earners_pension_payment
+        if (
+            not p.in_effect
+            or not (person("employee_pension_contributions", period) > 0).any()
+        ):
+            return nil
+        contributions = employee_pension_relief(person, period, parameters)
+        rate, lower_rate_limit, basic_rate_limit = relief_at_source_rules(
+            person, period, parameters
+        )
+        # Someone left with income taxed at the basic rate or above after the
+        # contributions, and with no tax reduction to waste, saved at least
+        # what relief at source would have given on every pound. Nobody else
+        # needs a second calculation of tax.
+        may_be_paid = (rate * contributions > 0) & (
+            (person("earned_taxable_income", period) <= lower_rate_limit)
+            | (tax_reductions(person, period, EXCLUDED_REDUCTIONS) > 0)
+            # Net pay can also end the higher rate limits that a person's own
+            # relief at source gives them.
+            | (person("pension_contributions_relief", period) > contributions)
+            # Without the relief, someone who gave up allowance could have kept it.
+            | (person("marriage_allowance_relinquished", period) > 0)
+        )
+        if not may_be_paid.any():
+            return nil
+        payment = nil
+        # One contributor in a household at a time: a partner's contributions
+        # also change who owes the Child Benefit charge, for example.
+        order = person.get_rank(person.household, nil, condition=may_be_paid)
+        order = where(may_be_paid, order, -1)
+        for position in range(int(order.max()) + 1):
+            contributor = order == position
+            payment = payment + where(
+                contributor,
+                payment_to(
+                    person,
+                    period,
+                    parameters,
+                    contributor,
+                    contributions,
+                    rate,
+                    basic_rate_limit,
+                ),
+                0,
+            )
+        # Whole pence, so float32 rounding in the two taxes is not paid out.
+        return np.round(payment, 2)
