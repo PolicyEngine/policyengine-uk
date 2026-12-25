@@ -4,7 +4,8 @@ description: >
   costing says only that "a proportion of eligible taxpayers" will use it. The
   value of 1 is therefore an assumption that every eligible household defers,
   which makes the deferred amount the most a household can defer. The OBR's
-  costing of 2 April 2026 assumed 0.75 for a narrower group.
+  costing of 2 April 2026 assumed 0.75 for a narrower group. The model
+  refuses a value below 0 or above 1.
 values:
   2028-01-01: 1
 metadata:
