@@ -322,14 +322,21 @@ def test_a_current_law_run_stays_within_its_recalculation_limits(monkeypatch):
         for name, count in sorted(made.items())
         if count > RECALCULATION_LIMITS.get(name, 0)
     ]
-    assert not over_limit, (
-        "A current-law run makes more branches than RECALCULATION_LIMITS "
-        "allows (see the comment there): " + "; ".join(over_limit)
-    )
     # A limit on something these households never need would check nothing.
     never_made = sorted(set(RECALCULATION_LIMITS) - set(made))
-    assert not never_made, (
-        "No household here makes these branches. Remove their limits if the "
-        "model no longer makes them, or change a household so that it does: "
-        + ", ".join(never_made)
-    )
+    # Both are reported together: a renamed branch is one of each.
+    problems = []
+    if over_limit:
+        problems.append(
+            "A current-law run makes more branches than RECALCULATION_LIMITS "
+            "allows. Look for a calculation it repeats before changing a limit "
+            "(see the comment there): " + "; ".join(over_limit) + "."
+        )
+    if never_made:
+        problems.append(
+            "No household here makes these branches. Remove their limits if the "
+            "model no longer makes them, or change a household so that it does: "
+            + ", ".join(never_made)
+            + "."
+        )
+    assert not problems, " ".join(problems)
