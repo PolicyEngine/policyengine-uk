@@ -34,16 +34,10 @@ Support Payment (Scotland), renting from the council in 2026:
    free TV licence for over-75s on Pension Credit is a genuine statutory
    cliff, so it is excluded.
 3. Metamorphic: setting the Scottish Carer Supplement to zero changes
-   Pension Credit income and Housing Benefit applicable income only through
-   income tax: each plus income tax is unchanged, Housing Benefit income
-   after taking off the Pension Credit paid (a savings-credit-only award's
-   savings credit, which reg 27(4)(a) adds and which itself moves with the
-   tax on the supplement). This encodes the model's
-   current behaviour, not the law's. The law disregards tax only on income
-   taken into account (SPC Regs reg 17(10); HB (SPC) Regs 2006 reg 33(12)),
-   so the supplement should leave both measures unchanged outright, while
-   the model deducts all income tax, including the tax on the supplement
-   (#1954). When that is fixed, assert the measures themselves are unchanged.
+   neither Pension Credit income nor Housing Benefit applicable income. The
+   supplement isn't counted, and the law disregards tax only on income taken
+   into account (SPC Regs reg 17(10); HB (SPC) Regs 2006 reg 33(12)), so the
+   tax on it doesn't come off either.
 
 These compare PolicyEngine's own income measures, so they hold whatever
 carer's benefit the model pays. State Pension overlaps with Carer's Allowance
@@ -283,23 +277,10 @@ def test_scottish_carer_supplement_is_not_means_tested_income(families):
             g["carer_support_payment"][i],
             without["carer_support_payment"][i],
         ), fam
+        tax = "income_tax_before_winter_fuel_payment_charge"
+        assert np.any(g[tax][i] > without[tax][i] + 1), fam
         for variable in ["pension_credit_income", "housing_benefit_applicable_income"]:
-            with_supplement = (
-                g[variable][i] + g["income_tax_before_winter_fuel_payment_charge"][i]
+            assert np.allclose(g[variable][i], without[variable][i], atol=0.01), (
+                fam,
+                variable,
             )
-            without_supplement = (
-                without[variable][i]
-                + without["income_tax_before_winter_fuel_payment_charge"][i]
-            )
-            if variable == "housing_benefit_applicable_income":
-                # Reg 27(4)(a) adds a savings-credit-only award's savings
-                # credit, which moves with the tax on the supplement.
-                with_supplement = with_supplement - g["pension_credit"][i]
-                without_supplement = without_supplement - without["pension_credit"][i]
-            # Only where the zero floor does not bind in either run.
-            compared = (g[variable][i] > 0) & (without[variable][i] > 0)
-            assert np.allclose(
-                with_supplement[compared],
-                without_supplement[compared],
-                atol=0.01,
-            ), (fam, variable)

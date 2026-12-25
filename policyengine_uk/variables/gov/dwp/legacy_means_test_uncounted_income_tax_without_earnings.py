@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     DECISION,
     NO_EARNINGS,
@@ -10,9 +11,14 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 
 
 def _excluded_tax(person, period):
-    return max_(
-        0,
-        person(PRE_CHARGE_TAX, period) - person("legacy_means_test_income_tax", period),
+    excluded = person(PRE_CHARGE_TAX, period) - person(
+        "legacy_means_test_income_tax", period
+    )
+    # An uncounted benefit can end a couple's Marriage Allowance election,
+    # which raises one partner's tax and lowers the other's. Keep both signs.
+    has_uncounted_benefit = add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+    return where(
+        person.household.any(has_uncounted_benefit != 0), excluded, max_(0, excluded)
     )
 
 
@@ -26,14 +32,16 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
         "income and statutory sick, maternity and paternity pay) or "
         "self-employment income, that is not tax on income the legacy means "
         "tests take into account: the tax on rent from property, interest and "
-        "dividends, and the other Step 7 charges. Rent from boarders, lodgers "
+        "dividends, the tax that Carer's Allowance Supplement and the "
+        "Scottish Carer Supplement add, and the other Step 7 charges. Rent from boarders, lodgers "
         "and sub-tenants in the home falls outside that list: the tests count "
         "it, so legacy_means_test_income_tax holds its tax "
         "(rent_a_room_income_tax). Where nobody in the household has wages "
         "or trade, subtract any supplied legacy_means_test_income_tax from "
         "actual pre-charge tax, even if that tax is also supplied. Otherwise "
         "calculate both taxes without wages or trade. Only their difference, "
-        "floored at nil, is excluded from actual tax. A supplied "
+        "floored at nil unless the household has one of those two supplements, "
+        "is excluded from actual tax. A supplied "
         "earnings assessment does not change that difference. "
         "Income Support, Housing Benefit, Pension "
         "Credit and council tax reduction treat income derived from capital "
