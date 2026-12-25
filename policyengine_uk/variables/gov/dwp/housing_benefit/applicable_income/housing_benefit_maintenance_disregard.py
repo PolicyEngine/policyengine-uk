@@ -29,7 +29,7 @@ class housing_benefit_maintenance_disregard(Variable):
             * person("is_claimant_or_partner", period)
         )
         has_child = benunit.any(
-            person("is_child_or_young_person_for_legacy_benefits", period)
+            person("is_child_or_young_person_for_housing_benefit", period)
         )
         return where(
             has_child,
