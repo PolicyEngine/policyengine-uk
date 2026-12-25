@@ -14,7 +14,14 @@ class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
     credit in their own right for a child they are responsible for (Case D),
     or who claims and receives working tax credit in their own right
     (Case F). So the benefit unit's claimant and partner (Tax Credits Act
-    2002 s.3) are never its children or qualifying young persons.
+    2002 s.3) are never its children or qualifying young persons, and nor is
+    another member who reports a tax credit award of their own
+    (receives_tax_credits_in_own_right).
+
+    The model does not know which member of a benefit unit is whose child. A
+    child of a young person with their own award still counts for the benefit
+    unit's claimant, though reg. 3(1) Rule 2 gives a child to one claim only.
+    Enter such a young parent and their child as a benefit unit of their own.
 
     The model also leaves out every child or qualifying young person looked
     after by a local authority. That is broader than the law. Case A needs
@@ -43,4 +50,5 @@ class is_child_or_qualifying_young_person_for_child_tax_credit(Variable):
             child_or_qualifying_young_person
             & ~person("is_claimant_or_partner", period)
             & ~person("is_looked_after_child", period)
+            & ~person("receives_tax_credits_in_own_right", period)
         )
