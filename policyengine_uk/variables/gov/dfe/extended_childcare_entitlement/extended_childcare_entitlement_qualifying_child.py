@@ -84,8 +84,14 @@ class extended_childcare_entitlement_qualifying_child(Variable):
                 )
             )
             & (
-                person("adjusted_net_income", period)
-                <= p.extended_childcare_entitlement.income.limit
+                (
+                    person("adjusted_net_income", period)
+                    <= p.extended_childcare_entitlement.income.limit
+                )
+                | person(
+                    "extended_childcare_entitlement_critical_worker_income_exception",
+                    period,
+                )
             )
         )
         partner_meets_without_parental_leave = (
