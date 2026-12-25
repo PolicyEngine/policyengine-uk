@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, fields, replace
+import functools
 import hashlib
 from importlib import metadata, util
 import os
@@ -72,7 +73,7 @@ def _local_source(dataset) -> Path:
         raise _invalid("remote dataset sources are not supported")
     path = Path(source)
     # The dataset loaders choose how to read a file by this exact ending.
-    if path.suffix != ".h5":
+    if not source.endswith(".h5"):
         raise _invalid("dataset must be a local H5 path whose name ends in .h5")
     try:
         path = path.resolve(strict=True)
@@ -346,7 +347,8 @@ def prepare_current_law_baseline(
     prepared._identity = replace(after, calendar_parameters=_calendar_parameters(names))
     prepared._simulation = simulation
     prepared._shared_code = _shared_code(simulation)
-    prepared._lock = threading.Lock()
+    # A consumer's scenario may build another consumer in the same thread.
+    prepared._lock = threading.RLock()
     return prepared
 
 
@@ -376,8 +378,11 @@ def _shared_code(simulation) -> dict:
         )
         choices = getattr(variable, "possible_values", None)
         if isinstance(choices, type) and issubclass(choices, Enum):
+            # Core compares stored positions with the index itself, so a type
+            # that equals the same whole number can still compare otherwise.
             choices = tuple(
-                (item.name, repr(item.value), int(item.index)) for item in choices
+                (item.name, repr(item.value), type(item.index), repr(item.index))
+                for item in choices
             )
         state[name] = (formulas, choices)
     return state
@@ -454,9 +459,24 @@ def _own_system(source, clone, memo) -> None:
         )
 
 
+def _slots(cls):
+    """The attributes a class and its bases keep outside ``__dict__``."""
+    for owner in cls.__mro__:
+        slots = vars(owner).get("__slots__", ())
+        for slot in (slots,) if isinstance(slots, str) else slots:
+            if slot in ("__dict__", "__weakref__"):
+                continue
+            private = slot.startswith("__") and not slot.endswith("__")
+            yield f"_{owner.__name__.lstrip('_')}{slot}" if private else slot
+
+
 def _detached_clone(source, memo):
     clone = source.clone(clone_tax_benefit_system=True, trace=source.trace)
     memo[id(source)] = clone
+    # Core's clone copies the instance dictionary only.
+    for slot in _slots(type(source)):
+        if hasattr(source, slot):
+            setattr(clone, slot, copy.deepcopy(getattr(source, slot), memo))
     _own_system(source.tax_benefit_system, clone.tax_benefit_system, memo)
     # Core owns holder-array, input-key, invalidation and store-history
     # copying; UK clone additionally preserves its model-input and CGT/ISA
@@ -508,6 +528,28 @@ def _independent_copy(source):
     return clone
 
 
+def holds_prepared_baseline(construct):
+    """A constructor that keeps its ``prepared_baseline`` to one thread, from
+    before the first check until the simulation is built or has failed."""
+
+    @functools.wraps(construct)
+    def constructor(self, *args, prepared_baseline=None, **kwargs):
+        if prepared_baseline is None:
+            return construct(self, *args, **kwargs)
+        kwargs["prepared_baseline"] = prepared = prepared_baseline
+        if not isinstance(prepared, PreparedBaseline):
+            # The constructor's own check says what is wrong with it.
+            return construct(self, *args, **kwargs)
+        if not prepared._lock.acquire(blocking=False):
+            raise _invalid("another thread is using it now; use a token serially")
+        try:
+            return construct(self, *args, **kwargs)
+        finally:
+            prepared._lock.release()
+
+    return constructor
+
+
 def reuse_prepared_baseline(
     prepared,
     *,
@@ -528,16 +570,11 @@ def reuse_prepared_baseline(
         baseline_class=baseline_class,
         baseline_options=baseline_options,
     )
-    if not prepared._lock.acquire(blocking=False):
-        raise _invalid("another thread is using it now; use a token serially")
-    try:
-        source = prepared._simulation
-        _require_canonical_pair(source, baseline_class)
-        if _shared_code(source) != prepared._shared_code:
-            raise _invalid(
-                "a formula or an Enum of the model was changed in memory after "
-                "the preparation"
-            )
-        return _independent_copy(source)
-    finally:
-        prepared._lock.release()
+    source = prepared._simulation
+    _require_canonical_pair(source, baseline_class)
+    if _shared_code(source) != prepared._shared_code:
+        raise _invalid(
+            "a formula or an Enum of the model was changed in memory after "
+            "the preparation"
+        )
+    return _independent_copy(source)

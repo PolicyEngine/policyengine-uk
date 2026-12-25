@@ -107,6 +107,7 @@ from policyengine_uk.utils.dependencies import get_variable_dependencies
 from policyengine_uk.utils.prepared_baseline import (
     PreparedBaseline,
     prepare_current_law_baseline,
+    holds_prepared_baseline,
     reuse_prepared_baseline,
     validate_prepared_baseline_request,
 )
@@ -427,6 +428,7 @@ class Simulation(CoreSimulation):
     # own type that a simulation with a reform builds.
     _baseline_options: dict = {}
 
+    @holds_prepared_baseline
     def __init__(
         self,
         scenario: Optional[Scenario] = None,

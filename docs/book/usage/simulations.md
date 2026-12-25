@@ -339,8 +339,8 @@ changed in memory since the preparation, the token is refused. Other changes to
 Python objects in memory, such as a patched helper function, are not detected,
 so prepare a new token after one.
 
-Use a token serially: a second thread that uses it at the same moment gets a
-`ValueError`. A token cannot be copied, pickled or sent to another process, so
+Use a token serially: while one thread builds a simulation with it, a second
+thread that tries to gets a `ValueError`. A token cannot be copied, pickled or sent to another process, so
 each worker of a spawn-based process pool must prepare its own. Holding a token
 keeps the full preparation simulation and its inner current-law copy alive, so
 include both in memory planning.

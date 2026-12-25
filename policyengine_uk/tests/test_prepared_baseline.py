@@ -980,8 +980,12 @@ def test_changed_code_objects_are_refused(tmp_path, monkeypatch):
     variables = consume().baseline.tax_benefit_system.variables
     region = variables["region"].possible_values
     formula = variables["vat"].formulas.values()[0]
+    london = region.LONDON.index
     for owner, name, value in (
         (region.LONDON, "index", region.WALES.index),
+        # Core compares stored positions with the index as it is.
+        (region.LONDON, "index", london + 0.5),
+        (region.LONDON, "index", float(london)),
         (formula, "__code__", (lambda person, period, parameters: 0).__code__),
     ):
         with monkeypatch.context() as patch:
@@ -1114,11 +1118,12 @@ def test_a_file_of_the_same_size_and_time_is_refused(tmp_path):
         Simulation(dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=prepared)
 
 
-def test_a_symbolic_link_is_read_as_ordinary_construction_reads_it(tmp_path):
+@pytest.mark.parametrize("name", ["link.h5", ".h5"])
+def test_a_symbolic_link_is_read_as_ordinary_construction_reads_it(tmp_path, name):
     """The loaders go by the name that the caller gave, not by its target's."""
     target = tmp_path / "stored-without-an-ending"
     local_data(tmp_path / "made.h5").rename(target)
-    link = tmp_path / "link.h5"
+    link = tmp_path / name
     link.symlink_to(target)
     fresh = Simulation(dataset=link, scenario=LOWER_ALLOWANCE)
     prepared = Simulation.prepare_baseline(dataset=link)
@@ -1129,9 +1134,9 @@ def test_a_symbolic_link_is_read_as_ordinary_construction_reads_it(tmp_path):
     upper = tmp_path / "link.H5"
     if not upper.exists():
         upper.symlink_to(target)
-    for name in (target, upper):
+    for other in (target, upper):
         with pytest.raises(ValueError, match="ends in .h5"):
-            Simulation.prepare_baseline(dataset=name)
+            Simulation.prepare_baseline(dataset=other)
 
 
 class ScaledMicrosimulation(Microsimulation):
@@ -1147,6 +1152,42 @@ class ScaledMicrosimulation(Microsimulation):
 
     def get_weights(self, *args, **kwargs):
         return super().get_weights(*args, **kwargs) * self.scale
+
+
+class SlottedMicrosimulation(Microsimulation):
+    """``ScaledMicrosimulation`` with its number outside ``__dict__``."""
+
+    __slots__ = ("scale", "__record")
+    _baseline_options = {**Microsimulation._baseline_options, "scale": 2}
+
+    def __init__(self, *args, scale=1, **kwargs):
+        self.scale = scale
+        self.__record = [scale]
+        super().__init__(*args, **kwargs)
+
+    def get_weights(self, *args, **kwargs):
+        return super().get_weights(*args, **kwargs) * self.scale
+
+    @property
+    def record(self):
+        return self.__record
+
+
+def test_a_subclass_keeps_what_it_holds_in_slots(tmp_path):
+    # 2 x (100 x £30,000 + 2,000 x £18,000) = £78,000,000.
+    path = local_data(tmp_path / "slots.h5", weights=[100.0, 2_000.0])
+    prepared = SlottedMicrosimulation.prepare_baseline(dataset=path)
+
+    def baseline(token):
+        return SlottedMicrosimulation(
+            dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=token
+        ).baseline
+
+    for each in (baseline(None), baseline(prepared)):
+        assert each.calculate("employment_income_before_lsr", 2026).sum() == 78_000_000
+        assert each.record == [2]
+        each.record.append("changed")
+    assert baseline(prepared).record == [2]
 
 
 def test_the_consumers_own_baseline_options_must_match(tmp_path, monkeypatch):
@@ -1232,9 +1273,39 @@ def test_a_token_stays_in_its_process_and_serves_one_consumer_at_a_time(tmp_path
             dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=prepared
         )
 
-    with prepared._lock:
-        with pytest.raises(ValueError, match="another thread"):
-            consume()
+    # The first consumer has checked the token and is building when the second
+    # starts, in another thread.
+    refused = []
+
+    def use_it_elsewhere(simulation):
+        with ThreadPoolExecutor(1) as pool:
+            refused.append(pool.submit(consume).exception())
+
+    def fail(simulation):
+        raise RuntimeError("stopped while building")
+
+    for modifier, early in ((use_it_elsewhere, True), (use_it_elsewhere, False)):
+        scenario = Scenario(
+            simulation_modifier=modifier, applied_before_data_load=early
+        )
+        first = Simulation(dataset=path, scenario=scenario, prepared_baseline=prepared)
+        assert values(first.baseline, "income_tax", 2026)[0] == pytest.approx(3_486)
+        assert isinstance(refused[-1], ValueError)
+        assert "another thread" in str(refused[-1])
+    with pytest.raises(RuntimeError, match="stopped while building"):
+        Simulation(
+            dataset=path,
+            scenario=Scenario(simulation_modifier=fail),
+            prepared_baseline=prepared,
+        )
+    # The same thread may build one consumer while it builds another.
+    nested = []
+    Simulation(
+        dataset=path,
+        scenario=Scenario(simulation_modifier=lambda _: nested.append(consume())),
+        prepared_baseline=prepared,
+    )
+    assert values(nested[0].baseline, "income_tax", 2026)[0] == pytest.approx(3_486)
     # Another thread may use it afterwards.
     with ThreadPoolExecutor(1) as pool:
         elsewhere = pool.submit(consume).result()
