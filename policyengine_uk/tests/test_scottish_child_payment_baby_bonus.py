@@ -7,8 +7,10 @@ reform switches ``gov.contrib.scotland.scottish_child_payment.in_effect`` on.
 
 The comparisons below use the ordinary rate for the year, whatever that is:
 only the 2026-27 figure of GBP 28.20 is set by regulation, while later years
-are uprated forecasts. The tests assert that an under-1 is paid the same rate
-as an older child, so they hold whatever those later figures become.
+are uprated forecasts. The tests with the switch off assert that an under-1 is
+paid the same rate as an older child, so they hold whatever those later figures
+become. The others assert amounts, some of them forecasts (GBP 29.20 a week in
+2027-28), and need a new figure when the forecast changes.
 
 Same class of defect as issue #1852, which covers the Two Child Limit Payment.
 """

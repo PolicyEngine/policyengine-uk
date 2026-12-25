@@ -203,15 +203,30 @@ def apply_period_aware_reform(system, reform, names, active):
         system.variables[name] = routed
 
 
+def updates(variable, old):
+    """Whether ``variable`` is ``old`` with changes, not a new definition.
+
+    ``update_variable`` keeps a link to the variable it updates.
+    ``replace_variable`` discards the old definition, formulas included, and
+    keeps no link.
+    """
+    while variable is not None:
+        if variable is old:
+            return True
+        variable = variable.baseline_variable
+    return False
+
+
 def on_new_definition(variable, old, new):
     """``variable``, an update of ``old``, as the same update of ``new``.
 
     An update that states no formula, ``adds`` or ``subtracts`` for some or
     all dates keeps those of the variable it updates (``update_variable``).
     Those it kept from ``old`` are replaced by those of ``new``, and those it
-    states itself stay.
+    states itself stay. A variable that replaces ``old`` has nothing from it,
+    even with no formula of its own, and stays as it is.
     """
-    if new is old:
+    if new is old or not updates(variable, old):
         return variable
     stated = {
         start: formula

@@ -995,6 +995,24 @@ class later_payment(Reform):
         self.update_variable(scottish_child_payment)
 
 
+class entered_payment(Reform):
+    def apply(self):
+        class scottish_child_payment(Variable):
+            value_type = float
+            entity = Person
+            definition_period = YEAR
+            label = "Payment that is only entered"
+            defined_for = "is_scp_eligible"
+
+        self.replace_variable(scottish_child_payment)
+
+
+class relabelled_entered_payment(Reform):
+    def apply(self):
+        entered_payment.apply(self)
+        relabelled_payment.apply(self)
+
+
 @pytest.mark.parametrize("route", ("dict", "set_parameter"))
 @pytest.mark.parametrize(
     "other,switch_first,expected",
@@ -1022,16 +1040,114 @@ def test_a_reform_class_beside_the_switch_keeps_its_own_changes(
     equals(money(simulation, "scottish_child_payment", 2027), [0, expected])
 
 
-def test_a_later_part_of_the_reform_reads_the_reformed_amount():
+def as_scenario(reform):
+    return reform if isinstance(reform, Scenario) else Scenario.from_reform(reform)
+
+
+@pytest.mark.parametrize("switch_first", (True, False))
+@pytest.mark.parametrize(
+    "route,other",
+    [
+        (route, entered_payment)
+        for route in ("dict", "from_dict", "set_parameter", "class", "modifier")
+    ]
+    + [("set_parameter", relabelled_entered_payment), ("modifier", one_pound_payment)],
+)
+def test_a_new_definition_keeps_the_last_word(route, other, switch_first):
+    # One with no formula pays nothing, since no payment is entered.
+    parts = [as_scenario(switch_reform(route, "one-year", (SCP,))), as_scenario(other)]
+    if not switch_first:
+        parts.reverse()
+    simulation = Simulation(situation=scp_family(2027), scenario=parts[0] + parts[1])
+    expected = 1 if other is one_pound_payment else 0
+    equals(money(simulation, "scottish_child_payment", 2027), [0, expected])
+
+
+ROUTES = ("dict", "scenario", "from_dict", "set_parameter", "class", "modifier")
+
+
+@pytest.mark.parametrize(
+    "route,read",
+    [(route, "simulation") for route in ROUTES]
+    + [("modifier", "branch"), ("modifier", "clone")],
+)
+def test_a_later_part_of_the_reform_reads_the_reformed_amount(route, read):
+    # It saves the payment it reads as an input. £40 x 52 = £2,080.
     seen = []
-    reform = Scenario.from_reform(switch_reform("set_parameter", "one-year", (SCP,)))
+
+    def reader(simulation):
+        source = {
+            "simulation": lambda: simulation,
+            "branch": lambda: simulation.get_branch("reader"),
+            "clone": simulation.clone,
+        }[read]()
+        payment = money(source, "scottish_child_payment", 2027)
+        seen.append(payment)
+        simulation.set_input("scottish_child_payment", 2027, payment)
+
+    switch = as_scenario(switch_reform(route, "one-year", (SCP,)))
+    simulation = Simulation(
+        situation=scp_family(2027),
+        scenario=switch + Scenario(simulation_modifier=reader),
+    )
+    equals(seen[0], [0, 2_080])
+    equals(simulation.get_array("scottish_child_payment", 2027), [0, 2_080])
+
+
+@pytest.mark.parametrize("route", ROUTES[3:])
+def test_an_earlier_part_of_the_reform_reads_the_amount_before_the_switch(route):
+    # £29.20 a week in 2027-28, a forecast. What it reads doesn't stay stored.
+    seen = []
     reader = Scenario(
         simulation_modifier=lambda simulation: seen.append(
             money(simulation, "scottish_child_payment", 2027)
         )
     )
-    Simulation(situation=scp_family(2027), scenario=reform + reader)
-    equals(seen[0], [0, 2_080])
+    switch = as_scenario(switch_reform(route, "one-year", (SCP,)))
+    simulation = Simulation(situation=scp_family(2027), scenario=reader + switch)
+    equals(seen[0], [0, 29.20 * 52])
+    equals(money(simulation, "scottish_child_payment", 2027), [0, 2_080])
+
+
+def test_one_function_reads_the_payment_on_each_side_of_its_own_switch():
+    seen = []
+
+    def switch_and_read(simulation):
+        parameter = simulation.tax_benefit_system.parameters.get_child(SCP)
+        for on in (False, True, False):
+            parameter.update(value=on, period="year:2027:1")
+            simulation.tax_benefit_system.reset_parameter_caches()
+            simulation.reset_calculations()
+            seen.append(money(simulation, "scottish_child_payment", 2027)[1])
+
+    simulation = Simulation(
+        situation=scp_family(2027),
+        scenario=Scenario(simulation_modifier=switch_and_read),
+    )
+    ordinary = 29.20 * 52
+    equals(seen, [ordinary, 2_080, ordinary])
+    equals(money(simulation, "scottish_child_payment", 2027), [0, ordinary])
+
+
+def test_a_function_reads_the_payment_a_class_replaced_after_the_switch():
+    # Switch, new definition with no formula, reader: in every order in which
+    # the reader comes last, it reads nothing.
+    for order in ((0, 1), (1, 0)):
+        seen = []
+        parts = [
+            switch_reform("modifier", "one-year", (SCP,)),
+            Scenario.from_reform(entered_payment),
+        ]
+        reader = Scenario(
+            simulation_modifier=lambda simulation: seen.append(
+                money(simulation, "scottish_child_payment", 2027)
+            )
+        )
+        Simulation(
+            situation=scp_family(2027),
+            scenario=parts[order[0]] + parts[order[1]] + reader,
+        )
+        equals(seen[0], [0, 0])
 
 
 def test_one_class_can_relabel_the_payment_and_switch_the_bonus_on():

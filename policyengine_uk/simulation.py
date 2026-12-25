@@ -650,7 +650,6 @@ class Simulation(CoreSimulation):
                 with self._preserve_stored_inputs():
                     after_data_load.simulation_modifier(self)
                     self._install_switched_on_reforms()
-                    use_restated_sums(self.tax_benefit_system.variables)
                 self._variables_before_modifier = None
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
@@ -754,12 +753,16 @@ class Simulation(CoreSimulation):
         (``on_new_definition``). So the result is as if the reform had been
         switched on first, as a dictionary switches it on. Reforms that set
         inputs run once, in the constructor, and nothing is installed on a
-        simulation that is already built.
+        simulation that is already built. It runs at the end of the modifier,
+        after each reform the modifier applies, and before anything the
+        modifier calculates or branches, so that it reads reformed amounts.
         """
         before = getattr(self, "_variables_before_modifier", None)
         if before is None:
             return
         system = self.tax_benefit_system
+        # Sums the modifier states apply with or without a new reform.
+        use_restated_sums(system.variables)
         switched_on = switched_on_reforms(
             system.parameters, period_(self.default_input_period)
         )
@@ -791,6 +794,7 @@ class Simulation(CoreSimulation):
                 if before.get(name) is not variable
             }
         )
+        use_restated_sums(variables)
         self._invalidate_all_caches()
 
     def _update_split_exports(self):
@@ -1079,6 +1083,7 @@ class Simulation(CoreSimulation):
         hold_identifiers_in(self, variable_name, period)
 
     def clone(self, *args, **kwargs) -> "Simulation":
+        self._install_switched_on_reforms()
         clone = super().clone(*args, **kwargs)
         clone._construction_reform_state = copy.deepcopy(
             getattr(self, "_construction_reform_state", None)
@@ -2769,6 +2774,7 @@ class Simulation(CoreSimulation):
             self._refresh_calculated_values()
         tracer: SimpleTracer = self.tracer
         if len(tracer.stack) == 0:
+            self._install_switched_on_reforms()
             # Only decode enums to string values when we're not within
             # the simulation tree.
             decode_enums = True
