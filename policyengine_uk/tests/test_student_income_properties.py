@@ -314,3 +314,61 @@ def test_a_supplied_total_stands_as_supplied(supplied, factor):
         with_loans.calculate("uc_income_reduction", year)
         <= with_loans.calculate("uc_maximum_amount", year)
     ).all()
+
+
+def awards_in_each_period(family, award):
+    """The award in each of the twelve periods, from the year's award with no
+    student income."""
+    awards = []
+    for number in range(12):
+        income = 0
+        for person in family["people"]:
+            periods = person.get("uc_student_income_assessment_periods", 0)
+            if number < periods:
+                amount = (
+                    person["student_loan_counted_for_benefits"]
+                    + person["student_grant_counted_for_benefits"]
+                )
+                income += max(0, amount / periods - 110)
+        awards.append(max(0, award / 12 - income))
+    return awards
+
+
+def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total():
+    """The total entered fixes the year's benefit cap reduction, which falls on
+    the periods in proportion to their awards. Debts take the rate times the
+    standard allowance in each period, but leave a penny."""
+    year = 2026
+    families, plain = draw_families(year), results(year, 0)
+    over = np.resize([-5_000.0, 0.0, 1_200.0, 4_000.0, 60_000.0], FAMILIES)
+    totals = plain["uc_benefit_cap"]
+    totals = np.where(np.isfinite(totals), totals + over, 20_000)
+    sim = simulate(families, year, uc_benefit_cap_welfare_benefits=totals)
+    result = {name: np.array(sim.calculate(name, year)) for name in RESULTS}
+    forgoes = "forgoes_universal_credit_for_tax_free_childcare"
+    keep = ~(plain[forgoes] | np.array(sim.calculate(forgoes, year)))
+    nine_free = 0
+    for i, family in enumerate(families):
+        if not keep[i]:
+            continue
+        awards = awards_in_each_period(
+            family, float(plain["universal_credit_pre_benefit_cap"][i])
+        )
+        if sum(awards) < 0.01:
+            assert result["universal_credit"][i] == 0
+            continue
+        excess = max(0, totals[i] - plain["uc_benefit_cap"][i])
+        taken = max(0, excess - plain["uc_childcare_element"][i]) / sum(awards)
+        demand = (
+            family["benunit"]["uc_deduction_rate"]
+            * plain["uc_standard_allowance"][i]
+            / 12
+        )
+        left = [award * max(0, 1 - taken) for award in awards]
+        debts = [min(demand, max(0, paid - 0.01)) for paid in left]
+        assert result["uc_deductions"][i] == pytest.approx(sum(debts), abs=0.02)
+        assert result["universal_credit"][i] == pytest.approx(
+            sum(left) - sum(debts), abs=0.03
+        )
+        nine_free += demand > 0 and 0 in awards and sum(debts) > 0
+    assert nine_free > 3

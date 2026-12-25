@@ -10,7 +10,7 @@ family with no student income keeps the yearly calculation.
 """
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     person_variable_with_inputs,
 )
@@ -92,15 +92,39 @@ def adds_up(amounts, total):
     return np.isclose(amounts.sum(axis=0), total, rtol=1e-6, atol=0.01)
 
 
+# A caller who supplies one of these fixes the award for the year.
+AWARD_TOTALS = ["uc_income_reduction", "universal_credit_pre_benefit_cap"]
+
+
+def stands_as_supplied(benunit, period, variables):
+    """Whether a caller supplies any of these totals, asked without working
+    them out. The formulas behind an award need this: ``supplied`` reads the
+    totals first, which for them would be a circle."""
+    return any(
+        supplied_input(benunit, variable, period) is not None for variable in variables
+    )
+
+
+def student_income_reduction(benunit, period, parameters):
+    """What student income takes off the award the model works out."""
+    award, income = award_and_student_income(benunit, period, parameters)
+    return min_(award, income).sum(axis=0)
+
+
+def spread_over_awards(total, awards):
+    """A year's total, shared out in proportion to the periods' awards. A
+    period with no award has none of it."""
+    year = awards.sum(axis=0)
+    return where(year > 0, total * awards / where(year > 0, year, 1), 0)
+
+
 def awards_by_period(benunit, period, parameters):
     """The award before the benefit cap in each assessment period, and the
     families to use it for: those with student income whose periods add up to
     their award for the year. None if nobody has student income, or if a caller
     supplies the award or the income reduction: that total stands for the year."""
     student_income = counted_student_income(benunit, period, parameters)
-    if not (student_income > 0).any() or supplied(
-        benunit, period, ["uc_income_reduction", "universal_credit_pre_benefit_cap"]
-    ):
+    if not (student_income > 0).any() or supplied(benunit, period, AWARD_TOTALS):
         return None
     award, income = award_and_student_income(benunit, period, parameters)
     awards = max_(0, award - income)

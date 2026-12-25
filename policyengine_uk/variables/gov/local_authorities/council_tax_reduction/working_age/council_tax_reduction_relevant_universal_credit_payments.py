@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
-    adds_up,
+    spread_over_awards,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
     uc_reductions_by_period,
@@ -45,9 +45,11 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
         by_period = uc_reductions_by_period(benunit, period, parameters)
         if by_period is not None:
             known, awards, _, cap_reductions = by_period
-            awards = awards - cap_reductions
+            # A supplied payment can differ from the award after the cap. It
+            # belongs to the periods that have an award.
+            awards = spread_over_awards(award, awards - cap_reductions)
             counted = where(
-                known & adds_up(awards, award),
+                known & (awards.sum(axis=0) > 0),
                 min_(elements / MONTHS_IN_YEAR, awards).sum(axis=0),
                 counted,
             )
