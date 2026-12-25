@@ -2,7 +2,11 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
-from policyengine_uk.utils.single_precision import exact_amount, exact_pence
+from policyengine_uk.utils.single_precision import (
+    exact_amount,
+    exact_pence,
+    whole_pence,
+)
 
 
 def add_exact(entity, period, variables):
@@ -10,11 +14,21 @@ def add_exact(entity, period, variables):
     return sum(exact_amount(add(entity, period, [name])) for name in variables)
 
 
-def gross_pence(entity, period, sources):
+def gross_pence(entity, period, sources, calculated_sources):
     """Sum in pence and flag inputs too large to recover to the penny."""
     amounts = [entity(name, period) for name in sources]
     large = np.any([np.abs(amount) >= 131_072 for amount in amounts], axis=0)
-    return sum(exact_pence(amount) for amount in amounts), large
+
+    def pence(name, amount):
+        # A calculated sum can be a few float32 steps off a whole penny.
+        # Preserve fractions when the total itself was supplied.
+        if name in calculated_sources and period not in entity.get_holder(
+            name
+        ).get_input_periods(entity.simulation.branch_name):
+            return exact_pence(amount, whole_pence(amount))
+        return exact_pence(amount)
+
+    return sum(pence(name, amount) for name, amount in zip(sources, amounts)), large
 
 
 class wales_childcare_offer_parent_condition(Variable):
@@ -58,8 +72,12 @@ class wales_childcare_offer_parent_condition(Variable):
         ):
             sources.remove(pay)
             sources.extend(person.entity.get_variable(pay).adds)
-        income, large = gross_pence(person, period, sources)
-        benefits, large_benefit = gross_pence(person.benunit, period, shared)
+        calculated = (
+            "social_security_income",
+            "pension_contributions_via_salary_sacrifice_from_pay",
+        )
+        income, large = gross_pence(person, period, sources, calculated)
+        benefits, large_benefit = gross_pence(person.benunit, period, shared, shared)
 
         def gross(amount, benefits, scale):
             share = where(claimant_or_partner, benefits / max_(parents, 1), 0)

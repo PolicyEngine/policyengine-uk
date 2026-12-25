@@ -277,3 +277,65 @@ def test_large_pay_less_a_loss_at_the_cap(year, pay, loss, expected):
 def test_fraction_above_the_cap_excludes_parent(incomes):
     offer = simulate(2026, [parent(incomes)]).calculate("wales_childcare_offer", 2026)
     assert offer[0] == 0
+
+
+@pytest.mark.parametrize(
+    "year, parents, children, pay, rate",
+    [
+        (2024, 1, 1, 98_668.80, 5),
+        (2024, 2, 1, 99_334.40, 5),
+        (2024, 2, 4, 98_012.30, 5),
+        (2023, 2, 4, 98_135.80, 5),
+        (2020, 2, 3, 98_727.30, 4.50),
+    ],
+)
+def test_calculated_child_benefit_at_cap(year, parents, children, pay, rate):
+    # Pay plus the parent's share of 52 weeks of Child Benefit is £100,000.
+    # Only the three-year-old qualifies for the Offer.
+    members = [{"employment_income": pay}]
+    if parents == 2:
+        members.append({"employment_income": 20_000})
+    members.extend([CHILD] + [{"age": 8}] * (children - 1))
+    family = (members, {"would_claim_child_benefit": True, "would_claim_uc": False})
+    offer = simulate(year, [family]).calculate("wales_childcare_offer", year)
+    assert offer[0] == 1_050 * rate
+
+
+@pytest.mark.parametrize(
+    "incomes",
+    [
+        {
+            "employment_income": 85_822.69,
+            "esa_contrib_reported": 6_348.27,
+            "widowed_parents_allowance": 7_829.04,
+        },
+        {
+            "employment_income": 92_392.95,
+            "pension_contributions_via_salary_sacrifice": 6_247.47,
+            "pension_contributions_via_bonus_sacrifice": 1_359.58,
+        },
+    ],
+)
+def test_calculated_personal_income_at_cap(incomes):
+    offer = simulate(2026, [parent(incomes)]).calculate("wales_childcare_offer", 2026)
+    assert offer[0] == 1_050 * 6.67
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "child_benefit",
+        "social_security_income",
+        "pension_contributions_via_salary_sacrifice_from_pay",
+    ],
+)
+def test_supplied_fraction_in_a_normally_calculated_total(source):
+    # The same float32 as calculated Child Benefit in 2024, but entered
+    # explicitly. The extra fraction puts this parent over the limit.
+    incomes = {"employment_income": 98_668.80}
+    benefits = NO_CHILD_BENEFIT.copy()
+    inputs = benefits if source == "child_benefit" else incomes
+    inputs[source] = 1_331.2001
+    family = ([incomes, CHILD], benefits)
+    offer = simulate(2024, [family]).calculate("wales_childcare_offer", 2024)
+    assert offer[0] == 0
