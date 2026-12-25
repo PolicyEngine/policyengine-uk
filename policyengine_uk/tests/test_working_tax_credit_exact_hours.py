@@ -123,3 +123,14 @@ def test_a_reformed_hours_limit_holds_at_the_exact_hours():
     expected = [False] * len(pairs(279)) + [True] * len(pairs(280))
     eligible = simulate(2024, families, reform).calculate("is_WTC_eligible", 2024)
     np.testing.assert_array_equal(eligible, expected)
+
+
+def test_a_reformed_limit_in_thirds_of_an_hour():
+    # 20 hours and 4 hours 20 minutes are exactly 24 hours 20 minutes.
+    path = "gov.dwp.tax_credits.working_tax_credit.min_hours.couple_with_children"
+    reform = Reform.from_dict(
+        {path: {"2024-01-01.2025-12-31": 24 + 1 / 3}}, country_id="uk"
+    )
+    families = [couple(20, 4 + 1 / 3), couple(20, 4 + 19 / 60)]
+    eligible = simulate(2024, families, reform).calculate("is_WTC_eligible", 2024)
+    np.testing.assert_array_equal(eligible, [True, False])

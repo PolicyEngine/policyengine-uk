@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.working_hours import joint_weekly_hours
+from policyengine_uk.utils.working_hours import reaches_joint_hours
 
 
 class WTC_worker_element(Variable):
@@ -29,6 +29,6 @@ class WTC_worker_element(Variable):
                 period,
             )
             & benunit.any(claimant & (hours >= WTC.min_hours.lower))
-            & (joint_weekly_hours(benunit, hours * claimant) >= WTC.min_hours.default)
+            & reaches_joint_hours(benunit, hours * claimant, WTC.min_hours.default)
         )
         return (individually_qualifies | jointly_qualifies) * WTC.elements.worker
