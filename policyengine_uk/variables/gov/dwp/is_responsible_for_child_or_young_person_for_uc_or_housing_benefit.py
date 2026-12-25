@@ -17,10 +17,11 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
     (lha_renter_has_non_dependant) does not identify. Either way the renter
     is not limited to the shared accommodation rate (UC Sch 4 para
     28(3)-(4)), so the UC test reads responsibility under either scheme. That
-    holds only while such a person lives in the home. One who no longer does
-    (lives_elsewhere), such as a hospital patient of more than 52 weeks, is
-    neither the renter's responsibility nor a non-dependant under UC, and does
-    not count here.
+    holds only while such a person lives in the home. If the family's only
+    children or young people are ones who no longer do (lives_elsewhere), such
+    as hospital patients of more than 52 weeks, responsibility under Housing
+    Benefit rules does not count here: under UC they are neither the renter's
+    responsibility nor a non-dependant.
     Housing Benefit's own test does not read this: housing_benefit_LHA_category
     reads is_housing_benefit_young_individual (is_single_person and age) and
     housing_benefit_has_non_dependant (HB reg 13D(2)(a)(i)). The benefit
@@ -49,12 +50,25 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
         person = benunit.members
         age = person("age", period)
         sixteen = (age >= 16) & (age < 17) & ~person("is_claimant_or_partner", period)
-        young_person = person("is_child_or_young_person_for_legacy_benefits", period)
         # UC Regs 2013 Sch 4 paras 9(2) and 11(6): a non-dependant normally
         # lives in the home. UC's own children and young people count below,
         # whether or not they are away.
-        resident = ~lives_elsewhere(person, period)
-        return benunit(
-            "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
-            period,
-        ) | benunit.any((young_person | sixteen) & resident)
+        away = lives_elsewhere(person, period)
+        young_person = person("is_child_or_young_person_for_legacy_benefits", period)
+        only_young_people_away = benunit.any(young_person & away) & ~benunit.any(
+            young_person & ~away
+        )
+        return (
+            benunit(
+                "is_responsible_for_child_or_qualifying_young_person_for_universal_credit",
+                period,
+            )
+            | (
+                benunit(
+                    "is_responsible_for_child_or_young_person_for_legacy_benefits",
+                    period,
+                )
+                & ~only_young_people_away
+            )
+            | benunit.any(sixteen & ~away)
+        )
