@@ -6,6 +6,7 @@ any effect.
 """
 
 import re
+from collections import UserDict
 from types import MappingProxyType
 
 import pytest
@@ -324,3 +325,52 @@ def test_code_stops_when_it_reaches_a_removed_parameter(baseline, code):
                 )
             ).apply(simulation)
     assert system.parameters.get_child(LONE_PARENT)("2025") == 40
+
+
+@pytest.mark.parametrize("nested", [False, True], ids=["tuple", "sum"])
+@pytest.mark.parametrize("path", DIRECTIONS)
+def test_a_saved_scenario_is_checked_again_before_it_applies(baseline, path, nested):
+    # The proxy shows later changes to the dictionary behind it, so the class
+    # names nothing removed when the scenario is made, and does when it applies.
+    changes = {}
+    generated = Reform.from_dict(MappingProxyType(changes))
+    if nested:
+        scenario = (
+            Scenario(parameter_changes={LONE_PARENT: 40})
+            + Scenario.from_reform(generated)
+            + Scenario.from_reform(VALID)
+        )
+    else:
+        scenario = Scenario.from_reform((VALID, generated))
+    changes[path] = {"2025": 40}
+    simulation = baseline.clone()
+    simulation.calculate(STANDARD, 2025)
+    before = parameters_and_arrays(simulation)
+    with pytest.raises(ValueError, match=re.escape(f"{path} has been removed")):
+        scenario.apply(simulation)
+    assert parameters_and_arrays(simulation) == before
+    simulation.drop_computed_arrays()
+    assert simulation.calculate(STANDARD, 2025)[0] == 1_300
+
+
+def test_a_saved_scenario_still_follows_a_valid_later_change(baseline):
+    changes = {}
+    scenario = Scenario.from_reform(Reform.from_dict(MappingProxyType(changes)))
+    changes.update(VALID)
+    simulation = baseline.clone()
+    scenario.apply(simulation)
+    assert simulation.calculate(STANDARD, 2025)[0] == 2_080
+
+
+@pytest.mark.parametrize("key", [2025, "gov.dwp.ESA.income.earn_disregard"])
+def test_a_callback_that_is_also_a_mapping_still_runs(baseline, key):
+    # Core calls it, since it is not a dict, so its keys are its own affair.
+    class Rates(UserDict):
+        def __call__(self, parameters):
+            parameters.get_child(LONE_PARENT).update(period="2025", value=self[key])
+            return parameters
+
+    simulation = baseline.clone()
+    simulation.tax_benefit_system.modify_parameters(Rates({key: 40}))
+    simulation.drop_computed_arrays()
+    assert simulation.calculate(STANDARD, 2025)[0] == 2_080

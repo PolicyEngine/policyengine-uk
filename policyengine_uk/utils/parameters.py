@@ -366,7 +366,8 @@ def check_reform_names_no_removed_parameter(reform) -> None:
     """Raise if ``reform`` names a removed parameter, before any of it applies.
 
     Core applies a reform's entries one by one, so an entry that fails leaves
-    the ones before it in place. This reads dictionaries, the classes that
+    the ones before it in place. This reads what core takes as a dictionary
+    (any other mapping is a callback or a class to core), the classes that
     ``Reform.from_dict`` and ``set_parameter`` make, and tuples of these. What
     a class or function written in code changes is known only as it runs, so
     it stops at a removed parameter and keeps what it did before that.
@@ -376,10 +377,12 @@ def check_reform_names_no_removed_parameter(reform) -> None:
             check_reform_names_no_removed_parameter(part)
         return
     paths = (
-        reform if isinstance(reform, Mapping) else _paths_changed_by_core_reform(reform)
+        reform if isinstance(reform, dict) else _paths_changed_by_core_reform(reform)
     )
     for path in paths:
-        check_parameter_not_removed(path)
+        # A key that is no path is left for core to refuse.
+        if isinstance(path, str):
+            check_parameter_not_removed(path)
 
 
 class RemovedParameterNode(ParameterNode):

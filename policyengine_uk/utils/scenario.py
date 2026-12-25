@@ -286,6 +286,12 @@ def _apply_reform_class(reform: Type[Reform], simulation: Simulation) -> None:
     simulation.tax_benefit_system.reset_parameter_caches()
 
 
+def _reform_classes(modifier) -> tuple:
+    """The Reform classes a scenario's modifier applies, for a check of the
+    names they hold just before any of it runs."""
+    return getattr(modifier, "_reform_classes", ())
+
+
 def _chain(
     first: Optional[Callable[[Simulation], None]],
     second: Optional[Callable[[Simulation], None]],
@@ -346,6 +352,7 @@ def _chain(
                 warn_shadowed_lcwra_reform(simulation)
 
         chained._dated_reforms = dated
+        chained._reform_classes = _reform_classes(first) + _reform_classes(second)
         return chained
     return first or second
 
@@ -627,6 +634,7 @@ class Scenario(BaseModel):
             def modifier(simulation: Simulation) -> None:
                 _apply_reform_class(reform_class, simulation)
 
+            modifier._reform_classes = (reform_class,)
             return cls(
                 simulation_modifier=modifier,
             )
@@ -686,6 +694,10 @@ class Scenario(BaseModel):
         """
         for dated in self.dated_reforms or ():
             check_reform_names_no_removed_parameter(dated.changes)
+        # What a class changes can be edited after the scenario was made.
+        check_reform_names_no_removed_parameter(
+            _reform_classes(self.simulation_modifier)
+        )
 
         # Apply parameter changes first
         overrides: List[LegacyOverride] = []

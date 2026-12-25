@@ -11,6 +11,8 @@ from typing import Mapping, Optional, Sequence
 
 import yaml
 
+from policyengine_uk.utils.parameters import check_reform_names_no_removed_parameter
+
 from .spec import fiscal_year_label
 
 DEFAULT_REFORMS_PATH = Path(__file__).with_name("standard_reforms.yaml")
@@ -221,8 +223,11 @@ def reform_parameters(
     baseline's value at 1 January Y is the value the model uses for Y
     (``convert_to_fiscal_year_parameters`` writes the fiscal year's value
     over the calendar year). Neither holds for a parameter that keeps its
-    calendar dates or blends fiscal years, so scaling one is refused.
+    calendar dates or blends fiscal years, so scaling one is refused. So is a
+    reform that names a removed parameter.
     """
+    # A removed parameter has no value to scale, so name its replacement first.
+    check_reform_names_no_removed_parameter({**reform.parameters, **reform.scale})
     changes = dict(reform.parameters)
     for path, factor in reform.scale.items():
         node = parameter_node(baseline_parameters, path)
