@@ -28,8 +28,9 @@ and start-up periods, in England, Wales and Scotland:
 3. Nomination: a benefit unit has one responsible carer if it has a child
    under 16 and none otherwise, and the responsible carer is always a
    claimant. Differential against the default rule written from its
-   description: the claimant with the fewest hours of paid work, then the
-   elder, then the first listed.
+   description: an adopter, foster parent or new friend or family carer,
+   then the claimant with the fewest hours of paid work, then the elder.
+   Couples alike in all three are left to test_uc_responsible_carer_order.
 4. Whichever member of a couple is nominated, invariants 1 and 2 hold, and
    the nomination changes nothing in a benefit unit with no child under 13
    or no claimant the floor could apply to.
@@ -103,6 +104,12 @@ CIRCUMSTANCES = [
     "uc_is_in_pregnancy_or_post_confinement_period",
     "uc_is_adopter_in_first_year",
     "uc_is_student_with_no_work_related_requirements",
+    "uc_is_responsible_foster_parent_of_child_under_one",
+    "uc_is_foster_parent_or_new_friend_or_family_carer",
+]
+# Circumstances of the member of a couple nominated under reg. 86.
+NOMINATED = [
+    "uc_is_adopter_in_first_year",
     "uc_is_responsible_foster_parent_of_child_under_one",
     "uc_is_foster_parent_or_new_friend_or_family_carer",
 ]
@@ -289,14 +296,21 @@ def test_one_responsible_carer_where_there_is_a_child(units, year):
         has_child.astype(float),
         err_msg=str(units),
     )
-    # The default rule, from its description: fewest hours of paid work,
-    # then the elder, then the first listed.
+    # The default rule, from its description: someone whose circumstances say
+    # they are the nominee, then fewest hours of paid work, then the elder.
     for i, unit in enumerate(units):
         adults = unit["adults"]
-        expected = min(
-            range(len(adults)),
-            key=lambda j: (adults[j]["hours_worked"], -adults[j]["age"], j),
-        )
+        keys = [
+            (
+                not any(adult[name] for name in NOMINATED),
+                adult["hours_worked"],
+                -adult["age"],
+            )
+            for adult in adults
+        ]
+        if len(set(keys)) < len(keys):
+            continue
+        expected = keys.index(min(keys))
         for j in range(len(adults)):
             nominated = bool(carer[v["names"].index(f"p{i}_{j}")])
             assert nominated == (bool(unit["children"]) and j == expected), units
