@@ -233,6 +233,12 @@ and the model has it as `winter_heating_payment`. Pension Age Winter Heating
 Payment, which replaced Winter Fuel Payment there, is separate
 (`pension_age_winter_heating_payment`).
 
+The 2021-22 cutoff applies only to Cold Weather Payment. In later Scottish
+winters, who holds an income-related Employment and Support Allowance award
+entered for a couple can still affect other results. For example, an award
+without a support component can change which partner the model treats as
+having limited capability for work-related activity under Universal Credit.
+
 ## References
 
 - [The Social Fund Cold Weather Payments (General) Regulations 1988 (SI 1988/1724)][cwp-1988].
