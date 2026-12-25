@@ -18,6 +18,7 @@ values:
     - carers_allowance_pre_overlap
     - receives_carers_allowance
     - esa_contrib
+    - has_assessed_esa_contrib_award  # the same allowance where a pension reduces it to nil
     - receives_limited_capability_for_work_credits
     - receives_uc_carer_element
   # SI 2022/1134 regs 14(4) and 15(4) have no such exclusion.
