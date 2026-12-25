@@ -149,16 +149,38 @@ def _visible_branches(sim):
     return branches
 
 
+def _same_array(a, b) -> bool:
+    """Equality where NaN equals NaN, as ``supplied_inputs.same_array`` has it.
+
+    CI runs the pull request head's copy of this tool against the base's
+    package too, which need not have that helper, so the tool keeps a copy.
+    """
+    try:
+        return np.array_equal(a, b, equal_nan=True)
+    except TypeError:
+        # equal_nan needs numbers.
+        return np.array_equal(a, b)
+
+
 def _capture_input_origins(sim, variables):
-    """Copy actual registered input slots before any synthetic write."""
+    """Copy the input slots of registered variables, and of any variable with a
+    value recorded as the model's, before any synthetic write."""
     from policyengine_uk.utils.supplied_inputs import SUPPLIED_INPUT_VARIABLES
 
-    names = set(variables) & SUPPLIED_INPUT_VARIABLES
+    try:
+        from policyengine_uk.utils.supplied_inputs import CalculatedValue
+    except ImportError:
+        # A base's package without it (see _same_array) records no such value.
+        CalculatedValue = ()
+
+    model = getattr(sim, "_model_values", None) or {}
+    # The package answers whether a value was supplied for any variable, not
+    # only the registered ones, so any variable's record has to come back.
+    names = set(variables) & (SUPPLIED_INPUT_VARIABLES | {key[0] for key in model})
     if not names:
         return {}
     branches = set(_visible_branches(sim))
     keys = set(getattr(sim, "_user_input_keys", None) or ())
-    model = getattr(sim, "_model_values", None) or {}
     origins = {}
     for name in names:
         if name not in sim.tax_benefit_system.variables:
@@ -173,15 +195,25 @@ def _capture_input_origins(sim, variables):
             if value is None:
                 continue
             marker = model.get(key)
-            is_model = marker is not None and np.array_equal(marker, value)
+            is_model = marker is not None and _same_array(marker, value)
+            is_calculated = is_model and isinstance(marker, CalculatedValue)
             if key in keys or is_model:
-                slots.append((branch, period, np.array(value, copy=True), is_model))
+                slots.append(
+                    (
+                        branch,
+                        period,
+                        np.array(value, copy=True),
+                        is_model,
+                        is_calculated,
+                    )
+                )
         origins[name] = tuple(slots)
     return origins
 
 
 def snapshot_inputs(sim, variables) -> dict:
-    """Copy original input arrays and registered origin/branch placement.
+    """Copy original input arrays, and the origin and branch placement of those
+    ``_capture_input_origins`` covers.
 
     Formula caches are discarded first. The provenance sidecar is an attribute,
     not a mapping entry, so existing callers still receive variable/array pairs.
@@ -213,16 +245,28 @@ def _guard_snapshot(sim, snapshot, variables):
     from policyengine_uk.utils.supplied_inputs import SUPPLIED_INPUT_VARIABLES
 
     origins = _capture_input_origins(sim, variables)
-    # Plain mappings remain supported when their registered values agree with
-    # actual original storage. Never infer origin from a post-probe cache.
-    for name in set(snapshot) & SUPPLIED_INPUT_VARIABLES:
+    # Plain mappings remain supported when the values whose origin the guard
+    # restores agree with actual original storage. Never infer origin from a
+    # post-probe cache.
+    for name in set(snapshot) & (SUPPLIED_INPUT_VARIABLES | set(origins)):
         for period, value in snapshot[name]:
             if not any(
-                saved_period == period and np.array_equal(saved_value, value)
-                for _, saved_period, saved_value, _ in origins.get(name, ())
+                saved_period == period and _same_array(saved_value, value)
+                for _, saved_period, saved_value, *_ in origins.get(name, ())
             ):
                 raise ValueError("Plain input snapshot has no matching original slot")
     return _InputSnapshot(snapshot, owner=sim, origins=origins)
+
+
+def _is_neutralized(sim, variable) -> bool:
+    """Whether ``variable`` reads as its default, whatever ``sim`` stores.
+
+    Core stores no input for a neutralized variable. The values stored before a
+    reform neutralized it stay, with their records, and count again if the
+    variable is restored. So the guard neither writes nor restores one.
+    """
+    definition = sim.tax_benefit_system.variables.get(variable)
+    return getattr(definition, "is_neutralized", False)
 
 
 def _set_guard_value(sim, variable, period, value, touched=None):
@@ -232,6 +276,8 @@ def _set_guard_value(sim, variable, period, value, touched=None):
         set_model_value,
     )
 
+    if _is_neutralized(sim, variable):
+        return
     if touched is not None:
         touched.add(variable)
     if variable in SUPPLIED_INPUT_VARIABLES:
@@ -249,14 +295,17 @@ def _restore(sim, variable, snapshot):
         set_model_value,
     )
 
-    if variable not in SUPPLIED_INPUT_VARIABLES:
+    if _is_neutralized(sim, variable):
+        return
+    origins = getattr(snapshot, "origins", {})
+    if variable not in SUPPLIED_INPUT_VARIABLES and variable not in origins:
         sim.delete_arrays(variable)
         for period, values in snapshot.get(variable, []):
             sim.set_input(variable, period, values)
         return
     if not isinstance(snapshot, _InputSnapshot) or snapshot.owner is not sim:
         raise ValueError("Registered restoration needs its original input snapshot")
-    if variable not in snapshot.origins:
+    if variable not in origins:
         raise ValueError("Registered variable is absent from original origin capture")
     holder = sim.get_holder(variable)
     # Simulation.delete_arrays would purge visible ancestor/default branches in
@@ -264,12 +313,27 @@ def _restore(sim, variable, snapshot):
     holder.delete_arrays(branch_name=sim.branch_name)
     drop_missing_supplied_inputs(sim, variable)
     drop_missing_model_values(sim, variable)
-    for branch, period, value, is_model in snapshot.origins[variable]:
+    restored_calculated = False
+    for branch, period, value, is_model, is_calculated in origins[variable]:
         if branch == sim.branch_name:
-            if is_model:
+            if is_calculated:
+                # A value that stands for a calculation stays one. It can hold
+                # the NaN set_input refuses, so it goes straight into the
+                # holder, and the discard below drops what the simulation
+                # calculated from the synthetic value, as set_input does on a
+                # branch. Only a package with CalculatedValue gets here, and
+                # it has this helper too (see _same_array).
+                from policyengine_uk.utils.supplied_inputs import record_model_value
+
+                holder._set(period, value, branch, is_input=True)
+                record_model_value(sim, variable, period, branch, calculated=True)
+                restored_calculated = True
+            elif is_model:
                 set_model_value(sim, variable, period, value)
             else:
                 sim.set_input(variable, period, value)
+    if restored_calculated:
+        discard_formula_results(sim)
 
 
 def _months(year):
