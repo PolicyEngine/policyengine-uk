@@ -419,7 +419,8 @@
   # 100 (England, the model's default band D), less income tax 2,486.00 and
   # National Insurance 994.40: 44,629.40. Were the carer counted, the
   # addition would fall to nil and Pension Credit to 16,850.60 - 4,474.60 -
-  # 10,000 = 2,376.00, and household net income to 40,154.80.
+  # 10,000 = 2,376.00, and household net income to 40,154.80. The case pins
+  # Cold Weather Payment, which Pension Credit qualifies her for, at zero.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -441,6 +442,7 @@
         members: [carer]
       pensioner_unit:
         members: [pensioner]
+        cold_weather_payment: 0
     households:
       household:
         members: [carer, pensioner]

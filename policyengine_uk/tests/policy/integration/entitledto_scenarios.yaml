@@ -98,6 +98,9 @@
     benunits:
       benunit:
         members: [pensioner_1, pensioner_2]
+        # The comparison leaves out Cold Weather Payment, which depends on the
+        # weather and which Pension Credit qualifies this couple for.
+        cold_weather_payment: 0
     households:
       household:
         members: [pensioner_1, pensioner_2]

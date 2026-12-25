@@ -15,7 +15,9 @@ from policyengine_uk.variables.gov.dwp.esa_income import (
 AWARD_ON_REPORTS = {"esa_income": income_related_esa_award_on_reports}
 
 
-def is_payee_of_couple_award(person, period, reported, can_claim=None, couple=None):
+def is_payee_of_couple_award(
+    person, period, reported, can_claim=None, couple=None, entered_holder=None
+):
     """Whether the claimant's or partner's family award is payable to this
     person. A person is on income-based JSA or income-related ESA on a day
     the allowance "is payable to him" (HB Regs 2006 reg 2(3) and (3A)); a
@@ -33,7 +35,12 @@ def is_payee_of_couple_award(person, period, reported, can_claim=None, couple=No
 
     couple, if given (a person-level mask), replaces the claimant and
     partner (is_claimant_or_partner) where a rule reads another couple, such
-    as the benefit cap's (benefit_cap_couple)."""
+    as the benefit cap's (benefit_cap_couple).
+
+    entered_holder, if given (a person-level mask), names the claimant of an
+    award that neither member reports, in place of the head or the elder: for
+    income-related ESA, holds_entered_esa_award. It gives way where can_claim
+    rules that person out."""
     claimant_or_partner = (
         person("is_claimant_or_partner", period) if couple is None else couple
     )
@@ -41,11 +48,12 @@ def is_payee_of_couple_award(person, period, reported, can_claim=None, couple=No
         able = claimant_or_partner & can_claim
         claimant_or_partner = where(person.benunit.any(able), able, claimant_or_partner)
     reports = (person(reported, period) > 0) & claimant_or_partner
-    head = claimant_or_partner & person("is_benunit_head", period)
-    eldest = claimant_or_partner & (
-        person.get_rank(
-            person.benunit, -person("age", period), condition=claimant_or_partner
-        )
+    candidates = claimant_or_partner
+    if entered_holder is not None:
+        candidates = prefer(person, candidates, entered_holder)
+    head = candidates & person("is_benunit_head", period)
+    eldest = candidates & (
+        person.get_rank(person.benunit, -person("age", period), condition=candidates)
         == 0
     )
     claimant = where(person.benunit.any(head), head, eldest)
@@ -151,4 +159,93 @@ def holds_formula_award(benunit, period, award):
             np.isclose(stored, formula.astype(stored.dtype), rtol=0, atol=HALF_PENNY)
             for stored, formula in held
         ]
+    )
+
+
+def prefer(person, members, condition):
+    """The members (a person-level mask) who meet the condition, or all of
+    them in a benefit unit where none does."""
+    preferred = members & condition
+    return where(person.benunit.any(preferred), preferred, members)
+
+
+def can_claim_couple_esa_award(person, period, couple):
+    """Whether each person can be the claimant of the couple's income-related
+    ESA under the tests in esa_income_eligible: they have not reached
+    pensionable age and are not in remunerative work as its claimant, and
+    their partner does not work 24 hours a week or more, unless the partner
+    is a carer. couple is the person-level mask of the claimant and partner."""
+    partner_hours = person.simulation.tax_benefit_system.parameters(
+        period
+    ).gov.dwp.ESA.income.remunerative_work.partner_hours
+    works_as_partner = (
+        couple
+        & ~person("is_carer_for_benefits", period)
+        & (person("esa_income_remunerative_work_hours", period) >= partner_hours)
+    )
+    partner_works = person.benunit.sum(works_as_partner) > works_as_partner
+    return couple & ~(
+        person("is_SP_age", period)
+        | person("esa_income_claimant_remunerative_work", period)
+        | partner_works
+    )
+
+
+def holds_entered_esa_award(person, period, couple=None):
+    """Whether each person holds the couple's income-related ESA where neither
+    member reports an award, so it was entered directly (esa_income or
+    claimant_or_partner_esa_income). One member holds it:
+
+    - one whose own award hasn't ended (esa_income_report_closed) before one
+      whose award has;
+    - then one who can be the claimant (can_claim_couple_esa_award) before one
+      who cannot;
+    - then the head of the benefit unit, or else the elder.
+
+    Where a step fits neither member, it is left out. couple, if given,
+    replaces the claimant and partner, as in is_payee_of_couple_award."""
+    if couple is None:
+        couple = person("is_claimant_or_partner", period)
+    members = prefer(person, couple, ~person("esa_income_report_closed", period))
+    members = prefer(
+        person, members, can_claim_couple_esa_award(person, period, couple)
+    )
+    head_first = person("is_benunit_head", period) * 1_000 + person("age", period)
+    return members & (
+        person.get_rank(person.benunit, -head_first, condition=members) == 0
+    )
+
+
+def holds_couple_esa_award(benunit, period):
+    """Whether each member is the person awarded the claimant's or partner's
+    income-related ESA, for a rule that looks at that person's own group: the
+    support group or the work-related activity group.
+
+    A support component (esa_includes_support_component) can outlast the award
+    it came with, so the other member's component doesn't count. The holder is
+    the claimant or partner who reports the award. Where both report one:
+
+    - a member whose own award has ended (esa_income_report_closed) gives way
+      to one whose award hasn't;
+    - then a member who cannot be the claimant gives way to one who can
+      (can_claim_couple_esa_award);
+    - if that leaves both, the reports don't say whose award it is, and both
+      count.
+
+    Where neither reports one (an award entered directly), the holder is the
+    member that holds_entered_esa_award names, as in has_own_esa_award. Where
+    the awards of both have ended, as a Universal Credit claim ends them, the
+    closure can't say whose award it is and is left out: only a held award
+    (entered directly, or kept by disable_simulated_benefits) is then
+    positive, and the reports behind it name the holder. This names a person
+    whether or not the award is positive: the caller tests the award.
+    """
+    person = benunit.members
+    couple = person("is_claimant_or_partner", period)
+    open_members = prefer(person, couple, ~person("esa_income_report_closed", period))
+    reporters = open_members & (person("esa_income_reported", period) > 0)
+    return where(
+        benunit.project(benunit.any(reporters)),
+        prefer(person, reporters, can_claim_couple_esa_award(person, period, couple)),
+        holds_entered_esa_award(person, period, couple),
     )

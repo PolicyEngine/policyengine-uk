@@ -30,6 +30,11 @@ The Welsh working family, the Scottish lone parent and the Scottish pensioner
 also receive the £100 Household Energy Payment in 2026 (default band D),
 scaled by 1.15 under uprating and 1.04 under the combined reform.
 
+In 2028 the pensioner couple also receives the Cold Weather Payment through
+Pension Credit, which they get in no earlier year here (#435). The South West
+averages 0.25 cold periods a winter, so it is 0.25 x £25 = £6.25, scaled by 1.15
+to £7.1875 under uprating and by 1.04 to £6.50 under the combined reform.
+
 The reforms switch on gov.contrib.abolish_council_tax, the two
 gov.contrib.benefit_uprating rates, and a flat basic income, which the
 uprating leaves out. The test compares with exact equality, because the
@@ -360,7 +365,7 @@ EXPECTED = {
         21507.8984375,
         36653.99609375,
     ),
-    ("baseline", 2028, "pensioner_couple"): (2285.5, 22573.318359375, 20287.818359375),
+    ("baseline", 2028, "pensioner_couple"): (2285.5, 22579.568359375, 20294.068359375),
     ("baseline", 2028, "scottish_lone_parent"): (
         1285.5,
         17525.07421875,
@@ -590,8 +595,8 @@ EXPECTED = {
     ),
     ("abolish_council_tax", 2028, "pensioner_couple"): (
         185.5,
-        20473.318359375,
-        20287.818359375,
+        20479.568359375,
+        20294.068359375,
     ),
     ("abolish_council_tax", 2028, "scottish_lone_parent"): (
         185.5,
@@ -796,7 +801,7 @@ EXPECTED = {
         24734.08203125,
         39880.1796875,
     ),
-    ("uprating", 2028, "pensioner_couple"): (2285.5, 23959.31640625, 21673.81640625),
+    ("uprating", 2028, "pensioner_couple"): (2285.5, 23966.50390625, 21681.00390625),
     ("uprating", 2028, "scottish_lone_parent"): (1285.5, 20153.8359375, 27868.3359375),
     ("uprating", 2028, "welsh_working_family"): (
         12586.306640625,
@@ -1034,8 +1039,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2028, "pensioner_couple"): (
         185.5,
-        24052.251953125,
-        23866.751953125,
+        24058.751953125,
+        23873.251953125,
     ),
     ("abolish_uprating_basic_income", 2028, "scottish_lone_parent"): (
         185.5,

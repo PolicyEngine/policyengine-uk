@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
+    holds_entered_esa_award,
     is_payee_of_couple_award,
 )
 from policyengine_uk.variables.gov.dwp.esa_income import (
@@ -135,6 +136,7 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
             # WRA 2007 s.1(3)(c): not a member who has reached pensionable age.
             can_claim=~person("is_SP_age", period),
             couple=claimant_or_partner,
+            entered_holder=holds_entered_esa_award(person, period, claimant_or_partner),
         )
         receiving_esa = (person("esa_contrib", period) > 0) | (
             receiving_income_related_esa
