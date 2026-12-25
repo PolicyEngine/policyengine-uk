@@ -23,7 +23,7 @@ WPA award added to the first adult.
 Invariants:
 
 1. Extra Pension Credit income is the extra WPA above £10 a week, less the
-   extra income tax and National Insurance, less any Carer's Allowance or
+   extra tax on counted receipts and National Insurance, less any Carer's Allowance or
    Carer Support Payment it displaces. While Guarantee Credit is positive it
    falls pound for pound with that income until it reaches zero; from zero it
    rises by no more than the income falls; and it never rises where no
@@ -31,7 +31,7 @@ Invariants:
 2. Differential: where neither Guarantee Credit nor Savings Credit is due and
    Housing Benefit income is above its zero floor, Housing Benefit applicable
    income equals Pension Credit income less the extra £5 a week Housing
-   Benefit disregards: min(WPA, £15 x 52) - min(WPA, £10 x 52).
+   Benefit disregards, plus the tax saved on that extra disregard.
 3. Savings Credit income moves with Pension Credit income: WPA is qualifying
    income, so adding it changes Savings Credit income by exactly the change in
    Pension Credit income wherever neither is at its zero floor.
@@ -41,12 +41,15 @@ import numpy as np
 from hypothesis import example, given
 from hypothesis import strategies as st
 
+from policyengine_uk import Simulation
 from policyengine_uk.tests.test_pension_credit_prescribed_benefits_properties import (
     AMOUNTS,
     PENSIONS,
     PRESCRIBED_BENEFITS,
     INCOME_TAX,
     PROPERTY_SETTINGS,
+    YEAR,
+    situation,
     calculate,
     family,
     money,
@@ -57,6 +60,17 @@ WPA = "widowed_parents_allowance"
 # HB (SPC) Regs 2006 Sch 5 para 7, £15 a week.
 PC_DISREGARD = 10 * 52
 HB_DISREGARD = 15 * 52
+
+
+def counted_tax(rows, shape, disregard):
+    # Let the full award displace carer benefits first. Then change only
+    # the taxable base, leaving each partner's remaining benefits in place.
+    sim = Simulation(situation=situation(rows))
+    benefits = sim.calculate("social_security_income", YEAR)
+    excluded = np.minimum(sim.calculate(WPA, YEAR), disregard)
+    excluded += sim.calculate("scottish_carer_supplement", YEAR)
+    sim.set_input("taxable_social_security_income", YEAR, benefits - excluded)
+    return sim.calculate(INCOME_TAX, YEAR, map_to="benunit").reshape(shape)
 
 
 def carer(country):
@@ -127,7 +141,6 @@ def test_guarantee_credit_falls_pound_for_pound_with_widowed_parents_allowance(
             "guarantee_credit",
             "minimum_guarantee",
             "pension_credit_income",
-            INCOME_TAX,
             "national_insurance",
             "carers_allowance",
             "carer_support_payment",
@@ -135,7 +148,7 @@ def test_guarantee_credit_falls_pound_for_pound_with_widowed_parents_allowance(
     )
     gc = g["guarantee_credit"]
     pc_income = g["pension_credit_income"]
-    tax = g[INCOME_TAX] + g["national_insurance"]
+    tax = counted_tax(rows, pc_income.shape, PC_DISREGARD) + g["national_insurance"]
     carer_benefit = g["carers_allowance"] + g["carer_support_payment"]
     displaced = np.diff(carer_benefit, axis=-1) < -0.01
     assert np.all(np.diff(gc, axis=-1)[~displaced] <= 0.01), (families, gc)
@@ -200,6 +213,8 @@ def test_housing_benefit_counts_widowed_parents_allowance_less_15_a_week(
     expected = g["pension_credit_income"] - (
         min(amount, HB_DISREGARD) - min(amount, PC_DISREGARD)
     )
+    expected += counted_tax(rows, hb_income.shape, PC_DISREGARD)
+    expected -= counted_tax(rows, hb_income.shape, HB_DISREGARD)
     assert np.allclose(hb_income[compared], expected[compared], atol=0.01), (
         families,
         amount,
