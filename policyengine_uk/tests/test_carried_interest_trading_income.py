@@ -136,6 +136,26 @@ def test_amounts_that_are_not_carried_interest_gains():
     np.testing.assert_allclose(profits, [0, 0, 7_250], atol=0.01)
 
 
+def test_investors_relief_gains_come_before_carried_interest():
+    """The named parts share the person's gains in order, with Investors' Relief
+    before carried interest, so no pound bears both taxes."""
+    relief = {"capital_gains_investors_relief": 60_000}
+    people = [
+        # Parts that fit: £57,000 at 18%, and 72.5% x £100,000 at 45%.
+        manager(200_000, 100_000, 60_000, **relief),
+        # Gains of £100,000 leave £40,000 of carried interest: £29,000 at 45%.
+        manager(200_000, 100_000, 0, **relief),
+        manager(200_000, 0),
+    ]
+    result = taxes(simulate(2026, people), 2026)
+    np.testing.assert_allclose(
+        result["capital_gains_tax"], [10_260, 10_260, 0], atol=0.02
+    )
+    income_tax = result["income_tax"]
+    assert income_tax[0] - income_tax[2] == pytest.approx(32_625, abs=0.05)
+    assert income_tax[1] - income_tax[2] == pytest.approx(13_050, abs=0.05)
+
+
 def test_a_reform_to_the_share():
     people = [manager(200_000, 100_000)]
     # Count it in full, as for non-qualifying carried interest.
