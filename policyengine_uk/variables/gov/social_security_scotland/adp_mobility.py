@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.disability_overlap import pays_adp
 from policyengine_uk.utils.pip import pip_category
 from policyengine_uk.utils.supplied_inputs import supplied_by
 from policyengine_uk.variables.gov.dwp.pip.pip import PIPCategory
@@ -28,4 +29,4 @@ class adp_mobility(Variable):
             enhanced = category == PIPCategory.ENHANCED.index
             standard = category == PIPCategory.STANDARD.index
         weekly = select([enhanced, standard], [p.enhanced, p.standard])
-        return where(person("uses_adp", period), weekly * WEEKS_IN_YEAR, 0)
+        return where(pays_adp(person, period), weekly * WEEKS_IN_YEAR, 0)

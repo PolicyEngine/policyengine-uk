@@ -121,7 +121,12 @@ def reference_severely_disabled(units):
     for unit in units:
         for person in unit["adults"] + unit["dependants"]:
             flags.append(
-                person["dla_sc_category"] == "HIGHER"
+                # SI 2013/387 regs 5 and 17. After a completed transfer,
+                # highest care is no longer payable for WTC reg 17 or CTC reg 8.
+                (
+                    person["dla_sc_category"] == "HIGHER"
+                    and (person["age"] < 16 or person["pip_dl_category"] == "NONE")
+                )
                 or person["pip_dl_category"] == "ENHANCED"
                 or person["aa_category"] == "HIGHER"
                 or person["armed_forces_independence_payment"] > 0
