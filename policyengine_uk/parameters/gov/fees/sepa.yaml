@@ -2304,3 +2304,69 @@ charges_other:
           href: https://www.sepa.org.uk/regulation/charging-information/sepa-charging-schemes/
         - title: "SEPA, charging scheme fees 2026-2027 (workbook)"
           href: https://www.sepa.org.uk/media/s0iaetum/charging-scheme-fees-sepa-2026-2027.xlsx
+reservoir_non_compliance_high_risk:
+  description: "The non-compliance penalty SEPA may impose on the manager of a controlled reservoir that is a high risk reservoir, for not complying with a restoration notice, a restraint notice or an accepted enforcement undertaking: £1,000 (SSI 2016/161 Sch 2 para 9(1) and (3)(a)). On appeal the Scottish Ministers may affirm or quash the notice, or affirm it with such modifications as they think fit (Sch 6 para 9(4)(d)). In force from 1 April 2016 (art 1)."
+  metadata:
+    label: "Reservoir non-compliance penalty, high risk reservoir"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Non-compliance penalties for high risk reservoirs"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Reservoir non-compliance penalty, high risk reservoir in force"
+  amount:
+    description: "Reservoir non-compliance penalty, high risk reservoir."
+    values:
+      2016-04-01:
+        value: 1000
+        metadata:
+          reference:
+            - title: "Reservoirs (Enforcement etc.) (Scotland) Order 2016 (SSI 2016/161) Sch 2 para 9(3)(a); in force 1 April 2016 (art 1)"
+              href: https://www.legislation.gov.uk/ssi/2016/161/schedule/2/paragraph/9
+    metadata:
+      unit: currency-GBP
+      label: "Reservoir non-compliance penalty, high risk reservoir"
+reservoir_non_compliance_other:
+  description: "The non-compliance penalty SEPA may impose on the manager of a controlled reservoir that is not a high risk reservoir, for not complying with a restoration notice, a restraint notice or an accepted enforcement undertaking: £600 (SSI 2016/161 Sch 2 para 9(1) and (3)(b)). On appeal the Scottish Ministers may affirm or quash the notice, or affirm it with such modifications as they think fit (Sch 6 para 9(4)(d)). In force from 1 April 2016 (art 1)."
+  metadata:
+    label: "Reservoir non-compliance penalty, other reservoir"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Scottish Environment Protection Agency"
+      nations: SCOTLAND
+      units:
+        input:
+          label: "Non-compliance penalties for reservoirs that are not high risk"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2016-04-01: true
+    metadata:
+      unit: bool
+      label: "Reservoir non-compliance penalty, other reservoir in force"
+  amount:
+    description: "Reservoir non-compliance penalty, other reservoir."
+    values:
+      2016-04-01:
+        value: 600
+        metadata:
+          reference:
+            - title: "Reservoirs (Enforcement etc.) (Scotland) Order 2016 (SSI 2016/161) Sch 2 para 9(3)(b); in force 1 April 2016 (art 1)"
+              href: https://www.legislation.gov.uk/ssi/2016/161/schedule/2/paragraph/9
+    metadata:
+      unit: currency-GBP
+      label: "Reservoir non-compliance penalty, other reservoir"
