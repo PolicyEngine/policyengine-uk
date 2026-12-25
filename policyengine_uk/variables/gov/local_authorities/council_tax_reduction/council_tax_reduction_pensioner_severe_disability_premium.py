@@ -37,7 +37,9 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "Wales lists no Scottish benefits. England lists Adult Disability "
         "Payment from 2023-24, Pension Age Disability Payment and Carer Support "
         "Payment from 2025-26, and Scottish Adult Disability Living Allowance "
-        "from 2026-27. Child Disability Payment counts only in Scotland, for "
+        "from 2026-27. Universal Credit's carer element counts from 2016-17 in "
+        "England and Scotland and from 2017-18 in Wales. Child Disability "
+        "Payment counts only in Scotland, for "
         "the applicant's partner: not for the applicant or another resident. "
         "disability_benefit_stopped_by_hospital_stay and "
         "carer_benefit_for_caring_for_this_person say which benefit it is. "
@@ -102,6 +104,14 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         # Allowance from 2026-27 (SI 2026/27). Wales lists none of them.
         adult_payment_counts = scotland | (england & (year >= 2023))
         support_payment_counts = scotland | (england & (year >= 2025))
+        element = parameters(
+            period
+        ).gov.local_authorities.council_tax_reduction.pensioners.severe_disability_premium_counts_uc_carer_element
+        carer_element_counts = (
+            (england & element.england)
+            | (scotland & element.scotland)
+            | (wales & element.wales)
+        )
         # SI 2012/2885 Sch 2 para 6(7)(a), (b), (ba), (e) and (f); WSI
         # 2013/3029 Sch 2 para 6(7)(a)-(b); SSI 2012/319 Sch 1 para 7(7)(a).
         benefit_stopped = aa_or_dla_stopped | (
@@ -120,7 +130,7 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             person,
             period,
             support_payment_counts=support_payment_counts,
-            carer_element_counts=True,
+            carer_element_counts=carer_element_counts,
         )
         # The shared list also counts Child Disability Payment, which no scheme
         # lists for the applicant or a resident, and Adult Disability Payment.
@@ -186,7 +196,7 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             period,
             award_stopped=carer_award_stopped,
             support_payment_counts=support_payment_counts,
-            carer_element_counts=True,
+            carer_element_counts=carer_element_counts,
         )
         both_have_a_carer = (
             benunit.sum(claimant_or_partner & (stopped_carer | paid_carer)) == 2
