@@ -9,6 +9,7 @@ import pytest
 from policyengine_core import periods
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
+from policyengine_uk.utils.measurement_branches import drop_calculated_years
 from policyengine_uk.utils.scenario import Scenario
 from policyengine_uk.utils.shared_calculations import SharedCalculations
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
@@ -517,6 +518,14 @@ def test_a_simulation_keeps_the_calculations_of_one_year(monkeypatch):
     assert not holds_arrays(first)
     tax_without_earnings(sim, CLAIM_YEAR + 1)
     assert len(calculations) == 2
+
+
+def test_dropping_an_inputs_calculated_years_releases_the_calculations(monkeypatch):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    tax_without_earnings(sim)
+    drop_calculated_years(sim, ["employment_income"])
+    assert [holds_arrays(branch) for branch in calculations] == [False]
 
 
 def test_a_new_trace_releases_the_calculations_of_the_last(monkeypatch):
