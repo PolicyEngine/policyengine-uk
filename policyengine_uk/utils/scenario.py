@@ -19,7 +19,10 @@ from policyengine_uk.utils.dated_reforms import (
     unwritten_reform_overrides,
     validate_annualised_overrides,
 )
-from policyengine_uk.utils.parameters import check_parameter_not_removed
+from policyengine_uk.utils.parameters import (
+    check_parameter_not_removed,
+    check_reform_names_no_removed_parameter,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -594,7 +597,8 @@ class Scenario(BaseModel):
             A new Scenario configured with the reform
 
         Raises:
-            ValueError: If reform type is not supported, including a Reform
+            ValueError: If the reform names a removed parameter, or if
+                reform type is not supported, including a Reform
                 instance (whose own state would be lost, since the reform is
                 applied to the simulation's system through its class) and the
                 removed ``(reform_class, *args)`` tuple form
@@ -605,6 +609,7 @@ class Scenario(BaseModel):
                 "the class to its own tax-benefit system, so an instance's own "
                 "state would be lost."
             )
+        check_reform_names_no_removed_parameter(reform)
 
         if isinstance(reform, type) and issubclass(reform, Reform):
             if _is_reform_from_dict(reform):
@@ -627,8 +632,6 @@ class Scenario(BaseModel):
             )
 
         elif isinstance(reform, dict):
-            for parameter in reform:
-                check_parameter_not_removed(parameter)
             dated = DatedReform(reading=REFORM_DICT, changes=_canonical_paths(reform))
             return cls(
                 dated_reforms=[dated],
@@ -681,11 +684,8 @@ class Scenario(BaseModel):
         Args:
             simulation: The simulation to modify
         """
-        _reset_uc_health_warning(
-            simulation, self.dated_reforms or (), self.parameter_changes
-        )
-        if self.dated_reforms:
-            _warn_annualised_overrides()
+        for dated in self.dated_reforms or ():
+            check_reform_names_no_removed_parameter(dated.changes)
 
         # Apply parameter changes first
         overrides: List[LegacyOverride] = []
@@ -717,6 +717,12 @@ class Scenario(BaseModel):
                     # Simple parameter change, applied to all periods
                     check_parameter_not_removed(path)
                     overrides.append(LegacyOverride(path, None, value, ALL_PERIODS))
+        # A removed name has raised by now, before anything here changes.
+        _reset_uc_health_warning(
+            simulation, self.dated_reforms or (), self.parameter_changes
+        )
+        if self.dated_reforms:
+            _warn_annualised_overrides()
         if overrides:
             _add_overrides(simulation, overrides)
 
