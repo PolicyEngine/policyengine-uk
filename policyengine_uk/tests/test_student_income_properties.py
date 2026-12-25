@@ -549,3 +549,113 @@ def test_half_penny_ends_scottish_award(grant, income, award, child_payment):
     assert sim.calculate("scottish_child_payment", 2026).sum() == pytest.approx(
         child_payment, abs=0.002
     )
+
+
+def shared_home(grant, country="WALES", age=58, pension_credit=0, **student_inputs):
+    people = {
+        "owner": {"age": age, "council_tax_benefit_reported": 100},
+        "worker": {
+            "age": 30,
+            "employment_income": 13000,
+            "weekly_hours": 20,
+            "student_grant_counted_for_benefits": grant,
+            "uc_student_income_assessment_periods": 12,
+            **student_inputs,
+        },
+        "child": {"age": 5},
+    }
+    return Simulation(
+        situation={
+            "people": {
+                name: {k: {2026: v} for k, v in values.items()}
+                for name, values in people.items()
+            },
+            "benunits": {
+                "owner_family": {
+                    "members": ["owner"],
+                    "pension_credit": {2026: pension_credit},
+                },
+                "worker_family": {
+                    "members": ["worker", "child"],
+                    "claims_all_entitled_benefits": {2026: True},
+                    "would_claim_uc": {2026: True},
+                    "uc_deduction_rate": {2026: 0},
+                    "uc_housing_costs_element": {2026: 0},
+                    "child_benefit": {2026: 1406.60},
+                },
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "country": {2026: country},
+                    "region": {2026: "LONDON" if country == "ENGLAND" else country},
+                    "council_tax": {2026: 1800},
+                    "savings": {2026: 0},
+                }
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "grant, weekly",
+    [
+        # WSI 2013/3029 Sch 6 para 5. Earnings and Child Benefit total
+        # 14,406.60. The next band starts at 485 x 52 = 25,220.
+        (8400, 13.35),
+        (10812.40, 13.35),
+        (10814.40, 16.80),
+    ],
+)
+def test_welsh_shared_home(grant, weekly):
+    sim = shared_home(grant)
+    assert sim.calculate("universal_credit", 2026)[1] == 0
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(1800 - 52 * weekly, abs=0.002)
+
+
+@pytest.mark.parametrize(
+    "country, age, weekly",
+    [
+        ("SCOTLAND", 58, 10.95),
+        ("ENGLAND", 70, 10.60),
+        ("WALES", 70, 13.35),
+    ],
+)
+def test_shared_home_national_bands(country, age, weekly):
+    # 22,806.60 / 52 = 438.59. The same grant recorded twice counts once.
+    sim = shared_home(8400, country, age, education_grants=8400)
+    assert sim.calculate("council_tax_reduction_non_dep_deductions", 2026)[
+        0
+    ] == pytest.approx(52 * weekly, abs=0.002)
+
+
+@pytest.mark.parametrize(
+    "grant, received, weekly",
+    [
+        (8400, 0, 105.20),
+        (0, 0, 46.85),
+        (0, 5000, 105.20),
+    ],
+)
+def test_shared_home_housing_benefit(grant, received, weekly):
+    # HB reg 74. A deemed loan alone leaves 14,406.60 / 52 below 279.
+    # Either receipt takes gross income into the 365 to 485 band.
+    sim = shared_home(
+        grant,
+        student_loans=received,
+        student_loan_counted_for_benefits=0 if grant else 8400,
+    )
+    assert sim.calculate("household_benefits_individual_non_dep_deduction", 2026)[
+        1
+    ] == pytest.approx(52 * weekly, abs=0.002)
+
+
+def test_shared_home_pension_credit_recipient():
+    # Pension Credit passports the householder. The English pensioner
+    # scheme still deducts 10.60 a week for the working non-dependant.
+    sim = shared_home(8400, "ENGLAND", 70, pension_credit=2000)
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(1800 - 52 * 10.60, abs=0.002)
