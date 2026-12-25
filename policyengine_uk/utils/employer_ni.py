@@ -1,44 +1,190 @@
+import calendar
+
 import numpy as np
-from policyengine_core.model_api import WEEKS_IN_YEAR, max_, where
+from policyengine_core.model_api import MONTHS_IN_YEAR, WEEKS_IN_YEAR, max_, where
+
+from policyengine_uk.utils.dates import add_months_to_yyyymmdd, birth_day
 
 
-def secondary_class_1_threshold(person, period, class_1):
-    """Annual earnings above which the secondary percentage applies.
+def model_paydays(year):
+    """The month ends from April to the following March, as YYYYMMDD numbers.
 
-    The secondary threshold (SSCBA 1992 s.9), raised to the upper secondary
-    threshold for an earner under 21 (s.9A) and to the apprentice upper
-    secondary threshold for a relevant apprentice under 25 (s.9B). s.9A(1A)
-    gives s.9B priority, and s.9A still zero-rates an under-21 apprentice's
-    earnings above the apprentice threshold up to the under-21 one, so the
-    higher threshold applies. Earnings above it bear the secondary percentage
-    (s.9A(9)-(10), s.9B(7)).
+    The model spreads a year's pay evenly over them, as
+    ni_class_1_employee_additional does.
+    """
+    months = [(year, month) for month in range(4, 13)]
+    months += [(year + 1, month) for month in range(1, 4)]
+    return [10_000 * y + 100 * m + calendar.monthrange(y, m)[1] for y, m in months]
+
+
+def _payday_weights(system, year, rate, dates):
+    """Weight payments relative to the annual rate used by the cost solver."""
+    # Levy (Repeal) Act 2022 s.2. Other years have one statutory rate.
+    if year != 2022 or not rate:
+        return [1] * len(dates)
+
+    from policyengine_uk.tax_benefit_system import projected_timelines
+
+    timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
+    dated = timelines["gov.hmrc.national_insurance.class_1.employer_scale[1].rate"]
+
+    def on(payday):
+        day = f"{payday // 10000}-{payday // 100 % 100:02}-{payday % 100:02}"
+        return next(entry.value for entry in dated if entry.instant_str <= day)
+
+    # An override applied after annualisation covers the whole year.
+    if rate != on(dates[0]):
+        return [1] * len(dates)
+    return [on(day) / rate for day in dates]
+
+
+def secondary_class_1_bands(person, period, class_1, *, current_law=False):
+    """The year's bands for secondary contributions.
+
+    Each payment of earnings takes the earner's age when it is paid: Class 1
+    is due over 16 (SSCBA 1992 s.6(1)), and the secondary threshold (s.9)
+    rises to the upper secondary threshold for an earner under 21 (s.9A) and
+    to the apprentice upper secondary threshold for a relevant apprentice
+    under 25 (s.9B). s.9A(1A) gives s.9B priority, and s.9A still zero-rates
+    an under-21 apprentice's earnings above the apprentice threshold up to
+    the under-21 one, so the higher threshold applies. Earnings above it bear
+    the secondary percentage (s.9A(9)-(10), s.9B(7)).
+
+    There is one pair for each combination of the two zero rates: the share
+    of paydays (weighted by rate in split years), and the annual earnings
+    above which the secondary percentage is then due. Paydays before the sixteenth
+    birthday are in none, so the shares can sum to less than one.
 
     `class_1` is a Class 1 parameter node, so a variable can apply the
     baseline and the reformed schedule with the same function.
     """
     thresholds = class_1.thresholds
     age_limits = class_1.secondary_zero_rate_age_limits
-    age = person("age", period)
-    under_21_threshold = where(
-        age < age_limits.under_21_group,
-        thresholds.upper_secondary_threshold,
-        0,
+    secondary_threshold = class_1.employer_scale.components[1].threshold
+    birthday = birth_day(person, period)
+
+    def turns(age):
+        # A reform can lift an age limit without bound; nobody reaches 200.
+        return add_months_to_yyyymmdd(birthday, 12 * min(age, 200))
+
+    turns_16 = turns(16)
+    turns_21 = turns(age_limits.under_21_group)
+    turns_25 = turns(age_limits.relevant_apprentice)
+    # Before s.9B took effect, turning 25 did not split the year.
+    apprentice = person("is_apprentice", period) & (
+        thresholds.apprentice_upper_secondary_threshold > secondary_threshold
     )
-    relevant_apprentice = person("is_apprentice", period) & (
-        age < age_limits.relevant_apprentice
+    # A supplied age status that the age does not give holds all year.
+    over_16 = person("ni_class_1_secondary_liable", period)
+    supplied = over_16 != (person("age", period) >= 16)
+
+    paydays = {(young, trainee): 0 for young in (0, 1) for trainee in (0, 1)}
+    dates = model_paydays(period.start.year)
+    system = (
+        person.simulation.current_law_system
+        if current_law
+        else person.simulation.tax_benefit_system
     )
-    apprentice_threshold = where(
-        relevant_apprentice,
-        thresholds.apprentice_upper_secondary_threshold,
-        0,
+    weights = _payday_weights(
+        system, period.start.year, class_1.employer_scale.components[1].rate, dates
     )
-    weekly = max_(
-        class_1.employer_scale.components[1].threshold,
-        max_(under_21_threshold, apprentice_threshold),
+    first_band = {}
+    for payday, weight in zip(dates, weights):
+        due = where(supplied, over_16, turns_16 <= payday)
+        under_21 = payday < turns_21
+        relevant_apprentice = apprentice & (payday < turns_25)
+        # Turning 21 leaves the apprentice band unchanged when it is
+        # at least as generous. Keep one full-year band in that case.
+        if (
+            thresholds.apprentice_upper_secondary_threshold
+            >= thresholds.upper_secondary_threshold
+        ):
+            under_21 = under_21 & ~relevant_apprentice
+        for young, trainee in paydays:
+            applies = due & (under_21 == young) & (relevant_apprentice == trainee)
+            if payday == dates[0]:
+                first_band[young, trainee] = applies
+            paydays[young, trainee] = paydays[young, trainee] + weight * applies
+            # Age limits are crossed only once. A band that covers both
+            # endpoints keeps April's rate exactly until #1807.
+            if payday == dates[-1]:
+                paydays[young, trainee] = where(
+                    first_band[young, trainee] & applies,
+                    MONTHS_IN_YEAR,
+                    paydays[young, trainee],
+                )
+
+    # For a new contributor, use the 2015 annual UST for every birthday.
+    # In 2017-20 the weekly UST times 52 exceeds twelve monthly limits
+    # by £20-£32. Prorating that excess can worsen the error by over £1.
+    # SI 2001/1004 regs 10 and 11(3B)-(3C). Keep reformed limits intact.
+    new_limits = {
+        2015: (815, 42_385),
+        2017: (866, 12 * 3_750),
+        2018: (892, 12 * 3_863),
+        2019: (962, 12 * 4_167),
+        2020: (962, 12 * 4_167),
+    }
+    limits = new_limits.get(period.start.year)
+    bands = []
+    for (young, trainee), count in paydays.items():
+        weekly = max(
+            secondary_threshold,
+            thresholds.upper_secondary_threshold if young else 0,
+            thresholds.apprentice_upper_secondary_threshold if trainee else 0,
+        )
+        if limits and weekly == limits[0] and (young or trainee):
+            part_year = (
+                (count > 0)
+                & (count < MONTHS_IN_YEAR)
+                & (turns_16 > dates[0])
+                & ~supplied
+            )
+            share = np.asarray(
+                where(part_year, count, 0) / MONTHS_IN_YEAR, dtype=np.float32
+            )
+            bands.append((share, np.float32(limits[1])))
+            count = where(part_year, 0, count)
+        # In the earnings' float32, so that a full year in one band is charged
+        # exactly as with a scalar threshold.
+        bands.append(
+            (
+                np.asarray(count / MONTHS_IN_YEAR, dtype=np.float32),
+                np.float32(weekly * WEEKS_IN_YEAR),
+            )
+        )
+    return bands
+
+
+def secondary_class_1(earnings, bands, rate):
+    """Secondary Class 1 on annual earnings paid evenly over the year."""
+    return rate * sum(
+        share * max_(earnings - threshold, 0) for share, threshold in bands
     )
-    # In the earnings' float32, so that where no zero rate applies the charge
-    # is computed exactly as with the scalar secondary threshold.
-    return np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
+
+
+def cost_before_employer_ni(cost, bands, rate, offset):
+    """The x at which x + secondary_class_1(x - offset) equals ``cost``.
+
+    The left side is continuous and increasing
+    in x, with a kink at each threshold plus the offset. At a positive rate it is convex:
+    the highest of the straight lines that charge the bands below each kink,
+    so x is the lowest of those lines' solutions. At a negative rate (a
+    subsidy above -100%) it is concave, and x is the highest.
+    """
+    nearest = np.fmin if rate >= 0 else np.fmax
+    solution = cost
+    for _, kink in bands:
+        charged = [
+            (share, threshold + offset)
+            for share, threshold in bands
+            if threshold <= kink
+        ]
+        slope = 1 + rate * sum(share for share, _ in charged)
+        # An infinite threshold gives no finite solution, and is passed over.
+        relief = sum(share * where(share > 0, start, 0) for share, start in charged)
+        solution = nearest(solution, (cost + rate * relief) / slope)
+    return solution
 
 
 def salary_sacrifice_cost_terms(person, period, current_law=False):

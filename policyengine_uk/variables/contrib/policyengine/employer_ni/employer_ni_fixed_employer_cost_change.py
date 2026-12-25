@@ -1,7 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
+    cost_before_employer_ni,
     salary_sacrifice_cost_terms,
-    secondary_class_1_threshold,
+    secondary_class_1,
+    secondary_class_1_bands,
 )
 
 
@@ -28,17 +30,27 @@ class employer_ni_fixed_employer_cost_change(Variable):
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
-        # The secondary threshold, or the UST/AUST where a zero rate applies.
-        t_b = secondary_class_1_threshold(person, period, baseline_class_1)
+        # The secondary threshold, or the UST/AUST while a zero rate applies.
+        bands_b = secondary_class_1_bands(
+            person, period, baseline_class_1, current_law=True
+        )
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         reform_parameters = parameters(period)
         reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
         r_r = reform_class_1.employer_scale.components[1].rate
-        t_r = secondary_class_1_threshold(person, period, reform_class_1)
+        bands_r = secondary_class_1_bands(person, period, reform_class_1)
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
-        if r_b == r_r and p_b == p_r and np.array_equal(t_b, t_r):
+        # A reform affecting one employee must not send other employees'
+        # pay through a floating-point round trip. Compare the marginal
+        # rate at each threshold, including bands that share a threshold.
+        unchanged = np.full(bands_b[0][0].shape, p_b == p_r)
+        for kink in {limit for _, limit in bands_b + bands_r}:
+            baseline = sum(share for share, limit in bands_b if limit == kink)
+            reform = sum(share for share, limit in bands_r if limit == kink)
+            unchanged &= r_b * baseline == r_r * reform
+        if unchanged.all():
             return 0
 
         # Calculate the earnings the baseline and reformed employer NI charge.
@@ -80,25 +92,25 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # Calculate baseline employer cost
         pen_con_subtracted_b = employer_pension_contributions if p_b else 0
 
-        baseline_employer_ni = r_b * max_(
-            ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b - t_b, 0
+        baseline_employer_ni = secondary_class_1(
+            ni_class_1_income - pen_con_subtracted_b + ni_only_earnings_b,
+            bands_b,
+            r_b,
         )
         c_b = ni_class_1_income + baseline_employer_ni
 
         pen_con_subtracted_r = employer_pension_contributions if p_r else 0
 
         # Calculate new NIC earnings keeping employer cost constant. Solve
-        # c_b = x + r_r * max(x - k_r, 0) for x, the cost before employer NI,
-        # where k_r is the point at which the reformed charge starts: the
-        # threshold plus exempt pension contributions, less the NIC-only
-        # excess. The cost is continuous and strictly increasing in x, so
-        # x = c_b where c_b is at or below k_r (no reformed charge), and
-        # otherwise the linear solution above it. NIC earnings include
+        # c_b = x + NI_r(x - offset) for x, the cost before employer NI, where
+        # NI_r is the reformed charge and the offset is exempt pension
+        # contributions less the NIC-only excess. NIC earnings include
         # statutory pay and the excess, so this also holds where pay alone is
         # below a threshold but NIC earnings are above it, and where a reform
         # moves the threshold across a person's earnings.
-        k_r = pen_con_subtracted_r + t_r - ni_only_earnings_r
-        new_ni_class_1_income = where(c_b <= k_r, c_b, (c_b + r_r * k_r) / (1 + r_r))
+        new_ni_class_1_income = cost_before_employer_ni(
+            c_b, bands_r, r_r, pen_con_subtracted_r - ni_only_earnings_r
+        )
 
         # Find difference in employment income: the reformed pay before this
         # change includes the reform's own salary sacrifice pay terms.
@@ -118,4 +130,6 @@ class employer_ni_fixed_employer_cost_change(Variable):
 
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change.
-        return where(previous_employment_income > 0, interpolated_pay_change, 0)
+        return where(
+            (previous_employment_income > 0) & ~unchanged, interpolated_pay_change, 0
+        )
