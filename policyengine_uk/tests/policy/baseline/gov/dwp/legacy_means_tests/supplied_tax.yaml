@@ -543,3 +543,187 @@
     income_tax_before_winter_fuel_payment_charge: 420
     council_tax_reduction_tax_deduction: 420
     council_tax_reduction: 1_864.40
+
+- name: A supplied Step 7 charge is not part of the tax available to deduct
+  # SI 2012/2885 Sch 1 para 17(13) and ITA 2007 s 23. Of the £200 supplied,
+  # £100 is a charge that is not tax on counted income. That leaves £100.
+  # Income is £14,070 + £600 - £100 - £5 × 52 = £14,310. The award is
+  # £2,000 - 20% × (£14,310 - £256 × 52) = £1,800.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 14_070
+        employment_income: 600
+        income_tax_before_winter_fuel_payment_charge: 200
+        income_tax_charges: 100
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction_income_tax_on_other_counted_income: 300
+    council_tax_reduction_tax_deduction: 100
+    council_tax_reduction: 1_800.40
+
+- name: Nothing is deducted when the supplied tax is all a Step 7 charge
+  # SI 2012/2885 Sch 1 para 17(13). £100 - £100 leaves no tax to deduct.
+  # Income is £14,070 + £600 - £5 × 52 = £14,410. The award is
+  # £2,000 - 20% × (£14,410 - £256 × 52) = £1,780.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 72
+        private_pension_income: 14_070
+        employment_income: 600
+        income_tax_before_winter_fuel_payment_charge: 100
+        income_tax_charges: 100
+    benunits:
+      pensioner:
+        members: [pensioner]
+        would_claim_pc: false
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [pensioner]
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+        council_tax: 2_000
+  output:
+    council_tax_reduction_tax_deduction: 0
+    council_tax_reduction: 1_780.40
+
+- name: A partner's Step 7 charge also comes off the tax available
+  # SI 2012/2885 Sch 1 paras 11 and 17(13). Each pension would bear £300. The
+  # couple's tax is £200 + £250 = £450, and £100 + £50 of it is charges.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 72
+        private_pension_income: 14_070
+        employment_income: 600
+        income_tax_before_winter_fuel_payment_charge: 200
+        income_tax_charges: 100
+      partner:
+        age: 72
+        private_pension_income: 14_070
+        income_tax_before_winter_fuel_payment_charge: 250
+        income_tax_charges: 50
+    benunits:
+      couple:
+        members: [applicant, partner]
+        is_married: true
+        would_claim_pc: false
+        would_claim_uc: false
+    households:
+      home:
+        members: [applicant, partner]
+        region: SOUTH_EAST
+  output:
+    council_tax_reduction_income_tax_on_other_counted_income: [300, 300]
+    council_tax_reduction_tax_deduction: 300
+
+- name: Supplied tax covers a Child Benefit charge that the pay brings in
+  # ITEPA 2003 s 681B. The charge of £1,406 is due only because of the pay, so
+  # it goes with the tax on the pay. The pay adds £20,000 - £7,486 = £12,514
+  # and the pension bears £7,486, so the whole £20,000 comes off.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 70
+        private_pension_income: 50_000
+        employment_income: 30_000
+        income_tax_before_winter_fuel_payment_charge: 20_000
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [pensioner, child]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [pensioner, child]
+        region: NORTH_WEST
+  output:
+    income_tax_charges: [1_406, 0]
+    council_tax_reduction_tax_deduction: 20_000
+
+- name: Supplied tax does not cover the Child Benefit charge due without the pay
+  # ITEPA 2003 ss 681B and 681C. The pension alone brings a charge of
+  # 50% × £1,406 = £703, and the pay raises it to £1,054. The supplied £16,000
+  # is less than the £16,135 due without the pay, so the pay adds nothing. The
+  # £15,432 of tax on the pension is limited to £16,000 - £703 = £15,297.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 70
+        private_pension_income: 70_000
+        employment_income: 5_000
+        income_tax_before_winter_fuel_payment_charge: 16_000
+      child:
+        age: 10
+    benunits:
+      family:
+        members: [pensioner, child]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [pensioner, child]
+        region: NORTH_WEST
+  output:
+    income_tax_charges: [1_054, 0]
+    council_tax_reduction_income_tax_on_other_counted_income: [15_432, 0]
+    council_tax_reduction_tax_deduction: 15_297
+
+- name: A charge that the applicant would pay only without another person's pay takes nothing off
+  # The model presumes that the earner, 26 years younger, is the applicant's
+  # child, so the scheme counts the applicant alone. The earner bears the
+  # Child Benefit charge. Without their pay the applicant would bear £703,
+  # but the applicant pays no charge. Deduct the £15,432 on the pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        private_pension_income: 70_000
+      earner:
+        age: 44
+        employment_income: 80_000
+      child:
+        age: 3
+    benunits:
+      family:
+        members: [applicant, earner, child]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+    households:
+      home:
+        members: [applicant, earner, child]
+        region: NORTH_EAST
+  output:
+    is_council_tax_reduction_applicant_or_partner: [true, false, false]
+    income_tax_charges: [0, 1_406, 0]
+    pension_credit_income_tax_without_earnings: [16_135, 0, 0]
+    council_tax_reduction_tax_deduction: 15_432
