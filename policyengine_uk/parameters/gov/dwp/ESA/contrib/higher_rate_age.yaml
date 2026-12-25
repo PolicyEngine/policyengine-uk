@@ -1,0 +1,11 @@
+description: Age from which contributory Employment and Support Allowance in the assessment phase is paid at the main rate.
+metadata:
+  label: Contributory ESA higher rate age
+  unit: year
+  period: year
+  economy: false
+  reference:
+    - title: Employment and Support Allowance Regulations 2013 (SI 2013/379) reg. 62
+      href: https://www.legislation.gov.uk/uksi/2013/379/regulation/62
+values:
+  2013-04-29: 25
