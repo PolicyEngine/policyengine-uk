@@ -144,6 +144,12 @@ def on_counted_income(
     if not inputs:
         return output(benunit)
 
+    if "widowed_parents_allowance" in inputs:
+        # The full award has already displaced overlapping carer benefits.
+        # A tax disregard must not restore any of those payments.
+        for name in ("carers_allowance", "carer_support_payment"):
+            inputs[name] = person(name, period)
+
     if council and "miscellaneous_income" in inputs:
         # Prevent the pensioner calculation from matching the removed tag
         # again to ordinary receipts, or using its payment disregard twice.
