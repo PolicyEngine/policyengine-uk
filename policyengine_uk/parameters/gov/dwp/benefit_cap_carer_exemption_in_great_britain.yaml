@@ -4,8 +4,13 @@ description: >-
   Allowance counted towards the cap. From 7 November 2016 they lift it and
   Carer's Allowance no longer counts. Northern Ireland's cap treated carers
   that way from its start on 31 May 2016, so this parameter doesn't apply
-  there. Annual formulas read the value on 30 April, so the exemption starts
-  in 2017-18.
+  there. Until 7 November 2016 Northern Ireland exempted only a claimant or
+  partner, but the model also exempts a family there for a young person's
+  Carer's Allowance. Annual formulas read the value on 30 April, so the
+  exemption starts in 2017-18. While this is false only Carer's Allowance is
+  counted, because Carer Support Payment began in November 2023: a reform that
+  sets it to false in later years ends the exemption for Carer Support Payment
+  without counting the payment.
 values:
   2013-04-15: false
   2016-11-07: true

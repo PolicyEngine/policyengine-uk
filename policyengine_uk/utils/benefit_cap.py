@@ -62,8 +62,9 @@ def benefit_cap_exempts_carers(benunit, period, parameters):
     exemption, until 7 November 2016 (HB Regs 2006 regs 75F and 75G and UC
     Regs 2013 regs 79(4) and 83 as first in force). Northern Ireland's cap
     exempted carers, and left Carer's Allowance out, from its start on 31 May
-    2016 (SR 2006/405 regs 73F(1)(h) and 73G). An unknown country follows
-    Great Britain.
+    2016 (SR 2006/405 regs 73F(1)(h) and 73G). Until 7 November 2016 that
+    covered only a claimant or partner; the model covers a young person too.
+    An unknown country follows Great Britain.
     """
     exempt_in_great_britain = parameters(
         period

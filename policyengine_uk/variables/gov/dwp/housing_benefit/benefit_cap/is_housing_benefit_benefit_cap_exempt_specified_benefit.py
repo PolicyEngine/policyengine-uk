@@ -43,7 +43,8 @@ YOUNG_PERSON_BENEFITS = [
 
 # Reg 75F(1)(h) from 7 November 2016 and, for carer support payment, (ha)
 # from 19 November 2023 in Great Britain; NI reg 73F(1)(h) from the start of
-# its cap (benefit_cap_exempts_carers).
+# its cap, for a claimant or partner, and from 7 November 2016 for a young
+# person (benefit_cap_exempts_carers).
 CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 
 
