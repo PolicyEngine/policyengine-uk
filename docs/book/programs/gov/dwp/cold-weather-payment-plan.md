@@ -157,6 +157,9 @@ but not the number of eligible people. The counts divide the awards by the
 the only published figure found for the whole of Northern Ireland. That figure
 is old, so these counts are rougher than the others.
 
+**Not checked.** The counts were worked out from these sources for the model. No
+reader has checked them, for any winter, against the departments' tables.
+
 **Other winters.** Every other winter from 2015-16 takes the plain average of
 the region's counts in the table: eleven winters in England and Wales, and five
 in Northern Ireland. The average makes no allowance for a changing climate. The

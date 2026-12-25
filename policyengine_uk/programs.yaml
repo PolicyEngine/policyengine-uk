@@ -500,7 +500,7 @@ programs:
     budget: benefit
     parameter_prefix: gov.dwp.cold_weather_payment
     verified_start_year: 2019
-    notes: Pays £25 times the region's average number of cold periods in the winter, from published triggers to 2025-26 (Northern Ireland to 2023-24) and their plain average after that. Uses annual awards, work and premiums as proxies for the days of each cold period and does not model care homes. Scotland was covered until winter 2021-22, when Winter Heating Payment replaced it.
+    notes: Pays £25 times the region's average number of cold periods in the winter. Winters from 2019-20 are the first with a published count for every nation in the scheme. England and Wales have counts from 2015-16 to 2025-26 and Northern Ireland from 2019-20 to 2023-24; other winters take the region's plain average, as Northern Ireland's do before 2019-20. No reader has checked the counts of any winter against the departments' tables. Uses annual awards, work and premiums as proxies for the days of each cold period and does not model care homes. Scotland was covered until winter 2021-22, when Winter Heating Payment replaced it.
 
   - id: bsp
     name: Bereavement Support Payment

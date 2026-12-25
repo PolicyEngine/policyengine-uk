@@ -9,6 +9,18 @@ description: >-
   scheme. Set every region to 0 for a mild winter, or to a higher number for a
   cold one.
 # Winters before 2015-16 are zero because the model does not cover them.
+#
+# Where each count comes from. All were worked out for this file. No reader has
+# checked them against the departments' tables.
+# - England's regions: DWP's Cold Weather Payment estimates, Table 3 (triggers and
+#   eligible people at each weather station), for each winter from 2015-16 to 2025-26.
+#   A station's eligible people are divided between regions by the 2021 Census output
+#   areas in its postcode districts (the ONS lookups below).
+# - Wales, and Scotland to 2021-22: Table 1 of the same estimates, payments divided by
+#   eligible people.
+# - Northern Ireland, 2019-20 to 2023-24: awards in the Department for Communities'
+#   annual reports on the Social Fund, divided by the 166,000 customers of January 2010.
+# - Every other winter: the plain average of the region's counts.
 UNKNOWN:
   values:
     0001-01-01: 0
