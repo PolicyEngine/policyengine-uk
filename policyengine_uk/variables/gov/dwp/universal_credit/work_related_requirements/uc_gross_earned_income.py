@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class uc_gross_earned_income(Variable):
@@ -31,21 +32,24 @@ class uc_gross_earned_income(Variable):
         # The same earnings as uc_individual_earned_income_before_mif, without
         # its deductions for tax, National Insurance and pension
         # contributions.
-        other_paid_work = person(
-            "miscellaneous_income_before_trading_allowance", period
-        )
+        def part(name):
+            # In the pence it was entered in, so that storing the parts cannot
+            # move the total by a penny.
+            return exact_amount(person(name, period))
+
+        other_paid_work = part("miscellaneous_income_before_trading_allowance")
         bi = parameters(period).gov.contrib.ubi_center.basic_income.interactions
         if bi.include_in_means_tests:
-            other_paid_work = other_paid_work + person("basic_income", period)
+            other_paid_work = other_paid_work + part("basic_income")
         # Reg. 57(2): trades are added together, and a loss overall is nil, so
         # it never comes off pay.
         trade = (
-            person("self_employment_income", period)
-            + person("uc_company_self_employed_earnings", period)
-            - person("uc_trading_losses_set_against_profits", period)
+            part("self_employment_income")
+            + part("uc_company_self_employed_earnings")
+            - part("uc_trading_losses_set_against_profits")
         )
         return (
-            person("uc_gross_employed_earnings", period)
+            part("uc_gross_employed_earnings")
             + max_(0, other_paid_work)
             + max_(0, trade)
         )

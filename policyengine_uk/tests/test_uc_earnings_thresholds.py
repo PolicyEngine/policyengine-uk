@@ -340,3 +340,79 @@ def test_hours_that_storage_moves_are_read_as_entered():
     pence = year_at_hours_threshold(rates, hours, 2023)
     assert pence.tolist() == [533 * 1200, 735 * 1200, 0]
     assert year_at_hours_threshold(np.zeros(0), np.zeros(0), 2023).shape == (0,)
+
+
+def reached(people, variable):
+    values = simulate([[{"age": 30, **p}] for p in people], 2026).calculate(
+        variable, 2026
+    )
+    return [bool(value) for value in values]
+
+
+def test_large_parts_of_the_earnings_do_not_move_a_threshold():
+    """The parts are stored as 32-bit numbers, which are up to a third of a
+    penny out. Together they must still give the penny."""
+    trade = [
+        {
+            "employment_income": 3_124.05 + pence / 100,
+            "self_employment_income": 70_000.02,
+            "trading_loss": 50_000.08,
+        }
+        for pence in (-1, 0, 1, 2)
+    ]
+    # 3,124.05 + 70,000.02 - 50,000.08 = 23,123.99, a penny below 1,927 x 12.
+    assert reached(trade, "uc_meets_earnings_threshold") == [False, False, True, True]
+    donor = [
+        {
+            "employment_income": 65_000.01 + pence / 100,
+            "statutory_sick_pay": 1_000,
+            "payroll_giving": 54_108.02,
+        }
+        for pence in (-1, 0, 1, 2)
+    ]
+    # 65,000.01 + 1,000 - 54,108.02 = 11,891.99, a penny below 991 x 12.
+    assert reached(donor, "uc_meets_administrative_earnings_threshold") == [
+        False,
+        False,
+        True,
+        True,
+    ]
+
+
+def test_drawn_parts_of_the_earnings_a_penny_either_side():
+    """Pay, a trade, its loss, other paid work, expenses and Payroll Giving in
+    pounds and pence, which come to a penny below, at or a penny above."""
+    rng = random.Random(223)
+    for variable, at, self_employed in [
+        ("uc_meets_earnings_threshold", 1_927 * 1200, True),
+        ("uc_meets_administrative_earnings_threshold", 991 * 1200, False),
+    ]:
+        people, expected = [], []
+        for _ in range(600):
+            sick_pay = rng.randrange(6_000_00)
+            expenses = rng.randrange(40_000_00)
+            giving = rng.randrange(40_000_00)
+            loss = rng.randrange(60_000_00) if self_employed else 0
+            profit = loss + rng.randrange(at // 2) if self_employed else 0
+            other = rng.randrange(at // 4) if self_employed else 0
+            total = at + rng.choice((-1, 0, 1))
+            pay = total - (profit - loss) - other - sick_pay + expenses + giving
+            person = {
+                "employment_income": pay,
+                "statutory_sick_pay": sick_pay,
+                "employment_expenses": expenses,
+                "payroll_giving": giving,
+                "self_employment_income": profit,
+                "trading_loss": loss,
+                "miscellaneous_income": other,
+            }
+            people.append(
+                {
+                    **{name: pence / 100 for name, pence in person.items()},
+                    # So that the minimum income floor, which ends the
+                    # requirements by itself, does not apply.
+                    "uc_is_in_startup_period": True,
+                }
+            )
+            expected.append(total >= at)
+        assert reached(people, variable) == expected

@@ -8,12 +8,12 @@
 #   individual, 16 hours: 12.71 x 16 x 52 / 12 = 881.23, so 881
 #   administrative, one claimant, 18 hours: 991.38, so 991
 #   administrative, couple, 29 hours: 1,597.22, so 1,597
-# Earnings below are twelve times a monthly threshold (52 times a weekly one in
-# 2015-16), or a pound or a penny a year less.
+# In most cases at a threshold, earnings are twelve times the monthly amount (52
+# times the weekly one in 2015-16), or a pound or a penny a year less.
 #
-# Most cases state is_uc_entitled, because rent or children, which would give
-# a family with these earnings an award, play no part in the rule. The first
-# three cases work the award out.
+# Most cases state is_uc_entitled, so that they test the earnings rules apart
+# from the award. The first three cases, and the two with large parts of
+# earnings, work the award out.
 
 - name: A tenant earning between the two thresholds has an award and is not asked to search for work
   period: 2026
@@ -1290,3 +1290,54 @@
   output:
     # 533 a month is 6,396 a year.
     uc_meets_earnings_threshold: [true]
+
+- name: A trading loss leaves earnings a penny below the threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 3_124.05
+        self_employment_income: 70_000.02
+        trading_loss: 50_000.08
+        uc_is_in_startup_period: true
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+  output:
+    # 3,124.05 + 70,000.02 - 50,000.08 = 23,123.99, below 1,927 x 12 = 23,124.
+    is_uc_entitled: true
+    uc_meets_earnings_threshold: false
+    uc_work_related_group: [ALL_REQUIREMENTS]
+
+- name: Payroll Giving leaves employed earnings a penny below the administrative threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        employment_income: 65_000.01
+        statutory_sick_pay: 1_000
+        payroll_giving: 54_108.02
+    benunits:
+      benunit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        rent: 7_800
+        tenure_type: RENT_FROM_COUNCIL
+        region: NORTH_EAST
+  output:
+    # 65,000.01 + 1,000 - 54,108.02 = 11,891.99, below 991 x 12 = 11,892.
+    is_uc_entitled: true
+    uc_meets_administrative_earnings_threshold: false
+    uc_work_related_group: [ALL_REQUIREMENTS]

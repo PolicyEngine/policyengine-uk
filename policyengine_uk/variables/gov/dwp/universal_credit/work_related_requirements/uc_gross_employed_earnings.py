@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class uc_gross_employed_earnings(Variable):
@@ -35,15 +36,19 @@ class uc_gross_employed_earnings(Variable):
         # tax, national insurance contributions or relievable pension
         # contributions". Payroll Giving is not on that list, so it still
         # comes off (reg. 55(5)(c)), as do allowable expenses (reg. 55(3)(a)).
-        earnings = add(
-            person,
-            period,
-            [
+        # Each part goes back to the pence it was entered in before the sum, so
+        # that storing the parts cannot move the total by a penny.
+        earnings = sum(
+            exact_amount(person(name, period))
+            for name in (
                 "employment_income",
                 "statutory_sick_pay",
                 "statutory_maternity_pay",
                 "statutory_paternity_pay",
-            ],
+            )
         )
-        deductions = add(person, period, ["employment_expenses", "payroll_giving"])
+        deductions = sum(
+            exact_amount(person(name, period))
+            for name in ("employment_expenses", "payroll_giving")
+        )
         return max_(0, earnings - deductions)
