@@ -1,4 +1,4 @@
-description: Social Security Scotland counts Child Tax Credit without Working Tax Credit as a qualifying benefit for Best Start Foods where relevant income is no more than this.
+description: Social Security Scotland counts Child Tax Credit without Working Tax Credit as a qualifying benefit for Best Start Foods where relevant income is no more than this. The model reads the separate lower limit for Child Tax Credit and Working Tax Credit as replacing this one for a family with both.
 values:
   2019-08-12: 16190
   2021-08-01: 16480

@@ -155,6 +155,12 @@ def test_young_parents():
     np.testing.assert_allclose(credit(2024, families), weeks * 5.30, atol=0.01)
 
 
+def test_the_no_public_funds_route_starts_in_2024():
+    families = [([ADULT, TODDLER], {"best_start_foods_no_public_funds_eligible": True})]
+    np.testing.assert_allclose(credit(2023, families), [0])
+    np.testing.assert_allclose(credit(2024, families), [275.60], atol=0.01)
+
+
 def test_dependent_parents_of_18_or_19_qualify_from_2024():
     dependent = {"best_start_qualifying_young_parent": True}
     families = [([{"age": 18}, BABY], dependent)]
@@ -183,7 +189,9 @@ def test_reported_vouchers_are_not_counted_twice():
         return float(simulation.calculate("healthy_start_vouchers_in_income", year)[0])
 
     assert counted(2018, "SCOTLAND", ON_UC) == 200
-    assert counted(2019, "SCOTLAND", ON_UC) == 0
+    # The vouchers ran to 11 August 2019: 4 months and 6/31 of a month, so
+    # £200 x 4.19355 / 12 = £69.89 stays.
+    assert counted(2019, "SCOTLAND", ON_UC) == pytest.approx(69.89, abs=0.01)
     assert counted(2019, "SCOTLAND", {}) == 200
     assert counted(2020, "SCOTLAND", {}) == 0
     assert counted(2024, "SCOTLAND", ON_UC) == 0

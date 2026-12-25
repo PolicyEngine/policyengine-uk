@@ -17,7 +17,9 @@ class best_start_foods(Variable):
         "representative throughout and accepts paid pregnancy weeks. An "
         "estimated delivery date can extend the higher rate after a "
         "premature birth. The scheme began on 12 August 2019, and the model "
-        "reads each year's rates and income limits on 30 April."
+        "reads each year's rates and income limits on 30 April. It leaves out the "
+        "transitional credit until age four for children who moved from "
+        "Healthy Start by 31 March 2020."
     )
     value_type = float
     entity = Person
@@ -39,8 +41,9 @@ class best_start_foods(Variable):
             "best_start_foods_qualifying_young_parent", period
         )
         regular = benefit | young_parent
-        no_public_funds = person.benunit(
-            "best_start_foods_no_public_funds_eligible", period
+        no_public_funds = (
+            person.benunit("best_start_foods_no_public_funds_eligible", period)
+            & p.no_public_funds_route
         )
         birth = birth_instant(person, period)
         due_date = person("best_start_foods_estimated_delivery_date", period)

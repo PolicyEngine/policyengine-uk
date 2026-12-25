@@ -1,7 +1,8 @@
 description: Social Security Scotland credits Best Start Foods to a child of a young parent without a qualifying benefit until the child reaches this age.
 values:
   2019-08-12: 1
-  2024-02-26: 3
+  # From this date child_age_limit alone applies.
+  2024-02-26: .inf
 metadata:
   unit: year
   label: Best Start Foods child age limit for young parents
