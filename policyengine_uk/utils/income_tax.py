@@ -375,6 +375,7 @@ def net_income_from_adjusted_net_income(person, period, adjusted_net_income):
         adjusted_net_income
         + person("gift_aid_grossed_up", period)
         + person("pension_contributions_relief", period)
+        + person("charitable_investment_gifts", period)
     )
 
 

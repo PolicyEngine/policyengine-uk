@@ -11,7 +11,8 @@ class net_income(Variable):
         "The model's taxable income components after trade loss relief "
         "against general income and before pension relief, personal "
         "allowances and the Gift Aid adjustment to adjusted net income. "
-        "Pension relief is deducted through allowances. Gift Aid extends rate limits and reduces "
+        "Pension relief and qualifying investment gifts are deducted through "
+        "allowances. Gift Aid extends rate limits and reduces "
         "adjusted net income, but does not reduce the income charged to tax."
     )
     definition_period = YEAR
@@ -23,7 +24,7 @@ class net_income(Variable):
 
     def formula(person, period, parameters):
         # An explicitly supplied ANI already includes the s.58 adjustment.
-        # Restore Gift Aid and pension relief for the pre-allowance base.
+        # Restore Gift Aid, pension relief and qualifying investment gifts.
         # Ordinary cases compute the base directly to avoid subtracting and
         # re-adding relief through a float32 ANI cache.
         supplied_ani = supplied_input(person, "adjusted_net_income", period)
