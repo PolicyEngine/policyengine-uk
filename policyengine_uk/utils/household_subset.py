@@ -19,9 +19,11 @@ would give that household alone.
 """
 
 from contextlib import contextmanager
+from functools import partial
 from typing import Optional
 
 import numpy as np
+from policyengine_core.simulations.simulation import _CurrentLawSource
 
 # Every formula that reads beyond its own households directly: a weighted
 # total, a weighted rank or median, records spread by weight over the
@@ -155,9 +157,6 @@ def household_subset(simulation, name: str, people: np.ndarray, copies: int = 1)
         if copies > 1 or not households.all():
             subset = _subset(simulation, name, households, copies, made)
         if subset is None:
-            # Drop any branch made before the subset turned out impossible.
-            _drop(made)
-            made.clear()
             yield HouseholdSubset(simulation, None, count)
         else:
             branch, person = subset
@@ -183,12 +182,12 @@ def _subset(simulation, name, households, copies, made):
     in ``simulation``, or None where it cannot be made. Records each branch
     it makes in ``made``."""
     positions = _positions(simulation, households, copies)
-    if positions is None:
+    if positions is None or not all(
+        _can_restrict(each) and _holds_the_same_entities(simulation, each)
+        for each in _with_baselines(simulation)
+    ):
         return None
-    memo = {}
-    branch = _restricted_branch(simulation, name, positions, copies, made, memo)
-    if branch is None:
-        return None
+    branch = _restricted_branch(simulation, name, positions, copies, made)
     return branch, positions["person"]
 
 
@@ -211,29 +210,68 @@ def _positions(simulation, households, copies):
     return positions
 
 
-def _restricted_branch(simulation, name, positions, copies, made, memo):
-    """A branch of ``simulation`` holding the entities at ``positions``, with
-    a baseline restricted to the same entities, or None where it cannot be
-    made."""
-    if id(simulation) in memo:
-        return memo[id(simulation)]
-    # Alternate reported-benefit input arrays live outside holders that
-    # _restrict slices; fall back to the whole simulation when present.
+class _SubsetCurrentLaw(_CurrentLawSource):
+    """Where a subset's current-law values come from: a branch of its
+    parent's baseline holding the same entities. It is made when something
+    first reads current law, which most comparisons never do."""
+
+    def __init__(self, branch, restrict_baseline):
+        super().__init__(branch, compares=True, assigned=True)
+        self.restrict_baseline = restrict_baseline
+
+    def get(self, make_read_only):
+        if self.simulation is None:
+            self.simulation = self.restrict_baseline()
+        return self.simulation
+
+    def for_clone(self, *arguments):
+        # Core would let a clone build a copy from the clone's own inputs.
+        self.get(make_read_only=False)
+        return super().for_clone(*arguments)
+
+
+def _with_baselines(simulation) -> list:
+    """``simulation``, its baseline, the baseline's own, and so on."""
+    found = []
+    while simulation is not None and not any(simulation is each for each in found):
+        found.append(simulation)
+        simulation = getattr(simulation, "baseline", None)
+    return found
+
+
+def _can_restrict(simulation) -> bool:
+    """Whether a branch of ``simulation`` can hold some of its entities."""
+    # Alternate reported-benefit input arrays live outside the holders that
+    # _restrict slices.
     if getattr(simulation, "_reported_benefit_inputs", None):
-        return None
-    if any(
-        holder._disk_storage is not None
+        return False
+    return all(
+        holder._disk_storage is None
+        and all(
+            np.ndim(values) == 1 and len(values) == population.count
+            for values in holder._memory_storage._arrays.values()
+        )
         for population in simulation.populations.values()
         for holder in population._holders.values()
-    ):
-        return None
+    )
+
+
+def _holds_the_same_entities(simulation, other) -> bool:
+    return all(
+        other.populations[key].count == population.count
+        and np.array_equal(other.populations[key].ids, population.ids)
+        for key, population in simulation.populations.items()
+    )
+
+
+def _restricted_branch(simulation, name, positions, copies, made):
+    """A branch of ``simulation`` holding the entities at ``positions``, and
+    reading current law from a branch of its baseline holding the same."""
     while name in simulation.branches or name == simulation.branch_name:
         name += "_"
     branch = simulation.get_branch(name)
     made.append((simulation, name))
-    memo[id(simulation)] = branch
-    if not _restrict(branch, positions, copies):
-        return None
+    _restrict(branch, positions, copies)
     # Current-law values supplied for the simulation's people are not the
     # branch's. Core tells them apart by their number alone, which copies can
     # match. The branch reads current law from its own restricted baseline.
@@ -242,23 +280,18 @@ def _restricted_branch(simulation, name, positions, copies, made, memo):
     setattr(branch, WHOLE_POPULATION, (simulation, positions))
     baseline = getattr(simulation, "baseline", None)
     if baseline is not None and baseline is not simulation:
-        if any(
-            baseline.populations[key].count != population.count
-            or not np.array_equal(baseline.populations[key].ids, population.ids)
-            for key, population in simulation.populations.items()
-        ):
-            return None
-        restricted = _restricted_branch(baseline, name, positions, copies, made, memo)
-        if restricted is None:
-            return None
-        branch.baseline = restricted
+        # Formulas read current law's rules without making the branch.
+        branch.default_tax_benefit_system_instance = baseline.tax_benefit_system
+        branch.__dict__["_current_law"] = _SubsetCurrentLaw(
+            branch,
+            partial(_restricted_branch, baseline, name, positions, copies, made),
+        )
     return branch
 
 
-def _restrict(branch, positions, copies) -> bool:
+def _restrict(branch, positions, copies) -> None:
     """Keep only the entities at ``positions`` in a new branch: its
-    populations and every value it holds. False where a held value is not one
-    per entity.
+    populations and every value it holds.
 
     Each copy of an entity keeps its identifier, so a draw made from the
     identifier is the same in every copy.
@@ -269,8 +302,6 @@ def _restrict(branch, positions, copies) -> bool:
         for holder in population._holders.values():
             storage = holder._memory_storage
             for storage_key, values in list(storage._arrays.items()):
-                if np.ndim(values) != 1 or len(values) != population.count:
-                    return False
                 storage._arrays[storage_key] = _for_each_copy(values, kept, copies)
             omissions = getattr(holder, "_split_omissions", None)
             if omissions:
@@ -303,7 +334,6 @@ def _restrict(branch, positions, copies) -> bool:
             entity = branch.tax_benefit_system.get_variable(key[0]).entity.key
             model_values[key] = values[positions[entity]]
     branch._fast_cache = {}
-    return True
 
 
 def _for_each_copy(values, kept, copies):
@@ -332,6 +362,7 @@ def _release_branch(branch) -> None:
     if hasattr(branch, "_model_values"):
         branch._model_values = {}
     branch.__dict__.pop(WHOLE_POPULATION, None)
+    branch.__dict__.pop("_current_law", None)
 
 
 def _drop(made) -> None:
