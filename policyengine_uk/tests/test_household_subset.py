@@ -63,6 +63,9 @@ from policyengine_uk.utils.household_subset import (
     WHOLE_POPULATION_VARIABLES,
     household_subset,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
+    same_bits,
+)
 
 COUNTRIES = ["ENGLAND", "SCOTLAND"]
 AGES = [50, 66, 70, 80]
@@ -370,6 +373,38 @@ def test_households_held_three_times_give_each_copy_its_own_values():
             assert np.array_equal(values[name], expected), (name, own_pay)
     taxes = [values["income_tax"][3] for values in by_copy]
     assert len(set(taxes)) == 3, taxes
+
+
+@pytest.mark.parametrize("copies", [1, 3])
+def test_a_subset_holds_every_value_its_people_have(copies):
+    # Three copies of 360 people are enough for the values of one copy to be
+    # repeated, and three of their 240 households are not.
+    households = [NO_CHOICE] + [COUPLE, EMPLOYED] * 120
+    simulation = Simulation(situation=situation(households, 2026))
+    simulation.calculate("household_net_income", 2026)
+    # An array can mask entries, as a reform's formula may return.
+    people = simulation.populations["person"].count
+    masked = np.ma.array(np.arange(people), mask=np.arange(people) % 5 == 0)
+    simulation.set_input("gift_aid", 2026, masked)
+    held = [
+        (name, period, simulation.get_array(name, period))
+        for name in simulation.tax_benefit_system.variables
+        for period in simulation.get_known_periods(name)
+    ]
+    kinds = {type(values).__name__ for _, _, values in held}
+    assert {"ndarray", "EnumArray", "MaskedArray"} <= kinds, kinds
+    kept = np.arange(people) > 0
+    with household_subset(simulation, "test", kept, copies=copies) as subset:
+        branch = subset.simulation
+        for name, period, values in held:
+            # The first of each entity is the one left out.
+            expected = values[np.tile(np.arange(1, len(values)), copies)]
+            actual = branch.get_array(name, period)
+            assert type(actual) is type(expected), name
+            assert same_bits(actual, expected), name
+            assert getattr(actual, "possible_values", None) is getattr(
+                values, "possible_values", None
+            ), name
 
 
 @pytest.mark.parametrize("left_out", [[NO_CHOICE], []], ids=["some", "every"])

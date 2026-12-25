@@ -271,7 +271,7 @@ def _restrict(branch, positions, copies) -> bool:
             for storage_key, values in list(storage._arrays.items()):
                 if np.ndim(values) != 1 or len(values) != population.count:
                     return False
-                storage._arrays[storage_key] = values[kept]
+                storage._arrays[storage_key] = _for_each_copy(values, kept, copies)
             omissions = getattr(holder, "_split_omissions", None)
             if omissions:
                 holder._split_omissions = {
@@ -304,6 +304,19 @@ def _restrict(branch, positions, copies) -> bool:
             model_values[key] = values[positions[entity]]
     branch._fast_cache = {}
     return True
+
+
+def _for_each_copy(values, kept, copies):
+    """The values at ``kept``, which names the same entities for each copy.
+
+    For more than about a thousand entries, repeating one copy's values takes
+    less work than picking out every copy's, and a branch can hold thousands
+    of arrays. An enum or masked array holds more than its values, which
+    indexing keeps and repeating would lose, so all its copies are picked out.
+    """
+    if copies == 1 or len(kept) < 1_000 or type(values) is not np.ndarray:
+        return values[kept]
+    return np.concatenate([values[kept[: len(kept) // copies]]] * copies)
 
 
 def _release_branch(branch) -> None:
