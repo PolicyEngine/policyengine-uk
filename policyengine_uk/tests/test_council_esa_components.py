@@ -430,3 +430,26 @@ def test_disabled_worker_with_esa_applicant(area, year, hours, award):
     assert sim.calculate("simulated_council_tax_reduction_benunit", year)[
         0
     ] == pytest.approx(award, abs=0.01)
+
+
+def test_childcare_with_unselected_main_phase_partner():
+    # Merton para 58(10) and Schedule 7 para 18(3).
+    sim = family(
+        "MERTON",
+        {
+            "worker": dict(
+                age=45,
+                is_council_tax_reduction_applicant=True,
+                is_disabled_for_benefits=True,
+                pip_dl_category="STANDARD",
+                employment_income=9500,
+                weekly_hours=30,
+                private_pension_income=8000,
+            ),
+            "partner": dict(age=45, esa_contrib=4000),
+            "child": dict(age=5, childcare_expenses=9000),
+        },
+    )
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(1022.47, abs=0.01)

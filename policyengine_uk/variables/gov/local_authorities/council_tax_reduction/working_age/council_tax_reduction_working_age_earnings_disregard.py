@@ -367,13 +367,21 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             | disability_work
             | benunit.any(esa_component & remunerative)
         )
+        # Paragraph 58(10) looks at the partner's incapacity even if the
+        # applicant's premium or component takes priority in Schedule 3.
+        main_phase_esa = (
+            benunit.project(london)
+            & claimant_or_partner
+            & (person("esa_contrib", period) > 0)
+            & (person("esa_includes_support_component", period) | assessed)
+        )
         childcare = where(
             london,
             _london_childcare_charges(
                 benunit,
                 period,
                 remunerative,
-                selected_esa_component(benunit, period) > 0,
+                main_phase_esa | (selected_esa_component(benunit, period) > 0),
                 benunit.project(has_disability_premium) & disabled,
                 london_rate,
             ),
