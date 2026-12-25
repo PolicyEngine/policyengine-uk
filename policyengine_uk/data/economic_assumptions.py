@@ -18,7 +18,7 @@ from policyengine_uk.data.isa_income import (
     legacy_projection_source,
     ordinary_interest,
 )
-from policyengine_uk.data.entity_contract import align_years
+from policyengine_uk.data.entity_contract import UKDatasetContractError, align_years
 from policyengine_uk.parameters.gov.economic_assumptions.create_uk_total_growth import (
     UK_TOTAL_GROWTH,
 )
@@ -256,7 +256,8 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
-# one year, so a later year needs all of its own (#669).
+# one year, so a later year needs all of its own (#669). Assessed contributory
+# JSA weeks, and an age entered for them, belong to the year supplied (#3217).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
@@ -267,6 +268,8 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
+        "jsa_contrib_assessed_age",
+        "jsa_contrib_assessed_payable_weeks",
         "uc_migration_claim",
         "uc_migration_first_assessment_start",
         "uc_migration_income_deduction",
@@ -274,6 +277,25 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "uc_migration_maximum_amount",
         "uc_migration_total_legacy_amount",
         "unused_pension_annual_allowance",
+    }
+)
+JSA_REPORT = "jsa_contrib_reported"
+JSA_SWITCH = "jsa_contrib_use_assessed_award"
+JSA_WEEKS = "jsa_contrib_assessed_payable_weeks"
+
+# A year without weeks pays none, and one without an entered age uses `age`.
+ASSESSED_AWARD_YEAR_INPUTS = frozenset({JSA_WEEKS, "jsa_contrib_assessed_age"})
+# The facts that decide whether and how the weeks above pay. A
+# later year without them uses the latest earlier value, so uprating leaves them
+# alone. But reset_uprating keeps a later year's own, because the first year's
+# facts don't describe the later year's award (#3217). None of them is uprated.
+ASSESSED_AWARD_FACTS = frozenset(
+    {
+        "jsa_contrib_assessed_conditions_met",
+        "jsa_contrib_assessed_weekly_net_earnings",
+        "jsa_contrib_assessed_weekly_pension",
+        "jsa_contrib_use_assessed_award",
+        "would_claim_jsa_contrib",
     }
 )
 
@@ -432,6 +454,10 @@ def extend_single_year_dataset(
         # The first copy holds the observed year. Only later copies inherit
         # inputs that belong exclusively to that year.
         if year > start_year:
+            # In assessed datasets Core can uprate a missing report. Keeping
+            # it absent distinguishes projections from supplied zeros on reload.
+            if JSA_SWITCH in dataset.person:
+                next_year.person.drop(columns=JSA_REPORT, errors="ignore", inplace=True)
             for table in next_year.tables:
                 for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
                     table.columns
@@ -587,6 +613,10 @@ def _check_year_labels(
         )
 
 
+def _has_jsa_switch(dataset):
+    return any(JSA_SWITCH in year.person for year in dataset.datasets.values())
+
+
 def apply_uprating(
     dataset: UKMultiYearDataset,
     tax_benefit_system_parameters: ParameterNode = None,
@@ -617,6 +647,7 @@ def apply_uprating(
     # Weights that the first year stores grow in every later year. Where a
     # later year stores none, Core carries them forward by population.
     weights_grow = "household_weight" in dataset.datasets[first_year].household
+    preserve_jsa_reports = _has_jsa_switch(dataset)
     for year in dataset.datasets.keys():
         if year == first_year:
             continue  # Don't uprate the first year
@@ -628,6 +659,7 @@ def apply_uprating(
             tax_benefit_system_parameters,
             base_year=first_year,
             weights_grow=weights_grow,
+            preserve_jsa_reports=preserve_jsa_reports,
         )
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
@@ -648,6 +680,7 @@ def apply_single_year_uprating(
     parameters: ParameterNode,
     base_year: int | None = None,
     weights_grow: bool | None = None,
+    preserve_jsa_reports: bool | None = None,
 ):
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
@@ -688,6 +721,10 @@ def apply_single_year_uprating(
             current_year.savings_income_projection,
         ]
     )
+    if preserve_jsa_reports is None:
+        preserve_jsa_reports = (
+            JSA_SWITCH in current_year.person or JSA_SWITCH in previous_year.person
+        )
     if weights_grow is None:
         weights_grow = "household_weight" in previous_year.household
     uprating = _uprating_index_map()
@@ -701,6 +738,8 @@ def apply_single_year_uprating(
                 parameters, index_name, current_year.time_period, savings_rule
             )
         for variable in variables:
+            if variable == JSA_REPORT and preserve_jsa_reports:
+                continue
             if variable in YEAR_SPECIFIC_INPUTS:
                 continue
             for table_name, df in zip(current_year.table_names, current_year.tables):
@@ -1287,12 +1326,25 @@ def uprate_student_loan_plans(
 def reset_uprating(
     dataset: UKMultiYearDataset,
 ):
-    """Reset to the first year without carrying year-specific observations."""
+    """Reset to the first year without carrying year-specific observations.
+
+    A later year keeps its own ``YEAR_SPECIFIC_INPUTS`` and
+    ``ASSESSED_AWARD_FACTS``. One that it doesn't store is left out, so a
+    simulation uses the latest earlier fact.
+
+    A year with observations to keep must hold the first year's people, benefit
+    units and households, each person in the same ones. A person who moves to
+    another household, or whose household has another ID, breaks this. Assessed
+    JSA inputs without a week count above zero don't by themselves make a year
+    one of these: if its records differ in any of these ways, they are dropped
+    with the rest of that year's records.
+    """
+    kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
+    if _has_jsa_switch(dataset):
+        kept = kept | {JSA_REPORT}
     for year, current in dataset.datasets.items():
         for name, table in zip(current.table_names, current.tables):
-            repeated = YEAR_SPECIFIC_INPUTS.intersection(
-                table.columns[table.columns.duplicated()]
-            )
+            repeated = kept.intersection(table.columns[table.columns.duplicated()])
             if repeated:
                 raise ValueError(
                     f"The {name} table for {year} stores {sorted(repeated)} "
@@ -1300,19 +1352,34 @@ def reset_uprating(
                 )
     first_year = min(dataset.years)
     base = dataset[first_year]
-    # Only years contributing observations need to match the base records.
-    observed = {
-        year: current
-        for year, current in dataset.datasets.items()
-        if year != first_year
-        and any(YEAR_SPECIFIC_INPUTS.intersection(t.columns) for t in current.tables)
-    }
-    aligned = dataset
-    if observed:
+
+    def align_with_base(years):
         # Keep this dataset's year keys: a year's time_period can be edited.
         view = copy.copy(dataset)
-        view.datasets = {first_year: base, **observed}
-        aligned = align_years(view)
+        view.datasets = {first_year: base, **years}
+        return align_years(view).datasets
+
+    # Only years contributing observations need to match the base records.
+    observed, optional = {}, {}
+    for year, current in dataset.datasets.items():
+        if year == first_year:
+            continue
+        if any(
+            name not in ASSESSED_AWARD_YEAR_INPUTS
+            or (name == JSA_WEEKS and (table[name] > 0).any())
+            for table in current.tables
+            for name in YEAR_SPECIFIC_INPUTS.intersection(table.columns)
+        ):
+            observed[year] = current
+        elif any(kept.intersection(table.columns) for table in current.tables):
+            optional[year] = current
+    aligned = align_with_base(observed) if observed else {}
+    for year, current in optional.items():
+        try:
+            aligned[year] = align_with_base({year: current})[year]
+        except UKDatasetContractError:
+            # Facts of other records never move to the first year's people.
+            pass
 
     resets = {}
     for year, current in dataset.datasets.items():
@@ -1326,8 +1393,8 @@ def reset_uprating(
         ):
             # Reset replaces the demographics. Never transplant a fitted split.
             target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
-            for column in YEAR_SPECIFIC_INPUTS:
-                if column in source:
+            for column in kept:
+                if column in source and year in aligned:
                     target[column] = getattr(aligned[year], name)[column]
                 elif column in target:
                     del target[column]
@@ -1357,6 +1424,8 @@ def reset_growthfactor_uprating(
     growthfactor_uprated_variables.update(COUNTRY_UPRATED_INPUTS)
     growthfactor_uprated_variables.update(_unmapped_uprating_indices(uprating))
     growthfactor_uprated_variables.difference_update(DATASET_UPRATING_EXCLUSIONS)
+    if _has_jsa_switch(dataset):
+        growthfactor_uprated_variables.discard(JSA_REPORT)
 
     first_year = min(dataset.datasets.keys())
     base_year_dataset = dataset.datasets[first_year]
