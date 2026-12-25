@@ -5,9 +5,11 @@ A reform that still names one fails with directions instead of running without
 any effect.
 """
 
+import copy
 import re
 from collections import UserDict
 from types import MappingProxyType
+from unittest.mock import Mock
 
 import pytest
 from policyengine_core.parameters import Parameter
@@ -374,3 +376,31 @@ def test_a_callback_that_is_also_a_mapping_still_runs(baseline, key):
     simulation.tax_benefit_system.modify_parameters(Rates({key: 40}))
     simulation.drop_computed_arrays()
     assert simulation.calculate(STANDARD, 2025)[0] == 2_080
+
+
+@pytest.mark.parametrize("path", DIRECTIONS)
+def test_a_copied_scenario_is_checked_for_what_its_modifier_applies(baseline, path):
+    # The copy's fields are its own, but its modifier still applies the
+    # reforms of the original, which is edited after the copy was made.
+    original = Scenario.from_reform((VALID, {JSA_PENSION: {"2025": 60}}))
+    copied = copy.deepcopy(original)
+    alone = Scenario(simulation_modifier=original.simulation_modifier)
+    original.dated_reforms[1].changes[path] = {"2025": 40}
+    simulation = baseline.clone()
+    before = parameters_and_arrays(simulation)
+    for scenario in (original, copied, alone):
+        with pytest.raises(ValueError, match=re.escape(f"{path} has been removed")):
+            scenario.apply(simulation)
+        assert parameters_and_arrays(simulation) == before
+
+
+def test_scenarios_of_any_callable_still_add_up(baseline):
+    # A mock answers to every attribute name.
+    first, second = Mock(), []
+    scenario = Scenario(simulation_modifier=first) + Scenario(
+        simulation_modifier=second.append
+    )
+    simulation = baseline.clone()
+    scenario.apply(simulation)
+    first.assert_called_once_with(simulation)
+    assert second == [simulation]

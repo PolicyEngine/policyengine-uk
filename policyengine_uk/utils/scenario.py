@@ -230,6 +230,7 @@ def _legacy_override_modifier(dated: DatedReform) -> Callable[[Simulation], None
         warn_shadowed_lcwra_reform(simulation)
 
     modifier._dated_reforms = (dated,)
+    modifier._reforms_applied = (dated,)
     return modifier
 
 
@@ -286,10 +287,12 @@ def _apply_reform_class(reform: Type[Reform], simulation: Simulation) -> None:
     simulation.tax_benefit_system.reset_parameter_caches()
 
 
-def _reform_classes(modifier) -> tuple:
-    """The Reform classes a scenario's modifier applies, for a check of the
-    names they hold just before any of it runs."""
-    return getattr(modifier, "_reform_classes", ())
+def _reforms_applied(modifier) -> tuple:
+    """The dated reforms and Reform classes a scenario's modifier applies, for
+    a check of the names they hold just before any of it runs."""
+    applied = getattr(modifier, "_reforms_applied", ())
+    # A caller's own callable may answer to any name.
+    return applied if type(applied) is tuple else ()
 
 
 def _chain(
@@ -352,7 +355,7 @@ def _chain(
                 warn_shadowed_lcwra_reform(simulation)
 
         chained._dated_reforms = dated
-        chained._reform_classes = _reform_classes(first) + _reform_classes(second)
+        chained._reforms_applied = _reforms_applied(first) + _reforms_applied(second)
         return chained
     return first or second
 
@@ -634,7 +637,7 @@ class Scenario(BaseModel):
             def modifier(simulation: Simulation) -> None:
                 _apply_reform_class(reform_class, simulation)
 
-            modifier._reform_classes = (reform_class,)
+            modifier._reforms_applied = (reform_class,)
             return cls(
                 simulation_modifier=modifier,
             )
@@ -692,12 +695,15 @@ class Scenario(BaseModel):
         Args:
             simulation: The simulation to modify
         """
-        for dated in self.dated_reforms or ():
-            check_reform_names_no_removed_parameter(dated.changes)
-        # What a class changes can be edited after the scenario was made.
-        check_reform_names_no_removed_parameter(
-            _reform_classes(self.simulation_modifier)
-        )
+        # The modifier keeps the reforms it was made with, which can be edited
+        # since, and a copy of the scenario has fields of its own.
+        for reform in (
+            *(self.dated_reforms or ()),
+            *_reforms_applied(self.simulation_modifier),
+        ):
+            check_reform_names_no_removed_parameter(
+                reform.changes if isinstance(reform, DatedReform) else reform
+            )
 
         # Apply parameter changes first
         overrides: List[LegacyOverride] = []
