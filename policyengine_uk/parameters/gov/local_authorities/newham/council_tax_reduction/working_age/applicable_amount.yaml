@@ -33,7 +33,7 @@ child_or_young_person:
       - title: The Housing Benefit Regulations 2006, Sch. 3 para. 2
         href: &housing_benefit https://www.legislation.gov.uk/uksi/2006/213/schedule/3
 child_limit:
-  description: Largest number of children and young persons in the family for which Newham includes, without a Child Tax Credit exception, a working-age applicable amount for one born on or after the date in child_limit_born_from. In a larger family such a child needs an exception. The exceptions cover every first and second child for Child Tax Credit from 28 November 2018, and the model gives them their amounts in 2017-18 and 2018-19 too. The council applied the limit from 1 April 2017 and removed it from 1 April 2026.
+  description: Largest number of children and young persons in the family for which Newham includes, without a Child Tax Credit exception, a working-age applicable amount for one born on or after the birth threshold for the claim. In a larger family such a child needs an exception. The exceptions cover every first and second child for Child Tax Credit from 28 November 2018, and the model gives them their amounts in 2017-18 and 2018-19 too. The council applied the limit from 1 April 2017 and removed it from 1 April 2026.
   values:
     2015-04-01: .inf
     2017-04-01: 2
@@ -54,7 +54,7 @@ child_limit:
       - title: The Child Tax Credit Regulations 2002, reg. 9(1)(b) (the first and second child)
         href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/9/2025-04-06
 child_limit_born_from:
-  description: Newham limits the amounts only for a child or young person born on or after this date, written as a YYYYMMDD number.
+  description: Newham limits the amounts on new claims only for a child or young person born on or after this date, written as a YYYYMMDD number.
   values:
     0001-01-01: 20170406
   metadata:
@@ -67,6 +67,17 @@ child_limit_born_from:
       - title: Newham Council Tax Reduction Scheme 2023, para. 26(1)(ba) and (bb)
         href: *scheme_2023
       - title: Newham Council Tax Reduction Scheme 2025, para. 26(1)(ba) and (bb)
+        href: *scheme_2025
+existing_claim_child_limit_born_from:
+  description: First date of birth subject to Newham's two-child limit for claims running since before 6 April 2017, written as YYYYMMDD.
+  values:
+    0001-01-01: 20180401
+  metadata:
+    label: Newham working-age CTR child limit birth date for existing claims
+    unit: date
+    period: year
+    reference:
+      - title: Newham Council Tax Reduction Scheme 2025, para. 26(1)(ba)
         href: *scheme_2025
 disabled_child_premium:
   description: Weekly disabled child premium for each child or young person who qualifies in Newham's working-age Council Tax Reduction scheme.

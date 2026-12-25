@@ -1353,3 +1353,33 @@
     newham_council_tax_reduction: [0, 0, 480]
     council_tax_benefit: [900, 0, 480]
     council_tax_reduction: 1_380
+
+- name: Newham uses 1 April 2018 for a claim running since before 6 April 2017
+  # Para 26(1)(ba). The third child adds 52 x 84.66. Deduct 25% of income (20,770.40) above the applicable amount from 1,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 40, employment_income: 27_000, weekly_hours: 35}
+      p01: {age: 12}
+      p02: {age: 10}
+      p03: {age: 7, date_of_birth: 20180331}
+      p10: {age: 40, employment_income: 27_000, weekly_hours: 35}
+      p11: {age: 12}
+      p12: {age: 10}
+      p13: {age: 7, date_of_birth: 20180401}
+      p20: {age: 40, employment_income: 27_000, weekly_hours: 35}
+      p21: {age: 12}
+      p22: {age: 10}
+      p23: {age: 7, date_of_birth: 20180331}
+    benunits:
+      f0: {members: [p00, p01, p02, p03], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true, council_tax_reduction_claim_before_april_2017: true}
+      f1: {members: [p10, p11, p12, p13], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true, council_tax_reduction_claim_before_april_2017: true}
+      f2: {members: [p20, p21, p22, p23], would_claim_uc: false, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
+    households:
+      h0: {members: [p00, p01, p02, p03], region: LONDON, local_authority: NEWHAM, council_tax: 2_000}
+      h1: {members: [p10, p11, p12, p13], region: LONDON, local_authority: NEWHAM, council_tax: 2_000}
+      h2: {members: [p20, p21, p22, p23], region: LONDON, local_authority: NEWHAM, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: [18_900.96, 14_498.64, 14_498.64]
+    council_tax_reduction: [1_132.64, 32.06, 32.06]

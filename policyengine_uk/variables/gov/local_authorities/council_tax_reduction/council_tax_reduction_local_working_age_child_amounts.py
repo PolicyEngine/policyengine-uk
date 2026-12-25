@@ -30,7 +30,8 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "Kingston upon Thames leaves out the weekly amount for a third or "
         "later child born after 1 April 2017, and names no exceptions. Newham "
         "left it out from 2017-18 to 2025-26 for a child born on or after 6 "
-        "April 2017, unless (para 26(1)(bb)) the family had not more than one "
+        "April 2017 (1 April 2018 for claims running since before 6 April "
+        "2017), unless (para 26(1)(bb)) the family had not more than one "
         "other child or young person, or a Child Tax Credit exception "
         "applied. From 28 November 2018 the exceptions (Child Tax Credit "
         "Regulations 2002, reg 9(1)) cover every first and second child in "
@@ -46,10 +47,9 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "the children in that credit's family. "
         "It does not model the protection Westminster gave existing "
         "applicants when it ended the family premium, the higher premium for "
-        "some lone parents on benefit since April 1998, or Newham's weekly "
-        "amounts for children born before 1 April 2018 to existing "
-        "applicants. Kingston upon Thames's Schedule 3 paragraph 4 protects "
-        "nobody. "
+        "some lone parents on benefit since April 1998. Kingston upon "
+        "Thames's Schedule 3 paragraph 4(1A) ends the ordinary premium "
+        "from May 2016. "
         "An applicant with Universal Credit has the Universal Credit maximum "
         "amount instead of the applicable amount this variable feeds "
         "(legacy_council_tax_reduction), so the amount here has no effect on "
@@ -115,9 +115,15 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         ctc_exception = ((ctc_position > 0) & (ctc_position <= ctc_child_limit)) | (
             person("is_CTC_child_limit_exception", period)
         )
-        counted_in_newham = (
-            (born < newham.child_limit_born_from) | small_family | ctc_exception
+        existing_claim = benunit(
+            "council_tax_reduction_claim_before_april_2017", period
+        ) & ~has_trading_loss(benunit, period)
+        born_from = where(
+            benunit.project(existing_claim),
+            newham.existing_claim_child_limit_born_from,
+            newham.child_limit_born_from,
         )
+        counted_in_newham = (born < born_from) | small_family | ctc_exception
 
         disabled, _ = child_disability_premium_benefit_conditions(person, period)
         # Newham's Sch 3 para 13(d) adds a young person, but not a child,
