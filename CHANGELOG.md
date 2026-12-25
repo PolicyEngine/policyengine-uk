@@ -1,3 +1,39 @@
+## [3.20.1] - 2026-12-25
+
+### Changed
+
+- The release notes for maintainers say when automatic releases run and what happens when two runs overlap.
+- Corrected the documentation pages on growth factors, take-up, carer benefits and nowcasting where they disagreed with the model.
+- Corrected the documentation pages on tax credits, Pension Credit, Housing Benefit, disability benefits and Cold Weather Payment where they disagreed with the model.
+- Corrected the documentation pages on Tax-Free Childcare, stamp duty and pension tax relief where they disagreed with the model.
+- Corrected the documentation pages on childcare, Care to Learn, Warm Home Discount, child maintenance and cost of living payments where they disagreed with the model.
+- Corrected the documentation pages on policy baselines, Universal Credit rebalancing and future announcements where they disagreed with the model.
+- Corrected the documentation's home and usage pages, whose examples used parameters, variables and arguments the model does not have.
+- Corrected the documentation pages on household income definitions, student loan repayments and the reform dashboard where they disagreed with the model.
+- Rewrote the Energy Price Guarantee page against the model, with a made-up household example in place of the survey-data chart, and returned it to the documentation site.
+- Rewrote the Income Tax page against the model, with rates, allowances and worked examples read from the current parameters, and returned it to the documentation site.
+
+### Fixed
+
+- Employment and Support Allowance: pay and profit that add up to exactly a permitted work limit are no longer treated as over it because of 32-bit rounding.
+- The maintenance loan for students aged 60 or over now falls by £1 for each complete step of household income and stops where it would be under £50, as regulation 80C says, instead of at £43,835. The parameter gov.dfe.maintenance_loans.over_60.maximum_income is removed.
+- Free early education for two-year-olds: a couple on Universal Credit whose earnings add up to exactly £15,400 no longer miss it because of 32-bit rounding.
+- Vehicle excise duty on cars from 1 April 2027 now uses the 2027-28 rates announced at Budget 2026 instead of the 2026-27 rates.
+- Descriptions nested inside parameter files, such as tax brackets and Universal Credit standard allowance rows, all end with a full stop.
+- Changed the household wealth decile to order households of equal wealth by a fixed hash of `household_id`, which removes a bias from the order of ids, and to give every household with non-negative wealth a decile from 1 to 10.
+- Apply Oxford's 2025-26 Council Tax Reduction bands, non-dependant deductions and Universal Credit income rule in 2025, carry those bands and deductions back to earlier years in place of the 2026-27 ones, and in every year read Oxford's income bands to the penny and keep the tax an employer took for a family whose earnings leave no Universal Credit or who take Tax-Free Childcare instead.
+- Pension-age Housing Benefit in Northern Ireland now counts income from Part 2 capital when that capital is worth more than £10,000, as in Great Britain.
+- `UKSingleYearDataset.from_simulation` now includes inputs set for the exported year after a simulation is built, and warns when it leaves out later inputs that were set only for an earlier year or by month.
+- Residents disregarded by law, such as verified students, severely mentally impaired people and 18-year-olds for whom Child Benefit is payable, no longer count against the council tax discount.
+- Added the council tax disabled band reduction for England, Wales and Scotland, off unless `has_council_tax_disabled_band_reduction` is supplied; England's 2022 and 2026 council tax band payments read it.
+- The benefit cap now starts in Northern Ireland on 31 May 2016, and its limits before 7 November 2016 are £350 a week for single claimants and £500 for others across the UK.
+- Set the default council tax discount for Scottish homes with no resident to 50% from 2005-06 to 2025-26, as SSI 2005/51 and SSI 2013/45 provide, instead of zero.
+- Class 4 National Insurance is no longer charged for a tax year that a person began under the age of 16.
+- Split the pension annual allowance for 2015-16 as the law does: £80,000 to 8 July 2015, then up to £40,000 of what was left. A new input, `pension_input_share_before_9_july_2015`, says how much was paid in the first part and defaults to an even spread.
+- Charged tobacco duty from 2015-16, with each Budget's rates, the minimum duty on cigarettes from May 2017 and the rate for heated tobacco from July 2019.
+- Limited Rural Fuel Duty Relief to the duty charged, so a reform that cuts fuel duty below 5p a litre no longer gives negative duty.
+
+
 ## [3.20.0] - 2026-12-24
 
 ### Added
