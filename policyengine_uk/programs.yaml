@@ -304,7 +304,7 @@ programs:
     budget_uprating: [all]
     parameter_prefix: gov.dwp.state_pension
     verified_start_year: 2022
-    notes: Reported new/basic State Pension and age addition; opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
+    notes: Reported new/basic State Pension, age addition and optional deferral increase at claim for qualifying weeks (no lump sum). Weeks carry forward until you enter 0 for a later year. After 52 weeks in 2026, enter 0 weeks for a 2027 total of £13,670.65 that includes the increase. Omitting weeks gives £14,460.53. Opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
 
   - id: category_d_state_pension
     name: Category D State Pension

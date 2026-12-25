@@ -1,0 +1,9 @@
+description: The Department for Work and Pensions adds one percent of a Category A or B retirement pension for this many qualifying weeks of deferral before rounding individual increments.
+values:
+  2005-04-06: 5
+metadata:
+  unit: week
+  label: Basic State Pension deferral weeks per percent
+  reference:
+    - title: Social Security Contributions and Benefits Act 1992, Schedule 5 paragraph 2
+      href: https://www.legislation.gov.uk/ukpga/1992/4/schedule/5
