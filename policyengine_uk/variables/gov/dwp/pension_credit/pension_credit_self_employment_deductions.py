@@ -64,10 +64,12 @@ class pension_credit_self_employment_deductions(Variable):
         class_4 = parameters(period).gov.hmrc.national_insurance.class_4
         lower = class_4.contribution_scale.components[1].threshold
         upper = class_4.contribution_scale.components[2].threshold
+        # No profits lie in the main band where a reform puts the upper limit
+        # below the lower one.
         notional_class_4 = where(
             person("ni_class_4_liable", period),
             class_4.contribution_scale.components[1].rate
-            * min_(max_(0, profit - lower), upper - lower),
+            * min_(max_(0, profit - lower), max(upper - lower, 0)),
             0,
         )
         class_2 = parameters(period).gov.hmrc.national_insurance.class_2
