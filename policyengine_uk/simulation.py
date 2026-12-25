@@ -57,6 +57,8 @@ from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     ASSESSED_AWARD_COUNTS,
     ASSESSED_AWARD_FACTS,
+    JSA_REPORT,
+    JSA_SWITCH,
     BEREAVEMENT_SPLIT_INPUTS,
     STORED_HOUSEHOLD_TOTALS,
     extend_single_year_dataset,
@@ -2130,6 +2132,8 @@ class Simulation(CoreSimulation):
             .union(ASSESSED_AWARD_FACTS)
             .intersection(data)
         )
+        if JSA_SWITCH in data and JSA_REPORT in data:
+            kept_by_year.append(JSA_REPORT)
         # Match them on the original IDs. Core stores only their low 32 bits,
         # and casting a large float directly can lose even those.
         supplied_ids = {}

@@ -270,6 +270,9 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "unused_pension_annual_allowance",
     }
 )
+JSA_REPORT = "jsa_contrib_reported"
+JSA_SWITCH = "jsa_contrib_use_assessed_award"
+
 # A year without weeks pays none.
 ASSESSED_AWARD_COUNTS = frozenset(
     {
@@ -445,6 +448,12 @@ def extend_single_year_dataset(
         # The first copy holds the observed year. Only later copies inherit
         # inputs that belong exclusively to that year.
         if year > start_year:
+            # In assessed datasets Core can uprate a missing report. Keeping
+            # it absent distinguishes projections from supplied zeros on reload.
+            if JSA_SWITCH in dataset.person:
+                next_year.tables[0].drop(
+                    columns=JSA_REPORT, errors="ignore", inplace=True
+                )
             for table in next_year.tables:
                 for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
                     table.columns
@@ -714,6 +723,10 @@ def apply_single_year_uprating(
                 parameters, index_name, current_year.time_period, savings_rule
             )
         for variable in variables:
+            if variable == JSA_REPORT and (
+                JSA_SWITCH in current_year.person or JSA_SWITCH in previous_year.person
+            ):
+                continue
             if variable in YEAR_SPECIFIC_INPUTS:
                 continue
             for table_name, df in zip(current_year.table_names, current_year.tables):
@@ -1314,6 +1327,8 @@ def reset_uprating(
     rest of that year's records.
     """
     kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
+    if any(JSA_SWITCH in current.person for current in dataset.datasets.values()):
+        kept = kept | {JSA_REPORT}
     for year, current in dataset.datasets.items():
         for name, table in zip(current.table_names, current.tables):
             repeated = kept.intersection(table.columns[table.columns.duplicated()])
@@ -1427,6 +1442,11 @@ def reset_growthfactor_uprating(
             for variable in growthfactor_uprated_variables:
                 # Split BSP amounts do not reflect economic growth. In a
                 # schema transition, the base amount can include other benefits.
+                if variable == JSA_REPORT and (
+                    JSA_SWITCH in base_year_dataset.person
+                    or JSA_SWITCH in current_year_dataset.person
+                ):
+                    continue
                 if variable == "bsp_reported" and preserve_bsp:
                     continue
                 if variable in current_table.columns and variable in base_table.columns:

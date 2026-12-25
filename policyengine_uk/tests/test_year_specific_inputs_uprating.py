@@ -264,9 +264,9 @@ def test_resetting_uprating_keeps_a_later_years_assessed_award_switches():
         920.50, abs=0.01
     )
     assert simulation.calculate("bsp_calculated", 2025).item() == 1_400
-    # A reset projects the report from 2025: 600 grown by CPI.
+    # The explicit £600 report takes precedence over CPI projection.
     assert simulation.calculate("jsa_contrib", 2026).item() == pytest.approx(
-        618.66, abs=0.01
+        600.0, abs=0.01
     )
     assert simulation.calculate("bsp_calculated", 2026).item() == 1_400
 
@@ -659,3 +659,18 @@ def test_later_bsp_does_not_double_the_report(route):
     # Main keeps the report alone. Four higher instalments would also give £1,400.
     assert sim.calculate("bsp", 2026).item() == 1400
     assert sim.calculate("bsp_calculated", 2026).item() == 0
+
+
+@pytest.mark.parametrize("route", ["reset", "core"])
+@pytest.mark.parametrize("first, second", [(0.0, 955.50), (600.0, 0.0), (None, 955.50)])
+def test_return_to_reported_jsa(route, first, second):
+    report = "jsa_contrib_reported"
+    base = _with_person_facts(
+        _observation(2025, report, first), {**JSA_FACTS, JSA_WEEKS: 10, "age": 40}
+    )
+    later = _with_person_facts(
+        _observation(2026, report, second),
+        {"jsa_contrib_use_assessed_award": False, "age": 40},
+    )
+    sim = _award_simulation(route, base, later)
+    assert sim.calculate("jsa_contrib", 2026).item() == pytest.approx(second, abs=0.01)
