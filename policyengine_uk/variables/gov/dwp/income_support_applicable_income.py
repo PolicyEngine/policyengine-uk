@@ -80,18 +80,22 @@ class income_support_applicable_income(Variable):
             # non-earnings income, even when paid voluntarily. Child
             # maintenance (maintenance_income) is disregarded by para 73.
             "spousal_maintenance_income",
-            # Reg 40 counts these untaxed benefits. Reported IIDB and war
-            # pensions do not separate Sch 9 paras 8-9 mobility or attendance.
-            "iidb",
-            "sda",
-            "maternity_allowance",
-            "afcs",
-            "war_widows_pension",
         ]
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             INCOME_COMPONENTS.append("basic_income")
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
+        # Reg 40 counts these untaxed benefits. Reported IIDB and war pensions do
+        # not separate Sch 9 paras 8-9 mobility or attendance. A negative amount
+        # entered is no payment, so it takes nothing off other income.
+        for source in (
+            "iidb",
+            "sda",
+            "maternity_allowance",
+            "afcs",
+            "war_widows_pension",
+        ):
+            income += benunit.sum(max_(person(source, period), 0) * members)
         income_tax = legacy_applicable_income_tax(
             benunit,
             period,
@@ -110,7 +114,7 @@ class income_support_applicable_income(Variable):
         disregarded = benunit.empty_array()
         for source in ("afcs", "war_widows_pension", "widowed_parents_allowance"):
             disregarded += benunit.sum(
-                min_(person(source, period), per_payment) * members
+                clip(person(source, period), 0, per_payment) * members
             )
         # Para 36 caps the family total, including student disregards not
         # modelled here. Annual inputs cannot identify para 37 payment dates.

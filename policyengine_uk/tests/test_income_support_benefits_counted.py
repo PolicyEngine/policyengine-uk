@@ -83,3 +83,31 @@ def test_a_family_shares_one_limit_which_a_reform_can_change(limit, disregarded)
             6_000 - (4_000 - disregarded),
             6_000 - (1_000 - min(520, disregarded)),
         ]
+
+
+@pytest.mark.parametrize("source", ["iidb", "afcs", "war_widows_pension"])
+def test_a_negative_benefit_takes_nothing_off_other_income(source):
+    """£6,000 - £3,000 of maintenance = £3,000, as on main. A negative Severe
+    Disablement or Maternity Allowance pays out a carer benefit as well, on main
+    too, until #3434 is merged, so they aren't here."""
+    simulation = Simulation(
+        situation={
+            "people": {
+                "claimant": {
+                    "age": {2024: 35},
+                    "is_claimant_or_partner": {2024: True},
+                    "spousal_maintenance_income": {2024: 3_000},
+                    source: {2024: -1_000},
+                }
+            },
+            "benunits": {
+                "family": {
+                    "members": ["claimant"],
+                    "income_support_eligible": {2024: True},
+                    "income_support_applicable_amount": {2024: 6_000},
+                }
+            },
+            "households": {"home": {"members": ["claimant"]}},
+        }
+    )
+    assert simulation.calculate("income_support_entitlement", 2024)[0] == 3_000

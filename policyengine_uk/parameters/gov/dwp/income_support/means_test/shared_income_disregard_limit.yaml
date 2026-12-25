@@ -1,7 +1,9 @@
 description: Income Support disregards at most this much of a family's weekly income in total under its rules for war pensions, guaranteed income payments and Widowed Parent's Allowance.
 # The Regulations also count student income disregards towards this limit. The
 # model doesn't have those. The £20 is the same in the texts of April 2015 and
-# April 2024.
+# April 2024. The only text of Northern Ireland's Schedule 9 (SR 1987/459) read
+# for this is the one first made in 1987, with £5, so the present £20 there is
+# taken from Great Britain's rules and not confirmed.
 values:
   2001-04-09: 20
 metadata:
