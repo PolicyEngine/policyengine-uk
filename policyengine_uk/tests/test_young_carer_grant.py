@@ -1,0 +1,139 @@
+"""Scotland's Young Carer Grant (issue #3442).
+
+SSI 2019/324: regulation 4 (aged 16 to 18; under 20 from 16 November 2025),
+regulation 5 (208 hours over 13 weeks, 16 a week), regulation 6 (a cared-for
+person with a qualifying disability benefit), regulation 7 (not with a carer
+benefit for that care) and regulation 12 (the amount).
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+AMOUNT = {
+    2019: 300,
+    2020: 305.10,
+    2021: 308.15,
+    2022: 326.65,
+    2023: 359.65,
+    2024: 383.75,
+    2025: 390.25,
+    2026: 405.10,
+}
+
+
+def simulate(year, households, region="SCOTLAND", reform=None):
+    """Each household is one family: a list of people's inputs."""
+    people, benunits, groups = {}, {}, {}
+    for h, members in enumerate(households):
+        names = [f"h{h}p{i}" for i in range(len(members))]
+        for name, member in zip(names, members):
+            people[name] = {key: {year: value} for key, value in member.items()}
+        benunits[f"b{h}"] = {"members": names}
+        groups[f"h{h}"] = {"members": names, "region": {year: region}}
+    situation = {"people": people, "benunits": benunits, "households": groups}
+    return Simulation(situation=situation, reform=reform)
+
+
+def grants(year, people, **options):
+    """The grant to each person, each living alone."""
+    simulation = simulate(year, [[person] for person in people], **options)
+    return simulation.calculate("young_carer_grant", year)
+
+
+def carer(age=17, hours=20, **inputs):
+    return {"age": age, "care_hours": hours, **inputs}
+
+
+@pytest.mark.parametrize("year", sorted(AMOUNT))
+def test_exact_ages_in_each_year(year):
+    people = [carer(age=age) for age in (0, 15, 16, 17, 18, 19, 20, 45)]
+    at_nineteen = year >= 2025
+    expected = np.array([0, 0, 1, 1, 1, at_nineteen, 0, 0]) * AMOUNT[year]
+    np.testing.assert_allclose(grants(year, people), expected, atol=0.01)
+
+
+@pytest.mark.parametrize("year", [2015, 2018])
+def test_nothing_before_the_grant(year):
+    np.testing.assert_allclose(grants(year, [carer()]), [0])
+
+
+def test_exact_hours():
+    people = [carer(hours=hours) for hours in (-5, 0, 15.99, 16, 34.99)]
+    expected = [0, 0, 0, 359.65, 359.65]
+    np.testing.assert_allclose(grants(2023, people), expected, atol=0.01)
+
+
+@pytest.mark.parametrize("year", [2019, 2023, 2024, 2025, 2026])
+def test_not_with_a_carer_benefit(year):
+    # 35 hours brings Carer's Allowance or, from 2025-26, Carer Support Payment.
+    # Someone who doesn't claim that can have the grant.
+    people = [
+        carer(hours=35, would_claim_carers_allowance=True),
+        carer(hours=35, would_claim_carers_allowance=False),
+        carer(hours=20, would_claim_carers_allowance=True),
+    ]
+    simulation = simulate(year, [[person] for person in people])
+    benefits = simulation.calculate("carers_allowance", year) + simulation.calculate(
+        "carer_support_payment", year
+    )
+    assert (benefits > 0).tolist() == [True, False, False]
+    result = simulation.calculate("young_carer_grant", year)
+    np.testing.assert_allclose(result, [0, AMOUNT[year], AMOUNT[year]], atol=0.01)
+
+
+def test_the_cared_for_person_needs_a_disability_benefit():
+    people = [
+        carer(cares_for_severely_disabled_person=True),
+        carer(cares_for_severely_disabled_person=False),
+    ]
+    np.testing.assert_allclose(grants(2023, people), [359.65, 0], atol=0.01)
+
+
+@pytest.mark.parametrize("region", ["LONDON", "WALES", "NORTHERN_IRELAND"])
+def test_only_in_scotland(region):
+    np.testing.assert_allclose(grants(2023, [carer()], region=region), [0])
+
+
+def test_a_parents_income_and_care_do_not_matter():
+    family = [{"age": 45, "employment_income": 90_000, "care_hours": 50}, carer()]
+    result = simulate(2023, [family]).calculate("young_carer_grant", 2023)
+    np.testing.assert_allclose(result, [0, 359.65], atol=0.01)
+
+
+@pytest.mark.parametrize("year", [2019, 2023, 2026])
+def test_the_household_gains_exactly_the_grant(year):
+    # The other family has the same people, but the care does not qualify.
+    parent = {"age": 45, "employment_income": 12_000}
+    families = [
+        [parent, carer(cares_for_severely_disabled_person=qualifies)]
+        for qualifies in (True, False)
+    ]
+    simulation = simulate(year, families)
+    for total in ("household_net_income", "household_benefits", "gov_spending"):
+        with_grant, without = simulation.calculate(total, year)
+        assert with_grant - without == pytest.approx(AMOUNT[year], abs=0.02), total
+
+
+def test_reforms():
+    path = "gov.social_security_scotland.young_carer_grant"
+    result = grants(2023, [carer()], reform={f"{path}.amount": {"2023": 1_000}})
+    np.testing.assert_allclose(result, [1_000])
+    reform = {f"{path}.minimum_weekly_hours": {"2023": 21}}
+    np.testing.assert_allclose(grants(2023, [carer()], reform=reform), [0])
+
+
+@pytest.mark.parametrize("year", [2019, 2022, 2025, 2026])
+def test_drawn_people(year):
+    rng = np.random.default_rng(year)
+    ages = rng.integers(10, 25, 150)
+    hours = rng.choice([0, 10, 15.5, 16, 25, 34], 150)
+    qualifies = rng.random(150) < 0.7
+    people = [
+        carer(int(a), float(h), cares_for_severely_disabled_person=bool(q))
+        for a, h, q in zip(ages, hours, qualifies)
+    ]
+    limit = 20 if year >= 2025 else 19
+    expected = (ages >= 16) & (ages < limit) & (hours >= 16) & qualifies
+    np.testing.assert_allclose(grants(year, people), expected * AMOUNT[year], atol=0.01)

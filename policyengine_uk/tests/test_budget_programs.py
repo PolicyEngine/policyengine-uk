@@ -294,10 +294,14 @@ def test_household_tax_variables_equal_main():
 
 def test_household_benefit_variables_equal_main():
     assert HOUSEHOLD_BENEFIT_VARIABLES == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
-        "armed_forces_independence_payment"
+        "armed_forces_independence_payment",
+        # Issue #3442.
+        "young_carer_grant",
     ]
     assert budget_variables("benefit") == MAIN_HOUSEHOLD_BENEFIT_VARIABLES + [
-        "armed_forces_independence_payment"
+        "armed_forces_independence_payment",
+        # Issue #3442.
+        "young_carer_grant",
     ]
 
 
