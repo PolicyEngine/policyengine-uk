@@ -435,6 +435,59 @@ def test_joint_owners_rates_share(share, gain):
     assert off.calculate("universal_credit_rate_relief", 2025)[0] == 1200 - gain
 
 
+@pytest.mark.parametrize(
+    "age,adapted,bill", [(75, False, 960), (70, True, 720), (69, False, 1200)]
+)
+def test_pensioner_switch_examples(age, adapted, bill):
+    # Income tax is 20% of 30,000 less 12,570. Disability relief comes first.
+    inputs = on_universal_credit(
+        2025, [dict(ages=[age], earnings=30000, adapted=adapted)]
+    )
+    off = check_abolition(inputs, bill, 0)
+    assert off.calculate("household_tax", 2025)[0] == pytest.approx(
+        3486 + bill, abs=0.02
+    )
+    assert off.calculate("household_net_income", 2025)[0] == pytest.approx(
+        26514 - bill, abs=0.02
+    )
+
+
+def test_reported_support_across_joint_owners():
+    # Two reports totalling 1,500 cover 1,200. Keep 20% of each report.
+    inputs = on_universal_credit(
+        2025, [dict(ages=[75], reported=900), dict(ages=[75], reported=600)]
+    )
+    home = inputs["households"]["h0"]
+    home["members"] = home["members"] + inputs["households"].pop("h1")["members"]
+    check_abolition(inputs, 0, 1200)
+    on = Simulation(
+        situation=inputs, reform={"gov.contrib.abolish_domestic_rates": True}
+    )
+    np.testing.assert_allclose(
+        on.calculate("council_tax_benefit", 2025), [180, 120], atol=0.01
+    )
+
+
+def test_unrelated_reports_survive_abolition():
+    # Unmarked Housing Benefit is for rent. A zero bill cannot absorb any
+    # reported support, and the switch does not apply in Great Britain.
+    inputs = on_universal_credit(
+        2025,
+        [
+            dict(ages=[75], reported=300),
+            dict(ages=[75], reported=300, bill=0),
+            dict(ages=[40], reported=300, region="LONDON", earnings=30000),
+        ],
+    )
+    for person in inputs["people"].values():
+        person["housing_benefit_reported"] = {2025: 360}
+    for unit in inputs["benunits"].values():
+        unit["housing_benefit"] = {2025: 360}
+    # The first pensioner owes 80% of (1,200 - 300).
+    off = check_abolition(inputs, np.array([720, 0, 0]), np.array([300, 0, 0]))
+    np.testing.assert_allclose(off.calculate("housing_benefit_rate_rebate", 2025), 0)
+
+
 def test_omitted_rates_share_in_a_mixed_simulation():
     inputs = on_universal_credit(2025, [dict(ages=[35]) for _ in range(3)])
     inputs["benunits"]["b1"]["share_of_domestic_rates"] = {2025: 0}
