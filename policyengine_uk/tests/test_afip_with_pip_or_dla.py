@@ -145,3 +145,19 @@ def test_northern_ireland_pip_commencement(year):
     assert get("dla") == pytest.approx(
         (55.10 + 21.80) * 52 - 100 if year == 2015 else 0
     )
+
+
+@pytest.mark.parametrize(
+    "age,pip_rate,qualifies",
+    [
+        (54, "STANDARD", False),
+        (54, "NONE", True),
+        (54, "ENHANCED", True),
+        (15, "STANDARD", True),
+    ],
+)
+def test_severe_disability_after_transfer(age, pip_rate, qualifies):
+    get = payments(
+        age=age, year=2025, dla_sc_category="HIGHER", pip_dl_category=pip_rate
+    )
+    assert bool(get("is_severely_disabled_for_benefits")) == qualifies
