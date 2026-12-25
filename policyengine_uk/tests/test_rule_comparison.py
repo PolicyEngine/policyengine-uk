@@ -48,10 +48,19 @@ def test_response_settings_can_be_left_out(system):
     assert same_rules(system, copy, RESPONSE_PARAMETERS)
 
 
+def apply_as_scenario(simulation, reform):
+    Scenario.from_reform(reform).apply(simulation)
+
+
+@pytest.mark.parametrize(
+    "apply_reform", [apply_as_scenario, Simulation.apply_parameter_changes]
+)
 @pytest.mark.parametrize(
     "settings_name", ["labour_supply_responses", "labor_supply_responses"]
 )
-def test_a_labour_supply_reform_matches_the_baselines_rules(settings_name):
+def test_a_labour_supply_reform_matches_the_baselines_rules(
+    settings_name, apply_reform
+):
     """A labour supply elasticity cannot move a capital gains tax rate, so a
     reform to one, in either spelling, leaves nothing to measure."""
     simulation = Simulation(
@@ -63,7 +72,7 @@ def test_a_labour_supply_reform_matches_the_baselines_rules(settings_name):
     )
     elasticity = f"gov.simulation.{settings_name}.income_elasticity"
     dates = "2026-01-01.2026-12-31"
-    Scenario.from_reform({elasticity: {dates: -0.05}}).apply(simulation)
+    apply_reform(simulation, {elasticity: {dates: -0.05}})
 
     # The reform reached the setting that the response reads.
     settings = simulation.tax_benefit_system.parameters(
