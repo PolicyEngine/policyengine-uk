@@ -161,6 +161,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_loss",
         "uc_carer_element",
         "uc_childcare_element",
+        "uc_expected_hours",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",

@@ -195,3 +195,28 @@ def test_a_reformed_taper_applies_to_the_same_floor_in_every_order():
     for result in in_every_order(people, [AWARD], reform=reform):
         # 11,650.92 - 60% x (20,386.03 - 8,520)
         assert result[AWARD] == pytest.approx(4_531.30, abs=0.02)
+
+
+def test_a_household_head_counts_where_no_family_head_is_named():
+    people = family({"is_household_head": False}, {"is_household_head": True})
+    people["child"]["is_household_head"] = False
+    for result in in_every_order(people, [NOMINEE]):
+        assert nominee(result) == ["second"]
+
+
+def test_the_one_with_more_expected_hours_is_nominated():
+    # A baby, so the nominee has no floor. The other's threshold is 52 x 10 x
+    # 12.71 = 6,609.20, and the couple's joint 12,000 is above it, so no floor
+    # applies (reg. 62(3)). Nominating the other would leave one of 35 hours.
+    trader = {"self_employment_income": 6_000}
+    people = family(
+        {**trader, "uc_expected_hours": 10, "is_household_head": True},
+        {**trader, "uc_expected_hours": 35, "is_household_head": False},
+        child_age=0,
+    )
+    people["child"]["is_household_head"] = False
+    for result in in_every_order(people, [NOMINEE, EARNED, AWARD]):
+        assert nominee(result) == ["second"]
+        assert result[EARNED]["first"] == 6_000
+        # 11,650.92 - 55% x (12,000 - 8,520)
+        assert result[AWARD] == pytest.approx(9_736.92, abs=0.02)
