@@ -112,16 +112,21 @@ def has_paid_carer(
     variable = "is_cared_for_by_carer_benefit_recipient"
     attributed = person(variable, period)
     if not is_supplied_input(person, variable, period, attributed):
-        return attribute_carers(
-            person,
-            period,
-            receives=listed_receives,
-            has_carer_element=listed_element,
-            could_be_cared_for=person(
-                "is_severely_disabled_for_carers_allowance", period
+        # Someone whose stated benefit isn't listed still takes the carer that the
+        # model gives them, who then doesn't count. Otherwise that carer would be
+        # moved to another family on a guess.
+        return (
+            attribute_carers(
+                person,
+                period,
+                receives=listed_receives,
+                has_carer_element=listed_element,
+                could_be_cared_for=person(
+                    "is_severely_disabled_for_carers_allowance", period
+                )
+                & ~award_stopped,
             )
-            & ~award_stopped
-            & stated_counts,
+            & stated_counts
         )
 
     # Keep one award per carer, in the input's documented order. As in
@@ -149,6 +154,16 @@ def has_paid_carer(
     # carer outside the home. Include stated unlisted awards in the matching.
     carers = receives | element
     targets = attributed & ~award_stopped
+    # Where several assignments are equally full, facts decide between them: a
+    # couple who claim the reduction, another couple, then the eldest. People of
+    # the same age are told apart by what they receive and what is stated for
+    # them, then by who heads the household, and only then by their identifier.
+    couple = person("is_claimant_or_partner", period) & person.benunit(
+        "is_couple", period
+    )
+    claims = couple & person.benunit("council_tax_reduction_claimant_benunit", period)
+    age = person("age", period)
+    head = person("is_resolved_household_head", period)
     household = person.household.reference_entity.members_entity_id
     homes = {}
     for i in np.flatnonzero(
@@ -162,21 +177,41 @@ def has_paid_carer(
             if targets[i]
         }
         paid = {i: awards[i] for i in members if carers[i]}
-        for i, carer in _match_carers(wanted, paid, listed, person.ids).items():
+        order = {
+            i: (
+                not claims[i],
+                not couple[i],
+                -age[i],
+                targets[i],
+                int(stated[i]),
+                int(awards[i]) if carers[i] else -1,
+                not head[i],
+                str(person.ids[i]),
+            )
+            for i in members
+        }
+        couple_claiming = [i for i in members if claims[i]]
+        matches = _match_carers(wanted, paid, listed, order, couple_claiming)
+        for i, carer in matches.items():
             if wanted[i] is None:
                 result[i] = listed[carer]
     return result
 
 
-def _match_carers(wanted, paid, listed, ids):
+def _match_carers(wanted, paid, listed, order, couple=()):
     """Match named people to distinct carers in one home.
 
     Match stated types first. Each successful search adds one person without
     dropping any earlier match, moving carers along an augmenting path if
-    needed. This maximises stated matches, then total matches. Prefer listed
-    awards for unspecified care and break ties by stable person ID.
+    needed. This maximises stated matches, then total matches. Try listed
+    awards first for unspecified care, and take people in ``order``.
+
+    Nothing says which of two equally full matches is right. So where one of the
+    ``couple`` has a listed carer and could have an unlisted one instead, with
+    everybody else still matched and as many listed carers used, they have that
+    one: a couple don't lose the premium on a guess.
     """
-    carers = sorted(paid, key=lambda i: (not listed[i], str(ids[i])))
+    carers = sorted(paid, key=lambda i: (not listed[i], order[i]))
     assigned = {}
 
     def place(target, seen):
@@ -191,6 +226,18 @@ def _match_carers(wanted, paid, listed, ids):
                 return True
         return False
 
-    for target in sorted(wanted, key=lambda i: (wanted[i] is None, str(ids[i]))):
+    for target in sorted(wanted, key=lambda i: (wanted[i] is None, order[i])):
         place(target, set())
+
+    unused = {i for i in carers if i not in assigned and not listed[i]}
+    for carer, target in list(assigned.items()):
+        if target not in couple or wanted[target] is not None or not listed[carer]:
+            continue
+        del assigned[carer]
+        for other in [i for i in assigned if not listed[i] and i != target]:
+            if place(assigned[other], unused | {other}):
+                assigned[other] = target
+                break
+        else:
+            assigned[carer] = target
     return {target: carer for carer, target in assigned.items()}
