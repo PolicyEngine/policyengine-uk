@@ -22,10 +22,12 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     uses_pre_appendix_3_oxford_ctr,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_income_tax_on_other_counted_income import (
+    entered_charges_without_pay,
     pensioner_assessments,
     pensioner_income_tax_inputs,
     tax_and_reliefs,
     tax_less_charges_left_out,
+    tax_on_pay_and_counted_income,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     oxford_working_age_scheme,
@@ -120,6 +122,11 @@ class council_tax_reduction_tax_deduction(Variable):
         "so it cannot create a relief. The tax on earnings and on other "
         "income together cannot exceed T less the Step 7 charges that the "
         "wages do not bring in; a supplied T can be below the calculated tax. "
+        "A supplied charge counts as the same charge calculated does: the part "
+        "that the wages bring in is tax on them. "
+        "Where keeping the reliefs changes the tax on the other income, the two "
+        "together also stop at the tax with only U left out, so a relief that U "
+        "uses up beside the wages isn't lost. "
         "T(E, U) or T(E, S, U) is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
@@ -417,7 +424,18 @@ class council_tax_reduction_tax_deduction(Variable):
             )
             # A supplied assessment can disagree with the calculated one. The
             # schemes disregard tax payable, so never deduct more than that.
-            income_tax_payable = tax_on_employed_earnings + tax_on_other_counted_income
+            due_without_pay = None
+            pensioner_earnings_tax = tax_on_employed_earnings
+            entered = entered_charges_without_pay(benunit, period, parameters, members)
+            if entered is not None:
+                # An entered charge counts as the same charge calculated does.
+                due_without_pay, brought_in_by_pay = entered
+                pensioner_earnings_tax = max_(
+                    0,
+                    total(employment_tax_change(person, period, parameters))
+                    + brought_in_by_pay,
+                )
+            income_tax_payable = pensioner_earnings_tax + tax_on_other_counted_income
             income_tax_payable = min_(
                 income_tax_payable,
                 tax_less_charges_left_out(
@@ -427,6 +445,16 @@ class council_tax_reduction_tax_deduction(Variable):
                     members,
                     tax,
                     income_tax_payable * pensioner_scheme,
+                    due_without_pay,
+                    tax_on_pay_and_counted_income(
+                        benunit,
+                        period,
+                        parameters,
+                        members,
+                        tax,
+                        counted,
+                        pension_disregard,
+                    ),
                 ),
             )
         else:
