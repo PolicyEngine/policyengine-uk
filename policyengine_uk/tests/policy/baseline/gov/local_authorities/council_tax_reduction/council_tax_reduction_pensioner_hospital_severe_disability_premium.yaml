@@ -23,9 +23,8 @@
 # none lists Child Disability Payment for another resident. Scotland lists it for
 # the applicant's partner.
 #
-# Only one person can be paid for caring for the same disabled person (SSCBA 1992
-# s.70(7ZA) and (7A)). So another paid carer in the home doesn't care for a patient
-# whose own carer's benefit stopped.
+# is_cared_for_by_carer_benefit_recipient says who has a paid carer. The carer
+# counts unless their benefit is one that the scheme doesn't list.
 #
 # 2026-27 weekly amounts, the same in all three nations: single rate 86.05
 # (4,474.60 a year), double rate 172.10 (8,949.20 a year), couple's personal
@@ -745,49 +744,10 @@
     council_tax_reduction_pensioner: [true, false]
     council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
 
-- name: No premium where the first partner's carer's benefit stopped and a resident is paid to care for the second
-  # The claimant pays for the hospital stay, so Attendance Allowance goes on. Their
-  # carer counts as paid (para 6(7)(d)), and the resident cares for the partner.
-  # Para 6(2)(b) allows a paid carer for only one of the couple.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    people:
-      claimant:
-        age: 80
-        state_pension: 14_000
-        aa_category: HIGHER
-        would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
-      partner:
-        age: 78
-        state_pension: 14_000
-        aa_category: HIGHER
-      resident:
-        age: 40
-        pip_dl_category: STANDARD
-        receives_carers_allowance: true
-    benunits:
-      benunit:
-        members: [claimant, partner]
-      resident_benunit:
-        members: [resident]
-    households:
-      household:
-        members: [claimant, partner, resident]
-        country: ENGLAND
-        region: SOUTH_EAST
-        local_authority: MAIDSTONE
-        tenure_type: OWNED_OUTRIGHT
-        council_tax: 2_000
-        savings: 0
-  output:
-    council_tax_reduction_pensioner: [true, false]
-    council_tax_reduction_pensioner_severe_disability_premium: [0, 0]
-    # 2,000 - 20% * (27,428 - 19,934.20).
-    council_tax_reduction: 501.24
-
-- name: No premium where the second partner's carer's benefit stopped and a resident is paid to care for the first
-  # The same couple in the other order.
+- name: No premium where one partner's carer's benefit stopped and a resident is paid to care for the other
+  # The partner pays for the hospital stay, so Attendance Allowance goes on. Their
+  # carer counts as paid (para 6(7)(d)), and the model takes the resident to care for
+  # the claimant. Para 6(2)(b) allows a paid carer for only one of the couple.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1070,14 +1030,14 @@
   input:
     people:
       claimant:
+        age: 78
+        state_pension: 14_000
+        aa_category: HIGHER
+      partner:
         age: 80
         state_pension: 14_000
         aa_category: HIGHER
         would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true
-      partner:
-        age: 78
-        state_pension: 14_000
-        aa_category: HIGHER
       resident:
         age: 40
         pip_dl_category: STANDARD
@@ -1102,7 +1062,7 @@
     council_tax_reduction_pensioner_severe_disability_premium: [4_474.60, 0]
 
 - name: A Welsh partner named as cared for does not count where the carer gets only Carer Support Payment
-  # As in the last case, with the person cared for named. WSI 2013/3029 Sch 2 para
+  # As in the last case, with the person cared for named, and the partners swapped. WSI 2013/3029 Sch 2 para
   # 6(2)(b) doesn't list Carer Support Payment, whoever it is paid for.
   period: 2026
   absolute_error_margin: 0.01

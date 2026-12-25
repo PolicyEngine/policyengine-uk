@@ -3,7 +3,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_di
     _has_counted_resident,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._hospital_stay import (
-    has_paid_carer,
+    has_listed_carer,
     receives_only,
     stated_carer_benefit_counts,
     stopped_benefit_counts,
@@ -37,7 +37,9 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "Wales lists no Scottish benefits. England lists Adult Disability "
         "Payment from 2023-24, Pension Age Disability Payment and Carer Support "
         "Payment from 2025-26, and Scottish Adult Disability Living Allowance "
-        "from 2026-27. Child Disability Payment counts only in Scotland, for "
+        "from 2026-27. Universal Credit's carer element counts from 2016-17 in "
+        "England and Scotland and from 2017-18 in Wales. Child Disability "
+        "Payment counts only in Scotland, for "
         "the applicant's partner: not for the applicant or another resident. "
         "disability_benefit_stopped_by_hospital_stay and "
         "carer_benefit_for_caring_for_this_person say which benefit it is. "
@@ -49,11 +51,10 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         "keeps it, including a couple who do not both have a benefit that their "
         "scheme lists. England and Wales also count a suspended armed "
         "forces independence payment as paid, for which the model has no input. "
-        "The model says whom a paid carer cares for, as "
-        "is_cared_for_by_carer_benefit_recipient does, but never gives one to a "
-        "patient whose own carer's benefit stopped. Where that input is "
-        "supplied, it says who is cared for, and the carer still counts only if "
-        "the scheme lists their benefit. "
+        "is_cared_for_by_carer_benefit_recipient says who has a paid carer. The "
+        "carer doesn't count where the benefit stated for them is one that the "
+        "scheme leaves out, or where none is stated and a carer at home who "
+        "could be theirs gets only such a benefit. "
         "council_tax_reduction_premiums reads this variable only for a "
         "pensioner whose benefit unit's claimant is the applicant."
     )
@@ -102,6 +103,14 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         # Allowance from 2026-27 (SI 2026/27). Wales lists none of them.
         adult_payment_counts = scotland | (england & (year >= 2023))
         support_payment_counts = scotland | (england & (year >= 2025))
+        element = parameters(
+            period
+        ).gov.local_authorities.council_tax_reduction.pensioners.severe_disability_premium_counts_uc_carer_element
+        carer_element_counts = (
+            (england & element.england)
+            | (scotland & element.scotland)
+            | (wales & element.wales)
+        )
         # SI 2012/2885 Sch 2 para 6(7)(a), (b), (ba), (e) and (f); WSI
         # 2013/3029 Sch 2 para 6(7)(a)-(b); SSI 2012/319 Sch 1 para 7(7)(a).
         benefit_stopped = aa_or_dla_stopped | (
@@ -120,7 +129,7 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             person,
             period,
             support_payment_counts=support_payment_counts,
-            carer_element_counts=True,
+            carer_element_counts=carer_element_counts,
         )
         # The shared list also counts Child Disability Payment, which no scheme
         # lists for the applicant or a resident, and Adult Disability Payment.
@@ -135,12 +144,6 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
             "receives_severe_disability_premium_qualifying_benefit", period
         )
         receives = receives_shared & ~unlisted_only
-        # The hospital rules matter only for someone whose benefit did stop, so
-        # an input that repeats a benefit still in payment changes nothing.
-        rules_apply = benunit.any(
-            claimant_or_partner & ((benefit_stopped & ~receives) | stopped_carer)
-        )
-        counts_as_receiving = claimant_or_partner & (receives | benefit_stopped)
         # Scotland lists Child Disability Payment for the partner (para
         # 7(2)(b)(ii)), so there one of the couple who can apply needs another
         # benefit. Only a liable person over the qualifying age can apply under
@@ -152,16 +155,27 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         )
         named = liable & person("is_council_tax_reduction_applicant", period)
         can_apply = named | (liable & ~benunit.project(benunit.sum(named) == 1))
-        scottish_couple_qualify = (
-            benunit.sum(
-                claimant_or_partner & scotland & (counts_as_receiving | receives_shared)
+
+        def both_receive(counted):
+            counted = claimant_or_partner & counted
+            with_child_payment = (
+                claimant_or_partner & scotland & (counted | receives_shared)
             )
-            == 2
-        ) & benunit.any(counts_as_receiving & can_apply)
+            return (benunit.sum(counted) == 2) | (
+                (benunit.sum(with_child_payment) == 2)
+                & benunit.any(counted & can_apply)
+            )
+
         both_partners_qualify = (
             benunit("is_couple", period)
             & (benunit.sum(claimant_or_partner) == 2)
-            & ((benunit.sum(counts_as_receiving) == 2) | scottish_couple_qualify)
+            & both_receive(receives | benefit_stopped)
+        )
+        # The hospital rules matter only if the couple need a benefit that stopped,
+        # or a carer's benefit stopped. An input that repeats a benefit still in
+        # payment changes nothing.
+        rules_apply = ~both_receive(receives) | benunit.any(
+            claimant_or_partner & stopped_carer
         )
         # The hospital rules are "for the purposes of sub-paragraph (2)(b)", which
         # asks whether the applicant and partner receive a benefit. Residents are
@@ -181,12 +195,11 @@ class council_tax_reduction_pensioner_severe_disability_premium(Variable):
         )
         # Para 6(2)(b) (Scotland 7(2)(b)) allows a paid carer for only one of the
         # couple.
-        paid_carer = has_paid_carer(
+        paid_carer = has_listed_carer(
             person,
             period,
-            award_stopped=carer_award_stopped,
             support_payment_counts=support_payment_counts,
-            carer_element_counts=True,
+            carer_element_counts=carer_element_counts,
         )
         both_have_a_carer = (
             benunit.sum(claimant_or_partner & (stopped_carer | paid_carer)) == 2

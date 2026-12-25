@@ -65,6 +65,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "statutory_paternity_pay",
     "ssmg",
     "cost_of_living_support_payment",
+    "northern_ireland_energy_payment",
     "winter_fuel_allowance",
     "pawhp",
     # Reference for tax-free-childcare: https://assets.publishing.service.gov.uk/media/5e7b191886650c744175d08b/households-below-average-income-1994-1995-2018-2019.pdf
@@ -99,6 +100,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025#income-definition
     # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
     "armed_forces_independence_payment",
+    "northern_ireland_benefit_cap_payment",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [

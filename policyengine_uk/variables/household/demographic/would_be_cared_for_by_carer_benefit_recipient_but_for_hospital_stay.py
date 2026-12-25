@@ -23,9 +23,8 @@ class would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay(Variab
         "carer_benefit_for_caring_for_this_person says which one stopped. The caller "
         "must establish a carer head active for that jurisdiction and year, "
         "including any conditional UC commencement; no later head is "
-        "automatically backdated. Actual carer-benefit receipt and shared "
-        "attribution remain unchanged. Pensioner Council Tax Reduction excludes "
-        "the patient when it infers whom a paid carer cares for. This annual "
+        "automatically backdated. It does "
+        "not change actual carer-benefit receipt or attribution. This annual "
         "snapshot does not calculate hospital duration or within-year changes "
         "and defaults to false."
     )

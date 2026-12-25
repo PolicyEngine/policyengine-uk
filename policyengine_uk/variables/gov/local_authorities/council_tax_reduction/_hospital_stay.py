@@ -8,9 +8,6 @@ shared premium uses one list for the whole of Great Britain.
 
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
-from policyengine_uk.variables.household.demographic.is_cared_for_by_carer_benefit_recipient import (
-    attribute_carers,
-)
 
 
 def receives_only(person, period, parameters, benefits):
@@ -73,124 +70,63 @@ def stated_carer_benefit_counts(
     )
 
 
-def has_paid_carer(
-    person, period, *, award_stopped, support_payment_counts, carer_element_counts
-):
-    """Whether someone is paid, for caring for this person, a carer benefit that
-    the scheme lists.
+def has_listed_carer(person, period, *, support_payment_counts, carer_element_counts):
+    """Whether this person has a carer, as is_cared_for_by_carer_benefit_recipient
+    says, who isn't on a benefit that the scheme leaves out.
 
     ``support_payment_counts`` and ``carer_element_counts`` say where the scheme
     lists Carer Support Payment and Universal Credit's carer element. All the
     schemes list Carer's Allowance.
 
-    A supplied is_cared_for_by_carer_benefit_recipient says who is cared for, but
-    not which benefit the carer gets. carer_benefit_for_caring_for_this_person can
-    say it. Otherwise someone named doesn't count where the carers in the
-    household show that theirs gets only a benefit that the scheme doesn't list. A
-    carer who isn't in the household counts.
-
-    With nobody supplied, the model attributes each carer in the household who
-    gets a listed benefit. Only one person can be paid for caring for the same
-    disabled person (SSCBA 1992 s.70(7ZA) and (7A)), so a paid carer doesn't care
-    for a patient whose own carer's award stopped because of the stay
-    (``award_stopped``).
+    This only takes carers out of the count: it never gives anyone a carer. That
+    variable doesn't say which benefit the carer gets.
+    carer_benefit_for_caring_for_this_person can say it. Otherwise the carer
+    doesn't count if a carer at home who could be theirs gets only a benefit that
+    the scheme leaves out, so that a couple don't lose the premium on a guess.
     """
-    receives = person("receives_carer_benefit", period)
-    support_payment_only = person("receives_carer_support_payment", period) & ~person(
-        "receives_carers_allowance", period
-    )
-    carer_element = person("has_uc_award_with_carer_element", period)
-    listed_receives = receives & (support_payment_counts | ~support_payment_only)
-    listed_element = carer_element & carer_element_counts
-    stated_counts = stated_carer_benefit_counts(
-        person,
-        period,
-        support_payment_counts=support_payment_counts,
-        carer_element_counts=carer_element_counts,
-    )
-
     variable = "is_cared_for_by_carer_benefit_recipient"
-    attributed = person(variable, period)
-    if not is_supplied_input(person, variable, period, attributed):
-        return attribute_carers(
+    cared_for = person(variable, period)
+    receives = person("receives_carer_benefit", period)
+    carer_element = person("has_uc_award_with_carer_element", period)
+    listed = (
+        person("receives_carers_allowance", period)
+        | (person("receives_carer_support_payment", period) & support_payment_counts)
+        | (carer_element & carer_element_counts)
+    )
+    unlisted = (receives | carer_element) & ~listed
+    others_unlisted = person.household.sum(unlisted) - unlisted
+    if not is_supplied_input(person, variable, period, cared_for):
+        # The variable's formula worked out who is cared for, by a carer at home. It
+        # leaves out the carer element of someone whose partner is paid for the same
+        # person, and gives people a carer from their own family before one from
+        # another family. A stated benefit counts only if such a carer gets one that
+        # the scheme lists.
+        partner_receives = person.benunit.any(
+            person("is_claimant_or_partner", period) & receives
+        )
+        same_person = person.benunit(
+            "partners_care_for_same_severely_disabled_person", period
+        )
+        carer = receives | (carer_element & ~(same_person & partner_receives))
+
+        def others(kind):
+            kind = carer & kind
+            return where(
+                person.benunit.sum(carer) - carer > 0,
+                person.benunit.sum(kind) - kind,
+                person.household.sum(kind) - kind,
+            )
+
+        cared_for = cared_for & (others(listed) > 0)
+        others_unlisted = others(unlisted)
+    stated = person("carer_benefit_for_caring_for_this_person", period)
+    return cared_for & where(
+        stated == stated.possible_values.NOT_STATED,
+        others_unlisted == 0,
+        stated_carer_benefit_counts(
             person,
             period,
-            receives=listed_receives,
-            has_carer_element=listed_element,
-            could_be_cared_for=person(
-                "is_severely_disabled_for_carers_allowance", period
-            )
-            & ~award_stopped
-            & stated_counts,
-        )
-
-    # Keep one award per carer, in the input's documented order. As in
-    # attribute_carers, a partner's UC element for the same person adds no carer.
-    same_person = person.benunit(
-        "partners_care_for_same_severely_disabled_person", period
+            support_payment_counts=support_payment_counts,
+            carer_element_counts=carer_element_counts,
+        ),
     )
-    partner_receives = person.benunit.any(
-        person("is_claimant_or_partner", period) & receives
-    )
-    element = carer_element & ~(same_person & partner_receives & ~receives)
-    stated = person("carer_benefit_for_caring_for_this_person", period)
-    benefits = stated.possible_values
-    awards = np.select(
-        [receives & ~support_payment_only, element],
-        [
-            benefits.CARERS_ALLOWANCE.index,
-            benefits.UNIVERSAL_CREDIT_CARER_ELEMENT.index,
-        ],
-        default=benefits.CARER_SUPPORT_PAYMENT.index,
-    )
-    listed = listed_receives | (element & carer_element_counts)
-    result = attributed & stated_counts
-    # Only an unlisted award can override the default for an unspecified
-    # carer outside the home. Include stated unlisted awards in the matching.
-    carers = receives | element
-    targets = attributed & ~award_stopped
-    household = person.household.reference_entity.members_entity_id
-    homes = {}
-    for i in np.flatnonzero(
-        (targets | carers) & person.household.any(carers & ~listed)
-    ):
-        homes.setdefault(household[i], []).append(i)
-    for members in homes.values():
-        wanted = {
-            i: None if stated[i] == benefits.NOT_STATED.index else stated[i]
-            for i in members
-            if targets[i]
-        }
-        paid = {i: awards[i] for i in members if carers[i]}
-        for i, carer in _match_carers(wanted, paid, listed, person.ids).items():
-            if wanted[i] is None:
-                result[i] = listed[carer]
-    return result
-
-
-def _match_carers(wanted, paid, listed, ids):
-    """Match named people to distinct carers in one home.
-
-    Match stated types first. Each successful search adds one person without
-    dropping any earlier match, moving carers along an augmenting path if
-    needed. This maximises stated matches, then total matches. Prefer listed
-    awards for unspecified care and break ties by stable person ID.
-    """
-    carers = sorted(paid, key=lambda i: (not listed[i], str(ids[i])))
-    assigned = {}
-
-    def place(target, seen):
-        for carer in carers:
-            if carer == target or carer in seen:
-                continue
-            if wanted[target] not in (None, paid[carer]):
-                continue
-            seen.add(carer)
-            if carer not in assigned or place(assigned[carer], seen):
-                assigned[carer] = target
-                return True
-        return False
-
-    for target in sorted(wanted, key=lambda i: (wanted[i] is None, str(ids[i]))):
-        place(target, set())
-    return {target: carer for carer, target in assigned.items()}
