@@ -675,28 +675,44 @@ def _gross_gift_from_entries(person, period, income_tax):
     return np.where(_comes_from(held, gross, [held]), gross, np.nan)
 
 
-def adjusted_net_income_for_thresholds(person, period, income_tax):
-    """Adjusted net income, for a rule that moves in steps or compares incomes.
+def adjusted_net_income_and_whether_exact(person, period, income_tax):
+    """Adjusted net income for a rule that moves in steps or compares incomes,
+    and the people for whom it was worked out from the amounts entered.
 
     A dividend's tax credit of one-ninth (before 2016-17) leaves income a ninth
     of a penny from a step, closer than float32 holds. So the function works it
     out from the amounts entered (``_from_entries``). From 2016-17, and for
-    anyone for whom that can't be done, it gives the amount the model holds."""
+    anyone for whom that can't be done, it gives the amount the model holds. The
+    two can be equal, so equality doesn't tell which one a person has."""
     held = person("adjusted_net_income", period)
+    nobody = np.zeros(person.count, dtype=bool)
     if not income_tax.rates.dividend_tax_credit or is_supplied_input(
         person, "adjusted_net_income", period, held
     ):
-        return held
+        return held, nobody
+    # The stored income has to follow from the stored parts. Those carry the
+    # rounding of larger amounts before them, which the entries don't.
+    stored = [
+        np.asarray(person(name, period), dtype=np.float64)
+        for name in (
+            "net_income",
+            "pension_contributions_relief",
+            "gift_aid_grossed_up",
+        )
+    ]
+    follows = _comes_from(held, stored[0] - stored[1] - stored[2], stored)
     net_income = _from_entries(person, period, income_tax, "net_income")
     relief = _from_entries(person, period, income_tax, "pension_contributions_relief")
     gift = _gross_gift_from_entries(person, period, income_tax)
     income = net_income - relief - gift
+    exact = follows & np.isfinite(income)
     # Rounding clears float64 noise from an amount that sits on a step.
-    return np.where(
-        _comes_from(held, income, [net_income, relief, gift]),
-        np.round(income, 6),
-        held,
-    )
+    return np.where(exact, np.round(income, 6), held), exact
+
+
+def adjusted_net_income_for_thresholds(person, period, income_tax):
+    """The income of ``adjusted_net_income_and_whether_exact`` alone."""
+    return adjusted_net_income_and_whether_exact(person, period, income_tax)[0]
 
 
 def passes_limits_as_entered(person, period, income_tax):
@@ -1156,7 +1172,10 @@ def _savings_band(c, below, s):
 def step_5_tax(c, x, s, v):
     """Step 5 Income Tax on the share leaving ``x`` of the first component,
     ``s`` of savings and ``v`` of dividends, as the model's
-    income_tax_pre_charges computes it from the variables the share sets."""
+    income_tax_pre_charges computes it from the variables the share sets.
+
+    Before 2016-17 it is that tax less the dividend tax credit, which the
+    dividend scale already takes off (``dividend_scale_after_tax_credit``)."""
     other, property_left, earned = _split(c, x)
     earned_tax = _non_savings_tax(c, earned)
     if c.other_first:

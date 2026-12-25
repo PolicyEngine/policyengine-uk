@@ -523,7 +523,7 @@ REVIEWED_READERS = {
         # Route the raw aggregate, check its provenance for comparisons,
         # and read it through the effective or pooled allowance amount.
         "income_tax.py": 4,
-        # Five routed reads, three uses of the resulting allocation column, one
+        # Four routed reads, three uses of the resulting allocation column, one
         # rounding check of the raw aggregate and its components, and two for the
         # 2015-16 limits: they work the raw aggregate from the amounts entered,
         # and leave out anyone whose routed aggregate differs.

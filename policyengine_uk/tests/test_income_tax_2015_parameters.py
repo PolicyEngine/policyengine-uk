@@ -595,6 +595,44 @@ def test_2015_limits_match_exact_fractions_whoever_is_listed_first():
         assert not wrong, (variable, len(wrong), wrong[:3])
 
 
+def test_large_amounts_that_offset_keep_the_income_entered():
+    """The sums pass through amounts far larger than the income they leave, and
+    their rounding is no sign of another formula. Exact incomes are £50,100.0011
+    (one step of the charge, 1% of £1,100) and £50,099.9944 (none)."""
+    names = (
+        "employment_income",
+        "employment_expenses",
+        "property_income",
+        "property_finance_costs",
+        "dividend_income",
+        "trading_loss",
+    )
+    amounts = [
+        (120_974.65, 90_009.77, 110_087.55, 100_131.09, 36_150.22, 30_988.25),
+        (120_788.77, 90_128.19, 110_840.56, 100_109.98, 35_005.72, 30_186.41),
+    ]
+    partner = dict(age=45)
+    rows = [
+        (dict(age=40, **dict(zip(names, entries))), partner, "ENGLAND")
+        for entries in amounts
+    ]
+    charge = np.asarray(families_2015(rows).calculate("CB_HITC", 2015))
+    assert charge.tolist() == [11, 0, 0, 0, 0, 0]
+
+
+def test_an_income_that_float32_holds_exactly_still_counts_as_exact():
+    """£50,100.125 is both the stored income and the one worked out. The partner
+    has £40,100.09 + £9,000.03 x 10/9 = £50,100.1233, stored as £50,100.125 too.
+    So the first has more and bears the £11, whoever is listed first."""
+    first = dict(age=40, employment_income=50_100.25, gift_aid=0.10)
+    second = dict(age=45, employment_income=40_100.09, dividend_income=9_000.03)
+    rows = [(first, second, "ENGLAND"), (second, first, "ENGLAND")]
+    sim = families_2015(rows)
+    assert np.asarray(sim.calculate("CB_HITC", 2015)).tolist() == [11, 0, 0, 0, 11, 0]
+    payers = np.asarray(sim.calculate("is_higher_earner", 2015)).tolist()
+    assert payers == [True, False, False, False, True, False]
+
+
 @pytest.mark.parametrize("year", [2016, 2020, 2026])
 def test_later_years_use_the_income_the_model_holds(year):
     """There is no credit from 2016-17, so nothing is worked out again."""
