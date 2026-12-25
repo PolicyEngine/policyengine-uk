@@ -32,15 +32,18 @@ RULES = {
 
 def reduction(year, net, eligible, housing, maximum):
     """The yearly reduction for net earnings of ``net`` a month, at most the
-    monthly ``maximum`` in each assessment period."""
+    maximum amount of each assessment period, on average ``maximum`` a month. In
+    2021-22 the first six periods have £86.67 more (SI 2021/313 reg. 2)."""
 
-    def month(rules):
+    def month(rules, maximum=maximum):
         lower, higher, taper = rules
         allowance = (lower if housing else higher) if eligible else 0
         return min(max(net - allowance, 0) * taper, maximum)
 
     if year == 2021:
-        return 7 * month((293, 515, 0.63)) + 5 * month((335, 557, 0.55))
+        plain = maximum - 6 * 86.67 / 12
+        old, new = (293, 515, 0.63), (335, 557, 0.55)
+        return 6 * month(old, plain + 86.67) + month(old, plain) + 5 * month(new, plain)
     return 12 * month(RULES[year])
 
 
