@@ -288,7 +288,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.formulas.no-engine-time-randomness"
 category = "formulas"
-statement = "No code of the package newly draws a random number, or hashes an entity ID in place of one, while a simulation is built or run. The test lists the places that still do, whose number may only fall, and the reviewed hashes that aren't draws. A new draw goes in the dataset, as an input."
+statement = "No code of the package newly draws a random number, or hashes an entity ID in place of one, while a simulation is built or run. The test lists the places that still do, whose number may only fall; the one sampling tool, Simulation.subsample; and the reviewed hashes that aren't draws. A new draw goes in the dataset, as an input."
 rationale = "policyengine_uk/tests/code_health/test_no_engine_time_randomness.py"
 scope = ["policyengine_uk/**/*.py"]
 tier = "mechanical"
@@ -305,7 +305,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.formulas.no-generic-child-adult-flags"
 category = "formulas"
-statement = "No model code, other than those variables' own files, reads the deprecated generic child and adult variables, whose age limits of 18 have no basis in law. Each programme uses its own definition."
+statement = "No model code, other than those variables' own files, reads the deprecated generic child and adult variables, whose age limits of 18 have no basis in law. The variables stay, labelled as deprecated, for the packages that still read them. Each programme uses its own definition."
 rationale = "policyengine_uk/tests/code_health/test_no_generic_child_adult_flags.py"
 scope = ["policyengine_uk/**/*.py", "policyengine_uk/**/*.yaml"]
 tier = "mechanical"
@@ -586,7 +586,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.releases.changelog-fragments"
 category = "releases"
-statement = "The changelog check accepts only files in changelog.d named <name>.<type>.md with a type that pyproject.toml configures, which towncrier writes to CHANGELOG.md, and the version bump follows from their types alone."
+statement = "The changelog check accepts a note in changelog.d only when it is named <name>.<type>.md with a type that pyproject.toml configures, so towncrier writes it to CHANGELOG.md, and the version bump follows from their types alone."
 rationale = "policyengine_uk/tests/code_health/test_changelog_fragments.py"
 scope = [
   "changelog.d/*",
@@ -667,7 +667,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.docs.docs-toc"
 category = "docs"
-statement = "The documentation's table of contents, in myst.yml, lists every page under docs/book and every notebook under docs, except the notebooks that the test lists with a reason. Each of its entries matches a page, none is repeated, and every relative link in a listed page reaches a page, heading or file. A pull request that changes only documentation gets this check in the merge queue."
+statement = "The documentation's table of contents, in myst.yml, lists every page under docs/book and every notebook under docs, except the notebooks that the test lists with a reason. Each of its entries matches a page, no file entry is repeated, and every relative link in a listed page reaches a page, heading or file. A pull request that changes only documentation gets this check in the merge queue."
 rationale = "policyengine_uk/tests/code_health/test_docs_toc.py"
 scope = ["myst.yml", "docs/**/*.md", "docs/**/*.ipynb"]
 tier = "mechanical"
@@ -831,7 +831,7 @@ rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/dwp/universal_credit/income/reclaim/_amounts.py"
 function = "taper_rate"
 finding = "policyengine_uk.tax_benefit_system.projected_timelines"
-reason = "It reads the taper rate on the day a month starts. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dated changes."
+reason = "It reads the taper rate on the day a month starts. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
 until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
@@ -839,7 +839,7 @@ rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/dwp/universal_credit/transitional_element/_transitional_protection.py"
 function = "_national_living_wage"
 finding = "policyengine_uk.tax_benefit_system.projected_timelines"
-reason = "It reads the National Living Wage on the first day of each assessment period, and uses current law's own dates to tell a projected rate from one that was set. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dated changes."
+reason = "It reads the National Living Wage on the first day of each assessment period, and uses current law's own dates to tell a projected rate from one that was set. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
 until = "Projected rates are dated 1 April or marked as projections, and the function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
@@ -847,7 +847,7 @@ rule = "core.formulas.current-law"
 path = "policyengine_uk/variables/gov/hmrc/private_school_vat.py"
 function = "exempt_in_spring_2025"
 finding = "policyengine_uk.tax_benefit_system.projected_timelines"
-reason = "It reads the VAT exemption in the spring term of 2025. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dated changes."
+reason = "It reads the VAT exemption in the spring term of 2025. The parameters argument holds one value for each year, so it takes the dates from the simulation's own system, or from the package's unreformed parameters when that system has no dates of its own."
 until = "The function reads the dated values from its parameters argument (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
@@ -888,7 +888,7 @@ path = "policyengine_uk/variables/gov/dwp/council_tax_benefit.py"
 function = "_hold_at_current_law"
 finding = "simulation.current_law_simulation()"
 reason = "It reads who has reached Pension Credit age under current law, to choose the households that a reform could move between a simulated and a reported Council Tax Reduction."
-until = "The function reads that with benunit.members.current_law(...) (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+until = "The function reads that with benunit.members.current_law(...), and checks in another way that both simulations hold the same people (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
 
 [[include.exception]]
 rule = "core.formulas.current-law"
