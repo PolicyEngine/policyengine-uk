@@ -1,7 +1,11 @@
+import copy
 import warnings
+from pathlib import Path
+from traceback import walk_tb
 from typing import NamedTuple, Tuple
 
 import numpy as np
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import key_period_size, period as period_
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
@@ -26,6 +30,21 @@ COMPONENTS = (
     "new_state_pension",
     "additional_state_pension",
 )
+# Whether a supplied split gives the components.
+USES_SPLIT = "state_pension_uses_split"
+# What the split rests on that the model works out from a person's report, age
+# and sex. An export with calculated values holds these too.
+SPLIT_GROUNDS = (
+    "state_pension_reported_excluding_age_addition",
+    "state_pension_type",
+    "is_SP_age",
+    "months_since_state_pension_age",
+    "state_pension_age",
+)
+# An exported component counts as the split's own if it is within a penny a year
+# of what the split gives now. Exports are rounded: to 32 bits, or to whole
+# pennies if someone saved them that way. A real edit or reform moves more.
+SAME_AMOUNT = 0.01
 # Only for cache invalidation. The decision itself compares values.
 SPLIT_CACHE_INPUTS = frozenset(
     {
@@ -68,6 +87,49 @@ def current_law_state_pension():
     return processed_parameters().gov.dwp.state_pension
 
 
+def _full_rate(rates, leaf, when):
+    """The full weekly rate of a type's pension."""
+    return _known(
+        getattr(rates, leaf).amount, f"gov.dwp.state_pension.{leaf}.amount", when
+    )
+
+
+def _known(parameter, name, when):
+    """A parameter's value, or the error core raises for a missing parameter.
+
+    Before its first value a parameter gives None, and arithmetic with that
+    raises an error that doesn't say what is missing.
+    """
+    value = parameter(when)
+    if value is None:
+        raise ParameterNotFoundError(name, str(period_(when).start))
+    return value
+
+
+def raised_by_the_model(error) -> bool:
+    """Whether one of the model's own variables, not a reform's formula, raised
+    an error: whether the last code to run outside core is the model's."""
+    package = Path(__file__).parents[1]
+    files = [Path(f.f_code.co_filename) for f, _ in walk_tb(error.__traceback__)]
+    last = [file for file in files if "policyengine_core" not in file.parts][-1]
+    return any(last.is_relative_to(package / part) for part in ("variables", "utils"))
+
+
+def predates_a_pension_parameter(person, period) -> bool:
+    """Whether a year, or the data year its pension is worked out from, is
+    before the first full rate of either pension or the first CPI index."""
+    parameters = person.simulation.tax_benefit_system.parameters
+    for year in (period, period_(state_pension_data_year(person, period))):
+        gov = parameters(year).gov
+        if not (
+            hasattr(gov.dwp.state_pension.basic_state_pension, "amount")
+            and hasattr(gov.dwp.state_pension.new_state_pension, "amount")
+            and hasattr(gov.economic_assumptions.indices, "september_cpi_uprating")
+        ):
+            return True
+    return False
+
+
 def rate_by_type(pension_type, rates, year):
     """Each person's full weekly rate for their type in a year; zero for NONE.
 
@@ -78,7 +140,7 @@ def rate_by_type(pension_type, rates, year):
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = np.where(has_type, getattr(rates, leaf).amount(year), rate)
+            rate = np.where(has_type, _full_rate(rates, leaf, year), rate)
     return rate
 
 
@@ -98,6 +160,15 @@ def _component_classes():
     )
 
     return basic_state_pension, new_state_pension, additional_state_pension
+
+
+def components_redefined(person, period) -> bool:
+    """Whether a reform redefines (``redefines``) or abolishes a component."""
+    return any(
+        _abolished(person.simulation, variable_class.__name__, period)
+        or redefines(person, variable_class, period)
+        for variable_class in _component_classes()
+    )
 
 
 def _abolished(simulation, name, period) -> bool:
@@ -310,7 +381,8 @@ def _uprating(parameters, period, data_year):
     if period == period_(data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
-    return september_cpi(period) / september_cpi(data_year)
+    name = "gov.economic_assumptions.indices.september_cpi_uprating"
+    return _known(september_cpi, name, period) / _known(september_cpi, name, data_year)
 
 
 def _cap_component(person, period, parameters, report, component):
@@ -337,10 +409,8 @@ def _cap_component(person, period, parameters, report, component):
     has_type = pension_type == types[kind]
     if not has_type.any():
         return np.zeros(len(weekly))
-    share = _cap_share(
-        weekly, getattr(current_law_state_pension(), leaf).amount(data_year)
-    )
-    rate = getattr(parameters.gov.dwp.state_pension, leaf).amount(period)
+    share = _cap_share(weekly, _full_rate(current_law_state_pension(), leaf, data_year))
+    rate = _full_rate(parameters.gov.dwp.state_pension, leaf, period)
     return np.where(has_type, share * rate, 0) * WEEKS_IN_YEAR
 
 
@@ -371,7 +441,7 @@ def data_year_cap_split(person, period) -> Tuple[np.ndarray, np.ndarray]:
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = getattr(rates, leaf).amount(data_year)
+            rate = _full_rate(rates, leaf, data_year)
             share = np.where(has_type, _cap_share(weekly, rate), share)
     cap = rate_by_type(pension_type, rates, data_year)
     return share, np.maximum(weekly - cap, 0)
@@ -463,7 +533,7 @@ def _split_component(person, period, parameters, report, share, addon, component
     has_type = pension_type == types[kind]
     if not has_type.any():
         return np.zeros(len(weekly))
-    rate = getattr(parameters.gov.dwp.state_pension, leaf).amount(period)
+    rate = _full_rate(parameters.gov.dwp.state_pension, leaf, period)
     return np.where(has_type, share * rate, 0) * WEEKS_IN_YEAR
 
 
@@ -777,6 +847,120 @@ def state_pension_split_applies(person, period, *, applies=None) -> np.ndarray:
     if split is None:
         return np.zeros(person.count, dtype=bool)
     return split[2]
+
+
+def overlap_cap_split(person, period):
+    """Whose overlap uses the cap split in place of the components, and the cap
+    split's three components for them (None if there is nobody).
+
+    They are the people whose components a supplied split gives. After a reload
+    of an export with calculated values the components are supplied, which sets
+    the split aside, and the exported ``state_pension_uses_split`` says who had
+    them from it. That holds for a person only while the components are still
+    what the split gives under the current policy. Once someone has replaced
+    one, or a reform gives another amount, the components decide, as they do for
+    any supplied component.
+    """
+    assessed = person("state_pension_use_assessed_category_d", period)
+    nobody = np.zeros_like(assessed), None
+    if np.all(assessed):
+        return nobody
+    simulation = person.simulation
+    exported = reads_nonderived_value(
+        simulation.get_holder(USES_SPLIT), period, simulation.branch_name
+    )
+    if not exported or components_follow_formulas(person, period):
+        uses = state_pension_split_applies(person, period, applies=~assessed)
+        if not uses.any():
+            return nobody
+        parameters = simulation.tax_benefit_system.parameters
+        return uses, state_pension_cap_components(person, period, parameters)
+
+    waiting = person(USES_SPLIT, period) & ~assessed
+    if not waiting.any() or components_redefined(person, period):
+        return nobody
+    uses = np.zeros_like(waiting)
+    cap = [np.zeros(person.count, dtype=np.float32) for _ in COMPONENTS]
+    for year in _split_years(person, period):
+        try:
+            same, amounts = _components_match_split(person, period, year)
+        except Exception:
+            # With components supplied, nothing needs the split. So an input that
+            # is no longer valid, or a year that the model lacks parameters for,
+            # is no error here: the split just can't confirm the components.
+            continue
+        same = same & waiting
+        cap = [np.where(same, new, old) for new, old in zip(amounts, cap)]
+        uses, waiting = uses | same, waiting & ~same
+        if not waiting.any():
+            break
+    return (uses, tuple(cap)) if uses.any() else nobody
+
+
+def _split_years(person, period) -> list:
+    """The years whose supplied split can lie behind exported components.
+
+    That is the data year. But a simulation loaded from a dictionary takes the
+    dictionary's earliest year as the data year, which can be before the year
+    that the split and the report were supplied for.
+    """
+    data_year = state_pension_data_year(person, period)
+    known = getattr(person.simulation.dataset, "datasets", None) or ()
+    others = [
+        year
+        for year in sorted(known)
+        if year != data_year
+        and supplied_split_input(person, SPLIT_TYPE, period_(year)) is not None
+    ]
+    return [data_year, *others]
+
+
+def _components_match_split(person, period, year):
+    """Whether each person's components are the ones that the split supplied for
+    ``year`` gives under the current policy, and the cap split's components.
+
+    The model works them out on a copy without the stored components and without
+    what the split rests on. The stored values of the latter have to agree with
+    the copy's too: a new report, age or State Pension age leaves the exported
+    components as they were, and they are then no longer the split's.
+    """
+    simulation = person.simulation
+    copied = simulation.clone(clone_tax_benefit_system=False)
+    # Formulas read each other's values undecoded, which core knows from the
+    # calculations in progress.
+    copied.tracer = simulation.tracer
+    copied.__dict__.pop("_state_pension_split_decisions", None)
+    if year != state_pension_data_year(person, period):
+        dataset = copied.dataset = copy.copy(simulation.dataset)
+        dataset.datasets = {
+            when: data for when, data in dataset.datasets.items() if when >= year
+        }
+    for name in (*COMPONENTS, USES_SPLIT, *SPLIT_GROUNDS):
+        copied.delete_arrays(name)
+    people = copied.persons
+    data_period = period_(year)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", StatePensionSplitIgnoredWarning)
+        same = np.array(people(USES_SPLIT, period))
+    compared = [(name, period) for name in COMPONENTS]
+    compared += [(name, data_period) for name in SPLIT_GROUNDS]
+    compared += [(name, period) for name in SPLIT_GROUNDS[1:]]
+    for name, when in compared:
+        same &= _same_amount(person(name, when), people(name, when))
+    parameters = simulation.tax_benefit_system.parameters
+    return same, state_pension_cap_components(people, period, parameters)
+
+
+def _same_amount(held, worked_out) -> np.ndarray:
+    """Whether two stored values are within ``SAME_AMOUNT``, allowing for the
+    32-bit step that a difference of exactly a penny can be out by."""
+    held, worked_out = (
+        np.asarray(values).astype(np.float32) for values in (held, worked_out)
+    )
+    with np.errstate(all="ignore"):
+        step = np.spacing(np.maximum(np.abs(held), np.abs(worked_out)))
+        gap = np.abs(held.astype(float) - worked_out.astype(float))
+        return gap <= SAME_AMOUNT + step
 
 
 def state_pension_component(person, period, parameters, component, *, applies=None):
