@@ -38,9 +38,10 @@ class housing_costs_minimum_guarantee_addition(Variable):
         rounded_costs = weekly_cost_pence * WEEKS_IN_YEAR / 100
         person = benunit.members
         partners = person("is_claimant_or_partner", period)
+        limits = parameters(period).gov.dwp.housing_benefit.non_dep_deduction
         other_family = ~benunit.project(costs > 0)
         non_dep = (
-            (person("age", period) >= 18)
+            (person("age", period) >= limits.age_threshold)
             & other_family
             & ~commercial_payer_to_householder(person, period)
         )
@@ -63,7 +64,9 @@ class housing_costs_minimum_guarantee_addition(Variable):
                 np.zeros(benunit.count),
             )
             amounts = (
-                _deductions(branch.populations["benunit"], period, partners, scale)
+                _deductions(
+                    branch.populations["benunit"], period, partners, scale, limits
+                )
                 * non_dep
             )
         # Paragraph 14(3)-(5): one higher amount per couple. Apportion each
@@ -79,7 +82,7 @@ class housing_costs_minimum_guarantee_addition(Variable):
         return where(exempt, rounded_costs, max_(0, rounded_costs - deduction))
 
 
-def _deductions(benunit, period, partners, scale):
+def _deductions(benunit, period, partners, scale, limits):
     person = benunit.members
     support = person("income_support_reported", period)
     jsa = person("jsa_income_reported", period)
@@ -96,7 +99,7 @@ def _deductions(benunit, period, partners, scale):
         | person("is_on_income_support", period)
         | person("is_on_income_based_jsa", period)
     )
-    exempt_under_25 = (
+    exempt_under_limit = (
         on_support_or_jsa
         | (
             ((esa > 0) | person("is_on_income_related_esa", period))
@@ -109,7 +112,10 @@ def _deductions(benunit, period, partners, scale):
         | person("is_on_pension_credit", period)
         | person("is_in_full_time_education", period)
         | person("in_HE", period)
-        | ((person("age", period) < 25) & exempt_under_25)
+        | (
+            (person("age", period) < limits.income_related_benefit_age_limit)
+            & exempt_under_limit
+        )
     )
     # Paragraphs 2 and 14(1)-(4), (8). Statutory pay is cash income.
     gross = (
@@ -134,6 +140,8 @@ def _deductions(benunit, period, partners, scale):
         child + award * couple_uc
     )
     gross = gross + uc_claimant * benunit.project(award * ~couple_uc)
-    working = (person("weekly_hours", period) >= 16) & ~on_support_or_jsa
+    working = (
+        person("weekly_hours", period) >= limits.remunerative_work_hours
+    ) & ~on_support_or_jsa
     weekly = where(working, where(partners, joint, gross) / WEEKS_IN_YEAR, 0)
     return where(exempt, 0, scale.calc(max_(0, weekly)) * WEEKS_IN_YEAR)

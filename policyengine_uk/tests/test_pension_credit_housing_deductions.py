@@ -116,3 +116,25 @@ def test_fractional_weekly_cost():
     sim = home({"age": 45})
     sim.set_input("pension_credit_eligible_housing_costs", 2026, [7801, 0])
     assert addition(sim)[0] == pytest.approx(150.02 - 20.40)
+
+
+@pytest.mark.parametrize(
+    "name,value,age,hours,expected",
+    [
+        ("age_threshold", 21, 20, 16, 0),
+        ("remunerative_work_hours", 20, 45, 18, 20.40),
+        ("income_related_benefit_age_limit", 27, 26, 0, 0),
+    ],
+)
+def test_shared_limits(name, value, age, hours, expected):
+    sim = home(
+        {
+            "age": age,
+            "weekly_hours": hours,
+            "employment_income": 250 * 52 if hours else 0,
+            "universal_credit_reported": 0 if hours else 520,
+        }
+    )
+    limits = sim.tax_benefit_system.parameters.gov.dwp.housing_benefit.non_dep_deduction
+    getattr(limits, name).update(period="2026", value=value)
+    assert addition(sim)[0] == pytest.approx(150 - expected)
