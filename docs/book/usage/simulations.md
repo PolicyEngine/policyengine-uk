@@ -234,35 +234,42 @@ One extra bedroom reduces the eligible social rent by 14%. Two or more
 reduce it by 25%. Gross rent stays on the household. Both benefits subtract
 non-dependant contributions after this calculation.
 
-The model uses `LHA_allowed_bedrooms` for Universal Credit and
-`housing_benefit_LHA_allowed_bedrooms` for Housing Benefit without the
-private four-bedroom limit. Where separate families share the tenancy,
-[Housing Benefit](https://www.legislation.gov.uk/uksi/2006/213/regulation/B13)
-counts everyone in the dwelling before dividing the reduced rent.
+Universal Credit uses `LHA_allowed_bedrooms`. Neither benefit applies the
+private four-bedroom limit. [Housing Benefit](https://www.legislation.gov.uk/uksi/2006/213/regulation/B13)
+counts everyone living in the dwelling, including adult joint tenants in
+the same family. For each claim, it leaves out children and young people
+[placed with that claimant or partner](https://www.legislation.gov.uk/uksi/2006/213/regulation/21)
+for adoption or fostering. Other joint tenants count those children.
+Housing Benefit applies the percentage before dividing the rent.
 [Universal Credit](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35)
 divides the unreduced rent when a person outside the listed family is liable.
+Where families enter separate `personal_rent` or `benunit_rent` amounts
+without joint liability, neither benefit makes a cut because the number of
+rooms each family rents is unknown.
 
 Supply `is_shared_ownership_tenancy` or `meets_sanctuary_scheme_exemption`
 on the benefit unit where applicable. Housing Benefit also exempts a claim
-if either partner has reached Pension Credit age. The model treats mobile
-accommodation as site or mooring charges and uses the combined
+if either partner has reached Pension Credit age. Only Housing Benefit
+exempts a council mobile home pitch or houseboat mooring. The model treats
+mobile accommodation as site or mooring charges. It uses the combined
 `in_specified_or_temporary_accommodation` flag as a proxy for exempt housing.
+Universal Credit excludes those accommodation costs altogether.
 It cannot distinguish all supported accommodation arrangements.
 
 For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
 enter the family's annualised `housing_benefit_protected_social_rent` while
-protection applies. This can preserve a higher rent after a linked person's
-death for up to 12 months or at the start of a claim for up to 13 weeks.
+protection applies, even if no bedroom is spare. This can preserve a higher
+rent after a linked person's death for up to 12 months or at the start of a
+claim for up to 13 weeks.
 The model does not infer the protected period or split a year at its end.
 
-Northern Ireland awards include the assumed effect of statutory supplementary
-payments. The model keeps unreduced support where compensation applies,
-assuming no disqualifying move. It applies the Housing Benefit reduction
-during the [statutory gap](https://www.legislation.gov.uk/nia/2022/22/section/2)
-and the Universal Credit reduction before the
-[2025 supplement](https://www.legislation.gov.uk/nisr/2025/58/made).
-Annual scenarios use the rules on 30 April. Scottish Discretionary Housing
-Payments are outside this calculation.
+The model leaves Northern Ireland rent unreduced in every year to represent
+[compensation under budget powers](https://www.legislation.gov.uk/nia/2022/22/notes/division/2)
+and [supplementary payments](https://www.legislation.gov.uk/nisr/2025/58/made).
+It does not check whether a positive award remains after the cut.
+Annual scenarios use the rules on 30 April. In Scotland, Discretionary
+Housing Payments make up the loss from the reduction. The model omits
+these payments, so simulated losses can exceed what tenants lose in practice.
 
 ## Simulating policy scenarios
 
