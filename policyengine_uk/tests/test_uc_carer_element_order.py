@@ -437,7 +437,9 @@ def test_apprentice_family_head_earns_enough_without_allowance():
     for result in in_every_order(people, variables, family=SAME_PERSON):
         assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
         assert holders(result) == ["second"]
-        assert result[HOURS] == pytest.approx(AGED_3, abs=0.02)
+        # Targeted hours in the first term, universal hours in the next two.
+        extra = 15 * 38 * (8.90 + 2 * 6.61) / 3
+        assert result[HOURS] == pytest.approx(extra, abs=0.02)
         assert result["universal_credit"] == pytest.approx(19_491.40, abs=0.02)
 
 
