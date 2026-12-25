@@ -153,8 +153,8 @@ def test_an_export_after_adoption_reloads_to_the_donors_results():
     # The report of £5,967 is £114.75 a week. The full new State Pension rose
     # from £203.85 a week in 2023-24 to £221.20 in 2024-25 (SI 2023/316 and
     # SI 2024/242), so he gets £114.75 / £203.85 x £221.20 x 52 in 2024-25.
-    # His £1,000 of interest grows by the OBR's forecast of savings income per
-    # person, the donor's rule, and not by GDP per head.
+    # His £1,000 of interest grows by the model’s OBR savings-income growth
+    # rate for 2024 (33.66% per person), following the donor’s rule.
     donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
     recipient = pensioner(2, GDP_PER_HEAD)
     recipient.build_from_populations(donor.populations)
