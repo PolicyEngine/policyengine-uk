@@ -1,0 +1,187 @@
+"""Universal Credit's lower taper and higher work allowances from 24 November 2021.
+
+SI 2021/1283 regs 1 to 3, and SR 2021/302 in Northern Ireland: for an
+assessment period that ends on or after 24 November 2021 the taper is 55%, not
+63%, and the monthly work allowances are 335 and 557, not 293 and 515. Of the
+twelve periods that run from the 6th to the 5th and end in 2021-22, seven end
+before that day and five on or after it.
+
+By hand for a lone parent whose net earnings are 1,200 a month, with a housing
+costs element: 0.63 x (1,200 - 293) = 571.41 and 0.55 x (1,200 - 335) =
+475.75, so 7 x 571.41 + 5 x 475.75 = 6,378.62 for the year. With 63% all year
+it would be 6,856.92.
+"""
+
+import numpy as np
+import pytest
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
+
+from policyengine_uk import Simulation
+
+REGIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
+MEANS_TEST = "gov.dwp.universal_credit.means_test."
+# Monthly (allowance with housing, without, taper) by year, reg. 22.
+RULES = {
+    2017: (192, 397, 0.63),
+    2020: (292, 512, 0.63),
+    2022: (344, 573, 0.55),
+    2025: (411, 684, 0.55),
+}
+
+
+def reduction(year, net, eligible, housing):
+    """The taper's yearly reduction for net earnings of ``net`` a month."""
+
+    def month(rules):
+        lower, higher, taper = rules
+        allowance = (lower if housing else higher) if eligible else 0
+        return max(net - allowance, 0) * taper
+
+    if year == 2021:
+        return 7 * month((293, 515, 0.63)) + 5 * month((335, 557, 0.55))
+    return 12 * month(RULES[year])
+
+
+def simulate(families, year, reform=None):
+    """Each family is (net monthly earnings, adults, children, rent, region)."""
+    people, benunits, households = {}, {}, {}
+    for i, (net, adults, children, rent, region) in enumerate(families):
+        members = [f"a{i}_{j}" for j in range(adults)]
+        for name in members:
+            people[name] = {"age": {year: 40}}
+        for j in range(children):
+            people[f"c{i}_{j}"] = {"age": {year: 6 + j}}
+            members.append(f"c{i}_{j}")
+        # A second family in the home, with no claim, changes nothing.
+        people[f"o{i}"] = {"age": {year: 19}, "employment_income": {year: 9_000}}
+        benunits[f"b{i}"] = {
+            "members": members,
+            "would_claim_uc": {year: True},
+            "uc_earned_income_before_work_allowance": {year: net * 12},
+        }
+        benunits[f"o_unit{i}"] = {
+            "members": [f"o{i}"],
+            "would_claim_uc": {year: False},
+        }
+        households[f"h{i}"] = {
+            "members": [*members, f"o{i}"],
+            "region": {year: region},
+            "tenure_type": {year: "RENT_FROM_COUNCIL"},
+            "rent": {year: rent},
+        }
+    situation = {"people": people, "benunits": benunits, "households": households}
+    return Simulation(situation=situation, reform=reform)
+
+
+def reductions(simulation, year):
+    return simulation.calculate("uc_income_reduction", year)[::2]
+
+
+def test_a_lone_parent_in_2021_22():
+    families = [(1_200, 1, 1, 12_000, region) for region in REGIONS]
+    simulation = simulate(families, 2021)
+    np.testing.assert_allclose(reductions(simulation, 2021), 6_378.62, atol=0.01)
+    np.testing.assert_allclose(
+        simulation.calculate("uc_work_allowance", 2021)[::2], 7 * 293 + 5 * 335
+    )
+
+
+@pytest.mark.parametrize("year", [2017, 2020, 2021, 2022, 2025])
+@pytest.mark.parametrize("rent", [0, 30_000])
+def test_around_each_allowance(year, rent):
+    """Zero, each limit exactly, a penny over it, between and well above."""
+    nets = [0, 293, 293.01, 314, 335, 335.01, 515, 536, 557, 557.01, 900]
+    families = [
+        (net, adults, children, rent, "WALES")
+        for net in nets
+        for adults, children in [(1, 0), (1, 2), (2, 0), (2, 2)]
+    ]
+    simulation = simulate(families, year)
+    maximum = simulation.calculate("uc_maximum_amount", year)[::2]
+    expected = [
+        reduction(year, net, children > 0, rent > 0)
+        for net, _, children, _, _ in families
+    ]
+    np.testing.assert_allclose(
+        reductions(simulation, year), np.minimum(expected, maximum), atol=0.02
+    )
+
+
+@settings(
+    max_examples=8,
+    deadline=None,
+    derandomize=True,
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
+)
+@given(
+    families=st.lists(
+        st.tuples(
+            st.integers(0, 300_000).map(lambda pence: pence / 100),
+            st.integers(1, 2),
+            st.integers(0, 3),
+            st.sampled_from([0, 6_000, 20_000]),
+            st.sampled_from(REGIONS),
+        ),
+        min_size=20,
+        max_size=40,
+    ),
+    year=st.sampled_from([2020, 2021, 2021, 2022]),
+)
+def test_drawn_families(families, year):
+    simulation = simulate(families, year)
+    maximum = simulation.calculate("uc_maximum_amount", year)[::2]
+    housing = simulation.calculate("uc_housing_costs_element", year)[::2] > 0
+    expected = [
+        reduction(year, net, children > 0, has_housing)
+        for (net, _, children, _, _), has_housing in zip(families, housing)
+    ]
+    np.testing.assert_allclose(
+        reductions(simulation, year), np.minimum(expected, maximum), atol=0.02
+    )
+
+
+def test_a_reform_of_the_year_applies_all_year():
+    families = [(1_200, 1, 1, 12_000, "LONDON")]
+    whole_year = {
+        MEANS_TEST + "reduction_rate": {"2021": 0.4},
+        MEANS_TEST + "work_allowance.with_housing": {"2021": 200},
+    }
+    reformed = reductions(simulate(families, 2021, whole_year), 2021)
+    assert reformed[0] == pytest.approx(12 * 0.4 * 1_000, abs=0.02)
+    # 63% kept to the end of the year, as if the taper had not been cut.
+    kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
+    held = reductions(simulate(families, 2021, kept), 2021)
+    assert held[0] == pytest.approx(0.63 * (7 * 907 + 5 * 865), abs=0.02)
+
+
+def test_earnings_entered_for_people():
+    """20,000 of pay leaves 17,262.16 after tax and National Insurance."""
+    year = 2021
+    simulation = Simulation(
+        situation={
+            "people": {
+                "parent": {"age": {year: 35}, "employment_income": {year: 20_000}},
+                "child": {"age": {year: 5}},
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "would_claim_uc": {year: True},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["parent", "child"],
+                    "region": {year: "SOUTH_EAST"},
+                    "tenure_type": {year: "RENT_FROM_COUNCIL"},
+                    "rent": {year: 6_000},
+                }
+            },
+        }
+    )
+    net = 17_262.16 / 12
+    expected = 7 * 0.63 * (net - 293) + 5 * 0.55 * (net - 335)
+    assert expected == pytest.approx(8_086.38, abs=0.01)
+    paid = simulation.calculate("uc_income_reduction", year)[0]
+    assert paid == pytest.approx(expected, abs=0.02)
