@@ -262,14 +262,17 @@ def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
         # £13,000, whose cut allowance of £11,310 leaves all £600 saving 20%.
         worker(13_000),
         worker(11_000),
+        # Still taxed after the relief: £12,000 leaves £138 of tax with the cut
+        # allowance. £38,270 x 20% = £7,654, less £7,540 - £138.
+        worker(50_270, 38_270),
     ]
     people = [p for one in contributors for p in (one, worker(30_000, 0))]
-    couples = [[f"person_{i}", f"person_{i + 1}"] for i in range(0, 10, 2)]
+    couples = [[f"person_{i}", f"person_{i + 1}"] for i in range(0, 12, 2)]
     simulation = simulate(2025, people, benunits=couples, households=couples)
     elects = simulation.calculate("makes_marriage_allowance_election", 2025)
     payment = simulation.calculate(PAYMENT, 2025)
     assert elects[:6:2].all()
-    np.testing.assert_allclose(payment[::2], [514, 1_460, 0, 0, 120], atol=0.02)
+    np.testing.assert_allclose(payment[::2], [514, 1_460, 0, 0, 120, 252], atol=0.02)
     np.testing.assert_allclose(payment[1::2], 0)
 
 

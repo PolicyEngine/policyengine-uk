@@ -321,6 +321,8 @@ class low_earners_pension_payment(Variable):
             # Net pay can also end the higher rate limits that a person's own
             # relief at source gives them.
             | (person("pension_contributions_relief", period) > contributions)
+            # Without the relief, someone who gave up allowance could have kept it.
+            | (person("marriage_allowance_relinquished", period) > 0)
         )
         if not may_be_paid.any():
             return nil
