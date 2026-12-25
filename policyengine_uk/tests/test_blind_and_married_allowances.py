@@ -431,15 +431,16 @@ CLAIM = "married_couples_allowance_from_claim"
         (68_999.98, 0, 30_000, None),
         (68_999.99, 0, 30_000, None),
         (75_000, 0, 30_000, None),
-        # Profits count as earnings too, so more is relieved. With profits of a
-        # penny the limit is 68,999.98.
-        (68_999.97, 0.01, 30_000, "wife"),
-        (68_999.98, 0.01, 30_000, None),
-        (68_999.99, 0.01, 30_000, None),
-        # Profits of 500 are far from the limit: she has 500.01 - 0.01 more.
-        (68_999.98, 500, 29_500.01, None),
-        (68_999.98, 500, 29_500.02, "wife"),
-        (68_999.98, 500, 29_500, "husband"),
+        # Profits count as earnings too, so more is relieved. The trading
+        # allowance covers profits only up to 1,000, so with 1,000.01 the limit
+        # is 69,999.98.
+        (69_999.97, 1_000.01, 30_000, "wife"),
+        (69_999.98, 1_000.01, 30_000, None),
+        (69_999.99, 1_000.01, 30_000, None),
+        # With 1,500 she has 70,499.97 - 69,999.98 = 499.99 more.
+        (69_999.98, 1_500, 29_500.01, None),
+        (69_999.98, 1_500, 29_500.02, "wife"),
+        (69_999.98, 1_500, 29_500, "husband"),
     ],
 )
 def test_a_contribution_above_earnings_is_relieved_up_to_earnings(
@@ -461,6 +462,37 @@ def test_a_contribution_above_earnings_is_relieved_up_to_earnings(
     np.testing.assert_allclose(got, expected, atol=0.01)
 
 
+@pytest.mark.parametrize(
+    "pay, loss, his_pension, recipient",
+    [
+        # Pay less expenses of 1,000.05, so 48,999.97. The loss comes off as far
+        # as there is income (ITA 2007 s. 25(4)).
+        (50_000.02, 48_999.96, 0, "wife"),
+        (50_000.02, 48_999.96, 0.01, None),
+        (50_000.02, 48_999.97, 0, None),
+        (50_000.02, 48_999.98, 0, None),
+        (50_000.02, 48_999.98, 0.01, "husband"),
+        # No more than 50,000 comes off (s. 24A): 61,000.05 - 1,000.05 - 50,000.
+        (61_000.05, 50_000, 10_000, None),
+        (61_000.05, 50_000.01, 10_000, None),
+        (61_000.05, 49_999.99, 10_000, "wife"),
+    ],
+)
+def test_a_trading_loss_next_to_its_limits(pay, loss, his_pension, recipient):
+    simulation = couple_with(
+        2026,
+        {
+            "employment_income": pay,
+            "employment_expenses": 1_000.05,
+            "trading_loss": loss,
+        },
+        {"private_pension_income": his_pension},
+    )
+    got = simulation.calculate(CLAIM, 2026)
+    expected = [11_700 if name == recipient else 0 for name in ("husband", "wife")]
+    np.testing.assert_allclose(got, expected, atol=0.01)
+
+
 def test_drawn_contributions_near_earnings():
     """400 wives whose contribution is within two pence of their earnings, with
     and without profits and contributions relieved at source, in exact pence."""
@@ -470,7 +502,8 @@ def test_drawn_contributions_near_earnings():
     for number in range(400):
         pay = int(rng.integers(100_000, 9_000_000))
         expenses = int(rng.integers(0, 50_000)) * int(rng.integers(0, 2))
-        profit = int(rng.integers(1, 100_000)) * int(rng.integers(0, 2))
+        # Above 1,000, so that the trading allowance does not cover them.
+        profit = int(rng.integers(100_001, 300_000)) * int(rng.integers(0, 2))
         at_source = int(rng.integers(0, 200_000)) * int(rng.integers(0, 2))
         earnings = pay - expenses + profit
         contribution = max(0, earnings + int(rng.integers(-2, 3)))
@@ -527,14 +560,14 @@ def test_a_claim_beside_an_entered_marriage_allowance_is_refused(
     """ITA 2007 s. 55B(2)(d): no Marriage Allowance for a couple that claims
     Married Couple's Allowance."""
     entered = {name: amount}
-    simulation = couple_with(
-        2026,
-        entered if person == "wife" else {},
-        entered if person == "husband" else {},
-        married_couples_allowance_goes_to_husband=older_rules,
-    )
+    # Building the simulation can already work out the allowance.
     with pytest.raises(ValueError, match=f"claims_married_couples_allowance.*{name}"):
-        simulation.calculate("income_tax", 2026)
+        couple_with(
+            2026,
+            entered if person == "wife" else {},
+            entered if person == "husband" else {},
+            married_couples_allowance_goes_to_husband=older_rules,
+        ).calculate("income_tax", 2026)
 
 
 def test_entries_of_no_marriage_allowance_stand_beside_a_claim():

@@ -23,7 +23,10 @@ eyesight is essential. Enter a claim only for someone who meets this.
 
 One spouse or civil partner must have been born before 6 April 1935. In 2026–27
 the allowance is £11,700. It falls by half of the adjusted net income above
-£39,200, but not below £4,530. Tax falls by 10% of what is left.
+£39,200, but not below £4,530. Tax falls by 10% of what is left, or by the tax
+that remains after earlier tax reductions if that is less. A couple can transfer
+relief that one spouse has no tax to use against. The model does not work that
+out: see [below](#not-worked-out).
 
 For a household entered by hand, the model takes a whole age as half a year past
 a birthday on 6 October. So from ages alone, one of the couple must be 92 or older
@@ -35,7 +38,9 @@ born before 6 April 1935: enter their `date_of_birth`.
   newer rules, the one with the higher net income gets it ([s. 46][s46]). Set
   `married_couples_allowance_goes_to_husband` to false.
 - A civil partnership that a marriage from before that date was converted into
-  keeps the older rules ([s. 45(2A)][s45]). Leave the input true.
+  keeps the older rules, unless the couple has elected for the newer rules
+  ([s. 45(2A)][s45]). Leave the input true, or set it to false for a couple that
+  has made that election.
 - Under the newer rules, a couple with the same net income gets nothing until
   both sign an election that names one of them. Enter the amount for that person.
 
@@ -61,7 +66,12 @@ If one spouse is 20 or more years younger than the other, set
 for a son or daughter.
 
 A couple that claims Married Couple's Allowance cannot also use Marriage
-Allowance, even if the claim gives nothing ([s. 55B(2)(d)][s55B]).
+Allowance, even if the claim gives nothing ([s. 55B(2)(d)][s55B]). The model
+makes no Marriage Allowance election for such a couple, and gives an error if one
+is entered beside the claim, in `makes_marriage_allowance_election`,
+`marriage_allowance_relinquished`, `marriage_allowance` or
+`marriage_allowance_tax_reduction`. It does not check an amount typed into
+`married_couples_allowance`: beside an entered election, both count.
 
 ## Claims and years
 
@@ -93,9 +103,10 @@ people with income above £35,000.
 
 ## Not worked out
 
-The model does not work out transfers of either allowance between spouses, or the
-smaller Married Couple's Allowance in the year of a marriage. Enter the amounts
-by hand. It does not check residence.
+The model does not work out transfers of either allowance between spouses,
+including relief that one has no tax to use against, or the smaller Married
+Couple's Allowance in the year of a marriage. Enter the amounts by hand. It does
+not check residence.
 
 From 2027–28 the amounts are projected with the model's forecast of September
 CPI, rounded up each year as [s. 57][s57] says.

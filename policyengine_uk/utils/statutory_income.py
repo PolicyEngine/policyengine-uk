@@ -72,8 +72,7 @@ def _pence(person, period, income_tax, name):
     if is_supplied_input(person, name, period, held):
         return _stands_for(held)
     if name == "trade_loss_relief_against_general_income":
-        sources = ("trading_loss", "net_income_before_trade_loss_relief")
-        return _relief_pence(person, period, income_tax, held, sources)
+        return _trade_loss_relief_pence(person, period, income_tax, held)
     plus, minus, floored, after = _parts(person, period, income_tax, name)
     if not (plus or minus):
         return _stands_for(held)
@@ -98,16 +97,77 @@ def _pence(person, period, income_tax, name):
     return np.where(is_the_sum, total, _stands_for(held))
 
 
-def _relief_pence(person, period, income_tax, relief, sources):
-    """A relief in pence: that of the first of ``sources`` it is all of."""
+# The model works a relief out from sums of up to this many stored amounts.
+RELIEF_PARTS = 8
+
+
+def _where_near(held, worked_out, *sums):
+    """``worked_out`` where the model's own rounding explains how far ``held``
+    is from it, and otherwise the pence ``held`` stands for. It is further out
+    where another limit applies, or a reform has replaced the formula."""
+    size = sum(np.abs(amount).max(axis=0) for amount in sums) / 100
+    room = 100 * RELIEF_PARTS * np.spacing(np.float32(size))
+    held_pence = np.asarray(held, dtype=np.float64) * 100
+    near = (worked_out[0] - room <= held_pence) & (held_pence <= worked_out[1] + room)
+    return np.where(near, worked_out, _stands_for(held))
+
+
+def _trade_loss_relief_pence(person, period, income_tax, held):
+    """The loss, or the income there is to take it off if that is less.
+
+    The limit on Income Tax reliefs (s. 24A) can hold it lower."""
+    loss = _pence(person, period, income_tax, "trading_loss")
+    loss = loss * ~person("uses_trading_allowance", period)
+    income = _pence(person, period, income_tax, "net_income_before_trade_loss_relief")
+    relief = np.minimum(loss, np.maximum(0, income))
+    limit = _stands_for(person("income_tax_relief_cap", period))
+    below_limit = relief[1] <= limit[0]
+    return np.where(
+        below_limit, _where_near(held, relief, loss, income), _stands_for(held)
+    )
+
+
+def _pension_relief_pence(person, period, hmrc, held, contributions, at_source):
+    """Pension relief in pence: the contributions, up to relevant UK earnings.
+
+    Earnings and profits are added in pence before the lower of the two is
+    taken (FA 2004 s. 190), as ``pension_contributions_relief_amount`` does
+    with stored amounts. A contribution within a penny or two of earnings can
+    be stored closer to either than it is."""
+    income_tax = hmrc.income_tax
+
+    def pence(name):
+        return _pence(person, period, income_tax, name)
+
+    paid = pence(contributions)
+    pay = pence("taxable_employment_income")
+    trade = pence("self_employment_income")
+    profits = trade
+    for deduction in income_tax.bases.taxable_self_employment_income_deductions:
+        # Losses brought forward do not reduce relevant UK earnings.
+        if deduction != "loss_relief":
+            profits = _less(profits, pence(deduction))
+    earnings = pay + np.maximum(0, profits)
+    basic_amount = whole_pence(income_tax.reliefs.pension_contribution.basic_amount)
+    # Only relief at source can go above earnings (s. 191(7)).
+    increase = np.minimum(np.maximum(0, basic_amount - earnings), at_source)
+    limit = earnings + increase
+    age_limit = hmrc.pensions.pension_contributions_relief_age_limit
+    relief = np.minimum(paid, limit) * (person("age", period) < age_limit)
+    return _where_near(held, relief, paid, pay, trade)
+
+
+def _entered_relief_pence(person, period, income_tax, relief, sources):
+    """A relief the model takes from an entered total or part of it, in pence:
+    the least of the ``sources`` it is all of."""
     relief = np.asarray(relief, dtype=np.float32)
-    pence = _stands_for(relief)
-    for source in reversed(sources):
+    pence = np.full((2, person.count), np.inf)
+    for source in sources:
         whole = relief == np.asarray(person(source, period), dtype=np.float32)
         if whole.any():
             amount = _pence(person, period, income_tax, source)
-            pence = np.where(whole, amount, pence)
-    return pence
+            pence = np.where(whole, np.minimum(pence, amount), pence)
+    return np.where(np.isfinite(pence), pence, _stands_for(relief))
 
 
 def _gross_gift_pence(person, period, income_tax):
@@ -125,7 +185,8 @@ def statutory_income_pence(person, period, parameters):
     An entered ``net_income`` is before pension and Step 2 reliefs, as in the
     rest of the model. An entered ``adjusted_net_income`` is the amount in
     s. 58, so nothing is taken off it again."""
-    income_tax = parameters(period).gov.hmrc.income_tax
+    hmrc = parameters(period).gov.hmrc
+    income_tax = hmrc.income_tax
 
     def pence(name):
         return _pence(person, period, income_tax, name)
@@ -135,23 +196,35 @@ def statutory_income_pence(person, period, parameters):
 
     gross_gift = _gross_gift_pence(person, period, income_tax)
     held_relief = person("pension_contributions_relief", period)
-    if is_supplied_input(person, "pension_contributions_relief", period, held_relief):
+    held_employee_relief = employee_pension_relief(person, period, parameters)
+    total_is_entered = is_entered("pension_contributions_relief")
+    if total_is_entered:
         pension_relief = _stands_for(held_relief)
     else:
-        pension_relief = _relief_pence(
+        at_source = pence("personal_pension_contributions")
+        pension_relief = _pension_relief_pence(
+            person, period, hmrc, held_relief, "pension_contributions", at_source
+        )
+    if total_is_entered or is_entered("net_pay_pension_relief"):
+        sources = (
+            "pension_contributions_relief",
+            "net_pay_pension_relief",
+            "employee_pension_contributions",
+            "taxable_employment_income",
+        )
+        employee_relief = _entered_relief_pence(
+            person, period, income_tax, held_employee_relief, sources
+        )
+    else:
+        # Only relief at source has the basic amount.
+        employee_relief = _pension_relief_pence(
             person,
             period,
-            income_tax,
-            held_relief,
-            ("pension_contributions", "taxable_employment_income"),
+            hmrc,
+            held_employee_relief,
+            "employee_pension_contributions",
+            0,
         )
-    employee_relief = _relief_pence(
-        person,
-        period,
-        income_tax,
-        employee_pension_relief(person, period, parameters),
-        ("employee_pension_contributions", "taxable_employment_income"),
-    )
     # Relief at source, which s. 58 takes off but s. 23 does not.
     at_source = np.maximum(0, _less(pension_relief, employee_relief))
 

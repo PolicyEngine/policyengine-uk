@@ -2,6 +2,31 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.statutory_income import statutory_income_pence
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+MARRIAGE_ALLOWANCE_ENTRIES = (
+    "makes_marriage_allowance_election",
+    "marriage_allowance_relinquished",
+    "marriage_allowance",
+    "marriage_allowance_tax_reduction",
+)
+
+
+def refuse_entered_marriage_allowance(person, period, claims):
+    """A couple that claims Married Couple's Allowance cannot use Marriage
+    Allowance (ITA 2007 s. 55B(2)(d)). The model makes no election for it, but
+    an entered one is used as it stands, so the couple would get both."""
+    for name in MARRIAGE_ALLOWANCE_ENTRIES:
+        entered = person.simulation.get_array(name, period)
+        if entered is None or not is_supplied_input(person, name, period, entered):
+            continue
+        if (claims & person.benunit.any(entered > 0)).any():
+            raise ValueError(
+                "A couple with claims_married_couples_allowance also has an "
+                f"entry in {name}. A couple that claims Married Couple's "
+                "Allowance cannot use Marriage Allowance (Income Tax Act 2007 "
+                "s. 55B(2)(d)): leave out one of the two."
+            )
 
 
 class married_couples_allowance_from_claim(Variable):
@@ -37,6 +62,7 @@ class married_couples_allowance_from_claim(Variable):
         if not claims.any():
             # Nobody's income is needed.
             return person.empty_array()
+        refuse_entered_marriage_allowance(person, period, claims)
         p = parameters(period).gov.hmrc.income_tax.allowances.married_couples_allowance
         spouse = person("is_marriage_allowance_spouse", period)
         born_early_enough = birth_day(person, period) <= p.latest_birth_date

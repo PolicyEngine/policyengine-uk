@@ -18,7 +18,8 @@ class married_couples_allowance_goes_to_husband(Variable):
         "marriage, for a couple that has chosen the newer rules, and for a "
         "civil partnership, also one between a man and a woman (the only "
         "exception is a marriage from before that date converted into a civil "
-        "partnership, s. 45(2A)). It has no effect unless exactly one of the "
+        "partnership, s. 45(2A), if the couple has not chosen the newer "
+        "rules). It has no effect unless exactly one of the "
         "couple is a man. An entry counts only for its own tax year, like the "
         "claim: enter it for each year of a claim."
     )
