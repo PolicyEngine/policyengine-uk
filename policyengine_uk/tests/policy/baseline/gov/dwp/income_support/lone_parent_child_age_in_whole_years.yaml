@@ -1,0 +1,124 @@
+# Annual approximation retains five. Schedule 2, para 1, 2024: £90.50 x 52 = £4,706.
+- name: Merton lone parent with child aged 5
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        income_support_reported: 4706
+      child:
+        age: 5
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        local_authority: MERTON
+  output:
+    income_support_eligible: true
+    income_support: 4706
+
+- name: Merton lone parent with child aged 5 and six months
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        income_support_reported: 4706
+      child:
+        age: 5
+        months_since_last_birthday: 6
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        local_authority: MERTON
+  output:
+    income_support_eligible: true
+    income_support: 4706
+
+- name: Merton lone parent with child aged 5.5
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        income_support_reported: 4706
+      child:
+        age: 5.5
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        local_authority: MERTON
+  output:
+    income_support_eligible: true
+    income_support: 4706
+
+- name: Merton lone parent with child aged 5.99
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        income_support_reported: 4706
+      child:
+        age: 5.99
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        local_authority: MERTON
+  output:
+    income_support_eligible: true
+    income_support: 4706
+
+- name: Merton lone parent with child aged 6
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        income_support_reported: 4706
+      child:
+        age: 6
+    benunits:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        local_authority: MERTON
+  output:
+    income_support_eligible: false
+    income_support: 0
+
+- name: A reformed limit of 4.5 includes four completed years but excludes five
+  period: 2024
+  input:
+    gov.dwp.income_support.eligibility.lone_parent_youngest_child_age_limit: 4.5
+    people:
+      first_parent:
+        age: 45
+        income_support_reported: 4706
+      first_child:
+        age: 4.75
+      second_parent:
+        age: 45
+        income_support_reported: 4706
+      second_child:
+        age: 5
+    benunits:
+      first_family:
+        members: [first_parent, first_child]
+      second_family:
+        members: [second_parent, second_child]
+  output:
+    income_support_eligible: [true, false]
