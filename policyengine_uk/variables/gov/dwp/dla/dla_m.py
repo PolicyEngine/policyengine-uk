@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.disability_overlap import after_afip, replaced_by_pip
+from policyengine_uk.variables.gov.dwp.dla.dla_sc import dla_sc_before_overlap
 
 
 class dla_m(Variable):
@@ -32,4 +34,9 @@ class dla_m(Variable):
             )
             * WEEKS_IN_YEAR
         )
-        return where(person("uses_cdp", period), 0, annual)
+        care = dla_sc_before_overlap(person, period, parameters)
+        return where(
+            person("uses_cdp", period) | replaced_by_pip(person, period),
+            0,
+            after_afip(person, period, annual, care),
+        )

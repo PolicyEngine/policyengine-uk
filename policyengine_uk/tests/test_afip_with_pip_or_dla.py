@@ -1,0 +1,97 @@
+"""Annual awards for one person, using 2026-27 weekly rates."""
+
+import pytest
+
+from policyengine_uk import Simulation
+
+AFIP = "armed_forces_independence_payment"
+FULL = 194.60 * 52
+PIP = dict(pip_dl_category="ENHANCED", pip_m_category="ENHANCED")
+DLA = dict(dla_sc_category="HIGHER", dla_m_category="HIGHER")
+
+
+def payments(region="LONDON", age=40, **inputs):
+    sim = Simulation(
+        situation={
+            "people": {"p": {k: {2026: v} for k, v in dict(age=age, **inputs).items()}},
+            "benunits": {"b": {"members": ["p"]}},
+            "households": {"h": {"members": ["p"], "region": {2026: region}}},
+        }
+    )
+    return lambda name: sim.calculate(name, 2026)[0]
+
+
+def test_afip_and_pip_entered():
+    get = payments(**{AFIP: FULL}, **PIP)
+    assert get(AFIP) + get("pip") == pytest.approx(FULL)
+    assert get("pip_dl") == get("pip_m") == 0
+    assert not get("receives_enhanced_pip_dl")
+    assert get("is_uc_benefit_cap_exempt_specified_benefit")
+
+
+def test_pip_replaces_dla():
+    get = payments(**DLA, pip_m_category="STANDARD")
+    assert get("pip") == pytest.approx(30.30 * 52)
+    assert get("dla") == 0
+    assert not get("dla_sc_middle_plus")
+    assert not get("receives_highest_dla_sc")
+    assert not get("uc_non_dep_deductions_renter_exempt")
+    assert get("is_uc_benefit_cap_exempt_specified_benefit")
+
+
+@pytest.mark.parametrize("region", ["WALES", "NORTHERN_IRELAND", "SCOTLAND"])
+def test_afip_and_dla_entered(region):
+    get = payments(region, **{AFIP: FULL}, **DLA)
+    assert get("dla_sc") == get("dla_m") == 0
+    assert not get("dla_sc_middle_plus")
+    assert not get("has_highest_dla_sc_award")
+
+
+@pytest.mark.parametrize("award, total", [(PIP, "pip"), (DLA, "dla")])
+def test_smaller_annual_afip_is_deducted_once(award, total):
+    get = payments(**{AFIP: 150 * 52}, **award)
+    assert get(total) == pytest.approx((114.60 + 80 - 150) * 52)
+
+
+def test_entered_payments_are_preserved():
+    get = payments(**{AFIP: FULL}, pip_dl=500, dla_m=200)
+    assert get("pip") == 500
+    assert get("dla") == 200
+
+
+def test_afip_excludes_scottish_adult_payment_even_when_smaller():
+    get = payments("SCOTLAND", **{AFIP: 100}, **PIP, **DLA)
+    assert get("adult_disability_payment") == get("pip") == get("dla") == 0
+    assert not get("has_enhanced_adp_daily_living_award")
+
+
+def test_afip_excludes_scottish_child_payment():
+    get = payments("SCOTLAND", age=15, **{AFIP: 100}, **DLA)
+    assert get("child_disability_payment") == get("dla") == 0
+    assert not get("has_middle_or_higher_cdp_care_award")
+
+
+def test_transferred_pip_replaces_legacy_dla():
+    get = payments("SCOTLAND", pip_dl_points=12, **DLA)
+    assert get("adult_disability_payment") == pytest.approx(114.60 * 52)
+    assert get("dla") == 0
+
+
+def test_overlap_applies_only_to_the_recipient():
+    sim = Simulation(
+        situation={
+            "people": {
+                "a": {
+                    "age": {2026: 40},
+                    AFIP: {2026: FULL},
+                    "pip_dl_points": {2026: 12},
+                },
+                "b": {"age": {2026: 40}, "dla_sc_category": {2026: "MIDDLE"}},
+            },
+            "benunits": {"couple": {"members": ["a", "b"]}},
+            "households": {"home": {"members": ["a", "b"]}},
+        }
+    )
+    assert sim.calculate("dla", 2026) == pytest.approx([0, 76.70 * 52])
+    assert sim.calculate("pip", 2026) == pytest.approx([0, 0])
+    assert list(sim.calculate("dla_sc_middle_plus", 2026)) == [False, True]

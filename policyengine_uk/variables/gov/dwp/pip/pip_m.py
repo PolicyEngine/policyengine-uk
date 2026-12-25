@@ -1,4 +1,6 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.disability_overlap import after_afip
+from policyengine_uk.variables.gov.dwp.pip.pip_dl import pip_dl_before_overlap
 from policyengine_uk.variables.gov.dwp.pip.pip import PIPCategory
 
 
@@ -27,4 +29,7 @@ class pip_m(Variable):
             )
             * WEEKS_IN_YEAR
         )
-        return where(person("uses_adp", period), 0, annual)
+        care = pip_dl_before_overlap(person, period, parameters)
+        return where(
+            person("uses_adp", period), 0, after_afip(person, period, annual, care)
+        )
