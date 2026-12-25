@@ -29,6 +29,9 @@ from policyengine_uk.variables.gov.hmrc.income_tax.allowances.allowances import 
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_tax_reduction import (
     marriage_allowance_tax_reduction as baseline_marriage_allowance_tax_reduction,
 )
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_transferable_amount import (
+    rounded_up,
+)
 from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
     net_income as baseline_net_income,
 )
@@ -222,7 +225,7 @@ def create_expanded_ma_reform(
             )
             amount = allowances.personal_allowance.amount * share
             increment = allowances.marriage_allowance.rounding_increment
-            rounded = np.ceil(amount / increment) * increment
+            rounded = rounded_up(amount, increment)
             # 2015-16 is a fixed amount (ITA 2007 s. 55B(4)(a)) unless the
             # reform's expansion applies.
             fixed = allowances.marriage_allowance.fixed_amount

@@ -26,8 +26,10 @@ class ni_class_1_employee_primary(Variable):
         )
 
         upper_earnings_limit_income = max_(income - upper_earnings_limit, 0)
-        primary_threshold_income = (
-            max_(income - primary_threshold, 0) - upper_earnings_limit_income
+        # A reform can put the limit below the threshold. No earnings then lie
+        # above the threshold and within the limit.
+        primary_threshold_income = max_(
+            max_(income - primary_threshold, 0) - upper_earnings_limit_income, 0
         )
 
         ordinary = (
@@ -38,11 +40,13 @@ class ni_class_1_employee_primary(Variable):
             return ordinary
 
         # These are annual earnings-period amounts, allocated evenly to model months.
-        scale = directors.employee_scale
+        # Read the brackets by place: `rates` and `thresholds` are put in order of
+        # threshold, which crosses the two when the limit is below the threshold.
+        brackets = directors.employee_scale.components
         annual_income = person("ni_class_1_income", period.this_year)
-        annual_primary = scale.rates[1] * min_(
-            max_(annual_income - scale.thresholds[1], 0),
-            scale.thresholds[2] - scale.thresholds[1],
+        annual_primary = brackets[1].rate * min_(
+            max_(annual_income - brackets[1].threshold, 0),
+            max(brackets[2].threshold - brackets[1].threshold, 0),
         )
         return where(
             person("is_full_year_category_a_director", period.this_year),
