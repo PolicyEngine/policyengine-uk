@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import extra_allowance_outside_notional_tax
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -117,7 +118,26 @@ def legacy_applicable_income_tax(
     # person's whole estimate, and the floor then stops a partner's negative
     # estimate from cancelling tax withheld from that person's pay.
     estimated = max_(0, estimated_tax(members & ~use_report))
-    return estimated + benunit.sum(where(use_report, reported, 0))
+    # Tax on profit is notional here and allows only the ordinary Personal
+    # Allowance (HB (SPC) Regs 2006 reg 40(1) and IS Regs 1987 reg 39(1), as
+    # in force in 2015-16), so put back what the higher one saves on profit.
+    # Where another relief already leaves no tax, this adds up to £12 to a
+    # deduction that is below the notional tax, and never takes it above that.
+    income_tax = parameters(period).gov.hmrc.income_tax
+    profit_above_allowance = max_(
+        0,
+        person("self_employment_income", period)
+        - income_tax.allowances.personal_allowance.amount,
+    )
+    saved_on_profit = income_tax.rates.uk.rates[0] * min_(
+        profit_above_allowance,
+        extra_allowance_outside_notional_tax(person, period, parameters),
+    )
+    return (
+        estimated
+        + benunit.sum(where(use_report, reported, 0))
+        + benunit.sum(saved_on_profit * members)
+    )
 
 
 def person_net_earnings(
