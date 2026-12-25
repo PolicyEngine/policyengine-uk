@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employer_ni import secondary_class_1_threshold
 
 
 class salary_sacrifice_pension_ni_employer(Variable):
@@ -14,7 +13,8 @@ class salary_sacrifice_pension_ni_employer(Variable):
         "top slice of earnings: it bears the secondary percentage only above "
         "the secondary threshold, or above the upper secondary threshold for "
         "an earner under 21 (SSCBA 1992 s.9A) or the apprentice upper "
-        "secondary threshold for an apprentice under 25 (s.9B), and nothing "
+        "secondary threshold for an apprentice under 25 (s.9B), subject to any higher "
+        "veteran or special tax site threshold, and nothing "
         "for an earner on whom no secondary contributions are due "
         "(ni_class_1_secondary_liable). "
         "\n\n"
@@ -42,7 +42,7 @@ class salary_sacrifice_pension_ni_employer(Variable):
         employer_ni = gov.contrib.policyengine.employer_ni
         if not employer_ni.exempt_employer_pension_contributions:
             earnings = earnings + person("employer_pension_contributions", period)
-        threshold = secondary_class_1_threshold(person, period, class_1)
+        threshold = person("ni_class_1_employer_threshold", period)
         above_threshold = max_(earnings - threshold, 0)
         above_threshold_without_excess = max_(earnings - excess - threshold, 0)
         return class_1.employer_scale.components[1].rate * (
