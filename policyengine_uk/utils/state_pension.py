@@ -141,7 +141,7 @@ def record_split_omissions(person, situation, builder):
             for axis in group:
                 if axis["name"] == name:
                     when = str(period_(axis.get("period") or builder.default_period))
-                    supplied.setdefault(when, set()).add(axis.get("index", 0))
+                    supplied.setdefault(when, set()).add(axis.get("index") or 0)
 
         # Core's finalize_variables_init sorts the buffered periods with
         # key_period_size: by unit, then by the size as text.
