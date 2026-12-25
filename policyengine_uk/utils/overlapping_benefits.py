@@ -20,6 +20,11 @@ def total_above_nil(person, period, benefits):
     return total
 
 
+def in_northern_ireland(person, period):
+    country = person.household("country", period)
+    return country == country.possible_values.NORTHERN_IRELAND
+
+
 def war_widows_pension_in(person, period, overlapping, benefits):
     """The part of ``overlapping`` that is war widow's pension, and the share of
     the year's 52 weeks it was paid for. The pension is the one benefit whose

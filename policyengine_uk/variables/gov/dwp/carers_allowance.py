@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     award_after_overlap,
+    in_northern_ireland,
     war_widows_pension_in,
 )
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
@@ -34,7 +35,8 @@ class carers_allowance(Variable):
         "partway through the year, the annual comparison pays less than the "
         "weekly rule would; annual inputs carry no dates to do better. A war "
         "widow's pension is the exception: war_widows_pension_weeks gives "
-        "the weeks it was paid for, and it comes off only in those. In the "
+        "the weeks it was paid for, and it comes off only in those. It does not "
+        "come off in Northern Ireland, whose own rule is still to be read. In the "
         "year the Budget 2026 earnings taper starts, overlapping benefits "
         "come off only for the share of the year the allowance pays for. A "
         "carers_allowance_pre_overlap or carers_allowance_pre_couple_limit "
@@ -91,6 +93,8 @@ class carers_allowance(Variable):
             share_paid = where(by_parts, kept_share, 1)
         benefits = parameters(period).gov.dwp.carers_allowance.overlapping_benefits
         pension, share = war_widows_pension_in(person, period, overlapping, benefits)
+        # It is not in the overlapping total there.
+        pension = where(in_northern_ireland(person, period), 0, pension)
         paid, _ = award_after_overlap(
             pre_overlap, overlapping, pension, share, share_paid
         )

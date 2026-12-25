@@ -30,6 +30,14 @@ REGIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
 CARER = {"age": 50, "care_hours": 40, "carers_allowance_reported": 1}
 
 
+def left_after(pension, other, full, region):
+    """Northern Ireland's own regulations can't be read yet, so there only the
+    other benefits come off, as on main (#3426)."""
+    if region == "NORTHERN_IRELAND":
+        pension = 0
+    return max(full - max(pension, 0) - other, 0)
+
+
 def paid(people, year, regions, reform=None):
     """Both carer benefits together, for people who each live alone."""
     names = [f"p{i}" for i in range(len(people))]
@@ -58,10 +66,9 @@ def test_the_pension_comes_off_in_every_year_and_nation(year):
     full = WEEKLY_RATE[year] * 52
     # Nothing, a negative amount, part, exactly all, and more than all.
     pensions = [0, -100, 1_000, full, full + 1]
-    left = [full, full, full - 1_000, 0, 0]
     people = [{**CARER, "war_widows_pension": p} for p in pensions for _ in REGIONS]
     _, total = paid(people, year, REGIONS * len(pensions))
-    expected = [amount for amount in left for _ in REGIONS]
+    expected = [left_after(p, 0, full, region) for p in pensions for region in REGIONS]
     assert total == pytest.approx(expected, abs=0.02)
 
 
@@ -114,7 +121,9 @@ def test_drawn_carers(year, cases):
     ]
     _, total = paid(people, year, [region for _, _, region in cases])
     full = WEEKLY_RATE[year] * 52
-    expected = [max(full - pension - other, 0) for pension, other, _ in cases]
+    expected = [
+        left_after(pension, other, full, region) for pension, other, region in cases
+    ]
     assert total == pytest.approx(expected, abs=0.03)
 
 
@@ -163,6 +172,8 @@ def test_a_pension_for_part_of_the_year_comes_off_in_its_own_weeks():
     rows = [person for person in people for _ in REGIONS]
     simulation, total = paid(rows, 2026, REGIONS * len(people))
     expected = [amount for amount in left for _ in REGIONS]
+    # Northern Ireland: nothing comes off but the £520 of incapacity benefit.
+    expected[3::4] = [4_495.40, 4_495.40, 3_975.40] + [4_495.40] * 4
     assert total == pytest.approx(expected, abs=0.02)
     # The Scottish Carer Supplement, £11.70 a week, only where a payment is left.
     supplement = simulation.calculate("scottish_carer_supplement", 2026)
@@ -191,6 +202,8 @@ def test_weeks_entered_for_one_person_leave_others_with_the_whole_year(region):
         {**CARER, "war_widows_pension": 3_000},
     ]
     for order, left in ((1, [2_420.60, 1_495.40]), (-1, [1_495.40, 2_420.60])):
+        if region == "NORTHERN_IRELAND":
+            left = [4_495.40] * 2
         _, total = paid(people[::order], 2026, [region] * 2)
         assert total == pytest.approx(left, abs=0.02)
 
