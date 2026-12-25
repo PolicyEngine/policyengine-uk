@@ -621,3 +621,8 @@ def pytest_runtest_teardown(item, nextitem):
     release_yaml_case(item, nextitem)
     if _malloc_trim is not None and (nextitem is None or nextitem.path != item.path):
         _malloc_trim(0)
+
+
+def pytest_terminal_summary(terminalreporter):
+    for report in terminalreporter.stats.get("xpassed", []):
+        terminalreporter.write_line("PASSES HERE " + report.nodeid.split("::")[1][:200])
