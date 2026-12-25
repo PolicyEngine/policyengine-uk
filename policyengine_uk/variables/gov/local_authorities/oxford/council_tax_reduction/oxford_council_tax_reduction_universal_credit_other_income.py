@@ -24,9 +24,10 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "It leaves out Universal Credit's assumed yield from capital "
         "(uc_tariff_income) and income derived from capital, which the "
         "council treats as capital (Part 1 para 30 and Annex 7). It also "
-        "leaves out miscellaneous income, which the model already counts in "
-        "DWP's net earned income (uc_individual_earned_income_before_mif; "
-        "#1961). It takes off the part of bsp it knows is the first month's "
+        "leaves out the miscellaneous income that the model already counts in "
+        "DWP's net earned income (uc_individual_earned_income_before_mif) and "
+        "counts the rest (uc_unearned_miscellaneous_income). It takes off the "
+        "part of bsp it knows is the first month's "
         "Bereavement Support Payment. The council lists that payment as "
         "capital it ignores for 52 weeks (Appendix 6), and the model takes "
         "it that it is not income either. It takes off £46.40 a week of "
@@ -38,7 +39,7 @@ class oxford_council_tax_reduction_universal_credit_other_income(Variable):
         "alone counts only their own, and the benefit unit's awards belong to "
         "its claimant and partner. The model does not count student loans or "
         "grants, which the council counts under Annex 8 with its own "
-        "disregards."
+        "disregards. oxford_council_tax_reduction says what it does instead."
     )
     definition_period = YEAR
     unit = GBP

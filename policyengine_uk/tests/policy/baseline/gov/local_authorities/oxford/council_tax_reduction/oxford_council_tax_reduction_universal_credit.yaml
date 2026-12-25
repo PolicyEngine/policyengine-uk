@@ -689,10 +689,10 @@
     oxford_council_tax_reduction: 1_350
 
 - name: Oxford counts miscellaneous income once, in DWP's net earned income
-  # As the Child Benefit case, with 2,600 of miscellaneous income. The model
-  # counts it in DWP's net earned income (uc_individual_earned_income_before_mif;
-  # issue 1961 asks whether DWP counts it as unearned income under reg
-  # 66(1)(m) instead), so the model leaves it out of Oxford's other income.
+  # As the Child Benefit case, with 2,600 of miscellaneous income, none of it
+  # identified as unearned. The model counts it in DWP's net earned income
+  # (uc_individual_earned_income_before_mif), so the model leaves it out of
+  # Oxford's other income.
   # - Income tax: 20% x (15,600 + 2,600 - 12,570) = 1,126.
   # - National Insurance, on the earnings alone: 8% x (15,600 - 12,570) = 242.40.
   # - DWP net earned income: 15,600 + 2,600 - 1,126 - 242.40 = 16,831.60.
@@ -736,6 +736,49 @@
     child_benefit: 2_337.40
     oxford_council_tax_reduction_universal_credit_other_income: 2_337.40
     oxford_council_tax_reduction_universal_credit_income: 26_990.98
+    oxford_council_tax_reduction: 1_350
+
+- name: Oxford counts royalties as other income, as DWP takes them off the award
+  # As above, with the 2,600 all royalties, which DWP counts as unearned income
+  # (reg 66(1)(m)). Earned income is 15,600 - 20% x (15,600 - 12,570) - 242.40
+  # = 14,751.60 and the award 12,393.36 - 55% x (14,751.60 - 8,520) - 2,600 =
+  # 6,365.98. Other income: 2,337.40 Child Benefit + 2,600 = 4,937.40.
+  # Appendix 3: 14,751.60 + 6,365.98 + 4,937.40 = 26,054.98 a year, 501.06 a
+  # week: band 2, 75% of 1,800. Leaving the royalties out would give
+  # 23,454.98, 451.06 a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_600
+        miscellaneous_income: 2_600
+        miscellaneous_income_from_royalties: 2_600
+      person2:
+        age: 5
+      person3:
+        age: 8
+    benunits:
+      benunit:
+        members: [person1, person2, person3]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        country: ENGLAND
+        local_authority: OXFORD
+        council_tax: 1_800
+        savings: 0
+  output:
+    income_tax: [1_126, 0, 0]
+    uc_earned_income_before_work_allowance: 14_751.60
+    universal_credit: 6_365.98
+    oxford_council_tax_reduction_universal_credit_other_income: 4_937.40
+    oxford_council_tax_reduction_universal_credit_income: 26_054.98
     oxford_council_tax_reduction: 1_350
 
 - name: Oxford counts a regular Armed Forces Compensation Scheme payment

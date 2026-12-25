@@ -116,8 +116,13 @@ class council_tax_reduction_pensioner(Variable):
         # Other awards with no working-age applicant retain the existing
         # approximation for a final UC assessment-period run-on or an award
         # made in error (SI 2012/2885 reg 3(2); SSI 2021/249 reg 3(2)).
+        # A supplied payment is an award too, as in
+        # council_tax_reduction_universal_credit_award.
         universal_credit_award = (
-            benunit("is_uc_entitled", period)
+            (
+                benunit("is_uc_entitled", period)
+                | (benunit("universal_credit", period) > 0)
+            )
             & ~head_applies_alone
             & (
                 working_age_applicant
