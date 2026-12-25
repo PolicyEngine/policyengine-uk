@@ -317,7 +317,7 @@ def test_monthly_target_reads_its_months_dependencies():
     sim = traced_simulation(year, adults, child_ages, ["ni_class_1_employee"])
 
     expected = {
-        "ni_liable",
+        "ni_class_1_primary_liable",
         "ni_class_1_employee_primary",
         "ni_class_1_employee_additional",
     }
@@ -362,7 +362,7 @@ def test_months_calculated_before_their_year():
     contributions = calculate_dependency_contributions(sim, "ni_class_1_employee", year)
 
     assert set(contributions.index) == {
-        "ni_liable",
+        "ni_class_1_primary_liable",
         "ni_class_1_employee_primary",
         "ni_class_1_employee_additional",
     }
