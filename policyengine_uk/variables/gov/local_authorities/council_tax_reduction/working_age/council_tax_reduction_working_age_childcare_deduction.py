@@ -17,7 +17,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
     london_disregard_schemes,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_earnings_disregard import (
-    london_childcare_deduction,
+    london_childcare_charges,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_scotland_scheme,
@@ -147,17 +147,14 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         "wrongly. It takes every charge entered to be for "
         "care of a kind the schemes allow. They allow care until the first "
         "Monday in September after a child's fifteenth birthday, or the "
-        "sixteenth for a disabled child. The model counts the whole year's "
-        "charges for a child aged 15 on 6 October (16 if disabled), in "
-        "completed years, so an age of 15.5 counts as 15. It counts none for "
-        "an older child. So it also counts care after the cut-off. In each "
-        "of these cases keep childcare_expenses at everything the family "
-        "spends: Universal Credit, Tax-Free Childcare and other benefits "
-        "read it too. Enter less only to work out Council Tax Reduction by "
-        "itself. A child whose birthday "
-        "falls between that Monday and 6 October is already past the "
-        "model's limit in the last year, though the schemes allow their "
-        "care up to that Monday. The charges come off "
+        "sixteenth for a disabled child. "
+        "council_tax_reduction_eligible_childcare_expenses says how much of "
+        "the spending is for care the scheme counts. Without it the model "
+        "counts the whole year's charges for a child under 15 on 6 October "
+        "(16 if disabled), and none for an older child, because that care may "
+        "come after the cut-off. childcare_expenses stays at everything the "
+        "family spends: Universal Credit, Tax-Free Childcare and other "
+        "benefits read it too. The charges come off "
         "earnings after the earnings disregards, then off tax credits, as in "
         "Wales (council_tax_reduction_applicable_income). In other English "
         "councils nothing reads this amount."
@@ -237,7 +234,7 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         areas, _ = london_disregard_schemes(benunit, period, parameters)
         legacy = where(
             np.logical_or.reduce(areas),
-            london_childcare_deduction(benunit, period, parameters),
+            london_childcare_charges(benunit, period, parameters, for_income=True),
             legacy,
         )
         # Reg 78(3): the element divided by the share of costs it covers and

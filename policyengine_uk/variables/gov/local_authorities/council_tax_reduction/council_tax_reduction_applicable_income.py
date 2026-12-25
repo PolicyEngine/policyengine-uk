@@ -492,6 +492,12 @@ class council_tax_reduction_applicable_income(Variable):
             childcare_charges,
             earnings_after_disregard + max_(0, credits),
         )
+        # A trading loss has already come off other income above, which the
+        # charges may not do (#3536). Count it towards them, not on top.
+        trading_loss = benunit.sum(
+            max_(0, -person("self_employment_income", period)) * members
+        )
+        childcare_deduction = max_(0, childcare_deduction - trading_loss)
         # The national schemes also treat capital as yielding a tariff income
         # (council_tax_reduction_tariff_income); the English local schemes for
         # people under pension age add their own.

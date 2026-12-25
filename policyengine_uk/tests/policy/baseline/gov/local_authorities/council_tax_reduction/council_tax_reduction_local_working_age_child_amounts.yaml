@@ -3,7 +3,10 @@
 # Universal Credit (#3225).
 # Each scheme's para 26(1) and Schedule 3 set them. The parameter files under
 # gov/local_authorities/<council>/council_tax_reduction/working_age cite the
-# texts for each year.
+# schemes that were read: Merton 2023, 2025 and 2026, Newham 2014, 2017, 2023,
+# 2025 and 2026, Kingston upon Thames 2023 to 2026, and Westminster 2025 and
+# 2026. Amounts for other years follow the national ones (SI 2012/2885 Sch. 2 and
+# the Housing Benefit Regulations 2006), or what a later scheme or the council says.
 #
 # Weekly amounts used below. Kingston upon Thames's scheme says that its
 # allowances are uprated with the prescribed ones, so it has them in every year.
