@@ -334,6 +334,115 @@ def test_an_axis_cannot_erase_another_persons_loss(ann, bob, axes):
         Simulation(situation=situation)
 
 
+def shared_home(people):
+    names = list(people)
+    situation = household_of(people)
+    situation["households"] = {"home": {"members": names}}
+    return situation
+
+
+AGES = axis("age", 0, 2026, 30, 31)
+
+
+@pytest.mark.parametrize("beside", [[], [[AGES]]], ids=["alone", "crossed"])
+@pytest.mark.parametrize("index", [-1, -2, 2, 3, "1", 0.5])
+@pytest.mark.parametrize("name", ["loss_relief", "trading_loss"])
+def test_an_axis_index_must_be_a_persons_place(name, index, beside):
+    # The engine would set one copy of a person only, or nobody.
+    situation = two_traders(7_000, 10_000)
+    situation["axes"] = [[axis(name, index, 2025, 5_000, 5_000, count=1)]] + beside
+    with pytest.raises(ValueError, match="from 0 to 1"):
+        Simulation(situation=situation)
+
+
+@pytest.mark.parametrize("beside", [[], [[AGES]]], ids=["alone", "crossed"])
+@pytest.mark.parametrize("name", ["loss_relief", "trading_loss"])
+def test_a_loss_axis_beside_a_households_is_refused(name, beside):
+    # The engine would step by household, and set both people's amounts.
+    situation = shared_home(two_traders(7_000, 10_000)["people"])
+    situation["axes"] = [
+        [axis("rent", 0, 2026, 0, 0, count=1), axis(name, 0, 2025, 5_000, 5_000, 1)]
+    ] + beside
+    with pytest.raises(ValueError, match="which belongs to a household"):
+        Simulation(situation=situation)
+
+
+@pytest.mark.parametrize("home", [household_of, shared_home])
+@pytest.mark.parametrize(
+    "axes",
+    [
+        # One point, crossed with a second axis on either side.
+        [[axis("loss_relief", 1, 2026, 10_000, 99_000, count=1)], [AGES]],
+        [[AGES], [axis("loss_relief", 1, 2026, 10_000, 99_000, count=1)]],
+        # The same variable for both people, beside and across each other.
+        [
+            [
+                axis("loss_relief", 0, 2026, 7_000, 1_000),
+                axis("loss_relief", 1, 2026, 10_000, 11_000),
+            ]
+        ],
+        [
+            [axis("loss_relief", 0, 2026, 7_000, 1_000)],
+            [axis("loss_relief", 1, 2026, 10_000, 14_000, count=3)],
+        ],
+        # The two variables, with a third person's variable first.
+        [
+            [
+                AGES,
+                axis("trading_loss", 1, 2025, 0, 9_000),
+                axis("loss_relief", 1, 2026, 0, 8_000),
+            ]
+        ],
+        # Across an axis over the household.
+        [
+            [axis("rent", 0, 2026, 0, 100)],
+            [axis("loss_relief", 1, 2026, 10_000, 11_000)],
+        ],
+        # Another spelling of the year, and none of the inputs' own amounts.
+        [[axis("loss_relief", 1, "year:2026", 10_000, 11_000)]],
+    ],
+    ids=[
+        "one point first",
+        "one point last",
+        "beside",
+        "across",
+        "both variables",
+        "household across",
+        "spelling",
+    ],
+)
+def test_each_point_of_an_axis_is_a_simulation_without_axes(home, axes):
+    def people():
+        return {
+            "ann": {"age": {2026: 30}, "loss_relief": {2026: 7_000}},
+            "bob": {"trading_loss": {2025: 10_000}, "loss_relief": {2026: 10_000}},
+        }
+
+    outputs = [("trading_loss", 2025), ("loss_relief", 2026), ("loss_relief", 2027)]
+    situation = home(people())
+    situation["axes"] = axes
+    together = Simulation(situation=situation)
+    counts = [group[0]["count"] for group in axes]
+    # The engine lays the points out as numpy's meshgrid does.
+    meshes = np.meshgrid(*[np.arange(count) for count in counts])
+    for cell in range(int(np.prod(counts))):
+        alone = home(people())
+        for group, mesh in zip(axes, meshes):
+            point = mesh.ravel()[cell]
+            for each in group:
+                steps = max(group[0]["count"] - 1, 1)
+                amount = each["min"] + point * (each["max"] - each["min"]) / steps
+                table = "households" if each["name"] == "rent" else "people"
+                member = list(alone[table].values())[each["index"]]
+                member.setdefault(each["name"], {})[int(each["period"][-4:])] = amount
+        single = Simulation(situation=alone)
+        for name, year in outputs:
+            np.testing.assert_array_equal(
+                np.asarray(together.calculate(name, year))[2 * cell : 2 * cell + 2],
+                single.calculate(name, year),
+            )
+
+
 def test_an_axis_without_a_period_sets_the_default_years_balance():
     situation = two_traders(None, None)
     situation["people"]["bob"]["trading_loss"] = {2015: 10_000}

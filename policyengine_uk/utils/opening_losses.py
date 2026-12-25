@@ -1,5 +1,7 @@
 """Refuse a household description that would silently drop someone's loss."""
 
+from numbers import Integral
+
 from policyengine_core.periods import period as period_
 
 
@@ -26,6 +28,33 @@ def _calendar_year(name, person, when):
             f"year, such as 2025."
         )
     return int(year)
+
+
+def _person_of_axis(name, axis, group, names, system):
+    """The person whose amount an axis over ``name`` sets, in every copy.
+
+    The engine repeats the people for each point and writes to every n-th row
+    from the index, where n is the number of people, or of households or
+    families if the first axis beside this one is over a variable of theirs.
+    So only an index from 0 to n - 1, beside a person's variable, sets one
+    person's amount in all the copies. Others can set another person's, or
+    one copy only, without an error.
+    """
+    index = axis.get("index", 0)
+    if not isinstance(index, Integral) or not 0 <= index < len(names):
+        raise ValueError(
+            f"An axis over {name} has the index {index}. Give the person's place "
+            f"in the list of people, from 0 to {len(names) - 1}."
+        )
+    first = system.get_variable(group[0]["name"])
+    if first is not None and not first.entity.is_person:
+        raise ValueError(
+            f"An axis over {name} is in a group whose first axis is over "
+            f"{first.name}, which belongs to a {first.entity.key}. Put it in a "
+            f"group of its own, or in one whose first axis is over a variable of "
+            f"a person."
+        )
+    return names[index]
 
 
 def _positive_by_year(situation, name, default_period, system):
@@ -60,16 +89,16 @@ def _positive_by_year(situation, name, default_period, system):
     names = list(people)
     for group in situation.get("axes") or ():
         for axis in group:
-            index = axis.get("index", 0)
-            if axis["name"] != name or not -len(names) <= index < len(names):
+            if axis["name"] != name:
                 continue
+            person = _person_of_axis(name, axis, group, names, system)
             when = axis.get("period")
             year = _calendar_year(
-                name, names[index], default_period if when is None else when
+                name, person, default_period if when is None else when
             )
             # An axis of one point stands at its minimum.
             ends = ["min"] if group[0]["count"] == 1 else ["min", "max"]
-            years.setdefault(year, {})[names[index]] = any(
+            years.setdefault(year, {})[person] = any(
                 _is_positive(variable, axis[end]) for end in ends
             )
     return years

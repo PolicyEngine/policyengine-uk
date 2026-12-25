@@ -40,6 +40,11 @@ the amounts other people gave for that year. So is a month, a day or several
 years: give both inputs for one whole year at a time. The check reads household
 descriptions only: `Simulation.set_input` and datasets hold a value for everyone.
 
+An axis over either variable must give the person's place in the list, from 0,
+and can't share a group whose first axis is over a household's or a family's
+variable. The engine would otherwise set one copy of the person only, another
+person's amount, or nothing, without an error.
+
 The model's parameters for the years before 2015 are incomplete. A loss from a
 year that it cannot work out is not carried forward, and a warning says so;
 supply its balance for 2015 to include it. Profits of such a year still use up
