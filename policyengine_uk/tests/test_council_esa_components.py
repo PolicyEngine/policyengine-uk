@@ -74,8 +74,8 @@ def test_merton_couple_with_credits_only():
         ("NEWHAM", 2024, 90.50, 35.95, 47.70),
         ("NEWHAM", 2025, 92.05, 36.55, 48.50),
         ("NEWHAM", 2026, 95.55, 37.95, 50.35),
-        ("KINGSTON_UPON_THAMES", 2025, None, 29.55, 39.20),
-        ("KINGSTON_UPON_THAMES", 2026, None, 29.55, 39.20),
+        ("KINGSTON_UPON_THAMES", 2025, 92.05, 36.55, 48.50),
+        ("KINGSTON_UPON_THAMES", 2026, 95.55, 37.95, 50.35),
     ],
 )
 def test_single_contributory_esa(
@@ -98,9 +98,6 @@ def test_single_contributory_esa(
     assert sim.calculate("council_tax_reduction_esa_component", year)[
         0
     ] == pytest.approx(52 * component, abs=0.01)
-    if area == "KINGSTON_UPON_THAMES":
-        # Local personal allowances are tracked separately in #3513.
-        return
     enhanced = {2023: 19.55, 2024: 20.85, 2025: 21.20, 2026: 22}
     weekly = personal + component + (enhanced[year] if support else 0)
     assert sim.calculate("council_tax_reduction_applicable_amount", year)[
@@ -331,3 +328,20 @@ def test_decision_evidence(inputs, weekly):
     assert sim.calculate("council_tax_reduction_esa_component", 2026)[
         0
     ] == pytest.approx(52 * weekly, abs=0.01)
+
+
+def test_kingston_couple_with_support():
+    sim = family(
+        "KINGSTON_UPON_THAMES",
+        {
+            "applicant": dict(
+                age=40, esa_contrib=4000, esa_includes_support_component=True
+            ),
+            "worker": dict(age=40, employment_income=12000, weekly_hours=20),
+        },
+    )
+    amount = 52 * (150.15 + 31.40 + 50.35)
+    income = 16000 - 52 * 20
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(1500 - 0.2 * (income - amount), abs=0.01)

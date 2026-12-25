@@ -1,7 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
     london_applicant_decisions,
-    kingston_esa_rates,
 )
 
 
@@ -55,10 +54,4 @@ class council_tax_reduction_enhanced_disability_premium(Variable):
         single = benunit("is_single", period.this_year)
         couple = benunit("is_couple", period.this_year)
         weekly_amount = single * dis.enhanced_single + couple * dis.enhanced_couple
-        kingston, rates = kingston_esa_rates(benunit, period, parameters)
-        weekly_amount = where(
-            kingston & applicant_support,
-            where(couple, rates.enhanced_couple, rates.enhanced_single),
-            weekly_amount,
-        )
         return weekly_amount * WEEKS_IN_YEAR * qualifies

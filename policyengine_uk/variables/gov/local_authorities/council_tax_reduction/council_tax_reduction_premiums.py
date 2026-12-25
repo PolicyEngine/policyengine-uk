@@ -1,7 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
     london_applicant_decisions,
-    kingston_esa_rates,
 )
 
 
@@ -140,7 +139,6 @@ class council_tax_reduction_premiums(Variable):
             | (person("adult_disability_payment", period) > 0)
             | (person("child_disability_payment", period) > 0)
         )
-        kingston, rates = kingston_esa_rates(benunit, period, parameters)
         disability_premiums = ~pensioner * (
             (head_disabled & ~applicant_lcw) * disability.disability_single
             + (
@@ -152,11 +150,7 @@ class council_tax_reduction_premiums(Variable):
                     )
                 )
             )
-            * where(
-                kingston & applicant_support,
-                rates.enhanced_single,
-                disability.enhanced_single,
-            )
+            * disability.enhanced_single
         )
         head_premiums = (disability_premiums + severe + carer_premium) * WEEKS_IN_YEAR
         return where(head_applies_alone, head_premiums, benefit_unit_premiums)

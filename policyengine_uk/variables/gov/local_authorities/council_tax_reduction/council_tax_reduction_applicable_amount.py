@@ -1,7 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._esa import (
-    kingston_esa_rates,
-)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
     selected_esa_component,
 )
@@ -118,14 +115,6 @@ class council_tax_reduction_applicable_amount(Variable):
             + couple * couple_personal_allowance
             + lone_parent * lone_parent_personal_allowance
         ) * WEEKS_IN_YEAR
-        # Use Kingston’s printed table only for the new main-phase cases.
-        kingston, rates = kingston_esa_rates(benunit, period, parameters)
-        personal_allowance = where(
-            kingston & (esa > 0),
-            where(couple, rates.main_phase_couple, rates.main_phase_single)
-            * WEEKS_IN_YEAR,
-            personal_allowance,
-        )
         # For a pensioner, council_tax_reduction_premiums holds the severe
         # disability and carer premiums and the disabled child and enhanced
         # disability premiums for the family's children and young persons

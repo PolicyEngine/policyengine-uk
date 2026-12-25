@@ -52,11 +52,3 @@ def london_applicant_decisions(benunit, period, parameters):
     return covered & benunit.any(applicant & work), covered & benunit.any(
         applicant & support
     )
-
-
-def kingston_esa_rates(benunit, period, parameters):
-    areas, _ = london_disregard_schemes(benunit, period, parameters)
-    rates = parameters(
-        period
-    ).gov.local_authorities.kingston_upon_thames.council_tax_reduction.working_age.esa_component
-    return areas[2], rates
