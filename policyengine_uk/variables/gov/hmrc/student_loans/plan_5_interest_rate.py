@@ -11,14 +11,16 @@ class plan_5_interest_rate(Variable):
     entity = Person
     label = "Plan 5 student loan interest rate"
     documentation = (
-        "Interest rate for Plan 5 student loans (from September 2023). "
-        "Set at RPI only - no additional percentage based on income. RPI is "
+        "Plan 5 covers eligible courses in England starting on or after "
+        "1 August 2023. Interest starts when any part of the loan is paid. "
+        "The rate resets on 1 September and has no income addition. RPI is "
         "the rise to the March before the academic year. A cap applies in some "
         "months, and the value is the average over the tax year."
     )
     definition_period = YEAR
     unit = "/1"
     reference = [
+        "https://www.legislation.gov.uk/uksi/2009/470/regulation/3E",
         "https://www.legislation.gov.uk/uksi/2009/470/regulation/21C",
         "https://www.legislation.gov.uk/uksi/2009/470/regulation/20BA",
     ]

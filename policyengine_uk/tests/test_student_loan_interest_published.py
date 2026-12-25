@@ -101,7 +101,7 @@ def test_postgraduate_rates_are_the_published_ones(year):
 
 @pytest.mark.parametrize("year", [2024, 2025])
 def test_plan_5_rates_are_the_published_ones(year):
-    # Plan 5 bears Plan 2's lowest rate, and its loans began in August 2023.
+    # Eligible courses start from 1 August 2023. Rates reset each September.
     assert rate("plan_5_interest_rate", year, pay=100_000) == pytest.approx(
         published_plan_2(year, 0), abs=1e-6
     )
