@@ -220,8 +220,11 @@ def test_awards_and_payments_follow_the_assessment_periods(year):
 
 @pytest.mark.parametrize("year", [2015, 2016])
 def test_the_cap_for_part_of_the_year_in_northern_ireland(year):
-    """The cap started there on 31 May 2016 (SR 2016/55 reg. 1), so it takes its
-    share of the year out of each assessment period, and nothing in 2015-16."""
+    """A check of the model's arithmetic. The model starts the cap there on 31 May
+    2016, the date of Housing Benefit's cap (SR 2016/55 reg. 1), so it takes its
+    share of the year out of each assessment period, and nothing in 2015-16.
+    Universal Credit itself came to Northern Ireland later, from 27 September
+    2017 (SR 2017/190)."""
     northern_ireland = len(PLACES) - 1
     families = draw_families(year)
     plain, student = (results(year, scale, northern_ireland) for scale in (0, 1))
