@@ -233,7 +233,8 @@ define these conditions.
 
 `lifetime_isa_withdrawals` is the gross withdrawal, including any charge,
 excluding qualifying transfers between Lifetime ISAs and withdrawals on
-death. All such withdrawals are exempt at the charge-free age of 60 or when
+death. It applies only to the year it is entered for, so one withdrawal is
+charged once. All such withdrawals are exempt at the charge-free age of 60 or when
 `lifetime_isa_terminally_ill` is true. That flag means the investor has a
 registered medical practitioner's written evidence of life expectancy below one year;
 it is not a generic benefit-eligibility flag.
