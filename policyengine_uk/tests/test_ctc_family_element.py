@@ -2,8 +2,9 @@
 
 SI 2002/2007 reg 7(2)(a), amended by SI 2017/387 reg 4(b), requires a
 responsible child/QYP born strictly before 6 April 2017. The 2024 cash
-oracles use unchanged child3455/family545, zero income and a reported
-continuing claim. They do not audit daily statutory award rounding.
+oracles use child 3,455 and family 545, zero income and a reported
+continuing claim. By the day, rounded up to the penny (SI 2002/2008 reg 8(3)),
+they are 9.47 x 365 = 3,456.55 and 1.50 x 365 = 547.50.
 """
 
 from pathlib import Path
@@ -80,15 +81,16 @@ def test_raw_commencement_and_annual_mapping_preserve_prior_supported_years():
         assert p.family_element_birth_date_condition_applies == expected
 
 
-@pytest.mark.parametrize("year", [2015, 2016])
-def test_prior_supported_years_keep_the_existing_flat_family_element(year):
+# 545 / 366 is 1.49 a day in 2015-16, and 545 / 365 is 1.50 in 2016-17.
+@pytest.mark.parametrize("year,amount", [(2015, 545.34), (2016, 547.50)])
+def test_prior_supported_years_keep_the_existing_flat_family_element(year, amount):
     sim = Simulation(situation=situation(child((year - 1) * 10000 + 406, 1), year))
-    assert sim.calculate("CTC_family_element", year)[0] == 545
+    assert sim.calculate("CTC_family_element", year)[0] == pytest.approx(amount)
 
 
 def test_annual_2017_uses_the_qualified_april_condition():
     sim = Simulation(situation=situation(child(20170406, 0), 2017))
-    assert_cash(sim, 2780, 2017)  # Unchanged 2017 child-element baseline; family0.
+    assert_cash(sim, 2781.30, 2017)  # 2,780 / 365 is 7.62 a day; family 0.
     assert sim.calculate("CTC_family_element", 2017)[0] == 0
 
 
@@ -101,7 +103,7 @@ def test_a_genuine_qualifying_young_person_can_unlock_the_family_element():
     assert sim.calculate(
         "is_child_or_qualifying_young_person_for_child_tax_credit", 2024
     ).tolist() == [False, True]
-    assert_cash(sim, 4000)
+    assert_cash(sim, 4004.05)
 
 
 def test_an_older_excluded_member_cannot_unlock_a_younger_childs_family_element():
@@ -123,7 +125,7 @@ def test_an_older_excluded_member_cannot_unlock_a_younger_childs_family_element(
     assert sim.calculate(
         "is_child_or_qualifying_young_person_for_child_tax_credit", 2024
     ).tolist() == [False, False, True]
-    assert_cash(sim, 3455)
+    assert_cash(sim, 3456.55)
     assert sim.calculate("CTC_family_element", 2024)[0] == 0
 
 
@@ -136,11 +138,11 @@ def test_multiple_qualifying_children_receive_one_flat_family_amount():
             }
         )
     )
-    assert_cash(sim, 7455)  # 2 * 3455 + one545, not545perchild.
-    assert sim.calculate("CTC_family_element", 2024)[0] == 545
+    assert_cash(sim, 7460.60)  # 2 * 3456.55 + one 547.50, not 547.50 per child.
+    assert sim.calculate("CTC_family_element", 2024)[0] == 547.5
 
 
-@pytest.mark.parametrize("months,expected", [(5, 3455), (6, 3455), (7, 4000)])
+@pytest.mark.parametrize("months,expected", [(5, 3456.55), (6, 3456.55), (7, 4004.05)])
 def test_partial_dob_inputs_retain_the_existing_annual_age_fallback(months, expected):
     sim = Simulation(
         situation=situation(
@@ -153,12 +155,12 @@ def test_partial_dob_inputs_retain_the_existing_annual_age_fallback(months, expe
 
 def test_birth_year_override_does_not_replace_the_existing_dob_helper():
     sim = Simulation(situation=situation(child(0, 7, birth_year=2000)))
-    assert_cash(sim, 3455)
+    assert_cash(sim, 3456.55)
 
 
 @pytest.mark.parametrize(
     "born,cutoff,expected,individual_exempt",
-    [(20170406, 20170407, 4000, False), (20170405, 20170405, 3455, True)],
+    [(20170406, 20170407, 4004.05, False), (20170405, 20170405, 3456.55, True)],
 )
 def test_family_cutoff_reforms_do_not_move_the_individual_element_cutoff(
     born, cutoff, expected, individual_exempt
@@ -178,7 +180,7 @@ def test_family_activation_is_independently_reformable():
         situation=situation(child()),
         reform={PREFIX + "family_element_birth_date_condition_applies": False},
     )
-    assert_cash(sim, 4000)
+    assert_cash(sim, 4004.05)
 
 
 def test_individual_element_exception_does_not_waive_the_family_condition():
@@ -187,7 +189,7 @@ def test_individual_element_exception_does_not_waive_the_family_condition():
         reform={"gov.contrib.two_child_limit.age_exemption.child_tax_credit": 10},
     )
     assert bool(sim.calculate("is_CTC_child_limit_exempt", 2024)[1])
-    assert_cash(sim, 3455)
+    assert_cash(sim, 3456.55)
     assert sim.calculate("CTC_family_element", 2024)[0] == 0
 
 
@@ -221,7 +223,7 @@ def test_family_boundaries_are_local_across_units_member_and_request_order(rever
         values = dict(
             zip(sim.populations["benunit"].ids, sim.calculate(variable, 2024))
         )
-        assert values == pytest.approx({"before": 4000, "on": 3455}, abs=0.01)
+        assert values == pytest.approx({"before": 4004.05, "on": 3456.55}, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -233,7 +235,7 @@ def test_explicit_amount_inputs_remain_overrides_not_entitlement_proof(
     sim = Simulation(situation=situation(child(), benunit_inputs={variable: amount}))
     assert sim.calculate(variable, 2024)[0] == amount
     if variable == "CTC_family_element":
-        assert_cash(sim, 3578)  # 3455 + explicitly supplied123.
+        assert_cash(sim, 3579.55)  # 3456.55 + explicitly supplied 123.
 
 
 def test_scheme_closure_still_overrides_an_old_childs_family_qualification():
@@ -381,7 +383,8 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
     # The £1,000 non-family assessment is supplied, not a claimed historic
     # statutory child rate. No family/max/pre-minimum/paid CTC is supplied.
     # 2015 keeps the annual-status calculation: a first qualifying birth on
-    # 6 October brings the full £545, not 183 of the year's 366 days.
+    # 6 October brings the family element for all of the year's 366 days, at
+    # £1.49 a day, and not for 183 of them.
     facts = _historical_family_situation(2015, ["2015-10-06"])
     facts["benunits"]["family"].update(
         {
@@ -395,8 +398,8 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
         }
     )
     sim = Simulation(situation=facts)
-    assert sim.calculate("CTC_family_element", 2015)[0] == 545
-    assert sim.calculate("CTC_maximum_rate", 2015)[0] == 1545
+    assert sim.calculate("CTC_family_element", 2015)[0] == pytest.approx(545.34)
+    assert sim.calculate("CTC_maximum_rate", 2015)[0] == pytest.approx(1545.34)
     assert sim.calculate("tax_credits_reduction", 2015)[0] == 0
     for variable in [
         "child_tax_credit_pre_minimum",
@@ -404,7 +407,7 @@ def test_2015_computed_family_rate_reaches_the_final_ctc_pipeline():
         "ctc_entitlement",
         "child_tax_credit",
     ]:
-        assert sim.calculate(variable, 2015)[0] == 1545
+        assert sim.calculate(variable, 2015)[0] == pytest.approx(1545.34)
 
 
 def _historical_award_situation(year, births):
@@ -542,7 +545,7 @@ def test_historical_inputs_and_request_order_do_not_leak_between_years():
 
 def test_2016_existing_annual_status_family_contract_is_preserved():
     facts = _historical_family_situation(2016, ["2016-10-06"])
-    assert Simulation(situation=facts).calculate("CTC_family_element", 2016)[0] == 545
+    assert Simulation(situation=facts).calculate("CTC_family_element", 2016)[0] == 547.5
 
 
 def test_historical_fiscal_year_2003_reaches_the_commencement_rate():
@@ -557,8 +560,8 @@ def test_historical_fiscal_year_2003_reaches_the_commencement_rate():
     [
         (True, 20150101, 0),
         (True, 20151006, 0),
-        (False, 20150101, 545),
-        (True, 20151007, 545),
+        (False, 20150101, 545.34),
+        (True, 20151007, 545.34),
     ],
     ids=["after-cutoff", "exact-cutoff", "condition-off", "before-cutoff"],
 )
@@ -590,7 +593,9 @@ def test_historical_2015_family_condition_reform_reaches_final_credit(
     ).gov.dwp.tax_credits.child_tax_credit.eligibility
     assert eligibility.family_element_birth_date_condition_applies is active
     assert eligibility.family_element_born_before == cutoff
-    assert sim.calculate("CTC_family_element", 2015)[0] == expected_family
+    assert sim.calculate("CTC_family_element", 2015)[0] == pytest.approx(
+        expected_family
+    )
     for variable in [
         "CTC_maximum_rate",
         "child_tax_credit_pre_minimum",
@@ -598,7 +603,7 @@ def test_historical_2015_family_condition_reform_reaches_final_credit(
         "ctc_entitlement",
         "child_tax_credit",
     ]:
-        assert sim.calculate(variable, 2015)[0] == 1000 + expected_family
+        assert sim.calculate(variable, 2015)[0] == pytest.approx(1000 + expected_family)
 
 
 @pytest.mark.parametrize(
