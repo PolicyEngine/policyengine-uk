@@ -1,0 +1,70 @@
+description: England sets this amount as the smallest full-year full-time maintenance loan for a student under 60, whatever the household income, under the Student Finance England maintenance loan.
+living_with_parents:
+  description: England sets this amount as the smallest maintenance loan for students living with their parents, under the Student Finance England maintenance loan.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Full-time maintenance loan minimum living with parents
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 105, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 105, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2016-01-01: 3_039
+    2017-01-01: 3_124
+    2018-01-01: 3_224
+    2019-01-01: 3_314
+    2020-01-01: 3_410
+    2021-01-01: 3_516
+    2022-01-01: 3_597
+    2023-01-01: 3_698
+    2024-01-01: 3_790
+    2025-01-01: 3_907
+    2026-01-01: 4_013
+away_outside_london:
+  description: England sets this amount as the smallest maintenance loan for students living away from home and studying outside London, under the Student Finance England maintenance loan.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Full-time maintenance loan minimum away from home outside London
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 105, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 105, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2016-01-01: 3_821
+    2017-01-01: 3_928
+    2018-01-01: 4_054
+    2019-01-01: 4_168
+    2020-01-01: 4_289
+    2021-01-01: 4_422
+    2022-01-01: 4_524
+    2023-01-01: 4_651
+    2024-01-01: 4_767
+    2025-01-01: 4_915
+    2026-01-01: 5_048
+away_in_london:
+  description: England sets this amount as the smallest maintenance loan for students living away from home and studying in London, under the Student Finance England maintenance loan.
+  metadata:
+    unit: currency-GBP
+    period: year
+    label: Full-time maintenance loan minimum away from home in London
+    reference:
+      - title: Education (Student Support) Regulations 2011, regulation 105, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 105, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/105/2026-08-01
+  values:
+    2016-01-01: 5_330
+    2017-01-01: 5_479
+    2018-01-01: 5_654
+    2019-01-01: 5_812
+    2020-01-01: 5_981
+    2021-01-01: 6_166
+    2022-01-01: 6_308
+    2023-01-01: 6_485
+    2024-01-01: 6_647
+    2025-01-01: 6_853
+    2026-01-01: 7_039
