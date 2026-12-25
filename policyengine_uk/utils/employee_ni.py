@@ -34,8 +34,10 @@ def primary_class_1_on_pay(person, period, parameters, pay):
     scale = parameters(period).gov.hmrc.national_insurance.class_1.employee_scale
     primary_threshold = scale.components[1].threshold * WEEKS_IN_YEAR
     upper_earnings_limit = scale.components[2].threshold * WEEKS_IN_YEAR
-    above_limit = max_(0, pay - upper_earnings_limit)
-    main_band = max_(0, pay - primary_threshold) - above_limit
+    # A reform can put the limit below the threshold. The main band is then
+    # empty, and pay up to the threshold still bears no contribution.
+    above_limit = (pay > primary_threshold) * max_(0, pay - upper_earnings_limit)
+    main_band = max_(0, max_(0, pay - primary_threshold) - above_limit)
     months = period.get_subperiods(MONTH)
     liable = [person("ni_class_1_primary_liable", month) for month in months]
     # Weight the rates rather than add monthly amounts, in the pay's float32,
