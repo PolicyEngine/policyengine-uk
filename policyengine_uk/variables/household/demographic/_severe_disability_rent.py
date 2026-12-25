@@ -73,7 +73,10 @@ def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household
     )
     nobody = payer & False
     blocked = blocks(nobody)
-    if not (payer | head_only | sharers_only).any():
+    # IS reg 3(4) depends on separate liability, even if neither agreement
+    # qualifies for the commercial exclusion under reg 3(2A).
+    liable = rent_payers(person, period) if payers_household else payer
+    if not (liable | head_only | sharers_only).any():
         return blocked
     head = person("is_resolved_household_head", period)
     couple = person("is_claimant_or_partner", period)
@@ -93,9 +96,7 @@ def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household
     # A lodger's claim leaves out the landlord's household. Another lodger who
     # pays the same landlord doesn't reside with them, because each is
     # separately liable to the landlord.
-    # IS regulation 3(4) tests separate liability, even on non-commercial
-    # terms. Only the claimant needs the commercial exclusion for the head.
-    landlord = head_unit | (rent_payers(person, period) if payers_household else payer)
+    landlord = head_unit | liable
     for applies, excluded in (
         (head_family, sharers_only | (receives & lodgers)),
         (pays & ~head_family & ~sharer, landlord),
@@ -104,6 +105,12 @@ def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household
     ):
         if applies.any() and excluded.any():
             blocked = where(applies, blocks(excluded), blocked)
+    if payers_household:
+        # On other terms the head still counts, but separate payers do not.
+        separate = benunit.any(couple & liable) & ~head_family & ~pays
+        if separate.any():
+            excluded = liable | (benunit.project(sharer) & head_only)
+            blocked = where(separate, blocks(excluded), blocked)
     return blocked
 
 
