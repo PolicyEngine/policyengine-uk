@@ -19,15 +19,12 @@ class simulated_council_tax_less_discounts(Variable):
         "equivalent billing-authority determinations, the section 11B and 11C "
         "long-term-empty and second-home premiums and their Welsh "
         "counterparts in sections 12A and 12B, and Council Tax Reduction.\n\n"
-        "PARTIAL: this is not the complete net liability. Disregarded-person "
-        "categories (students, carers, the severely mentally impaired and "
-        "others) are not yet modelled, so every adult counts as a resident "
-        "and the discount is understated for households containing "
-        "disregarded adults: two adults with one disregarded get no discount "
-        "here instead of 25 per cent, and all-disregarded households get none "
-        "instead of 50 per cent. Aggregates of this variable are therefore an "
-        "upper bound on liability after discounts; see "
-        "council_tax_discount_rate."
+        "PARTIAL: this is not the complete net liability. A student, "
+        "apprentice, carer or severely mentally impaired resident counts "
+        "towards the discount until council_tax_liability_disregard_category "
+        "or has_other_council_tax_discount_disregard is supplied, so "
+        "aggregates are an upper bound on liability after discounts for data "
+        "without those inputs; see council_tax_discount_rate."
     )
     definition_period = YEAR
     unit = GBP

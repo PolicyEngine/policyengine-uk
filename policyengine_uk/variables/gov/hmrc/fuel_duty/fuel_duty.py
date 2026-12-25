@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.excise import petrol_and_diesel_rate
 
 
 class fuel_duty(Variable):
@@ -13,8 +14,8 @@ class fuel_duty(Variable):
         petrol_litres = household("petrol_litres", period.this_year) / MONTHS_IN_YEAR
         diesel_litres = household("diesel_litres", period.this_year) / MONTHS_IN_YEAR
         in_relief_area = household("in_rural_fuel_duty_relief_area", period.this_year)
-        effective_rate = (
-            fd.petrol_and_diesel - in_relief_area * fd.rural_fuel_duty_relief
+        effective_rate = petrol_and_diesel_rate(
+            fd.petrol_and_diesel, fd.rural_fuel_duty_relief, in_relief_area
         )
         road_fuel_gases = (
             household("lpg_kg", period.this_year) * fd.lpg
