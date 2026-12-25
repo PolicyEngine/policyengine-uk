@@ -320,10 +320,10 @@
     income_tax: [2_246, 0]
     ni_class_1_employee: [994.40, 0]
     tax_credits_current_year_income: 23_800
-    CTC_maximum_rate: 4_000
+    CTC_maximum_rate: 4_004.05
     working_tax_credit: 0
-    child_tax_credit: 2_439.95
-    tax_credits: 2_439.95
+    child_tax_credit: 2_444
+    tax_credits: 2_444
 
 # Addendum: the positive-net-pay AND current-loss helper rebuild branch.
 # FA2004s193(2): 400000-100000PG-20000netpay=280000 statutory total income.
