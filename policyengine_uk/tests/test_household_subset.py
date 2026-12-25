@@ -285,6 +285,58 @@ def test_a_subset_keeps_birthdays_placed_in_the_whole_population(copies):
     assert np.array_equal(in_subset, np.tile(whole[people], copies))
 
 
+@pytest.mark.parametrize("copies", [1, 3])
+@pytest.mark.parametrize(
+    "variable",
+    ["household_wealth_decile", "shareholding", "consumption_shareholding"],
+)
+def test_a_subset_keeps_households_places_in_the_whole_population(variable, copies):
+    # Ranked or shared out among the subset's households, or their copies,
+    # these would differ from the whole population's, and between copies.
+    count = 60
+    ids = np.arange(count)
+    amounts = np.random.default_rng(0).lognormal(10, 1, count)
+    year = UKSingleYearDataset(
+        person=pd.DataFrame(
+            dict(
+                person_id=ids,
+                person_benunit_id=ids,
+                person_household_id=ids,
+                age=np.full(count, 40),
+            )
+        ),
+        benunit=pd.DataFrame(dict(benunit_id=ids)),
+        household=pd.DataFrame(
+            dict(
+                household_id=ids,
+                household_weight=np.ones(count),
+                corporate_wealth=amounts,
+                food_and_non_alcoholic_beverages_consumption=amounts,
+            )
+        ),
+        fiscal_year=2026,
+    )
+    simulation = Microsimulation(dataset=UKMultiYearDataset(datasets=[year]))
+    people = ids % 3 == 0
+    with household_subset(simulation, "test", people, copies=copies) as subset:
+        in_subset = np.asarray(subset.simulation.calculate(variable, 2026))
+    whole = np.asarray(simulation.calculate(variable, 2026))
+    assert len(np.unique(whole[people])) > 1
+    assert np.array_equal(in_subset, np.tile(whole[people], copies))
+
+
+def test_the_copies_values_keep_their_masks():
+    simulation = Simulation(situation=situation([COUPLE, EMPLOYED], 2026))
+    plain = np.array([1.0, 2.0, 3.0])
+    masked = np.ma.array([4.0, 5.0, 6.0], mask=[True, False, False])
+    in_the_couple = np.array([True, True, False])
+    with household_subset(simulation, "test", in_the_couple, copies=2) as subset:
+        values = subset.take_each([plain, masked])
+        assert type(subset.take_each([plain, plain])) is np.ndarray
+    assert np.ma.getmaskarray(values).tolist() == [False, False, True, False]
+    assert np.ma.getdata(values).tolist() == [1, 2, 4, 5]
+
+
 # Two people at work: a Scottish couple, one past State Pension age, who
 # claim Pension Credit and Universal Credit, and someone on £30,000 alone.
 COUPLE = dict(

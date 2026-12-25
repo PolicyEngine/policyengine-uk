@@ -897,6 +897,19 @@ def test_full_transfer_rejects_an_insufficient_supplied_donor_total(donors, mess
         simulation.calculate("cps_effective_allowances", year)
 
 
+def test_the_election_counts_each_insufficient_donor_total_once():
+    """It weighs three copies of each household in one calculation."""
+    year = 2026
+    families = households(
+        couple(year, 30_000, child_age=3), couple(year, 30_000, 9_000, child_age=9)
+    )
+    reform = changes({**EXPANDED, "expanded_ma.max_child_age": 5})
+    simulation = Simulation(situation=families, reform=reform)
+    simulation.set_input("allowances", year, [12_570, 0, *[12_570] * 4])
+    with pytest.raises(ValueError, match="on 1 covered row after"):
+        simulation.calculate("makes_marriage_allowance_election", year)
+
+
 def test_held_total_cannot_cover_a_new_transfer_after_a_pay_cut():
     """The original £570 debit cannot cover the new £7,570 transfer."""
     year = 2026

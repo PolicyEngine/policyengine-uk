@@ -38,14 +38,20 @@ From the three cases being worked out together, each on its own copy of the
 couples' households:
 
 6. A receipt the reform gives a spouse with no election. The cases that
-   propose no receipt must still count it, though one input proposes the
-   receipts of all three.
+   propose no receipt must still count it.
+7. That receipt, and a charge on what is left of it in a counterfactual with
+   earnings set to nil. The cases that propose no receipt must let such a
+   counterfactual work it out again, not fix it.
+8. A charge on the wealthiest tenth of households. Equal wealth is ranked in
+   household order, so the copies of one household must not be ranked against
+   each other.
 
-Each choice works income tax out once (test_one_choice_makes_one_tax_calculation).
+Each choice works income tax out once (test_one_choice_makes_one_tax_calculation),
+except where the reform redefines the receipt, as 6 and 7 do.
 
 Known limits, expected to fail:
 
-7. A charge on what a landlord giving up allowance lets beyond their net
+9. A charge on what a landlord giving up allowance lets beyond their net
    income in a counterfactual with earnings set to nil. The landlord's route
    settles on the property allowance with their earnings and on actual
    expenses without them. A counterfactual made from a simulation with the
@@ -54,11 +60,11 @@ Known limits, expected to fail:
    no election. Holding the route as calculated passes this case and fails
    case 4, since a measurement branch then chooses the route again under the
    branch's own election: no one rule passes both.
-8. A charge on a spouse whose partner gives up allowance. The comparison
-   counts the rise in the elector's own tax and the fall in the
-   recipient's, so a charge the election puts on the recipient is missed
-   and the model elects where no election costs less. fdaa44a9b5 has the
-   same limit.
+10. A charge on a spouse whose partner gives up allowance. The comparison
+    counts the rise in the elector's own tax and the fall in the
+    recipient's, so a charge the election puts on the recipient is missed
+    and the model elects where no election costs less. fdaa44a9b5 has the
+    same limit.
 """
 
 from collections import Counter
@@ -292,6 +298,53 @@ class ReceiptWithoutAnElection(Reform):
         self.update_variable(marriage_allowance_if_income_conditions_met)
 
 
+def charge_on_a_receipt_without_earnings():
+    """income_tax_charges of 10% of what each person would receive in a
+    counterfactual with earnings set to nil."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            receipt = person_variable_with_inputs_zeroed(
+                person.simulation,
+                period,
+                ["employment_income"],
+                "marriage_allowance_if_income_conditions_met",
+            )
+            return 0.1 * receipt
+
+    return income_tax_charges
+
+
+class ChargeOnAReceiptWithoutEarnings(Reform):
+    def apply(self):
+        self.update_variable(marriage_allowance_if_income_conditions_met)
+        self.update_variable(charge_on_a_receipt_without_earnings())
+
+
+def charge_on_the_wealthiest():
+    """income_tax_charges of £1,000 on each person in the wealthiest tenth
+    of households."""
+
+    class income_tax_charges(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+
+        def formula(person, period, parameters):
+            return 1_000 * (person.household("household_wealth_decile", period) == 10)
+
+    return income_tax_charges
+
+
+class ChargeOnTheWealthiest(Reform):
+    def apply(self):
+        self.update_variable(charge_on_the_wealthiest())
+
+
 def adults(ages, incomes=(30_000.0, 9_000.0), second=None):
     first, other = (
         {"age": age, "employment_income": income} for age, income in zip(ages, incomes)
@@ -312,6 +365,10 @@ YOUNGER = adults([40, 38])
 # Giving up £1,260 costs the second spouse £200. It saves the first £252, but
 # £152 beside the receipt ReceiptWithoutAnElection gives them anyway.
 NEARLY_SAVING = adults([40, 38], incomes=(30_000.0, 12_310.0))
+# Giving up £1,260 costs the second spouse £50 and saves the first £152 beside
+# the same receipt. The 10% charge on what they receive adds £126, so it does
+# not save the couple anything.
+SAVING_LESS_THAN_THE_CHARGE = adults([40, 38], incomes=(30_000.0, 11_560.0))
 # The first spouse lets property with finance costs, so their route is a
 # choice. It is actual expenses, and the allowance only where both spouses'
 # allowances are cut and neither receives.
@@ -414,6 +471,13 @@ CASES = {
         automatic,
         True,
     ),
+    "charge on a receipt without earnings": (
+        ChargeOnAReceiptWithoutEarnings,
+        SAVING_LESS_THAN_THE_CHARGE,
+        automatic,
+        True,
+    ),
+    "charge on the wealthiest": (ChargeOnTheWealthiest, YOUNGER, automatic, True),
     "charge on a letting gap in a counterfactual": (
         ChargeOnALettingGap,
         RELINQUISHING_LANDLORD,
@@ -430,11 +494,11 @@ CASES = {
 LIMITS = {
     "charge on a letting gap in a counterfactual": (
         "An election branch fixes the route settled with the election, which a "
-        "counterfactual from it keeps (limit 7 in the module docstring)."
+        "counterfactual from it keeps (limit 9 in the module docstring)."
     ),
     "charge on a partner's election": (
         "The comparison does not count a charge the election puts on the "
-        "recipient (limit 8 in the module docstring)."
+        "recipient (limit 10 in the module docstring)."
     ),
 }
 
