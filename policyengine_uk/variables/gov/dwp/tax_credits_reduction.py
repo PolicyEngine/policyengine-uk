@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_pence
 
 
 class tax_credits_reduction(Variable):
@@ -22,7 +23,11 @@ class tax_credits_reduction(Variable):
             means_test.income_threshold_CTC_only,
             means_test.income_threshold,
         )
+        # SI 2002/2008 regs 7(3) and 8(3), Step 5: the income found under Step 3
+        # is "rounded down to the nearest penny" before it is compared with the
+        # threshold. Gross Gift Aid can leave a fraction of a penny.
         income = benunit("tax_credits_applicable_income", period)
+        income = np.floor(exact_pence(income)) / 100
         overage = max_(0, income - threshold)
         rate = means_test.income_reduction_rate
         reduction = overage * rate

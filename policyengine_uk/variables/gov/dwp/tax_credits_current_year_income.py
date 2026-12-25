@@ -63,11 +63,10 @@ class tax_credits_current_year_income(Variable):
         "The claimant's, or joint claimants', income for the tax year "
         "(TCA 2002 s.7(4); SI 2002/2006 reg 3), before TCA 2002 s.7(2) lifts "
         "the income test for a claimant on a prescribed benefit. The model "
-        "takes it as the relevant income (s.7(3)). Employment income is net "
-        "of qualifying Payroll Giving donations (reg. 4(5)) and includes "
-        "statutory sick pay (reg. 4(1)(g)). It leaves out statutory maternity "
-        "and paternity pay, which count only above £100 a week (reg. "
-        "4(1)(h)): the model holds no weekly amounts. "
+        "takes it as the relevant income (s.7(3)). Employment income includes "
+        "statutory sick pay, and statutory maternity and paternity pay above "
+        "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
+        "Giving donations (reg. 4(5)). "
         "Registered member pension contributions and gross Gift Aid are "
         "deducted under SI 2002/2006 reg. 3(7). The model already records "
         "personal pension contributions gross of relief at source and "
@@ -98,8 +97,8 @@ class tax_credits_current_year_income(Variable):
 
         def total(variables):
             # Add the pennies of every part, such as employee and personal
-            # pension contributions, before anything comes off. The targeted
-            # childcare criteria compare the result to the nearest penny.
+            # pension contributions, before anything comes off. The result is
+            # compared with exact limits.
             return sum(
                 benunit.sum(exact_from_parts(person, name, period) * members)
                 for name in variables
@@ -116,7 +115,9 @@ class tax_credits_current_year_income(Variable):
         # adds it to the same total.
         STEP_2_COMPONENTS = [
             "employment_income",
-            "statutory_sick_pay",
+            # Reg 4(1)(h): maternity and paternity pay above £100 a week are
+            # employment income.
+            "tax_credits_statutory_parental_pay",
             "self_employment_income",
             *SOCIAL_SECURITY_INCOME,
             "miscellaneous_income",
@@ -126,6 +127,10 @@ class tax_credits_current_year_income(Variable):
             STEP_2_COMPONENTS.append("basic_income")
         # Reg. 4(5) allows the ITEPA s. 713 deduction from employment income.
         income += total(STEP_2_COMPONENTS) - total(["payroll_giving"])
+        # Reg 4(1)(g): statutory sick pay in full. It is a payment, so a
+        # negative entry doesn't lower the income.
+        sick_pay = max_(exact_from_parts(person, "statutory_sick_pay", period), 0)
+        income += benunit.sum(sick_pay * members)
         # SI 2002/2006 reg 3(1) Step Four: only the claimants' losses
         # reduce their joint income; a child's loss is not theirs. Reg 3(7)(b)
         # and (c): their gross Gift Aid and pension contributions come off too.
