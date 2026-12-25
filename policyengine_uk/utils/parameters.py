@@ -351,6 +351,7 @@ class RemovedParameterAtInstant(ParameterNodeAtInstant):
     def _removed(self, *args, **kwargs):
         check_parameter_not_removed(self._name)
 
+    __getitem__ = __invert__ = _removed
     __bool__ = __int__ = __float__ = __index__ = __complex__ = _removed
     __eq__ = __ne__ = __lt__ = __le__ = __gt__ = __ge__ = _removed
     __neg__ = __pos__ = __abs__ = __round__ = _removed

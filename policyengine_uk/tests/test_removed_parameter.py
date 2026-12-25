@@ -45,6 +45,21 @@ def test_dated_removed_paths(path):
         assert str(error.value) == str(expected.value)
 
 
+@pytest.mark.parametrize("key", [0, "unknown", slice(None)])
+def test_removed_marriage_allowance_bands_give_thresholds(key):
+    allowances = system.parameters("2025").gov.hmrc.income_tax.allowances
+    with pytest.raises(
+        ValueError, match=r"gov.hmrc.income_tax.rates.uk\[1\].threshold"
+    ):
+        allowances.marriage_allowance.eligible_bands[key]
+
+
+def test_inverting_removed_obr_switch_gives_assumptions():
+    responses = system.parameters("2025").gov.simulation.labour_supply_responses
+    with pytest.raises(ValueError, match="gov.dynamic.obr_labour_supply_assumptions"):
+        ~responses.obr_elasticities
+
+
 def test_carer_premium_leaves():
     def walk(node):
         if hasattr(node, "_children"):
