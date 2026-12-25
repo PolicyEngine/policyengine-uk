@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.childcare import (
+    uses_legacy_childcare_inputs,
+    working_parent_terms,
+)
 
 
 class extended_childcare_entitlement_qualifying_child(Variable):
@@ -12,8 +16,8 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         "s.1(2)(a)-(b)), not looked after by a local authority, and old "
         "enough by the start of a term (SI 2022/1134 regs 13(2) and 27; SI "
         "2016/1257 regs 3(1) and 35 before 1 December 2022; see "
-        "extended_childcare_entitlement_term_share), and not yet at school "
-        "for all of them: a reception place meets the entitlement "
+        "extended_childcare_entitlement_term_share) and not yet at school in "
+        "that same term: a reception place meets the entitlement "
         "(early_years_term_share_before_school). A child whose birth or "
         "adoption caused a parent's leave (is_child_parental_leave_is_for) "
         "does not qualify while that parent has only the leave to rely on (SI "
@@ -47,20 +51,27 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         country = person.household("country", period)
         in_england = country == country.possible_values.ENGLAND
 
-        # Old enough for at least one term: a child reaching the minimum age
-        # after the middle of the year can qualify from the spring term.
-        meets_minimum_age = (
-            person("extended_childcare_entitlement_term_share", period) > 0
-        )
         not_looked_after = ~person("is_looked_after_by_local_authority", period)
 
+        # Old enough for at least one term: a child reaching the minimum age
+        # after the middle of the year can qualify from the spring term.
+        #
         # A child in a state-funded or council-funded reception class is
         # still under compulsory school age, but the school place meets the
         # duty: DfE's statutory guidance (April 2026, footnotes 7 and 17,
         # paras A4.8 and C.6) gives no free hours outside it. Childcare Act
         # 2016 s.1(6) splits a child's hours between this entitlement and the
-        # universal one, so both stop when it starts school.
-        before_school = person("early_years_term_share_before_school", period)
+        # universal one, so both stop when it starts school. A child who
+        # started school in September 2017, when these hours began, has none.
+        if uses_legacy_childcare_inputs(person, period):
+            # A supplied share names no terms to compare.
+            has_a_term = (
+                person("extended_childcare_entitlement_term_share", period) > 0
+            ) & (person("early_years_term_share_before_school", period) > 0)
+        else:
+            has_a_term = np.logical_or.reduce(
+                working_parent_terms(person, period, parameters)
+            )
 
         # SI 2022/1134 reg 16(3)(b): the leave a child's own birth or adoption
         # caused waives nothing for that child. It matters only for a parent
@@ -113,8 +124,7 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         return (
             under_compulsory_school_age
             & in_england
-            & meets_minimum_age
+            & has_a_term
             & not_looked_after
-            & (before_school > 0)
             & ~leave_waives_nothing
         )

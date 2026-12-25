@@ -7,8 +7,8 @@ https://www.legislation.gov.uk/uksi/2014/2147/regulation/3
 
 The existing equal-third annual valuation uses 190 base hours per term at
 2026 national-average proxies: £8.90 for targeted and £6.61 for universal.
-These tests do not import internal term helpers. Supplied annual amounts or
-shares preserve their original snapshot-age receiving predicates.
+These tests do not import internal term helpers. A supplied annual amount is
+received in the same terms; a supplied term share goes by the age in mid-year.
 """
 
 from datetime import date
@@ -109,17 +109,21 @@ def test_region_and_school_age_guards_still_prevent_receipt(born, country, targe
 
 
 @pytest.mark.parametrize(
-    "born,award,flag",
+    "born,award,flag,expected",
     [
-        (date(2023, 10, 7), U, RU),
-        (date(2023, 8, 31), T, RT),
-        (date(2021, 4, 6), U, RU),
+        (date(2023, 10, 7), U, RU, True),  # Universal hours from January.
+        (date(2024, 1, 1), U, RU, False),  # From April, in the next year.
+        (date(2023, 8, 31), T, RT, True),  # Targeted hours until August.
+        (date(2023, 3, 31), T, RT, False),  # They ended in March.
+        (date(2021, 4, 6), U, RU, False),
     ],
 )
-def test_supplied_positive_annual_amount_keeps_original_age_guard(born, award, flag):
+def test_a_supplied_amount_is_received_in_the_childs_own_terms(
+    born, award, flag, expected
+):
     sim = simulation(born, annual={award: 1000})
     assert amount(sim, award) == 1000
-    assert not receiving(sim, flag)
+    assert receiving(sim, flag) == expected
 
 
 def test_non_third_legacy_share_keeps_snapshot_receiving_semantics():
