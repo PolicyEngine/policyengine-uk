@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.state_pension import (
+    components_redefined,
     state_pension_cap_components,
-    state_pension_split_applies,
 )
 
 
@@ -35,10 +35,11 @@ def state_pension_overlapping_part(person, period, age_addition_overlaps: bool):
     # A supplied split moves part of a report between the flat parts and the
     # add-on, so where it gives the components, the overlap uses the cap
     # split. Everywhere else it uses the components Core sums.
-    assessed = person("state_pension_use_assessed_category_d", period)
-    uses_split = np.zeros_like(assessed)
-    if not np.all(assessed):
-        uses_split = state_pension_split_applies(person, period, applies=~assessed)
+    uses_split = person("state_pension_uses_split", period)
+    if components_redefined(person, period):
+        # An export can supply the answer for the components it gives. A
+        # reform made after a reload has replaced one of them.
+        uses_split = np.zeros_like(uses_split)
     if uses_split.any():
         parameters = person.simulation.tax_benefit_system.parameters
         cap_basic, cap_new, cap_additional = state_pension_cap_components(
