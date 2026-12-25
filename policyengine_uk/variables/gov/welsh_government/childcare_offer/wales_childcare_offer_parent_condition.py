@@ -2,12 +2,19 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.bereavement_support_payment.bsp_calculated_initial_payment import (
     bsp_initial_payment_in_award,
 )
-from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.single_precision import exact_amount, exact_pence
 
 
 def add_exact(entity, period, variables):
     """Add variables in 64 bits, from the amounts the stored numbers stand for."""
     return sum(exact_amount(add(entity, period, [name])) for name in variables)
+
+
+def gross_pence(entity, period, sources):
+    """Sum in pence and flag inputs too large to recover to the penny."""
+    amounts = [entity(name, period) for name in sources]
+    large = np.any([np.abs(amount) >= 131_072 for amount in amounts], axis=0)
+    return sum(exact_pence(amount) for amount in amounts), large
 
 
 class wales_childcare_offer_parent_condition(Variable):
@@ -42,27 +49,34 @@ class wales_childcare_offer_parent_condition(Variable):
         shared = p.income.benunit_gross_income_sources
         parents = person.benunit.sum(claimant_or_partner)
 
-        def gross(total):
-            benefits = total(person.benunit, period, shared)
-            share = where(claimant_or_partner, benefits / max_(parents, 1), 0)
-            income = total(person, period, personal) + share
-            # Exclude the first month of BSP, a non-recurring lump sum.
-            if "bsp" in personal:
-                income = income - bsp_initial_payment_in_award(person, period)
-            return income
+        # Expand calculated statutory pay before its 32-bit sum loses precision.
+        # A supplied total takes precedence over the components.
+        sources = list(personal)
+        pay = "employment_benefits"
+        if pay in sources and period not in person.get_holder(pay).get_input_periods(
+            person.simulation.branch_name
+        ):
+            sources.remove(pay)
+            sources.extend(person.entity.get_variable(pay).adds)
+        income, large = gross_pence(person, period, sources)
+        benefits, large_benefit = gross_pence(person.benunit, period, shared)
 
-        # Keep the original sum and comparison if a source can stand for two pennies.
-        large = np.any(
-            [np.abs(person(name, period)) >= 131_072 for name in personal], axis=0
-        )
-        large |= np.any(
-            [np.abs(person.benunit(name, period)) >= 131_072 for name in shared], axis=0
-        )
-        within_income_limit = where(
-            large,
-            gross(add) <= p.income.limit,
-            gross(add_exact) <= p.income.limit + 0.004,
-        )
+        def gross(amount, benefits, scale):
+            share = where(claimant_or_partner, benefits / max_(parents, 1), 0)
+            # Exclude the first month of BSP, a non-recurring lump sum.
+            initial = (
+                bsp_initial_payment_in_award(person, period) if "bsp" in personal else 0
+            )
+            return amount + share - initial * scale
+
+        within_income_limit = gross(income, benefits, 100) <= p.income.limit * 100
+        if np.any(large | large_benefit):
+            stored = gross(
+                add(person, period, personal), add(person.benunit, period, shared), 1
+            )
+            within_income_limit = where(
+                large | large_benefit, stored <= p.income.limit, within_income_limit
+            )
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.

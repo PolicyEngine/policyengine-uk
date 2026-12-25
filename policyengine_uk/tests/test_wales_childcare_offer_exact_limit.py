@@ -259,3 +259,21 @@ def test_large_pay_less_a_loss_at_the_cap(year, pay, loss, expected):
     family = parent({"employment_income": pay, "self_employment_income": -loss})
     offer = simulate(year, [family]).calculate("wales_childcare_offer", year)
     assert offer[0] == expected
+
+
+@pytest.mark.parametrize(
+    "incomes",
+    [
+        {"employment_income": 100_000, "savings_interest_income": 0.00395},
+        {"employment_income": 99_999, "savings_interest_income": 1.00395},
+        {"employment_income": 99_999, "employment_benefits": 1.00395},
+        {
+            "employment_income": 99_999,
+            "statutory_sick_pay": 1,
+            "savings_interest_income": 0.00395,
+        },
+    ],
+)
+def test_fraction_above_the_cap_excludes_parent(incomes):
+    offer = simulate(2026, [parent(incomes)]).calculate("wales_childcare_offer", 2026)
+    assert offer[0] == 0
