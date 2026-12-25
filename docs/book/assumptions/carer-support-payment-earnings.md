@@ -53,10 +53,10 @@ Carer's Allowance route retained for Scotland in earlier model years. This
 change does not extend coverage back to the 2023 pilot.
 
 The existing caring-hours, reported-receipt and take-up conditions remain.
-The minimum age of 16 applies. The model assumes the cared-for person
-gets a qualifying benefit unless `cares_for_severely_disabled_person` is
-false. A reported award still counts. The full claim-status rules remain
-a gap.
+A [minimum age of 16](benefit-minimum-ages.md) also applies. The model takes the
+cared-for person to get a qualifying benefit unless
+`cares_for_severely_disabled_person` is false; a reported award still counts.
+The full claim-status rules remain a gap.
 [Regulation 13](https://www.legislation.gov.uk/ssi/2023/302/regulation/13) bars
 people under 20 in full-time education that is not advanced, or in approved
 training. The model applies the bar where
@@ -71,20 +71,18 @@ payment to zero. The Scottish Carer Supplement is paid only when CSP is
 payable. Caring hours and reported caring can still qualify a person for the
 Universal Credit carer element, which does not apply this earnings limit.
 
-## Integration dependencies
+## Shared earnings reader
 
 The shared Carer’s Allowance earnings reader retains the age-conditioned Class 2
-and Class 4 deductions from merged [PR #2444](https://github.com/PolicyEngine/policyengine-uk/pull/2444).
+and Class 4 deductions from [PR #2444](https://github.com/PolicyEngine/policyengine-uk/pull/2444).
 Natural trading-income cases cover exemption after State Pension age and Class 4
 liability in the tax year that pensionable age is reached. The existing annual
-approximation remains. [PR #2474](https://github.com/PolicyEngine/policyengine-uk/pull/2474)
-is the separate minimum-age change and must retain this earnings condition when
-stacked or integrated.
+approximation remains.
 
-The open [PR #2518](https://github.com/PolicyEngine/policyengine-uk/pull/2518)
-changes a shared Carer’s Allowance earnings parameter. Once this reader is shared
-with CSP, that parameter’s effects on CSP require coordination and validation;
-this page does not assume the two benefits remain independent of that parameter.
+The reader takes the share of pension contributions to deduct from
+`gov.dwp.carers_allowance.pension_contribution_deduction_rate`
+([PR #2518](https://github.com/PolicyEngine/policyengine-uk/pull/2518)). A reform
+to that parameter therefore changes both Carer's Allowance and CSP.
 
 ## Couples caring for the same person
 
@@ -181,8 +179,9 @@ are known, supply the same-person flag and claimant/partner flags explicitly.
 This restriction covers units with exactly two claimant/partner flags. It
 does not identify care targets across benefit units, allocate awards to other
 members, or settle malformed units with more than two partners. The model
-accepts `cares_for_severely_disabled_person` but does not identify the
-cared-for person's qualifying benefits automatically.
+still uses caring hours or reported receipt as a proxy for the cared-for
+person's qualifying conditions, unless `cares_for_severely_disabled_person` is
+false, which stops caring hours from qualifying.
 
 When education transfers the same-person award, the model assumes the couple
 choose to keep the new partner's CSP entitlement before overlap. Only that
@@ -190,6 +189,7 @@ partner can then have the UC carer element for that person. If that partner
 gets the LCWRA element, neither gets the carer element (UC Regulations 2013
 [regulation 29](https://www.legislation.gov.uk/uksi/2013/376/regulation/29)
 and [SSCBA 1992 section 70](https://www.legislation.gov.uk/ukpga/1992/4/section/70)).
-Outside these transfers the separate UC election can still select a different
-partner from the allowance election. Scottish Carer Supplement
+Outside these transfers the statutory coordination with another person's UC
+carer element is a separate limitation: the UC election can still select a
+different partner from the allowance election. Scottish Carer Supplement
 remains separate from the CSP component and follows CSP actually payable.
