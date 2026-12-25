@@ -353,3 +353,38 @@ def test_a_date_of_birth_that_contradicts_age_is_rejected():
     sim = Simulation(situation=situation(people))
     with pytest.raises(ValueError, match="aged 8 on 6 October 2025"):
         sim.calculate("is_SP_age", 2025)
+
+
+BIRTHDAY_READERS = ("attendance_allowance", "household_net_income")
+
+
+@pytest.mark.parametrize("name", BIRTHDAY_READERS)
+@pytest.mark.parametrize(
+    "age, date_of_birth",
+    [
+        (70, None),
+        (70, 19560501),
+        (70, 19561006),  # 70 on 6 October 2026 itself
+        (40, None),
+        (40, 19860301),
+        (5, 20201201),
+    ],
+)
+def test_an_age_alone_or_with_a_birthday_that_fits_stops_nothing(
+    name, age, date_of_birth
+):
+    person = {"age": {2026: age}, "aa_category": {2026: "HIGHER"}}
+    alone = Simulation(situation=situation({"person": person})).calculate(name, 2026)
+    if date_of_birth is not None:
+        person = {**person, "date_of_birth": {2026: date_of_birth}}
+    result = Simulation(situation=situation({"person": person})).calculate(name, 2026)
+    assert np.isfinite(result).all()
+    np.testing.assert_array_equal(result, alone)
+
+
+@pytest.mark.parametrize("name", BIRTHDAY_READERS)
+def test_a_birthday_that_contradicts_age_stops_attendance_allowance_too(name):
+    person = {"age": {2026: 70}, "date_of_birth": {2026: 19561007}}
+    sim = Simulation(situation=situation({"person": person}))
+    with pytest.raises(ValueError, match="aged 69 on 6 October 2026, not 70"):
+        sim.calculate(name, 2026)
