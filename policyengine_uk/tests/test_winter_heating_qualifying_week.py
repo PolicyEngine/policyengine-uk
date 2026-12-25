@@ -11,7 +11,6 @@ import datetime
 import pytest
 
 from policyengine_uk import Simulation
-from policyengine_uk.utils.winter_heating import last_day_of_qualifying_week
 
 NATIONS = ("ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
 # The last day of each qualifying week, from a calendar.
@@ -72,6 +71,8 @@ def payments(year, homes, **options):
 
 @pytest.mark.parametrize("year", list(LAST_DAYS))
 def test_last_day_of_the_qualifying_week(year):
+    from policyengine_uk.utils.winter_heating import last_day_of_qualifying_week
+
     assert last_day_of_qualifying_week(year) == LAST_DAYS[year]
 
 
