@@ -271,3 +271,53 @@
     # covers it. The other 1,536.625 of credit does not touch the charge.
     income_tax_reductions: [5_500, 0]
     income_tax: [1_100, 0]
+
+# ITA 2007 s.37 as at 6 April 2015. £3,600 of dividends counts as
+# £4,000. Only the pay above the allowance bears further tax, at 20%.
+- name: The day before the April 1938 cutoff qualifies for the higher allowance
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 77
+    date_of_birth: 19380405
+    state_pension: 0
+    employment_income: 20_000
+    dividend_income: 3_600
+  output:
+    personal_allowance: 10_660
+    income_tax: 1_868
+
+- name: Birth on 6 April 1938 gives the standard allowance
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 77
+    date_of_birth: 19380406
+    state_pension: 0
+    employment_income: 20_000
+    dividend_income: 3_600
+  output:
+    personal_allowance: 10_600
+    income_tax: 1_880
+
+- name: Gross dividends take an older taxpayer £60 above the £27,700 limit
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 80
+    state_pension: 0
+    employment_income: 23_760
+    dividend_income: 3_600
+  output:
+    personal_allowance: 10_630
+    income_tax: 2_626
+
+- name: The age taper stops at the standard allowance
+  period: 2015
+  input:
+    age: 80
+    state_pension: 0
+    employment_income: 24_000
+    dividend_income: 3_600
+  output:
+    personal_allowance: 10_600

@@ -2,6 +2,7 @@ import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
 
+from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
@@ -52,7 +53,7 @@ def income_tax_base(person, name, period):
 
 
 def personal_allowance_before_election(person, period, parameters, *, ani=None):
-    """The tapered s. 35 allowance, before any transfer."""
+    """The tapered personal allowance, before any transfer."""
     allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
     if ani is None:
         # Imported here because that module imports this one.
@@ -75,7 +76,15 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     ani = np.where(exact, held, np.where(np.abs(held - pence) <= step, pence, held))
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
-    return max_(0, np.ceil(allowance.amount - reduction))
+    standard = max_(0, np.ceil(allowance.amount - reduction))
+    if period.start.year == 2015 and allowance.older_amount:
+        # ITA 2007 s. 37(2) tapers the higher amount down to the s. 35
+        # allowance. Only the latter has the whole-pound rounding rule.
+        excess = max_(0, ani - allowance.older_income_limit)
+        older = allowance.older_amount - excess * allowance.reduction_rate
+        eligible = birth_day(person, period) < allowance.older_birth_cutoff
+        return np.where(eligible, max_(standard, older), standard)
+    return standard
 
 
 def supplied_tax_input(person, name, period):

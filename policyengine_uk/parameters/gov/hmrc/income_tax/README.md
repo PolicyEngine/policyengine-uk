@@ -34,6 +34,11 @@ and there is no Personal Savings Allowance.
 commences that savings nil rate in 2016–17. Annual model years from 2015
 read the fiscal-year parameter value sampled at 30 April.
 
+In 2015–16 people born before 6 April 1938 start with £10,660 under
+[ITA 2007 s. 37](https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06).
+Half of adjusted net income above £27,700 comes off that amount, down to
+the standard allowance. Income includes the dividend tax credit.
+
 ## The dividend tax credit before 2016–17
 
 Until 5 April 2016 a dividend carried a tax credit of one-ninth of the amount

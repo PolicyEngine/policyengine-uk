@@ -443,10 +443,9 @@ SUMS = {
         (),
     ),
 }
-# The Personal Allowance is a whole number of pounds (``np.ceil`` in its
-# formula), which float32 holds exactly. Float32 rounding of adjusted net
-# income could move it by a pound only in the taper, above £100,000 of net
-# income, where ``_low_precision`` keeps the room anyway.
+# The s. 35 allowance is in whole pounds. The s. 37 taper can leave
+# fractions in 2015-16, but only at adjusted incomes of £27,700 to
+# £27,820, below the basic rate limit even before the allowance.
 EXACT = ("personal_allowance",)
 # Deductions that are the whole of another amount unless the law caps them. It
 # has cut property finance costs only since 2017-18.
