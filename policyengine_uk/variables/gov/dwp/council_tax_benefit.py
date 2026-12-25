@@ -5,7 +5,10 @@ from policyengine_uk.utils.household_subset import (
     WHOLE_POPULATION,
     household_subset,
 )
-from policyengine_uk.utils.supplied_inputs import stored_supplied_value
+from policyengine_uk.utils.supplied_inputs import (
+    _is_model_value,
+    stored_supplied_value,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
     is_supported_scheme,
 )
@@ -24,7 +27,8 @@ def _select_council_tax_benefit(
 
 def _inputs_changed_since_built(simulation, baseline, period):
     """The inputs ``simulation`` reads that its current-law copy was not given,
-    such as the pay a marginal rate or a gain to work is measured at."""
+    such as the pay a marginal rate or a gain to work is measured at. Values
+    the model stored itself (``set_model_value``) are the reform's, not inputs."""
     changed = {}
     # The nearest branch comes first, and its input is the one read.
     for branch in simulation._get_visible_branch_names():
@@ -37,14 +41,28 @@ def _inputs_changed_since_built(simulation, baseline, period):
             ):
                 continue
             values = stored_supplied_value(simulation.get_holder(name), when, branch)
-            if values is not None:
+            if values is not None and not _is_model_value(
+                simulation, (name, branch, when), values
+            ):
                 changed[name, when] = values
-    return {
+
+    def given_to_current_law(name, when, values):
+        # A value it only calculated can change with the other inputs.
+        held = stored_supplied_value(
+            baseline.get_holder(name), when, baseline.branch_name
+        )
+        return held is not None and np.array_equal(held, values)
+
+    changed = {
         (name, when): values
         for (name, when), values in changed.items()
-        if (held := baseline.get_array(name, when)) is None
-        or not np.array_equal(held, values)
+        if not given_to_current_law(name, when, values)
     }
+    # Pay after any labour supply response, which marginal rates enter as pay.
+    pay = simulation.calculate("employment_income", period)
+    if not np.array_equal(pay, baseline.calculate("employment_income", period)):
+        changed["employment_income", period] = np.asarray(pay)
+    return changed
 
 
 @contextmanager

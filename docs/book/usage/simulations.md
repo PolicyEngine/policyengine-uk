@@ -1047,7 +1047,8 @@ needs a simulation that holds its own current law, as one built with a reform
 does. It can miss a real gain or loss, where the two schemes would pay different
 amounts, or where the reform also changes the pension-age reduction itself. A
 reform made by setting inputs, such as take-up, changes them on both sides, so
-a claim it moves still switches source.
+a claim it moves still switches source. So does a claim that a labour supply
+response moves by changing pay.
 
 ## English council tax joint liability
 

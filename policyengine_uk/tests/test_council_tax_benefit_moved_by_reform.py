@@ -325,3 +325,57 @@ def test_a_held_report_gives_way_to_a_simulated_award_beside_it():
     assert before == [3_000, 0]
     assert after[1] > 0
     assert sum(after) == pytest.approx(3_000)
+
+
+def test_a_reform_the_model_stores_as_its_own_value_is_not_an_input():
+    # The model stores the reformed health element itself. £475 a month for a
+    # protected claimant gives £381.26 of Universal Credit, which ends the
+    # pension-age claim.
+    home = couple(pay=16_500)
+    home["people"][0]["basic_state_pension"] = 9_400
+    home["people"][1]["uc_limited_capability_for_WRA"] = True
+    element = "gov.dwp.universal_credit.rebalancing.protected_health_element"
+    reform = reformed([home], {element: {"2026-01-01.2026-12-31": 475.0}})
+    assert reform.calculate("universal_credit", 2026) == pytest.approx(
+        [381.26], abs=0.01
+    )
+    assert reform.calculate(SUPPORTED, 2026).tolist() == [False]
+    before = reform.baseline.calculate(AWARD, 2026)
+    assert before[0] > 300
+    assert reform.calculate(AWARD, 2026) == before
+
+
+@pytest.mark.parametrize("read_first", [True, False])
+def test_an_entered_value_counts_even_where_current_law_calculated_it(read_first):
+    reform = reformed([couple(), couple(pay=4_500)], UNRELATED)
+    plain = Simulation(situation=built([couple(), couple(pay=4_500)], 2026))
+    if read_first:
+        reform.baseline.calculate("household_net_income", 2026)
+    for each in (plain, reform):
+        entitled = np.asarray(each.calculate("is_uc_entitled", 2026))
+        each.set_input("is_uc_entitled", 2026, entitled)
+        each.set_input("employment_income", 2026, [0, 2_000, 0, 9_000])
+    assert plain.calculate(AWARD, 2026).tolist() == [3_000, 300]
+    assert reform.calculate(AWARD, 2026).tolist() == [3_000, 300]
+
+
+def test_marginal_rates_after_a_labour_supply_response_are_the_taper():
+    homes = [couple(pay=5_150), couple(pay=5_400)]
+    for home in homes:
+        home["people"][1]["hours_worked"] = 1_000
+    payment = "gov.dwp.winter_fuel_payment.amount"
+    simulation = "gov.simulation"
+    values = {
+        f"{simulation}.labour_supply_responses.income_elasticity": -0.5,
+        f"{simulation}.marginal_tax_rate_delta": 100.0,
+        f"{payment}.lower": 2_500.0,
+        f"{payment}.higher": 2_500.0,
+    }
+    reform = reformed(
+        homes, {name: {"2026-01-01.2026-12-31": v} for name, v in values.items()}
+    )
+    # The bigger payment cuts pay enough to bring them on to Universal Credit,
+    # which falls by 55p in the pound.
+    assert (reform.calculate("universal_credit", 2026) > 55).all()
+    rates = reform.calculate("marginal_tax_rate", 2026)
+    assert rates == pytest.approx([0.55] * 4, abs=0.01)
