@@ -1,5 +1,8 @@
 """Working parent hours for children placed with foster parents in England."""
 
+import itertools
+
+import numpy as np
 import pytest
 
 from policyengine_uk import Simulation
@@ -165,3 +168,211 @@ def test_partner_with_limited_capability(year, expected):
         year=year, income=1_000, partner=100_001, limited_capability=True
     )
     assert calculate("extended_childcare_entitlement")[0] == pytest.approx(expected)
+
+
+FOSTER_PARENT = {"foster_parent_work_agreed_for_free_hours": True}
+ON_LEAVE = {"tax_free_childcare_qualifying_temporary_absence": True}
+UNABLE = {"uc_limited_capability_for_WRA": True}
+FOSTERED = {"is_looked_after_by_local_authority": True}
+
+
+def adult(pay, *facts):
+    inputs = {"age": 35, "employment_income": pay, "is_parent": True}
+    for fact in facts:
+        inputs.update(fact)
+    return inputs
+
+
+def three(year, *facts):
+    """Turned 3 in January, so old enough for all three terms."""
+    inputs = {"age": 3, "date_of_birth": (year - 3) * 10_000 + 115}
+    for fact in facts:
+        inputs.update(fact)
+    return inputs
+
+
+def baby(*facts):
+    """Born in November 2025, so old enough for the autumn and spring terms."""
+    inputs = {"age": 0, "date_of_birth": 20251115}
+    for fact in facts:
+        inputs.update(fact)
+    return inputs
+
+
+def award(year, *families):
+    """The working parent hours of each person, family by family. Each family
+    has its own London home, and all are in one simulation."""
+    people, benunits, households = {}, {}, {}
+    for f, family_members in enumerate(families):
+        members = [f"p{f}_{i}" for i in range(len(family_members))]
+        for name, inputs in zip(members, family_members):
+            people[name] = {key: {year: value} for key, value in inputs.items()}
+        benunits[f"b{f}"] = {"members": members}
+        households[f"h{f}"] = {"members": members, "region": {year: "LONDON"}}
+    sim = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households}
+    )
+    values = iter(sim.calculate("extended_childcare_entitlement_per_child", year))
+    return [[round(float(next(values)), 2) for _ in members] for members in families]
+
+
+# £12.04 x 38 x 30 for two terms of the three.
+BABY_AWARD = 9_150.40
+# £5.88, or £6.61 in 2026-27, x 38 x 15.
+THREE_AWARD = {2019: 3_351.60, 2022: 3_351.60, 2023: 3_351.60, 2026: 3_767.70}
+
+
+def test_foster_parent_on_leave_keeps_the_waiver():
+    # SI 2022/1134 reg 16(3)(a)(i) is for the person, whatever leave they are
+    # on. Reg 16(3)(b), on leave for the child itself, is a separate route.
+    earner, fostered = adult(30_000), three(2026, FOSTERED)
+    mother = adult(8_000, FOSTER_PARENT)
+    on_leave = adult(8_000, FOSTER_PARENT, ON_LEAVE)
+    lone = adult(1_000, FOSTER_PARENT, ON_LEAVE)
+    cause = {"is_child_parental_leave_is_for": True}
+    assert award(
+        2026,
+        [earner, mother, baby(), fostered],
+        [earner, on_leave, baby(), fostered],
+        [earner, on_leave, baby(FOSTERED)],
+        [lone, three(2026, cause), fostered],
+    ) == [
+        [0, 0, BABY_AWARD, 3_767.70],
+        [0, 0, BABY_AWARD, 3_767.70],
+        [0, 0, BABY_AWARD],
+        [0, 3_767.70, 3_767.70],
+    ]
+
+
+@pytest.mark.parametrize("year, own", [(2019, 0), (2022, 0), (2023, 3_351.60)])
+def test_leave_for_an_adopted_child_by_year(year, own):
+    # Before December 2022 SI 2016/1257 reg 8(4) limits the leave for an own
+    # child just adopted. Reg 8(2A), for the foster child, has no such limit.
+    lone = adult(1_000, FOSTER_PARENT, ON_LEAVE)
+    cause = {"is_child_parental_leave_is_for": True}
+    full = THREE_AWARD[year]
+    assert award(
+        year,
+        [lone, three(year, cause), three(year, FOSTERED)],
+        [lone, three(year, FOSTERED, cause)],
+    ) == [[0, own, full], [0, full]]
+
+
+def test_partner_on_leave_for_their_own_baby():
+    # The partner does not foster. Their leave for their own baby waives the
+    # minimum for the foster baby, but not for their own (reg 16(3)(b)).
+    foster_parent = adult(30_000, FOSTER_PARENT)
+    partner = adult(0, ON_LEAVE)
+    assert award(2026, [foster_parent, partner, baby(FOSTERED), baby()]) == [
+        [0, 0, BABY_AWARD, 0]
+    ]
+
+
+@pytest.mark.parametrize(
+    "year, pay, eligible",
+    [
+        (2019, 100_000, True),
+        (2019, 100_001, False),
+        (2022, 100_000, True),
+        (2022, 100_001, False),
+        (2023, 100_001, True),
+        (2026, 100_000, True),
+        (2026, 100_001, True),
+    ],
+)
+def test_foster_parent_with_limited_capability(year, pay, eligible):
+    # Beside a working partner, SI 2022/1134 reg 14(4) sets no income limit.
+    # SI 2016/1257 regs 4(5) and 4A(10) did.
+    full = THREE_AWARD[year] if eligible else 0
+    children = [three(year), three(year, FOSTERED)]
+    assert award(
+        year,
+        [adult(pay, UNABLE, FOSTER_PARENT), adult(30_000), *children],
+        [adult(pay, UNABLE), adult(30_000), *children],
+        [adult(100_001, UNABLE, FOSTER_PARENT), adult(1_000), *children],
+        [adult(100_001, UNABLE, FOSTER_PARENT), *children],
+    ) == [[0, 0, full, full], [0, 0, full, 0], [0] * 4, [0] * 3]
+
+
+@pytest.mark.parametrize("year, eligible", [(2022, False), (2023, True)])
+def test_working_partner_with_a_listed_benefit(year, eligible):
+    # Until December 2022 a working partner on Carer's Allowance did not count
+    # for the other's exception (SI 2016/1257 reg 9(3)).
+    unable = adult(0, UNABLE, FOSTER_PARENT)
+    partner = adult(30_000, {"receives_carers_allowance": True})
+    full = THREE_AWARD[year] if eligible else 0
+    assert award(year, [unable, partner, three(year, FOSTERED)]) == [[0, 0, full]]
+
+
+def test_foster_parent_needs_outside_work():
+    # Regs 16(1) and 17(1) are for employees and the self-employed.
+    children = [three(2026), three(2026, FOSTERED)]
+    trader = {"self_employment_income": -500}
+    families = [
+        ([adult(0, FOSTER_PARENT)], False),
+        ([adult(1, FOSTER_PARENT)], True),
+        ([adult(0, FOSTER_PARENT, trader)], True),
+        ([adult(500, FOSTER_PARENT, trader)], True),
+        ([adult(0, FOSTER_PARENT, ON_LEAVE)], True),
+        ([adult(0, FOSTER_PARENT, UNABLE)], False),
+        ([adult(0, FOSTER_PARENT, UNABLE), adult(30_000)], True),
+        ([adult(0, FOSTER_PARENT), adult(30_000)], False),
+    ]
+    results = award(2026, *[adults + children for adults, _ in families])
+    assert [result[-2:] for result in results] == [
+        [3_767.70 if eligible else 0] * 2 for _, eligible in families
+    ]
+
+
+def test_foster_parent_has_a_child_placed():
+    # Reg 8. The foster child can be older, but a child is under 18.
+    low_paid, earner = adult(1_000, FOSTER_PARENT), adult(30_000, FOSTER_PARENT)
+    assert award(
+        2026,
+        [low_paid, three(2026)],
+        [earner, three(2026)],
+        [low_paid, three(2026), {"age": 17, **FOSTERED}],
+        [low_paid, three(2026), {"age": 18, **FOSTERED}],
+    ) == [[0, 0], [0, 3_767.70], [0, 3_767.70, 0], [0, 0, 0]]
+
+
+@pytest.mark.parametrize("year", [2017, 2018, 2019, 2022, 2023, 2024, 2026])
+def test_the_input_never_takes_hours_away(year):
+    """Every couple of these adults, with an own child and a foster child, where
+    the input is set for neither, one or both. Own children gain nothing before
+    2023-24, and no child loses."""
+    states = [
+        adult(pay, *facts)
+        for pay in (0, 1_000, 30_000, 100_001)
+        for facts in ((), (ON_LEAVE,), (UNABLE,), (ON_LEAVE, UNABLE))
+    ]
+    cause = {"is_child_parental_leave_is_for": True}
+    couples = [
+        (first, second, own)
+        for first, second in itertools.product(states, repeat=2)
+        for own in (three(year), three(year, cause))
+    ]
+
+    def own_and_foster(first_facts, second_facts):
+        result = award(
+            year,
+            *[
+                [
+                    {**first, **first_facts},
+                    {**second, **second_facts},
+                    own,
+                    three(year, FOSTERED),
+                ]
+                for first, second, own in couples
+            ],
+        )
+        return np.array([family_result[2:] for family_result in result])
+
+    without = own_and_foster({}, {})
+    assert (without[:, 0] > 0).any()
+    assert (without[:, 1] == 0).all()
+    for facts in ((FOSTER_PARENT, {}), (FOSTER_PARENT, FOSTER_PARENT)):
+        with_input = own_and_foster(*facts)
+        assert (with_input >= without).all()
+        assert (with_input[:, 0] > without[:, 0]).any() == (year >= 2023)
+        assert (with_input[:, 1] > 0).any() == (year >= 2018)
