@@ -1,10 +1,46 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
+    absent_other_family_non_dependants,
     other_family_non_dependants,
+)
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     uc_commercial_payer,
 )
+
+
+def someone_stays_when_a_patient_leaves(benunit, period, counted):
+    """Whether a non-dependant of the claim is away for good and a
+    Universal Credit non-dependant of the family is still at home.
+
+    The formula's child_or_qyp leaves out a young person under Housing Benefit
+    rules whom Universal Credit treats as a non-dependant (para 9(2)),
+    because the responsibility test answers for them. A family can enter
+    that answer as no. With nobody away, the entered answer stands. When
+    a patient is left out, this asks Universal Credit's own test, so that
+    their absence does not hide the person who is still there."""
+    person = benunit.members
+    away = lives_elsewhere(person, period)
+    if not away.any():
+        return benunit.filled_array(False)
+    away_from_unit = benunit.any(
+        away
+        & ~person("is_uc_assessed_claimant", period)
+        & ~person("is_child_or_qualifying_young_person_for_universal_credit", period)
+        & ~uc_commercial_payer(person, period)
+    )
+    away_from_other_family = counted & (
+        benunit.max(
+            person.household.sum(absent_other_family_non_dependants(benunit, period))
+        )
+        > 0
+    )
+    still_here = benunit.any(
+        person("is_benefit_unit_non_dependant_for_universal_credit", period)
+    )
+    return still_here & (away_from_unit | away_from_other_family)
 
 
 class lha_renter_has_non_dependant(Variable):
@@ -59,7 +95,10 @@ class lha_renter_has_non_dependant(Variable):
             | ((age >= 16) & (age < 17))
         )
         within_benefit_unit = benunit.any(
-            ~claimant_or_partner & ~child_or_qyp & ~uc_commercial_payer(person, period)
+            ~claimant_or_partner
+            & ~child_or_qyp
+            & ~uc_commercial_payer(person, period)
+            & ~lives_elsewhere(person, period)
         )
         # UC Regs 2013 Sch 4 para 28(4): "no person is a non-dependant in
         # relation to the renter". The people from other families whom the
@@ -69,4 +108,8 @@ class lha_renter_has_non_dependant(Variable):
         counted = benunit("uc_non_dependants_counted", period)
         non_dependant = other_family_non_dependants(benunit, period)
         other_family = counted * benunit.max(person.household.sum(non_dependant))
-        return within_benefit_unit | (other_family > 0)
+        return (
+            within_benefit_unit
+            | (other_family > 0)
+            | someone_stays_when_a_patient_leaves(benunit, period, counted)
+        )

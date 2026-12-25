@@ -2,6 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.LHA_allowed_bedrooms import (
     child_bedrooms,
 )
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     non_dependants_residing_with,
 )
@@ -31,6 +34,18 @@ def housing_benefit_other_occupiers(benunit, period, other_occupier):
         benunit, period, other_occupier * ~boarder_or_lodger
     )
     return of_every_claim + non_dependants
+
+
+def occupies_dwelling_in_own_claim(person, period):
+    """Whether the size criteria of the person's own family's claim count them
+    as living in the home. Someone who no longer lives there (lives_elsewhere)
+    has no bedroom, unless they are the claimant, the partner or a child or
+    young person, whose own rules on absence (HB Regs 2006 reg 7(16)-(17))
+    are not modelled."""
+    own_family = person("is_claimant_or_partner", period) | person(
+        "is_child_or_qualifying_young_person_for_child_benefit", period
+    )
+    return own_family | ~lives_elsewhere(person, period)
 
 
 def housing_benefit_occupiers_total(benunit, period):
@@ -70,9 +85,26 @@ def housing_benefit_occupiers_total(benunit, period):
     # housing_benefit_other_occupiers.
     joint_tenant = joint_tenant_outside_hb_family(person, period)
 
-    def occupiers_total(values):
-        own = benunit.sum(values * ~placed * ~lodger * ~joint_tenant)
-        others = housing_benefit_other_occupiers(benunit, period, values * other)
+    # Reg 13D(12) counts those who occupy the dwelling as their home. A
+    # patient does so for up to 52 weeks of absence (reg 7(17)). After that
+    # another family's claim leaves them out, whoever they are.
+    own_occupier = (
+        occupies_dwelling_in_own_claim(person, period)
+        & ~placed
+        & ~lodger
+        & ~joint_tenant
+    )
+    other_occupier = other & ~lives_elsewhere(person, period)
+
+    def occupiers_total(values, in_other_claims=None):
+        """Total ``values`` over the occupiers. ``in_other_claims`` gives the
+        values for other families' claims where they differ."""
+        if in_other_claims is None:
+            in_other_claims = values
+        own = benunit.sum(values * own_occupier)
+        others = housing_benefit_other_occupiers(
+            benunit, period, in_other_claims * other_occupier
+        )
         return own + where(is_liable_claim, others, 0)
 
     return occupiers_total
@@ -90,6 +122,19 @@ def housing_benefit_couple_weights(person, period):
         person.benunit.sum(partner & commercial) == 1
     )
     return (partner & couple) * where(mixed, ~commercial, 0.5)
+
+
+def housing_benefit_couples(benunit, period, counted=True):
+    """The couples among the claim's occupiers, or those ``counted`` marks. A
+    couple is one in its own claim. In another family's claim it is one only
+    while both partners live in the home (lives_elsewhere)."""
+    person = benunit.members
+    occupiers_total = housing_benefit_occupiers_total(benunit, period)
+    weights = housing_benefit_couple_weights(person, period) * counted
+    partner_away = person.benunit.any(
+        person("is_claimant_or_partner", period) & lives_elsewhere(person, period)
+    )
+    return occupiers_total(weights, in_other_claims=weights * ~partner_away)
 
 
 def housing_benefit_child_bedrooms(benunit, period, cannot_share=None):
@@ -128,7 +173,7 @@ def housing_benefit_bedrooms_if_able_to_share(benunit, period):
     claimant_or_partner = person("is_claimant_or_partner", period)
     occupiers_total = housing_benefit_occupiers_total(benunit, period)
     # 13D(3)(zb), (a): one bedroom for each couple or single claimant.
-    couples = occupiers_total(housing_benefit_couple_weights(person, period))
+    couples = housing_benefit_couples(benunit, period)
     adult_units = occupiers_total(claimant_or_partner) - couples
     # 13D(3)(b): any other person who is not a child.
     other_adults = occupiers_total((age >= 16) & ~claimant_or_partner)
@@ -152,8 +197,11 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "qualifying parents or carers (see "
         "housing_benefit_LHA_additional_bedrooms). Occupiers are everyone "
         "who lives in the dwelling as their home except a joint tenant "
-        "outside the claimant's household. For the household head's family "
-        "or a sharer's, that is its own family, the household's "
+        "outside the claimant's household and a non-dependant, boarder or "
+        "lodger who no longer lives there, such as a hospital patient of more "
+        "than 52 weeks (is_hospital_patient_for_over_52_weeks). For the "
+        "household head's family or a sharer's, that is its own family, the "
+        "household's "
         "non-dependants and anyone paying the householder rent, with their "
         "children. A separate commercial lodger in a joint tenant's unit "
         "counts for each tenant. Where "
@@ -176,6 +224,7 @@ class housing_benefit_LHA_allowed_bedrooms(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/13D",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/2",
+        "https://www.legislation.gov.uk/uksi/2006/213/regulation/7",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/21",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/21",
     )

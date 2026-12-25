@@ -18,15 +18,16 @@ class council_tax_reduction_non_dep_deduction_exempt(Variable):
         "and who is not on Universal Credit; an adult for whom someone else is "
         "entitled to child benefit (LGFA 1992 Sch 1 para 3); from the year "
         "each scheme added it, one entitled to Universal Credit calculated on "
-        "no earned income; and, except in Wales, the applicant's son, daughter "
+        "no earned income; a hospital patient of more than 52 weeks "
+        "(is_hospital_patient_for_over_52_weeks); and, except in Wales, the "
+        "applicant's son, daughter "
         "or step-child who is away on armed forces operations "
         "(is_away_on_armed_forces_operations). Welsh councils deduct for "
         "members of the ESA "
         "work-related activity group; with no ESA group input, the model "
         "exempts every income-related ESA recipient. Not modelled: other "
         "persons disregarded for council tax discounts (LGFA 1992 Sch 1), "
-        "youth training allowances, a normal home elsewhere, and "
-        "absence in hospital."
+        "youth training allowances and a normal home elsewhere."
     )
     definition_period = YEAR
     reference = (

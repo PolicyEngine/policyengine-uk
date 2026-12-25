@@ -1,6 +1,17 @@
 from policyengine_uk.model_api import *
 
 
+def children_responsible_for(person, period):
+    """Reg. 4(2): a person is responsible for a child who normally lives with
+    them (here, a child in their benefit unit), but not for one looked after by
+    a local authority (reg. 4(6)(a))."""
+    return (
+        person("is_child_for_universal_credit", period)
+        & ~person("is_looked_after_by_local_authority", period)
+        & ~person("is_uc_assessed_claimant", period)
+    )
+
+
 class uc_youngest_child_age(Variable):
     value_type = float
     entity = BenUnit
@@ -27,12 +38,5 @@ class uc_youngest_child_age(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        # Reg. 4(2): a person is responsible for a child who normally lives
-        # with them (here, a child in their benefit unit), but not for one
-        # looked after by a local authority (reg. 4(6)(a)).
-        child = (
-            person("is_child_for_universal_credit", period)
-            & ~person("is_looked_after_by_local_authority", period)
-            & ~person("is_uc_assessed_claimant", period)
-        )
+        child = children_responsible_for(person, period)
         return benunit.min(where(child, person("age", period), np.inf))

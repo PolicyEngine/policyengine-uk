@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     uc_commercial_payer,
 )
@@ -76,6 +79,50 @@ def bedrooms_for_children(
     )
 
 
+def passed_on_to_the_counting_claim(benunit, period, in_unit, fostered):
+    """Of the people in ``in_unit`` and ``fostered``, those whom their own
+    family's claim does not treat as its non-dependants, so that the claim that
+    counts the household's non-dependants can (UC Regs 2013 Sch 4 para 9(2)(f);
+    see other_family_non_dependants)."""
+    own_claim = (
+        benunit("benunit_is_rent_liable", period)
+        & benunit("uc_householder_rent_is_allowed", period)
+        & benunit("is_uc_eligible", period)
+        & benunit("claims_universal_credit", period)
+    )
+    counted = benunit("uc_non_dependants_counted", period)
+    return (in_unit & ~benunit.project(own_claim | counted)) | (
+        fostered & ~benunit.project(counted)
+    )
+
+
+def foster_child_not_qualifying(person, period):
+    """A foster child of 16 or 17 who is neither a child nor a qualifying young
+    person for Universal Credit, and owes no rent on a commercial basis."""
+    return (
+        person("is_lha_foster_child", period)
+        & ~person("is_child_for_universal_credit", period)
+        & ~person("is_qualifying_young_person_for_universal_credit", period)
+        & ~uc_commercial_payer(person, period)
+    )
+
+
+def absent_other_family_non_dependants(benunit, period):
+    """Those whom other_family_non_dependants would count if they still lived in
+    the home (lives_elsewhere)."""
+    person = benunit.members
+    away = lives_elsewhere(person, period) & ~uc_commercial_payer(person, period)
+    in_unit = ~person("is_uc_assessed_claimant", period) & ~person(
+        "is_child_or_qualifying_young_person_for_universal_credit", period
+    )
+    return away & (
+        person("is_non_dependant_of_household_head", period)
+        | passed_on_to_the_counting_claim(
+            benunit, period, in_unit, foster_child_not_qualifying(person, period)
+        )
+    )
+
+
 def other_family_non_dependants(benunit, period):
     """People outside the family whom the Universal Credit claim that counts
     the household's non-dependants (uc_non_dependants_counted) treats as its
@@ -98,7 +145,8 @@ def other_family_non_dependants(benunit, period):
     though (uc_non_dependants_counted), so where that claim is the foster
     family's, no claim counts them. That gap comes from the model's routing,
     not from the law. Being under 21, they owe no housing cost contribution
-    (para 16(2)(a)), so uc_non_dep_deductions needs no counterpart.
+    (para 16(2)(a)), so uc_non_dep_deductions needs no counterpart. Someone
+    who no longer lives in the home (lives_elsewhere) is left out.
     """
     person = benunit.members
     other_family = person("is_uc_non_dependant_of_household_head", period)
@@ -109,23 +157,12 @@ def other_family_non_dependants(benunit, period):
     no_one_responsible = (
         person("is_child_for_universal_credit", period) | qualifying
     ) & ~responsible
-    own_claim = (
-        benunit("benunit_is_rent_liable", period)
-        & benunit("uc_householder_rent_is_allowed", period)
-        & benunit("is_uc_eligible", period)
-        & benunit("claims_universal_credit", period)
-    )
-    counted = benunit("uc_non_dependants_counted", period)
     in_unit = person("is_benefit_unit_non_dependant_for_universal_credit", period)
-    fostered = (
-        person("is_lha_foster_child", period)
-        & ~person("is_child_for_universal_credit", period)
-        & ~qualifying
-        & ~uc_commercial_payer(person, period)
+    fostered = foster_child_not_qualifying(person, period) & ~lives_elsewhere(
+        person, period
     )
-    passed_on = ~other_family & (
-        (in_unit & ~benunit.project(own_claim | counted))
-        | (fostered & ~benunit.project(counted))
+    passed_on = ~other_family & passed_on_to_the_counting_claim(
+        benunit, period, in_unit, fostered
     )
     return (other_family & ~no_one_responsible) | passed_on
 

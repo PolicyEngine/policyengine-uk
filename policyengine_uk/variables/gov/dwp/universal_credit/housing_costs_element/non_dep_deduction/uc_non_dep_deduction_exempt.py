@@ -1,4 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.non_dep_deduction._non_dependants import (
+    lives_elsewhere,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.work_related_requirements.uc_youngest_child_age import (
+    children_responsible_for,
+)
 
 
 class uc_non_dep_deduction_exempt(Variable):
@@ -37,9 +43,19 @@ class uc_non_dep_deduction_exempt(Variable):
         # Sch 4 para 16(2)(i) and reg 4: responsibility belongs to the
         # claimant or partner of the child's own family, independently of
         # whether that family claims Universal Credit.
+        youngest = person.benunit("uc_youngest_child_age", period)
+        # Reg 4(7): responsibility ends once the child's absence is expected to
+        # last, or lasts, more than six months. So a patient of more than 52
+        # weeks brings no exemption.
+        child = children_responsible_for(person, period)
+        away = lives_elsewhere(person, period)
+        if (child & away).any():
+            at_home = person.benunit.min(
+                where(child & ~away, person("age", period), np.inf)
+            )
+            youngest = where(person.benunit.any(child & away), at_home, youngest)
         responsible_for_young_child = person("is_claimant_or_partner", period) & (
-            person.benunit("uc_youngest_child_age", period)
-            < p.child_responsibility_age_limit
+            youngest < p.child_responsibility_age_limit
         )
         return (
             # Para 16(2)(b). A person's own award counts even when the

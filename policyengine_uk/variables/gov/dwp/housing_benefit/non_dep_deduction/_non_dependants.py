@@ -89,6 +89,24 @@ def is_on_legacy_income_related_benefit(person, period):
     )
 
 
+def lives_elsewhere(person, period):
+    """Whether someone listed in the household no longer lives there. A
+    patient for more than 52 weeks (is_hospital_patient_for_over_52_weeks) is
+    "not residing with" the claimant (HB Regs 2006 reg 74(7)(f); CTR Sch 1
+    para 8(7)(d)) and does not normally live in the accommodation (UC Regs
+    2013 Sch 4 paras 9(2) and 11(6)). No deduction is due for them, and they
+    need no bedroom.
+
+    These rules are for a non-dependant. Each scheme has its own test of who
+    that is, and so does each claim in the household, so this function does
+    not decide it: a formula applies it to the people whom it has found to be
+    non-dependants of the claim, or keeps the claim's own family apart. The
+    rules on the claimant's, partner's or their child's own absence (HB Regs
+    2006 reg 7(16)-(17); UC Regs 2013 reg 4(7) and Sch 4 para 11(2)-(3)) are
+    not modelled."""
+    return person("is_hospital_patient_for_over_52_weeks", period)
+
+
 def deduction_per_family(benunit, period, deductions, both_members_of_couple):
     """One deduction for the claimant and partner, the higher of theirs (HB reg
     74(3); CTR Sch 1 para 8(3)), or both where both_members_of_couple; plus a
