@@ -146,8 +146,11 @@ from policyengine_uk.utils.stored_draws import (
 )
 from policyengine_uk.reforms import create_structural_reforms_from_parameters
 from policyengine_uk.reforms.reforms import (
+    as_it_was,
+    definition_state,
     on_new_definition,
     switched_on_reforms,
+    updates,
     use_restated_sums,
 )
 from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases import (
@@ -500,6 +503,8 @@ class Simulation(CoreSimulation):
         # The variables as they were before the scenario's modifier, while it
         # runs (_install_switched_on_reforms).
         self._variables_before_modifier = None
+        self._definitions_before_modifier = None
+        self._installed_reforms = frozenset()
 
         self.branch_name = "default"
         self.invalidated_caches = set()
@@ -647,10 +652,15 @@ class Simulation(CoreSimulation):
                 self._variables_before_modifier = (
                     self.tax_benefit_system.variables.copy()
                 )
+                self._definitions_before_modifier = {
+                    name: definition_state(variable)
+                    for name, variable in self._variables_before_modifier.items()
+                }
                 with self._preserve_stored_inputs():
                     after_data_load.simulation_modifier(self)
                     self._install_switched_on_reforms()
                 self._variables_before_modifier = None
+                self._definitions_before_modifier = None
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
@@ -759,6 +769,17 @@ class Simulation(CoreSimulation):
         """
         before = getattr(self, "_variables_before_modifier", None)
         if before is None:
+            # A branch made earlier in the modifier shares its parent's system.
+            parent = getattr(self, "parent_branch", None)
+            if (
+                parent is not None
+                and parent.tax_benefit_system is self.tax_benefit_system
+            ):
+                installed = parent._installed_reforms
+                parent._install_switched_on_reforms()
+                if parent._installed_reforms != installed:
+                    self._installed_reforms = parent._installed_reforms
+                    self._invalidate_all_caches()
             return
         system = self.tax_benefit_system
         # Sums the modifier states apply with or without a new reform.
@@ -775,23 +796,30 @@ class Simulation(CoreSimulation):
             return
         variables = system.variables
         modified = variables.copy()
+        states = self._definitions_before_modifier
+        original = {
+            name: as_it_was(variable, states[name]) for name, variable in before.items()
+        }
         variables.clear()
-        variables.update(before)
+        variables.update(original)
         for reform in new.values():
             reform.apply(system)
         self._variables_before_modifier = variables.copy()
+        self._definitions_before_modifier = {
+            name: definition_state(variable) for name, variable in variables.items()
+        }
         self._installed_reforms = self._installed_reforms.union(new)
         for name in before.keys() - modified.keys():
             del variables[name]
         variables.update(
             {
                 name: (
-                    on_new_definition(variable, before[name], variables[name])
-                    if name in before
+                    on_new_definition(variable, original[name], variables[name])
+                    if name in before and updates(variable, before[name])
                     else variable
                 )
                 for name, variable in modified.items()
-                if before.get(name) is not variable
+                if original.get(name) is not variable
             }
         )
         use_restated_sums(variables)
@@ -1089,6 +1117,7 @@ class Simulation(CoreSimulation):
             getattr(self, "_construction_reform_state", None)
         )
         clone._variables_before_modifier = None
+        clone._definitions_before_modifier = None
         copy_model_values(self, clone)
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
         clone._cgt_input_provenance = copy.deepcopy(

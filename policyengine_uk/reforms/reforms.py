@@ -1,3 +1,5 @@
+import copy
+
 from .cps.marriage_tax_reforms import (
     create_period_aware_expanded_ma_reform,
     create_period_aware_marriage_neutral_reform,
@@ -119,12 +121,24 @@ def parameter_ever_true(parameters, path):
 
 def period_aware_formula(original, replacement, active):
     """A formula that uses ``replacement`` in the years ``active`` allows, and
-    ``original`` in the others."""
+    ``original`` in the others. Where the two are defined for different people,
+    the formula leaves out those the selected one is not defined for."""
+    masked = original.defined_for != replacement.defined_for
 
     def selected_definition(root, period):
         return replacement if active(root, period) else original
 
     def formula(population, period, parameters):
+        simulation = population.simulation
+        value = selected_value(population, period, parameters)
+        selected = selected_definition(simulation.tax_benefit_system.parameters, period)
+        if not masked or selected.defined_for is None or value is None:
+            return value
+        included = population(selected.defined_for, period) > 0
+        default = simulation.get_holder(selected.name).default_array()
+        return np.where(included, value, default)
+
+    def selected_value(population, period, parameters):
         simulation = population.simulation
         root = simulation.tax_benefit_system.parameters
         selected = selected_definition(root, period)
@@ -169,7 +183,6 @@ def apply_period_aware_reform(system, reform, names, active):
         "value_type",
         "definition_period",
         "default_value",
-        "defined_for",
         "end",
         "set_input",
         "calculate_output",
@@ -177,9 +190,19 @@ def apply_period_aware_reform(system, reform, names, active):
     )
     for name, original in originals.items():
         replacement = trial.variables[name]
-        if original.entity.key != replacement.entity.key or any(
-            getattr(original, key, None) != getattr(replacement, key, None)
-            for key in metadata
+        # Each year's mask is applied inside the formula where the two differ,
+        # which needs the name of a variable.
+        masks = {original.defined_for, replacement.defined_for}
+        maskable = len(masks) == 1 or all(
+            mask is None or isinstance(mask, str) for mask in masks
+        )
+        if (
+            original.entity.key != replacement.entity.key
+            or not maskable
+            or any(
+                getattr(original, key, None) != getattr(replacement, key, None)
+                for key in metadata
+            )
         ):
             raise ValueError(f"Structural reform changes routing metadata for {name}")
     reform.apply(system)
@@ -194,6 +217,8 @@ def apply_period_aware_reform(system, reform, names, active):
             starts.add("0001-01-01")
         if not starts:
             raise ValueError(f"Structural reform has no formula route for {name}")
+        if original.defined_for != replacement.defined_for:
+            routed.defined_for = None
         routed.formulas.clear()
         routed.adds = None
         routed.subtracts = None
@@ -210,11 +235,34 @@ def updates(variable, old):
     ``replace_variable`` discards the old definition, formulas included, and
     keeps no link.
     """
-    while variable is not None:
+    seen = set()
+    while variable is not None and id(variable) not in seen:
+        seen.add(id(variable))
         if variable is old:
             return True
         variable = variable.baseline_variable
     return False
+
+
+def definition_state(variable):
+    """What a variable holds now, to see later whether it was edited in place."""
+    return {
+        name: copy.copy(value) if isinstance(value, (dict, list, tuple)) else value
+        for name, value in vars(variable).items()
+    }
+
+
+def as_it_was(variable, state):
+    """``variable``, or a copy with its ``state`` if it was edited in place since."""
+    if vars(variable) == state:
+        return variable
+    earlier = variable.clone()
+    vars(earlier).clear()
+    vars(earlier).update(
+        (name, copy.copy(value) if isinstance(value, (dict, list, tuple)) else value)
+        for name, value in state.items()
+    )
+    return earlier
 
 
 def on_new_definition(variable, old, new):
@@ -223,10 +271,10 @@ def on_new_definition(variable, old, new):
     An update that states no formula, ``adds`` or ``subtracts`` for some or
     all dates keeps those of the variable it updates (``update_variable``).
     Those it kept from ``old`` are replaced by those of ``new``, and those it
-    states itself stay. A variable that replaces ``old`` has nothing from it,
-    even with no formula of its own, and stays as it is.
+    states itself stay. The caller leaves out a variable that replaces ``old``
+    (``updates``): it has nothing from it, even with no formula of its own.
     """
-    if new is old or not updates(variable, old):
+    if new is old:
         return variable
     stated = {
         start: formula
@@ -243,8 +291,10 @@ def on_new_definition(variable, old, new):
     variable.formulas.clear()
     variable.formulas.update({**kept, **stated})
     for key in ("adds", "subtracts"):
-        if getattr(variable, key) is getattr(old, key):
+        if getattr(variable, key) == getattr(old, key):
             setattr(variable, key, getattr(new, key))
+    # A reform installed later finds it as an update of this one.
+    variable.baseline_variable = new
     return variable
 
 

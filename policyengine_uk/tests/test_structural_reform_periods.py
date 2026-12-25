@@ -1232,3 +1232,96 @@ def test_a_class_that_states_a_new_sum_keeps_it_beside_the_switch(route, switch_
         charge = money(simulation, "CB_HITC", year)
         assert charge[0] > 600
         equals(money(simulation, "income_tax_charges", year), charge * (1 if on else 2))
+
+
+def switch_on(simulation, path=SCP):
+    parameters = simulation.tax_benefit_system.parameters
+    parameters.get_child(path).update(value=True, period="year:2027:1")
+    simulation.tax_benefit_system.reset_parameter_caches()
+    simulation.reset_calculations()
+
+
+def one_pound(person, period, parameters):
+    return person.filled_array(1.0)
+
+
+def edit_formula(variable):
+    variable.formulas.clear()
+    variable.formulas["0001-01-01"] = one_pound
+
+
+def edit_neutralized(variable):
+    variable.is_neutralized = True
+
+
+@pytest.mark.parametrize("edit, paid", [(edit_formula, 1), (edit_neutralized, 0)])
+@pytest.mark.parametrize("order", [(0, 1), (1, 0)])
+def test_a_definition_edited_in_place_has_the_last_word(edit, paid, order):
+    # Not through update_variable: the variable's own attributes are changed.
+    def edit_in_place(simulation):
+        edit(simulation.tax_benefit_system.variables["scottish_child_payment"])
+        simulation.reset_calculations()
+
+    def modifier(simulation):
+        for step in order:
+            (switch_on, edit_in_place)[step](simulation)
+
+    simulation = Simulation(
+        situation=scp_family(2027), scenario=Scenario(simulation_modifier=modifier)
+    )
+    assert money(simulation, "scottish_child_payment", 2027)[1] == paid
+
+
+def test_a_removed_and_then_relabelled_payment_still_takes_the_bonus():
+    def modifier(simulation):
+        class scottish_child_payment(Variable):
+            label = "Payment"
+            defined_for = "is_scp_eligible"
+
+        system = simulation.tax_benefit_system
+        system.neutralize_variable("scottish_child_payment")
+        system.update_variable(scottish_child_payment)
+        switch_on(simulation)
+
+    simulation = Simulation(
+        situation=scp_family(2027), scenario=Scenario(simulation_modifier=modifier)
+    )
+    equals(money(simulation, "scottish_child_payment", 2027), [0, 2_080])
+
+
+def test_a_branch_made_before_the_switch_reads_the_bonus():
+    seen = []
+
+    def modifier(simulation):
+        branch = simulation.get_branch("early")
+        switch_on(simulation)
+        seen.append(money(branch, "scottish_child_payment", 2027))
+
+    Simulation(
+        situation=scp_family(2027), scenario=Scenario(simulation_modifier=modifier)
+    )
+    equals(seen[0], [0, 2_080])
+
+
+def test_a_payment_for_everyone_set_before_the_data_loads():
+    # It has no defined_for, and the bonus is only for those who are eligible.
+    # So the parent gets a pound in 2026, and nothing in the bonus's year.
+    def replace_payment(simulation):
+        class scottish_child_payment(Variable):
+            value_type = float
+            entity = Person
+            label = "Payment"
+            definition_period = YEAR
+            formula = one_pound
+
+        simulation.tax_benefit_system.replace_variable(scottish_child_payment)
+
+    for year, paid in ((2026, [1, 1]), (2027, [0, 2_080])):
+        simulation = Simulation(
+            situation=scp_family(year),
+            scenario=Scenario(
+                simulation_modifier=replace_payment, applied_before_data_load=True
+            )
+            + Scenario.from_reform({SCP: {"2027": True}}),
+        )
+        equals(money(simulation, "scottish_child_payment", year), paid)

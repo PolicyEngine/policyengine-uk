@@ -311,9 +311,11 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         return situation
 
     def neutralize_variable(self, variable_name: str) -> None:
-        super().neutralize_variable(variable_name)
-        for part in self.variable_parts.get(variable_name, ()):
-            super().neutralize_variable(part)
+        for name in (variable_name, *self.variable_parts.get(variable_name, ())):
+            neutralized = self.variables.get(name)
+            super().neutralize_variable(name)
+            # Core's copy keeps no link to the variable it was made from.
+            self.variables[name].baseline_variable = neutralized
 
     def reset_parameter_caches(self):
         """Clear dated views through their Core owners, retaining the tree."""
