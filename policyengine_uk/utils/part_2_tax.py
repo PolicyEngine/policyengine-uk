@@ -93,16 +93,24 @@ def _capital_tax(person, period):
 
 
 def part_2_legacy_income_tax(
-    benunit, period, parameters, members, counted, pension, miscellaneous
+    benunit,
+    period,
+    parameters,
+    members,
+    counted,
+    pension,
+    miscellaneous,
+    adjustment=0,
 ):
     """Adjust the HB and Pension Credit deduction beneath earnings.
 
     The ordinary deduction already includes the extra tax earnings cause
     and tax on pensions and miscellaneous income. Remove the tax on excluded
     shares, then restore only the post-relief capital tax on retained receipts.
+    ``adjustment`` is added to each person's ordinary deduction first.
     """
     person = benunit.members
-    deductible = person("legacy_means_test_deducted_income_tax", period)
+    deductible = person("legacy_means_test_deducted_income_tax", period) + adjustment
     total = benunit.sum(deductible * members)
     if not counted:
         return total

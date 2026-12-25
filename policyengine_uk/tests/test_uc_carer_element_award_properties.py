@@ -114,10 +114,12 @@ ALL_READERS = BENUNIT_READERS + (
 )
 
 
+# Attendance Allowance is entered as an amount, because the category pays only
+# people over pension age who have neither PIP nor DLA care.
 DISABILITY = {
     "none": {},
     "pip_standard": {"pip_dl_category": "STANDARD"},
-    "aa_higher": {"aa_category": "HIGHER"},
+    "aa_higher": {"attendance_allowance": 5_959.20},
     "dla_middle": {"dla_sc_category": "MIDDLE"},
 }
 
