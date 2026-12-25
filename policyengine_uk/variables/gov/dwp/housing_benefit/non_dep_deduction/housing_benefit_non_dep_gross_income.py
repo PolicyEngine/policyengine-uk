@@ -33,9 +33,11 @@ class housing_benefit_non_dep_gross_income(Variable):
         "interest (tax_free_savings_income) and ISA dividends. It leaves out "
         "Attendance Allowance, DLA and PIP under the disability-payment "
         "disregards; the other disregarded disability, compensation and "
-        "trust payments have no model inputs. BSP and AFCS inputs do not "
-        "separate periodic income from capital payments, so the total leaves "
-        "them out. Benefit-unit awards, such as Child Benefit, tax credits "
+        "trust payments have no model inputs. It counts Guardian's Allowance, "
+        "which no disregard list names (HB reg 74(9), pension-age reg 55(10) "
+        "and the Northern Ireland equivalents). BSP "
+        "and AFCS inputs do not separate periodic income from capital "
+        "payments, so the total leaves them out. Benefit-unit awards, such as Child Benefit, tax credits "
         "and Universal Credit, stay out of it. The deduction formula adds "
         "family awards to the claimant and partner's joint income and applies "
         "the remunerative-work test."
@@ -62,6 +64,7 @@ class housing_benefit_non_dep_gross_income(Variable):
                 "iidb",
                 "sda",
                 "war_widows_pension",
+                "guardians_allowance",
             ],
         )
         # The model has profits, not the receipts DWP HB guidance A5.551

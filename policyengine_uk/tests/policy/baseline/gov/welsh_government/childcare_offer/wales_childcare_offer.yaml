@@ -862,6 +862,30 @@
     # 99,000 + 2,000 = 101,000 > 100,000
     wales_childcare_offer: 0
 
+- name: Guardian's Allowance counts towards the £100,000 gross income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 99_000
+        is_entitled_to_guardians_allowance: true
+        guardians_allowance_full_rate_child_weeks: 52
+      child:
+        age: 3
+    benunits:
+      benunit:
+        members: [parent, child]
+        child_benefit: 0  # Child Benefit also counts; zero leaves this source to decide the result
+    households:
+      household:
+        members: [parent, child]
+        region: WALES
+  output:
+    # 99,000 + 22.95 * 52 = 99,000 + 1,193.40 = 100,193.40 > 100,000
+    wales_childcare_offer: 0
+
 # Benefits paid to the benefit unit count too, shared equally between the
 # claimant and any partner. Child Benefit escapes the HICBC when relieved
 # pension contributions bring adjusted net income down, and Universal Credit can

@@ -1,0 +1,12 @@
+description: Fall in income from the previous year that the tax credit income test ignores. After a larger fall, this amount is added to the current year's income.
+values:
+  2012-04-06: 2_500
+metadata:
+  label: Tax credits disregarded fall in income
+  unit: currency-GBP
+  period: year
+  reference:
+    - title: The Tax Credits (Income Thresholds and Determination of Rates) Regulations 2002, regulation 5(b)
+      href: https://www.legislation.gov.uk/uksi/2002/2008/regulation/5
+    - title: Tax Credits Act 2002, section 7(3)(c) and (d)
+      href: https://www.legislation.gov.uk/ukpga/2002/21/section/7
