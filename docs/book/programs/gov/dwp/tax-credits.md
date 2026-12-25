@@ -65,10 +65,12 @@ Native annual formula selection retains the earlier formula for a year whose
 start precedes 6 April 2012; this change does not certify all earlier rules.
 
 `is_disabled_for_benefits` remains a generic proxy for the statutory disabled
-worker conditions. For parents, the model also retains its existing proxy
-for an exception based on the other partner's disability. These flags do not
-encode all regulation 9 or regulation 13 tests, incapacity, hospital or prison
-status, carer's allowances, or the expected four-week and paid-work conditions.
+worker conditions. Parents need only one partner's 16 hours where the other is
+incapacitated, in hospital, in prison or a carer (regulation 4(1)).
+`meets_wtc_childcare_partner_exception` reads the other partner's disability,
+incapacity and carer awards; enter it directly for a stay in hospital or
+prison. These inputs do not encode all regulation 9 or regulation 13 tests, or
+the expected four-week and paid-work conditions.
 The reported-award, migration, take-up and scheme-closure rules remain separate.
 
 ## Child Tax Credit (CTC)
