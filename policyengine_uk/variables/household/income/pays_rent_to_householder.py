@@ -76,6 +76,30 @@ def householder_rent_pence(benunit, period):
     return landlord_pence, personal
 
 
+def liable_in_own_right(person, period):
+    """Who owes the household head rent, by their own payments or agreement."""
+    paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
+    agreement = person("householder_rent_agreement_type", period)
+    known = agreement != agreement.possible_values.UNKNOWN
+    liable = paid > 0
+    if known.any():
+        # An agreement can carry over after the lodging ends. Unpaid
+        # rent appears in personal_rent or, without an allocation to
+        # people, in the family total above its external rent.
+        benunit = person.simulation.populations["benunit"]
+        external, personal = householder_rent_pence(benunit, period)
+        # Compare whole pence so storing a share in single precision
+        # cannot create an unpaid lodging bill.
+        gross = exact_pence(benunit("benunit_rent", period))
+        unallocated = (np.rint(benunit.sum(personal)) == 0) & (
+            np.rint(gross) > np.rint(external)
+        )
+        liable = liable | (
+            known & ((np.rint(personal) > 0) | benunit.project(unallocated))
+        )
+    return liable
+
+
 class pays_rent_to_householder(Variable):
     value_type = bool
     entity = Person
@@ -114,25 +138,7 @@ class pays_rent_to_householder(Variable):
     ]
 
     def formula(person, period, parameters):
-        paid = add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
-        agreement = person("householder_rent_agreement_type", period)
-        known = agreement != agreement.possible_values.UNKNOWN
-        liable = paid > 0
-        if known.any():
-            # An agreement can carry over after the lodging ends. Unpaid
-            # rent appears in personal_rent or, without an allocation to
-            # people, in the family total above its external rent.
-            benunit = person.simulation.populations["benunit"]
-            external, personal = householder_rent_pence(benunit, period)
-            # Compare whole pence so storing a share in single precision
-            # cannot create an unpaid lodging bill.
-            gross = exact_pence(benunit("benunit_rent", period))
-            unallocated = (np.rint(benunit.sum(personal)) == 0) & (
-                np.rint(gross) > np.rint(external)
-            )
-            liable = liable | (
-                known & ((np.rint(personal) > 0) | benunit.project(unallocated))
-            )
+        liable = liable_in_own_right(person, period)
         claimant_or_partner = person("is_claimant_or_partner", period)
         # HB Regs 2006 reg 8(1)(b): the partner of a liable person is liable.
         partner_liable = person.benunit.any(liable & claimant_or_partner)
