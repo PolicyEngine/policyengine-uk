@@ -185,7 +185,7 @@ disabled_childcare_last_age:
       - title: Newham Council Tax Reduction Scheme 2026, para. 58B(6) and (14)
         href: *scheme_2026
 childcare_one_child:
-  description: Newham limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for one child.
+  description: Newham deducts weekly childcare charges from income, and counts them in the additional earnings disregard test, up to this amount when the family pays for care for one child.
   values:
     2023-04-01: 175
   metadata:
@@ -200,7 +200,7 @@ childcare_one_child:
       - title: Newham Council Tax Reduction Scheme 2026, paras. 57(3), 58B(1) and (11) and Sch. 7 para. 18(3)(b)
         href: *scheme_2026
 childcare_two_or_more_children:
-  description: Newham limits the weekly childcare charges in the additional earnings disregard test to this amount when the family pays for care for two or more children.
+  description: Newham deducts weekly childcare charges from income, and counts them in the additional earnings disregard test, up to this amount when the family pays for care for two or more children.
   values:
     2023-04-01: 300
   metadata:
