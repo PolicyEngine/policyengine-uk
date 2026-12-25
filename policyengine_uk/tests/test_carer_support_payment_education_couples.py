@@ -196,3 +196,73 @@ def test_a_negative_amount_does_not_let_the_bar_change_the_default(amount):
     without = calculate(couples, year, barred=False).calculate(SAME_PERSON, year)
     with_bar = calculate(couples, year, barred=True).calculate(SAME_PERSON, year)
     np.testing.assert_array_equal(with_bar, without)
+
+
+def training_couple(reverse, same, lcwra=None, esa=0, barred=True):
+    # The elder attends a part-time course (no reg 13 partner exception).
+    younger = {
+        "age": 19,
+        "care_hours": 35,
+        "is_claimant_or_partner": True,
+        "carers_allowance_reported": 4_000,
+        "is_in_approved_training": True,
+        "age_started_or_accepted_current_education_or_training": 19,
+        INPUT: True,
+        "esa_contrib_reported": esa,
+        "uc_limited_capability_for_WRA": lcwra == "younger",
+    }
+    elder = {
+        "age": 25,
+        "care_hours": 35,
+        "is_claimant_or_partner": True,
+        "uc_limited_capability_for_WRA": lcwra == "elder",
+    }
+    partners = [elder, younger] if reverse else [younger, elder]
+    sim = calculate([("SCOTLAND", partners)], 2026, barred)
+    sim.set_input(SAME_PERSON, 2026, [same])
+    return sim
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("same", [True, False])
+@pytest.mark.parametrize("lcwra", ["elder", "younger", None])
+def test_carer_element_follows_transferred_award(reverse, same, lcwra):
+    sim = training_couple(reverse, same, lcwra)
+    order = slice(None, None, -1 if reverse else 1)
+    np.testing.assert_allclose(
+        sim.calculate("carer_support_payment", 2026)[order], [0, AWARD], atol=0.01
+    )
+    if same and lcwra == "elder":
+        assert sim.calculate("uc_LCWRA_element", 2026)[0] == pytest.approx(
+            5157.60, abs=0.01
+        )
+        # £666.97 x 12 + £5,157.60 LCWRA - £4,495.40 CSP.
+        assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+            8665.84, abs=0.01
+        )
+    expected = [not same and lcwra != "younger", lcwra != "elder"]
+    np.testing.assert_array_equal(
+        sim.calculate("uc_carer_element_included_for_claimant", 2026)[order], expected
+    )
+    assert sim.calculate("uc_carer_element", 2026)[0] == pytest.approx(
+        sum(expected) * 209.34 * 12, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_equal_age_transfer_follows_csp_in_either_order(reverse):
+    sim = training_couple(reverse, True)
+    sim.set_input("age", 2026, [19, 19])
+    np.testing.assert_array_equal(
+        sim.calculate("uc_carer_element_included_for_claimant", 2026),
+        [reverse, not reverse],
+    )
+
+
+def test_no_transfer_preserves_existing_uc_election():
+    sim = training_couple(False, True, "elder")
+    # The elder already had CSP. Removing a losing candidate changes nothing.
+    sim.set_input("carers_allowance_reported", 2026, [0, 4000])
+    np.testing.assert_array_equal(
+        sim.calculate("uc_carer_element_included_for_claimant", 2026), [True, False]
+    )

@@ -175,9 +175,15 @@ are known, supply the same-person flag and claimant/partner flags explicitly.
 This restriction covers units with exactly two claimant/partner flags. It
 does not identify care targets across benefit units, allocate awards to other
 members, or settle malformed units with more than two partners. The model
-still uses caring hours or reported receipt as a proxy for the cared-for
-person's qualifying conditions. The statutory coordination with another
-person's UC carer element is a separate limitation: the existing UC allocation
-can choose a different person from the allowance convention. The couple fix
-does not certify that cross-programme allocation. Scottish Carer Supplement
+accepts `cares_for_severely_disabled_person` but does not identify the
+cared-for person's qualifying benefits automatically.
+
+When education transfers the same-person award, the model assumes the couple
+choose to keep the new partner's CSP entitlement before overlap. Only that
+partner can then have the UC carer element for that person. If that partner
+gets the LCWRA element, neither gets the carer element (UC Regulations 2013
+[regulation 29](https://www.legislation.gov.uk/uksi/2013/376/regulation/29)
+and [SSCBA 1992 section 70](https://www.legislation.gov.uk/ukpga/1992/4/section/70)).
+Outside these transfers the separate UC election can still select a different
+partner from the allowance election. Scottish Carer Supplement
 remains separate from the CSP component and follows CSP actually payable.

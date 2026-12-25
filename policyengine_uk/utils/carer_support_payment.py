@@ -4,6 +4,38 @@ import numpy as np
 from policyengine_core.model_api import WEEKS_IN_YEAR
 
 from policyengine_uk.utils.carers_allowance_taper import calculated_by_model
+from policyengine_uk.utils.couple_carer_award import limit_carer_benefit_to_one_partner
+
+
+def ceded_csp_to_partner(person, period, parameters):
+    """Which carers lost the couple's elected award to their partner under reg 13?"""
+    from policyengine_uk.variables.gov.social_security_scotland.carer_support_payment_pre_overlap import (
+        carer_support_payment_pre_overlap,
+    )
+
+    if not person("is_barred_from_carer_support_payment_by_education", period).any():
+        return np.zeros(person.count, dtype=bool)
+    barred = award_barred_by_education(person, period, parameters)
+    if not barred.any() or not calculated_by_model(
+        person, period, carer_support_payment_pre_overlap
+    ):
+        return np.zeros(person.count, dtype=bool)
+
+    # Restore the barred candidates for the election only. The actual
+    # pre-overlap award already respects any supplied entitlement.
+    candidate = person("carer_support_payment_pre_couple_limit", period)
+    previous = limit_carer_benefit_to_one_partner(person, period, candidate + barred)
+    partner = person("is_claimant_or_partner", period)
+    recipient = partner & (person("carer_support_payment_pre_overlap", period) > 0)
+    benunit = person.benunit
+    return (
+        partner
+        & (barred > 0)
+        & (previous > 0)
+        & (benunit.sum(partner) == 2)
+        & benunit("partners_care_for_same_severely_disabled_person", period)
+        & benunit.any(recipient)
+    )
 
 
 def carer_support_payment_conditions(person, period, parameters):
