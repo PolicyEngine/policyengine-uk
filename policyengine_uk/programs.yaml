@@ -159,7 +159,7 @@ programs:
     variable: alcohol_duty
     budget: tax
     parameter_prefix: gov.hmrc.alcohol_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
     notes: Household quantities and strengths, including draught relief. Excludes small producer relief and population imputation.
 
