@@ -67,6 +67,10 @@ TAKEN_FROM_WHOLE_POPULATION = frozenset(
 # positions there of the people it holds.
 WHOLE_POPULATION = "_household_subset_of"
 
+# The attribute of a simulation holding the branches its formulas share (see
+# utils.shared_calculations).
+SHARED_CALCULATIONS = "_shared_calculations"
+
 
 class HouseholdSubset:
     """A simulation holding some of another's households, and where their
@@ -255,9 +259,12 @@ def _restrict(branch, positions) -> bool:
 
 
 def _release_branch(branch) -> None:
-    """Release a dropped branch and any remaining child branches."""
+    """Release a dropped branch, any remaining child branches and those its
+    formulas share."""
     for child in list(getattr(branch, "branches", {}).values()):
         _release_branch(child)
+    for shared in branch.__dict__.pop(SHARED_CALCULATIONS, {}).values():
+        _release_branch(shared)
     if hasattr(branch, "branches"):
         branch.branches.clear()
     for population in branch.populations.values():

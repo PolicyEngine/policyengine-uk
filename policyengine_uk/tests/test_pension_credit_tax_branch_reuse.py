@@ -1,11 +1,15 @@
 """Share earnings-tax counterfactuals across the means tests that read them."""
 
+import copy
+import pickle
+
 import numpy as np
 import pytest
 
 from policyengine_core import periods
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
+from policyengine_uk.utils.shared_calculations import SharedCalculations
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
     income_tax_with_inputs_zeroed,
@@ -420,6 +424,12 @@ def test_a_copy_of_a_simulation_does_not_share_its_calculations(monkeypatch, sep
     assert len(calculations) == 2
 
 
+def test_a_deep_copy_or_pickle_starts_without_shared_calculations():
+    kept = SharedCalculations({"replacement": np.zeros(5)})
+    assert copy.deepcopy(kept) == pickle.loads(pickle.dumps(kept)) == {}
+    assert list(kept) == ["replacement"]
+
+
 def test_a_simulation_keeps_the_calculations_of_one_year(monkeypatch):
     calculations = record_calculations(monkeypatch)
     sim = Simulation(situation=means_tested_claims())
@@ -432,6 +442,14 @@ def test_a_simulation_keeps_the_calculations_of_one_year(monkeypatch):
     assert not any(population._holders for population in first.populations.values())
     tax_without_earnings(sim, CLAIM_YEAR + 1)
     assert len(calculations) == 2
+
+
+def test_a_trace_sees_a_calculation_made_before_it_started():
+    sim = Simulation(situation=means_tested_claims())
+    tax_without_earnings(sim)
+    sim.trace = True
+    tax_without_earnings(sim)
+    assert PRE_CHARGE_TAX in [node.name for node in sim.tracer.browse_trace()]
 
 
 def test_a_calculation_that_fails_is_not_shared(monkeypatch):

@@ -112,6 +112,10 @@ from policyengine_uk.utils.measurement_branches import (
     drop_calculated_years,
     retained_input_variables,
 )
+from policyengine_uk.utils.shared_calculations import (
+    SHARED_CALCULATIONS,
+    forget_shared_calculations,
+)
 from policyengine_uk.utils.subsample import subsample_simulation
 from policyengine_uk.utils.uk_totals import PREFIX as UK_TOTAL_PREFIX
 from policyengine_uk.utils.uk_totals import uk_total_columns
@@ -758,6 +762,7 @@ class Simulation(CoreSimulation):
         make it with ``get_branch(name, clone_system=True)``; the drop marks a
         branch with its own system."""
         dropped = super().drop_computed_arrays()
+        forget_shared_calculations(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
         self._forget_cgt_default_records()
         parent = getattr(self, "parent_branch", None)
@@ -771,6 +776,7 @@ class Simulation(CoreSimulation):
 
     def _invalidate_all_caches(self) -> None:
         super()._invalidate_all_caches()
+        forget_shared_calculations(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
         if not self.read_only:
             self._forget_cgt_default_records()
@@ -839,6 +845,7 @@ class Simulation(CoreSimulation):
         try:
             super().delete_arrays(variable, period)
         finally:
+            forget_shared_calculations(self)
             # A reformed type can depend on any input. During a calculation
             # keep the narrower rule above, including on marginal-rate branches.
             if (holder is not None and stored_before != holder._stored_keys()) or (
@@ -890,6 +897,7 @@ class Simulation(CoreSimulation):
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
+        forget_shared_calculations(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
         # populations, as _start_new_population does.
@@ -1005,6 +1013,8 @@ class Simulation(CoreSimulation):
         )
         copy_model_values(self, clone)
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
+        # The branches this simulation's formulas share stay its own.
+        clone.__dict__.pop(SHARED_CALCULATIONS, None)
         clone._cgt_input_provenance = copy.deepcopy(
             getattr(self, "_cgt_input_provenance", {})
         )
@@ -1226,6 +1236,7 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        forget_shared_calculations(self)
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -2288,6 +2299,7 @@ class Simulation(CoreSimulation):
         cached for the previous one, so rebuilding in place (e.g. a clone)
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
+        forget_shared_calculations(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
