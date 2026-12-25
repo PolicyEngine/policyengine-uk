@@ -183,6 +183,18 @@ def test_the_weeks_apply_to_their_own_year_only():
     assert simulation.calculate("carers_allowance", 2027).tolist() == [0]
 
 
+@pytest.mark.parametrize("region", REGIONS)
+def test_weeks_entered_for_one_person_leave_others_with_the_whole_year(region):
+    """The other has £3,000 for the whole year: 52 x £86.45 - £3,000 = £1,495.40."""
+    people = [
+        {**CARER, "war_widows_pension": 188.15 * 24, "war_widows_pension_weeks": 24},
+        {**CARER, "war_widows_pension": 3_000},
+    ]
+    for order, left in ((1, [2_420.60, 1_495.40]), (-1, [1_495.40, 2_420.60])):
+        _, total = paid(people[::order], 2026, [region] * 2)
+        assert total == pytest.approx(left, abs=0.02)
+
+
 def test_a_negative_benefit_pays_nobody_without_a_pension():
     """No war pension here. On main an incapacity benefit entered as -£500 paid
     £500 of each carer benefit to someone who isn't a carer, and added £500 to a

@@ -17,6 +17,9 @@ class war_widows_pension_weeks(Variable):
     unit = "week"
     reference = "https://www.legislation.gov.uk/uksi/1979/597/regulation/6"
 
+    # For anyone left out where another person's weeks are entered.
+    default_value = 52
+
     # A formula, though it only gives the usual value: an input without one
     # would carry a part year into later years.
     def formula(person, period, parameters):
