@@ -16,7 +16,9 @@ class esa_includes_support_component(Variable):
         "who has held an ESA award of their own (has_own_esa_award), including "
         "an income-related award its abolition has ended: in the Family "
         "Resources Survey 2024-25 about nine in ten ESA recipients who answer "
-        "say they are in the support group."
+        "say they are in the support group. An award worked out from entered "
+        "facts (esa_contrib_use_assessed_award) includes it only with weeks in "
+        "the support group."
     )
     definition_period = YEAR
     reference = (
@@ -25,4 +27,10 @@ class esa_includes_support_component(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("has_own_esa_award", period)
+        # An award worked out from entered facts says which group it is for.
+        known_other_group = (
+            person("esa_contrib_use_assessed_award", period)
+            & (person("esa_contrib_assessed_support_group_weeks", period) <= 0)
+            & (person("esa_income_reported", period) <= 0)
+        )
+        return person("has_own_esa_award", period) & ~known_other_group
