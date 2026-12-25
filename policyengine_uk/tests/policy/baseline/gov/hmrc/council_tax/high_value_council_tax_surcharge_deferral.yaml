@@ -1,8 +1,9 @@
 # Deferral of the High Value Council Tax Surcharge. The government's response of
 # 28 October 2026 confirms that a household can defer if its income is £35,000
 # or less, or its capital savings are £16,000 or less, or a member meets the
-# disability criteria. Every home here is worth £2.3m in 2028, about £2.18m in
-# 2026 prices, so the charge owed is £2,500.
+# disability criteria. Unless stated otherwise, the home is worth £2.3m in
+# 2028, about £2.18m in 2026 prices. A qualifying owner in England owes
+# a £2,500 surcharge on that home.
 
 - name: Income of exactly £35,000 qualifies whatever the savings, and the charge stays in the surcharge
   period: 2028
