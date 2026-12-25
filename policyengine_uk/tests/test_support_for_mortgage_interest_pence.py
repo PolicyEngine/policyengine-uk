@@ -3,6 +3,8 @@
 The expected loan is worked out here in exact fractions, from the dates and
 rates in DWP's timeline, for each qualifying benefit in each nation. Every
 family appears with several insurance payments, from none to more than the loan.
+Besides drawn debts there are the debts whose loan lies closest to half a penny,
+where the least error in the arithmetic shows.
 """
 
 import random
@@ -33,7 +35,7 @@ CASES_EACH = 8
 INSURANCE_LEVELS = 6
 
 
-def expected_pence(year, family, debt):
+def expected_pence(year, family, debt, schedule=RATES):
     """The loan before insurance, in exact pence."""
     start, end = date(year, 4, 6), date(year + 1, 4, 6)
     days = (end - start).days
@@ -50,8 +52,8 @@ def expected_pence(year, family, debt):
     if benefit == "PC":
         taken_off += family["excess"]
     total = Fraction(0)
-    for i, (day, rate) in enumerate(RATES):
-        until = RATES[i + 1][0] if i + 1 < len(RATES) else end
+    for i, (day, rate) in enumerate(schedule):
+        until = schedule[i + 1][0] if i + 1 < len(schedule) else end
         opens = Fraction((min(max(day, start), end) - start).days, days)
         closes = Fraction((min(max(until, start), end) - start).days, days)
         share = max(Fraction(0), min(closes, last) - max(opens, first))
@@ -111,7 +113,10 @@ def benunit_inputs(family, insurance):
         "would_claim_pc": benefit == "PC",
         "minimum_guarantee": guarantee / 100,
         "pension_credit_income": (guarantee + family["excess"]) / 100,
-        "housing_benefit_non_dep_deductions": family["non_dependants"] / 100,
+        "housing_benefit_non_dep_deductions": family[
+            "non_dependants"
+        ]
+        / 100,
         "support_for_mortgage_interest_higher_limit_applies": family["higher_limit"],
         "support_for_mortgage_interest_months_on_benefit": float(family["months"]),
         "support_for_mortgage_interest_loan_capital": family["debt"] / 100,
@@ -121,11 +126,14 @@ def benunit_inputs(family, insurance):
 
 @cache
 def results(year):
+    return calculate(year, list(draw(year)), RATES)
+
+
+def calculate(year, families, schedule, reform=None):
     """Each family, and its loan in pence and eligibility at each insurance."""
-    families = list(draw(year))
     people, benunits, households, insurances = {}, {}, {}, []
     for f, family in enumerate(families):
-        cover = nearest(expected_pence(year, family, family["debt"]))
+        cover = nearest(expected_pence(year, family, family["debt"], schedule))
         levels = [0, cover // 3, max(0, cover - 1), cover, cover + 1, 2 * cover + 100]
         insurances.append(levels)
         for i, insurance in enumerate(levels):
@@ -143,7 +151,8 @@ def results(year):
                 "tenure_type": {year: "OWNED_WITH_MORTGAGE"},
             }
     simulation = Simulation(
-        situation={"people": people, "benunits": benunits, "households": households}
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
     )
     shape = (len(families), INSURANCE_LEVELS)
     loan = np.asarray(simulation.calculate(LOAN, year), dtype=np.float64)
@@ -157,20 +166,89 @@ def release_results():
     results.cache_clear()
 
 
+def check(year, families, insurances, loans, eligible, schedule):
+    for family, levels, loan, offered in zip(families, insurances, loans, eligible):
+        debt = lowest_debt(family["debt"])
+        assert debt == family["debt"] or debt >= STORED_TO_THE_PENNY
+        before_insurance = nearest(expected_pence(year, family, debt, schedule))
+        entered = nearest(expected_pence(year, family, family["debt"], schedule))
+        assert 0 <= entered - before_insurance <= 1
+        # Reg. 14A leaves Pension Credit out.
+        insurable = family["benefit"] != "PC"
+        expected = [max(0, before_insurance - insurable * paid) for paid in levels]
+        assert np.rint(loan).tolist() == expected, (family, levels)
+        assert offered.tolist() == [pence >= 1 for pence in expected]
+
+
 @pytest.mark.parametrize("year", YEARS)
 def test_the_loan_is_right_to_the_penny(year):
-    families, insurances, loans, _ = results(year)
-    for family, levels, loan in zip(families, insurances, loans):
-        entered = expected_pence(year, family, family["debt"])
-        lowest = expected_pence(year, family, lowest_debt(family["debt"]))
-        if family["debt"] < STORED_TO_THE_PENNY:
-            assert lowest == entered
-        for insurance, pence in zip(levels, loan):
-            # Reg. 14A leaves Pension Credit out.
-            paid = 0 if family["benefit"] == "PC" else insurance
-            expected = nearest(max(Fraction(0), lowest - paid))
-            assert pence == pytest.approx(expected, abs=0.05), (family, insurance)
-            assert abs(expected - nearest(max(Fraction(0), entered - paid))) <= 1
+    check(year, *results(year), RATES)
+
+
+def closest_to_half_a_penny(year, benefit, months, schedule, each_side):
+    """Debts below £131,072 whose loan is exactly half a penny over a whole
+    number of pence, or the closest to it below and above."""
+    family = {
+        "region": "WALES",
+        "benefit": benefit,
+        "months": months,
+        "higher_limit": True,
+        "non_dependants": 0,
+        "excess": 0,
+    }
+    per_penny = expected_pence(year, family, 1, schedule)
+    p, q = per_penny.numerator, per_penny.denominator
+    # Twice the loan is 2 x debt x p / q pence: compare its remainder with q.
+    debts = np.arange(1, STORED_TO_THE_PENNY, dtype=np.int64)
+    assert 2 * p * STORED_TO_THE_PENNY < 2**63
+    distance = (2 * p * debts) % (2 * q) - q
+    order = np.argsort(np.abs(distance), kind="stable")
+    for side in (distance < 0, distance == 0, distance > 0):
+        for debt in debts[order[side[order]]][:each_side]:
+            yield {**family, "debt": int(debt)}
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_debts_whose_loan_is_closest_to_half_a_penny(year):
+    families = [
+        family
+        for benefit, months in [("UC", 0), ("UC", 12), ("IS", 0), ("PC", 12)]
+        for family in closest_to_half_a_penny(
+            year, benefit, Fraction(months), RATES, each_side=8
+        )
+    ]
+    check(year, *calculate(year, families, RATES), RATES)
+
+
+def test_changes_of_rate_wait_and_months_served_within_a_reform():
+    year = 2027
+    rng = random.Random(year)
+    schedule = [
+        *RATES,
+        (date(2027, 6, 17), Fraction("0.03795")),
+        (date(2027, 11, 3), Fraction("0.041")),
+        (date(2028, 2, 29), Fraction("0.0083")),
+    ]
+    rate = "gov.dwp.support_for_mortgage_interest.standard_interest_rate"
+    reform = {
+        rate: {
+            f"{first}.{last}": float(value)
+            for first, last, value in [
+                ("2027-06-17", "2027-11-02", schedule[-3][1]),
+                ("2027-11-03", "2028-02-28", schedule[-2][1]),
+                ("2028-02-29", "2100-12-31", schedule[-1][1]),
+            ]
+        }
+    }
+    families = [family for family in draw(year) if family["benefit"] != "ESA"]
+    families += [
+        family
+        for months in (0, Fraction(rng.randrange(300), 100))
+        for family in closest_to_half_a_penny(
+            year, "UC", Fraction(months), schedule, each_side=8
+        )
+    ]
+    check(year, *calculate(year, families, schedule, reform), schedule)
 
 
 @pytest.mark.parametrize("year", YEARS)
