@@ -1,8 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import exact_pence
-from policyengine_uk.variables.gov.dwp.pension_credit.savings_credit.savings_credit_income import (
-    savings_credit_incomes,
-)
 
 
 class savings_credit(Variable):
@@ -28,25 +24,21 @@ class savings_credit(Variable):
     defined_for = "is_pension_credit_eligible"
 
     def formula(benunit, period, parameters):
+        income = benunit("savings_credit_income", period)
         sc = parameters(period).gov.dwp.pension_credit.savings_credit
         relation_type = benunit("relation_type", period)
-        # Everything here is in pence and in 64 bits. An award of any size
-        # decides how Housing Benefit and Council Tax Reduction count income,
-        # so the rounding of a stored amount must not leave a trace of one.
-        threshold = 100 * sc.threshold[relation_type] * WEEKS_IN_YEAR
-        guarantee = exact_pence(benunit("minimum_guarantee", period))
-        standard_guarantee = exact_pence(benunit("standard_minimum_guarantee", period))
-        income, qualifying, margin = savings_credit_incomes(
-            benunit, period, parameters, guarantee, standard_guarantee
+        threshold = sc.threshold[relation_type] * WEEKS_IN_YEAR
+        minimum_guarantee = benunit("minimum_guarantee", period)
+        standard_minimum_guarantee = benunit("standard_minimum_guarantee", period)
+        claimant_income = benunit("pension_credit_income", period)
+        income_over_threshold = max_(income - threshold, 0)
+        income_over_mg = max_(claimant_income - minimum_guarantee, 0)
+        maximum_savings_credit = sc.rate.phase_in * max_(
+            standard_minimum_guarantee - threshold, 0
         )
-        over_guarantee = max_(income - guarantee, 0)
-        maximum = sc.rate.phase_in * max_(standard_guarantee - threshold, 0)
-        built_up = sc.rate.phase_in * max_(qualifying - threshold, 0)
-        award = min_(maximum, built_up) - sc.rate.phase_out * over_guarantee
-        # How much the award moves with each penny of income.
-        slope = np.abs(
-            sc.rate.phase_in * (built_up < maximum)
-            - sc.rate.phase_out * (over_guarantee > 0)
+        phased_in_sc = min_(
+            maximum_savings_credit, sc.rate.phase_in * income_over_threshold
         )
+        sc_reduction = sc.rate.phase_out * income_over_mg
         eligible = benunit("is_savings_credit_eligible", period)
-        return where(award <= slope * margin, 0, max_(award, 0)) / 100 * eligible
+        return max_(0, phased_in_sc - sc_reduction) * eligible

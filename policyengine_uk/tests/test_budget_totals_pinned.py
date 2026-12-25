@@ -30,10 +30,6 @@ The Welsh working family, the Scottish lone parent and the Scottish pensioner
 also receive the £100 Household Energy Payment in 2026 (default band D),
 scaled by 1.15 under uprating and 1.04 under the combined reform.
 
-Savings Credit is worked out in 64 bits (#3255), which moves four of the Scottish
-pensioner's totals by one 32-bit step. In 2023 it is 60% of (201.05 - 174.49) x
-52, less 40% of 12,500 - 201.05 x 52: exactly 10.512, not 10.5116.
-
 The reforms switch on gov.contrib.abolish_council_tax, the two
 gov.contrib.benefit_uprating rates, and a flat basic income, which the
 uprating leaves out. The test compares with exact equality, because the
@@ -254,8 +250,8 @@ EXPECTED = {
     ("baseline", 2023, "esa_and_reported_benefits"): (1359.0, 8701.0, 19342.0),
     ("baseline", 2023, "scottish_pensioner"): (
         1600.0,
-        15621.259765625,
-        14021.259765625,
+        15621.2587890625,
+        14021.2587890625,
     ),
     ("baseline", 2023, "large_family_yorkshire"): (
         5064.60498046875,
@@ -299,8 +295,8 @@ EXPECTED = {
     ("baseline", 2025, "esa_and_reported_benefits"): (1374.5, 8500.0, 19125.5),
     ("baseline", 2025, "scottish_pensioner"): (
         1600.0,
-        15005.150390625,
-        13405.150390625,
+        15005.1513671875,
+        13405.1513671875,
     ),
     ("baseline", 2025, "large_family_yorkshire"): (
         4622.9033203125,
@@ -686,8 +682,8 @@ EXPECTED = {
     ),
     ("uprating", 2023, "scottish_pensioner"): (
         1600.0,
-        16714.44921875,
-        15114.44921875,
+        16714.447265625,
+        15114.447265625,
     ),
     ("uprating", 2023, "large_family_yorkshire"): (
         5064.60498046875,
@@ -878,8 +874,8 @@ EXPECTED = {
     ),
     ("abolish_uprating_basic_income", 2023, "scottish_pensioner"): (
         0.0,
-        16042.224609375,
-        16042.224609375,
+        16042.2236328125,
+        16042.2236328125,
     ),
     ("abolish_uprating_basic_income", 2023, "large_family_yorkshire"): (
         3564.60498046875,
