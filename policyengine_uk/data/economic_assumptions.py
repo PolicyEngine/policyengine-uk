@@ -256,8 +256,21 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # its own wages, uses the estimate too (#2108). A UC migration assessment
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
-# one year, so a later year needs all of its own (#669).
-YEAR_SPECIFIC_INPUTS = frozenset(
+# one year, so a later year needs all of its own (#669). A pregnancy
+# and a Lifetime ISA withdrawal happen once, so their inputs pay or charge only
+# in the year they are given for. An input here that has no formula reads as its
+# default in any other year (Simulation._run_formula).
+ONE_YEAR_FACTS = frozenset(
+    {
+        "best_start_expected_babies",
+        "best_start_foods_pregnancy_paid_weeks",
+        "best_start_pregnancy_weeks",
+        "lifetime_isa_withdrawals",
+        "lifetime_isa_withdrawals_towards_first_home",
+        "uc_is_in_pregnancy_or_post_confinement_period",
+    }
+)
+YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
     {
         "child_maintenance_service_assessed_gross_weekly_income",
         "child_maintenance_service_assessed_route",
