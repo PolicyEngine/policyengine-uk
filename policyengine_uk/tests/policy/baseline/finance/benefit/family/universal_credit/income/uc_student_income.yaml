@@ -30,7 +30,7 @@
     uc_unearned_income: 5_880
 
 - name: A maintenance loan spreads over 9 assessment periods unless the user says otherwise
-  # £5,000 - 9 x £110 = £4,010.
+  # £5,000 / 9 - £110 = £445.56 to the penny (reg. 6(1)), x 9 = £4,010.04.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -45,12 +45,12 @@
       household:
         members: [student]
   output:
-    uc_student_income: [4_010]
-    uc_unearned_income: 4_010
+    uc_student_income: [4_010.04]
+    uc_unearned_income: 4_010.04
 
 - name: A loan and a countable grant share one disregard
-  # Reg. 71 step 1(a) adds the two before step 4 deducts £110: £5,000 + £900 -
-  # 9 x £110 = £4,910. Two disregards would leave £4,010.
+  # Reg. 71 step 1(a) adds the two before step 4 deducts £110: £5,900 / 9 -
+  # £110 = £545.56, x 9 = £4,910.04. Two disregards would leave £4,010.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -66,7 +66,7 @@
       household:
         members: [student]
   output:
-    uc_student_income: [4_910]
+    uc_student_income: [4_910.04]
 
 - name: A grant below the disregard counts for nothing
   # £900 / 9 = £100 a period, under £110.
@@ -110,7 +110,7 @@
 
 - name: Each student in a couple gets the disregard
   # Reg. 71 works out each person's student income, and reg. 22(1)(a) adds joint
-  # claimants' unearned income: 2 x (£2,600 - 9 x £110) = £3,220.
+  # claimants' unearned income: £2,600 / 9 - £110 = £178.89, x 9 = £1,610.01 each.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -128,8 +128,8 @@
       household:
         members: [student, partner]
   output:
-    uc_student_income: [1_610, 1_610]
-    uc_unearned_income: 3_220
+    uc_student_income: [1_610.01, 1_610.01]
+    uc_unearned_income: 3_220.02
 
 - name: A dependent child's grant is not the claimant's income
   # The child is not a claimant, so reg. 22(1)(a) leaves their income out.
@@ -157,7 +157,7 @@
   # Responsibility for a child excepts the student from the education condition
   # (reg. 14(1)(c)). They cannot get a loan, and hold a £5,000 scholarship for
   # living costs. Maximum amount: (£424.90 + £303.94) x 12 = £8,746.08. Student
-  # income: £5,000 - 9 x £110 = £4,010. Award: £4,736.08.
+  # income: £445.56 x 9 = £4,010.04. Award: £4,736.04.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -184,8 +184,8 @@
   output:
     uc_receiving_education: [true, false]
     meets_uc_education_condition: [true, true]
-    uc_unearned_income: 4_010
-    universal_credit: 4_736.08
+    uc_unearned_income: 4_010.04
+    universal_credit: 4_736.04
 
 - name: A course that begins and ends in one assessment period counts in that period
   # Reg. 68(1)(a) counts the period in which the course begins. Paragraph (c)(ii)
@@ -217,7 +217,7 @@
   # Pay £26,000, less £2,686 income tax and £1,074.40 National Insurance:
   # £22,239.60. Maximum amount (£424.90 + 2 x £303.94) x 12 = £12,393.36. Award
   # before student income: £12,393.36 - 55% x (£22,239.60 - £8,520) = £4,847.58,
-  # £403.97 a period. Student income of £5,010 is £556.67 in each of 9 periods, so
+  # £403.97 a period. Student income is £556.67 in each of 9 periods, so
   # nothing is left in those 9. The other 3 are paid in full: £4,847.58 x 3 / 12 =
   # £1,211.90.
   period: 2026
@@ -245,8 +245,8 @@
         country: ENGLAND
         savings: 0
   output:
-    uc_student_income: [5_010, 0, 0]
-    uc_unearned_income: 5_010
+    uc_student_income: [5_010.03, 0, 0]
+    uc_unearned_income: 5_010.03
     uc_student_income_reduction: 3_635.69
     universal_credit: 1_211.90
 
@@ -351,12 +351,11 @@
     universal_credit: 22_985.60
 
 - name: Student income that equals the award leaves none, to the penny
-  # Pay £25,010, less £2,488 income tax and £995.20 National Insurance:
-  # £21,526.80. Award before student income: £12,393.36 - 55% x (£21,526.80 -
-  # £8,520) = £5,239.62. Each month: 1,032.78 - 596.145, which rounds to
-  # 596.15 (reg. 6(1)) = £436.63. A loan of £6,559.62 counts for £546.635 -
-  # £110 = £436.635, which rounds to £436.64, and one of £6,559.61 for £436.63.
-  # Both end the award. One of £6,559.49 counts for £436.62 and leaves a penny.
+  # Pay £25,010, less £2,488 income tax and 8% x (£25,010 - £12,569.96) =
+  # £995.2032 National Insurance: £21,526.7968. Each month: 1,032.78 - 55% x
+  # (£21,526.7968 - £8,520) / 12 = 596.1449, or 596.14 to the penny (reg. 6(1)),
+  # is £436.64. A loan of £6,559.62 counts for £436.635, or £436.64, and ends
+  # the award. One of £6,559.61 counts for £436.63 and leaves a penny a month.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -364,7 +363,7 @@
       student0:
         age: 35
         employment_income: 25_010
-        student_loan_counted_for_benefits: 6_559.49
+        student_loan_counted_for_benefits: 6_559.61
         uc_student_income_assessment_periods: 12
       younger0:
         age: 5
@@ -382,7 +381,7 @@
       student2:
         age: 35
         employment_income: 25_010
-        student_loan_counted_for_benefits: 6_559.61
+        student_loan_counted_for_benefits: 6_559.63
         uc_student_income_assessment_periods: 12
       younger2:
         age: 5
@@ -695,11 +694,10 @@
 
 - name: The benefit cap applies in each assessment period
   # Maximum amount (12,393.36 + 21,000) / 12 = 2,782.78 a period. The loan takes
-  # (12,000 - 990) / 9 = 1,223.33 in each of 9 periods, leaving 1,559.45. The London
+  # 12,000 / 9 - 110 = 1,223.33 in each of 9 periods, leaving 1,559.45. The London
   # cap is 25,323 / 12 = 2,110.25, less Child Benefit of 2,337.40 / 12 = 194.78:
   # 1,915.47. That is above the award in the 9 periods, and takes 867.31 in each
-  # of the other 3: 2,601.94. Payment: 22,383.36 - 2,601.94 = 19,781.42. (Nine times
-  # the rounded 1,559.45 and three times 1,915.47 would give 19,781.46.)
+  # of the other 3: 2,601.94. Payment: 22,383.39 - 2,601.94 = 19,781.45.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -725,9 +723,9 @@
         savings: 0
         region: LONDON
   output:
-    universal_credit_pre_benefit_cap: 22_383.36
+    universal_credit_pre_benefit_cap: 22_383.39
     uc_benefit_cap_reduction: 2_601.94
-    universal_credit: 19_781.42
+    universal_credit: 19_781.45
 
 - name: A supplied total of welfare benefits stands for the year
   # The same family, with an entered total of 20,000, under the London cap of
@@ -758,9 +756,9 @@
         savings: 0
         region: LONDON
   output:
-    universal_credit_pre_benefit_cap: 22_383.36
+    universal_credit_pre_benefit_cap: 22_383.39
     uc_benefit_cap_reduction: 0
-    universal_credit: 22_383.36
+    universal_credit: 22_383.39
 
 - name: Debts still come out of the periods that have an award beside a supplied total of welfare benefits
   # Maximum amount 33,393.36, 2,782.78 a period. The loan takes (30,000 - 990) / 9 =

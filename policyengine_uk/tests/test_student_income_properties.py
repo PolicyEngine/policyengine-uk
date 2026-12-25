@@ -9,6 +9,7 @@ loan and grant for the period, less £110 (reg. 71), then the benefit cap (reg.
 3(1)(a)).
 """
 
+import math
 from functools import lru_cache
 
 import numpy as np
@@ -160,6 +161,11 @@ def release_results():
     results.cache_clear()
 
 
+def to_the_penny(amount):
+    """Reg. 6(1): half a penny or more counts as a penny."""
+    return math.floor(round(amount * 100, 6) + 0.5) / 100
+
+
 def reference_payment(family, plain, i):
     """The year's award before the cap and payment, period by period, and the
     child-free part of the reference: nothing is read from the model's
@@ -179,8 +185,10 @@ def reference_payment(family, plain, i):
                     person["student_loan_counted_for_benefits"]
                     + person["student_grant_counted_for_benefits"]
                 )
-                income += max(0, amount / periods - 110)
+                income += to_the_penny(max(0, amount / periods - 110))
         paid = max(0, award - income)
+        if income > 0 and to_the_penny(award) <= income:
+            paid = 0
         year_award += paid
         excess = max(0, other + paid - month["uc_benefit_cap"])
         excess = max(0, excess - month["uc_childcare_element"])
@@ -329,8 +337,9 @@ def awards_in_each_period(family, award):
                     person["student_loan_counted_for_benefits"]
                     + person["student_grant_counted_for_benefits"]
                 )
-                income += max(0, amount / periods - 110)
-        awards.append(max(0, award / 12 - income))
+                income += to_the_penny(max(0, amount / periods - 110))
+        ends = income > 0 and to_the_penny(award / 12) <= income
+        awards.append(0 if ends else max(0, award / 12 - income))
     return awards
 
 
