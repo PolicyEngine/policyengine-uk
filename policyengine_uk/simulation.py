@@ -399,13 +399,19 @@ def _separate_copy(dataset):
 
     Each column is copied in full. A shallow copy would share its memory, and
     a write through ``Series.array`` reaches shared memory in pandas 3 too.
+    ``DataFrame.copy`` leaves the row labels shared, so those are copied as well.
     """
     if isinstance(dataset, UKMultiYearDataset):
         years = dataset.datasets.values()
     else:
         years = [dataset] if isinstance(dataset, UKSingleYearDataset) else []
     # deepcopy takes what this holds for an object in place of copying it.
-    tables = {id(table): table.copy() for year in years for table in year.tables}
+    tables = {}
+    for year in years:
+        for table in year.tables:
+            separate = table.copy()
+            separate.index = table.index.copy(deep=True)
+            tables[id(table)] = separate
     return copy.deepcopy(dataset, tables)
 
 
@@ -739,8 +745,11 @@ class Simulation(CoreSimulation):
         for year, single in years.items():
             if not all(name in single._person for name in SPLIT_INPUTS):
                 continue
+            # A reform can remove a split variable as well as switch it off.
+            variables = self.tax_benefit_system.variables
             excluded = any(
-                self.tax_benefit_system.variables[name].is_neutralized
+                name not in variables
+                or variables[name].is_neutralized
                 or self._abolished(name, period_(year))
                 for name in SPLIT_INPUTS
             )
@@ -902,10 +911,13 @@ class Simulation(CoreSimulation):
         keeps the population it had.
 
         Raises:
-            ValueError: If the other simulation is a household subset
-                (``utils.household_subset``), whose dataset holds households
-                its populations leave out, or a branch with inputs of its own
-                that this simulation would not read.
+            ValueError: If either simulation is a household subset
+                (``utils.household_subset``), which describes only some of its
+                dataset's households, if the populations come from more than
+                one simulation or from a simulation of policyengine-core's own
+                class, which lacks the records this one needs, or if they come
+                from a branch with inputs of its own that this simulation
+                would not read.
 
         If it raises any error, this simulation is left as it was.
         """
@@ -922,16 +934,7 @@ class Simulation(CoreSimulation):
     def _install_populations(self, populations) -> None:
         """The steps of ``build_from_populations``. They replace what this
         simulation holds and never edit it in place."""
-        donor = populations[self.tax_benefit_system.person_entity.key].simulation
-        if donor is self:
-            donor = None
-        if getattr(donor, WHOLE_POPULATION, None) is not None:
-            raise ValueError(
-                "Cannot take the populations of a household subset: its dataset "
-                "also holds the households the subset leaves out. Build a "
-                "simulation from a dataset of the households to keep, and take "
-                "its populations."
-            )
+        donor = self._donor_of(populations)
         previous = getattr(self, "populations", {})
         previous_holders = {
             name: holder
@@ -1018,14 +1021,52 @@ class Simulation(CoreSimulation):
                 "get_branch)."
             )
 
+    def _donor_of(self, populations) -> Optional["Simulation"]:
+        """The other simulation that made ``populations``, or None if this one
+        made them or none has taken them yet. Refuses those that this
+        simulation can't describe (see ``build_from_populations``)."""
+        if getattr(self, WHOLE_POPULATION, None) is not None:
+            raise ValueError(
+                "Cannot replace the populations of a household subset: it reads "
+                "some values from the households it was made from."
+            )
+        makers = {
+            id(population.simulation): population.simulation
+            for population in populations.values()
+            if population.simulation is not None
+        }
+        if len(makers) > 1:
+            raise ValueError(
+                "Cannot take populations made by more than one simulation: each "
+                "describes the people of its own."
+            )
+        donor = next(iter(makers.values()), None)
+        if donor is None or donor is self:
+            return None
+        if not isinstance(donor, Simulation):
+            raise ValueError(
+                "Cannot take the populations of a policyengine-core simulation: "
+                "it does not record how its data were measured, as "
+                "policyengine_uk.Simulation does. Build a policyengine_uk "
+                "simulation from the same data, and take its populations."
+            )
+        if getattr(donor, WHOLE_POPULATION, None) is not None:
+            raise ValueError(
+                "Cannot take the populations of a household subset: its dataset "
+                "also holds the households the subset leaves out. Build a "
+                "simulation from a dataset of the households to keep, and take "
+                "its populations."
+            )
+        return donor
+
     def _adopt_data_records(self, donor: "Simulation") -> None:
         """Describe the data behind the populations taken from ``donor``.
 
-        Exports and the State Pension's data year read these. The values the
-        donor calculated are already gone, so the input names of a built
-        simulation are those of the inputs and model values it took.
+        Exports and the State Pension's data year read these.
         """
         self.built_from_dataset = donor.built_from_dataset
+        self.start_instant = donor.start_instant
+        self.has_axes = getattr(donor, "has_axes", False)
         self.dataset = _separate_copy(donor.dataset)
         self._isa_income_contracts = copy.deepcopy(
             getattr(donor, "_isa_income_contracts", {})
@@ -1040,21 +1081,37 @@ class Simulation(CoreSimulation):
             **self._cgt_input_provenance,
         }
         if getattr(self, "input_variables", None) is not None:
-            # The populations look variables up in the donor's tax-benefit
-            # system, which need not have all of this one's. So list the inputs
-            # from what they hold, in the order get_known_variables gives.
-            held = {
-                name
-                for population in self.populations.values()
-                for name, holder in population._holders.items()
-                if holder.get_known_periods()
-            }
-            self.input_variables = [
-                name for name in self.tax_benefit_system.variables if name in held
-            ]
+            self.input_variables = self._adopted_input_names(donor)
+        # Warn about these people's State Pension split too, if it is ignored.
+        self.__dict__.pop("_state_pension_split_ignored_warned", None)
         # Whether the dataset leaves out a State Pension split depends on this
         # simulation's rules, not the donor's.
         self._update_split_exports()
+
+    def _adopted_input_names(self, donor: "Simulation") -> List[str]:
+        """The names a single-year export writes as inputs: those the donor's
+        export names, without any that this simulation did not take, that its
+        tax-benefit system does not have, or that the model alone gave a value
+        (``set_model_value``), which would come back as a supplied one."""
+        held = {
+            name
+            for population in self.populations.values()
+            for name, holder in population._holders.items()
+            if holder.get_known_periods()
+        }
+        model_values = getattr(self, "_model_values", None) or {}
+        supplied = {
+            key[0] for key in self._user_input_keys or () if key not in model_values
+        }
+        only_model = {name for name, *_ in model_values} - supplied
+        variables = self.tax_benefit_system.variables
+        names = getattr(donor, "input_variables", None)
+        # A donor still being built has not listed its inputs yet.
+        return [
+            name
+            for name in (variables if names is None else names)
+            if name in held and name in variables and name not in only_model
+        ]
 
     def set_input(self, variable_name: str, period: Period, value) -> None:
         # Flat situations, data frames and later edits bypass
