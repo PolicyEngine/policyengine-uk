@@ -47,7 +47,12 @@ class council_tax_reduction_net_earnings(Variable):
             person,
             period,
             benunit.project(rate),
-            include_taxable_basic_income=bi.interactions.include_in_taxable_income,
+            # The separate devolved working-age routes retain excluded
+            # payments in their inputs. Leave this estimate alone for them.
+            include_taxable_basic_income=(
+                bi.interactions.include_in_means_tests
+                and bi.interactions.include_in_taxable_income
+            ),
         )
         # The applicant and partner (SI 2012/2885 Sch 1 para 11 and the
         # Welsh and Scottish equivalents).
