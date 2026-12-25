@@ -57,6 +57,16 @@ and the credit then came off the tax. There was no dividend allowance.
   dividends pays £11,111.11 × 22.5% = £2,500 on the dividends.
 - The search for the share of allowances that gives the least tax uses the
   rates after the credit.
+- A dividend plus its credit is often not a whole number of pence, so income can
+  sit a ninth of a penny from a limit. The model stores amounts to about seven
+  figures, so before 2016–17 it works income out again from the amounts entered
+  for the personal allowance taper, the Marriage Allowance test, `tax_band` and
+  the Child Benefit charge. It cannot do so for someone with an amount that it
+  works out itself (the State Pension, a company car benefit, or pension or loss
+  relief that a limit cuts, say), that is not in whole pence, or that is
+  £131,072 or more and shares its stored value with another whole-pence amount.
+  Their stored income can fall on the wrong side of a limit that it is within a
+  few pence of.
 
 [Finance Act 2016 s. 5 and Sch. 1](https://www.legislation.gov.uk/ukpga/2016/24/section/5/enacted)
 ended the credit from 2016–17, brought in the £5,000 dividend nil-rate amount

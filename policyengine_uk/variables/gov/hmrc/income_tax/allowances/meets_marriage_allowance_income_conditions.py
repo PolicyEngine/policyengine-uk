@@ -47,6 +47,13 @@ def liable_only_at_marriage_allowance_rates(person, period, parameters):
     float32 error in the amounts behind it under the least amount the entries
     can sit over a limit: a penny, or less at a limit a Gift Aid gift leaves
     between two pence.
+
+    2015-16 is worked out another way. A dividend then carries a tax credit of
+    one-ninth, so income can sit a ninth of a penny from the limit. The test
+    works income after the allowances out again from the amounts entered and
+    compares that with the basic rate limit, whatever the share
+    (passes_limits_as_entered). Only a person with an amount that cannot be
+    traced to an entry in whole pence gets the two tests above.
     """
     return share_meets_marriage_allowance_rate_test(person, period, parameters)
 
