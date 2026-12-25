@@ -395,3 +395,14 @@ def test_six_eligible_paydays_either_side_of_october_sixth(reform):
     simulation = simulate(2015, cases, reform)
     for variable in ("ni_class_1_employer", "employer_ni_fixed_employer_cost_change"):
         np.testing.assert_array_equal(values(simulation, variable, 2015), 0)
+
+
+def test_birthday_by_first_payday_keeps_april_rate():
+    # #1807: £20,900 at April's 15.05%, despite repeal in November.
+    cases = [(D(2001, 4, day), 30_000, False) for day in (7, 30)]
+    simulation = simulate(2022, cases)
+    for case in cases:
+        assert payday_charges(2022, *case)[0] == 3_037.19
+    np.testing.assert_allclose(
+        values(simulation, "ni_class_1_employer", 2022), 3_145.45, atol=0.01
+    )
