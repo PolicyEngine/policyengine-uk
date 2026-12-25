@@ -5,11 +5,13 @@ Tax Credits Act 2002 s. 7(3) with SI 2002/2008 reg. 5: a rise of up to £2,500
 every amount is worked out by hand.
 """
 
+import pandas as pd
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
+from policyengine_uk.data import UKSingleYearDataset
 
 REGIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
 PREVIOUS = "tax_credits_previous_year_income"
@@ -134,6 +136,44 @@ def test_an_amount_given_for_one_year_does_not_reach_the_next():
     assert simulation.calculate(RELEVANT, 2022)[0] == 21_500
     later = simulation.calculate("tax_credits_current_year_income", 2023)
     assert simulation.calculate(RELEVANT, 2023)[0] == later[0] > 0
+
+
+def test_a_data_set_for_one_year_does_not_carry_the_amount_forward():
+    data = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [35],
+                "employment_income": [24_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1], PREVIOUS: [20_000.0]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "household_weight": [1.0],
+                "region": ["LONDON"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "rent": [0.0],
+                "council_tax": [0.0],
+            }
+        ),
+        fiscal_year=2022,
+    )
+    simulation = Simulation(dataset=data)
+    assert simulation.calculate(RELEVANT, 2022)[0] == 21_500
+    current = simulation.calculate("tax_credits_current_year_income", 2023)[0]
+    assert simulation.calculate(RELEVANT, 2023)[0] == current > 0
+
+
+def test_an_amount_entered_for_two_years_counts_in_both():
+    simulation = simulate([([24_000], None, {})], 2022)
+    simulation.set_input(PREVIOUS, "year:2022:2", [20_000])
+    for year in [2022, 2023]:
+        now = simulation.calculate("tax_credits_current_year_income", year)[0]
+        assert simulation.calculate(RELEVANT, year)[0] == pytest.approx(now - 2_500)
 
 
 def test_childcare_for_two_year_olds_still_reads_the_current_year():

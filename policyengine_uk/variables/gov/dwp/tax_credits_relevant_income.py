@@ -28,7 +28,7 @@ class tax_credits_relevant_income(Variable):
         entered = benunit.get_holder(name).get_input_periods(
             benunit.simulation.branch_name
         )
-        if period not in entered:
+        if not any(source.contains(period) for source in entered):
             return current
         previous = benunit(name, period)
         disregard = parameters(
