@@ -45,6 +45,55 @@ def test_only_person_keeps_named_family_inputs(person, homes):
     assert simulation.calculate("benunit_weight", 2025).tolist() == [1]
 
 
+def test_two_claimants_can_be_unrelated():
+    people = {
+        name: {**adult(), "is_claimant_or_partner": {2025: True}} for name in "ab"
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {}},
+            "households": {"home": {"members": ["a", "b"], "region": {2025: "LONDON"}}},
+        }
+    )
+    assert simulation.populations["benunit"].nb_persons().tolist() == [0, 1, 1]
+    assert simulation.calculate("universal_credit", 2025).sum() == pytest.approx(
+        2 * 12 * 400.14, abs=0.005
+    )
+
+
+@pytest.mark.parametrize(
+    "family, homes",
+    [
+        ({"is_married": {2025: True}, "is_couple": {2025: False}}, {}),
+        ({"is_married": {2025: True}}, {"households": {}}),
+        ({"is_married": {2025: True, 2026: False}}, {}),
+    ],
+)
+def test_marriage_requires_one_home_and_consistent_inputs(family, homes):
+    simulation = Simulation(
+        situation={
+            "people": {"a": adult(), "b": adult()},
+            "benunits": {"family": family},
+            **homes,
+        }
+    )
+    assert simulation.populations["benunit"].nb_persons().tolist() == [0, 1, 1]
+
+
+def test_marriage_does_not_override_an_excluded_partner():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "a": adult(),
+                "b": {**adult(), "is_claimant_or_partner": {2025: False}},
+            },
+            "benunits": {"family": {"is_married": {2025: True}}},
+        }
+    )
+    assert simulation.populations["benunit"].nb_persons().tolist() == [0, 1, 1]
+
+
 def test_singular_benefit_unit_without_members():
     simulation = Simulation(
         situation={
@@ -60,7 +109,12 @@ def test_singular_benefit_unit_without_members():
 
 
 @pytest.mark.parametrize(
-    "marker", [{"is_couple": {2025: True}}, {"relation_type": {"2025": "COUPLE"}}]
+    "marker",
+    [
+        {"is_couple": {2025: True}},
+        {"relation_type": {"2025": "COUPLE"}},
+        {"is_married": {2025: True}},
+    ],
 )
 def test_both_people_join_the_only_empty_unit(marker):
     simulation = Simulation(

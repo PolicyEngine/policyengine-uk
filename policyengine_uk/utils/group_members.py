@@ -49,20 +49,29 @@ def _one_family(people, family, households):
         return True
 
     adults = 0
+    roles_match = True
     for person in people.values():
         ages = _values(person.get("age"))
         if not ages or not all(isinstance(age, (int, float)) for age in ages):
             return False
         # Membership is fixed across periods. Leave changes of status to
         # the caller, as well as inputs without an age.
-        if all(age >= 18 for age in ages):
+        adult = all(age >= 18 for age in ages)
+        if adult:
             adults += 1
         elif any(age >= 18 for age in ages):
             return False
+        roles = _values(person.get("is_claimant_or_partner", {}))
+        if any(role is not adult for role in roles):
+            roles_match = False
 
     markers = _values(family.get("is_couple", {})) + [
         relation == "COUPLE" for relation in _values(family.get("relation_type", {}))
     ]
     if adults == 1:
         return not any(markers)
+    # Marriage declares a couple, but unmarried partners can be a couple too.
+    # Two individual claimant flags could instead be two single claimants.
+    if not markers and roles_match:
+        markers = _values(family.get("is_married", {}))
     return adults == 2 and bool(markers) and all(flag is True for flag in markers)
