@@ -212,9 +212,10 @@
     income_tax: 0
     # 2,432.56 + 7,623.20
     council_tax_reduction_applicable_income: (46.78 + 146.60) * 52
-    council_tax_reduction_applicable_amount: 95.55 * 52
-    # 2,000 - 0.2 x (10,055.76 - 4,968.60) = 982.57
-    council_tax_benefit: 2_000 - 0.2 * ((46.78 + 146.60 - 95.55) * 52)
+    # IB gives the disability premium, 44.85 a week.
+    council_tax_reduction_applicable_amount: (95.55 + 44.85) * 52
+    # 2,000 - 0.2 x (10,055.76 - 7,300.80) = 1,449.01
+    council_tax_benefit: 2_000 - 0.2 * ((46.78 + 146.60 - 95.55 - 44.85) * 52)
 
 - name: Taxable IB counts net of income tax under the Westminster scheme
   period: 2026

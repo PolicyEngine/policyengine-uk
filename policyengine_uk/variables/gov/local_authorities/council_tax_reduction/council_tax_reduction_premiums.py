@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
+)
 
 
 class council_tax_reduction_premiums(Variable):
@@ -126,9 +129,9 @@ class council_tax_reduction_premiums(Variable):
         # The pension-age schedules have no adult disability or enhanced
         # disability premium.
         head_disabled = head_has(
-            person("is_disabled_for_benefits", period)
-            | (person("adult_disability_payment", period) > 0)
-            | (person("child_disability_payment", period) > 0)
+            meets_legacy_disability_premium_condition(
+                person, period, parameters, applicant=head
+            )
         )
         disability_premiums = ~pensioner * (
             head_disabled * disability.disability_single
