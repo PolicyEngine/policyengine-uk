@@ -1,0 +1,231 @@
+https://www.legislation.gov.uk/ssi/2012/319/regulation/27
+PART 6
+Income and capital
+CHAPTER 2
+Income and capital
+Meaning of “income”
+(27)
+(1)
+For the purposes of these Regulations “income” means income of any of the following descriptions
+(a)
+earnings;
+(b)
+working tax credit;
+(c)
+retirement pension income;
+(d)
+income from annuity contracts (other than retirement pension income);
+(e)
+a war disablement pension, war widow's pension or war widower's pension;
+(f)
+a foreign war disablement pension, foreign war widow's pension or foreign widower's pension within the meaning of section 17 of the State Pension Credit Act 2002 (other interpretation provisions);
+(g)
+a guaranteed income payment;
+(h)
+a payment made under article 29(1)(c) of the Armed Forces and Reserve Forces (Compensation Scheme) Order 2011 in any case where article 31(2)(c) of that Order applies;
+(i)
+income from capital other than capital disregarded under Part 1 of Schedule 4;
+(j)
+social security benefits other than—
+(i)
+retirement pension income,
+(ii)
+disability living allowance;
+iia)
+armed forces independence payment;
+(iii)
+personal independence payment;
+iiia)
+child disability payment,
+iiib)
+adult disability payment;
+iiic)
+pension age disability payment,
+iiid)
+Scottish adult disability living allowance,
+(iv)
+attendance allowance payable under section 64 of the 1992 Act ;
+(v)
+an increase of disablement pension under section 104 or 105 of the 1992 Act;
+vi)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(vii)
+child benefit;
+(viii)
+any guardian's allowance payable under section 77 of the 1992 Act ;
+(ix)
+any increase for a dependant, other than the applicant's partner, payable in accordance with Part 4 of the 1992 Act;
+(x)
+any social fund payment made under Part 8 of the 1992 Act;
+(xi)
+any crisis payment made for the purpose of meeting an immediate short term need or a payment made for the purpose of meeting a need for community care—
+aa)
+from a welfare fund;
+ab)
+by a local authority in exercise of the power in section 20 of the Local Government in Scotland Act 2003 (power to advance well-being) and using funds provided by the Scottish Ministers,
+(bb)
+by a local authority in exercise of the power in section 1 of the Localism Act 2011 (local authority's general power of competence) and using funds provided by the Secretary of State, and in this sub-head local authority means a local authority within the meaning of section 8 of that Act; or
+(cc)
+by, or on behalf of, the Welsh Ministers in exercise of the power in section 60 of the Government of Wales Act 2006 (promotion etc. of well-being);
+(xii)
+Christmas bonus payable under Part 10 of the 1992 Act;
+(xiii)
+housing benefit;
+(xiv)
+council tax benefit;
+(xv)
+bereavement payment under section 36 of the 1992 Act;
+xva)
+bereavement support payment under section 30 of the Pensions Act 2014;
+(xvi)
+statutory sick pay;
+(xvii)
+statutory maternity pay;
+(xviii)
+statutory paternity pay;
+xviiiza)
+statutory neonatal care pay;
+xviiia)
+statutory shared parental pay;
+xviiib)
+statutory parental bereavement pay;
+(xix)
+statutory adoption pay; ...
+(xx)
+any benefit similar to those mentioned in the preceding provisions of this paragraph payable under legislation having effect in Northern Ireland; ...
+xxi)
+carer’s allowance supplement made under section 81 of the Social Security (Scotland) Act 2018;
+xxia)
+the Carer Additional Person Payment component of Carer Support given under section 28 and schedule 2 of the Social Security (Scotland) Act 2018;
+xxib)
+the Scottish Carer Supplement component of Carer Support given under section 28 and schedule 2 of the Social Security (Scotland) Act 2018;
+xxii)
+any early years assistance given under section 24, section 32 and schedule 6 of the Social Security (Scotland) Act 2018; and
+xxiii)
+any funeral expense assistance given under section 24, section 34 and schedule 8 of that Act;
+xxiv)
+any Scottish child payment assistance paid by virtue of section 79 of that Act ,
+xxv)
+any payment of winter heating assistance made by virtue of Regulations under section 30 of that Act ,
+xxvi)
+universal credit,
+(k)
+all foreign social security benefits which are similar to the social security benefits described above;
+(l)
+a payment made under—
+(i)
+article 30 of the 2006 Order in any case where article 30(1)(b) of that Order applies; or
+(ii)
+article 12(8) of the 2006 Order in any case where article 12(8)(b) of that Order applies;
+(m)
+a pension paid to victims of National Socialist persecution under any special provision made by the law of the Federal Republic of Germany, or any part of it, or of the Republic of Austria;
+(n)
+payments under a scheme made under the Pneumoconiosis etc. (Worker's Compensation) Act 1979 ;
+(o)
+payments made towards the maintenance of the applicant by the applicant's spouse, civil partner, former spouse or former civil partner or towards the maintenance of the applicant's partner by the applicant's partner's spouse, civil partner, former spouse or former civil partner, including payments made—
+(i)
+under a court order;
+(ii)
+under an agreement for aliment or maintenance; or
+(iii)
+voluntarily;
+(p)
+payments due from any person in respect of board and lodging accommodation provided by the applicant;
+(q)
+royalties or other sums paid as a consideration for the use of, or the right to use, any copyright, design, patent or trade mark;
+(r)
+any payment in respect of any—
+(i)
+book registered under the Public Lending Right Scheme 1982 ; or
+(ii)
+work made under any international public lending right scheme that is analogous to the Public Lending Right Scheme 1982;
+(s)
+any payment, other than a payment ordered by a court or made in settlement of a claim, made by or on behalf of a former employer of a person on account of the early retirement of that person on grounds of ill-health or disability;
+(t)
+any sum payable by way of pension out of money provided under the Civil List Act 1837 , the Civil List Act 1937 , the Civil List Act 1952 , the Civil List Act 1972 or the Civil List Act 1975 ;
+(u)
+any income in lieu of that specified in sub-paragraphs (a) to (r);
+(v)
+any payment of rent made to an applicant who—
+i)
+owns, owns the freehold or leasehold interest in or is a tenant of the property in respect of which the rent is paid;
+(ii)
+occupies part of the property; and
+(iii)
+has an agreement with another person allowing that other person to occupy the property on payment of rent;
+(w)
+any payment made at regular intervals under an equity release scheme; and
+(x)
+PPF periodic payments within the meaning of section 17 of the State Pension Credit Act 2002 .
+(2)
+For the purposes of these Regulations and subject to regulations 31(11)(b) (calculation of weekly income: capital disregards) and 41(2) (calculation of capital: capital to be disregarded), an applicant's capital is to be treated as if it was a weekly income of—
+(a)
+£1 for each £500 in excess of £10,000; and
+(b)
+£1 for any part of that excess which is not a complete £500.
+(3)
+Where the payment of any social security benefit referred to paragraph (1) is subject to any deduction (other than an adjustment specified in paragraph (5)) the amount to be taken into account under paragraph (1) is the amount before the deduction is made.
+(4)
+Where an award of any working tax credit or child tax credit is subject to a deduction by way of recovery of an overpayment of working tax credit or child tax credit made in a previous tax year the amount to be taken into account under paragraph (1) is the amount of working tax credit or child tax credit awarded less the amount of that deduction.
+(5)
+The adjustments specified in this paragraph are those made in accordance with—
+(a)
+the Social Security (Overlapping Benefits) Regulations 1979 ;
+(b)
+the Social Security (Hospital In-Patients) Regulations 2005 ;
+(c)
+section 30DD or section 30E of the 1992 Act (reductions in incapacity benefit in respect of pensions and councillor's allowances); or
+(d)
+section 3 of the Welfare Reform Act 2007 (deductions from contributory employment and support allowance in respect of pensions and councillor's allowances) and regulations made under it.
+(6)
+In this regulation “equity release scheme” means a loan—
+(a)
+made between a person (“the lender”) and the applicant;
+(b)
+by means of which a sum of money is advanced by the lender to the applicant by way of payments at regular intervals; and
+(c)
+which is secured on a dwelling in which the applicant owns an interest and occupies as a home.
+Section 17 was amended by paragraph 263 of Schedule 6 to the Income Tax (Earnings and Pensions) Act 2003 (c.1) and paragraph 142 of Schedule 24 and paragraph 1 of Schedule 30 to the Civil Partnership Act 2004 (c.33).
+S.I. 2011/517.
+Section 64 was amended by section 66 of the Welfare Reform and Pensions Act 1999 (c.30).
+Section 77 was amended by paragraph 1 of Schedule 6 to the Tax Credits Act 2002 (c.21), paragraph 4 of Schedule 1 to the Child Benefit Act 2005 (c.6) and paragraph 34 of Schedule 24 to the Civil Partnership Act 2004 (c.33).
+2011 c.20.
+2006 c.32.
+Section 36 was amended by section 54 of the Welfare Reform and Pensions Act 1999 (c.30) and paragraph 16 of Schedule 24 to the Civil Partnership Act 2004 (c.33).
+Article 12 was amended by S.I. 2007/909 and 2012/359.
+1979 c.41.
+The Scheme is set out in the Appendix to S.I. 1982/719. It has been amended by S.I. 1982/719, 1983/480 and 1688, 1984/1847, 1985/1581, 1986/2001 and 2103, 1987/1908, 1988/2070, 1989/2188, 1990/2360, 1991/2618, 1992/3044 and 3049, 1996/1338 and 3237, 1997/1576, 1999/420, 1042 and 3304, 2000/3319, 2001/3984, 2002/3123 and 3135, 2003/3045, 2004/1258 and 3218, 2005/1519 and 3351, 2006/3294, 2009/3259, 2011/54 and 2012/63.
+1837 c.2.
+1937 c.32.
+1952 c.37.
+1972 c.7.
+1975 c.82.
+Section 17 was relevantly amended by S.I. 2006/343.
+S.I. 1979/597.
+S.I. 2005/3360.
+Section 30DD was inserted by section 63 of the Welfare Reform and Pensions Act 1999 (c.30) and amended by S.I. 2006/343 and 745. Section 30E was inserted by section 3 of the Social Security (Incapacity for Work) Act 1994 (c.18).
+2007 c.5.
+Reg. 27(1)(v)(i) substituted (18.3.2013) by The Council Tax Reduction (State Pension Credit) (Scotland) Amendment Regulations 2013 (S.S.I. 2013/49), regs. 1, 5
+Reg. 27(1)(j)(iia) inserted (11.6.2013) by The Welfare Reform (Consequential Amendments) (Scotland) (No. 3) Regulations 2013 (S.S.I. 2013/142), regs. 1, 12(3)
+Reg. 27(1)(j)(vi) omitted (1.10.2013) by virtue of The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2013 (S.S.I. 2013/218), regs. 1, 11
+Reg. 27(1)(j)(xviiia) inserted (31.12.2014) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(2), 24(4)(b)
+Words in reg. 27(1)(j)(xviii) substituted (5.4.2015) by The Shared Parental Leave and Statutory Shared Parental Pay (Consequential Amendments to Subordinate Legislation) Order 2014 (S.I. 2014/3255), arts. 1(3), 24(4)(a) (with art. 35(1))
+Reg. 27(1)(j)(xi)(aa) substituted (1.4.2016) by The Council Tax Reduction (Scotland) Amendment Regulations 2016 (S.S.I. 2016/81), regs. 1(2), 17(4)
+Reg. 27(1)(j)(xva) inserted (20.11.2017) by The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2017 (S.S.I. 2017/326), regs. 1, 13
+Word in reg. 27(1)(j) omitted (27.10.2018) by virtue of The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2018 (S.S.I. 2018/211), regs. 1, 6(a)
+Reg. 27(1)(j)(xxi) and word inserted (27.10.2018) by The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2018 (S.S.I. 2018/211), regs. 1, 6(b)
+Word in reg. 27(1)(j) omitted (28.11.2018) by virtue of The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2018 (S.S.I. 2018/295), regs. 1, 6(a)
+Reg. 27(1)(j)(xxii)(xxiii) inserted (28.11.2018) by The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2018 (S.S.I. 2018/295), regs. 1, 6(b)
+Reg. 27(1)(j)(xviiib) inserted (6.4.2020) by The Parental Bereavement Leave and Pay (Consequential Amendments to Subordinate Legislation) Regulations 2020 (S.I. 2020/354), regs. 1, 25(4)
+Reg. 27(1)(j)(xi)(ab) inserted (1.2.2021) by The Council Tax Reduction (Scotland) Amendment (No. 4) Regulations 2020 (S.S.I. 2020/413), regs. 1, 10(a)
+2003 asp 1.
+Word in reg. 27(1)(j)(xi)(bb) substituted (1.2.2021) by The Council Tax Reduction (Scotland) Amendment (No. 4) Regulations 2020 (S.S.I. 2020/413), regs. 1, 10(b)
+Reg. 27(1)(j)(xxiv)-(xxvi) inserted (1.2.2021) by The Council Tax Reduction (Scotland) Amendment (No. 4) Regulations 2020 (S.S.I. 2020/413), regs. 1, 10(c)
+See S.S.I. 2020/351.
+See S.S.I. 2020/352.
+Reg. 27(1)(j)(iiia) inserted (26.7.2021) by The Disability Assistance for Children and Young People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2021 (S.S.I. 2021/73), regs. 1, 14(3) (with reg. 19)
+Reg. 27(1)(j)(iiib) inserted (21.3.2022) by The Disability Assistance for Working Age People (Consequential and Miscellaneous Amendment and Transitional Provision) (Scotland) Regulations 2022 (S.S.I. 2022/31), regs. 1, 14(3) (with reg. 20)
+Reg. 27(1)(j)(iiic) inserted (21.10.2024) by The Disability Assistance for Older People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2024 (S.S.I. 2024/141), regs. 1, 9(3) (with reg. 14)
+Reg. 27(1)(j)(iiid) inserted (21.3.2025) by The Disability Assistance (Scottish Adult Disability Living Allowance) (Consequential Amendment, Revocation and Saving Provision) Regulations 2024 (S.S.I. 2024/311), regs. 1, 14(3)
+Reg. 27(1)(j)(xviiiza) inserted (25.6.2025) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) (No. 3) Regulations 2025 (S.S.I. 2025/150), regs. 1, 2(4)
+Reg. 27(1)(j)(xxia)(xxib) inserted (15.3.2026) by The Carer’s Assistance (Miscellaneous and Consequential Amendments, Revocation, Transitional and Saving Provisions) (Scotland) Regulations 2025 (S.S.I. 2025/340), reg. 1(2), sch. 1 para. 8(3) (with reg. 5(1))
