@@ -160,8 +160,8 @@
   output:
     council_tax_discount_rate: 0
 
-- name: A dwelling with no resident in Scotland receives no discount
-  # Section 79(2)(a) was repealed with effect from 1 April 2005 by regulation 2 of the Council Tax (Discount for Unoccupied Dwellings) (Scotland) Regulations 2005, so no discount arises under section 79 merely because a dwelling is unoccupied.
+- name: A dwelling with no resident in Scotland receives no discount from April 2026
+  # SSI 2013/45 regulation 3, as substituted by SSI 2026/169, gives 50 per cent only to a dwelling that is no one's sole or main residence. A child lives in this one.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -300,6 +300,42 @@
 - name: A dwelling with no resident in Scotland received twice the appropriate percentage before April 2005
   # Section 79(2)(a) applied until its repeal with effect from 1 April 2005 (S.S.I. 2005/51 reg. 2).
   period: 2004
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person_1:
+        age: 10
+    benunits:
+      benunit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        region: SCOTLAND
+  output:
+    council_tax_discount_rate: 0.5
+
+- name: A dwelling with no resident in Scotland receives the default 50% in 2025
+  # SSI 2013/45 regulation 3, before SSI 2026/169 replaced it.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person_1:
+        age: 10
+    benunits:
+      benunit:
+        members: [person_1]
+    households:
+      household:
+        members: [person_1]
+        region: SCOTLAND
+  output:
+    council_tax_discount_rate: 0.5
+
+- name: A dwelling with no resident in Scotland receives the default 50% in 2012
+  # SSI 2005/51 regulation 3, which replaced section 79(2)(a) on 1 April 2005.
+  period: 2012
   absolute_error_margin: 0.001
   input:
     people:
