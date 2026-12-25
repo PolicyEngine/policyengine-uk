@@ -238,3 +238,55 @@
     is_uc_entitled: [true, false]
     council_tax_reduction_pensioner: [false, true]
     simulated_council_tax_reduction_benunit: [1_260, 1_800]
+
+- name: Scotland counts the child element in the periods with an award beside a supplied total of welfare benefits
+  # The maximum amount is (424.90 + 303.94) x 12 + 21,000 = 29,746.08, 2,478.84 a
+  # period, and the loan takes (25,000 - 990) / 9 = 2,667.78 in 9 of them. Of the
+  # child element, 303.94 counts in the other 3: 911.82. The total entered, 8,843.12,
+  # is the one the model works out, under the cap of 22,020. It changes nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student1:
+        age: 35
+        student_loan_counted_for_benefits: 25_000
+      child1:
+        age: 5
+      student2:
+        age: 35
+        student_loan_counted_for_benefits: 25_000
+      child2:
+        age: 5
+    benunits:
+      benunit1:
+        members: [student1, child1]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 21_000
+        uc_deduction_rate: 0.1
+        uc_benefit_cap_welfare_benefits: 8_843.12
+      benunit2:
+        members: [student2, child2]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 21_000
+        uc_deduction_rate: 0.1
+        uc_benefit_cap_welfare_benefits: 8_843.12
+        universal_credit: 7_309.05
+    households:
+      household1:
+        members: [student1, child1]
+        country: SCOTLAND
+        savings: 0
+        region: SCOTLAND
+        council_tax: 1_800
+      household2:
+        members: [student2, child2]
+        country: SCOTLAND
+        savings: 0
+        region: SCOTLAND
+        council_tax: 1_800
+  output:
+    universal_credit_pre_benefit_cap: [7_436.52, 7_436.52]
+    council_tax_reduction_relevant_universal_credit_payments: [911.82, 911.82]
