@@ -140,8 +140,10 @@ carries:
     - full_rate_vat_expenditure_rate
     - gender
     - gross_financial_wealth
+    - has_council_tax_disabled_band_reduction
     - has_education_maintenance_funding
     - has_non_resident_overnight_carer
+    - has_other_council_tax_discount_disregard
     - has_transferred_to_adp
     - has_transferred_to_cdp
     - highest_education
@@ -488,6 +490,7 @@ carries:
     - uk_total_transport_consumption
   # The formula that reads it already checks the year itself.
   own_year_check:
+    - pension_input_share_before_9_july_2015
     - tax_credit_covid_support_payment_extension_eligible
     - tax_credit_covid_support_payment_initial_eligible
     - tax_credit_covid_support_payment_year
