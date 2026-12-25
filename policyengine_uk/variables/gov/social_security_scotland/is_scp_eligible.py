@@ -18,10 +18,11 @@ class is_scp_eligible(Variable):
 
         # Get SCP parameters
         p = parameters(period).gov.social_security_scotland.scottish_child_payment
-        weekly_amount = p.amount
+        later = p.later_terms
 
-        # SCP only available when amount > 0 (i.e., after Feb 2021)
-        scp_available = weekly_amount > 0
+        # SCP is only available when an amount is paid in some week of the year
+        # (i.e., from February 2021).
+        scp_available = (p.amount > 0) | ((later.weeks > 0) & (later.amount > 0))
 
         # Check if child is eligible (age requirement)
         is_eligible_child = person("is_scp_eligible_child", period)
