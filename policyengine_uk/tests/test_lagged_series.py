@@ -71,3 +71,21 @@ def test_lagged_parameter_names_match_their_position_in_the_tree():
     for lagged_name in ("lagged_cpi", "lagged_average_earnings"):
         lagged = getattr(growth, lagged_name)
         assert lagged.name.endswith(f"yoy_growth.obr.{lagged_name}")
+
+
+def test_private_pension_growth_tracks_capped_rpi():
+    growth = _obr("yoy_growth")
+    pension = growth.private_pension_index
+    index = _obr("indices").private_pension_index
+    last_year = _last_year(growth.rpi) + 1
+    assert _last_year(pension) == last_year
+
+    level = 1.0
+    for year in range(2015, 2020):
+        assert index(str(year)) == level
+        assert pension(str(year)) == growth.rpi("2019")
+    for year in range(2020, last_year + 1):
+        rate = min(growth.rpi(str(year - 1)), 0.05)
+        assert pension(str(year)) == rate
+        level = round(level * (1 + rate), 5)
+        assert index(str(year)) == level
