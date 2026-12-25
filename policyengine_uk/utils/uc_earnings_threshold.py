@@ -1,6 +1,5 @@
 """The earnings thresholds of Universal Credit's work-related requirements."""
 
-import copy
 import math
 from fractions import Fraction
 
@@ -11,31 +10,29 @@ from policyengine_core.model_api import (
     select,
     where,
 )
+from policyengine_core.taxscales import SingleAmountTaxScale
+
+from policyengine_uk.utils.parameters import value_on_6_october
 
 
 def minimum_wage_in_october(period, parameters):
     """The minimum wage rates in force on 6 October, halfway through the year.
 
     The rates rose on 1 October until 2016, and the model's yearly rate is the
-    one in force on 30 April. A reform keyed to 1 January or to January alone
-    sets the yearly rate without changing October's, so each rate that such a
-    reform changes is the yearly one.
+    one in force on 30 April. ``value_on_6_october`` says how a reform keyed to
+    a day or a month counts.
     """
     year = period.start.year
-    january, february, october = [
-        parameters(f"{year}-{day}").gov.hmrc.minimum_wage
-        for day in ("01-01", "02-01", "10-06")
-    ]
-
-    def rate(yearly, next_month, in_october):
-        return yearly if yearly != next_month else in_october
-
-    scales = [p.non_apprentice for p in (january, february, october)]
-    by_age = copy.copy(scales[-1])
-    if len({len(scale.amounts) for scale in scales}) == 1:
-        by_age.thresholds = list(map(rate, *(s.thresholds for s in scales)))
-        by_age.amounts = list(map(rate, *(s.amounts for s in scales)))
-    return by_age, rate(january.apprentice, february.apprentice, october.apprentice)
+    wage = parameters.gov.hmrc.minimum_wage
+    by_age = SingleAmountTaxScale()
+    for bracket in wage.non_apprentice.brackets:
+        threshold, amount = [
+            value_on_6_october(bracket.children[name], year)
+            for name in ("threshold", "amount")
+        ]
+        if threshold is not None and amount is not None:
+            by_age.add_bracket(threshold, amount)
+    return by_age, value_on_6_october(wage.apprentice, year)
 
 
 def is_ineligible_partner(person, period):
