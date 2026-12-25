@@ -1,0 +1,33 @@
+name: Fixed households
+on:
+  push:
+    branches: ['uk-repair-tests/fixed-*']
+permissions:
+  contents: read
+concurrency:
+  group: fixed-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        part: ["0 7","1 7","2 7","3 7","4 7","5 7","6 7"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: astral-sh/setup-uv@v8.1.0
+      - run: uv sync --frozen --extra dev --python 3.13 --quiet
+      - run: mkdir -p /tmp/fs && cp -r .fixed-set/* /tmp/fs/ && uv run --no-sync python /tmp/fs/cases.py ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moves-${{ matrix.part }}
+          path: /tmp/fs/out
+          if-no-files-found: ignore
+          retention-days: 7
