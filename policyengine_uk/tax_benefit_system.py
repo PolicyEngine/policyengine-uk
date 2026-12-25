@@ -299,12 +299,14 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variables: Dict[str, Variable]
 
     # Variables that hold part of another variable's value: each award's
-    # claimant-or-partner part (CLAIMANT_OR_PARTNER_AWARDS). Neutralizing a
-    # variable neutralizes its parts, so a value entered or set for a part
-    # (as disable_simulated_benefits sets the claimant's and partner's awards
+    # claimant-or-partner part (CLAIMANT_OR_PARTNER_AWARDS), and the report
+    # that Severe Disablement Allowance and rules about it start from.
+    # Neutralizing a variable neutralizes its parts, so a value entered or set
+    # for a part (as disable_simulated_benefits sets the claimant's and partner's awards
     # for each year) cannot outlive the award it is part of.
     variable_parts: Dict[str, Tuple[str, ...]] = {
-        award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()
+        **{award: (part,) for award, part in CLAIMANT_OR_PARTNER_AWARDS.items()},
+        "sda": ("sda_reported",),
     }
 
     def preprocess_situation(self, situation: dict, default_period=None) -> dict:
