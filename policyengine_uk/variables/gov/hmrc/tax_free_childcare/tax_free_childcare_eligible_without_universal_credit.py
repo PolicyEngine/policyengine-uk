@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entered_couple import is_claimant_or_entered_partner
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
     UNIVERSAL_CREDIT_AWARDS,
     meets_tax_free_childcare_family_conditions,
@@ -43,12 +44,14 @@ class tax_free_childcare_eligible_without_universal_credit(Variable):
         reports = [TAX_CREDIT_REPORTS[x] for x in programs if x in TAX_CREDIT_REPORTS]
         others = [x for x in programs if x not in TAX_CREDIT_REPORTS]
         none = np.zeros(benunit.count, dtype=bool)
-        on_tax_credits = (
-            (add(benunit, period, reports) > 0)
-            & ~benunit("legacy_benefits_closed", period)
-            if reports
-            else none
+        # Only the claimant's or partner's own report continues the family's
+        # award.
+        person = benunit.members
+        claimant = is_claimant_or_entered_partner(person, period)
+        reported = np.logical_or.reduce(
+            [none, *(benunit.any(claimant & (person(x, period) > 0)) for x in reports)]
         )
+        on_tax_credits = reported & ~benunit("legacy_benefits_closed", period)
         on_other_program = add(benunit, period, others) > 0 if others else none
         return np.logical_and.reduce(
             [
