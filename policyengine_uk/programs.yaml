@@ -891,6 +891,21 @@ programs:
     parameter_prefix: gov.revenue_scotland.lbtt
     verified_start_year: 2022
 
+  - id: carers_allowance_supplement
+    name: Carer's Allowance Supplement
+    full_name: Carer's Allowance Supplement
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: carers_allowance_supplement
+    budget: benefit
+    group: carer_benefits
+    parameter_prefix: gov.social_security_scotland.carers_allowance_supplement
+    verified_start_year: 2018
+    verified_end_year: 2026
+    notes: Annual receipt approximates qualifying dates. From 2019 amounts use the statutory minimum before any inflation adjustment.
+
   - id: scottish_child_payment
     name: Scottish Child Payment
     full_name: Scottish Child Payment
@@ -1342,11 +1357,11 @@ budget_terms:
     notes: Scotland's replacement for Carer's Allowance. Not yet in the coverage list.
 
   - variable: scottish_carer_supplement
-    name: Carer's Allowance Supplement
+    name: Scottish Carer Supplement
     budget: benefit
     kind: programme
     group: carer_benefits
-    notes: Scotland's supplement to Carer's Allowance. Not yet in the coverage list.
+    notes: Weekly supplement to Carer Support Payment from 15 March 2026.
 
   - variable: disability_basic_income
     name: Disability basic income
@@ -1472,3 +1487,4 @@ budget_order:
     - education_maintenance_allowance
     - armed_forces_independence_payment
     - northern_ireland_energy_payment
+    - carers_allowance_supplement

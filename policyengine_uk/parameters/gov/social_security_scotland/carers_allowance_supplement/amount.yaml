@@ -1,0 +1,28 @@
+description: Social Security Scotland pays this amount of Carer's Allowance Supplement for the half-year starting on the given date.
+values:
+  2018-04-01: 221.00  # (73.10 - 64.60) x 26
+  2019-04-01: 180.70  # (73.10 - 66.15) x 26
+  2020-04-01: 414.70  # (74.35 - 67.25) x 26 + 230.10
+  2020-10-01: 184.60
+  2021-04-01: 184.60  # (74.70 - 67.60) x 26
+  2021-10-01: 416.00  # 184.60 + 231.40
+  2022-04-01: 189.80  # (77.00 - 69.70) x 26
+  2023-04-01: 209.30  # (84.80 - 76.75) x 26
+  2024-04-01: 223.60  # (90.50 - 81.90) x 26
+  2025-04-01: 227.50  # (92.05 - 83.30) x 26
+  2026-04-01: 236.60  # (95.55 - 86.45) x 26
+metadata:
+  label: Half-yearly Carer's Allowance Supplement
+  unit: currency-GBP
+  preserve_calendar_dates: true
+  reference:
+    - title: Social Security (Scotland) Act 2018 s.81(4)-(5). Both halves from 2019 use the actual JSA floor because the inflation-adjusted amounts were unavailable.
+      href: https://www.legislation.gov.uk/asp/2018/9/section/81
+    - title: Section 81(4A), April to September 2020 addition
+      href: https://www.legislation.gov.uk/asp/2018/9/section/81/2020-06-30
+    - title: Section 81(4B), October 2021 to March 2022 addition
+      href: https://www.legislation.gov.uk/asp/2021/20/section/1
+    - title: Jobseeker's Allowance Regulations 1996 reg.79(1)(c), 15 April each year 2018 to 2026
+      href: https://www.legislation.gov.uk/uksi/1996/207/regulation/79
+    - title: Social Security Contributions and Benefits Act 1992 sch.4 part III, 15 April each year 2018 to 2026
+      href: https://www.legislation.gov.uk/ukpga/1992/4/schedule/4
