@@ -115,17 +115,20 @@ def rent_rules_apply(benunit, period):
     )
 
 
-def premium_after_rent_rules(benunit, period, parameters, payer, *, payers_household):
-    """The shared premium, plus the premium that only the rent rules allow.
+def premium_after_rent_rules(
+    benunit, period, parameters, payer, *, payers_household, baseline=None
+):
+    """The schedule baseline, plus the premium that only the rent rules allow.
 
     Leaving people out can only lift the bar, so the result is never less than
     the shared premium, including one supplied as an input. The rates start in
     2015-16, so in an earlier year only a supplied premium can count. A reform
     that switches the shared premium off leaves nothing to add.
     """
-    shared = benunit("severe_disability_premium", period)
+    if baseline is None:
+        baseline = benunit("severe_disability_premium", period)
     if not rent_rules_apply(benunit, period):
-        return shared
+        return baseline
 
     def blocks(excluded):
         return severe_disability_non_dependant(
@@ -136,4 +139,4 @@ def premium_after_rent_rules(benunit, period, parameters, payer, *, payers_house
         benunit, period, blocks, payer, payers_household=payers_household
     )
     before_test = benunit("severe_disability_premium_before_non_dependant_test", period)
-    return where(lifted, max_(shared, before_test), shared)
+    return where(lifted, max_(baseline, before_test), baseline)

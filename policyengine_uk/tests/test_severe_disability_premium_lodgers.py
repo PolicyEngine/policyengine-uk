@@ -520,3 +520,18 @@ def test_separate_liability_to_the_same_landlord_for_income_support(terms):
     simulation = simulate((families, {}))
     assert first(simulation, IS_AMOUNT) == pytest.approx(WITH, abs=0.01)
     assert first(simulation, HB_AMOUNT) == pytest.approx(WITHOUT, abs=0.01)
+
+
+@pytest.mark.parametrize("shared", [SINGLE, 5_000])
+def test_lodger_lifts_the_pension_age_bar_independently_of_shared_amount(shared):
+    home = host_home(
+        LODGER,
+        host=PENSIONER,
+        severe_disability_premium=shared,
+        pension_age_severe_disability_premium=0,
+    )
+    simulation = simulate(home)
+    assert first(simulation, HB_PREMIUM) == pytest.approx(SINGLE, abs=0.01)
+    assert first(simulation, HB_AMOUNT) == pytest.approx(
+        52 * (244.40 + 82.90), abs=0.01
+    )

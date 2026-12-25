@@ -8,6 +8,7 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.household.demographic._severe_disability_rent import (
     blocked_after_rent_rules,
     commercial_rent_payers,
+    premium_after_rent_rules,
     rent_rules_apply,
 )
 
@@ -289,15 +290,38 @@ class housing_benefit_severe_disability_premium(Variable):
             (rows_entered(benunit, name, period) & supplied)
             | switched_off(benunit, name, period)
         )
+        adjusted = where(
+            fixed | (covered & (after_rent_rules != shared)), after_rent_rules, baseline
+        )
+        # A supplied pension-age baseline can differ from the shared one.
+        # Reapply the resident test to that schedule, even if the shared
+        # amount already equals or exceeds the statutory rate.
+        pension = "pension_age_severe_disability_premium"
+        if payer is not None and is_supplied_input(
+            benunit, pension, period, benunit(pension, period)
+        ):
+            use_pension = (
+                covered
+                & ~fixed
+                & benunit("housing_benefit_pension_age_regulations_apply", period)
+            )
+            adjusted = where(
+                use_pension,
+                premium_after_rent_rules(
+                    benunit,
+                    period,
+                    parameters,
+                    payer,
+                    payers_household=False,
+                    baseline=baseline,
+                ),
+                adjusted,
+            )
         leaving_out_lodgers = _after_hospital_rules(
             benunit,
             period,
             parameters,
-            where(
-                fixed | (covered & (after_rent_rules != shared)),
-                after_rent_rules,
-                baseline,
-            ),
+            adjusted,
             payer,
         )
         # Leaving people out never lowers the premium, including an amount
