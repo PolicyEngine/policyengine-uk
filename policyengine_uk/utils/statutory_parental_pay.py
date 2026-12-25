@@ -8,6 +8,14 @@ from policyengine_uk.utils.supplied_inputs import is_supplied_input
 # The first tax year whose lower earnings limit the model holds.
 FIRST_YEAR = 2015
 DAYS_IN_WEEK = 7
+# The weeks entered for a year. They don't carry into later years.
+WEEKS = {
+    "statutory_maternity_pay": (
+        "statutory_maternity_pay_earnings_related_weeks",
+        "statutory_maternity_pay_later_weeks",
+    ),
+    "statutory_paternity_pay": ("statutory_paternity_pay_paid_weeks",),
+}
 
 
 def payments(weekly_rate, weeks, maximum_weeks):
@@ -56,13 +64,16 @@ def average_weekly_earnings(person, payment, period, parameters):
 def received(person, payment, period):
     """The amount entered for each person who has one, and the calculated amount
     for everyone else. An amount that an earlier year's entry carries into this
-    year gives way to facts entered for this year. A reform that neutralises
-    ``payment`` abolishes both."""
-    if person.simulation.tax_benefit_system.variables[payment].is_neutralized:
+    year gives way to weeks entered for this year. A reform that neutralises
+    ``payment`` abolishes both, and one that gives it a formula decides it."""
+    variable = person.simulation.tax_benefit_system.variables[payment]
+    if variable.is_neutralized:
         return np.zeros(person.count)
     entered = person(payment, period)
     calculated = person(f"{payment}_calculated", period)
-    is_this_years = is_supplied_input(person, payment, period, entered)
-    return np.where(
-        (entered != 0) & (is_this_years | (calculated == 0)), entered, calculated
-    )
+    if variable.get_formula(period) is None and not is_supplied_input(
+        person, payment, period, entered
+    ):
+        weeks = sum(np.abs(person(name, period)) for name in WEEKS[payment])
+        entered = np.where(weeks > 0, 0, entered)
+    return np.where(entered != 0, entered, calculated)

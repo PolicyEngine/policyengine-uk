@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from policyengine_core.reforms import Reform
+from policyengine_core.variables import Variable
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
@@ -245,6 +246,30 @@ def test_an_earlier_years_amount_gives_way_to_this_years_facts():
     first, second = values(simulation, f"{SMP}_received", 2026)
     assert first == near(9_112.56)
     assert second == values(simulation, SMP, 2026)[1] > 5_000
+    # £100 a week is under the lower earnings limit, so this year's weeks pay nil.
+    person[f"{SMP}_average_weekly_earnings"] = 100
+    simulation = simulate(2025, alone([{**person, SMP: 5_000}]))
+    assert values(simulation, f"{SMP}_received", 2026) == [0]
+
+
+def test_a_reforms_own_formula_decides_the_pay():
+    class hundred_pounds_a_year_of_age(Reform):
+        def apply(self):
+            class statutory_maternity_pay(Variable):
+                value_type = float
+                entity = self.variables[SMP].entity
+                definition_period = "year"
+                label = "Statutory maternity pay"
+
+                def formula(person, period, parameters):
+                    return person("age", period) * 100
+
+            self.update_variable(statutory_maternity_pay)
+
+    simulation = simulate(
+        2026, alone([mother(500)]), reform=hundred_pounds_a_year_of_age
+    )
+    assert values(simulation, f"{SMP}_received", 2026) == [3_200]
 
 
 def test_abolishing_the_pay_abolishes_the_calculated_amount():
