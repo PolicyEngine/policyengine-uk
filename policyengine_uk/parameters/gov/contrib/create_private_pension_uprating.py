@@ -3,7 +3,10 @@ from policyengine_core.parameters import (
     Parameter,
 )
 
-YEARS = list(range(2020, 2035))
+# From the first year the model covers. Processing fills the years before a
+# series starts with its first value, so in a series that started later, each of
+# them would rise by one later year's RPI.
+YEARS = list(range(2015, 2035))
 
 
 def add_private_pension_uprating_factor(
