@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 from policyengine_core.model_api import *
 from policyengine_core import periods
+from policyengine_core.parameters import ParameterNodeAtInstant
 
 from policyengine_uk.utils.ni_parameter_scales import (
     add_ni_scale_compatibility,
@@ -344,20 +345,13 @@ def check_parameter_not_removed(path: str) -> None:
         )
 
 
-class RemovedParameterAtInstant:
-    """A leaf that defers migration help until a formula uses its value."""
-
-    def __init__(self, name):
-        self._name = name
-        self._children = {}
-
-    def __repr__(self):
-        return ""
+class RemovedParameterAtInstant(ParameterNodeAtInstant):
+    """An empty node that gives migration help when used as a value."""
 
     def _removed(self, *args, **kwargs):
         check_parameter_not_removed(self._name)
 
-    __iter__ = __bool__ = __int__ = __float__ = __index__ = __complex__ = _removed
+    __bool__ = __int__ = __float__ = __index__ = __complex__ = _removed
     __eq__ = __ne__ = __lt__ = __le__ = __gt__ = __ge__ = _removed
     __neg__ = __pos__ = __abs__ = __round__ = _removed
     __add__ = __radd__ = __sub__ = __rsub__ = __mul__ = __rmul__ = _removed
@@ -417,7 +411,7 @@ class RemovedParameterNode(ParameterNode):
     def _get_at_instant(self, instant):
         if self.children:
             return super()._get_at_instant(instant)
-        return RemovedParameterAtInstant(self.name)
+        return RemovedParameterAtInstant(self.name, self, instant)
 
     @property
     def values_list(self):

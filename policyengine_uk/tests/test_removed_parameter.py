@@ -5,7 +5,7 @@ import pickle
 from operator import attrgetter
 
 import pytest
-from policyengine_core.parameters import ParameterNodeAtInstant
+from policyengine_core.parameters import ParameterNode, ParameterNodeAtInstant
 
 from policyengine_uk.system import system
 from policyengine_uk.utils.parameters import REMOVED_PARAMETERS
@@ -25,13 +25,14 @@ def test_dated_removed_paths(path):
         assert value.age == system.parameters.get_child(f"{path}.age")("2025")
         return
 
+    assert isinstance(value, ParameterNodeAtInstant)
+    assert list(value) == []
     with pytest.raises(ValueError) as expected:
         system.parameters.get_child(path)
     for use in (
         float,
         int,
         bool,
-        iter,
         abs,
         lambda x: 2 * x,
         lambda x: x / 2,
@@ -44,6 +45,24 @@ def test_dated_removed_paths(path):
         assert str(error.value) == str(expected.value)
 
 
+def test_carer_premium_leaves():
+    def walk(node):
+        if hasattr(node, "_children"):
+            for key in node:
+                yield from walk(node[key])
+        else:
+            yield node
+
+    premium = system.parameters.gov.dwp.carer_premium
+    leaves = [
+        child.name
+        for child in premium.get_descendants()
+        if not isinstance(child, ParameterNode)
+    ]
+    assert leaves == ["gov.dwp.carer_premium.single"]
+    assert list(walk(system.parameters("2025").gov.dwp.carer_premium)) == [46.40]
+
+
 def test_dated_tree_can_be_walked_printed_copied_and_pickled():
     def walk(node):
         if isinstance(node, ParameterNodeAtInstant):
@@ -53,6 +72,8 @@ def test_dated_tree_can_be_walked_printed_copied_and_pickled():
             yield node
 
     tree = system.parameters("2025")
+    premium = tree.gov.dwp.carer_premium
+    assert list(walk(premium)) == [46.40]
     count = sum(1 for _ in walk(tree))
     assert count > 0
     for snapshot in (
