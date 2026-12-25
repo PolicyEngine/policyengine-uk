@@ -346,9 +346,9 @@ def test_populations_that_their_simulation_has_replaced_are_refused():
     with pytest.raises(ValueError, match="since replaced"):
         recipient.build_from_populations(saved)
     assert recipient.populations is before
-    assert recipient.dataset.person.person_id.tolist() == [3]
+    assert recipient.dataset[DATA_YEAR].person.person_id.tolist() == [3]
     recipient.build_from_populations(donor.populations)
-    assert recipient.dataset.person.person_id.tolist() == [2]
+    assert recipient.dataset[DATA_YEAR].person.person_id.tolist() == [2]
 
 
 def test_a_branch_opened_before_reads_the_people_taken():
