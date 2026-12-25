@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
 
 class WTC_lone_parent_element(Variable):
@@ -18,4 +19,4 @@ class WTC_lone_parent_element(Variable):
             "is_responsible_for_child_or_qualifying_young_person_for_child_tax_credit",
             period,
         )
-        return lone_parent * WTC.elements.lone_parent
+        return lone_parent * element_for_year(WTC.elements.lone_parent, period)
