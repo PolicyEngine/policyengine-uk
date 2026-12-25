@@ -251,10 +251,10 @@ def test_hb_non_dependant_income_bands_keep_lagged_cpi_while_deductions_use_sept
 
 def test_amounts_not_raised_by_september_cpi_keep_their_lagged_calendar_projection():
     """Amounts that were on gov.benefit_uprating_cpi but are not raised by
-    September CPI, including DfE funding rates and HB non-dependant income
-    bands, still rise by the previous calendar year's CPI after their last
-    value. Pension Credit amounts and pension-age HB allowances have their
-    own projections."""
+    September CPI, including DfE funding rates and the non-dependant income
+    bands of HB and Pension Credit, still rise by the previous calendar year's
+    CPI after their last value. Other Pension Credit amounts and pension-age HB
+    allowances have their own projections."""
     parameters = system.parameters
     raw = load_parameter_file(str(COUNTRY_DIR / "parameters"), name="")
     calendar_cpi = (
@@ -278,7 +278,12 @@ def test_amounts_not_raised_by_september_cpi_keep_their_lagged_calendar_projecti
             ), (parameter.name, year)
     assert names
     assert any(name.startswith("gov.dfe.childcare_funding_rate") for name in names)
-    assert not any(name.startswith("gov.dwp.pension_credit.") for name in names)
+    bands = "gov.dwp.pension_credit.guarantee_credit.non_dependant_deduction.amount"
+    assert {
+        name.startswith(bands) and name.endswith("threshold")
+        for name in names
+        if name.startswith("gov.dwp.pension_credit.")
+    } == {True}
     assert not any(
         name.startswith("gov.dwp.housing_benefit.allowances.") for name in names
     )
