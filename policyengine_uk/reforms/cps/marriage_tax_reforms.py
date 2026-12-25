@@ -270,8 +270,11 @@ def create_expanded_ma_reform(
         entity = Person
         label = "Marriage Allowance tax reduction at stake in the share of deductions"
         documentation = (
-            "Nil for a person who meets the reform's expansion conditions, "
-            "who receives the allowance at any share of reliefs and allowances."
+            "Nil in a year when the reform removes the income condition, for a "
+            "person who meets its expansion conditions: they receive the "
+            "allowance at any share of reliefs and allowances. A reform that "
+            "changes only the rate keeps the income condition, so an amount "
+            "can still be at stake."
         )
         definition_period = YEAR
         unit = GBP
@@ -587,36 +590,26 @@ expanded_ma_reform_rate_only = create_expanded_ma_reform(remove_income_condition
 marriage_neutral_it_reform = create_marriage_neutral_income_tax_reform()
 
 
-def create_period_aware_marriage_tax_reform(parameters, period):
-    """The CPS reforms whose parameters switch them on in any year, each
-    applied only in the years they do. ``create_marriage_tax_reform`` reads
-    the parameters for ``period`` alone and applies the reforms in every year.
-    """
+def create_period_aware_expanded_ma_reform(parameters, period):
+    """The expanded Marriage Allowance, applied only in the years its switch is
+    on or its rate differs from the unreformed one."""
     from policyengine_uk.reforms.reforms import (
         finite_parameter_activation,
         apply_period_aware_reform,
     )
 
-    prefix = "gov.contrib.cps.marriage_tax_reforms."
-    paths = (
-        "expanded_ma.remove_income_condition",
-        "expanded_ma.ma_rate",
-        "expanded_ma.max_child_age",
-        "marriage_neutral_it.neutralise_income_tax",
-        "marriage_neutral_it.max_child_age",
-    )
-    current = [parameters.get_child(prefix + path) for path in paths]
-    baseline = [parameters.baseline.get_child(prefix + path) for path in paths]
-    expanded = finite_parameter_activation(
-        current + baseline, lambda values: bool(values[0]) or values[1] != values[6]
-    )
-    neutral = finite_parameter_activation(
-        current + baseline, lambda values: bool(values[3])
-    )
-    if not expanded and not neutral:
+    prefix = "gov.contrib.cps.marriage_tax_reforms.expanded_ma."
+    leaves = [
+        parameters.get_child(prefix + "remove_income_condition"),
+        parameters.get_child(prefix + "ma_rate"),
+        parameters.baseline.get_child(prefix + "ma_rate"),
+    ]
+    if not finite_parameter_activation(
+        leaves, lambda values: bool(values[0]) or values[1] != values[2]
+    ):
         return None
 
-    def expanded_active(root, year):
+    def active(root, year):
         p = root(year).gov.contrib.cps.marriage_tax_reforms.expanded_ma
         return (
             p.remove_income_condition
@@ -626,35 +619,77 @@ def create_period_aware_marriage_tax_reform(parameters, period):
             ).gov.contrib.cps.marriage_tax_reforms.expanded_ma.ma_rate
         )
 
-    def neutral_active(root, year):
+    class reform(Reform):
+        def apply(self):
+            apply_period_aware_reform(
+                self,
+                create_expanded_ma_reform(_parameter_driven=True),
+                (
+                    "allowances",
+                    "marriage_allowance_tax_reduction",
+                    "meets_marriage_allowance_income_conditions",
+                    "marriage_allowance_transferable_amount",
+                    "marriage_allowance_reduction_at_stake",
+                    "income_tax_pre_charges",
+                    "income_tax_charges",
+                    "pension_contributions",
+                ),
+                active,
+            )
+
+    return reform
+
+
+def create_period_aware_marriage_neutral_reform(parameters, period):
+    """The marriage-neutral income tax, applied only in the years its switch
+    is on."""
+    from policyengine_uk.reforms.reforms import (
+        parameter_ever_true,
+        apply_period_aware_reform,
+    )
+
+    path = (
+        "gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax"
+    )
+    if not parameter_ever_true(parameters, path):
+        return None
+
+    def active(root, year):
         return root(
             year
         ).gov.contrib.cps.marriage_tax_reforms.marriage_neutral_it.neutralise_income_tax
 
     class reform(Reform):
         def apply(self):
-            if expanded:
-                apply_period_aware_reform(
-                    self,
-                    create_expanded_ma_reform(_parameter_driven=True),
-                    (
-                        "allowances",
-                        "marriage_allowance_tax_reduction",
-                        "meets_marriage_allowance_income_conditions",
-                        "marriage_allowance_transferable_amount",
-                        "marriage_allowance_reduction_at_stake",
-                        "income_tax_pre_charges",
-                        "income_tax_charges",
-                        "pension_contributions",
-                    ),
-                    expanded_active,
-                )
-            if neutral:
-                apply_period_aware_reform(
-                    self,
-                    create_marriage_neutral_income_tax_reform(_parameter_driven=True),
-                    ("net_income", "adjusted_net_income"),
-                    neutral_active,
-                )
+            apply_period_aware_reform(
+                self,
+                create_marriage_neutral_income_tax_reform(_parameter_driven=True),
+                ("net_income", "adjusted_net_income"),
+                active,
+            )
+
+    return reform
+
+
+def create_period_aware_marriage_tax_reform(parameters, period):
+    """The CPS reforms whose parameters switch them on in any year, each
+    applied only in the years they do. ``create_marriage_tax_reform`` reads
+    the parameters for ``period`` alone and applies the reforms in every year.
+    """
+    reforms = [
+        reform
+        for reform in (
+            create_period_aware_expanded_ma_reform(parameters, period),
+            create_period_aware_marriage_neutral_reform(parameters, period),
+        )
+        if reform is not None
+    ]
+    if not reforms:
+        return None
+
+    class reform(Reform):
+        def apply(self):
+            for part in reforms:
+                part.apply(self)
 
     return reform
