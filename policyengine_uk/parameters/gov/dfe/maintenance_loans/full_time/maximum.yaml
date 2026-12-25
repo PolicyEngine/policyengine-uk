@@ -6,11 +6,24 @@ living_with_parents:
     period: year
     label: Full-time maintenance loan maximum while living with parents
     reference:
+      - title: Education (Student Support) Regulations 2011, regulation 80A, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 80A, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
       - title: "Student finance: how you're assessed and paid 2025 to 2026"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 6_904
+    2017-01-01: 7_097
+    2018-01-01: 7_324
+    2019-01-01: 7_529
+    2020-01-01: 7_747
+    2021-01-01: 7_987
+    2022-01-01: 8_171
+    2023-01-01: 8_400
+    2024-01-01: 8_610
     2025-01-01: 8_877
     2026-01-01: 9_118
 away_outside_london:
@@ -20,11 +33,24 @@ away_outside_london:
     period: year
     label: Full-time maintenance loan maximum away from home outside London
     reference:
+      - title: Education (Student Support) Regulations 2011, regulation 80A, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 80A, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
       - title: "Student finance: how you're assessed and paid 2025 to 2026"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 8_200
+    2017-01-01: 8_430
+    2018-01-01: 8_700
+    2019-01-01: 8_944
+    2020-01-01: 9_203
+    2021-01-01: 9_488
+    2022-01-01: 9_706
+    2023-01-01: 9_978
+    2024-01-01: 10_227
     2025-01-01: 10_544
     2026-01-01: 10_830
 away_in_london:
@@ -34,10 +60,23 @@ away_in_london:
     period: year
     label: Full-time maintenance loan maximum away from home in London
     reference:
+      - title: Education (Student Support) Regulations 2011, regulation 80A, 2016/17
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2016-08-01
+      - title: Education (Student Support) Regulations 2011, regulation 80A, 2026/27
+        href: https://www.legislation.gov.uk/uksi/2011/1986/regulation/80A/2026-08-01
       - title: "Student finance: how you're assessed and paid 2025 to 2026"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2025-to-2026
       - title: "Student finance: how you're assessed and paid 2026 to 2027"
         href: https://www.gov.uk/government/publications/student-finance-how-youre-assessed-and-paid/student-finance-how-youre-assessed-and-paid-2026-to-2027
   values:
+    2016-01-01: 10_702
+    2017-01-01: 11_002
+    2018-01-01: 11_354
+    2019-01-01: 11_672
+    2020-01-01: 12_010
+    2021-01-01: 12_382
+    2022-01-01: 12_667
+    2023-01-01: 13_022
+    2024-01-01: 13_348
     2025-01-01: 13_762
     2026-01-01: 14_135
