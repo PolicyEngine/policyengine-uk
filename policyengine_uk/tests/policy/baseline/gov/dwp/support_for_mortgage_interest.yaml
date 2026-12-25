@@ -773,3 +773,274 @@
   output:
     support_for_mortgage_interest_loan: 3_660
     support_for_mortgage_interest_eligible: true
+
+- name: A loan a hair below half a penny rounds down
+  # The wait covers the first quarter, then 2.65% to day 249 of 366 and 3.16%
+  # for 117 days: 18,854.63 x ((249 / 366 - 1 / 4) x 2.65% + 117 / 366 x 3.16%)
+  # = 405.474999996.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 18_854.63
+        support_for_mortgage_interest_months_on_benefit: 0
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 405.47
+    support_for_mortgage_interest_eligible: true
+
+- name: Insurance equal to a loan a hair below half a penny leaves none
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 18_854.63
+        support_for_mortgage_interest_months_on_benefit: 0
+        support_for_mortgage_interest_insurance_payments: 405.47
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0
+    support_for_mortgage_interest_eligible: false
+
+- name: Exactly half a penny rounds up
+  # 3.66% x 25 = 0.915.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 25
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_loan: 0.92
+    support_for_mortgage_interest_eligible: true
+
+- name: An older sister at home reduces a pensioner's loan, with no household head entered
+  # Reg. 14 asks for the deduction that applies to the claimant, who owns the
+  # home. The sister is not in work and does not get Pension Credit: 3,660 -
+  # 20.40 x 52. She is the eldest, so the model takes her as the head.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+      sister:
+        age: 78
+        private_pension_income: 20_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+      sister_family:
+        members: [sister]
+    households:
+      household:
+        members: [claimant, sister]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    pension_credit: [7_376, 0]
+    support_for_mortgage_interest_non_dependant_deductions: [1_060.80, 0]
+    support_for_mortgage_interest_loan: [2_599.20, 0]
+
+- name: An older sister at home reduces a pensioner's loan, with the owner entered as household head
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+        is_household_head: true
+      sister:
+        age: 78
+        private_pension_income: 20_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+      sister_family:
+        members: [sister]
+    households:
+      household:
+        members: [claimant, sister]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    pension_credit: [7_376, 0]
+    support_for_mortgage_interest_non_dependant_deductions: [1_060.80, 0]
+    support_for_mortgage_interest_loan: [2_599.20, 0]
+
+- name: Co-owners share the deduction for their nephew by the debt that each owes
+  # Each sister enters her own share of the debt. Neither is the other's
+  # non-dependant (SPC Regs Sch. II para. 1(7)). The nephew's 20.40 a week is
+  # split 7 to 4 (para. 14(5)): 12.98 and 7.42. 3.66% x 70,000 = 2,562, less
+  # 12.98 x 52 = 674.96. 3.66% x 40,000 = 1,464, less 7.42 x 52 = 385.84.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      sister:
+        age: 75
+        private_pension_income: 5_000
+      older_sister:
+        age: 78
+        private_pension_income: 5_000
+      nephew:
+        age: 40
+    benunits:
+      sister_family:
+        members: [sister]
+        support_for_mortgage_interest_loan_capital: 70_000
+      older_sister_family:
+        members: [older_sister]
+        support_for_mortgage_interest_loan_capital: 40_000
+      nephew_family:
+        members: [nephew]
+        would_claim_uc: false
+    households:
+      household:
+        members: [sister, older_sister, nephew]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_non_dependant_deductions: [674.96, 385.84, 0]
+    support_for_mortgage_interest_loan: [1_887.04, 1_078.16, 0]
+
+- name: A lodger older than the homeowner brings no deduction
+  # SPC Regs Sch. II para. 1(6): neither he nor his adult son, who lives with
+  # him, is a non-dependant.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+      lodger:
+        age: 80
+        private_pension_income: 20_000
+        rent_paid_as_lodger: 4_000
+      lodgers_son:
+        age: 45
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+      lodger_family:
+        members: [lodger, lodgers_son]
+    households:
+      household:
+        members: [claimant, lodger, lodgers_son]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    support_for_mortgage_interest_non_dependant_deductions: [0, 0]
+    support_for_mortgage_interest_loan: [3_660, 0]
+
+- name: Earnings above the maximum award leave Universal Credit and the loan in place
+  # The award is 424.90 x 12 = 5,098.80, less 55% x 6,000 = 3,300.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 6_000
+    benunits:
+      claimant_family:
+        members: [claimant]
+        would_claim_uc: true
+        support_for_mortgage_interest_loan_capital: 100_000
+    households:
+      household:
+        members: [claimant]
+        tenure_type: OWNED_WITH_MORTGAGE
+  output:
+    universal_credit: 1_798.80
+    support_for_mortgage_interest_loan: 3_660
+    support_for_mortgage_interest_eligible: true
+
+- name: A son at home comes off a shared owner's Housing Benefit, not the loan too
+  # The owner pays rent to a housing association on the share she does not own.
+  # Her son takes 20.40 x 52 = 1,060.80 off her Housing Benefit, so he takes
+  # nothing off the loan (SPC Regs Sch. II para. 14(7)(dd)).
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+      son:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+        would_claim_housing_benefit: true
+      son_family:
+        members: [son]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: RENT_FROM_HA
+        rent: 6_000
+  output:
+    housing_benefit: [4_939.20, 0]
+    support_for_mortgage_interest_non_dependant_deductions: [0, 0]
+    support_for_mortgage_interest_loan: [3_660, 0]
+
+- name: A son at home comes off a shared owner's loan if she does not claim Housing Benefit
+  # 3,660 - 20.40 x 52.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant:
+        age: 75
+        private_pension_income: 5_000
+      son:
+        age: 40
+    benunits:
+      claimant_family:
+        members: [claimant]
+        support_for_mortgage_interest_loan_capital: 100_000
+        would_claim_housing_benefit: false
+      son_family:
+        members: [son]
+        would_claim_uc: false
+    households:
+      household:
+        members: [claimant, son]
+        tenure_type: RENT_FROM_HA
+        rent: 6_000
+  output:
+    housing_benefit: [0, 0]
+    support_for_mortgage_interest_non_dependant_deductions: [1_060.80, 0]
+    support_for_mortgage_interest_loan: [2_599.20, 0]
