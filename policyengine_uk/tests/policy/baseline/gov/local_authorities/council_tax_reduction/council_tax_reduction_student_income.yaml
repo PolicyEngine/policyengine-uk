@@ -43,6 +43,41 @@
     council_tax_reduction_working_age_applicable_income: 12_647.28
     simulated_council_tax_reduction_benunit: 1_406.70
 
+- name: Scotland counts the child element only in the periods that have an award
+  # £12,990 - 9 x £110 = £12,000 of a grant, £1,333.33 in each of 9 periods, uses
+  # up the award of £728.84 in those. In each of the other 3 the child element,
+  # £303.94, is less than the award: £911.82. Income: £12,911.82. Less £10,680.80,
+  # £2,231.02 x 20% = £446.20. Reduction: £1,800 - £446.20 = £1,353.80.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      student:
+        age: 35
+        student_grant_counted_for_benefits: 12_990
+        council_tax_benefit_reported: 100
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [student, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [student, child]
+        country: SCOTLAND
+        region: SCOTLAND
+        savings: 0
+        council_tax: 1_800
+  output:
+    universal_credit: 2_186.52
+    council_tax_reduction_relevant_universal_credit_payments: 911.82
+    council_tax_reduction_working_age_applicable_income: 12_911.82
+    simulated_council_tax_reduction_benunit: 1_353.80
+
 - name: Wales counts student income once, in the Secretary of State's figure
   # WSI 2013/3029 Sch. 6 para. 9 takes the Secretary of State's income figure,
   # here £2,600 - 9 x £110 = £1,610, plus the award, (£424.90 + £303.94) x 12 -
