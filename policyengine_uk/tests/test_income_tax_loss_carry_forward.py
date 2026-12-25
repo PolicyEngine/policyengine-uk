@@ -367,6 +367,46 @@ def test_a_loss_axis_beside_a_households_is_refused(name, beside):
         Simulation(situation=situation)
 
 
+@pytest.mark.parametrize("homes", [{}, {"home": {"members": ["ann"]}}, None])
+def test_a_loss_axis_beside_a_households_counts_the_homes(homes):
+    # Nobody has to be listed in a home. With none listed the engine makes one
+    # for everybody; with Ann's listed it makes another for Bob.
+    situation = two_traders(7_000, 10_000)
+    situation["households"] = homes
+    if homes is None:
+        del situation["households"]
+    situation["axes"] = [
+        [
+            axis("rent", 0, 2025, 0, 100),
+            axis("loss_relief", 1, 2025, 10_000, 11_000),
+        ]
+    ]
+    if homes:
+        sim = Simulation(situation=situation)
+        np.testing.assert_array_equal(
+            sim.calculate("loss_relief", 2025), [7_000, 10_000, 7_000, 11_000]
+        )
+    else:
+        with pytest.raises(ValueError, match="not as many of those as people"):
+            Simulation(situation=situation)
+
+
+@pytest.mark.parametrize("first", ["rent", "age"])
+def test_one_person_without_a_name_may_have_a_loss_axis(first):
+    situation = {
+        "person": {"trading_loss": {2024: 9_000}},
+        "household": {"members": ["person"]},
+        "axes": [
+            [
+                axis(first, 0, 2025, 30, 31),
+                axis("loss_relief", 0, 2025, 1_000, 2_000),
+            ]
+        ],
+    }
+    sim = Simulation(situation=situation)
+    np.testing.assert_array_equal(sim.calculate("loss_relief", 2025), [1_000, 2_000])
+
+
 @pytest.mark.parametrize("home", [household_of, shared_home])
 @pytest.mark.parametrize(
     "axes",

@@ -42,7 +42,7 @@ descriptions only: `Simulation.set_input` and datasets hold a value for everyone
 
 An axis over either variable must give the person's place in the list, from 0,
 and can't share a group whose first axis is over a household's or a family's
-variable. The engine would otherwise set one copy of the person only, another
+variable, unless there are as many of those as people. The engine would otherwise set one copy of the person only, another
 person's amount, or nothing, without an error.
 
 The model's parameters for the years before 2015 are incomplete. A loss from a
