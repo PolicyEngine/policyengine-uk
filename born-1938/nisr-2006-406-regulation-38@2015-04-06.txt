@@ -1,0 +1,28 @@
+https://www.legislation.gov.uk/nisr/2006/406/regulation/38/2015-04-06
+PART VI
+Assessment of income and capital
+SECTION 4
+Self-employed earners
+Deduction of tax and contributions of self-employed earners
+38)
+(1)
+The amount to be deducted in respect of income tax under regulation 37(1)(b)(i), (2)(b)(i) or (8)(a)(i) shall be calculated on the basis of the amount of chargeable income and as if that income were assessable to income tax at ...the basic rate of tax applicable to the assessment period less only the personal relief to which the claimant is entitled under section 257(1) of the Taxes Act as is appropriate to his circumstances; but, if the assessment period is less than a year, the earnings to which the basic rate of tax is to be applied and the amount of the personal relief deductible under this paragraph shall be calculated on a pro-rata basis.
+(2)
+The amount to be deducted in respect of social security contributions under regulation 37(1)(b)(i), (2)(b)(ii) or (8)(a)(ii) shall be the total of—
+(a)
+the amount of Class 2 contributions payable under section 11(2) or, as the case may be, 11(8) of the Act at the rate applicable to the assessment period except where the claimant’s chargeable income is less than the amount specified in section 11(4) of the Act ( small profits threshold ) for the tax year applicable to the assessment period; but if the assessment period is less than a year, the amount specified for that tax year shall be reduced pro-rata; and
+(b)
+the amount of Class 4 contributions (if any) which would be payable under section 15 of the Act (Class 4 contributions recoverable under the Income Tax Acts) at the percentage rate applicable to the assessment period on so much of the chargeable income as exceeds the lower limit but does not exceed the upper limit of profits and gains applicable for the tax year applicable to the assessment period; but if the assessment period is less than a year, those limits shall be reduced pro-rata.
+(3)
+In this regulation “chargeable income” means—
+(a)
+except where sub-paragraph (b) applies, the earnings derived from the employment less any expenses deducted under paragraph (2)(a) or, as the case may be, (3) of regulation 37;
+(b)
+in the case of employment as a child minder, one third of the earnings of that employment.
+Reg. 38 in operation at 20.11.2006, see reg. 1(1)
+Pt. VI applied (with modifications) (1.4.2007) by The Rate Relief (Qualifying Age) Regulations (Northern Ireland) 2007 (S.R. 2007/203), regs. 1(1), 19(1)
+Words in reg. 38(1) omitted (6.4.2009) by virtue of The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/92), regs. 1(1), 7(5)(a)
+Words in reg. 38(1) substituted (6.4.2009) by The Social Security (Miscellaneous Amendments) Regulations (Northern Ireland) 2009 (S.R. 2009/92), regs. 1(1), 7(5)(b)
+Word in reg. 38(2)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2015 (S.R. 2015/163), regs. 1(1), 7(3)(a)
+Word in reg. 38(2)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2015 (S.R. 2015/163), regs. 1(1), 7(3)(b)
+Words in reg. 38(2)(a) substituted (6.4.2015) by The Social Security (Miscellaneous Amendments No. 2) Regulations (Northern Ireland) 2015 (S.R. 2015/163), regs. 1(1), 7(3)(c)

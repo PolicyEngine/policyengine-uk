@@ -1,0 +1,19 @@
+https://www.legislation.gov.uk/ukpga/2007/3/section/998
+Part 16
+Income Tax Acts definitions etc
+Chapter 1
+Definitions
+Meaning of “grossing up”
+998)
+(1)
+In the Income Tax Acts references to grossing up by reference to a rate of tax are to calculating the amount (“the grossed up amount”) which after deduction of income tax at that rate would equal the amount to be grossed up (“the net amount”).
+(2)
+The grossed up amount is the sum of the net amount and the tax deducted.
+(3)
+The grossed up amount may also be expressed as—
+GA=NA+NA×R100-R
+where—
+GA is the grossed up amount,
+NA is the net amount, and
+R is the percentage rate of tax by reference to which the net amount is to be grossed up.
+S. 998 applied (21.7.2008) by Finance Act 2008 (c. 9), Sch. 19 para. 3(4)
