@@ -39,9 +39,9 @@ invariant 4:
    England, Wales and Scotland, with State Pension, private pension, IIDB, IB
    and SDA, no earnings, no pension contributions and savings of at most
    £10,000 (so neither scheme's deemed income from capital applies). For
-   couples with rent the two may differ by up to the Marriage Allowance's
-   £252: the schemes share it out differently between the tax on rent, which
-   neither counts, and on other income (#3538):
+   couples with rent, adjust for the share of Marriage Allowance that
+   Pension Credit allocates to rent and Council Tax Reduction allocates
+   to counted income on the general route (#3538).
    Council Tax Reduction income is nil where guarantee credit is received
    (SI 2012/2885 Sch 1 para 13 and equivalents), Pension Credit income plus
    the savings credit where the award is savings credit only (para 14), and
@@ -189,8 +189,6 @@ GENERAL_RULES_PENSIONER = dict(
     savings=0.0,
     would_claim_pc=False,
 )
-# Couples can transfer £1,260 of the Personal Allowance, worth 20% of it.
-MARRIAGE_ALLOWANCE_CREDIT = 252.0
 # With £15,000 of private pension and £1,640 of rent, which neither scheme
 # counts, Council Tax Reduction assesses £14,766.00 and Pension Credit
 # £14,664.46 (#3538).
@@ -344,6 +342,27 @@ def calculate(variants):
     values["liability"] = np.asarray(
         simulation.calculate("council_tax_reduction_maximum_eligible_liability", YEAR)
     )
+    # Only the first adult receives rent. Compute the difference independently
+    # from gross taxes, before either means test allocates Marriage Allowance.
+    earned, rent, credit = (
+        np.asarray(simulation.calculate(name, YEAR), dtype=float)
+        for name in (
+            "earned_income_tax",
+            "property_income_tax",
+            "marriage_allowance_tax_reduction",
+        )
+    )
+    share = np.divide(
+        earned, earned + rent, out=np.zeros_like(earned), where=earned + rent > 0
+    )
+    first = np.cumsum(
+        [0]
+        + [
+            len(f["ages"]) + int(f.get("dependant_age") is not None)
+            for f, _, _ in variants[:-1]
+        ]
+    )
+    values["rent_adjustment"] = (np.minimum(credit, earned) - credit * share)[first]
     return values
 
 
@@ -371,10 +390,14 @@ def test_council_tax_reduction_and_pension_credit_assess_the_same_income(
     expected = np.select(
         [r == 2, r == 1], [0.0, pc_income + v["pension_credit"]], default=pc_income
     )
-    rented_by_couple = np.array(
-        [len(f["ages"]) == 2 and f["property_income"] > 0 for f, _, _ in variants]
-    )
-    within = np.where(rented_by_couple, MARRIAGE_ALLOWANCE_CREDIT + 0.01, 0.01)
+    expected += np.where(r == 0, v["rent_adjustment"], 0)
+    if families == [COUPLE_WITH_RENT]:
+        # £486 tax on pension, £328 on rent. CTR deducts £486 - £252.
+        # PC deducts £486 - £252 × 486 / 814.
+        i = list(PRIVATE_PENSIONS).index(15_000)
+        assert abs(ctr_income[i] - 14_766) <= 0.01
+        assert abs(pc_income[i] - 14_664.46) <= 0.01
+    within = 0.01
     apart = np.abs(ctr_income - expected)
     assert np.all(apart <= within), [
         (variants[k][0], variants[k][1], ctr_income[k], expected[k], r[k])
