@@ -31,7 +31,9 @@ def allocate_uc_reductions(
     minimum_payable: the one-penny rule of Schedule 6 paragraph 3(1)(a) of
         SI 2013/380, annualised.
     grace_period_share: the share of the year in which a grace period lifts
-        the cap (regulation 82(1)(b)). The other amounts are a whole year's.
+        the cap (regulation 82(1)(b)). The other amounts are a whole year's,
+        except the cap reduction in Northern Ireland's first year (2016-17),
+        which is already a part year's.
 
     Current law: regulation 81 reduces the award by the cap first, and
     deductions come out of what is left, leaving at least a penny payable

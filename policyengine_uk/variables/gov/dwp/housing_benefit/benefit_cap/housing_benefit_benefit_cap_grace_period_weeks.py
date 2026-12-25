@@ -19,7 +19,7 @@ class housing_benefit_benefit_cap_grace_period_weeks(Variable):
         "once. The cap takes nothing in these weeks, and in the rest takes "
         "what it would take from an even share of the year's award. In "
         "Northern Ireland in 2016-17, where the cap started on 31 May 2016, "
-        "enter only the weeks after that day. The "
+        "enter only the weeks from that day on. The "
         "weeks count only in the year they are entered for."
     )
     definition_period = YEAR
