@@ -69,13 +69,17 @@ Who owes rent to the household head is settled person by person:
 For Housing Benefit, set `housing_benefit_regulation_9_exclusion` on the
 payer if regulation 9(1) treats them as not liable. For example, they may
 pay a former partner for the home they occupied together before separation.
-The input defaults to false. The model still checks close relatives,
+The input defaults to false. When set, it keeps both the payer and their
+partner in the resident test. It does not affect the Local Housing Allowance
+test in `housing_benefit_severe_disability_premium_applies`, which can still
+return true for the same home. The model still checks close relatives,
 non-commercial agreements and responsibility for the landlord's child.
 
-For Income Support, a commercial lodger's claim excludes another person
-separately liable to the same landlord, even on non-commercial terms or
-if that person is the landlord's close relative (regulation 3(4)). The
-landlord's own claim still counts that person.
+For Income Support in Great Britain, when the claimant or partner owes the
+head rent, another payer separately liable to the same landlord does not
+count (regulation 3(4)). This applies even if either agreement is
+non-commercial or either payer is a close relative. The claimant still
+needs qualifying terms to leave out the landlord and their household.
 
 What an entered amount does:
 
@@ -96,6 +100,7 @@ What an entered amount does:
 - An entered total, `working_age_benefits_premiums` or
   `pension_age_benefits_premiums`, stands. Leaving a lodger out adds nothing
   to that total and cannot by itself trigger the £20 earnings disregard.
+  A positive ordinary disability premium still qualifies independently.
 
 A reform that neutralises the shared premium, the pension-age premium or one of
 those totals also takes the amount away from a home with a lodger. One that
@@ -110,8 +115,11 @@ Limits:
   household's country is known. With `UNKNOWN` it keeps the shared premium.
 - Income Support does not yet treat a partner whose PIP stopped in hospital
   as receiving it for the couple condition in Schedule 2 paragraph 13(3A).
-- Northern Ireland Income Support uses the Great Britain residence rule as
-  an assumption. The current Northern Ireland provision is unverified.
+- Northern Ireland Income Support keeps the shared premium because the
+  current text of regulation 3 could not be verified.
+- Both benefits use the benefit unit to identify the landlord’s household.
+  A landlord’s adult son in a separate benefit unit can therefore block a
+  lodger’s premium even when he belongs to the landlord’s household.
 
 ## References
 
