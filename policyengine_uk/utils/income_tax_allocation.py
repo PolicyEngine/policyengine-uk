@@ -390,10 +390,10 @@ SUMS = {
         (),
     ),
     "taxable_property_income": (
-        ("property_income",),
+        ("property_income", "taxable_rent_a_room_income"),
         ("deductible_property_finance_costs", "property_allowance_deduction"),
         True,
-        ("taxable_rent_a_room_income",),
+        (),
     ),
     "taxable_savings_interest_income": (
         ("savings_interest_income", "other_investment_income"),
