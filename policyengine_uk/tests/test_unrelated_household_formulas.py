@@ -389,3 +389,87 @@ def test_neighbours_benefit_cap_totals_leave_housing_benefit_alone():
     simulation.calculate("council_tax_benefit", 2026)
     assert simulation.calculate("housing_benefit", 2026)[0] == pytest.approx(5_200)
     assert simulation.calculate("uc_benefit_cap_welfare_benefits", 2026)[1] == 600
+
+
+BEREAVED = dict(
+    bsp_add_calculated_award={2025: True},
+    bsp_standard_instalments={2025: 0},
+    bsp_higher_instalments={2025: 4},
+    bsp_instalments_received_before_year={2025: 0},
+)
+# Every count given again for 2026, or one of them only.
+COUNTS = [name for name in BEREAVED if name != "bsp_add_calculated_award"]
+
+
+@pytest.mark.parametrize("region", ["NORTH_EAST", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("entered", [COUNTS] + [[name] for name in COUNTS])
+@pytest.mark.parametrize("first", [True, False], ids=["first", "second"])
+def test_instalments_of_one_year_are_not_paid_again(region, entered, first):
+    # Four higher instalments of £350 in 2025. Only the neighbour has an entry
+    # for 2026: two more, after the four.
+    more = dict(zip(COUNTS, (0, 2, 4)))
+    neighbour = dict(BEREAVED)
+    for name in entered:
+        neighbour[name] = {**BEREAVED[name], 2026: more[name]}
+    homes = [([adult(**BEREAVED)], {}), ([adult(**neighbour)], {})]
+    homes = [(people, {"region": region}) for people, _ in homes]
+    own, other = (0, 1) if first else (1, 0)
+    simulation = simulate(2026, *(homes if first else homes[::-1]))
+    for name in ("bsp_calculated", "bsp"):
+        assert simulation.calculate(name, 2025).tolist() == [4 * 350] * 2
+        paid = simulation.calculate(name, 2026)
+        assert paid[own] == 0
+        # All three counts are needed for a payment.
+        assert paid[other] == (2 * 350 if entered == COUNTS else 0)
+
+
+def test_a_formula_that_pays_a_years_own_entry_answers_household_by_household():
+    # As #3217 does: weeks pay only in the year they are entered for.
+    from policyengine_core.reforms import Reform
+
+    from policyengine_uk.model_api import YEAR, Person, Variable
+    from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+    class jsa_contrib_calculated(Variable):
+        value_type = float
+        entity = Person
+        definition_period = YEAR
+        defined_for = "jsa_contrib_use_assessed_award"
+
+        def formula(person, period, parameters):
+            name = "jsa_contrib_assessed_payable_weeks"
+            weeks = person(name, period)
+            if not is_supplied_input(person, name, period, weeks):
+                return person.empty_array()
+            p = parameters(period).gov.dwp.JSA.contrib
+            return weeks * p.amount_over_25
+
+    class weeks_paid_once(Reform):
+        def apply(self):
+            self.update_variable(jsa_contrib_calculated)
+
+    def claimant(weeks):
+        return [
+            adult(
+                jsa_contrib_use_assessed_award={2025: True},
+                jsa_contrib_assessed_conditions_met={2025: True},
+                would_claim_jsa_contrib={2025: True},
+                jsa_contrib_assessed_payable_weeks=weeks,
+            )
+        ], {}
+
+    simulation = simulate(
+        2026,
+        claimant({2025: 16, 2026: 10}),
+        claimant({2025: 26}),
+        claimant({2025: 26, 2026: 0}),
+        reform=weeks_paid_once,
+    )
+    name = "jsa_contrib_calculated"
+    # £92.05 a week in 2025-26 and £95.55 in 2026-27.
+    assert simulation.calculate(name, 2025).tolist() == pytest.approx(
+        [16 * 92.05, 26 * 92.05, 26 * 92.05], abs=0.01
+    )
+    assert simulation.calculate(name, 2026).tolist() == pytest.approx(
+        [955.50, 0, 0], abs=0.01
+    )
