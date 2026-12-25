@@ -58,7 +58,7 @@ families (the sources #1952 added):
 """
 
 import numpy as np
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Simulation
@@ -198,15 +198,11 @@ def reassigned_payments(fam):
     return [(moved[2 * j], moved[2 * j + 1]) for j in range(len(fam["adults"]))]
 
 
-def carer_benefit_after_tax(get, support_payment="carer_support_payment"):
+def carer_benefit_after_tax(get, tax="income_tax_before_winter_fuel_payment_charge"):
     """The carer benefits paid less the family's income tax. The two runs a
     test compares have the same other taxed income, and war pensions aren't
     taxed, so the difference is the change in the carer benefit after tax."""
-    return (
-        get("carers_allowance")
-        + get(support_payment)
-        - get("income_tax_before_winter_fuel_payment_charge")
-    )
+    return get("carers_allowance") + get("carer_support_payment") - get(tax)
 
 
 def pension_grid(families, payments=drawn_payments):
@@ -312,6 +308,21 @@ def no_payments(fam):
 # route, is often due.
 @PROPERTY_SETTINGS
 @given(st.lists(family(min_age=77), min_size=1, max_size=4))
+@example(
+    [
+        dict(
+            adults=[dict(age=78, state_pension=0, afcs=0, war_widows_pension=3000)],
+            carer=0,
+            by_hours=True,
+            country="SCOTLAND",
+            rent=6000,
+            council_tax=2000,
+            savings=0,
+            private_pension=20000,
+            order=[0, 1],
+        )
+    ]
+)
 def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families):
     with_payments = pension_grid(families)
     without = pension_grid(families, payments=no_payments)
@@ -335,28 +346,23 @@ def test_housing_benefit_and_ctr_disregard_war_pensions_on_every_route(families)
     carer_change = carer_benefit_after_tax(with_payments) - carer_benefit_after_tax(
         without
     )
-    paid_change = a["pension_credit"] - b["pension_credit"] + carer_change
+    credit_change = a["pension_credit"] - b["pension_credit"]
+    # General CTR deducts only tax on counted income. Savings-credit-only
+    # claims use the Pension Credit assessment, as Housing Benefit does.
+    tax = "council_tax_reduction_tax_deduction"
+    ctr_change = carer_benefit_after_tax(with_payments, tax) - carer_benefit_after_tax(
+        without, tax
+    )
     for income in [
         "housing_benefit_applicable_income",
         "council_tax_reduction_applicable_income",
     ]:
         compared = same_route & (a[income] > 0) & (b[income] > 0)
-        expected = paid_change.copy()
+        expected = credit_change + carer_change
         if income == "council_tax_reduction_applicable_income":
-            # The model counts Carer Support Payment before the overlap in
-            # Scotland's pension-age scheme. That is its present reading of the
-            # law, which #2820 leaves open. So there only the tax on the
-            # payment moves this income.
-            before = "carer_support_payment_pre_overlap"
-            change = (
-                a["pension_credit"]
-                - b["pension_credit"]
-                + carer_benefit_after_tax(with_payments, before)
-                - carer_benefit_after_tax(without, before)
+            expected = credit_change + np.where(
+                a["in_receipt_of_savings_credit_only"], carer_change, ctr_change
             )
-            for i, fam in enumerate(families):
-                if fam["country"] == "SCOTLAND":
-                    expected[i] = change[i]
         assert np.allclose(
             (a[income] - b[income])[compared], expected[compared], atol=0.01
         ), (families, income)
