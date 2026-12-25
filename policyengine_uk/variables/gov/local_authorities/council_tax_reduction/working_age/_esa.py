@@ -9,23 +9,26 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 def esa_decisions(person, period):
     """A supplied decision stands for assessment completed or an exception.
 
-    Use the modelled support group only for current awards, unless a
-    work-only decision was supplied. Disability-based UC defaults do not
-    establish a decision.
+    Only assume support for current awards without capability answers.
+    Disability-based UC defaults do not establish a decision.
     """
 
-    def supplied(name):
+    def entered(name):
         holder = person.get_holder(name)
-        if period in holder.get_input_periods(person.simulation.branch_name):
-            return person(name, period)
-        return person.empty_array().astype(bool)
+        return period in holder.get_input_periods(person.simulation.branch_name)
 
-    work = supplied("uc_limited_capability_for_work")
-    support = supplied("uc_limited_capability_for_WRA")
+    work_given = entered("uc_limited_capability_for_work")
+    wra_given = entered("uc_limited_capability_for_WRA")
     converted = person("has_converted_esa_award", period)
     current = (person("esa_contrib", period) > 0) | converted
-    support = support | (
-        current & person("esa_includes_support_component", period) & ~work
+    work = work_given & person("uc_limited_capability_for_work", period)
+    # A negative WRA answer alone leaves a current award in the work group.
+    work = work | (current & wra_given & (not work_given))
+    use_component = entered("esa_includes_support_component") or not (
+        work_given or wra_given
+    )
+    support = (wra_given & person("uc_limited_capability_for_WRA", period)) | (
+        current & use_component & person("esa_includes_support_component", period)
     )
     return work | support | converted, support
 

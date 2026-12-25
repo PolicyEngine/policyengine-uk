@@ -23,8 +23,8 @@ class council_tax_reduction_esa_component(Variable):
         "disregard, but only the applicant's component counts if both qualify. "
         "Supply a capability decision after assessment or an exception, a "
         "current support component or a converted award. For current awards, "
-        "the model assumes support unless overridden by an explicit group "
-        "or a work-only decision. Credits alone do "
+        "the model assumes support only if neither an explicit group nor "
+        "a capability answer was supplied. Credits alone do "
         "not establish a decision."
     )
 

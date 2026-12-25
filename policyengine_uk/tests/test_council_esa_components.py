@@ -235,7 +235,7 @@ def test_kingston_incapacitated_partner(expenses, weekly):
                 uc_limited_capability_for_work=False,
                 uc_limited_capability_for_WRA=False,
             ),
-            95.55 + 50.35 + 22,
+            95.55,
         ),
         (
             42,
@@ -453,3 +453,36 @@ def test_childcare_with_unselected_main_phase_partner():
     assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
         0
     ] == pytest.approx(1022.47, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "answers,award",
+    [
+        (
+            dict(
+                esa_includes_support_component=True, uc_limited_capability_for_work=True
+            ),
+            846.16,
+        ),
+        (dict(uc_limited_capability_for_WRA=False), 488.40),
+        (
+            dict(
+                uc_limited_capability_for_work=False,
+                uc_limited_capability_for_WRA=False,
+            ),
+            93.72,
+        ),
+    ],
+)
+def test_merton_explicit_esa_answers(answers, award):
+    sim = family(
+        "MERTON",
+        {
+            "adult": dict(
+                age=40, private_pension_income=8000, esa_contrib=4000, **answers
+            )
+        },
+    )
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(award, abs=0.01)
