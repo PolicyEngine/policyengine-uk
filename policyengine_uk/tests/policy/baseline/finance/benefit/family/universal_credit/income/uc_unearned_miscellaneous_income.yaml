@@ -238,3 +238,40 @@
     uc_individual_earned_income_before_mif: [14_457.60, 0]
     uc_unearned_income: 100
     universal_credit: 5_380.40
+
+- name: A penny of odd jobs beside royalties is earnings and keeps the model's tax estimate
+  # Miscellaneous income 1,000.04 with royalties 1,000.03, so a penny is taxable
+  # earnings. The employer's 900 leaves out the tax on it, so the estimate
+  # stands: 20% x (15,600.01 - 12,570) = 606.00. Earned income 15,600.01 -
+  # 606.00 - 242.40 = 14,751.61. Award 8,746.08 - 55% x (14,751.61 - 8,520) -
+  # 1,000.03 = 8,746.08 - 3,427.38 - 1,000.03 = 4,318.67.
+  period: 2026
+  absolute_error_margin: 0.006
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 15_600
+        employment_income_tax_paid: 900
+        miscellaneous_income: 1_000.04
+        miscellaneous_income_from_royalties: 1_000.03
+      child:
+        age: 5
+    benunits:
+      benunit:
+        members: [parent, child]
+        would_claim_uc: true
+        claims_all_entitled_benefits: true
+        uc_housing_costs_element: 0
+        uc_deduction_rate: 0
+    households:
+      household:
+        members: [parent, child]
+        country: ENGLAND
+        region: SOUTH_EAST
+        council_tax: 0
+        savings: 0
+  output:
+    uc_unearned_miscellaneous_income: [1_000.03, 0]
+    uc_individual_earned_income_before_mif: [14_751.61, 0]
+    universal_credit: 4_318.67
