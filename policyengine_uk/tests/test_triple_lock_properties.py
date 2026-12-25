@@ -392,6 +392,10 @@ RATES_2026 = {"new": 24_130, "basic": 18_490}
 FORECAST_EARNINGS = [39, 33, 21, 23, 25, 26, 29, 31, 33, 36, 38, 38, 38, 38]
 FORECAST_CPI = [35, 34, 20, 22, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]
 SERIES = {
+    "just above 2.6%": (
+        FORECAST_EARNINGS[:3] + [27, 27, 32, 32] + FORECAST_EARNINGS[7:],
+        FORECAST_CPI[:3] + [33, 30, 29, 20] + FORECAST_CPI[7:],
+    ),
     "forecast": (FORECAST_EARNINGS, FORECAST_CPI),
     "turns": ([10, 60] * 7, [70, 5] * 7),
     "falls": ([39, 20, -40, 80, -40, 100, 90] * 2, [35, -20, 110, -20, 10, 40, 0] * 2),

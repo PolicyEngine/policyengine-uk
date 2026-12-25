@@ -41,7 +41,9 @@ economic-assumption series.
 """
 
 from dataclasses import dataclass
-from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
+from decimal import Decimal
+from fractions import Fraction
+from math import ceil, ulp
 from typing import Dict, Iterable, Optional
 
 from policyengine_core.parameters import Parameter, ParameterNode
@@ -55,9 +57,7 @@ from policyengine_uk.parameters.gov.economic_assumptions.create_statutory_uprati
 )
 
 FIRST_UPRATING_YEAR = 2011
-# Guards the round-up of a guaranteed minimum against floating-point noise,
-# so a ratio of 1.025000000000001 is not taken up to 2.6%.
-RATIO_PRECISION = Decimal("0.000000001")
+STEPS_PER_UNIT = int(1 / PUBLISHED_PRECISION)
 
 
 def uprating_instant(year: int) -> str:
@@ -71,10 +71,21 @@ def uprating_instant(year: int) -> str:
     return f"{year}-04-30"
 
 
-def round_up_to_published_precision(rate: float) -> float:
-    """Round a guaranteed minimum rate up to the next 0.1 percentage points."""
-    cleaned = Decimal(repr(float(rate))).quantize(RATIO_PRECISION, ROUND_HALF_UP)
-    return float(cleaned.quantize(PUBLISHED_PRECISION, ROUND_CEILING))
+def _exact_rate(rate: float) -> Fraction:
+    """Use the printed decimal of a published or reformed rate."""
+    return Fraction(Decimal(repr(float(rate))))
+
+
+def round_up_to_published_precision(rate: Fraction | float) -> Fraction | float:
+    """Ceiling to 0.1 percentage points, a model convention.
+
+    Budget 2026 specifies the earnings guarantee but gives no rounding
+    rule for its percentage. The guarantee always supplies an exact ratio.
+    """
+    if isinstance(rate, Fraction):
+        return Fraction(ceil(rate * STEPS_PER_UNIT), STEPS_PER_UNIT)
+    # Direct float callers can have cancellation noise after subtracting 1.
+    return ceil((rate - 2 * ulp(1.0)) * STEPS_PER_UNIT) / STEPS_PER_UNIT
 
 
 @dataclass(frozen=True)
@@ -133,15 +144,17 @@ def uprating_rates(years: Dict[int, UpratingYear]) -> Dict[int, float]:
     and re-anchored if it returns.
     """
     rates = {}
-    level = 1.0
+    level = Fraction(1)
     earnings_path = None
     for year in sorted(years):
         inputs = years[year]
-        rate = inputs.outturn if inputs.outturn is not None else rule_rate(inputs)
+        earnings = _exact_rate(inputs.earnings)
+        selected = inputs.outturn if inputs.outturn is not None else rule_rate(inputs)
+        rate = earnings if selected == inputs.earnings else _exact_rate(selected)
         if inputs.active and inputs.earnings_path_guarantee:
             if earnings_path is None:
                 earnings_path = level
-            earnings_path *= 1 + inputs.earnings
+            earnings_path *= 1 + earnings
             if inputs.outturn is None:
                 rate = max(
                     rate,
@@ -149,7 +162,7 @@ def uprating_rates(years: Dict[int, UpratingYear]) -> Dict[int, float]:
                 )
         else:
             earnings_path = None
-        rates[year] = rate
+        rates[year] = float(rate)
         level *= 1 + rate
     return rates
 

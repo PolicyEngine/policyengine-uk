@@ -613,7 +613,10 @@ dataset's first year; without a dataset, it is the simulated year.
 
 In each year that the guarantee applies and `outturn` sets no rate, the rise is
 the highest of the triple lock elements still included and the rise needed to
-reach the earnings path, rounded up to 0.1 percentage points.
+reach the earnings path. The model compounds both paths as exact fractions
+and rounds the required rise up to the next 0.1 percentage point only if it
+falls between steps. This rounding convention is a modelling choice. Budget
+2026 specifies the guarantee without prescribing how to round the percentage.
 
 ## Known aggregate gap (#1632)
 
