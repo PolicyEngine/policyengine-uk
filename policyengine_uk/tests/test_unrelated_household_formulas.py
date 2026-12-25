@@ -493,3 +493,30 @@ def test_a_neighbours_enrolment_for_two_years_at_once(first):
         ]
         assert together == alone
         assert ("TERTIARY" in together) == (year == 2026)
+
+
+def test_neighbours_income_subtotal_leaves_loan_interest_alone():
+    """Plan 2 interest adds an income up in whole pence, unless its subtotal
+    is entered. £38,212.49 is a penny under halfway between the thresholds."""
+    reform = {"gov.hmrc.student_loans.interest_rates.rpi_to_march": {"2024": 0.064}}
+    borrower = adult(
+        student_loan_plan="PLAN_2",
+        employment_income=34_426.71,
+        private_pension_income=1_592.10,
+        savings_interest_income=1_172.67,
+        dividend_income=1_021.01,
+    )
+    subtotal = {"net_income_before_trade_loss_relief": 31_000}
+    neighbour = adult(student_loan_plan="PLAN_2", **subtotal)
+
+    def rates(*people):
+        homes = [([person], {}) for person in people]
+        simulation = simulate(2024, *homes, reform=reform)
+        return simulation.calculate("plan_2_interest_rate", 2024).tolist()
+
+    alone = rates(borrower) + rates(neighbour)
+    # RPI of 6.4% and 1.5 points for income: 7.9%, less than the caps allow.
+    assert alone[0] == pytest.approx(0.079, abs=1e-6)
+    assert alone[1] < alone[0]
+    assert rates(borrower, neighbour) == alone
+    assert rates(neighbour, borrower) == alone[::-1]
