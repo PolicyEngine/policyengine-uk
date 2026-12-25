@@ -1095,3 +1095,157 @@
     local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
   output:
     council_tax_reduction_tax_deduction: [410.77, 410.77, 410.77, 410.77]
+
+- name: Merton takes pension contributions off the profit left after its notional tax
+  # Paras 52(3), 61 and 62. The profit of 20,000 bears 20% x 7,430 = 1,486
+  # and 6% x 7,430 = 445.80, which leaves 18,068.20. Half of 38,000 takes all
+  # of that and 931.80 of the pay. Only 68.20 of the 200 withheld comes off
+  # the 68.20 left. The pension of 6,000 stays whole, with no tax due on it.
+  # The applicable amount is 52 x 95.55 = 4,968.60.
+  # 2,146.76 - 20% x (6,000 - 4,968.60) = 1,940.48.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    employment_income: 1_000
+    employment_income_tax_paid: 200
+    self_employment_income: 20_000
+    personal_pension_contributions: 38_000
+    private_pension_income: 6_000
+    weekly_hours: 25
+    would_claim_uc: false
+    would_claim_council_tax_reduction: true
+    region: LONDON
+    local_authority: MERTON
+    council_tax: 2_146.76
+  output:
+    council_tax_reduction_working_age_earned_income: 0
+    council_tax_reduction_tax_deduction: 2_000
+    council_tax_reduction_applicable_income: 6_000
+    council_tax_reduction: 1_940.48
+
+- name: Four London councils limit the PAYE withheld with their own notional tax on a trade
+  # As above, with 1,000 withheld and a blind person's allowance of 3,000.
+  # Three councils allow it in para 62: 20% x 4,430 + 445.80 = 1,331.80 is
+  # notional, so 668.20 of pay is left. Westminster mirrors default para 62,
+  # which allows only the personal allowance: 1,931.80, so 68.20 is left.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [60, 60, 60, 60]
+    employment_income: [1_000, 1_000, 1_000, 1_000]
+    employment_income_tax_paid: [1_000, 1_000, 1_000, 1_000]
+    self_employment_income: [20_000, 20_000, 20_000, 20_000]
+    blind_persons_allowance: [3_000, 3_000, 3_000, 3_000]
+    personal_pension_contributions: [38_000, 38_000, 38_000, 38_000]
+    private_pension_income: [6_000, 6_000, 6_000, 6_000]
+    weekly_hours: [25, 25, 25, 25]
+    would_claim_uc: [false, false, false, false]
+    region: [LONDON, LONDON, LONDON, LONDON]
+    local_authority: [MERTON, NEWHAM, KINGSTON_UPON_THAMES, WESTMINSTER]
+  output:
+    council_tax_reduction_tax_deduction: [2_000, 2_000, 2_000, 2_000]
+    council_tax_reduction_applicable_income: [6_000, 6_000, 6_000, 6_000]
+
+- name: Merton takes workplace pension contributions off the pay and not off the profit
+  # Para 52(3)(b). Half of 4,000 leaves 4,000 of the 6,000 pay, so only 4,000 of
+  # the 5,000 withheld comes off. The profit bears 1,931.80, as in
+  # Westminster above, and keeps its other 18,068.20. Income is 18,068.20 +
+  # 3,000 of pension - 260 = 20,808.20.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    employment_income: 6_000
+    employment_income_tax_paid: 5_000
+    self_employment_income: 20_000
+    employee_pension_contributions: 4_000
+    private_pension_income: 3_000
+    weekly_hours: 25
+    would_claim_uc: false
+    region: LONDON
+    local_authority: MERTON
+  output:
+    council_tax_reduction_tax_deduction: 5_931.80
+    council_tax_reduction_applicable_income: 20_808.20
+
+- name: Merton keeps a partner's tax whole when a reported pay moves the Child Benefit charge
+  # On the pensions alone the second partner would pay the charge. The first
+  # partner's pay moves it there, and the report holds no charge. The second
+  # still pays 20% x 37,700 + 40% x 19,730 = 15,432 on the 70,000 pension.
+  # Class 1 is 8% x 37,700 + 2% x 31,730 = 3,650.60.
+  # 152,000 - 22,232 - 15,432 - 3,650.60 - 52 x 10 = 110,165.40.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      worker: {age: 55, employment_income: 82_000, employment_income_tax_paid: 22_232, weekly_hours: 25}
+      pensioner: {age: 55, private_pension_income: 70_000}
+      child: {age: 5}
+    benunits:
+      family: {members: [worker, pensioner, child], would_claim_uc: false, would_claim_child_benefit: true}
+    households:
+      home: {members: [worker, pensioner, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_tax_deduction: 41_314.60
+    council_tax_reduction_applicable_income: 110_165.40
+
+- name: Merton takes no moved Child Benefit charge out with the tax on a partner's trade
+  # As above, and the second partner also has a profit of 5,000. It adds 2,000
+  # at 40%, which para 62 replaces with a notional tax of nil. Without the
+  # first partner's pay the profit would raise the charge, but no charge falls
+  # on the second partner. 157,000 - 41,314.60 - 520 = 115,165.40.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      worker: {age: 55, employment_income: 82_000, employment_income_tax_paid: 22_232, weekly_hours: 25}
+      trader: {age: 55, private_pension_income: 70_000, self_employment_income: 5_000}
+      child: {age: 5}
+    benunits:
+      family: {members: [worker, trader, child], would_claim_uc: false, would_claim_child_benefit: true}
+    households:
+      home: {members: [worker, trader, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_tax_deduction: 41_314.60
+    council_tax_reduction_applicable_income: 115_165.40
+
+- name: Merton keeps a partner's tax whole when a trade moves the Child Benefit charge
+  # The first partner's profit, not the pay, moves the charge. The notional tax
+  # is 20% x 69,430 = 13,886. Para 62(3)(b) charges Class 4 at the main rate
+  # alone, 6% x 37,700 = 2,262. The deduction is 200 + 13,886 + 2,262 + 15,432
+  # = 31,780. 153,000 - 31,780 - 520 = 120,700.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      trader: {age: 55, employment_income: 1_000, employment_income_tax_paid: 200, self_employment_income: 82_000, weekly_hours: 25}
+      pensioner: {age: 55, private_pension_income: 70_000}
+      child: {age: 5}
+    benunits:
+      family: {members: [trader, pensioner, child], would_claim_uc: false, would_claim_child_benefit: true}
+    households:
+      home: {members: [trader, pensioner, child], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_tax_deduction: 31_780
+    council_tax_reduction_applicable_income: 120_700
+
+- name: Kingston gives a pension the higher rate relief on a personal contribution
+  # FA 2004 s. 192(4). The contribution of 2,000 raises the basic rate limit,
+  # so the 2,000 pension above 50,270 of pay bears 20% and not 40%. Class 1 is
+  # 3,016. 52,270 - 7,540 - 400 - 3,016 - half of 2,000 - 260 = 40,054.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    employment_income: 50_270
+    employment_income_tax_paid: 7_540
+    private_pension_income: 2_000
+    personal_pension_contributions: 2_000
+    weekly_hours: 25
+    would_claim_uc: false
+    region: LONDON
+    local_authority: KINGSTON_UPON_THAMES
+  output:
+    council_tax_reduction_tax_deduction: 10_956
+    council_tax_reduction_applicable_income: 40_054
