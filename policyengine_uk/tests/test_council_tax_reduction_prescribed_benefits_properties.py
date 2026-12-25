@@ -206,16 +206,16 @@ COUPLE_WITH_RENT = dict(
     would_claim_pc=False,
 )
 # A further £2,286.96 of IB takes as much off the first person's SDA. IB is
-# taxed, so the couple's income falls and their reduction rises by £20.86.
+# taxed, so the couple's income falls and their reduction rises by £61.94.
 IB_IN_PLACE_OF_SDA = dict(
     ages=[77, 90],
-    state_pensions=[1_722.92, 13_091.51],
-    earnings=[0.0, 0.0],
+    state_pensions=[0.0, 13_091.51],
+    earnings=[3_000.0, 0.0],
     benefits=[
         dict(iidb=577.96, incapacity_benefit=3_378.80, sda=True),
         dict(iidb=0.0, incapacity_benefit=0.0, sda=True),
     ],
-    property_income=1_501.68,
+    property_income=0.0,
     area="MAIDSTONE",
     council_tax=4_000.0,
     savings=0.0,
