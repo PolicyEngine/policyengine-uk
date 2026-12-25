@@ -213,6 +213,10 @@ def test_reducing_the_allowance_does_not_bring_back_a_carer_benefit(year, pensio
         "war_widows_pension": pension,
     }
     simulation = simulate([carer] * 4, year)
+    assert not simulation.calculate("carers_allowance", year).any()
+    # Keep the joint-policy check with the separate war pension change
+    # explicitly switched on. The current Scottish list omits that pension.
+    simulation = simulate([carer] * 4, year, reform=WITH_WAR_PENSION)
     for variable in ("carers_allowance", "carer_support_payment"):
         assert not simulation.calculate(variable, year).any()
 
@@ -466,6 +470,31 @@ def test_scotland_deducts_the_allowance_paid():
     assert list(paid) == pytest.approx(scotland, abs=0.02)
 
 
+WITH_WAR_PENSION = {
+    "gov.social_security_scotland.carer_support_payment.overlapping_benefits": {
+        "2026": ["sda", "war_widows_pension"]
+    }
+}
+
+
+@pytest.mark.parametrize("pension", [188.15 * 10, 314.02 * 15, -1_000, 1_000])
+def test_scottish_carer_without_sda_keeps_main_payment(pension):
+    carer = {
+        "age": 55,
+        "care_hours": 40,
+        "would_claim_carers_allowance": True,
+        "war_widows_pension": pension,
+    }
+    simulation = simulate([carer] * 4, 2026)
+    i = REGIONS.index("SCOTLAND")
+    assert simulation.calculate("carer_support_payment", 2026)[i] == pytest.approx(
+        86.45 * 52, abs=0.01
+    )
+    assert simulation.calculate("scottish_carer_supplement", 2026)[i] == pytest.approx(
+        11.70 * 52, abs=0.01
+    )
+
+
 def test_a_war_widows_pension_comes_off_carer_support_payment():
     # Reg. 16(3)(g): £4,495.40 - £1,000.
     carer = {
@@ -474,7 +503,7 @@ def test_a_war_widows_pension_comes_off_carer_support_payment():
         "would_claim_carers_allowance": True,
         "war_widows_pension": 1_000,
     }
-    simulation = simulate([carer] * 4, 2026)
+    simulation = simulate([carer] * 4, 2026, reform=WITH_WAR_PENSION)
     paid = simulation.calculate("carer_support_payment", 2026)
     assert paid[REGIONS.index("SCOTLAND")] == pytest.approx(3_495.40, abs=0.01)
 
