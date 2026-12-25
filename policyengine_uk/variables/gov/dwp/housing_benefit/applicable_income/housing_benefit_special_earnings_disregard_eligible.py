@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.partly_entered_inputs import switched_off
+from policyengine_uk.utils.partly_entered_inputs import (
+    entered_or_worked_out,
+    switched_off,
+)
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.household.income.benefits_premiums import hb_premium_for
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
@@ -74,18 +77,33 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # (see benefits_premiums).
         covered = _working_age_hospital_scope(benunit, period, parameters)
         shared = benunit("severe_disability_premium", period)
-        working = (benunit("disability_premium", period) > 0) | (shared > 0)
+        before = entered_or_worked_out(
+            benunit,
+            "housing_benefit_severe_disability_premium_before_hospital_rules",
+            period,
+        )
+        disability = benunit("disability_premium", period) > 0
+        working = disability | (where(covered, before, shared) > 0)
         if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
             name = "working_age_benefits_premiums"
             total = benunit(name, period)
             # Use the same replacement as the applicable amount, including
             # any hospital entitlement that survives a fixed schedule total.
             premium = hb_premium_for(benunit, period, parameters, name, total)
-            working = working | (covered & (premium > 0))
-            if is_supplied_input(benunit, name, period, total) or switched_off(
-                benunit, name, period
-            ):
-                working = working & (benunit("benefits_premiums", period) > 0)
+            final = benunit("benefits_premiums", period)
+            fixed_schedule = is_supplied_input(
+                benunit, name, period, total
+            ) or switched_off(benunit, name, period)
+            fixed_final = is_supplied_input(
+                benunit, "benefits_premiums", period, final
+            ) or switched_off(benunit, "benefits_premiums", period)
+            if fixed_schedule or fixed_final:
+                # A fixed total cannot acquire a qualifying component solely
+                # because a resident is excluded from the premium test.
+                effective = where(covered, premium, shared)
+                working = (final > 0) & (disability | (effective > 0))
+            else:
+                working = working | (covered & (premium > 0))
         # Carers can reduce that premium to nil and leave the shared one. The
         # shared premium still counts here, as it did before: such a couple
         # receive a qualifying benefit, which usually gives the disability

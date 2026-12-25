@@ -486,8 +486,8 @@ def test_former_partner_paying_for_their_previous_shared_home(country, host):
 
 
 @pytest.mark.parametrize("neutralised", [False, True])
-def test_zero_premium_total_keeps_the_ordinary_earnings_disregard(neutralised):
-    name = "working_age_benefits_premiums"
+@pytest.mark.parametrize("name", ["working_age_benefits_premiums", "benefits_premiums"])
+def test_zero_premium_total_keeps_the_ordinary_earnings_disregard(neutralised, name):
     home = host_home(
         LODGER,
         host=dict(age=40, pip_dl_category="STANDARD"),
