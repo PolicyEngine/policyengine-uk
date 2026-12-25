@@ -39,6 +39,7 @@ import pandas as pd
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import period as as_period
 from policyengine_core.simulations.current_law_values import (
     export_current_law_values,
 )
@@ -57,6 +58,7 @@ from policyengine_uk.tests.test_uc_tax_free_childcare_choice import (
 from policyengine_uk.tests.test_uc_tax_free_childcare_choice import (
     situation as childcare_situation,
 )
+from policyengine_uk.utils.entered_fractions import entered_in_fractions
 from policyengine_uk.utils.household_subset import (
     TAKEN_FROM_WHOLE_POPULATION,
     WHOLE_POPULATION,
@@ -323,6 +325,19 @@ def test_a_subset_keeps_households_places_in_the_whole_population(variable, copi
     whole = np.asarray(simulation.calculate(variable, 2026))
     assert len(np.unique(whole[people])) > 1
     assert np.array_equal(in_subset, np.tile(whole[people], copies))
+
+
+def test_the_copies_keep_which_entries_lost_a_fraction_of_a_penny():
+    # float32 holds £20,000.001 as £20,000, and the simulation marks the entry
+    # (utils.entered_fractions).
+    simulation = Simulation(situation=situation([COUPLE, EMPLOYED], 2026))
+    name, year = "employment_income_before_lsr", as_period(2026)
+    simulation.set_input(name, 2026, np.array([20_000.001, 6_000.0, 30_000.0]))
+    in_the_couple = np.array([True, True, False])
+    with household_subset(simulation, "test", in_the_couple, copies=2) as subset:
+        person = subset.simulation.populations["person"]
+        lost = entered_in_fractions(person, name, year)
+    assert lost.tolist() == [True, False, True, False]
 
 
 def test_the_copies_values_keep_their_masks():
