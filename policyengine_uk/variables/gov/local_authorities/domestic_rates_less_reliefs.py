@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.universal_credit_rate_relief_above_report import (
+    reported_rates_support,
+)
 
 
 class domestic_rates_less_reliefs(Variable):
@@ -42,7 +45,7 @@ class domestic_rates_less_reliefs(Variable):
         )
         # Reliefs and reported support together never exceed the bill.
         # Keep the pre-abolition bill available under the switch.
-        reported = household("council_tax_reduction", period) + add(
+        reported = reported_rates_support(household, period) + add(
             household, period, ["domestic_rates_support_removed"]
         )
         unsupported = max_(bill - reported, 0)

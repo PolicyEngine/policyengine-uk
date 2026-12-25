@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.universal_credit_rate_relief_above_report import (
+    reported_rates_support,
+)
 
 
 class lone_pensioner_allowance(Variable):
@@ -46,7 +49,7 @@ class lone_pensioner_allowance(Variable):
             - household("domestic_rates_disabled_persons_allowance", period)
             - household("housing_benefit_rate_rebate", period)
             - add(household, period, ["universal_credit_rate_relief_above_report"])
-            - household("council_tax_reduction", period)
+            - reported_rates_support(household, period)
             - add(household, period, ["domestic_rates_support_removed"]),
             0,
         )

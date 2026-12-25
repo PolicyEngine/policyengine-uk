@@ -522,3 +522,34 @@ def test_rate_rebate_only_excludes_its_own_family():
     np.testing.assert_array_equal(
         sim.calculate("universal_credit_rate_relief", 2025), [0, 600]
     )
+
+
+@pytest.mark.parametrize("bill,left", [(1_200, 1_200), (0.01, 0.01)])
+def test_negative_report_cannot_create_relief(bill, left):
+    inputs = on_universal_credit(
+        2025, [dict(ages=[35], uc=False, reported=-50, bill=bill)]
+    )
+    sim = Simulation(situation=inputs)
+    assert sim.calculate("domestic_rates_less_reliefs", 2025)[0] == pytest.approx(left)
+
+
+def test_negative_report_cannot_increase_allowances():
+    inputs = on_universal_credit(
+        2025, [dict(ages=[75], reported=-50), dict(ages=[35], reported=-50)]
+    )
+    sim = Simulation(situation=inputs)
+    assert sim.calculate("lone_pensioner_allowance", 2025)[0] == 240
+    assert sim.calculate("universal_credit_rate_relief_above_report", 2025)[1] == 1_200
+
+
+def test_negative_report_cannot_offset_another_familys_support():
+    inputs = on_universal_credit(
+        2025, [dict(ages=[35], reported=-50), dict(ages=[45], uc=False, reported=900)]
+    )
+    home = inputs["households"]["h0"]
+    home["members"] = home["members"] + inputs["households"].pop("h1")["members"]
+    for family in inputs["benunits"].values():
+        family["share_of_domestic_rates"] = {2025: 0.5}
+    # Only £300 of the £1,200 bill is unsupported.
+    sim = Simulation(situation=inputs)
+    assert sim.calculate("domestic_rates_less_reliefs", 2025)[0] == 900
