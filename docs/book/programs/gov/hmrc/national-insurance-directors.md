@@ -102,8 +102,19 @@ the pay with the earnings limits
 2008][esa96]). For a person with this input set to `True`, it takes them off at
 the director rates above, in both years. Universal Credit takes off the
 employee contributions the model works out, so it follows the director rates
-too. The Universal Credit minimum income floor does not: it is worked out on
-assumed earnings, not on the director's own pay, so it keeps the ordinary rates.
+too. So do Housing Benefit, Income Support, Pension Credit, council tax
+reduction, Carer's Allowance and Carer Support Payment. A director's smaller
+contributions leave more pay to count, which can lower these awards. Income-related
+ESA, Carer's Allowance and Carer Support Payment stop altogether once earnings
+pass a limit.
+
+The Universal Credit minimum income floor is worked out on assumed earnings, not
+on the director's own pay, and this input does not change it. By default it takes
+off what a self-employed person would pay on those earnings, Class 2 and Class 4.
+With the parameter
+`gov.dwp.universal_credit.means_test.minimum_income_floor.self_employed_national_insurance`
+set to `false`, it takes off Class 1 at the ordinary employee rates, for a
+director too.
 
 ## Employer NI in 2022–23
 
@@ -112,6 +123,13 @@ Schedule paragraph 5, sets 14.53% for directors for the whole year, above the
 £9,100 threshold. On £30,000 of pay the employer owes
 (£30,000 − £9,100) × 14.53% = £3,036.77. The measures of employer cost and of
 NI on salary sacrifice above the cap use the same rate.
+
+Where a reform changes employer NI, the model by default changes pay so that the
+employer's cost [stays the same][incidence]. That applies to a person only if the
+reform changes the rate, the threshold or the pension exemption of the employer
+charge on that person. A reform of the ordinary rate in 2022–23 leaves a
+director's pay alone, and a reform of the director rate leaves other employees'
+pay alone, whoever else is in the simulation.
 
 ## Why this differs from the ordinary route
 
@@ -134,10 +152,14 @@ The director parameters store annual thresholds, with raw dates starting
 parameter, true only for that tax year, mapping to model years `2022` and
 `2023` under that same fiscal convention. Director law continues after
 2023–24, at the same rates as for other employees. If a rate changes during a
-later year, that year needs its own schedule here. A reform of the ordinary
-employee rates or thresholds in 2022–23 or 2023–24, or of the ordinary employer
-rate in 2022–23, does not reach a person with this input set to `True`. Change
-the director parameters as well. Broader fiscal-year representation remains
+later year, that year needs its own schedule here. For a person with this input
+set to `True`, a reform of the ordinary employee rates or thresholds in 2022–23
+or 2023–24 does not change their own Class 1 contributions, and a reform of the
+ordinary employer rate in 2022–23 does not change their employer's. Change the
+director parameters as well. The employer threshold is shared, so a reform of it
+reaches both. Other calculations that read the ordinary rates, such as the
+minimum income floor option above, still follow a reform of them. Broader
+fiscal-year representation remains
 separate work under
 [#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807).
 
@@ -176,6 +198,7 @@ encoded policy-parity claim.
 
 [rates]: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2022-to-2023
 [directors]: https://www.gov.uk/employee-directors
+[incidence]: ../../../assumptions/employer-ni-incidence.md
 [reg8]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/8
 [reg11]: https://www.legislation.gov.uk/uksi/2001/1004/regulation/11/2020-04-06
 [repeal]: https://www.legislation.gov.uk/ukpga/2022/43/schedule/paragraph/5
