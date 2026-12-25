@@ -218,9 +218,9 @@ def test_a_reform_to_the_element_leaves_the_holder_alone():
     assert all(holders(result) == ["second"] for result in results)
 
 
-def test_a_household_head_counts_where_no_family_head_is_named():
-    # Two on £9,000, where only the apprentice earns enough on their own. The
-    # other heads the household, so holds the element, and childcare follows.
+def test_only_the_apprentice_meets_the_threshold_on_equal_pay():
+    # Both earn £9,000. Only the apprentice earns enough independently,
+    # so the other needs the element for childcare.
     pay = {"employment_income_before_lsr": 9_000}
     people = family(
         {
@@ -439,3 +439,12 @@ def test_apprentice_family_head_earns_enough_without_allowance():
         assert holders(result) == ["second"]
         assert result[HOURS] == pytest.approx(AGED_3, abs=0.02)
         assert result["universal_credit"] == pytest.approx(19_491.40, abs=0.02)
+
+
+@pytest.mark.parametrize("head", ["first", "second"])
+def test_household_head_breaks_an_otherwise_exact_tie(head):
+    people = family({}, {})
+    for name, member in people.items():
+        member["is_household_head"] = name == head
+    for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
+        assert holders(result) == [head]
