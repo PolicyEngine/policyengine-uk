@@ -1354,6 +1354,12 @@ budget_terms:
     kind: reform_measure
     notes: A hypothetical benefit, zero unless a reform sets its amount.
 
+  - variable: northern_ireland_benefit_cap_payment
+    name: Northern Ireland benefit cap payment
+    budget: benefit
+    kind: programme
+    notes: Welfare Supplementary Payment equal to the benefit cap's reduction, for families with children. Not yet in the coverage list.
+
   - variable: scottish_benefit_cap_mitigation
     name: Scottish benefit cap mitigation
     budget: benefit
@@ -1472,3 +1478,4 @@ budget_order:
     - education_maintenance_allowance
     - armed_forces_independence_payment
     - northern_ireland_energy_payment
+    - northern_ireland_benefit_cap_payment
