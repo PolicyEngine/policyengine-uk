@@ -12,4 +12,5 @@ class is_apprentice(Variable):
         "is_in_first_year_of_apprenticeship."
     )
     definition_period = YEAR
+    current_law_read = True
     default_value = False
