@@ -9,6 +9,7 @@ import pytest
 from policyengine_core import periods
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
+from policyengine_uk.utils.scenario import Scenario
 from policyengine_uk.utils.shared_calculations import SharedCalculations
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
@@ -388,11 +389,46 @@ def delete_savings_interest_on_holder(sim):
     sim.get_holder("savings_interest_income").delete_arrays()
 
 
-def double_basic_rate(sim):
+def edit_basic_rate(sim):
     sim.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.uk[0].rate.update(
         start=periods.instant("2020-01-01"), value=0.4
     )
+
+
+def edit_basic_rate_and_drop_values(sim):
+    edit_basic_rate(sim)
     sim.drop_computed_arrays()
+
+
+def edit_basic_rate_and_reset(sim):
+    edit_basic_rate(sim)
+    sim.reset_calculations()
+
+
+def edit_basic_rate_and_delete_the_tax(sim):
+    edit_basic_rate(sim)
+    sim.delete_arrays(PRE_CHARGE_TAX)
+
+
+def reform_basic_rate(sim):
+    sim.apply_reform(
+        {"gov.hmrc.income_tax.rates.uk[0].rate": {"2020-01-01.2040-12-31": 0.4}}
+    )
+
+
+def without_savings_interest():
+    situation = means_tested_claims()
+    situation["people"]["pensioner"]["savings_interest_income"][CLAIM_YEAR] = 0
+    return situation
+
+
+def rebuild_from_situation(sim):
+    sim.build_from_situation(without_savings_interest())
+
+
+def rebuild_from_populations(sim):
+    other = Simulation(situation=without_savings_interest())
+    sim.build_from_populations(other.populations)
 
 
 @pytest.mark.parametrize(
@@ -402,7 +438,12 @@ def double_basic_rate(sim):
         set_pension_on_holder,
         delete_savings_interest,
         delete_savings_interest_on_holder,
-        double_basic_rate,
+        edit_basic_rate_and_drop_values,
+        edit_basic_rate_and_reset,
+        edit_basic_rate_and_delete_the_tax,
+        reform_basic_rate,
+        rebuild_from_situation,
+        rebuild_from_populations,
     ],
 )
 def test_a_changed_simulation_calculates_the_tax_again(change):
@@ -414,6 +455,26 @@ def test_a_changed_simulation_calculates_the_tax_again(change):
     change(changed)
     assert not np.array_equal(before, after)
     np.testing.assert_array_equal(after, tax_without_earnings(changed))
+
+
+def test_a_modifier_that_calculates_before_its_change_leaves_no_old_tax():
+    def change(sim):
+        sim.tax_benefit_system.neutralize_variable("savings_interest_income")
+
+    def calculate_then_change(sim):
+        assert tax_without_earnings(sim).any()
+        change(sim)
+
+    after, expected = (
+        tax_without_earnings(
+            Simulation(
+                situation=means_tested_claims(),
+                scenario=Scenario(simulation_modifier=modifier),
+            )
+        )
+        for modifier in (calculate_then_change, change)
+    )
+    np.testing.assert_array_equal(after, expected)
 
 
 @pytest.mark.parametrize(
@@ -475,6 +536,25 @@ def test_an_edit_to_a_result_does_not_reach_the_next_caller():
     assert expected.any()
     result[:] = 0
     np.testing.assert_array_equal(tax_without_earnings(sim), expected)
+
+
+def test_a_function_can_return_several_results():
+    sim = Simulation(situation=means_tested_claims())
+    inputs = {variable: np.zeros(5) for variable in ALL_EARNINGS}
+
+    def tax_and_age(person, period):
+        return {"tax": person(PRE_CHARGE_TAX, period)}, person("age", period)
+
+    def ask():
+        return person_variable_with_inputs(
+            sim, periods.period(CLAIM_YEAR), inputs, tax_and_age
+        )
+
+    amounts, ages = ask()
+    expected = amounts["tax"].copy()
+    assert expected.any() and ages.any()
+    amounts["tax"][:] = 0
+    np.testing.assert_array_equal(ask()[0]["tax"], expected)
 
 
 def test_a_callers_branch_of_the_same_name_stays():
