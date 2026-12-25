@@ -13,7 +13,6 @@ from policyengine_uk.data import (
 )
 from policyengine_uk.data.economic_assumptions import (
     ASSESSED_AWARD_FACTS,
-    JSA_REPORT_KEPT,
     YEAR_SPECIFIC_INPUTS,
     apply_uprating,
     extend_single_year_dataset,
@@ -642,20 +641,17 @@ def test_own_reports_stay_after_a_second_reset():
             year(2027, {}),
         ]
     )
-    # The first reset grows 2027's report. The second can't tell it from one that
-    # someone entered, so it keeps the amount.
-    for marked in (False, True):
+    # Each reset grows 2027's report again.
+    for _ in range(2):
         dataset.reset_uprating()
         dataset = apply_uprating(dataset, parameters)
         assert dataset[2026].person[JSA_REPORT].tolist() == [955.50]
-        assert dataset[2027].person[JSA_REPORT_KEPT].tolist() == [marked]
         assert dataset[2027].person[JSA_REPORT].item() == pytest.approx(
             955.50 * _cpi_growth(2027), abs=0.01
         )
 
-    # A projection from 2026 grows the report, and marks 2026 alone.
+    # A projection from 2026 grows the report.
     projected = extend_single_year_dataset(dataset[2026], parameters, end_year=2027)
-    assert JSA_REPORT_KEPT not in projected[2027].person
     assert projected[2027].person[JSA_REPORT].item() == pytest.approx(
         955.50 * _cpi_growth(2027), abs=0.01
     )
@@ -788,3 +784,225 @@ def test_a_fact_entered_for_everyone_in_a_situation_reaches_each_person():
     assert simulation.calculate("jsa_contrib", 2026).tolist() == pytest.approx(
         [955.50, 0], abs=0.01
     )
+
+
+def _switched_in_2026(origin, path, first_switch=False):
+    """£600 for 2025 only, and later years that a reset, a projection or the
+    Core loader filled. The switch is on in 2026 and off in 2027."""
+    first = _with_person_facts(
+        _observation(2025, JSA_WEEKS, 0),
+        {**JSA_FACTS, JSA_SWITCH: first_switch, JSA_REPORT: 600.0},
+    )
+    later = {2026: not first_switch, 2027: False}
+    if origin == "core":
+        switches = {(JSA_SWITCH, year): [on] for year, on in later.items()}
+        return Simulation(dataset=_core_file(path / "c.h5", first, switches)).dataset
+    if origin == "projection":
+        dataset = extend_single_year_dataset(first, parameters, end_year=2027)
+        for year, on in later.items():
+            dataset[year].person[JSA_SWITCH] = on
+        return dataset
+    years = [
+        _with_person_facts(_observation(year, JSA_WEEKS), {JSA_SWITCH: on})
+        for year, on in later.items()
+    ]
+    dataset = UKMultiYearDataset(datasets=[first, *years])
+    dataset.reset_uprating()
+    return apply_uprating(dataset, parameters)
+
+
+def _set_growth(monkeypatch, growth):
+    monkeypatch.setattr(economic_assumptions, "growth_rate", lambda *_, **__: growth)
+
+
+ORIGINS = ["reset", "projection", "core"]
+
+
+@pytest.mark.parametrize("origin", ORIGINS)
+@pytest.mark.parametrize("typed", [False, True], ids=["left", "typed-again"])
+@pytest.mark.parametrize(
+    "change, award",
+    [
+        # £600 grown by CPI in 2026 and 2027 is £639.82.
+        ("nothing", 639.82),
+        # £700 in its place is £746.45, and a report of nothing stays nothing.
+        (700.0, 746.45),
+        (0.0, 0.0),
+        # £600 x 1.5 x 1.5, and £600 x 0.5 x 0.5.
+        ("50% growth", 1_350.0),
+        ("prices halve", 150.0),
+        ("two resets", 639.82),
+    ],
+)
+def test_a_reset_projects_again_what_a_projection_wrote(
+    monkeypatch, tmp_path, origin, typed, change, award
+):
+    dataset = _switched_in_2026(origin, tmp_path)
+    if typed:
+        # Someone who types in the projected amount gets the same figure.
+        for year in (2026, 2027):
+            amount = dataset[year].person[JSA_REPORT].item()
+            dataset[year].person[JSA_REPORT] = [amount]
+    if isinstance(change, float):
+        dataset[2025].person[JSA_REPORT] = change
+    elif change == "50% growth":
+        _set_growth(monkeypatch, 0.5)
+    elif change == "prices halve":
+        _set_growth(monkeypatch, -0.5)
+    for _ in range(2 if change == "two resets" else 1):
+        dataset.reset_uprating()
+    dataset = apply_uprating(dataset, parameters)
+
+    assert Simulation(dataset=dataset).calculate(
+        "jsa_contrib", 2027
+    ).item() == pytest.approx(award, abs=0.01)
+
+
+@pytest.mark.parametrize("origin", ORIGINS)
+def test_a_report_corrected_to_nothing_pays_nothing_in_later_years(origin, tmp_path):
+    # The switch is on in 2025 and off after that.
+    dataset = _switched_in_2026(origin, tmp_path, first_switch=True)
+    dataset[2025].person[JSA_REPORT] = 0.0
+    dataset.reset_uprating()
+    simulation = Simulation(dataset=apply_uprating(dataset, parameters))
+    for year in (2025, 2026, 2027):
+        assert simulation.calculate("jsa_contrib", year).item() == 0
+
+
+@pytest.mark.parametrize("origin", ["reset", "projection"])
+@pytest.mark.parametrize("seed", range(4))
+def test_drawn_datasets_keep_what_was_entered_and_project_the_rest(origin, seed):
+    # The expected reports are worked out here from what each person entered.
+    rng = np.random.default_rng(seed)
+    people, years = 60, list(range(2025, 2030))
+    ids = rng.permutation(people) + 1
+
+    def draw_reports():
+        return np.where(rng.random(people) < 0.3, 0, rng.integers(1, 5_000, people))
+
+    def table(year, **columns):
+        return UKSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": ids,
+                    "person_benunit_id": ids,
+                    "person_household_id": ids,
+                    **columns,
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": ids}),
+            household=pd.DataFrame(
+                {
+                    "household_id": ids,
+                    "household_weight": 1.0,
+                    "region": "LONDON",
+                    "tenure_type": "OWNED_OUTRIGHT",
+                    "rent": 0.0,
+                    "council_tax": 0.0,
+                }
+            ),
+            fiscal_year=year,
+        )
+
+    first = draw_reports().astype(float)
+    switches = {year: rng.random(people) < 0.25 for year in years}
+    source = table(2025, **{JSA_REPORT: first, JSA_SWITCH: switches[2025]})
+    if origin == "projection":
+        dataset = extend_single_year_dataset(source, parameters, end_year=2029)
+        for year in years[1:]:
+            dataset[year].person[JSA_SWITCH] = switches[year]
+    else:
+        later = [table(year, **{JSA_SWITCH: switches[year]}) for year in years[1:]]
+        dataset = UKMultiYearDataset(datasets=[source, *later])
+        dataset.reset_uprating()
+        dataset = apply_uprating(dataset, parameters)
+
+    entered = {}
+    for resets in (1, 2):
+        # Correct some first-year reports, and enter some later ones.
+        first = np.where(rng.random(people) < 0.3, draw_reports(), first)
+        dataset[2025].person[JSA_REPORT] = first
+        for year in years[1:]:
+            values = dataset[year].person[JSA_REPORT].to_numpy(copy=True)
+            now = rng.random(people) < 0.15
+            values[now] = draw_reports()[now] + 0.25
+            dataset[year].person[JSA_REPORT] = values
+            was, old = entered.get(year, (np.zeros(people, bool), values))
+            entered[year] = was | now, np.where(now, values, old)
+        for _ in range(resets):
+            dataset.reset_uprating()
+        dataset = apply_uprating(dataset, parameters)
+
+        expected, used = first, switches[2025]
+        for year in years[1:]:
+            used = used | switches[year]
+            typed, amounts = entered[year]
+            own = used & typed
+            expected = np.where(own, amounts, expected * _cpi_growth(year))
+            # An entry made before the person used an assessed award is dropped.
+            entered[year] = own, amounts
+            stored = dataset[year].person[JSA_REPORT].to_numpy()
+            np.testing.assert_allclose(stored, expected, rtol=1e-5, atol=0.01)
+
+
+def test_a_saved_dataset_has_only_its_own_columns_and_the_same_results(tmp_path):
+    first = _two_people(**{JSA_SWITCH: [True, False], JSA_REPORT: [600.0, 700.0]})
+    second = _two_people(**{JSA_SWITCH: False, JSA_REPORT: [955.50, 20.0]})
+    second.time_period = "2026"
+    third = _two_people(**{JSA_SWITCH: False})
+    third.time_period = "2027"
+    dataset = UKMultiYearDataset(datasets=[first, second, third])
+    dataset.reset_uprating()
+    dataset = apply_uprating(dataset, parameters)
+    dataset.save(str(tmp_path / "years.h5"))
+    dataset[2026].save(str(tmp_path / "year.h5"))
+    dataset[2027].person.to_csv(tmp_path / "year.csv", index=False)
+
+    given = set(first.person.columns)
+    loaded = UKMultiYearDataset(str(tmp_path / "years.h5"))
+    for year in (2025, 2026, 2027):
+        assert set(loaded[year].person.columns) == given
+        assert not loaded[year].person.attrs
+    assert set(pd.read_csv(tmp_path / "year.csv").columns) == given
+    assert set(UKSingleYearDataset(str(tmp_path / "year.h5")).person.columns) == given
+    for file in ("years.h5", "year.h5", "year.csv"):
+        assert b"projected" not in (tmp_path / file).read_bytes().replace(
+            b"savings_income_projection", b""
+        )
+
+    def awards(data):
+        simulation = Simulation(dataset=data)
+        return [simulation.calculate("jsa_contrib", y).tolist() for y in loaded.years]
+
+    before = awards(dataset)
+    assert before[1] == pytest.approx([955.50, 700 * _cpi_growth(2026)], abs=0.01)
+    assert awards(loaded) == before
+    # Nothing has changed, so a reset gives both the same figures again.
+    for data in (dataset, loaded):
+        data.reset_uprating()
+        for left, right in zip(awards(apply_uprating(data, parameters)), before):
+            assert left == pytest.approx(right, abs=0.01)
+
+
+def test_a_loaded_dataset_keeps_projected_reports_and_warns(tmp_path):
+    # A limit: a file doesn't say which reports a projection wrote. £600 for 2025
+    # becomes £700. The dataset in memory projects it to 2027, £746.45. The one
+    # from the file keeps the £639.82 that £600 had grown to.
+    dataset = _switched_in_2026("reset", tmp_path)
+    dataset.save(str(tmp_path / "years.h5"))
+    loaded = UKMultiYearDataset(str(tmp_path / "years.h5"))
+
+    def award(data):
+        data[2025].person[JSA_REPORT] = 700.0
+        data.reset_uprating()
+        simulation = Simulation(dataset=apply_uprating(data, parameters))
+        return simulation.calculate("jsa_contrib", 2027).item()
+
+    assert award(dataset) == pytest.approx(746.45, abs=0.01)
+    # Without the later years' column the loaded one projects again too.
+    cleared = loaded.copy()
+    for year in (2026, 2027):
+        del cleared[year].person[JSA_REPORT]
+    assert award(cleared) == pytest.approx(746.45, abs=0.01)
+    with pytest.warns(UserWarning, match="doesn't say whether someone entered"):
+        assert award(loaded) == pytest.approx(639.82, abs=0.01)

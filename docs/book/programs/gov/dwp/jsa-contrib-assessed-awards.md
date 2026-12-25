@@ -86,12 +86,20 @@ reported awards. Otherwise the year's assessment inputs are dropped with the
 rest of its records, and a count above zero is refused. A new household or
 benefit unit ID is enough to cause this, even if the person is the same.
 
-A reset can't tell a report that you entered from one that an earlier reset or
-projection wrote. From the first year that someone's assessed mode is on, it
-keeps both as they stand and doesn't grow them again. Before you reset the same
-dataset a second time after changing an earlier year's report or the growth
-rates, or without uprating it in between, delete the `jsa_contrib_reported`
-column from each later year that should be projected again.
+A report that a reset or a projection wrote is projected again at the next
+reset, so a change to an earlier year's report or to the growth rates reaches
+the later years after one reset. Only a report that differs from the projected
+one counts as entered.
+
+A saved file doesn't say which reports were projected. After you load one, a
+reset therefore keeps every stored report from the first year that someone's
+assessed mode is on, and gives a warning. If you then change an earlier year's
+report or the growth rates, one reset is already enough to leave the old
+projection in place. Uprating a loaded dataset without a reset does the
+opposite: it projects every report again, entered ones included. So before you
+reset a loaded dataset, delete the `jsa_contrib_reported` column from each later
+year that should be projected again, and enter people's own later reports after
+the last uprating.
 
 A policyengine-core dataset file with several years also keeps each year's
 weeks, other assessment inputs and such reports, matched by person ID. The

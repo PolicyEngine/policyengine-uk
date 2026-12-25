@@ -22,6 +22,7 @@ from policyengine_uk.data.entity_contract import UKDatasetContractError, align_y
 
 import copy
 import hashlib
+import warnings
 from types import MappingProxyType
 
 import yaml
@@ -274,13 +275,14 @@ ASSESSED_AWARD_FACTS = frozenset(
 # The JSA switch chooses between the assessed award and the report. Once someone
 # has used an assessed award, growing the first year's report could invent an
 # award or lose one when they go back to reports. So where a dataset is reset or
-# loaded from a Core file, their own later reports are kept. This true/false
-# column of the person table marks them, and uprating leaves those amounts
-# alone. It is not a variable of the model, and a dataset without such people
-# doesn't have it.
+# loaded from a Core file, their own later reports are kept. A mark on the
+# year's person table says which reports a projection wrote, so that a later
+# reset projects those again and uprating leaves the others alone. The mark is
+# in the table's ``attrs``, not in a column: pandas copies it with the table,
+# and neither a saved dataset nor a simulation ever sees it.
 JSA_ASSESSED_SWITCH = "jsa_contrib_use_assessed_award"
 JSA_REPORT = "jsa_contrib_reported"
-JSA_REPORT_KEPT = "jsa_contrib_reported_kept"
+_PROJECTED_JSA_REPORTS = "_projected_jsa_reports"
 
 
 def stored_total_uprating(tax_benefit_system, name: str) -> str | None:
@@ -438,9 +440,9 @@ def extend_single_year_dataset(
         # inputs that belong exclusively to that year.
         if year > start_year:
             for table in next_year.tables:
-                for name in YEAR_SPECIFIC_INPUTS.union(
-                    SPLIT_INPUTS, {JSA_REPORT_KEPT}
-                ).intersection(table.columns):
+                for name in YEAR_SPECIFIC_INPUTS.union(SPLIT_INPUTS).intersection(
+                    table.columns
+                ):
                     del table[name]
         datasets.append(next_year)
     multi_year_dataset = UKMultiYearDataset(datasets=datasets)
@@ -694,8 +696,9 @@ def apply_single_year_uprating(
         for variable in variables:
             if variable in YEAR_SPECIFIC_INPUTS:
                 continue
-            if variable == JSA_REPORT and JSA_REPORT_KEPT in current_year.person:
-                _grow_jsa_report(current_year, previous_year, index_rel_change)
+            if variable == JSA_REPORT:
+                if JSA_REPORT in current_year.person:
+                    _grow_jsa_report(current_year, previous_year, index_rel_change)
                 continue
             for table_name, df in zip(current_year.table_names, current_year.tables):
                 if variable in df.columns:
@@ -1298,19 +1301,75 @@ def own_jsa_reports(switches: dict, given: dict) -> dict:
     return own
 
 
+class _ProjectedJSAReports:
+    """The reports that a projection wrote in one year, by person ID.
+
+    ``amounts`` has no number (NaN) for someone whose report is their own.
+    """
+
+    def __init__(self, year: str, amounts: pd.Series):
+        self.year = year
+        self.amounts = amounts
+
+    def __deepcopy__(self, memo):
+        # pandas deep-copies attrs with every table. A mark never changes.
+        return self
+
+
+def _projected_jsa_reports(current: UKSingleYearDataset) -> pd.Series | None:
+    """Each row's amount as a projection wrote it, or None without a mark."""
+    person = current._person
+    mark = person.attrs.get(_PROJECTED_JSA_REPORTS)
+    # A table can be copied to another year, with the mark of its own year.
+    if mark is None or mark.year != str(current.time_period):
+        return None
+    return mark.amounts.reindex(person["person_id"]).set_axis(person.index)
+
+
+def _mark_projected_jsa_reports(current: UKSingleYearDataset, own=None) -> None:
+    """Mark the year's stored reports as projected, except people's ``own``."""
+    person = current._person
+    person.attrs.pop(_PROJECTED_JSA_REPORTS, None)
+    if JSA_REPORT not in person or "person_id" not in person:
+        return
+    ids = pd.Index(person["person_id"])
+    if not ids.is_unique:
+        return
+    amounts = pd.Series(person[JSA_REPORT].to_numpy(copy=True), index=ids)
+    if own is not None:
+        amounts = amounts.mask(np.asarray(own, dtype=bool))
+    person.attrs[_PROJECTED_JSA_REPORTS] = _ProjectedJSAReports(
+        str(current.time_period), amounts
+    )
+
+
+def _own_jsa_reports_marked(current: UKSingleYearDataset) -> np.ndarray | None:
+    """Whose report the last reset or Core load kept, or None if nobody's."""
+    projected = _projected_jsa_reports(current)
+    own = None if projected is None else projected.isna().to_numpy()
+    return own if own is not None and own.any() else None
+
+
 def _grow_jsa_report(
-    current_year: UKSingleYearDataset, previous_year: UKSingleYearDataset, growth
+    current_year: UKSingleYearDataset,
+    previous_year: UKSingleYearDataset,
+    growth: float,
 ) -> None:
     """Grow the report from the year before, except where it is the year's own."""
     person = current_year.person
-    if JSA_REPORT in previous_year.person:
-        grown = previous_year.person[JSA_REPORT] * (1 + growth)
-        grown = grown.reindex(person.index)
+    own = _own_jsa_reports_marked(current_year)
+    if own is not None and JSA_REPORT not in previous_year.person:
+        # Only the later year has reports, so nobody has one to grow.
+        previous = pd.Series(0.0, index=person.index)
     else:
-        grown = pd.Series(0.0, index=person.index)
-    kept = person[JSA_REPORT_KEPT].astype(bool)
-    # In the grown amounts' own precision, so nobody else's amount moves.
-    person[JSA_REPORT] = grown.where(~kept, person[JSA_REPORT].astype(grown.dtype))
+        previous = previous_year.person[JSA_REPORT]
+    grown = previous * (1 + growth)
+    if own is not None:
+        # In the grown amounts' own precision, so nobody else's amount moves.
+        grown = grown.reindex(person.index)
+        grown = grown.where(~own, person[JSA_REPORT].astype(grown.dtype))
+    person[JSA_REPORT] = grown
+    _mark_projected_jsa_reports(current_year, own)
 
 
 def keep_own_jsa_reports(
@@ -1328,10 +1387,9 @@ def keep_own_jsa_reports(
     )
     years = sorted(dataset.years)
     for previous, year in zip(years, years[1:]):
-        person = dataset[year].person
-        person[JSA_REPORT_KEPT] = own.get(year, False)
         if year in own:
-            person[JSA_REPORT] = reports[year]
+            dataset[year].person[JSA_REPORT] = reports[year]
+        _mark_projected_jsa_reports(dataset[year], own.get(year))
         growth = growth_rate(
             parameters,
             index_name,
@@ -1341,33 +1399,55 @@ def keep_own_jsa_reports(
         _grow_jsa_report(dataset[year], dataset[previous], growth)
 
 
-def _reset_own_jsa_reports(first_year: int, base, aligned: dict, resets: dict) -> None:
-    """Keep the reports of people who use an assessed award when a dataset is reset."""
+def _reset_jsa_reports(first_year: int, base, aligned: dict, resets: dict) -> None:
+    """Project the reports from the first year when a dataset is reset, except
+    the own reports of people who use an assessed award."""
     people = {year: aligned[year].person for year in aligned if year in resets}
     switches = {
         year: person[JSA_ASSESSED_SWITCH]
         for year, person in [(first_year, base.person), *people.items()]
         if JSA_ASSESSED_SWITCH in person
     }
-    # Every stored report counts, whatever an earlier reset marked: someone can
-    # have entered one since.
-    given = {
-        year: np.ones(len(person), dtype=bool)
-        for year, person in people.items()
-        if JSA_REPORT in person
-    }
+    # A report is someone's own unless a projection wrote that very amount.
+    given, unmarked = {}, set()
+    for year, person in people.items():
+        if switches and JSA_REPORT in person:
+            projected = _projected_jsa_reports(aligned[year])
+            if projected is None:
+                unmarked.add(year)
+                projected = pd.Series(np.nan, index=person.index)
+            given[year] = (person[JSA_REPORT] != projected).to_numpy()
     own = own_jsa_reports(switches, given)
-    if not own:
-        return
+    if unmarked.intersection(own):
+        warnings.warn(
+            f"reset_uprating kept the stored {JSA_REPORT} of "
+            f"{sorted(unmarked.intersection(own))} for people who have used an "
+            "assessed Jobseeker's Allowance award. The dataset, for example one "
+            "loaded from a file, doesn't say whether someone entered them or a "
+            "projection wrote them. To project a year's reports again, delete "
+            "the column from that year before the reset.",
+            UserWarning,
+            stacklevel=4,
+        )
+    entered = {year: people[year][JSA_REPORT] for year in own}
+    _write_reset_jsa_reports(base, resets, own, entered)
+
+
+def _write_reset_jsa_reports(base, later: dict, own: dict, entered: dict) -> None:
+    """Give later years the first year's report, or each person's latest own one.
+
+    ``later`` holds the years after ``base``, already with its reports. ``own``
+    and ``entered`` hold whose report to keep and the reports, by year.
+    """
     report = base.person.get(JSA_REPORT, pd.Series(0.0, index=base.person.index))
     dtype = np.result_type(report.dtype, np.float32)
     report = report.to_numpy(dtype)
-    for year in sorted(resets):
-        kept = own.get(year, np.zeros(len(report), dtype=bool))
+    for year in sorted(later):
         if year in own:
-            report = np.where(kept, people[year][JSA_REPORT].to_numpy(dtype), report)
-        resets[year].person[JSA_REPORT] = report
-        resets[year].person[JSA_REPORT_KEPT] = kept
+            report = np.where(own[year], entered[year].to_numpy(dtype), report)
+        if own:
+            later[year].person[JSA_REPORT] = report
+        _mark_projected_jsa_reports(later[year], own.get(year))
 
 
 def reset_uprating(
@@ -1378,7 +1458,9 @@ def reset_uprating(
     A later year keeps its own ``YEAR_SPECIFIC_INPUTS`` and
     ``ASSESSED_AWARD_FACTS``. One that it doesn't store is left out, so a
     simulation uses the latest earlier fact. From the first year someone's
-    assessed JSA switch is on, they keep their own ``jsa_contrib_reported`` too.
+    assessed JSA switch is on, they keep their own ``jsa_contrib_reported`` too,
+    but not one that a projection of this dataset wrote. A dataset loaded from a
+    file doesn't say which those are, so all are kept, with a warning.
 
     A year with observations to keep must hold the first year's people, benefit
     units and households, each person in the same ones. A person who moves to
@@ -1442,17 +1524,14 @@ def reset_uprating(
             reset.table_names, reset.tables, current.tables
         ):
             # Reset replaces the demographics. Never transplant a fitted split.
-            target.drop(
-                columns=[*SPLIT_INPUTS, JSA_REPORT_KEPT], errors="ignore", inplace=True
-            )
+            target.drop(columns=list(SPLIT_INPUTS), errors="ignore", inplace=True)
             for column in kept:
                 if column in source and year in aligned:
                     target[column] = getattr(aligned[year], name)[column]
                 elif column in target:
                     del target[column]
         resets[year] = reset
-    if switched:
-        _reset_own_jsa_reports(first_year, base, aligned, resets)
+    _reset_jsa_reports(first_year, base, aligned, resets)
 
     # Every year is ready, so a failure above leaves the dataset as it was.
     if resets:
@@ -1485,6 +1564,15 @@ def reset_growthfactor_uprating(
         base_year_dataset.household.columns
     )
 
+    # The reports that the last reset or Core load kept stay as they are.
+    later = {y: d for y, d in dataset.datasets.items() if y != first_year}
+    own = {
+        y: kept
+        for y, d in later.items()
+        if (kept := _own_jsa_reports_marked(d)) is not None and JSA_REPORT in d.person
+    }
+    entered = {y: later[y].person[JSA_REPORT].copy() for y in own}
+
     for year in dataset.datasets:
         if year == first_year:
             continue
@@ -1508,9 +1596,6 @@ def reset_growthfactor_uprating(
             base_table = getattr(base_year_dataset, table_name)
             current_table = getattr(current_year_dataset, table_name)
             for variable in growthfactor_uprated_variables:
-                if variable == JSA_REPORT and JSA_REPORT_KEPT in current_table:
-                    # Set below, year by year.
-                    continue
                 # Split BSP amounts do not reflect economic growth. In a
                 # schema transition, the base amount can include other benefits.
                 if variable == "bsp_reported" and preserve_bsp:
@@ -1550,9 +1635,6 @@ def reset_growthfactor_uprating(
                 base_year_dataset.energy_price_basis
             )
 
-    years = sorted(dataset.datasets)
-    for previous, year in zip(years, years[1:]):
-        if JSA_REPORT_KEPT in dataset.datasets[year].person:
-            _grow_jsa_report(dataset.datasets[year], dataset.datasets[previous], 0.0)
+    _write_reset_jsa_reports(base_year_dataset, later, own, entered)
 
     return dataset
