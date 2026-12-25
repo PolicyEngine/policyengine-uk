@@ -1,6 +1,17 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import (
+    first_extended_scottish_threshold,
+    supplied_tax_input,
+)
 from policyengine_uk.utils.part_2_tax import calculated_tax
+from policyengine_uk.utils.pensions import pension_contributions_relief_amount
 from policyengine_uk.utils.supplied_inputs import set_model_value
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    NO_EARNINGS,
+    PRE_CHARGE_TAX,
+    earnings_sources,
+    person_variable_with_inputs,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 HB_STATUTORY_PAY = [
@@ -90,6 +101,64 @@ def _income_tax_after_reductions(person, period):
     )
 
 
+def _relieved_pension_contributions(person, period, parameters, with_pay):
+    """Contributions relieved with or without the person's pay: first those
+    taken from pay before tax, then those relieved at source.
+
+    FA 2004 s. 190 limits the relief to relevant UK earnings, here the pay: a
+    trade's profit is not part of this sum. Without the pay, only relief at
+    source is left, up to the basic amount (s. 191(7)).
+    """
+    hmrc = parameters(period).gov.hmrc
+    earnings = person("taxable_employment_income", period) * with_pay
+    age = person("age", period)
+
+    def relief(contributions, at_source):
+        amount = person(contributions, period)
+        return max_(
+            0,
+            pension_contributions_relief_amount(amount, earnings, at_source, age, hmrc),
+        )
+
+    relieved = relief(
+        "pension_contributions", person("personal_pension_contributions", period)
+    )
+    supplied = supplied_tax_input(person, "pension_contributions_relief", period)
+    if supplied is not None:
+        relieved = min_(relieved, supplied)
+    from_pay = min_(relieved, relief("employee_pension_contributions", 0))
+    return from_pay, relieved - from_pay
+
+
+def _pays_above_basic_rate(person, period, parameters, gross_gift):
+    """Whether relief at source raises the person's rate limits.
+
+    FA 2004 s. 192(4) and (4B) raise the basic and higher rate limits only for
+    someone charged at the higher or additional rate, and s. 192(4A) raises the
+    Scottish limits only for someone charged above the Scottish basic rate.
+    Dividends, savings from 2017-18 and, outside Scotland, property income from
+    2027-28 have rates of their own, which do not count.
+    """
+    rates = parameters(period).gov.hmrc.income_tax.rates
+    non_savings = person("non_savings_income_after_allowances", period)
+    at_main_rates = non_savings
+    if period.start.year >= 2027:
+        at_main_rates = non_savings - person(
+            "taxable_property_income_after_allowances", period
+        )
+    above = at_main_rates > rates.uk.thresholds[1] + gross_gift
+    if period.start.year < 2017:
+        savings = ["higher_rate_savings_income", "add_rate_savings_income"]
+        above |= add(person, period, savings) > 0
+    scale = rates.scotland.rates
+    limit = scale.thresholds[first_extended_scottish_threshold(scale)]
+    return where(
+        person("pays_scottish_income_tax", period),
+        non_savings > limit + gross_gift,
+        above,
+    )
+
+
 def _tax_on_other_counted_income(
     person, period, parameters, use_report, counted_income_changes
 ):
@@ -104,6 +173,12 @@ def _tax_on_other_counted_income(
     the personal allowance and the employer deducts tax from every pound of
     pay, no tax is deducted twice. The tests count no ordinary rent from
     property, interest or dividends, so this leaves their tax out.
+
+    Each amount of tax is worked out in full on the income it covers: the
+    allowances and their taper, the rate limits, the relief on pension
+    contributions, the reduction for finance costs with its limits, and the
+    other reductions. Two choices the taxpayer makes once for the year stay as
+    they are: the Marriage Allowance election and the property allowance.
     """
     p = parameters(period).gov
     basic_income = p.contrib.ubi_center.basic_income.interactions
@@ -142,23 +217,28 @@ def _tax_on_other_counted_income(
     reported = person("employment_income_tax_paid", period)
     pay = person("taxable_employment_income", period)
     letting = person("taxable_rent_a_room_income", period)
-    relieved = person("property_finance_costs_relieved", period)
-    # Housing Benefit works out the relief that goes with the rent it counts.
-    counted_relieved = changes.get("property_finance_costs_relieved", relieved)
+    let_profits = max_(0, taxable["taxable_property_income"] - letting)
+    payroll_giving = person("payroll_giving", period)
     pension_relief = person("pension_contributions_relief", period)
-    payroll_relief = person("net_pay_pension_relief", period)
+    relieved_contributions = {
+        with_pay: _relieved_pension_contributions(person, period, parameters, with_pay)
+        for with_pay in (True, False)
+    }
+    gross_gift = person("gift_aid_grossed_up", period)
+    supplied_relief = supplied_tax_input(
+        person, "property_finance_costs_relieved", period
+    )
+    finance_costs = (
+        person("property_finance_costs_relievable", period)
+        if supplied_relief is None
+        else supplied_relief
+    )
+    uses_property_allowance = person("uses_property_allowance", period)
+    # Housing Benefit works out the choice that goes with the rent it counts.
+    counted_rent_uses_allowance = changes.get(
+        "uses_property_allowance", uses_property_allowance
+    )
     election = person("makes_marriage_allowance_election", period)
-
-    def tax_with_same_election(branch_person, period):
-        # A couple makes one Marriage Allowance election for the year. Do not
-        # let them choose again because the branch leaves some income out.
-        set_model_value(
-            branch_person.simulation,
-            "makes_marriage_allowance_election",
-            period,
-            election,
-        )
-        return _income_tax_after_reductions(branch_person, period)
 
     def tax(people, other_income, with_pay=True):
         # These people's tax on their pay and this other income, on a branch.
@@ -169,19 +249,54 @@ def _tax_on_other_counted_income(
         }
         if not with_pay:
             inputs["taxable_employment_income"] = where(people, 0, pay)
-        # An employer's deduction reflects contributions taken from the pay
-        # before tax. The provider claims the relief on personal ones.
-        inputs["pension_contributions_relief"] = where(
-            people, payroll_relief * with_pay, pension_relief
-        )
-        # The reduction for finance costs comes off the tax on the let
-        # property, not the tax on rent for part of the home, as in
-        # legacy_means_test_tax_split.
+            inputs["payroll_giving"] = where(people, 0, payroll_giving)
+        # Only contributions taken from pay before tax come off the income. For
+        # personal ones the provider claims basic rate tax, and the taxpayer
+        # gets the rest through higher rate limits (FA 2004 s. 192(3) and (4)).
+        from_pay, at_source = relieved_contributions[with_pay]
+        at_source = where(people, at_source, 0)
+        inputs["pension_contributions_relief"] = where(people, from_pay, pension_relief)
+        # The costs come off the let property's profit first. Only costs above
+        # all of that profit lower the tax on rent for part of the home. The
+        # income tax formula limits the total to the profits included here and
+        # to the income above the allowances (ITTOIA 2005 s. 274AA(2), (3)).
         profits = max_(0, other_income.get("taxable_property_income", 0) - letting)
-        inputs["property_finance_costs_relieved"] = where(
-            people, min_(counted_relieved, profits), relieved
+        above_profits = max_(0, finance_costs - max_(let_profits, profits))
+        relievable = min_(finance_costs, profits) + min_(above_profits, letting)
+        inputs["property_finance_costs_relievable"] = where(
+            people,
+            where(counted_rent_uses_allowance, 0, relievable),
+            finance_costs,
         )
-        return calculated_tax(person, period, inputs, tax_with_same_election)
+
+        def tax_and_raised_limits(branch_person, period):
+            # A couple makes one Marriage Allowance election for the year, and
+            # a landlord one choice about the property allowance. Do not let
+            # them choose again because the branch leaves some income out. The
+            # taxable rent above already has any property allowance taken off.
+            branch = branch_person.simulation
+            for name, choice in {
+                "makes_marriage_allowance_election": election,
+                "uses_property_allowance": uses_property_allowance & ~people,
+            }.items():
+                set_model_value(branch, name, period, choice)
+            if supplied_relief is not None:
+                branch.delete_arrays("property_finance_costs_relieved", period)
+            due = _income_tax_after_reductions(branch_person, period)
+            raised = at_source > 0
+            if raised.any():
+                raised &= _pays_above_basic_rate(
+                    branch_person, period, parameters, gross_gift
+                )
+            return due, raised
+
+        due, raised = calculated_tax(person, period, inputs, tax_and_raised_limits)
+        if raised.any():
+            # Raising the limits, and taking the contribution off adjusted net
+            # income (ITA 2007 s. 58), is what a Gift Aid gift does.
+            inputs["gift_aid_grossed_up"] = gross_gift + at_source * raised
+            due, _ = calculated_tax(person, period, inputs, tax_and_raised_limits)
+        return due
 
     # Take two partners with reports one at a time. Under some reforms, one
     # partner's income changes the other's tax.
@@ -199,6 +314,47 @@ def _tax_on_other_counted_income(
     return other_tax
 
 
+def estimate_beside_a_report(person, period, parameters, members, use_report):
+    """What to add to a partner's estimated tax where the other has a report.
+
+    legacy_means_test_deducted_income_tax counts the Child Benefit charge that
+    a couple's earnings add. Where the pay of one partner moves the charge off
+    the other, the first estimate rises and the second falls. A payroll report
+    replaces the first and holds no charge, so on its own the second would take
+    the charge off tax that partner does pay. This keeps the charge in the
+    remaining estimate between nothing and what the couple's earnings add.
+    """
+    charge = person("CB_HITC", period)
+    partner = (
+        members
+        & ~use_report
+        & person.benunit.any(use_report)
+        & (person.benunit.sum(charge * members) > 0)
+    )
+    charges = parameters(period).gov.hmrc.income_tax.step_7_additional_tax
+    supplied = any(
+        supplied_tax_input(person, name, period) is not None
+        for name in (
+            "legacy_means_test_deducted_income_tax",
+            "legacy_means_test_uncounted_income_tax_without_earnings",
+        )
+    )
+    if not partner.any() or "CB_HITC" not in charges or supplied:
+        return person.empty_array()
+    sources = earnings_sources(parameters, period, NO_EARNINGS)
+    without_earnings = person_variable_with_inputs(
+        person.simulation,
+        period,
+        dict.fromkeys(sources, np.zeros(person.count)),
+        "CB_HITC",
+        recalculate=(PRE_CHARGE_TAX, "legacy_means_test_income_tax"),
+    )
+    added = (charge - without_earnings) * members
+    couple = person.benunit.sum(added)
+    kept = max_(0, min_(added, couple))
+    return ((kept - added) * partner).astype(charge.dtype)
+
+
 def legacy_applicable_income_tax(
     benunit,
     period,
@@ -210,9 +366,10 @@ def legacy_applicable_income_tax(
 ):
     """Claimant and partner's tax deduction for HB or Income Support.
 
-    ``estimated_tax`` takes a mask of people and returns each benefit unit's
-    estimated deduction for them. Housing Benefit passes one that adjusts the
-    tax on Part 2 capital income.
+    ``estimated_tax`` takes a mask of people and an amount to add to each
+    person's estimate, and returns each benefit unit's estimated deduction for
+    them. Housing Benefit passes one that adjusts the tax on Part 2 capital
+    income.
 
     A payroll report replaces the estimated tax on its person's pay only. The
     deduction adds the tax on their other counted income
@@ -226,8 +383,8 @@ def legacy_applicable_income_tax(
     if estimated_tax is None:
         estimate = person("legacy_means_test_deducted_income_tax", period)
 
-        def estimated_tax(people):
-            return benunit.sum(estimate * people)
+        def estimated_tax(people, adjustment=0):
+            return benunit.sum((estimate + adjustment) * people)
 
     reported, use_report = _legacy_payroll_report(
         person,
@@ -242,9 +399,12 @@ def legacy_applicable_income_tax(
     # partners, so floor only their combined deduction. The floor also stops
     # one partner's negative estimate from cancelling tax withheld from the
     # other's pay.
-    estimated = max_(0, estimated_tax(members & ~use_report))
     if not use_report.any():
-        return estimated
+        return max_(0, estimated_tax(members))
+    adjustment = estimate_beside_a_report(
+        person, period, parameters, members, use_report
+    )
+    estimated = max_(0, estimated_tax(members & ~use_report, adjustment))
     other_tax = _tax_on_other_counted_income(
         person, period, parameters, use_report, counted_income_changes
     )
