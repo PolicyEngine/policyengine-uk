@@ -52,6 +52,12 @@ from policyengine_uk.data.entity_contract import (
     identifier_positions,
     whole_identifiers,
 )
+from policyengine_uk.utils.entered_fractions import (
+    lost_fractions,
+    mark_entry,
+    move_marks,
+    record_entered_fractions,
+)
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
@@ -984,9 +990,12 @@ class Simulation(CoreSimulation):
                 if external or refresh_split
                 else nullcontext(stored)
             )
+            # _record_input marks each slot this stores.
+            self._entry_lost_fractions = lost_fractions(value)
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
                 # The split inspects stores without calling their formulas.
@@ -1275,6 +1284,13 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        mark_entry(
+            self,
+            variable,
+            branch,
+            period,
+            self.__dict__.get("_entry_lost_fractions"),
+        )
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1830,6 +1846,7 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
+        record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -2177,6 +2194,12 @@ class Simulation(CoreSimulation):
             for name in preserved
             if name in self.tax_benefit_system.variables
         }
+
+        def of_its_year(by_period, period):
+            # What is stored for the period itself, or for the year it starts in.
+            year = period_(str(period.start.year))
+            return by_period.get(period, by_period.get(year))
+
         for variable in data:
             for time_period in data[variable]:
                 if variable not in self.tax_benefit_system.variables:
@@ -2186,9 +2209,15 @@ class Simulation(CoreSimulation):
                 # Leave scalars for Core to normalize and validate against
                 # the population size; only arrays have a group row order.
                 if entity in group_orders and np.ndim(values) > 0:
-                    order = group_orders[entity].get(
-                        time_period, group_orders[entity][first_time_period]
-                    )
+                    orders = group_orders[entity]
+                    if variable in preserved:
+                        # A month's rows follow the identifiers of its year.
+                        orders = {period_(key): orders[key] for key in orders}
+                        order = of_its_year(orders, period_(time_period))
+                    else:
+                        order = orders.get(time_period)
+                    if order is None:
+                        order = group_orders[entity][first_time_period]
                     values = np.asarray(values)[order]
                 if variable in ENTITY_ID_VARIABLES and (
                     time_period == first_time_period
@@ -2217,8 +2246,8 @@ class Simulation(CoreSimulation):
             for period in holder.get_input_periods(self.branch_name):
                 report = holder.get_array(period, self.branch_name)
                 # The rebuild keeps the first year's rows. Only a period
-                # without stored IDs implicitly uses their original order.
-                ids = ids_by_period.get(period)
+                # in a year without stored IDs implicitly uses their original order.
+                ids = of_its_year(ids_by_period, period)
                 if ids is not None and ids is not base_ids:
                     positions = identifier_positions(ids, base_ids)
                     report = np.where(
@@ -2347,6 +2376,7 @@ class Simulation(CoreSimulation):
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -2569,7 +2599,9 @@ class Simulation(CoreSimulation):
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
+            marks = self.__dict__.get("_entered_fractions")
             self._move_default_values(variable_donor, variable_target)
+            move_marks(self, marks, variable_donor, variable_target)
             return
 
         for simulation in list(self.branches.values()) + [self]:

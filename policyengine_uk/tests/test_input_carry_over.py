@@ -196,12 +196,11 @@ def test_a_withdrawal_varied_along_an_axis_is_charged_once():
 
 def test_a_withdrawal_is_charged_once_in_each_nation_and_from_the_first_year():
     # The charge was 20% from 6 March 2020 to 5 April 2021 (SI 2020/506), and
-    # ordinary withdrawals in the launch year had no charge (SI 2017/466, reg 6(9)).
+    # Lifetime ISAs began on 6 April 2017, so 2015 has no charge.
     nations = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
     for entered, charged in (
         (2015, 0),
-        (2017, 0),
-        (2018, 5_000),
+        (2017, 5_000),
         (2020, 4_000),
         (2023, 5_000),
     ):
@@ -360,6 +359,43 @@ def test_a_reform_formula_that_starts_later_leaves_earlier_years_alone():
     )
     charges = values(simulation, CHARGE)
     assert [charges[year][0] for year in YEARS] == [5_000, 0, 2_000, 2_000]
+
+
+def test_a_month_in_a_core_dataset_reaches_the_right_rows():
+    # 2028 lists its people and families in the opposite order to 2026.
+    class FamilyData(Dataset):
+        def __init__(self):
+            pass
+
+        def load_dataset(self):
+            return {
+                "person_id": {"2026": [1, 2], "2028": [2, 1]},
+                "person_benunit_id": {"2026": [10, 20], "2028": [20, 10]},
+                "person_household_id": {"2026": [1, 2], "2028": [2, 1]},
+                "benunit_id": {"2026": [10, 20], "2028": [20, 10]},
+                "household_id": {"2026": [1, 2]},
+                "household_weight": {"2026": [1.0, 1.0]},
+                "region": {"2026": ["SCOTLAND", "SCOTLAND"]},
+                "council_tax": {"2026": [0, 0]},
+                "rent": {"2026": [0, 0]},
+                "tenure_type": {"2026": ["OWNED_OUTRIGHT"] * 2},
+                "age": {"2026": [25, 25]},
+                WITHDRAWN: {"2028-05": [0, 8_000]},
+                BABIES: {"2028-05": [1, 3]},
+            }
+
+    simulation = Simulation(dataset=FamilyData())
+    assert values(simulation, CHARGE) == {
+        2026: [0, 0],
+        2027: [0, 0],
+        2028: [2_000, 0],
+        2029: [0, 0],
+    }
+    assert values(simulation, BABIES, (2027, 2028, 2029)) == {
+        2027: [1, 1],
+        2028: [3, 1],
+        2029: [1, 1],
+    }
 
 
 def test_core_dataset_keeps_each_years_observations():

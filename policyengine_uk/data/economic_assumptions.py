@@ -254,7 +254,9 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912). A pregnancy
+# belongs to the year its first assessment period starts (#1912).
+# The Child Maintenance Service assesses the facts behind a maintenance rate for
+# one year, so a later year needs all of its own (#669). A pregnancy
 # and a Lifetime ISA withdrawal happen once, so their inputs pay or charge only
 # in the year they are given for. An input here that has no formula reads as its
 # default in any other year (Simulation._run_formula).
@@ -270,6 +272,12 @@ ONE_YEAR_FACTS = frozenset(
 )
 YEAR_SPECIFIC_INPUTS = ONE_YEAR_FACTS | frozenset(
     {
+        "child_maintenance_service_assessed_gross_weekly_income",
+        "child_maintenance_service_assessed_route",
+        "child_maintenance_service_basic_rate_assessment_confirmed",
+        "child_maintenance_service_qualifying_children",
+        "child_maintenance_service_relevant_other_children",
+        "child_maintenance_service_shared_care_nights",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "uc_migration_claim",

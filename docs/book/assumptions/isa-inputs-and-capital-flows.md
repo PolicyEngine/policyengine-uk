@@ -260,12 +260,7 @@ through the investor. The model separately requires:
   and their spouses or civil partners, and permitted delayed main-home
   occupation.
 
-In 2017–18 an ordinary withdrawal meant the account was treated as never
-having been a Lifetime ISA under [SI 2017/466, regulation 6(9)](https://www.legislation.gov.uk/uksi/2017/466/regulation/6/made).
-The model applies a zero withdrawal charge for that year. It does not
-reconstruct the account's tax history.
-
-From 2018–19, only the bounded qualifying home-payment portion is exempt. The residual
+Only the bounded qualifying home-payment portion is exempt. The residual
 gross withdrawal is charged at 25%, or 20% during the temporary coronavirus
 period. These rules come from [Schedule paragraphs 4–7 and 5A](https://www.legislation.gov.uk/uksi/1998/1870/schedule).
 

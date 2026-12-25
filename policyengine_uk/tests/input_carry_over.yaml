@@ -119,6 +119,7 @@ carries:
     - full_rate_vat_expenditure_rate
     - gender
     - gross_financial_wealth
+    - has_continuous_savings_credit_award_since_before_april_2016
     - has_council_tax_disabled_band_reduction
     - has_education_maintenance_funding
     - has_flexibly_accessed_pension
@@ -169,6 +170,7 @@ carries:
     - max_free_entitlement_hours_used
     - maximum_extended_childcare_hours_usage
     - meals_included_in_rent
+    - meets_northern_ireland_benefit_cap_payment_continuing_claimant_condition
     - mortgage_debt
     - net_financial_wealth
     - ni_epg_full_rate_applies
