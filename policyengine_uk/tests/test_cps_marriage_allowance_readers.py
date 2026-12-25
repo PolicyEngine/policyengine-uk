@@ -499,6 +499,8 @@ def test_pension_credit_reads_current_personal_reliefs_after_profit_changes():
 REVIEWED_READERS = {
     "personal_allowance": {
         "allowances.py": 1,
+        # Held at its settled value, transfers included, on a branch.
+        "gift_aid_charge.py": 1,
         "council_tax_reduction_scotland_self_employment_deductions.py": 1,
         # ESA's notional tax on profit, and its tax on pay (regs 96 and 99).
         "esa_exempt_work_earnings.py": 2,
@@ -520,8 +522,6 @@ REVIEWED_READERS = {
         "marriage_allowance_tax_reduction.py": 1,
     },
     "allowances": {
-        # Reads the aggregate through income_tax_base.
-        "gift_aid_charge.py": 1,
         # Route the raw aggregate, check its provenance for comparisons,
         # and read it through the effective or pooled allowance amount.
         "income_tax.py": 4,

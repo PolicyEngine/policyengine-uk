@@ -1,6 +1,56 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import income_tax_base
+from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax_reductions import add_step_6_reductions
+
+# Settled for the whole household before the comparison, and kept in it.
+HELD = [
+    "personal_allowance",
+    "makes_marriage_allowance_election",
+    "uses_property_allowance",
+]
+
+
+def section_425_tax(person, period, income_tax):
+    """Step 5 tax less the Step 6 reductions that count (s. 425(3))."""
+    step_6 = [
+        name for name in income_tax.step_6_tax_reductions if name != "other_tax_credits"
+    ]
+    reductions = add_step_6_reductions(person, period, step_6) if step_6 else 0
+    return max_(0, person("income_tax_pre_charges", period) - max_(0, reductions))
+
+
+def tax_without_relief_at_source(person, period, income_tax, at_source, people):
+    """The donors' tax with contributions relieved at source left in income.
+
+    The provider claims that relief, so it is no deduction from income (FA 2004
+    s. 192(1)). The model takes the contribution off income instead. Leave it in,
+    on a branch that holds only the households of ``people``. The Personal
+    Allowance keeps its value: the contribution does lower adjusted net income
+    (ITA 2007 s. 58). The raised limits of s. 192(4) and (4A) need no place here:
+    they apply only where non-savings income passes the basic rate limit, itself
+    raised by the gift, and such a donor's tax always covers the gift.
+    """
+    simulation = person.simulation
+    held = {name: person(name, period) for name in HELD}
+    relief = person("pension_contributions_relief", period) - at_source
+    with household_subset(simulation, "gift_aid_donors", people) as donors:
+        source = donors.simulation
+        name = "without_relief_at_source"
+        while name in source.branches or name == source.branch_name:
+            name += "_"
+        branch = source.get_branch(name)
+        try:
+            for variable, values in {
+                "personal_pension_contributions": np.zeros(person.count),
+                "pension_contributions_relief": relief,
+                **held,
+            }.items():
+                branch.set_input(variable, period, donors.take(values))
+            return donors.expand(
+                section_425_tax(branch.populations["person"], period, income_tax)
+            )
+        finally:
+            del source.branches[name]
 
 
 class gift_aid_charge(Variable):
@@ -21,9 +71,10 @@ class gift_aid_charge(Variable):
         "foreign tax, and s. 29(4A) stops the investment reductions from taking "
         "tax below the tax treated as deducted. other_tax_credits holds all of "
         "these together, so the charge ignores it. The model takes personal "
-        "pension contributions off income in place of the tax relief given at "
-        "source (FA 2004 s. 192), which is no deduction from the donor's tax, "
-        "so the formula adds that relief back at the basic rate. income_tax "
+        "pension contributions off income in place of the relief given at "
+        "source (FA 2004 s. 192), which doesn't lower the donor's own tax. So "
+        "the charge compares the gift with the tax they would pay with the "
+        "contribution left in income. income_tax "
         "adds the charge outside the tax that means tests deduct: like the "
         "winter fuel payment charge, it recovers a payment and is not tax on "
         "the income they count. The Marriage Allowance election and the "
@@ -52,35 +103,27 @@ class gift_aid_charge(Variable):
 
     def formula(person, period, parameters):
         income_tax = parameters(period).gov.hmrc.income_tax
-        basic_rate = income_tax.rates.uk.rates[0]
-        treated_as_deducted = basic_rate * max_(
+        treated_as_deducted = income_tax.rates.uk.rates[0] * max_(
             0, person("gift_aid_grossed_up", period)
         )
         if not (treated_as_deducted > 0).any():
             return person.empty_array()
-        step_6 = [
-            name
-            for name in income_tax.step_6_tax_reductions
-            if name != "other_tax_credits"
-        ]
-        reductions = add_step_6_reductions(person, period, step_6) if step_6 else 0
-        tax = max_(0, person("income_tax_pre_charges", period) - max_(0, reductions))
-        # Relief at source, on the part of the contribution that the model
-        # took off taxable income.
-        contribution = max_(
-            0,
-            min_(
-                person("personal_pension_contributions", period),
-                person("pension_contributions_relief", period),
-            ),
+        tax = section_425_tax(person, period, income_tax)
+        # Taking a contribution off income never raises the tax, so only donors
+        # whose tax falls short with it off can fall short without.
+        at_source = min_(
+            person("personal_pension_contributions", period),
+            person("pension_contributions_relief", period),
         )
-        taxable_income = max_(
-            0,
-            income_tax_base(person, "net_income", period)
-            - income_tax_base(person, "allowances", period)
-            + contribution,
-        )
-        tax = tax + basic_rate * min_(contribution, taxable_income)
+        recalculate = (at_source > 0) & (treated_as_deducted > tax)
+        if recalculate.any():
+            tax = where(
+                recalculate,
+                tax_without_relief_at_source(
+                    person, period, income_tax, at_source, recalculate
+                ),
+                tax,
+            )
         uncovered = max_(0, treated_as_deducted - tax)
         if not (uncovered > 0).any():
             return uncovered

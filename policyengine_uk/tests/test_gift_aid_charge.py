@@ -91,6 +91,78 @@ def test_relief_at_source_is_not_a_cut_in_the_donors_tax():
     assert values(sim, "gift_aid_charge") == pytest.approx([0, 514], abs=0.01)
 
 
+RELIEVED = "personal_pension_contributions"
+
+
+@pytest.mark.parametrize(
+    "year, region, person, charge",
+    [
+        # £4,000 of rent bears £960 at 24%, more than the £875 on the gift.
+        (2027, "LONDON", {"property_income": 4_000, GIFT: 3_500}, 0),
+        # £500 of dividends bear nothing and £5,000 at 10.75% £537.50, of £625.
+        (2026, "LONDON", {"dividend_income": 5_500, GIFT: 2_500}, 87.5),
+        # £5,000 of interest is in the starting rate band and £1,000 in the
+        # savings allowance, so no tax covers £625.
+        (2026, "LONDON", {"savings_interest_income": 6_000, GIFT: 2_500}, 625),
+        # No tax without the contribution or with it.
+        (2026, "LONDON", {GIFT: 2_500}, 625),
+    ],
+)
+def test_the_contribution_stays_in_income_for_the_comparison(
+    year, region, person, charge
+):
+    """Wages of £12,570 and a £5,000 personal pension contribution."""
+    donor = {WAGES: 12_570, RELIEVED: 5_000, "uses_property_allowance": False, **person}
+    sim = simulate(year, [[donor]], region)
+    assert values(sim, "gift_aid_charge", year) == pytest.approx([charge], abs=0.01)
+
+
+def test_relief_at_source_on_starting_rates():
+    """London: wages of £17,570 use the starting rate band, so £20,000 of the
+    £21,000 of interest bears 20%, £4,000, with £1,000 on wages: £5,000, all that
+    £20,000 of gifts need. Scotland: £1,000 of wages bears 19%, £190 of £250."""
+    london = {WAGES: 17_570, "savings_interest_income": 21_000, GIFT: 20_000}
+    sim = simulate(2026, [[{**london, RELIEVED: 4_000}]])
+    assert values(sim, "gift_aid_charge") == pytest.approx([0], abs=0.01)
+    scot = {WAGES: 13_570, GIFT: 1_000, RELIEVED: 1_000}
+    sim = simulate(2026, [[scot]], "SCOTLAND")
+    assert values(sim, "gift_aid_charge") == pytest.approx([60], abs=0.01)
+
+
+@pytest.mark.parametrize("year", [2018, 2026, 2027])
+@pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
+def test_drawn_savers_owe_what_their_twin_without_a_pension_owes(year, region):
+    """200 donors with incomes under the taper, where the contribution doesn't
+    move the Personal Allowance, some of them with a partner."""
+    rng = np.random.default_rng(year)
+    names = [WAGES, "property_income", "savings_interest_income", "dividend_income"]
+    people = [
+        {
+            **{
+                name: round(float(rng.choice([0, 1]) * rng.uniform(0, 20_000)), 2)
+                for name in names
+            },
+            GIFT: round(float(rng.uniform(0, 12_000)), 2),
+            "uses_property_allowance": False,
+        }
+        for _ in range(200)
+    ]
+    partner = {WAGES: 9_000}
+
+    def homes(contribution):
+        return [
+            [{**person, RELIEVED: contribution}] + [partner] * (i % 2)
+            for i, person in enumerate(people)
+        ]
+
+    saver, twin = (
+        values(simulate(year, homes(paid), region), "gift_aid_charge", year)
+        for paid in (3_600, 0)
+    )
+    assert saver == pytest.approx(twin, abs=0.02)
+    assert 20 < (saver > 0).sum() < 200
+
+
 def test_other_tax_credits_and_child_benefit_charge_do_not_count():
     """Foreign tax relief doesn't lead to a charge (s. 425(4)). Nor does a Step
     7 charge cover one: the High Income Child Benefit Charge needs far more
