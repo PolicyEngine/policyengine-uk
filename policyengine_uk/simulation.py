@@ -37,6 +37,7 @@ from policyengine_uk.utils.uc_reclaim import (
 )
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
+    check_reform_names_no_removed_parameter,
     uk_fiscal_year_period,
 )
 
@@ -691,6 +692,7 @@ class Simulation(CoreSimulation):
 
     def apply_reform(self, reform: dict | tuple | Type[Reform]) -> None:
         """Apply a runtime reform while keeping generated CGT assumptions coherent."""
+        check_reform_names_no_removed_parameter(reform)
         # Reforms that set inputs (disable_simulated_benefits, adjust_budgets)
         # reach the simulation through its tax-benefit system's link. A clone
         # or branch may share its parent's system, so link the system to this
