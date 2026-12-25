@@ -1,5 +1,7 @@
 """Hospital stays and paid carers in pensioner Council Tax Reduction."""
 
+from itertools import permutations
+
 import pytest
 from hypothesis import example, given, strategies as st
 
@@ -89,6 +91,63 @@ def test_welsh_couple_with_two_resident_carers(reverse, explicit, age):
         assert sim.calculate("council_tax_reduction" + suffix, 2026)[
             0
         ] == pytest.approx(expected, abs=0.01)
+
+
+@pytest.mark.parametrize("ages", [(80, 78), (78, 80)])
+def test_names_do_not_decide_who_gets_the_listed_carer(ages):
+    """A Welsh couple's partner and a resident are both named as cared for, and
+    nothing says by whom. One of the two carers at home gets Carer's Allowance and
+    the other Carer Support Payment, which Wales doesn't list. Either could care for
+    the partner. The couple come before the resident, and keep the single rate:
+    2,000 - 20% * (28,000 - 572 - (383.35 + 86.05) * 52) = 1,396.16."""
+    pensioner = {"state_pension": 14000, "aa_category": "HIGHER", CARED_FOR: False}
+    resident = {"age": 40, "pip_dl_category": "STANDARD", CARED_FOR: False}
+    facts = {
+        "patient": {**pensioner, "age": ages[0], CARER_STOPPED: True},
+        "partner": {**pensioner, "age": ages[1], CARED_FOR: True},
+        "resident": {**resident, CARED_FOR: True},
+        "allowance": {**resident, "receives_carers_allowance": True},
+        "support": {**resident, "receives_carer_support_payment": True},
+    }
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    homes = []
+    # Every way of naming the four who could be matched, in both orders of entry.
+    for letters in permutations("abcd"):
+        for step in (1, -1):
+            home = f"home_{len(homes)}"
+            homes.append(home)
+            names = dict(zip(("partner", "resident", "allowance", "support"), letters))
+            names = {role: f"{names.get(role, 'e')}_{home}" for role in facts}
+            for role in list(facts)[::step]:
+                situation["people"][names[role]] = {
+                    name: {2026: value} for name, value in facts[role].items()
+                }
+            couple = [names["patient"], names["partner"]][::step]
+            others = [names[role] for role in ("resident", "allowance", "support")]
+            situation["benunits"][home + "_couple"] = {"members": couple}
+            for name in others[::step]:
+                situation["benunits"][name + "_unit"] = {
+                    "members": [name],
+                    "would_claim_uc": {2026: False},
+                }
+            situation["households"][home] = {
+                "members": list(names.values()),
+                "country": {2026: "WALES"},
+                "region": {2026: "WALES"},
+                "tenure_type": {2026: "OWNED_OUTRIGHT"},
+                "council_tax": {2026: 2000},
+                "savings": {2026: 0},
+            }
+    sim = Simulation(situation=situation)
+    reductions = dict(
+        zip(
+            situation["benunits"],
+            sim.calculate("council_tax_reduction", 2026),
+            strict=True,
+        )
+    )
+    for home in homes:
+        assert reductions[home + "_couple"] == pytest.approx(1396.16, abs=0.01), home
 
 
 def best_score(wanted, paid):
