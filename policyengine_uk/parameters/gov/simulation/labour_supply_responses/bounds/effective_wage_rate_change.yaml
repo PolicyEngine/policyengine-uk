@@ -1,4 +1,4 @@
-description: Effective wage rate changes larger than this will be capped at this value.
+description: Effective wage rate changes larger than this will be capped at this value. A modelling choice with no law behind it.
 values:
   0000-01-01: 1
 metadata:
