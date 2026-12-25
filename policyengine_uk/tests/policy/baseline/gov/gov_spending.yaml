@@ -23,6 +23,7 @@
       household:
         members: [parent, child]
         region: SCOTLAND
+        household_energy_payment: 0
   output:
     # 28.20 x 52.
     scottish_child_payment: [0, 1_466.40]
@@ -62,6 +63,7 @@
       scottish:
         members: [scottish_recipient]
         region: SCOTLAND
+        household_energy_payment: 0
       english:
         members: [english_recipient]
         region: LONDON
@@ -74,8 +76,8 @@
     gov_spending: [1087.85, 721]
     hbai_benefits: [1087.85, 721]
 
-- name: Scottish survey awards are retained before the Best Start model coverage
-  period: 2023
+- name: Scottish survey awards are retained before Best Start began
+  period: 2017
   input:
     region: SCOTLAND
     ssmg_reported: 500

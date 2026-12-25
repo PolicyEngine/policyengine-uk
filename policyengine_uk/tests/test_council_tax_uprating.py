@@ -70,12 +70,9 @@ PUBLISHED_OUTTURNS = {
     "wales": {2022: 1_981_608, 2023: 2_122_104, 2024: 2_331_585},
 }
 
-# Average Band D charge (CTAS) and Band D equivalents after CTR (CTAXBASE).
-SCOTTISH_BILLED_LIABILITY_PROXY = {
-    2024: 1_418.1085270595268 * 2_119_271.21,
-    2025: 1_543.2952276927294 * 2_139_959.02,
-    2026: 1_653.4424642167396 * 2_151_014.74,
-}
+# Scottish Government's average Band D charge, excluding water and sewerage,
+# in "Band D council tax 1996-97 to 2026-27: data", to the nearest penny.
+SCOTTISH_BAND_D = {2024: 1_418.11, 2025: 1_543.30, 2026: 1_653.44}
 
 
 @functools.cache
@@ -113,9 +110,8 @@ def _series(region):
 
 
 def _expected_factor(region, year):
-    # A bill grows by its country's receipts growth net of the growth in
-    # household weights, so the country's weighted total grows by its
-    # receipts growth (#2067). Northern Ireland's bills stay flat.
+    # Divide the uprating factor by household weight growth to get the
+    # factor for individual bills (#2067). Northern Ireland's bills stay flat.
     series = _series(region)
     if series is None:
         return 1.0
@@ -147,12 +143,12 @@ def _uprated_council_tax(regions, council_tax, year, p=parameters):
 
 def test_uprate_council_tax_holds_northern_ireland_flat():
     # In 2025-26 OBR's council tax receipts grow 7.02% in England, 7.73% in
-    # Wales (October 2026 EFO, expenditure Table 5.1). The Scottish tax base
-    # times the average Band D bill grows 9.89%, and household weights
-    # grow 0.33% with population. So a £1,000 bill becomes
+    # Wales (October 2026 EFO, expenditure Table 5.1). Household weights
+    # grow 0.33% with population, and the Scottish Band D bill grows 8.83%.
+    # So a £1,000 bill becomes
     # £1,000 x 1.0702 / 1.0033 = £1,066.68 in London,
     # £1,000 x 1.0773 / 1.0033 = £1,073.76 in Wales and
-    # £1,000 x 1.0989 / 1.0033 = £1,095.29 in Scotland. Northern Ireland has
+    # £1,000 x (1,543.30 / 1,418.11) = £1,088.28 in Scotland. Northern Ireland has
     # no council tax series and keeps £1,000; it used to fall through to
     # England's growth, because the code compared the region with
     # "NORTHERN IRELAND" (a space) while the dataset label is NORTHERN_IRELAND.
@@ -161,15 +157,22 @@ def test_uprate_council_tax_holds_northern_ireland_flat():
     )
 
     assert council_tax == pytest.approx(
-        [1_066.68, 1_073.76, 1_095.29, 1_000.0], abs=0.005
+        [1_066.68, 1_073.76, 1_088.28, 1_000.0], abs=0.005
     )
 
 
 @pytest.mark.parametrize("year", [2025, 2026])
-def test_scottish_growth_matches_band_d_charge_times_after_ctr_tax_base(year):
-    liability = SCOTTISH_BILLED_LIABILITY_PROXY
-    growth = liability[year] / liability[year - 1] - 1
-    assert COUNCIL_TAX_GROWTH.scotland(year) == round(growth, 4)
+def test_scottish_growth_matches_weight_adjusted_band_d_charge(year):
+    bill_factor = SCOTTISH_BAND_D[year] / SCOTTISH_BAND_D[year - 1]
+    growth = bill_factor * (1 + WEIGHT_GROWTH(year)) - 1
+    assert COUNCIL_TAX_GROWTH.scotland(year) == round(growth, 6)
+
+
+def test_scottish_bills_match_band_d_outturn_over_both_years():
+    bill = [SCOTTISH_BAND_D[2024]]
+    for year in (2025, 2026):
+        bill = _uprated_council_tax(["SCOTLAND"], bill, year)
+        assert bill == pytest.approx([SCOTTISH_BAND_D[year]], abs=0.005)
 
 
 @pytest.mark.parametrize(
@@ -351,13 +354,12 @@ def _weighted_totals(dataset):
     return weighted.groupby(series.fillna("none")).sum().to_dict()
 
 
-def test_country_totals_track_receipts_or_billed_liability():
+def test_country_totals_track_the_uprating_sources():
     """Project a dataset from 2024-25 to 2031-32 with unequal weights and
     bills. Each country's weighted council tax total follows the OBR
-    receipts growth or Scotland's 2025 and 2026 billed liability proxy.
-    Each year's growth is within 0.0001 of the source: the series rounds
-    to 4 decimals and holds Wales at 0.0740 from 2026, where Table 5.1
-    implies 0.0739 to 0.0740.
+    receipts growth or, in Scotland in 2025 and 2026, the combined growth
+    in the Band D bill and household weights. The tolerance covers the
+    rounding of the receipts series and Wales's flat rate from 2026.
     """
     regions = ["LONDON", "NORTH_EAST", "SOUTH_WEST", "SCOTLAND", "SCOTLAND", "WALES"]
     dataset = _dataset(
@@ -374,12 +376,14 @@ def test_country_totals_track_receipts_or_billed_liability():
         expected_factor = 1
         for year in OBR_RECEIPTS_YEARS[1:]:
             growth = totals[year][series] / totals[year - 1][series] - 1
-            source = (
-                SCOTTISH_BILLED_LIABILITY_PROXY
-                if series == "scotland" and year in (2025, 2026)
-                else receipts
-            )
-            factor = source[year] / source[year - 1]
+            if series == "scotland" and year in (2025, 2026):
+                factor = (
+                    SCOTTISH_BAND_D[year]
+                    / SCOTTISH_BAND_D[year - 1]
+                    * (1 + WEIGHT_GROWTH(year))
+                )
+            else:
+                factor = receipts[year] / receipts[year - 1]
             expected_factor *= factor
             assert growth == pytest.approx(factor - 1, abs=1e-4), (series, year)
         assert totals[2031][series] / totals[2024][series] == pytest.approx(
@@ -401,15 +405,15 @@ def test_country_totals_track_receipts_or_billed_liability():
     base_year=st.integers(2022, 2030),
     years=st.integers(1, 2),
 )
-def test_each_country_total_grows_by_its_receipts_growth(households, base_year, years):
+def test_each_country_total_grows_by_its_uprating_series(households, base_year, years):
     """For any households in any regions, with any council tax of zero or
     more and any positive weights, any base year from 2022 and every year it
     is projected to:
 
-    - each country's weighted council tax total grows by that country's
-      receipts growth, with unknown regions counted with England;
-    - each bill grows by its country's receipts growth net of the growth in
-      household weights;
+    - each country's weighted council tax total follows its uprating series,
+      with unknown regions counted with England;
+    - each bill grows by its country's uprating series net of household
+      weight growth;
     - Northern Ireland's bills stay flat, so its weighted total grows with
       the weights alone.
     """

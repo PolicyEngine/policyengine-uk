@@ -26,9 +26,9 @@ class council_tax_reduction_applicable_income(Variable):
         "deduct the pensioner earnings disregards from a pension-age family's "
         "net earnings, and add its tariff income from capital "
         "(council_tax_reduction_tariff_income). Councils in Great "
-        "Britain also exclude Child Benefit from a pensioner's general-rule "
-        "income and count statutory sick and maternity pay as earnings. We "
-        "omit the other "
+        "Britain disregard Child Benefit, for pensioners and for working-age "
+        "applicants without Universal Credit, and count statutory sick and "
+        "maternity pay as earnings. We omit the other "
         "adjustments these provisions allow (childcare charges, the £20 "
         "earnings disregards and the rest). Spousal maintenance counts less one "
         "£15 weekly disregard where the applicant's family includes a child "
@@ -37,6 +37,11 @@ class council_tax_reduction_applicable_income(Variable):
         "working-age applicants without Universal Credit who have no child "
         "or young person. "
         "Widowed Parent's Allowance counts less £15 weekly per recipient. "
+        "Carer's Allowance and Carer Support Payment count after any "
+        "overlapping-benefit reduction. For Carer Support Payment at pension "
+        "age that is a reading of SSI 2012/319 reg 27, which does not name "
+        "the reduction. An amount entered as carer_support_payment counts as "
+        "entered, whatever the country. "
         "We count no child maintenance. Scotland's working-age maintenance "
         "rule, like Universal Credit, requires a court order or agreement; "
         "we assume the input meets that condition. "
@@ -103,9 +108,10 @@ class council_tax_reduction_applicable_income(Variable):
         "(rent_a_room_income_tax_without_earnings). This covers all home "
         "letting on the Universal Credit route and disregarded payments from "
         "non-dependants under the other working-age rules. Where the "
-        "London working-age disregard applies without Universal Credit, "
-        "paragraphs 61 and 62 replace the actual tax and contributions on "
-        "self-employed profit with notional amounts."
+        "London working-age disregard applies without Universal Credit, and "
+        "in Westminster without Universal Credit, paragraphs 61 and 62 "
+        "replace the actual tax and contributions on self-employed profit "
+        "with notional amounts."
     )
     definition_period = YEAR
     unit = GBP
@@ -124,16 +130,20 @@ class council_tax_reduction_applicable_income(Variable):
         "https://www.legislation.gov.uk/ssi/2012/319/regulation/27",
         "https://www.legislation.gov.uk/ssi/2021/249/regulation/57",
         "https://www.legislation.gov.uk/ssi/2023/302/regulation/16",
+        "https://www.legislation.gov.uk/ssi/2012/319/schedule/1/paragraph/6",
+        "https://www.legislation.gov.uk/asp/2018/9/section/28",
         "https://www.legislation.gov.uk/uksi/2002/1792/regulation/15",
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/29",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/7",
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/5/paragraph/20",
         "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/21",
         "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/49",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/8/paragraph/66",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/7",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/4/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/21",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/66",
         "https://www.legislation.gov.uk/wsi/2013/3035/schedule/5/paragraph/20",
         "https://www.legislation.gov.uk/wsi/2013/3035/schedule/7/paragraph/49",
         "https://www.legislation.gov.uk/ssi/2012/319/schedule/3/paragraph/6",
@@ -193,7 +203,6 @@ class council_tax_reduction_applicable_income(Variable):
         # own right. Income Support already needs the claimant's or partner's own
         # award (income_support_eligible).
         benunit_means_tested_benefits = [
-            "child_benefit",
             "income_support",
             "claimant_or_partner_jsa_income",
             "claimant_or_partner_esa_income",
@@ -207,18 +216,22 @@ class council_tax_reduction_applicable_income(Variable):
             # reg 27(1)(j) at pension age. Neither counts the Scottish Carer
             # Supplement (reg 57(1) does not list it; reg 27(1)(j)(xxib)
             # excepts it), so scottish_carer_supplement is not listed.
-            # Scottish working-age claims follow the devolved route, which
-            # counts CSP after the CSP Regs (SSI 2023/302) reg 16(2)
-            # overlapping-benefit reduction
-            # (council_tax_reduction_working_age_unearned_income). For the
-            # pension-age scheme the question stays open: SSI 2012/319 reg
-            # 27(3) counts a benefit before any deduction other than the reg
-            # 27(5) adjustments, and reg 27(5) doesn't list reg 16(2), while
-            # the Pension Credit and pension-age Housing Benefit regulations
-            # do (SI 2002/1792 reg 15(4)(g); SI 2006/214 reg 29(4)(g)). Until
-            # a ruling settles it, this formula counts the amount before the
-            # reduction, as it did before the model applied the reduction.
-            "carer_support_payment_pre_overlap",
+            # Both schemes count CSP after the CSP Regs (SSI 2023/302) reg
+            # 16(2) overlapping-benefit reduction. Working-age claims follow
+            # the devolved route
+            # (council_tax_reduction_working_age_unearned_income). At pension
+            # age this is a reading. SSI 2012/319 reg 27(3) counts a benefit
+            # before any deduction other than the reg 27(5) adjustments, and
+            # reg 27(5) lists the Overlapping Benefits Regulations 1979, which
+            # reduce Carer's Allowance, but not reg 16(2). We read reg 16(2) as
+            # setting what the carer "is to be given" (Social Security
+            # (Scotland) Act 2018 s. 28(2)(b)), not as a deduction from its
+            # payment: Sch 1 para 6(1)(ab) of the same scheme speaks of a
+            # carer who would be in receipt of CSP but for reg 16(2). The
+            # carer stays entitled, so keeps the carer premium (Sch 1 para
+            # 10(1); is_entitled_to_carer_benefit) while the person cared for
+            # still gets a qualifying benefit (Sch 1 para 6(2)).
+            "carer_support_payment",
             "esa_contrib",
             "jsa_contrib",
             "state_pension",
@@ -314,15 +327,25 @@ class council_tax_reduction_applicable_income(Variable):
             applicant_family,
         )
         benefits += counts_universal_credit * benunit("universal_credit", period)
-        # England Sch 1 para 16(1)(j)(vi), Wales Sch 1 para 10(1)(j)(vi)
-        # and Scotland reg 27(1)(j)(vii) exclude this exact BenUnit award.
-        # Remove it before the general-rules floor. SSP/SMP remain counted
-        # in personal_benefits as earnings; working-age/NI income is unchanged.
-        # A head who applies alone has no benefit-unit Child Benefit to remove.
-        benefits -= where(
-            pensioner & in_great_britain & applicant_family,
-            add_for_members(benunit, period, ["child_benefit"], members),
+        # This income leaves out Child Benefit in Great Britain. Only Oxford
+        # counts it, for applicants with Universal Credit under Appendix 3
+        # (oxford_council_tax_reduction_universal_credit_other_income).
+        # For pensioners,
+        # England Sch 1 para 16(1)(j)(vi), Wales Sch 1 para 10(1)(j)(vi) and
+        # Scotland reg 27(1)(j)(vii) leave it out. At working age, England's
+        # default scheme disregards it (SI 2012/2886 Sch 8 para 66), as do
+        # Merton and Kingston (Sch 8 para 66), Newham (Sch 8 para 65), Oxford
+        # (Appendix 5) and Westminster, which bases its scheme on the default
+        # scheme. So does Wales (WSI 2013/3029 Sch 9 para 66), as Scotland did
+        # until March 2022 (SSI 2012/303 Sch 4 para 64). Scotland's closed
+        # list has not named it since (SSI 2021/249 reg 57(1)). Northern
+        # Ireland has no council tax; its families' income here still counts
+        # it. The award is the benefit unit's, so a head who applies alone
+        # has none.
+        benefits += where(
+            in_great_britain,
             0,
+            applicant_family * benunit("child_benefit", period),
         )
         income = add_for_members(benunit, period, income_components, members)
         # Scotland and Wales assess working-age income separately.

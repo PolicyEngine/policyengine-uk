@@ -16,7 +16,7 @@ import pandas as pd
 from policyengine_core.data import Dataset
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import Enum as CoreEnum
-from policyengine_core.periods import Period, period as period_
+from policyengine_core.periods import YEAR, Period, period as period_
 from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
@@ -32,6 +32,7 @@ from policyengine_core.tracers import FullTracer, SimpleTracer
 from policyengine_uk.utils.dated_reforms import read_parameter_changes
 from policyengine_uk.utils.uc_reclaim import (
     RECLAIM_VARIABLES,
+    check_reclaim_calculation,
     check_reclaim_input,
     check_reclaim_start,
 )
@@ -50,6 +51,12 @@ from policyengine_uk.data.entity_contract import (
     check_entity_tables,
     identifier_positions,
     whole_identifiers,
+)
+from policyengine_uk.utils.entered_fractions import (
+    lost_fractions,
+    mark_entry,
+    move_marks,
+    record_entered_fractions,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
@@ -73,6 +80,7 @@ from policyengine_uk.data.savings_income_projection import (
     resolve_savings_income_projection,
 )
 from policyengine_uk.data.input_dataframe import (
+    DATA_YEAR_KEY,
     dataset_from_input_dataframe,
     hold_identifiers_in,
     with_identifiers_in_each_year,
@@ -111,6 +119,8 @@ from policyengine_uk.utils.measurement_branches import (
     retained_input_variables,
 )
 from policyengine_uk.utils.subsample import subsample_simulation
+from policyengine_uk.utils.uk_totals import PREFIX as UK_TOTAL_PREFIX
+from policyengine_uk.utils.uk_totals import uk_total_columns
 from policyengine_uk.utils.supplied_inputs import (
     SUPPLIED_INPUT_VARIABLES,
     _visible_branch_names,
@@ -416,6 +426,9 @@ class Simulation(CoreSimulation):
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
     _scenario_before_data_load: bool = False
+    # Arguments only a subclass's constructor takes, for the baseline of its
+    # own type that a simulation with a reform builds.
+    _baseline_options: dict = {}
 
     def __init__(
         self,
@@ -582,12 +595,15 @@ class Simulation(CoreSimulation):
         self.input_variables = self.get_known_variables()
 
         if scenario is not None:
-            self.baseline = Simulation(
+            # Of this simulation's own type, as the clone below is, so a
+            # Microsimulation's baseline returns weighted results.
+            self.baseline = type(self)(
                 scenario=None,
                 situation=situation,
                 dataset=dataset,
                 trace=trace,
                 capital_gains_projection=capital_gains_projection,
+                **self._baseline_options,
             )
         else:
             # Finish framework input invalidation before copying the baseline.
@@ -765,9 +781,21 @@ class Simulation(CoreSimulation):
         if not self.read_only:
             self._forget_cgt_default_records()
 
+    def _refresh_store_history(self) -> None:
+        """Record retained stores after an idle calculated-value cleanup."""
+        if self._calculations_in_flight or calculation_in_flight():
+            return
+        self._get_store_history().prune()
+        # This records storage inputs, including retained raw split overrides,
+        # without promoting them into the UK's supplied-input registry.
+        for population in self.populations.values():
+            for holder in population._holders.values():
+                holder._record_inputs()
+
     def _refresh_calculated_values(self) -> None:
         drop_calculated_values(self)
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self._refresh_store_history()
         self._external_input_change_pending = False
 
     @property
@@ -960,9 +988,12 @@ class Simulation(CoreSimulation):
                 if external or refresh_split
                 else nullcontext(stored)
             )
+            # _record_input marks each slot this stores.
+            self._entry_lost_fractions = lost_fractions(value)
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
                 # The split inspects stores without calling their formulas.
@@ -1134,12 +1165,37 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(index_name, source, period)
 
+    def _uk_total_without_weights(self, variable, period):
+        # A UK total's own index grows it with population, as Core grows the
+        # household weights. Data with no weights count each household as one
+        # in every year, so there the total grows like the column it sums. A
+        # situation's household is not the whole UK: its total grows with the
+        # UK's population, whether or not the household has a weight. A reform's
+        # own variable can share the prefix and keeps its own index.
+        if not built_from_data(self) or variable.name not in uk_total_columns():
+            return None
+        # Weights set later for this year or an earlier one change the result.
+        self._record_derived("household_weight")
+        if self._latest_source("household_weight", period) is not None:
+            return None
+        self._record_derived(variable.name)
+        source = self._latest_source(variable.name, period)
+        if source is None:
+            return None
+        column = self.tax_benefit_system.variables[
+            variable.name.removeprefix(UK_TOTAL_PREFIX)
+        ]
+        stored = self.get_holder(variable.name).get_array(source, self.branch_name)
+        return stored * self._index_growth(column.uprating, source, period)
+
     def _run_formula(self, variable, population, period):
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:
                 return stored
         result = super()._run_formula(variable, population, period)
+        if result is None and variable.name.startswith(UK_TOTAL_PREFIX):
+            return self._uk_total_without_weights(variable, period)
         if (
             result is not None
             or variable.name != SAVINGS_INTEREST
@@ -1179,6 +1235,13 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        mark_entry(
+            self,
+            variable,
+            branch,
+            period,
+            self.__dict__.get("_entry_lost_fractions"),
+        )
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1657,6 +1720,7 @@ class Simulation(CoreSimulation):
             retained.intersection(self.tax_benefit_system.variables) | split_names,
             keep_overrides=split_names,
         )
+        self._refresh_store_history()
         self._external_input_change_pending = False
 
     def get_known_variables(self):
@@ -1733,6 +1797,7 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
+        record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -1873,6 +1938,19 @@ class Simulation(CoreSimulation):
             df, self.tax_benefit_system, self.default_input_period
         )
         self.build_from_multi_year_dataset(dataset)
+        if DATA_YEAR_KEY in df.attrs:
+            replay_years = {
+                period_(time_period).start.year for _, time_period, _ in replayed
+            }
+            replay_contracts = contracts_for_years(
+                df.attrs.get(ISA_INCOME_CONTRACT_KEY, MISSING_CONTRACT), replay_years
+            )
+            self._isa_income_contracts.update(
+                {
+                    year: {**contract, "representation": "additive"}
+                    for year, contract in replay_contracts.items()
+                }
+            )
         # Identifiers for the years the frame names them in that hold no
         # data, and so are not years of the dataset.
         for variable, time_period, values in identifiers:
@@ -1880,9 +1958,15 @@ class Simulation(CoreSimulation):
         # A dataset holds whole years only. Set each variable that the frame
         # also gives for other periods, such as months, from its columns in
         # the frame's order: a year's value spreads over the months not yet
-        # set, so the order decides the months' values.
-        for variable in dict.fromkeys(name for name, _, _ in replayed):
-            self.delete_arrays(variable)
+        # set, so the order decides the months' values. An annual variable
+        # given for years before the data has only those years replayed, so
+        # its loaded years stay, frozen ones included.
+        for variable, time_period, _ in replayed:
+            self.delete_arrays(variable, time_period)
+        # Loaded savings amounts that stay are ordinary interest already.
+        loaded_savings = set(
+            self.get_holder(SAVINGS_INTEREST).get_input_periods(self.branch_name)
+        )
         for variable, time_period, values in replayed:
             if variable == SAVINGS_INTEREST:
                 continue
@@ -1901,6 +1985,7 @@ class Simulation(CoreSimulation):
                     + (1 if to_gross else -1) * self._isa_stored_exemption(stored),
                 )
                 for stored in holder.get_input_periods(self.branch_name)
+                if stored not in loaded_savings
             ]
             for stored, amount in translated:
                 self.set_input(SAVINGS_INTEREST, stored, amount)
@@ -1921,6 +2006,32 @@ class Simulation(CoreSimulation):
         if gross_mode:
             translate_stored_savings(to_gross=False)
 
+    def _complete_state_pension_components_for_export(self) -> None:
+        """Keep annual State Pension component exports together."""
+        components = (
+            "basic_state_pension",
+            "new_state_pension",
+            "additional_state_pension",
+        )
+        variables = self.tax_benefit_system.variables
+        if not all(
+            name in variables and variables[name].definition_period == YEAR
+            for name in components
+        ):
+            return
+
+        # Core exports each variable once. Prepare the whole family before
+        # a partial calculated pension becomes supplied overrides on reload.
+        export_periods = {
+            stored_period
+            for name in components
+            for stored_period in self.get_holder(name).get_known_periods()
+            if stored_period.unit == YEAR and stored_period.size == 1
+        }
+        for stored_period in sorted(export_periods, key=lambda value: value.start):
+            for name in components:
+                self.calculate(name, stored_period)
+
     def to_input_dataframe(
         self, include_computed_variables: bool = False
     ) -> pd.DataFrame:
@@ -1936,10 +2047,19 @@ class Simulation(CoreSimulation):
         frame. See
         ``policyengine_uk.data.input_dataframe.with_identifiers_in_each_year``.
 
+        With ``include_computed_variables=True``, this calls ``calculate`` to
+        complete missing annual State Pension components and may populate
+        calculated caches. The computed export is not a read-only view of
+        existing caches.
+
         Args:
             include_computed_variables: If True, export every stored value,
-                calculated ones included, as policyengine-core does.
+                calculated ones included, as policyengine-core does. Complete
+                annual State Pension components before exporting their values.
         """
+        if include_computed_variables:
+            self._complete_state_pension_components_for_export()
+
         frame = (
             super().to_input_dataframe(include_computed_variables=True)
             if include_computed_variables
@@ -1957,6 +2077,8 @@ class Simulation(CoreSimulation):
         frame.attrs[SAVINGS_INCOME_PROJECTION_KEY] = resolve_savings_income_projection(
             getattr(self, "_savings_income_projection", None), None
         )
+        if built_from_data(self):
+            frame.attrs[DATA_YEAR_KEY] = int(min(self.dataset.years))
         return frame
 
     def build_from_dataset(self, dataset: Dataset) -> None:
@@ -2184,6 +2306,7 @@ class Simulation(CoreSimulation):
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -2406,7 +2529,9 @@ class Simulation(CoreSimulation):
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
+            marks = self.__dict__.get("_entered_fractions")
             self._move_default_values(variable_donor, variable_target)
+            move_marks(self, marks, variable_donor, variable_target)
             return
 
         for simulation in list(self.branches.values()) + [self]:
@@ -2619,7 +2744,7 @@ class Simulation(CoreSimulation):
 
         # A cache hit in Core can bypass both formula and period validation.
         if variable_name in RECLAIM_VARIABLES:
-            check_reclaim_start(period)
+            check_reclaim_calculation(variable_name, period)
 
         projection = self.tax_benefit_system.capital_gains_projection
         if projection is not None and variable_name in CGT_INPUTS:
@@ -2707,7 +2832,7 @@ class Simulation(CoreSimulation):
     def calculate_add(self, variable_name: str, period: Period = None, *args, **kwargs):
         # Core splits the period into months starting on the first.
         if variable_name in RECLAIM_VARIABLES:
-            check_reclaim_start(period)
+            check_reclaim_calculation(variable_name, period)
         if variable_name in REGISTERED_DRAW_NAMES and built_from_data(self):
             check_option_request(self, variable_name, "calculate_add")
         with calculation():

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.utils.formula_origin import calculated_by
 from policyengine_uk.utils.supplied_inputs import supplied_input
@@ -21,14 +22,17 @@ from policyengine_uk.variables.gov.dwp.universal_credit.disability_element.limit
 # UC Regs 2013 reg 83(1) names, for each benefit, whose receipt (or
 # entitlement) lifts the cap.
 
-# "a claimant is receiving" (reg 83(1)(b)-(e)): industrial injuries benefit,
-# attendance allowance, which reg 2 defines to include armed forces
-# independence payment, and a war pension, which includes the Armed Forces
-# Compensation Scheme's guaranteed income payments.
+# "a claimant is receiving" (GB reg 83(1)(b)-(e)): industrial injuries
+# benefit; attendance allowance, which reg 2 defines to include armed
+# forces independence payment; a war pension (GB reg 83(1)(d), NI reg
+# 83(1)(e)), including a widow's, widower's or surviving civil partner's
+# pension ((2)(a)(i) in both); and a guaranteed income payment under the
+# Armed Forces Compensation Scheme (GB reg 83(1)(e), NI reg 83(1)(f)).
 CLAIMANT_BENEFITS = [
     "attendance_allowance",
     "armed_forces_independence_payment",
     "iidb",
+    "war_widows_pension",
     "afcs",
 ]
 
@@ -46,8 +50,12 @@ CHILD_OR_QUALIFYING_YOUNG_PERSON_BENEFITS = [
 QUALIFYING_YOUNG_PERSON_BENEFITS = [
     "pip",
     "adult_disability_payment",
-    "is_entitled_to_carer_benefit",
 ]
+
+# Reg 83(1)(i) and (j) apply in Great Britain from 7 November 2016 and, for
+# carer support payment, (ia) from 19 November 2023
+# (benefit_cap_exempts_carers).
+CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 
 
 class is_uc_benefit_cap_exempt_specified_benefit(Variable):
@@ -63,19 +71,25 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
         "allowance (including armed forces independence payment, reg. 2), a "
         "war pension or armed forces compensation, disability living "
         "allowance, personal independence payment, carer's allowance or "
-        "carer support payment. A claimant is the single claimant or each "
+        "carer support payment. War pensions include a widow's, widower's "
+        "or surviving civil partner's pension (GB reg. 83(1)(d) and "
+        "(2)(a)(i); NI UC Regs 2016 reg. 83(1)(e) and (2)(a)(i)). "
+        "A claimant is the single claimant or each "
         "joint claimant (is_uc_assessed_claimant): a partner who cannot be a "
         "joint claimant, so that the other member claims as a single person "
         "(reg. 3(3)), is not one, and another member of the benefit unit, "
         "such as a non-dependent adult, does not lift the cap with their own "
         "benefit. Working tax credit, which cannot be paid with Universal "
         "Credit, is Housing Benefit's exception (HB Regs 2006 reg. 75E), not "
-        "this one."
+        "this one. The carer element and carer's allowance gave no exemption "
+        "in Great Britain before 7 November 2016 "
+        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain)."
     )
     definition_period = YEAR
     reference = (
         "https://www.legislation.gov.uk/uksi/2022/177/contents",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/83",
+        "https://www.legislation.gov.uk/nisr/2016/216/regulation/83",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/2",
         "https://www.legislation.gov.uk/uksi/2013/376/regulation/3",
         "https://www.gov.uk/benefit-cap/when-youre-not-affected",
@@ -199,5 +213,8 @@ class is_uc_benefit_cap_exempt_specified_benefit(Variable):
             )
             | received_by(QUALIFYING_YOUNG_PERSON_BENEFITS, claimant | young_person)
             | lcwra_element
-            | carer_element
+            | (
+                (received_by(CARER_BENEFITS, claimant | young_person) | carer_element)
+                & benefit_cap_exempts_carers(benunit, period, parameters)
+            )
         )

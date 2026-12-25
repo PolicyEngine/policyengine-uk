@@ -1,0 +1,372 @@
+# Assessed foster-gap inputs; these tests implement no date arithmetic.
+# HB: SI 2006/213 reg 2(1), SI 2006/214 reg 2(1), and NI SR 2006/405
+# and SR 2006/406 reg 2(1): no placement for at most 52 weeks (364 days).
+# UC: SI 2013/376 Sch 4 para 12(5): at most 12 calendar months.
+# A spare bedroom is an explicit factual premise throughout; #3135's missing
+# dwelling-bedroom check remains outside this regression.
+# Money oracles: unchanged official-rate-backed lha_published_rates.csv.gz.
+# 2020 Maidstone HB A 88.85 * 52 = 4,620.20; B 149.59 * 52 = 7,778.68;
+# C 187.56 * 52 = 9,753.12. UC C 814.99 * 12 = 9,779.88.
+# 2020 Belfast HB C 106.48 * 52 = 5,536.96.
+# Continuing HB claimants report an existing award and choose not to claim UC.
+# Cash-award HB cases have no income, non-dependants or capital, with rent
+# above the LHA rate.
+# Externally assessed 2020 facts, not a calendar algorithm:
+# last placement ended/first approval 2019-05-01 -> 2020-04-29 is 364 days;
+# 2020-04-30 is 365; 2020-05-01 is 366 and exactly 12 months in a leap year.
+# Cases 1-3 use last placement; cases 4-6 first approval.
+# Case 10 supplies only the HB assessment and makes no UC claim; an
+# unprovided UC assessment retains its own False default.
+# Boolean-only cases use exact comparisons without currency error margins.
+
+
+- name: "Case 1, a GB claimant assessed at 364 days retains the HB foster room and SAR exception."
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    housing_benefit: 9_753.12
+    LHA_cap: 9_753.12
+    housing_benefit_LHA_rate: 9_753.12
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_category: C
+
+- name: "Case 2, at 365 days HB is outside 52 weeks while UC remains within twelve months."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 30
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_housing_benefit_approved_foster_parent_without_placement: false
+    is_housing_benefit_qualifying_parent_or_carer: false
+    is_housing_benefit_young_individual: true
+    housing_benefit_LHA_additional_bedrooms: 0
+    lha_renter_meets_foster_parent_condition: true
+    is_lha_shared_accommodation_rate_specified_renter: false
+    LHA_additional_bedrooms: 1
+
+- name: "Case 3, an NI claimant at the exact twelve-month leap-year edge is outside HB's 52 weeks."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: BELFAST
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1
+
+- name: "Case 4, a partner first approved 364 days earlier establishes both foster conditions."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_approved_foster_parent_without_placement: false
+        is_housing_benefit_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+      person2:
+        age: 39
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+    benunits:
+      benunit1:
+        members: ["person1", "person2"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1", "person2"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_claimant_or_partner: [true, true]
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1
+
+- name: "Case 5, a newly approved NI pension-age claimant within 364 days receives two-bedroom HB."
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: BELFAST
+        country: NORTHERN_IRELAND
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit: 5_536.96
+    LHA_cap: 5_536.96
+    housing_benefit_LHA_rate: 5_536.96
+    housing_benefit_LHA_allowed_bedrooms: 2
+    housing_benefit_LHA_category: C
+
+- name: "Case 6, a newly approved GB pension-age claimant at 365 days has only the UC gap condition."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 70
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit_LHA_allowed_bedrooms: 1
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1
+
+- name: "Case 7, an adult outside the claimant and partner does not establish either gap condition."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 50
+        is_household_head: true
+        is_approved_foster_parent_without_placement: false
+        is_housing_benefit_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+      person2:
+        age: 49
+        is_approved_foster_parent_without_placement: false
+        is_housing_benefit_approved_foster_parent_without_placement: false
+      person3:
+        age: 25
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+    benunits:
+      benunit1:
+        members: ["person1", "person2", "person3"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1", "person2", "person3"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_claimant_or_partner: [true, true, false]
+    is_housing_benefit_qualifying_parent_or_carer: false
+    housing_benefit_LHA_additional_bedrooms: 0
+    lha_renter_meets_foster_parent_condition: false
+    LHA_additional_bedrooms: 0
+
+- name: "Case 8, a current foster placement retains both conditions with both gap flags false."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 30
+        is_household_head: true
+        is_approved_foster_parent_without_placement: false
+        is_housing_benefit_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+      person2:
+        age: 5
+        is_looked_after_by_local_authority: true
+    benunits:
+      benunit1:
+        members: ["person1", "person2"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1", "person2"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_child_or_young_person_placed_with_family: [false, true]
+    is_housing_benefit_qualifying_parent_or_carer: true
+    is_housing_benefit_young_individual: false
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1
+
+- name: "Case 9, an explicit HB negative remains authoritative beside a true UC fact."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 30
+        is_household_head: true
+        is_approved_foster_parent_without_placement: true
+        is_housing_benefit_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_housing_benefit_approved_foster_parent_without_placement: false
+    is_housing_benefit_qualifying_parent_or_carer: false
+    lha_renter_meets_foster_parent_condition: true
+
+- name: "Case 10, an HB-only assessment does not invent an unprovided UC fact."
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_housing_benefit_approved_foster_parent_without_placement: true
+        housing_benefit_reported: 1
+    benunits:
+      benunit1:
+        members: ["person1"]
+        claims_universal_credit: false
+    households:
+      household1:
+        members: ["person1"]
+        rent: 10_400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_approved_foster_parent_without_placement: false
+    is_housing_benefit_approved_foster_parent_without_placement: true
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_additional_bedrooms: 1
+    lha_renter_meets_foster_parent_condition: false
+    LHA_additional_bedrooms: 0
+
+# No HB input array is supplied here; the claimant/partner fact is compatible.
+- name: Case 11, a legacy-only partner retains the compatible Housing Benefit foster
+    condition.
+  period: 2020
+  input:
+    people:
+      person1:
+        age: 40
+        is_household_head: true
+        is_approved_foster_parent_without_placement: false
+        housing_benefit_reported: 1
+      person2:
+        age: 39
+        is_approved_foster_parent_without_placement: true
+    benunits:
+      benunit1:
+        members:
+        - person1
+        - person2
+        claims_universal_credit: false
+    households:
+      household1:
+        members:
+        - person1
+        - person2
+        rent: 10400
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        country: ENGLAND
+        region: SOUTH_EAST
+  output:
+    is_claimant_or_partner:
+    - true
+    - true
+    is_housing_benefit_qualifying_parent_or_carer: true
+    housing_benefit_LHA_additional_bedrooms: 1
+    housing_benefit_LHA_allowed_bedrooms: 2
+    lha_renter_meets_foster_parent_condition: true
+    LHA_additional_bedrooms: 1

@@ -1,6 +1,6 @@
 # State Pension
 
-The State Pension is modelled in PolicyEngine UK as four composable
+The State Pension is modelled in PolicyEngine UK as five composable
 person-level variables, summed into the `state_pension` aggregate that
 flows into household benefits. This page describes the current model
 and the residual aggregate gap against OBR outturn tracked under
@@ -8,7 +8,7 @@ and the residual aggregate gap against OBR outturn tracked under
 
 ## Components
 
-Four variables under `gov/dwp/`:
+Five variables under `gov/dwp/`:
 
 - **`basic_state_pension`** — the pre-2016 flat-rate State Pension paid
   to people who reached State Pension age before 6 April 2016
@@ -48,7 +48,107 @@ Four variables under `gov/dwp/`:
   year's £13 in full and one who turns 80 later in the year gets none until
   the next.
 
-The survey records the State Pension in payment. For Family Resources
+- **`category_d_state_pension`** — the separate D balance from the opt-in
+  financial assessment below; zero as an unidentified component in reported mode.
+
+## Assessed Category D awards (from 2026–27)
+
+An optional household route calculates the financial Category D balance for
+complete assessed facts. It supports ordinary cases in Great Britain and
+Northern Ireland with no other retirement pension or a Category A or B pension,
+with stable facts for all 52 modelled weeks of the fiscal year, from 2026–27
+onward. It does not infer entitlement from survey receipts.
+
+Set `state_pension_use_assessed_category_d` to true only when the pension
+components are known, including known zeros. Supply annual amounts for
+`category_d_state_pension_assessed_basic` (unincremented A/B basic pension) and
+`category_d_state_pension_assessed_additional` (additional pension and graduated
+retirement benefit). Both exclude D and the age addition. Supply them for each
+year: an amount carried into a later year is not uprated, while the D rate is,
+which would overstate the D balance. A reform to the full basic rate does not
+change them either.
+
+Two limits come from how the model stores inputs, not from this route:
+
+- Don't supply `basic_state_pension`, `additional_state_pension` or
+  `state_pension_age_addition` directly in a simulation that also has an
+  assessed person. An input given for some people is stored as zero for the
+  others, so the assessed person's own amount becomes zero and the total is too
+  low.
+- Write a year the same way for everyone. If two people give the same input for
+  one year in two spellings, such as `2026` and `month:2026-01:12`, the second
+  replaces the first person's value.
+
+The separate `category_d_state_pension_assessed_conditions_met` input records an
+external assessment of prescribed residence, an effective claim or claim waiver,
+payment commencement, survival and stable full-year facts. Residence means at
+least 10 years in Great Britain within the prescribed continuous 20-year window
+and the ordinary-residence condition
+([SI 1979/642 reg 10](https://www.legislation.gov.uk/uksi/1979/642/regulation/10)).
+The claim requirement is waived for someone ordinarily resident there on their
+80th birthday who is currently receiving another retirement pension; that receipt
+need not have begun by their birthday
+([SI 1987/1968 reg 3(1)(b)](https://www.legislation.gov.uk/uksi/1987/1968/regulation/3)).
+An intention to claim does not establish payment.
+
+Northern Ireland has its own Act with the same test
+([SSCB(NI)A 1992 s78](https://www.legislation.gov.uk/ukpga/1992/7/section/78))
+and the same rates
+([SR (NI) 2026/59, Schedule 1](https://www.legislation.gov.uk/nisr/2026/59/schedule/1/made)).
+Its residence condition is in
+[SR (NI) 1979/243 reg 10](https://www.legislation.gov.uk/nisr/1979/243/contents/made).
+The model does not test residence, so the assessment must apply the rule for
+the place of claim.
+
+The model independently checks age 80 and State Pension age before 6 April 2016
+([SSCBA 1992 s78](https://www.legislation.gov.uk/ukpga/1992/4/section/78)).
+It reads annual age on 6 October, so the full-year external assessment must
+additionally confirm that the person was already 80 before the first payable
+week. A birthday, commencement, death or component change during the year is
+outside this route.
+
+The weekly D amount is £110.75 from 6 April 2026
+([SI 2026/148, Schedule 1](https://www.legislation.gov.uk/uksi/2026/148/schedule/1/made)).
+For later years, the model projects the weekly rate from the previous year's
+rate by the triple lock, rounded to the nearest 5p using the same projection as
+the basic State Pension. For 2027–28, £110.75 × 1.039 = £115.06925 rounds to
+£115.05, or £5,982.60 for 52 weeks. This matches DWP's
+[proposed 2027–28 rate](https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028#state-pension).
+The model treats this as a projection until the Up-rating Order is enacted.
+[SSAA 1992 s150A(1)(b), (2), (4) and (8)](https://www.legislation.gov.uk/ukpga/1992/5/section/150A)
+subjects the Category D amount to the earnings review and rounding discretion.
+
+The annual D balance is the positive difference between that year's weekly D
+rate × 52 and the known annual A/B basic pension. Additional pension and
+graduated retirement benefit do not reduce that balance within the supported overlap scope
+([SI 1979/597 reg 4](https://www.legislation.gov.uk/uksi/1979/597/regulation/4)).
+The assessed components replace the reported allocation for that person.
+A reported total may already contain D and supplies no extra money in this mode.
+The model neither checks nor uses that person's report or supplied State Pension
+split; other people in the same simulation keep theirs.
+New State Pension is zero in this source contract.
+
+D stays separate as `category_d_state_pension`; `state_pension` includes it once
+alongside A/B basic, additional/GRB and a single age addition. A D-only recipient
+gets the £13 annual age addition even without a reported pension. The existing
+canonical pension then enters taxable income, Pension Credit income and the
+household budget. A directly supplied final `state_pension` retains the engine's
+input precedence over the calculated components.
+
+Selecting this mode before model year 2026 raises an error, which may occur
+during simulation construction when an initial calculation reads the pension.
+The assessment capability starts at model year 2026. Category D existed earlier;
+this route does not assess historical entitlement. Later years use projected
+rates after the last enacted rate. The route excludes Category C
+elections, GMP-linked or deferral increments, international residence provisions,
+other overlapping personal-benefit cases and partial-year calculations. These
+remain part of [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
+With the mode off, D is not separately identified and the reported route remains
+available for all its existing years.
+
+## Reported receipts
+
+The default reported route uses the State Pension in payment. For Family Resources
 Survey respondents, `state_pension_reported` is the benefits table's weekly
 State Pension amount (benefit code 5) times 52, and policyengine-uk-data maps
 no separate code for the age addition (`datasets/frs.py`), so the model
@@ -263,8 +363,9 @@ eligibility from `is_SP_age` or the individual threshold from `state_pension_age
 ## Uprating
 
 State Pension flat-rate parameters live in
-`gov/dwp/state_pension/basic_state_pension/amount.yaml` and
-`gov/dwp/state_pension/new_state_pension/amount.yaml`. Published rates run
+`gov/dwp/state_pension/basic_state_pension/amount.yaml`,
+`gov/dwp/state_pension/new_state_pension/amount.yaml` and
+`gov/dwp/state_pension/category_d/amount.yaml`. Enacted rates run
 to 2026-27. Each later April, `create_rate_projection.py` raises the
 previous year's rate by that year's growth in
 `gov.economic_assumptions.indices.triple_lock`, built from the yearly rates
@@ -292,13 +393,26 @@ product of the rises by less than 0.001%.
 
 ### The triple lock
 
-The rise each April is the highest of:
+The rise each April to 2029 is the highest of:
 
 - **earnings growth**: average weekly earnings, total pay, whole economy, in
   May to July of the previous year on a year earlier (ONS KAC3);
 - **CPI inflation**: the 12-month rate in September of the previous year
   (ONS D7G7);
 - **2.5%**: `triple_lock/minimum_rate.yaml`.
+
+From April 2030 the model uses the adjusted triple lock announced at
+[Budget 2026](https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html)
+(paragraph 5.23 and Box 5A). CPI inflation and 2.5% stay. In place of the
+year's earnings growth comes the rise needed to keep the pension's value
+relative to earnings as reached in April 2029. If prices or 2.5% have lifted
+the pension faster than earnings since then, a later year of faster earnings
+growth first uses up that lead. In the parameters, `include_earnings` is false
+and `earnings_path_guarantee` true from April 2030. This is announced policy:
+Parliament has yet to change section 150A of the Social Security
+Administration Act 1992, which requires a rise of at least earnings growth
+each year. The model includes it, as it does
+[other announced changes](../../../policy/future-date-announcements.md).
 
 `create_triple_lock.py` computes each element from these statutory inputs,
 rounded to the one decimal place the ONS publishes. From them it reproduces
@@ -341,14 +455,19 @@ and pension-age Housing Benefit projections and reform behaviour.
 
 With the October 2026 EFO the baseline rises are 3.9% in April 2027 (the
 published May-July 2026 earnings), 3.4% in April 2028 (September 2027 CPI),
-2.5% in April 2029 to 2031 and 2.6% in April 2032, as in the OBR's triple
-lock row (EFO Table A.3). After the EFO horizon the gap is zero, so the
-inputs follow calendar-year growth. Smooth forecasts pay the higher of earnings, CPI and 2.5% each year,
-so the baseline has none of the extra cost the triple lock builds up when
-September CPI and May-July earnings take turns to spike; the OBR's long-run
-projections add 0.56 percentage points a year over earnings for it (Fiscal
-risks and sustainability, July 2026). To capture it, supply simulated paths
-of the statutory inputs, as below.
+2.5% in April 2029 to 2032, 2.8% in April 2033 and 3.1% in April 2034. The
+full triple lock would give 2.6% in April 2032, as in the OBR's triple lock row
+(EFO Table A.3, which still takes the highest of earnings, CPI and 2.5%), and
+2.9% in April 2033. Every other year is the same under both, so the full new
+State Pension is 25p a week lower in 2032-33, 55p a week lower in 2033-34 and
+about 0.2% lower after that than under the full triple lock. After the EFO
+horizon the gap is zero, so the inputs follow calendar-year growth. In smooth
+forecasts September CPI and May-July earnings do not take turns to spike, so
+they show little of what the full triple lock would cost over time, or of what
+the adjusted one saves. For the full triple lock, the OBR's long-run
+projections add 0.56 percentage points a year over earnings (Fiscal risks and
+sustainability, July 2026). To capture it, supply simulated paths of the
+statutory inputs, as below.
 
 `policyengine_uk/utils/import_obr_forecasts.py` regenerates the gaps with the
 calendar-year series, from the EFO economy and receipts tables
@@ -402,46 +521,102 @@ These changes, and the reform levers below, work through
 written onto the parameters before the rates are built. A rate can also be
 set directly, as `gov.economic_assumptions.yoy_growth.triple_lock` or the
 statutory override `triple_lock/outturn.yaml`; either uprates the pension
-from that April.
+from that April. A rate set on the generated series changes no other year's
+percentage. A rate set through `outturn` can, while the earnings path guarantee
+below applies: it then counts towards the comparison with earnings.
 
 ### Reform levers
 
+A lever in `triple_lock/` acts on the April rise of each year for which it is
+set. A statutory input set for one year acts on the next April's rise. What each
+does depends on whether the triple lock is on for that rise:
+
+| Lever | Triple lock on (`active` true) | Triple lock off (`active` false) |
+|---|---|---|
+| `minimum_rate` | the lowest rise | no effect |
+| `include_earnings` | adds the year's earnings growth to the comparison | no effect |
+| `include_inflation` | adds September CPI to the comparison | no effect |
+| `earnings_path_guarantee` | adds the rise needed to reach the earnings path to the comparison | no effect |
+| `outturn` | paid in place of the highest of these | paid in place of earnings growth |
+| `awe_total_pay_may_july` | read by `include_earnings` and `earnings_path_guarantee` | is the rise, or 0 if earnings fall |
+| `cpi_september` | read by `include_inflation` | no effect on the full rates |
+
+The first five are in `triple_lock/` and the last two are the statutory inputs
+above. While the guarantee applies, a higher or lower rise from any of them also
+changes the pension's lead over earnings, and so can change later rises.
+
 - `triple_lock/minimum_rate.yaml` sets the floor. A double lock, the higher
   of earnings and CPI, is the floor set to 0 (or below 0 to allow cash
-  cuts).
+  cuts), with the full triple lock kept from April 2030 (below).
 - `triple_lock/include_earnings.yaml` and
   `triple_lock/include_inflation.yaml` drop an element but keep the floor.
-  A CPI link is `include_earnings` false with the floor at or below 0.
+  A CPI link is `include_earnings` false with the floor at or below 0, and
+  `earnings_path_guarantee` false from April 2030.
 - `triple_lock/active.yaml` switches the triple lock off. The pension then
   rises by the statutory minimum from the review under the Social Security
   Administration Act 1992, section 150A: earnings growth, and nothing when
   earnings fall. The floor and the include flags no longer apply, and
   neither do the one-year changes to section 150A for April 2021 and April
-  2022.
-- `triple_lock/earnings_path_guarantee.yaml` (off under current law) keeps
-  the pension on or above an earnings path started from its level in the
-  year before the guarantee first applies. With `include_earnings` false,
-  it models a plan that drops the earnings element of the triple lock but
-  keeps the pension in line with earnings over time. The plan announced on
-  29 September 2026 gave no formula; one reading, from April 2030, is:
+  2022. The earnings path guarantee is part of the triple lock, so it doesn't
+  apply either, even after a year in which `outturn` held the pension below
+  earnings.
+- `triple_lock/earnings_path_guarantee.yaml` (on from April 2030) raises
+  the pension at least to an earnings path started from its level in the
+  year before the guarantee first applies. Turning it on earlier starts the
+  path earlier. A year with a rate in `outturn` gets that rate and no
+  top-up; the path goes on, so the next year can make up the difference.
+  After a year with the guarantee or the triple lock off, the path starts
+  again from the pension's level in the last such year. A lead over earnings
+  from before then is kept, and a shortfall is not made up: with the triple
+  lock off for April 2031 only, the baseline forecasts give 2.6% in April 2032
+  and 2.9% in April 2033, not 2.5% and 2.8%. To keep the full triple lock from
+  April 2030:
 
 ```python
 Scenario(
     parameter_changes={
         "gov.dwp.state_pension.triple_lock.include_earnings": {
-            "year:2030-01-01:100": False,
+            "year:2030-01-01:100": True,
         },
         "gov.dwp.state_pension.triple_lock.earnings_path_guarantee": {
-            "year:2030-01-01:100": True,
+            "year:2030-01-01:100": False,
         },
     },
     applied_before_data_load=True,
 )
 ```
 
-Each guaranteed year, the rise is the highest of the triple lock elements
-still included and the rise needed to reach the earnings path, rounded up to
-0.1 percentage points.
+The settings for other reforms that start in April 2030 are below. Each names
+all the levers it needs, because the baseline changes two of them in 2030.
+
+| Reform from April 2030 | `include_earnings` | `include_inflation` | `minimum_rate` | `earnings_path_guarantee` |
+|---|---|---|---|---|
+| Full triple lock | true | true | 0.025 | false |
+| Double lock (earnings or CPI) | true | true | 0 | false |
+| CPI link | false | true | 0 | false |
+| Freeze | false | false | 0 | false |
+| Earnings link | set `active` to false; these four then have no effect | | | |
+
+A reform written before the adjusted triple lock entered the baseline may leave
+out `earnings_path_guarantee`. The guarantee then still applies: a freeze, for
+example, would still rise to the earnings path.
+
+A reform changes the rates, not the way the model reads a pension reported for a
+household. The model splits a reported State Pension into the flat-rate part and
+an additional part at the baseline's full rate in the year of the report. Someone
+who reports £14,892.80 for 2032-33, the full new State Pension under the full
+triple lock, has £13.00 more than the baseline's £14,879.80. The model treats
+that £13.00 as additional pension, and pays it on top of the higher rate under
+the reform above. A pension reported for a year before 2032-33 isn't affected,
+because the full rates are the same under both. The year of the report is a
+dataset's first year; without a dataset, it is the simulated year.
+
+In each year that the guarantee applies and `outturn` sets no rate, the rise is
+the highest of the triple lock elements still included and the rise needed to
+reach the earnings path. The model compounds both paths as exact fractions
+and rounds the required rise up to the next 0.1 percentage point only if it
+falls between steps. This rounding convention is a modelling choice. Budget
+2026 specifies the guarantee without prescribing how to round the percentage.
 
 ## Known aggregate gap (#1632)
 
@@ -532,9 +707,9 @@ part of the widening.
 
 ### What's still open
 
-- The Category D retirement pension, for people over 80 with no other
-  retirement pension or one below its rate (SSCBA 1992 s.78(3)), is not
-  modelled: [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
+- Category D entitlement beyond the bounded household financial assessment,
+  including population entitlement, historical rates and the excluded cases
+  listed above: [#2339](https://github.com/PolicyEngine/policyengine-uk/issues/2339).
 
 - The data year's shortfall in the enhanced FRS:
   [policyengine-uk-data#493](https://github.com/PolicyEngine/policyengine-uk-data/issues/493).

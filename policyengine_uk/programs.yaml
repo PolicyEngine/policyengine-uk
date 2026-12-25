@@ -159,7 +159,7 @@ programs:
     variable: alcohol_duty
     budget: tax
     parameter_prefix: gov.hmrc.alcohol_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
     notes: Household quantities and strengths, including draught relief. Excludes small producer relief and population imputation.
 
@@ -173,7 +173,7 @@ programs:
     variable: tobacco_duty
     budget: tax
     parameter_prefix: gov.hmrc.tobacco_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
     notes: Household quantities and retail cigarette prices. Population quantities are not imputed.
 
@@ -304,7 +304,20 @@ programs:
     budget_uprating: [all]
     parameter_prefix: gov.dwp.state_pension
     verified_start_year: 2022
-    notes: New State Pension and basic State Pension
+    notes: Reported new/basic State Pension and age addition; opt-in assessed Category D financial awards from 2026-27, with projected Category D rates in later years.
+
+  - id: category_d_state_pension
+    name: Category D State Pension
+    full_name: Category D retirement pension (over 80 pension)
+    category: Benefits
+    agency: DWP
+    status: partial
+    coverage: UK
+    variable: category_d_state_pension
+    parameter_prefix: gov.dwp.state_pension.category_d
+    verified_start_year: 2026
+    verified_end_year: 2027
+    notes: Opt-in financial assessment from 2026-27 for complete externally assessed ordinary none/Category A/Category B cases with stable 52-week facts. Category D rates after 2026-27 are projections. Included once within State Pension, not as a separate budget term. Reported mode does not identify D separately; historical, international, Category C, increments, multi-benefit overlap and partial-year cases remain outside this route.
 
   - id: housing_benefit
     name: Housing Benefit
@@ -514,18 +527,53 @@ programs:
 
   - id: child_maintenance_service
     name: Child Maintenance Service
-    full_name: GB 2012-scheme Child Maintenance Service basic-rate component
+    full_name: GB 2012-scheme Child Maintenance Service weekly rate
     category: Other
     agency: DWP
     status: partial
     coverage: Great Britain
-    variable: child_maintenance_service_basic_rate_weekly_component
+    variable: child_maintenance_service_weekly_rate
     parameter_prefix: gov.dwp.child_maintenance_service
     verified_start_year: 2026
     verified_end_year: 2026
-    notes: Optional unrounded weekly basic/basic-plus component from explicit assessed route, income and child-count facts for 2026 snapshots only. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
+    notes: Optional unrounded weekly nil, flat, reduced or basic rate from explicit assessed route, income and child-count facts for 2026 snapshots only. A separate variable takes off shared care. Separate availability distinguishes missing or unsupported facts. Not a final maintenance award, reported payment or government expenditure; reported maintenance inputs and all income and budget totals are unchanged.
+
+  - id: education_maintenance_allowance
+    name: Education Maintenance Allowance
+    full_name: Education Maintenance Allowance
+    category: Education
+    agency: Devolved education administrations
+    status: partial
+    coverage: Wales and Northern Ireland; Highland school route in Scotland
+    variable: education_maintenance_allowance
+    budget: benefit
+    parameter_prefix: gov.dfe.education_maintenance_allowance
+    verified_start_year: 2026
+    verified_end_year: 2027
+    notes: >-
+      One explicit 2026/27 academic assessment from supplied DOB, source-defined
+      assessed income and course, residency and history facts. Weekly financial
+      award is separate from actual qualifying weeks and NI bonuses allocated
+      to the exact model cash year. Scotland is Highland schools only; other
+      Scottish councils, colleges, home and action-plan routes are unsupported.
+      Legacy child_ema/adult_ema and producer mappings are unchanged. No automatic
+      multi-academic-year, monthly, immigration or application-history ledger.
+      The parameter prefix holds only the shared dates. Rates and limits are under
+      gov.welsh_government, gov.scottish_government and gov.northern_ireland.dfe.
 
   # --- DfE programs ---
+  - id: free_school_meals_infant_route
+    name: Infant free school lunches
+    full_name: England statutory infant-year-group free-school-lunch route
+    category: Education
+    agency: DfE
+    status: partial
+    coverage: England
+    variable: free_school_meals_infant_route_eligible
+    parameter_prefix: gov.dfe.school_meals.infant_route
+    verified_start_year: 2014
+    notes: Monthly eligibility from 1 September 2014 using observed registration, provider, school location, school year group and free-lunch request facts. Covers the enumerated infant-year-group route only; CTC and technology-of-arts college agreements enter on 29 June 2026. Excludes meal receipt and valuation, means-tested and other routes. The existing annual reported free_school_meals amount remains separate.
+
   - id: universal_childcare_entitlement
     name: Universal childcare entitlement (15h)
     full_name: Universal Free Childcare Entitlement (3- and 4-year-olds, England)
@@ -728,12 +776,12 @@ programs:
       Credit, income-based JSA, income-related ESA or Income Support, or on
       Child Tax Credit or Working Tax Credit and none of those (in 2022-23,
       at least £26 of either credit for the year), the disability payment to
-      each person on PIP, DLA, Attendance Allowance or Armed Forces
-      Independence Payment, and the pensioner payment to each household with
-      a Winter Fuel Payment. It tests receipt over the year, not in the month
-      ending with each qualifying day, and has no variables for constant
-      attendance allowance, Adult Disability Payment, Child Disability
-      Payment or the mobility supplement.
+      each person on PIP, DLA, Attendance Allowance, Armed Forces
+      Independence Payment, Adult Disability Payment or Child Disability
+      Payment, and the pensioner payment to each household with a Winter Fuel
+      Payment. It tests receipt over the year, not in the month ending with
+      each qualifying day, and has no variables for constant attendance
+      allowance or the mobility supplement.
 
   - id: energy_bills_rebate
     name: Energy Bills Rebate
@@ -752,11 +800,11 @@ programs:
       in bands A to D in Great Britain and to Council Tax Reduction recipients
       in any band in Scotland and Wales (none in Northern Ireland, which has
       domestic rates), the £400 Energy Bills Support Scheme, and Northern
-      Ireland's £200 Alternative Fuel Payment. It has no input for the
-      disabled band reduction, so it pays band E homes that councils charged
-      at band D only when they also receive Council Tax Reduction in Scotland
-      and Wales, and never in England. It leaves out Scotland's Council Tax
-      Reduction for bands E to H, Scotland's rules for exempt dwellings,
+      Ireland's £200 Alternative Fuel Payment. It pays band E
+      homes that councils charged at band D under the disabled band reduction
+      in England when that reduction is supplied, but in Scotland and Wales
+      only when they also receive Council Tax Reduction. It leaves out
+      Scotland's Council Tax Reduction for bands E to H, Scotland's rules for exempt dwellings,
       England's discretionary fund, Great Britain's Alternative Fuel Payment
       and the alternative funding schemes.
 
@@ -766,24 +814,31 @@ programs:
     category: Benefits
     agency: Treasury
     status: partial
-    coverage: England and Wales
+    coverage: England, Wales and Scotland
     variable: household_energy_payment
     budget: benefit
     parameter_prefix: gov.treasury.household_energy_payment
     verified_start_year: 2026
     verified_end_year: 2026
     notes: >-
-      One-off £100 paid by local authorities from January 2027 to households in
+      One-off £100 paid by local authorities in 2026-27 to households in
       council tax bands A to D in England (Budget 2026) and to households in
       bands A to D or receiving Council Tax Reduction in any band in Wales
-      (Welsh Government Household Energy Payment Scheme). The model has no
-      input for disabled band reduction (Wales Condition C) or council tax
-      exemptions (England covers most exempt households, while Wales excludes
-      exempt dwellings from its main scheme, so the model overstates Welsh
-      recipients slightly). It also omits local-authority discretionary funds
-      (£100 million in England and £8 million in Wales), Northern Ireland's
-      Home Heating Oil Support Scheme (no heating-fuel input) and Scotland's
-      optional reform at baseline.
+      (Welsh Government Household Energy Payment Scheme) and Scotland
+      (Scottish Government Local government finance circular 11/2026). The
+      model reads a supplied disabled band reduction in England only (not
+      Wales Condition C, or Scottish homes it brings down to band D). It has
+      no input for council tax
+      exemptions (England covers most exempt households, Scotland covers some
+      exempt groups, and Wales excludes exempt dwellings from its main scheme,
+      so the model overstates recipients slightly in bands A to D and misses
+      Scottish exempt groups in bands E to H). It reads Council Tax Reduction
+      for the whole year, where Scotland tests it on 30 November 2026, and
+      does not simulate second adult rebate or Scotland's separate reduction
+      for bands E to H. It also omits local-authority
+      discretionary funds (£100 million in England and £8 million in Wales)
+      and Northern Ireland's Home Heating Oil Support Scheme (no heating-fuel
+      input).
 
   # --- Ofgem programs ---
   - id: energy_price_guarantee
@@ -909,8 +964,8 @@ programs:
     variable: best_start_foods
     budget: benefit
     parameter_prefix: gov.social_security_scotland.best_start_foods
-    verified_start_year: 2024
-    notes: Annual value of restricted food support under the rules from February 2024.
+    verified_start_year: 2019
+    notes: Annual value of restricted food support from August 2019, with the income limits that applied until February 2024.
 
   - id: child_winter_heating_payment
     name: Child Winter Heating Payment
@@ -1012,6 +1067,7 @@ budget_terms:
     name: Domestic rates
     budget: tax
     kind: programme
+    budget_dropped_when: gov.contrib.abolish_domestic_rates
     notes: Northern Ireland's domestic rates. Not yet in the coverage list.
 
   - variable: isa_cash_interest_flat_rate_charge
@@ -1148,6 +1204,12 @@ budget_terms:
     kind: programme
     notes: Reported amounts. Not yet in the coverage list.
 
+  - variable: armed_forces_independence_payment
+    name: Armed Forces Independence Payment
+    budget: benefit
+    kind: programme
+    notes: Reported annual AFIP cash, separate from afcs in the model. Entitlement and rates are not calculated. Not yet in the coverage list.
+
   - variable: war_widows_pension
     name: War Widow's or Widower's Pension
     budget: benefit
@@ -1211,6 +1273,12 @@ budget_terms:
     budget: benefit
     kind: programme_measure
     program: cost_of_living_support
+
+  - variable: northern_ireland_energy_payment
+    name: Northern Ireland Energy Payment
+    budget: benefit
+    kind: programme
+    notes: One payment of £200 in March 2022. Not yet in the coverage list.
 
   - variable: winter_fuel_allowance
     name: Winter Fuel Payment
@@ -1285,6 +1353,12 @@ budget_terms:
     budget: benefit
     kind: reform_measure
     notes: A hypothetical benefit, zero unless a reform sets its amount.
+
+  - variable: northern_ireland_benefit_cap_payment
+    name: Northern Ireland benefit cap payment
+    budget: benefit
+    kind: programme
+    notes: Welfare Supplementary Payment equal to the benefit cap's reduction, for families with children. Not yet in the coverage list.
 
   - variable: scottish_benefit_cap_mitigation
     name: Scottish benefit cap mitigation
@@ -1401,3 +1475,7 @@ budget_order:
     - scottish_benefit_cap_mitigation
     - scottish_young_parent_top_up
     - tax_credit_covid_support_payment
+    - education_maintenance_allowance
+    - armed_forces_independence_payment
+    - northern_ireland_energy_payment
+    - northern_ireland_benefit_cap_payment

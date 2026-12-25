@@ -23,7 +23,7 @@ more detail on the PolicyEngine side.
 | How relief is given | Reduces taxable income by the contribution (`pension_contributions_relief`) | Treats contributions as paid net of basic rate: grosses them up by 1/(1 − basic rate) and raises the basic-rate limit and every rate limit above it by the gross amount, as under relief at source. For savings and dividend income it raises every limit, including the starting-rate limit for savings and the top of the 0% dividend band (the dividend allowance), neither of which relief at source raises |
 | Contributions that get relief | The person's own contributions | Employee contributions, additional voluntary contributions **and employer contributions** |
 | Basic-rate relief added to the pot | Not shown separately | Recorded separately (`pension_relief_at_source`) |
-| Earnings limit | Relief capped at relevant UK earnings (employment income, employer-paid Statutory Sick Pay and Statutory Maternity Pay, and self-employment profit), or £3,600 for relief-at-source contributions if earnings are lower | No earnings cap; when total income is below a basic-amount parameter the limit is that amount (£10,000 in its 2023-24 to 2026-27 systems, £3,600 before) |
+| Earnings limit | Relief capped at relevant UK earnings (employment income, employer-paid Statutory Sick Pay, Statutory Maternity Pay and Statutory Paternity Pay, taxable benefits in kind (company cars and car fuel), and self-employment profit), or £3,600 for relief-at-source contributions if earnings are lower | No earnings cap; when total income is below a basic-amount parameter the limit is that amount (£10,000 in its 2023-24 to 2026-27 systems, £3,600 before) |
 | Annual allowance | £60,000 (`pension_annual_allowance`), tapered only when adjusted income is above £260,000 and threshold income is above £200,000, as in FA 2004 s. 228ZA | Tapered on total income above a threshold-income parameter |
 | Contributions above the allowance | Annual allowance charge on the excess, taxed as the top slice of income (`personal_pension_contributions_tax`) | Relief stops at the allowance; no separate charge |
 | Employer contributions in the data | An input (`employer_pension_contributions`). Microcosm UK draws it from the ONS ASHE employer-contribution bands (Table P10); the Enhanced FRS sets it to three times employee contributions for survey respondents and imputes it with a quantile regression forest on the high-income records whose incomes it imputes from the SPI | Imputed when missing from the FRS, using the ONS ASHE employer-contribution bands (`src/Pensions.jl`) |
@@ -90,15 +90,14 @@ when "threshold income" is also above £200,000 (from 2020-21).
 
 Both affect only very high earners.
 
-PolicyEngine UK does not model the money purchase annual allowance, the
-£10,000 limit on money purchase savings after pensions are first flexibly
-accessed
-([FA 2004 s. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA)).
-Its annual allowance charge is always on the default chargeable amount,
-the pension input amount above the annual allowance (s. 227ZA(3)), never the
-alternative chargeable amount (s. 227B), which replaces it when the money
-purchase annual allowance is exceeded and the alternative amount is the
-larger (s. 227ZA(1)).
+PolicyEngine UK models the money purchase annual allowance, the £10,000 limit
+on money purchase savings after pensions are first flexibly accessed
+([FA 2004 s. 227ZA](https://www.legislation.gov.uk/ukpga/2004/12/section/227ZA)),
+from 2016-17, for people marked with the input `has_flexibly_accessed_pension`
+(no by default). Its annual allowance charge is on the default chargeable
+amount, the pension input amount above the annual allowance (s. 227ZA(3)), or,
+when that limit is exceeded, on the alternative chargeable amount (s. 227B) if
+it is the larger (s. 227ZA(1)).
 
 ### 4. Lifetime and lump sum allowances
 

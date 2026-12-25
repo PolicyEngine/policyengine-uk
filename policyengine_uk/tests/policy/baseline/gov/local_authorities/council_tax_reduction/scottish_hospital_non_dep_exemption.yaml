@@ -1,0 +1,206 @@
+# The applicant's exemption from non-dependant deductions when a hospital stay
+# stops their disability benefit.
+#
+# - Scotland: SSI 2012/319 reg 48(6) (pensioners) and SSI 2021/249 reg 90(6)
+#   (working age) exempt an applicant or partner who is blind or is "receiving"
+#   a listed benefit. After 28 days as an in-patient a person no longer receives
+#   it: Attendance Allowance and Disability Living Allowance stop (SI 1991/2740
+#   reg 6, SI 1991/2890 reg 8), Personal Independence Payment is not payable (SI
+#   2013/377 reg 29), and the Scottish payments are cut to nil (SSI 2022/54 reg
+#   28(2), SSI 2024/166 reg 20(2), SSI 2025/3 reg 23(2)).
+# - England and Wales: SI 2012/2885 Sch 1 para 8(6) and WSI 2013/3029 Sch 1 para
+#   3(6) also exempt someone who "would be receiving" the benefit but for that.
+#
+# The son earns 20,000, or 384.62 a week, and works 35 hours. In 2026-27 the
+# Scottish deduction from 286 up to 497 a week is 10.95: 10.95 * 52 = 569.40.
+#
+# The Scottish pensioner has a State Pension of 13,000. Income tax is 19% *
+# (13,000 - 12,570) = 81.70, so income is 12,918.30. That is below the 256.00 *
+# 52 = 13,312 applicable amount, so the reduction is the whole 2,000 bill less
+# any deduction. It is above the 238.00 * 52 = 12,376 Pension Credit guarantee,
+# and at 70 there is no savings credit. No amount here comes from a model run.
+
+- name: A Scottish pensioner has a deduction for a working son once a hospital stay cuts Pension Age Disability Payment to nil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        state_pension: 13_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      son: &working_son
+        age: 40
+        current_education: NOT_IN_EDUCATION
+        employment_income: 20_000
+        weekly_hours: 35
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: &son_unit
+        members: [son]
+        would_claim_uc: false
+        income_support: 0
+        jsa_income: 0
+        esa_income: 0
+        pension_credit: 0
+    households:
+      household: &scottish_home
+        members: [parent, son]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction_non_dep_deductions: [569.40, 0]
+    # 2,000 - 569.40.
+    council_tax_reduction: 1_430.60
+
+- name: The same pensioner has no deduction while the payment is received
+  # The model represents Pension Age Disability Payment through aa_category.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        state_pension: 13_000
+        aa_category: LOWER
+      son: *working_son
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: *son_unit
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+    council_tax_reduction: 2_000
+
+- name: A Scottish working-age applicant loses the exemption when a hospital stay cuts Adult Disability Payment to nil
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 60
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      son: *working_son
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: *son_unit
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction_non_dep_deductions: [569.40, 0]
+
+- name: A Scottish working-age applicant loses the exemption when a hospital stay stops Disability Living Allowance care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 60
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      son: *working_son
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: *son_unit
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction_non_dep_deductions: [569.40, 0]
+
+- name: Lower-rate care with no payment does not exempt a Scottish applicant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 60
+        dla_sc_category: LOWER
+        dla_sc: 0
+      son: *working_son
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: *son_unit
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [false, false]
+    council_tax_reduction_non_dep_deductions: [569.40, 0]
+
+- name: A blind Scottish applicant in hospital keeps the exemption
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 60
+        is_blind: true
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      son: *working_son
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: *son_unit
+    households:
+      household: *scottish_home
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: A Welsh pensioner in hospital keeps the exemption
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        would_receive_aa_or_dla_care_but_for_hospital_stay: true
+      son: *working_son
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: *son_unit
+    households:
+      household:
+        <<: *scottish_home
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction_non_dep_deductions: [0, 0]
+
+- name: An English pensioner in hospital keeps the exemption
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 70
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+      son: *working_son
+    benunits:
+      parent_unit:
+        members: [parent]
+      son_unit: *son_unit
+    households:
+      household:
+        <<: *scottish_home
+        country: ENGLAND
+        region: SOUTH_EAST
+        local_authority: MAIDSTONE
+  output:
+    council_tax_reduction_applicant_has_non_dep_exemption: [true, false]
+    council_tax_reduction_non_dep_deductions: [0, 0]

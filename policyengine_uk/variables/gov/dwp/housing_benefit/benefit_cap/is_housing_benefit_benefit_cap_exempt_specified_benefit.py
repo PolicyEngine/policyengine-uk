@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.benefit_cap import benefit_cap_exempts_carers
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.variables.gov.dwp._legacy_award_payee import (
     is_payee_of_couple_award,
@@ -12,12 +13,13 @@ from policyengine_uk.variables.gov.dwp.esa_income import (
 
 # "the claimant or the claimant's partner is receiving" (reg 75F(1)(b)-(d)):
 # industrial injuries benefit, attendance allowance, and a war pension, which
-# includes the Armed Forces Compensation Scheme's guaranteed income payments
-# (reg 75F(2)(a)).
+# includes widow/widower pensions (reg 75F(2)(b); NI reg 73F(2)) and the Armed Forces
+# Compensation Scheme's guaranteed income payments (reg 75F(2)(a)).
 CLAIMANT_OR_PARTNER_BENEFITS = [
     "attendance_allowance",
     "iidb",
     "afcs",
+    "war_widows_pension",
 ]
 
 # "the claimant, the claimant's partner or a child or young person for whom
@@ -37,8 +39,13 @@ YOUNG_PERSON_BENEFITS = [
     "pip",
     "adult_disability_payment",
     "armed_forces_independence_payment",
-    "is_entitled_to_carer_benefit",
 ]
+
+# Reg 75F(1)(h) from 7 November 2016 and, for carer support payment, (ha)
+# from 19 November 2023 in Great Britain; NI reg 73F(1)(h) from the start of
+# its cap, for a claimant or partner, and from 7 November 2016 for a young
+# person (benefit_cap_exempts_carers).
+CARER_BENEFITS = ["is_entitled_to_carer_benefit"]
 
 
 class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
@@ -53,7 +60,9 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
         "attendance allowance, a war pension or armed forces compensation, "
         "disability living allowance, personal independence payment, armed "
         "forces independence payment, or entitlement to carer's allowance or "
-        "carer support payment; or a Housing Benefit claimant is receiving "
+        "carer support payment, which gave no exemption in Great Britain "
+        "before 7 November 2016 "
+        "(gov.dwp.benefit_cap_carer_exemption_in_great_britain); or a Housing Benefit claimant is receiving "
         "Universal Credit (reg. 75F(1)(g)), whose own cap applies instead. "
         "Housing Benefit has no claim by a member of a couple as a single "
         "person, so the partner's benefits always count. Another member of "
@@ -76,6 +85,7 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
     reference = (
         "https://www.legislation.gov.uk/uksi/2022/177/contents",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/75F",
+        "https://www.legislation.gov.uk/nisr/2006/405/regulation/73F",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/2",
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/19",
         "https://www.gov.uk/benefit-cap/when-youre-not-affected",
@@ -158,4 +168,8 @@ class is_housing_benefit_benefit_cap_exempt_specified_benefit(Variable):
                 claimant_or_partner | child_or_young_person,
             )
             | received_by(YOUNG_PERSON_BENEFITS, claimant_or_partner | young_person)
+            | (
+                received_by(CARER_BENEFITS, claimant_or_partner | young_person)
+                & benefit_cap_exempts_carers(benunit, period, parameters)
+            )
         )

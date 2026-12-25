@@ -15,14 +15,20 @@ class student_loan_repayment(Variable):
         "and 6% for Postgraduate loans, capped by the outstanding balance "
         "when that balance is available. Plan 5 borrowers repay nothing "
         "before 6 April 2026 (SI 2009/470 reg. 15(2BA) and (2BB)), so the "
-        "formula charges them nil for 2025-26 and earlier years."
+        "formula charges them nil for 2025-26 and earlier years. Payroll "
+        "Giving donations do not reduce repayments, as under PAYE (regs. 41 "
+        "and 44). Self Assessment takes total income after the donation "
+        "(reg. 29(4)). The model does not know who repays that way, so for "
+        "those borrowers it can overstate the repayment by up to the "
+        "repayment rate times the donation."
     )
     definition_period = YEAR
     unit = GBP
 
     def formula(person, period, parameters):
         plan = person("student_loan_plan", period)
-        # Net income less benefits in kind (SI 2009/470 regs. 29(4)(e), 41).
+        # Net income before Payroll Giving, less benefits in kind (SI 2009/470
+        # regs. 29(4)(e), 41).
         income = student_loan_income(person, period)
         balance = max_(0, person("student_loan_balance", period))
         p = parameters(period).gov.hmrc.student_loans
@@ -72,9 +78,10 @@ class student_loan_interest_rate(Variable):
     entity = Person
     label = "Student loan interest rate"
     documentation = (
-        "Annual interest rate on student loan balance. "
-        "Plan 2 has income-contingent rates (RPI to RPI+3%). "
-        "Plans 1, 4, 5 and Postgraduate have fixed rates."
+        "Interest rate on the student loan balance for the person's plan, "
+        "averaged over the tax year. Plan 2 rates depend on income (RPI to "
+        "RPI+3%); the other plans' do not. Caps can hold a Plan 2, Plan 5 or "
+        "Postgraduate rate below these."
     )
     definition_period = YEAR
     unit = "/1"
