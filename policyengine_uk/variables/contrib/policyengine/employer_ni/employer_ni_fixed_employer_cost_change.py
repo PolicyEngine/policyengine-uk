@@ -42,16 +42,15 @@ class employer_ni_fixed_employer_cost_change(Variable):
         bands_r = secondary_class_1_bands(person, period, reform_class_1)
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
-        same_bands = np.array_equal(
-            bands_b.exempt_through, bands_r.exempt_through
-        ) and all(
-            np.array_equal(share_b, share_r)
-            and (threshold_b == threshold_r or not share_b.any())
-            for (share_b, threshold_b), (share_r, threshold_r) in zip(
-                bands_b.bands, bands_r.bands
-            )
-        )
-        if r_b == r_r and p_b == p_r and same_bands:
+        # A reform affecting one employee must not send other employees'
+        # pay through a floating-point round trip. Compare the marginal
+        # rate at each threshold, including bands that share a threshold.
+        unchanged = (bands_b.exempt_through == bands_r.exempt_through) & (p_b == p_r)
+        for kink in {limit for _, limit in bands_b.bands + bands_r.bands}:
+            baseline = sum(share for share, limit in bands_b.bands if limit == kink)
+            reform = sum(share for share, limit in bands_r.bands if limit == kink)
+            unchanged &= r_b * baseline == r_r * reform
+        if unchanged.all():
             return 0
 
         # Calculate the earnings the baseline and reformed employer NI charge.
@@ -131,4 +130,6 @@ class employer_ni_fixed_employer_cost_change(Variable):
 
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change.
-        return where(previous_employment_income > 0, interpolated_pay_change, 0)
+        return where(
+            (previous_employment_income > 0) & ~unchanged, interpolated_pay_change, 0
+        )

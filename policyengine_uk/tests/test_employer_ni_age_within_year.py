@@ -347,3 +347,22 @@ def test_an_upper_threshold_reform_moves_nobody_outside_its_band():
     )
     change = values(simulation, "employer_ni_fixed_employer_cost_change", 2025)
     assert change[0] == 0
+
+
+def test_upper_threshold_reform_in_mixed_households():
+    adults = [
+        (D(1985, 1, 1), pay, False) for pay in (123_456, 234_567, 999_999, 2_000_001)
+    ]
+    simulation = simulate(
+        2025,
+        [(D(2004, 10, 1), 30_000, False), *adults],
+        reform={
+            "gov.hmrc.national_insurance.class_1.thresholds.upper_secondary_threshold": {
+                "2025": 500
+            }
+        },
+    )
+    change = values(simulation, "employer_ni_fixed_employer_cost_change", 2025)
+    # Six months on £4,000 more taxable pay, with both bands now marginal.
+    assert change[0] == pytest.approx(-300 / 1.15, abs=0.01)
+    np.testing.assert_array_equal(change[1:], 0)
