@@ -21,8 +21,7 @@ class income_support_severe_disability_premium(Variable):
         "the rent, a resident counts for the families that "
         "non_dependant_normally_resides_with gives. The model takes a benefit "
         "unit as a household. Northern Ireland follows the Great Britain "
-        "rule: legislation.gov.uk has only the 1987 text of its regulation 3, "
-        "which already left out a person liable to pay the claimant. An entry "
+        "rule as a modelling assumption. An entry "
         "for severe_disability_premium is the amount before these rules, "
         "which can raise it and never lower it."
     )

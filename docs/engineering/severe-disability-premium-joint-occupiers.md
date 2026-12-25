@@ -66,11 +66,23 @@ Who owes rent to the household head is settled person by person:
   Regulations 2006, regulation 8(1)(b)), whether it was entered or worked out,
   and even if `false` was entered for them.
 
+For Housing Benefit, set `housing_benefit_regulation_9_exclusion` on the
+payer if regulation 9(1) treats them as not liable. For example, they may
+pay a former partner for the home they occupied together before separation.
+The input defaults to false. The model still checks close relatives,
+non-commercial agreements and responsibility for the landlord's child.
+
+For Income Support, a commercial lodger's claim excludes another person
+separately liable to the same landlord, even on non-commercial terms or
+if that person is the landlord's close relative (regulation 3(4)). The
+landlord's own claim still counts that person.
+
 What an entered amount does:
 
 - `severe_disability_premium` and `pension_age_severe_disability_premium` are
   amounts before the lodger is left out. Leaving the lodger out can raise them
-  and never lowers them, in the hospital rules either.
+  and never lowers them. If both are entered, pension-age Housing Benefit
+  applies the resident test to the pension-age amount independently.
 - `housing_benefit_severe_disability_premium_before_hospital_rules` and
   `income_support_severe_disability_premium` stand, whoever lives in the home.
 - The hospital rules for a couple put the statutory amount in place of an
@@ -82,7 +94,8 @@ What an entered amount does:
   one rate, 52 × £82.90 = £4,310.80. With a commercial lodger they keep £5,000,
   because the hospital rules matter only once the lodger is left out.
 - An entered total, `working_age_benefits_premiums` or
-  `pension_age_benefits_premiums`, stands: leaving a lodger out adds nothing.
+  `pension_age_benefits_premiums`, stands. Leaving a lodger out adds nothing
+  to that total and cannot by itself trigger the £20 earnings disregard.
 
 A reform that neutralises the shared premium, the pension-age premium or one of
 those totals also takes the amount away from a home with a lodger. One that
@@ -95,9 +108,10 @@ Limits:
 
 - At working age Housing Benefit leaves lodgers and landlords out only where the
   household's country is known. With `UNKNOWN` it keeps the shared premium.
-- Two lodgers who are each liable to the same landlord don't reside with each
-  other under Income Support (regulation 3(4)), even if one is the landlord's
-  close relative. The model still counts that relative against the other lodger.
+- Income Support does not yet treat a partner whose PIP stopped in hospital
+  as receiving it for the couple condition in Schedule 2 paragraph 13(3A).
+- Northern Ireland Income Support uses the Great Britain residence rule as
+  an assumption. The current Northern Ireland provision is unverified.
 
 ## References
 

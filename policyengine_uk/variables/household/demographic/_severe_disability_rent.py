@@ -121,7 +121,7 @@ def premium_after_rent_rules(
     """The schedule baseline, plus the premium that only the rent rules allow.
 
     Leaving people out can only lift the bar, so the result is never less than
-    the shared premium, including one supplied as an input. The rates start in
+    the schedule baseline, including one supplied as an input. The rates start in
     2015-16, so in an earlier year only a supplied premium can count. A reform
     that switches the shared premium off leaves nothing to add.
     """
