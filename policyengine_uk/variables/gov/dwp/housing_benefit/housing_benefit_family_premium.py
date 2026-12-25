@@ -31,7 +31,7 @@ class housing_benefit_family_premium(Variable):
         p = parameters(period).gov.dwp.housing_benefit.premiums.family
         category = benunit("housing_benefit_family_premium_category", period)
         categories = HousingBenefitFamilyPremiumCategory
-        child = benunit.members("is_child_or_young_person_for_legacy_benefits", period)
+        child = benunit.members("is_child_or_young_person_for_housing_benefit", period)
         country = benunit.household("country", period)
         # The closure year contains both pre- and post-closure claims. From
         # that year, the category must establish legal protection rather
@@ -46,7 +46,7 @@ class housing_benefit_family_premium(Variable):
         )
         historical_lone_parent = (
             (category == categories.HISTORICAL_LONE_PARENT_PROTECTED)
-            & benunit("is_lone_parent", period)
+            & benunit("is_housing_benefit_lone_parent", period)
             & ~benunit("housing_benefit_pension_age_regulations_apply", period)
         )
         weekly = where(historical_lone_parent, p.lone_parent_protected_amount, p.amount)
