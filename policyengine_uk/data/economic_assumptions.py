@@ -12,6 +12,7 @@ from policyengine_uk.data.savings_income_projection import (
 )
 from policyengine_uk.data.isa_income import (
     ISA_INTEREST,
+    ISA_INTEREST_DETAIL,
     SAVINGS_INTEREST,
     effective_tax_free,
     gross_interest,
@@ -692,6 +693,16 @@ def apply_single_year_uprating(
         current_year.person[ISA_INTEREST] = previous_year.person[ISA_INTEREST] * (
             1 + growth
         )
+
+    # The non-cash detail is part of the ISA total, which legacy data hold
+    # flat, so it can't grow past it.
+    if {ISA_INTEREST, ISA_INTEREST_DETAIL}.issubset(current_year.person.columns):
+        detail = current_year.person[ISA_INTEREST_DETAIL]
+        total = current_year.person[ISA_INTEREST]
+        if (detail > total).any():
+            current_year.person[ISA_INTEREST_DETAIL] = detail.where(
+                ~(detail > total), total
+            )
 
     # Next, apply custom uprating.
 
