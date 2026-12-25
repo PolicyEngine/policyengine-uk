@@ -10,6 +10,12 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_scotland_scheme,
     is_wales_scheme,
 )
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    person_variable_with_inputs,
+)
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    working_age_applicant_or_partner,
+)
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
 )
@@ -21,6 +27,69 @@ LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES = [
     "westminster_council_tax_reduction",
     "oxford_council_tax_reduction",
 ]
+
+
+LOAN = "student_loan_counted_for_benefits"
+GRANT = "student_grant_counted_for_benefits"
+PERIODS = "uc_student_income_assessment_periods"
+
+
+def average_over_periods(benunit, period, parameters, places, reduction):
+    """The year's reduction where student income counts in some assessment
+    periods only: the average of the reductions that each period's
+    circumstances would give for a year."""
+    person = benunit.members
+    amount = {
+        name: np.round(max_(0, person(name, period).astype(np.float64)), 2)
+        for name in (LOAN, GRANT)
+    }
+    periods = np.clip(person(PERIODS, period), 0, MONTHS_IN_YEAR)
+    changes = (
+        working_age_applicant_or_partner(person, period)
+        & benunit.project(
+            places & benunit("council_tax_reduction_claimant_benunit", period)
+        )
+        & (periods > 0)
+        & ((amount[LOAN] > 0) | (amount[GRANT] > 0))
+    )
+    varies = benunit.any(changes & (periods < MONTHS_IN_YEAR))
+    if not varies.any():
+        return reduction
+    changes = changes & benunit.project(varies)
+    scale = MONTHS_IN_YEAR / max_(periods, 1)
+    disregards = parameters(
+        period
+    ).gov.local_authorities.council_tax_reduction.income_disregards.student_income
+    costs = where(
+        is_scotland_scheme(person.household("country", period)) & (period.start.year >= 2022),
+        0,
+        disregards.travel_costs + disregards.books_and_equipment,
+    )
+    income = person("uc_student_income", period).astype(np.float64)
+
+    def year_of(value, counts, cost):
+        whole = where(value > cost, (value - cost) * scale + cost, value)
+        return where(changes, where(counts, whole, 0), value)
+
+    total = 0
+    starts = [0, *sorted({int(n) for n in periods[changes] if n < MONTHS_IN_YEAR})]
+    for start, end in zip(starts, [*starts[1:], MONTHS_IN_YEAR]):
+        counts = periods > start
+        inputs = {
+            LOAN: year_of(amount[LOAN], counts, costs),
+            GRANT: year_of(amount[GRANT], counts, where(amount[LOAN] > 0, 0, costs)),
+            "uc_student_income": year_of(income, counts, 0),
+            PERIODS: where(changes, MONTHS_IN_YEAR, periods),
+        }
+        total += (end - start) * person_variable_with_inputs(
+            benunit.simulation,
+            period,
+            inputs,
+            lambda people, period: people.simulation.populations["benunit"](
+                "simulated_council_tax_reduction_benunit", period
+            ),
+        )
+    return where(varies, total / MONTHS_IN_YEAR, reduction)
 
 
 class simulated_council_tax_reduction_benunit(Variable):
@@ -161,7 +230,26 @@ class simulated_council_tax_reduction_benunit(Variable):
             * preliminary_award
         )
         local_ctr = add(benunit, period, LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES)
-        award = national_ctr + local_ctr
+        award = average_over_periods(
+            benunit,
+            period,
+            parameters,
+            scotland
+            | wales
+            | (
+                add(
+                    benunit,
+                    period,
+                    [v for v in LOCAL_COUNCIL_TAX_REDUCTION_VARIABLES if "oxford" not in v],
+                )
+                >= 0
+            )
+            & np.isin(
+                benunit.household("local_authority", period).decode_to_str(),
+                ["MERTON", "NEWHAM", "KINGSTON_UPON_THAMES", "WESTMINSTER"],
+            ),
+            national_ctr + local_ctr,
+        )
         newham = is_newham_working_age(
             benunit.household("local_authority", period), country, has_pensioner
         )
