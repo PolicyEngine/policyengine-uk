@@ -1,0 +1,12 @@
+description: Most assessment periods for which a Universal Credit transitional capital disregard applies.
+values:
+  2019-07-24: 12
+metadata:
+  label: Universal Credit transitional capital disregard maximum assessment periods
+  period: month
+  unit: month
+  reference:
+    - title: The Universal Credit (Transitional Provisions) Regulations 2014, regulation 51(4)
+      href: https://www.legislation.gov.uk/uksi/2014/1230/regulation/51
+    - title: The Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016, regulation 52(4)
+      href: https://www.legislation.gov.uk/nisr/2016/226/regulation/52

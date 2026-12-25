@@ -1,0 +1,15 @@
+description: Duty on still cider in the middle strength band, a band of its own from 1 February 2019, per hectolitre of drink, before 1 August 2023.
+values:
+  '2015-03-23': 38.87
+  '2017-03-13': 40.38
+  '2019-02-01': 50.71
+metadata:
+  unit: currency-GBP
+  period: year
+  label: Duty on still cider in the middle strength band before August 2023
+  reference:
+  - title: Alcoholic Liquor Duties Act 1979, section 62(1A)
+    href: https://www.legislation.gov.uk/ukpga/1979/4/section/62/2023-04-06
+  - title: HMRC historic Alcohol Duty rates
+    href: https://www.gov.uk/government/statistics/alcohol-bulletin/alcohol-bulletin-historic-duty-rates
+  preserve_calendar_dates: true
