@@ -848,11 +848,11 @@ def copy_other_populations(simulation, populations):
     other simulation keeps its populations, values and records. A copy holds
     what the original held when the copy was made, and inputs either stores
     later do not reach the other. The copy shares each in-memory array with
-    the original until it first reads it (``share_arrays``, see core's
-    ``InMemoryStorage.clone``), so writing in place into the original's
-    array before then changes what the copy reads. Populations no simulation
-    has taken yet (from ``instantiate_entities``) are installed as they
-    are."""
+    the original (``share_arrays``, see core's ``InMemoryStorage.clone``) only
+    until ``keep_population_records`` has dropped the calculated ones and
+    copied the rest. Values of a variable that ``simulation``'s tax-benefit
+    system does not have are left out. Populations no simulation has taken yet
+    (from ``instantiate_entities``) are installed as they are."""
     person_key = simulation.tax_benefit_system.person_entity.key
     copy_all = _made_elsewhere(simulation, populations[person_key].simulation)
     copied = {
@@ -877,9 +877,16 @@ def copy_other_populations(simulation, populations):
         result[key] = populations[key].clone(
             simulation, result[person_key], share_arrays=True
         )
+    for key in copied:
+        _own_structure(result[key])
     adopted = []
+    variables = simulation.tax_benefit_system.variables
     for (key, name), record in records.items():
         population = result[key]
+        if name not in variables:
+            # A reform removed it here. Loading data skips such a variable too.
+            del population._holders[name]
+            continue
         holder = population._holders[name]
         if key not in copied:
             holder = holder.clone(population, share_arrays=True)
@@ -887,6 +894,39 @@ def copy_other_populations(simulation, populations):
         holder.simulation = simulation
         adopted.append((holder, *record))
     return result, adopted
+
+
+def _own_structure(population) -> None:
+    """Give a population made by ``clone`` its own copy of the identifiers and
+    memberships, which core's ``clone`` shares. The identifiers can be a column
+    of the dataset the original was built from."""
+    for name in (
+        "ids",
+        "_members_entity_id",
+        "_members_role",
+        "_members_position",
+        "_ordered_members_map",
+    ):
+        value = population.__dict__.get(name)
+        if value is not None:
+            setattr(population, name, value.copy())
+
+
+def _own_arrays(holder) -> None:
+    """Copy every array a holder made by ``clone`` still shares with the
+    original. An original's array can in turn be a column of its dataset, so a
+    change there would reach this holder too. Values on disk need no copy:
+    core reads each into a new array, and writes over no file a clone reads."""
+    storage = holder._memory_storage
+    for key in storage._shared:
+        if key in storage._arrays:
+            storage._arrays[key] = storage._arrays[key].copy()
+    storage.__dict__.pop("_shared", None)
+    omissions = getattr(holder, "_split_omissions", None)
+    if omissions:
+        holder._split_omissions = {
+            slot: missing.copy() for slot, missing in omissions.items()
+        }
 
 
 def _match_storage(holder, simulation) -> None:
@@ -931,7 +971,7 @@ def keep_population_records(simulation, adopted) -> None:
     }
     for holder, keys, values, legacy in adopted:
         kept_keys.update(keys)
-        model_values.update(values)
+        model_values.update({key: value.copy() for key, value in values.items()})
     # Install new containers rather than edit the old ones, so that nothing
     # still holding an old one sees the change.
     if input_keys is not None:
@@ -940,6 +980,7 @@ def keep_population_records(simulation, adopted) -> None:
     for holder, keys, values, legacy in adopted:
         if not legacy:
             holder._drop_computed()
+        _own_arrays(holder)
         _match_storage(holder, simulation)
 
 
