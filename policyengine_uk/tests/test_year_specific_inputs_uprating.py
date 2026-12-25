@@ -239,7 +239,7 @@ def test_resetting_uprating_keeps_the_facts_with_each_years_jsa_weeks(later_fact
 
 
 def test_resetting_uprating_keeps_a_later_years_assessed_award_switches():
-    # Each switch is on in 2025 and off in 2026, so 2026 pays what was reported
+    # Each switch is on in 2025 and off in 2026, so 2026 pays the report
     # and no calculated award, though it holds weeks and instalments.
     counts = {
         "bsp_higher_instalments": 4,
@@ -265,8 +265,10 @@ def test_resetting_uprating_keeps_a_later_years_assessed_award_switches():
         920.50, abs=0.01
     )
     assert simulation.calculate("bsp_calculated", 2025).item() == 1_400
-    # 2026's own report, not 2025's grown by a year.
-    assert simulation.calculate("jsa_contrib", 2026).item() == 600
+    # A reset projects the report from 2025: 600 grown by CPI.
+    assert simulation.calculate("jsa_contrib", 2026).item() == pytest.approx(
+        618.66, abs=0.01
+    )
     assert simulation.calculate("bsp_calculated", 2026).item() == 0
 
 
@@ -557,7 +559,7 @@ def test_a_fact_entered_for_everyone_in_a_situation_reaches_each_person():
         return {
             "age": {2025: 40, 2026: 40},
             **{name: {2025: True} for name in JSA_FACTS},
-            JSA_SWITCH: {2025: True, 2026: switch},
+            "jsa_contrib_use_assessed_award": {2025: True, 2026: switch},
             JSA_WEEKS: weeks,
         }
 
