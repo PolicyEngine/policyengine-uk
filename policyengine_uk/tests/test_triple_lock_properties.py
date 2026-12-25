@@ -13,18 +13,29 @@ Invariants, for every input path:
    is never below the path compounded at those rates either.
 4. The guarantee's top-up is the smallest 0.1 percentage point step that
    meets the earnings path.
-5. With the guarantee off, the path is the year-by-year rule.
+5. With the guarantee off, the path is the year-by-year rule. The guarantee
+   is part of the triple lock, so it is off in a year without the triple lock,
+   and no other lever but an override then changes the rise.
 6. The path agrees with an independent transcription of
    PolicyEngine/uk-triple-lock's ``rules.rates_matrix`` (the reference
    implementation of that reading of the September 2026 plan).
+7. Every combination of the levers gives the weekly rates of the same rule
+   written out in exact fractions.
 """
 
 import math
+from dataclasses import replace
+from decimal import Decimal
+from fractions import Fraction
+from itertools import product
 
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from policyengine_uk.parameters.gov.dwp.state_pension.create_rate_projection import (
+    uprate_weekly_rate,
+)
 from policyengine_uk.parameters.gov.dwp.state_pension.triple_lock.create_triple_lock import (
     UpratingYear,
     round_to_published_precision,
@@ -138,7 +149,7 @@ def test_guarantee_keeps_the_pension_on_or_above_its_earnings_path(years):
         inputs = years[year]
         # Each year's rise is at least the rule's own rate.
         assert rates[year] >= rule_rate(inputs)
-        if inputs.earnings_path_guarantee:
+        if inputs.active and inputs.earnings_path_guarantee:
             if earnings_path is None:
                 earnings_path = rule_path = level
             earnings_path *= 1 + inputs.earnings
@@ -159,7 +170,7 @@ def test_guarantee_top_up_is_the_smallest_step_that_reaches_the_path(years):
     earnings_path = None
     for year in sorted(years):
         inputs = years[year]
-        if inputs.earnings_path_guarantee:
+        if inputs.active and inputs.earnings_path_guarantee:
             if earnings_path is None:
                 earnings_path = level
             earnings_path *= 1 + inputs.earnings
@@ -288,3 +299,189 @@ def test_an_override_under_the_guarantee_is_paid_as_is_and_the_path_carries_on()
         }
     )
     assert rates == {2030: 0.01, 2031: 0.04}
+
+
+@PROPERTIES
+@given(
+    years=paths(),
+    overrides=st.lists(st.none() | published_rate, min_size=20, max_size=20),
+)
+def test_without_the_triple_lock_no_other_lever_acts(years, overrides):
+    """In a year without the triple lock the pension follows earnings, or the
+    year's override, whatever the other levers say, and later years don't
+    depend on what they said."""
+    years = {
+        year: replace(inputs, outturn=override)
+        for (year, inputs), override in zip(years.items(), overrides)
+    }
+    plain = {
+        year: inputs
+        if inputs.active
+        else UpratingYear(
+            earnings=inputs.earnings,
+            cpi=0.0,
+            minimum_rate=0.0,
+            active=False,
+            outturn=inputs.outturn,
+        )
+        for year, inputs in years.items()
+    }
+    rates = uprating_rates(years)
+    assert rates == uprating_rates(plain)
+    for year, inputs in years.items():
+        if not inputs.active:
+            rise = max(inputs.earnings, 0.0)
+            assert rates[year] == (rise if inputs.outturn is None else inputs.outturn)
+
+
+def test_an_override_with_the_triple_lock_off_is_not_made_up():
+    """No rise in April 2030, then an earnings link: 2.5% and 2.6%. The
+    guarantee stays set to true, as in the baseline, and doesn't act. With the
+    triple lock on it pays 1.023 x 1.025 - 1 = 4.86%, rounded up to 4.9%, in
+    April 2031, and then 1.048575 x 1.026 / 1.049 - 1 = 2.56%, rounded up to
+    2.6%."""
+
+    def rates(active):
+        plan = dict(
+            cpi=0.02,
+            minimum_rate=0.025,
+            active=active,
+            include_earnings=False,
+            earnings_path_guarantee=True,
+        )
+        return uprating_rates(
+            {
+                2030: UpratingYear(earnings=0.023, outturn=0.0, **plan),
+                2031: UpratingYear(earnings=0.025, **plan),
+                2032: UpratingYear(earnings=0.026, **plan),
+            }
+        )
+
+    assert rates(active=False) == {2030: 0.0, 2031: 0.025, 2032: 0.026}
+    assert rates(active=True) == {2030: 0.0, 2031: 0.049, 2032: 0.026}
+
+
+def test_the_path_starts_again_after_a_year_without_the_triple_lock():
+    """Earnings grow 1%, 2% and 6%, and the triple lock is off in 2031.
+
+    2030: the 2.5% floor, a lead of 1.5% over earnings. 2031: earnings growth,
+    2%. 2032: the path starts again from the 2031 level, so the pension rises
+    by the year's 6%. A path from the 2029 level would need 1.01 x 1.02 x 1.06
+    / (1.025 x 1.02) - 1 = 4.45%.
+    """
+    plan = dict(
+        cpi=0.0,
+        minimum_rate=0.025,
+        include_earnings=False,
+        earnings_path_guarantee=True,
+    )
+    rates = uprating_rates(
+        {
+            2030: UpratingYear(earnings=0.01, **plan),
+            2031: UpratingYear(earnings=0.02, active=False, **plan),
+            2032: UpratingYear(earnings=0.06, **plan),
+        }
+    )
+    assert rates == {2030: 0.025, 2031: 0.02, 2032: 0.06}
+
+
+# The published weekly rates for 2026-27, in pence, and the inputs to April
+# 2027 to April 2040 in tenths of a percentage point: the October 2026
+# forecasts, and three uneven series.
+RATES_2026 = {"new": 24_130, "basic": 18_490}
+FORECAST_EARNINGS = [39, 33, 21, 23, 25, 26, 29, 31, 33, 36, 38, 38, 38, 38]
+FORECAST_CPI = [35, 34, 20, 22, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]
+SERIES = {
+    "just above 2.6%": (
+        FORECAST_EARNINGS[:3] + [27, 27, 32, 32] + FORECAST_EARNINGS[7:],
+        FORECAST_CPI[:3] + [33, 30, 29, 20] + FORECAST_CPI[7:],
+    ),
+    "forecast": (FORECAST_EARNINGS, FORECAST_CPI),
+    "turns": ([10, 60] * 7, [70, 5] * 7),
+    "falls": ([39, 20, -40, 80, -40, 100, 90] * 2, [35, -20, 110, -20, 10, 40, 0] * 2),
+    "slow then fast": ([5] * 7 + [70] * 7, [30, 0] * 7),
+}
+
+
+def by_hand(pence, earnings, cpi, levers):
+    """The rule on the page, in exact fractions: the weekly rate each April from
+    2027, in pence. ``levers`` gives each year's settings."""
+    pension, path, weekly = Fraction(1), None, []
+    for e, c, lever in zip(earnings, cpi, levers):
+        e, c = Fraction(e, 1000), Fraction(c, 1000)
+        elements = [Fraction(lever["minimum_rate"], 1000)]
+        if lever["include_earnings"]:
+            elements.append(e)
+        if lever["include_inflation"]:
+            elements.append(c)
+        if lever["active"] and lever["earnings_path_guarantee"]:
+            path = (pension if path is None else path) * (1 + e)
+            elements.append(Fraction(math.ceil((path / pension - 1) * 1000), 1000))
+        else:
+            path = None
+        rise = max(elements) if lever["active"] else max(e, Fraction(0))
+        if lever["outturn"] is not None:
+            rise = Fraction(lever["outturn"], 1000)
+        pension *= 1 + rise
+        # To the nearest 5p, halves up.
+        pence = 5 * math.floor(pence * (1 + rise) / 5 + Fraction(1, 2))
+        weekly.append(pence)
+    return weekly
+
+
+def baseline_levers(year):
+    return {
+        "active": True,
+        "outturn": None,
+        "minimum_rate": 25,
+        "include_earnings": year < 2030,
+        "include_inflation": True,
+        "earnings_path_guarantee": year >= 2030,
+    }
+
+
+@pytest.mark.parametrize("series", SERIES)
+@pytest.mark.parametrize("start", [2027, 2030, 2033])
+@pytest.mark.parametrize("length", [1, 3, 14])
+def test_every_combination_of_levers_gives_the_rule_by_hand(series, start, length):
+    """Each combination, set from April ``start`` for ``length`` years on top of
+    the baseline, gives both pensions' weekly rates to April 2040."""
+    earnings, cpi = SERIES[series]
+    for active, outturn, minimum, use_earnings, use_cpi, guarantee in product(
+        (True, False), (None, 0, 50), (-20, 0, 25), *[(True, False)] * 3
+    ):
+        setting = {
+            "active": active,
+            "outturn": outturn,
+            "minimum_rate": minimum,
+            "include_earnings": use_earnings,
+            "include_inflation": use_cpi,
+            "earnings_path_guarantee": guarantee,
+        }
+        levers = [
+            setting if start <= year < start + length else baseline_levers(year)
+            for year in range(2027, 2041)
+        ]
+        rates = uprating_rates(
+            {
+                2027 + i: UpratingYear(
+                    earnings=earnings[i] / 1000,
+                    cpi=cpi[i] / 1000,
+                    **{
+                        **lever,
+                        "minimum_rate": lever["minimum_rate"] / 1000,
+                        "outturn": None
+                        if lever["outturn"] is None
+                        else lever["outturn"] / 1000,
+                    },
+                )
+                for i, lever in enumerate(levers)
+            }
+        )
+        for pence in RATES_2026.values():
+            weekly, model = pence / 100, []
+            for year in range(2027, 2041):
+                growth = 1 + Decimal(repr(rates[year]))
+                weekly = uprate_weekly_rate(weekly, growth, 0.05)
+                model.append(round(weekly * 100, 6))
+            assert model == by_hand(pence, earnings, cpi, levers), setting

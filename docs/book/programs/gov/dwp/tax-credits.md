@@ -175,6 +175,15 @@ investment and property income is the
 `means_test/non_earned_disregard.yaml` parameter. Awards below
 `min_benefit` (a £26-ish floor) are paid as zero.
 
+The income includes statutory sick pay in full, and statutory maternity and
+paternity pay above £100 for each week it was paid
+([SI 2002/2006 regulation 4(1)(g) and (h)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/4)).
+Enter the weeks as `statutory_maternity_pay_weeks` and
+`statutory_paternity_pay_weeks`. Without them the model assumes that every
+week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
+later years, as the pay does: when you enter pay for a later year, enter its
+weeks too, or -1 to have them estimated.
+
 ## One-off Covid-19 support payment
 
 The [initial Treasury Direction](https://assets.publishing.service.gov.uk/media/606ee5ede90e076f4f581acd/WTC_Direction_060421.pdf#page=2)

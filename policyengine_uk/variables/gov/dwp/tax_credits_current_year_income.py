@@ -59,8 +59,10 @@ class tax_credits_current_year_income(Variable):
         "(TCA 2002 s.7(4); SI 2002/2006 reg 3), before TCA 2002 s.7(2) lifts "
         "the income test for a claimant on a prescribed benefit. "
         "tax_credits_relevant_income compares it with the previous year's "
-        "(s.7(3)). Employment income is net "
-        "of qualifying Payroll Giving donations (reg. 4(5)). The income test "
+        "(s.7(3)). Employment income includes "
+        "statutory sick pay, and statutory maternity and paternity pay above "
+        "£100 a week (reg 4(1)(g), (h)), and is net of qualifying Payroll "
+        "Giving donations (reg. 4(5)). The income test "
         "reads tax_credits_applicable_income, which is nil while the test is "
         "lifted; the targeted childcare criteria read this current-year income."
     )
@@ -94,6 +96,10 @@ class tax_credits_current_year_income(Variable):
         # adds it to the same total.
         STEP_2_COMPONENTS = [
             "employment_income",
+            # Reg 4(1)(g) and (h): statutory sick pay in full, and maternity
+            # and paternity pay above £100 a week, are employment income.
+            "statutory_sick_pay",
+            "tax_credits_statutory_parental_pay",
             "self_employment_income",
             *SOCIAL_SECURITY_INCOME,
             "miscellaneous_income",

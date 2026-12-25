@@ -322,7 +322,7 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1570.40]
 
-- name: CTC no longer qualifies from 2025 (after April 2024)
+- name: CTC no longer qualifies from 2025
   period: 2025
   absolute_error_margin: 1
   input:
@@ -341,11 +341,11 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # CTC removed as qualifying benefit from April 2024
+    # Tax credits ended on 5 April 2025
     # [parent, child_1]
     scottish_child_payment: [0, 0]
 
-- name: CTC still qualifies in 2023 (before April 2024)
+- name: CTC still qualifies in 2023
   period: 2023
   absolute_error_margin: 10
   input:
@@ -387,7 +387,7 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # WTC removed as qualifying benefit from April 2024
+    # Tax credits ended on 5 April 2025
     # [parent, child_1]
     scottish_child_payment: [0, 0]
 
