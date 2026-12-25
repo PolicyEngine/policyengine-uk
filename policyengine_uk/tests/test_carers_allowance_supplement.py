@@ -1,0 +1,413 @@
+"""Carer's Allowance Supplement: who gets it, how much, the tax on it, and the
+means tests that ignore it.
+
+Section 81 of the Social Security (Scotland) Act 2018. The amounts are the
+payments that Social Security Scotland has published.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+from policyengine_uk.system import system
+
+
+def simulate(year, homes, country="SCOTLAND", reform=None):
+    """Each home is one family: its people, benefit unit and household inputs.
+    The first person cares for somebody 40 hours a week."""
+
+    def at(inputs):
+        return {key: {year: value} for key, value in inputs.items()}
+
+    people, benunits, households = {}, {}, {}
+    for i, (members, benunit, home) in enumerate(homes):
+        members = [{"care_hours": 40, "age": 40, **members[0]}, *members[1:]]
+        names = [f"p{i}_{j}" for j in range(len(members))]
+        people.update({name: at(person) for name, person in zip(names, members)})
+        benunits[f"b{i}"] = {"members": names, **at(benunit)}
+        households[f"h{i}"] = {"members": names, **at({"country": country, **home})}
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
+    )
+
+
+def carer(year, country="SCOTLAND", reform=None, **inputs):
+    return simulate(year, [([inputs], {}, {})], country, reform)
+
+
+def supplement(simulation, year):
+    return simulation.calculate("carers_allowance_supplement", year)[0]
+
+
+def test_carer_in_scotland_2018():
+    sim = carer(2018)
+    assert sim.calculate("carers_allowance", 2018)[0] == pytest.approx(64.60 * 52)
+    assert supplement(sim, 2018) == pytest.approx(2 * (73.10 - 64.60) * 26)
+
+
+@pytest.mark.parametrize(
+    "year, expected",
+    [
+        (2017, 0),
+        (2019, 2 * 226.20),
+        (2020, 460.20 + 230.10),
+        (2021, 231.40 + 462.80),
+        (2022, 2 * 245.70),
+        (2023, 2 * 270.50),
+        (2024, 2 * 288.60),
+        (2025, 2 * 293.50),
+        (2026, 0),
+    ],
+)
+def test_annual_award_at_published_rates(year, expected):
+    assert supplement(carer(year), year) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "year, inputs, expected",
+    [
+        (2022, {"country": "ENGLAND"}, 0),
+        (2022, {"state_pension": 5000}, 0),
+        (2022, {"carers_allowance": 0, "carer_support_payment": 100}, 0),
+        # Carer Support Payment began on 19 November 2023, after the
+        # qualifying date in October, and qualified from April 2024.
+        (2023, {"carers_allowance": 0, "carer_support_payment": 1_500}, 0),
+        (2023, {"carers_allowance": 2_500, "carer_support_payment": 1_500}, 541),
+        (2024, {"carers_allowance": 0, "carer_support_payment": 1_500}, 577.20),
+        (2024, {"carers_allowance": 1, "carer_support_payment": 1}, 577.20),
+        (2025, {"state_pension": 5000}, 0),
+        (2025, {"state_pension": 4000}, 587),
+        # From 15 March 2026 only Carer's Allowance itself qualifies.
+        (2026, {"carers_allowance": 0, "carer_support_payment": 100}, 0),
+        (2026, {"carers_allowance": 1, "carer_support_payment": 0}, 609.30),
+        (2026, {"carers_allowance": 100, "carer_support_payment": 100}, 0),
+        (2027, {"carers_allowance": 1, "carer_support_payment": 0}, 630.60),
+    ],
+)
+def test_who_qualifies(year, inputs, expected):
+    assert supplement(carer(year, **inputs), year) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("entered", [{}, {"carers_allowance": 100}])
+def test_ending_the_weekly_supplement_does_not_bring_this_one_back(entered):
+    weekly = "gov.social_security_scotland.carer_support_payment.supplement"
+    before = carer(2026, **entered)
+    after = carer(2026, reform={weekly: {"2026-01-01.2100-12-31": 0}}, **entered)
+    assert supplement(before, 2026) == supplement(after, 2026) == 0
+    change = after.calculate("household_benefits", 2026) - before.calculate(
+        "household_benefits", 2026
+    )
+    assert change[0] == pytest.approx(-11.70 * 52, abs=0.01)
+
+
+def test_a_saved_award_can_be_entered():
+    # SSI 2025/340 reg 6: Carer Support Payment that was running on after a
+    # death or a move on 14 March 2026 still brings this supplement.
+    entered = {
+        "carer_support_payment": 700,
+        "scottish_carer_supplement": 0,
+        "care_hours": 0,
+    }
+    saved = carer(2026, carers_allowance_supplement=304.65, **entered)
+    benefits = saved.calculate("household_benefits", 2026)[0]
+    assert benefits == pytest.approx(
+        carer(2026, **entered).calculate("household_benefits", 2026)[0] + 304.65,
+        abs=0.01,
+    )
+
+
+def test_half_years_and_first_projected_uprating():
+    amount = system.parameters.gov.social_security_scotland.carers_allowance_supplement.amount
+    assert amount("2020-04-01") == 460.20
+    assert amount("2020-10-01") == 230.10
+    assert amount("2021-04-01") == 231.40
+    assert amount("2021-10-01") == 462.80
+    # September 2026 CPI: £304.65 × 1.035 = £315.31275, nearest 5p.
+    assert amount("2027-04-01") == pytest.approx(315.30)
+    assert amount("2027-10-01") == pytest.approx(315.30)
+
+
+TOTALS = (
+    "household_benefits",
+    "household_net_income",
+    "pre_budget_change_household_net_income",
+    "hbai_benefits",
+    "hbai_household_net_income",
+    "gov_spending",
+)
+
+
+def test_supplement_reaches_household_once():
+    paid = carer(2025)
+    unpaid = carer(2025, carers_allowance_supplement=0)
+    for variable in TOTALS:
+        difference = paid.calculate(variable, 2025) - unpaid.calculate(variable, 2025)
+        assert difference[0] == pytest.approx(587, abs=0.01), variable
+
+
+@pytest.mark.parametrize(
+    "inputs, tax",
+    [
+        # 2025-26 Scottish rates: 19% to £15,397, 20% to £27,491, 21% to
+        # £43,662 and 42% to £75,000. Carer Support Payment is £4,331.60.
+        ({"employment_income": 10_000}, 587 * 0.19),
+        ({"employment_income": 6_000, "private_pension_income": 20_000}, 587 * 0.21),
+        ({"private_pension_income": 60_000}, 587 * 0.42),
+        # 12,570 − 4,331.60 − 587 = 7,651.40 uses the whole allowance.
+        ({"private_pension_income": 7_651.40}, 0),
+        ({"private_pension_income": 7_751.40}, 100 * 0.19),
+        ({"private_pension_income": 8_238.40}, 587 * 0.19),
+    ],
+)
+def test_supplement_is_taxed(inputs, tax):
+    # Finance Act 2019 s.12; ITEPA 2003 ss.658(4), 660 Table A and 661(1).
+    paid = carer(2025, **inputs)
+    unpaid = carer(2025, carers_allowance_supplement=0, **inputs)
+
+    def change(variable):
+        return paid.calculate(variable, 2025)[0] - unpaid.calculate(variable, 2025)[0]
+
+    assert change("social_security_income") == pytest.approx(587, abs=0.01)
+    assert change("income_tax") == pytest.approx(tax, abs=0.02)
+    assert change("household_net_income") == pytest.approx(587 - tax, abs=0.02)
+    assert change("pre_budget_change_household_net_income") == pytest.approx(
+        587 - tax, abs=0.02
+    )
+
+
+NO_UC = {"would_claim_uc": False}
+COUNCIL_TENANT = {"tenure_type": "RENT_FROM_COUNCIL", "rent": 6_000}
+
+
+def test_means_tests_leave_out_the_supplement_and_its_tax():
+    # Pension £15,000 and Carer's Allowance £81.90 × 52 = £4,258.80 in 2024-25.
+    # Tax on those two: 19% of £2,306 and 20% of the next £4,382.80, £1,314.70.
+    counted = 15_000 + 4_258.80 - 1_314.70
+    pensioner = carer(2024, age=70, state_pension=0, private_pension_income=15_000)
+    assert supplement(pensioner, 2024) == pytest.approx(577.20)
+    for variable in (
+        "pension_credit_income",
+        "council_tax_reduction_applicable_income",
+    ):
+        income = pensioner.calculate(variable, 2024)[0]
+        assert income == pytest.approx(counted, abs=0.02), variable
+    adult = simulate(
+        2024,
+        [([{"age": 45, "private_pension_income": 15_000}], NO_UC, COUNCIL_TENANT)],
+    )
+    for variable in (
+        "income_support_applicable_income",
+        "housing_benefit_applicable_income",
+    ):
+        income = adult.calculate(variable, 2024)[0]
+        assert income == pytest.approx(counted, abs=0.02), variable
+
+
+def test_wages_carry_the_extra_tax_they_cause():
+    # Without the wages this carer's £4,331.60 and £587 are within the personal
+    # allowance, so the wages bring all of the tax on the £587: 19% of it. Income
+    # Support and Housing Benefit deduct tax taken from pay (IS Regs 1987 reg
+    # 36(3)(a); HB Regs 2006 reg 36(3)(a)). The £587 itself isn't counted.
+    def income(variable, **entered):
+        home = ([{"employment_income": 9_000, **entered}], NO_UC, COUNCIL_TENANT)
+        return simulate(2025, [home]).calculate(variable, 2025)[0]
+
+    for variable in (
+        "income_support_applicable_income",
+        "housing_benefit_applicable_income",
+    ):
+        change = income(variable) - income(variable, carers_allowance_supplement=0)
+        assert change == pytest.approx(-587 * 0.19, abs=0.02), variable
+
+
+# Families in Scotland with a carer who pays tax, and the awards they can claim.
+WORKER = {"employment_income": 6_000, "private_pension_income": 15_000}
+FAMILIES = {
+    "worker": ([WORKER], {}),
+    "worker without Universal Credit": ([WORKER], NO_UC),
+    "carer with a pension": ([{"private_pension_income": 15_000}], NO_UC),
+    "carer with a small pension": ([{"private_pension_income": 9_000}], NO_UC),
+    "lone parent with tax credits": (
+        [
+            {
+                **WORKER,
+                "weekly_hours": 16,
+                "working_tax_credit_reported": 1,
+                "child_tax_credit_reported": 1,
+            },
+            {"age": 8},
+        ],
+        NO_UC,
+    ),
+    # The supplement takes the carer's income over the personal allowance, so
+    # it can change what the couple gain from Marriage Allowance.
+    "pensioners with Marriage Allowance": (
+        [
+            {"age": 70, "state_pension": 0, "private_pension_income": 8_200},
+            {"age": 72, "state_pension": 9_000, "private_pension_income": 6_000},
+        ],
+        {},
+    ),
+    "couple either side of State Pension age": (
+        [
+            {"age": 58, "private_pension_income": 10_500, "esa_income_reported": 1},
+            {"age": 70, "state_pension": 1_000},
+        ],
+        NO_UC,
+    ),
+}
+MEANS_TESTED = (
+    "income_support_applicable_income",
+    "income_support",
+    "jsa_income",
+    "esa_income_mixed_age_limit",
+    "esa_income",
+    "pension_credit_income",
+    "pension_credit",
+    "housing_benefit_applicable_income",
+    "housing_benefit",
+    "tax_credits_current_year_income",
+    "tax_credits",
+    "uc_unearned_income",
+    "uc_earned_income",
+    "universal_credit",
+    "council_tax_reduction_applicable_income",
+    "council_tax_reduction_assessable_capital",
+    "council_tax_benefit",
+)
+
+
+def families(year, **entered):
+    """All the families in one simulation, with the given inputs for the carers."""
+    home = {"council_tax": 1_500, **COUNCIL_TENANT}
+    return simulate(
+        year,
+        [
+            ([{**people[0], **entered}, *people[1:]], benunit, home)
+            for people, benunit in FAMILIES.values()
+        ],
+    )
+
+
+def by_family(simulation, variable, year):
+    return np.asarray(
+        simulation.calculate(variable, year, map_to="benunit"), dtype=float
+    )
+
+
+@pytest.mark.parametrize(
+    "year, benefit",
+    [
+        (2021, "carers_allowance_supplement"),
+        (2024, "carers_allowance_supplement"),
+        (2025, "carers_allowance_supplement"),
+        (2026, "scottish_carer_supplement"),
+    ],
+)
+def test_no_means_tested_award_moves(year, benefit):
+    # SI 2018/872 arts 2 to 7, UC Regulations 2013 reg 66, SI 2002/2006 reg 7,
+    # SSI 2012/319 reg 27(1)(j)(xxi) and SSI 2021/249 reg 57(1)(b)(iv). The
+    # weekly supplement of 2026-27 has the same treatment.
+    paid = families(year)
+    unpaid = families(year, **{benefit: 0})
+    assert (by_family(paid, benefit, year) > 0).all()
+    tax = by_family(paid, "income_tax", year) - by_family(unpaid, "income_tax", year)
+    assert (tax > 1).all(), dict(zip(FAMILIES, tax))
+    for variable in MEANS_TESTED:
+        # Tax credits count amounts under section 28, so the weekly supplement
+        # (SI 2002/2006 reg 7(1)(ab)). Awards ended before it began.
+        if year == 2026 and variable == "tax_credits_current_year_income":
+            continue
+        np.testing.assert_allclose(
+            by_family(paid, variable, year),
+            by_family(unpaid, variable, year),
+            atol=0.02,
+            err_msg=f"{variable} for {list(FAMILIES)}",
+        )
+    mixed_age = list(FAMILIES).index("couple either side of State Pension age")
+    assert by_family(paid, "esa_income_mixed_age_limit", year)[mixed_age] > 0
+
+
+ORDER = (
+    "carers_allowance_supplement",
+    "scottish_carer_supplement",
+    "carers_allowance",
+    "carer_support_payment",
+    "social_security_income",
+    "income_tax",
+    "legacy_means_test_income_tax",
+    "legacy_means_test_uncounted_income_tax_without_earnings",
+    "income_support",
+    "esa_income",
+    "pension_credit",
+    "housing_benefit",
+    "tax_credits",
+    "universal_credit",
+    "council_tax_benefit",
+    "household_net_income",
+)
+
+
+@pytest.mark.parametrize("year", [2024, 2025, 2026])
+def test_the_order_of_calculation_changes_nothing(year):
+    expected = None
+    for first in ORDER:
+        sim = families(year)
+        sim.calculate(first, year)
+        values = {v: np.asarray(sim.calculate(v, year), dtype=float) for v in ORDER}
+        expected = expected or values
+        for variable in ORDER:
+            np.testing.assert_allclose(
+                values[variable],
+                expected[variable],
+                atol=0.01,
+                err_msg=f"{variable} after {first}",
+            )
+
+
+def test_supplied_tax_keeps_its_amount_less_the_tax_on_the_supplement():
+    supplied = carer(
+        2024,
+        age=70,
+        state_pension=0,
+        private_pension_income=15_000,
+        income_tax_before_winter_fuel_payment_charge=2_000,
+    )
+    tax = supplied.calculate("legacy_means_test_income_tax", 2024)[0]
+    assert tax == pytest.approx(2_000 - 577.20 * 0.20, abs=0.02)
+
+
+def test_non_dependant_income_bands_count_the_supplement():
+    # HB Regs 2006 reg 74(9) and SSI 2021/249 reg 90(9) list what these bands
+    # leave out, and this supplement isn't on either list.
+    paid = carer(2025)
+    unpaid = carer(2025, carers_allowance_supplement=0)
+    for variable in (
+        "housing_benefit_non_dep_gross_income",
+        "council_tax_reduction_non_dep_gross_income",
+    ):
+        difference = paid.calculate(variable, 2025) - unpaid.calculate(variable, 2025)
+        assert difference[0] == pytest.approx(587, abs=0.01), variable
+
+
+@pytest.mark.parametrize(
+    "age, variable",
+    [
+        (40, "council_tax_reduction_working_age_unearned_income"),
+        (70, "council_tax_reduction_applicable_income"),
+    ],
+)
+def test_scottish_ctr_disregards_supplement(age, variable):
+    # SSI 2012/319 reg 27(1)(j)(xxi) excludes the payment at pension age, and
+    # SSI 2021/249 reg 57(1)(b)(iv) at working age.
+    inputs = {"age": age, "carers_allowance": 3500, "private_pension_income": 15000}
+    paid = carer(2024, **inputs)
+    unpaid = carer(2024, carers_allowance_supplement=0, **inputs)
+    assert paid.calculate(variable, 2024)[0] == pytest.approx(
+        unpaid.calculate(variable, 2024)[0], abs=0.01
+    )
+    assert paid.calculate(variable, 2024)[0] > 0
+    # SSI 2021/249 Sch 4 para 24(c) disregards recent payments as capital.
+    capital = "council_tax_reduction_assessable_capital"
+    assert paid.calculate(capital, 2024)[0] == unpaid.calculate(capital, 2024)[0]

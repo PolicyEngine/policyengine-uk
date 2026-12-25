@@ -3,7 +3,10 @@
 import numpy as np
 
 from policyengine_uk.model_api import max_, min_, where
-from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
+from policyengine_uk.utils.legacy_means_test_tax import (
+    TAXED_BUT_NOT_COUNTED_BENEFITS,
+    legacy_means_test_tax_split,
+)
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
@@ -110,7 +113,10 @@ def part_2_legacy_income_tax(
     earnings = employed_earnings_sources(parameters, period) + [
         "self_employment_income"
     ]
-    inputs = dict.fromkeys(earnings, np.zeros(person.count))
+    # The deduction already leaves out the tax on the uncounted benefits.
+    inputs = dict.fromkeys(
+        [*earnings, *TAXED_BUT_NOT_COUNTED_BENEFITS], np.zeros(person.count)
+    )
     excluded = {
         "private_pension_income": pension * members,
         "miscellaneous_income": miscellaneous * members,
