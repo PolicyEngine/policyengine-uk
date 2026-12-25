@@ -53,6 +53,7 @@ from policyengine_uk.data.entity_contract import (
     whole_identifiers,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
+from policyengine_uk.utils.group_members import complete_group_members
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
 from policyengine_uk.data.economic_assumptions import (
     BEREAVEMENT_SPLIT_INPUTS,
@@ -1779,6 +1780,9 @@ class Simulation(CoreSimulation):
 
         builder = SimulationBuilder()
         builder.default_period = self.default_input_period
+        situation = complete_group_members(
+            builder.explicit_singular_entities(self.tax_benefit_system, situation)
+        )
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
         self.has_axes = builder.has_axes
