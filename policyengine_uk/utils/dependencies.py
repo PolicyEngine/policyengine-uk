@@ -1,8 +1,11 @@
 import re
 from contextlib import contextmanager
+from types import MethodType
+from typing import Any, NamedTuple
 
 import numpy as np
 from policyengine_core import periods
+from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.enums import EnumArray
 from policyengine_core.variables import QuantityType
 from policyengine_uk.system import system
@@ -282,15 +285,29 @@ def check_not_input(variable_name, sim, period):
             )
 
 
+def reads_of(nodes, sim):
+    # The nodes by what they read: a dict from (branch, variable) to a dict from
+    # each period read to the nodes of that read, in order. branch is None for
+    # sim's branch and its ancestors, whose values sim reads as its own.
+    chain = branch_chain(sim)
+    reads = {}
+    for node in nodes:
+        on = None if node.branch_name in chain else node.branch_name
+        read = reads.setdefault((on, node.name), {})
+        read.setdefault(periods.period(node.period), []).append(node)
+    return reads
+
+
 def get_direct_reads(variable_name, sim, period, value=None):
     """What variable_name, calculated over period, read directly.
 
     From sim's trace, in the calculation that gave value (see
     latest_calculation): a dict from (branch, variable) to a dict from each
-    period read to the latest node of that read, in the order of the first
-    read of each variable. branch is None for sim's branch and its ancestors
-    (sim reads their values as its own), and otherwise the name of the
-    branch read.
+    period read to the nodes of that read, in the order of the first read of
+    each variable. branch is None for sim's branch and its ancestors (sim
+    reads their values as its own), and otherwise the name of the branch read.
+    The last node of a read has the value the recalculations hold (see
+    run_unchanged).
 
     Where no calculation in the trace gave value, or the values a calculation
     of variable_name read from storage, the reads come from running the
@@ -304,15 +321,10 @@ def get_direct_reads(variable_name, sim, period, value=None):
     period = periods.period(period)
     check_not_input(variable_name, sim, period)
     calculations, keys = index_trace(sim.tracer, sim.tax_benefit_system.variables)
-    chain = branch_chain(sim)
     node = find_calculation(variable_name, period, sim, calculations, keys, value)
-    reads = {}
     if node is None:
-        return reads
-    for child in get_dependency_nodes(node, sim, calculations):
-        on = None if child.branch_name in chain else child.branch_name
-        reads.setdefault((on, child.name), {})[periods.period(child.period)] = child
-    return reads
+        return {}
+    return reads_of(get_dependency_nodes(node, sim, calculations), sim)
 
 
 def value_read(variable, read, period):
@@ -320,8 +332,8 @@ def value_read(variable, read, period):
     # over period: a node's own, or that of a period wrapper under it. A stock
     # read over a period whose value is its value over period (see
     # definition_periods) has no node over period.
-    for node in read.values():
-        stack = [node]
+    for nodes in read.values():
+        stack = [nodes[-1]]
         while stack:
             current = stack.pop()
             if periods.period(current.period) == period:
@@ -332,11 +344,11 @@ def value_read(variable, read, period):
                 child for child in current.children if is_period_wrapper(child, current)
             )
     if variable.quantity_type == QuantityType.STOCK:
-        for read_period, node in read.items():
-            if node.value is not None and definition_periods(
+        for read_period, nodes in read.items():
+            if nodes[-1].value is not None and definition_periods(
                 variable, [read_period]
             ) == [period]:
-                return node.value
+                return nodes[-1].value
     return None
 
 
@@ -455,7 +467,7 @@ def check_entities_read(sim, variable_name, on, name, read):
     if on is None:
         return
     count = sim.get_variable_population(name).count
-    for node in read.values():
+    for node in (node for nodes in read.values() for node in nodes):
         shape = np.shape(node.value) if node.value is not None else ()
         if shape and shape[0] != count:
             raise ValueError(
@@ -484,20 +496,12 @@ def value_held(sim, on, name, read, held):
     return value, False
 
 
-def how_held(sim, on, name, period, value):
-    # How the simulation held value, the value of name over period read on
-    # branch on (None for sim's branch and its ancestors), as the helpers in
-    # utils/supplied_inputs.py tell it: "supplied", "model" (the model's own,
-    # set_model_value) or "calculated". It answers for every variable, as
-    # is_supplied_input does. A branch the recalculation makes in place of
-    # one sim no longer holds (a formula drops its branches) holds sim's
-    # value, and value is sim's if it is the one sim holds. A value sim does
-    # not hold counts as calculated.
-    source = sim.branches.get(on, sim) if on is not None else sim
-    holds = source.get_holder(name).get_array(period, source.branch_name)
-    if holds is None or not same_values(holds, value):
-        return "calculated"
-    population = source.get_variable_population(name)
+def status(sim, name, period):
+    # Whether sim holds name's value over period as "supplied", "model" (the
+    # model's own, set_model_value) or "calculated", as the helpers in
+    # utils/supplied_inputs.py tell it. It answers for every variable, as
+    # is_supplied_input does.
+    population = sim.get_variable_population(name)
     if _supplied_value(population, name, period) is not None:
         return "supplied"
     if _stored_as_input(population, name, period):
@@ -505,156 +509,422 @@ def how_held(sim, on, name, period, value):
     return "calculated"
 
 
-def check_reads_held(branch, variable_name, dependency, node, reads):
-    # node is the recalculation of variable_name on branch, a branch of the
-    # helper. The formula can replace what the helper stored: it can set an
-    # input, on branch or on a branch it makes, or neutralize the dependency on
-    # a branch it makes, which then reads as its default. The result then says
-    # nothing about dependency alone, so raise an error in place of returning it.
-    def superseded(name, child, wanted):
-        return ValueError(
-            f"Recalculating '{variable_name}' with '{dependency}' zero and every "
-            f"other variable it read held is not possible: its formula read "
-            f"'{name}' over {child.period} on branch '{child.branch_name}' as "
-            f"{child.value}, not {wanted}. The formula sets an input, or changes "
-            f"the variables on a branch it makes, which replaces the value held "
-            f"there."
-        )
-
-    chain = branch_chain(branch)
-    for child in get_dependency_nodes(node):
-        value = np.asarray(child.value)
-        if child.name == dependency:
-            if value.dtype.kind in "biuf" and np.any(value != 0):
-                raise superseded(child.name, child, "zero")
-        else:
-            # The branch holds what the trace shows the formula read.
-            on = None if child.branch_name in chain else child.branch_name
-            held = reads.get((on, child.name), {}).get(periods.period(child.period))
-            if held is not None and held.value is not None:
-                if not same_values(child.value, held.value):
-                    raise superseded(child.name, child, held.value)
+def how_held(sim, on, name, period, value):
+    # The status of value, the value of name over period read on branch on
+    # (None for sim's branch and its ancestors). A branch the recalculation
+    # makes in place of one sim no longer holds (a formula drops its branches)
+    # holds sim's value, and value is sim's if it is the one sim holds. A value
+    # sim does not hold counts as calculated. Where the formula stores the value
+    # on that branch itself, the recalculation's formula does so again.
+    source = sim.branches.get(on, sim) if on is not None else sim
+    holds = source.get_holder(name).get_array(period, source.branch_name)
+    if holds is None or not same_values(holds, value):
+        return "calculated"
+    return status(source, name, period)
 
 
-def calculate_with_dependency_zeroed(
-    sim, variable_name, dependency, year, map_to=None, reads=None
+class Held(NamedTuple):
+    """How a simulation holds a value that a calculation read."""
+
+    value: Any
+    status: str
+    neutralized: bool
+    # Whether the formula stored it again, or deleted it. A neutralized
+    # variable reads as its default, whatever is stored.
+    stored_again: bool
+
+
+def held(sim, name, period, since, guessed):
+    # How sim holds name's value over period. since is the number core gave the
+    # last value stored before the formula ran. guessed has the records of the
+    # values read on a branch the formula removed, whose status there nothing
+    # shows (see how_held). A formula that stores an equal value over one can
+    # leave its record (plain policyengine-core's set_input does, and so does a
+    # write to the holder). The record then answers for the formula's own value
+    # too, so the status is "unclear".
+    holder = sim.get_holder(name)
+    neutralized = sim.tax_benefit_system.variables[name].is_neutralized
+    stored_on = holder._branch_storing(period, sim.branch_name)
+    number, record = None, None
+    if stored_on is not None:
+        number = holder._stored_sequence_number(period, stored_on)
+        key = (name, stored_on, period)
+        record = (getattr(sim, "_model_values", None) or {}).get(key)
+    stored_again = not neutralized and (number is None or number > since)
+    unclear = (
+        stored_again
+        and record is not None
+        and record is guessed.get(key)
+        and holder._is_input(period, stored_on)
+    )
+    return Held(
+        value=holder.get_array(period, sim.branch_name),
+        status="unclear" if unclear else status(sim, name, period),
+        neutralized=neutralized,
+        stored_again=stored_again,
+    )
+
+
+def note_simulations(branch):
+    # A list that gains each simulation a formula makes from branch, or from
+    # another in the list, also one the formula removes from its branches.
+    # get_branch makes a branch with clone, and core binds a method kept on a
+    # simulation to each clone of it.
+    made = [branch]
+
+    def clone(self, *args, **kwargs):
+        new = type(self).clone(self, *args, **kwargs)
+        made.append(new)
+        return new
+
+    branch.clone = MethodType(clone, branch)
+    return made
+
+
+def note_attempts(tracer):
+    # Core runs a calculation again if an input changes while it runs, and the
+    # tracer lists what every attempt read under one node. Marks the reads of
+    # all attempts but the last as discarded.
+    record = tracer.record_formula_run
+
+    def record_formula_run():
+        record()
+        for node in tracer._current_node.children:
+            node.discarded = True
+
+    tracer.record_formula_run = record_formula_run
+
+
+class Run(NamedTuple):
+    """A calculation run again with what it read held."""
+
+    values: Any
+    # As get_direct_reads gives them.
+    reads: dict
+    # By (branch, variable, slot): how each simulation of that branch held the
+    # value when the formula ended.
+    held: dict
+    # The same for the run's own branch, before the formula ran.
+    held_before: dict
+    # Whether the formula, or one it called, set an input on that branch.
+    sets_inputs: bool
+
+
+def run_again(
+    sim, variable_name, period, reads, dependency=None, zeroed=(), map_to=None
 ):
-    """Recalculate variable_name over year with dependency zero.
-
-    reads (by default get_direct_reads(variable_name, sim, year)) gives what
-    variable_name read directly, the periods it read each variable over, and
-    the branch it read it on. Wherever variable_name read dependency, the
-    function sets it to zero for each of its definition periods that make up
-    or contain a period read. Every other variable read keeps the value it
-    had, apart from the limitations calculate_dependency_contributions lists,
-    so the difference from variable_name's value is the change from
-    dependency alone. The function returns the recalculated values, not that
-    difference. Core keeps one value of an eternal variable, whichever period
-    it was calculated over, so where variable_name is eternal the function
-    recalculates it over the period of the calculation reads came from.
-
-    Runs on a new branch of sim, with a trace of its own, which it removes from
-    sim.branches before returning: what the branch stores or deletes stays in the branch,
-    so sim stays as it was. The branch has a tax-benefit system of its own, so a
-    formula that takes values from the nearest ancestor with the same system
-    (response_source in utils/labour_supply_responses.py) takes them from the
-    branch, not from sim.
-
-    The function stores the zeros, and a value read the branch does not hold,
-    as inputs straight into the branch's holders. Simulation.set_input would
-    also drop the values calculated from the value it replaces, and the branch
-    would then work those out again with dependency zero. As inputs, they stay
-    in a branch a formula creates from it and then sets an input on. The branch
-    stores a read on another branch under that branch's name, so the branch
-    of that name the formula of variable_name creates from the new branch
-    reads it: the value variable_name read there, from the trace (or from
-    the branch of sim with that name). A neutralized dependency reads as its
-    default, whatever a branch stores, so the function makes that default zero
-    in the branch's tax-benefit system.
-
-    A formula that asks supplied_input, is_supplied_input, stored_as_input or
-    reads_nonderived_value (utils/supplied_inputs.py) about a value it reads
-    gets the answer it got in sim: the function records each value it stores
-    that sim calculated, the zeros included, as a model value that stands for
-    a calculation, and each value the model set (set_model_value) as a model
-    value.
-
-    Raises ValueError, before making the branch, if variable_name read on a
-    branch of a subset of households (utils/household_subset.py): the
-    recalculation cannot hold what it read there. Raises ValueError too if the
-    recalculation's trace shows that the formula read dependency as anything
-    but zero, or read another variable as anything but the value held. A formula
-    does so when it sets an input, or neutralizes a variable on a branch it
-    makes. marginal_tax_rate sets higher earnings on a branch, so its earnings
-    there cannot be zero.
-    """
-    period = periods.period(year)
-    if reads is None:
-        reads = get_direct_reads(variable_name, sim, period)
-    variables = sim.tax_benefit_system.variables
-    if reads and variables[variable_name].definition_period == periods.ETERNITY:
-        # A node's parent is the calculation that read it.
-        node = next(iter(next(iter(reads.values())).values()))
-        period = periods.period(node.parent.period)
+    # Runs variable_name over period again on a branch that holds every value in
+    # reads (from get_direct_reads), with zero in each (branch, variable, slot)
+    # in zeroed, all of them dependency's. calculate_with_dependency_zeroed says
+    # how it holds them.
     check_reads_of_itself(variable_name, period, reads)
-
-    deletions, inputs = [], []
+    deletions, inputs, keys = [], [], []
     for (on, name), read in reads.items():
         check_entities_read(sim, variable_name, on, name, read)
-        read_periods = list(read)
-        covering = definition_periods(variables[name], read_periods)
-        if name == dependency:
-            zeros = np.zeros(sim.get_variable_population(name).count)
-            deletions.extend((name, on, deleted) for deleted in read_periods + covering)
-            for held in covering:
-                value, _ = value_held(sim, on, name, read, held)
-                status = how_held(sim, on, name, held, value)
-                inputs.append((name, held, zeros, on, status))
-            continue
-        for held in covering:
-            value, sim_holds = value_held(sim, on, name, read, held)
-            if sim_holds:
-                # The new branch reads sim's value as its own.
-                continue
-            if value is None:
+        variable = sim.tax_benefit_system.variables[name]
+        deletions.extend(
+            (name, on, read_period)
+            for read_period in read
+            if all(
+                (on, name, slot) in zeroed
+                for slot in definition_periods(variable, [read_period])
+            )
+        )
+        for slot in definition_periods(variable, read):
+            keys.append((on, name, slot))
+            value, sim_holds = value_held(sim, on, name, read, slot)
+            if (on, name, slot) in zeroed:
+                deletions.append((name, on, slot))
+                zeros = np.zeros(sim.get_variable_population(name).count)
+                inputs.append((name, slot, zeros, on, value))
+            elif value is None:
                 raise ValueError(
-                    f"'{name}' over {held} cannot keep the value "
+                    f"'{name}' over {slot} cannot keep the value "
                     f"'{variable_name}' read: neither the simulation nor "
                     f"its trace holds it."
                 )
-            inputs.append((name, held, value, on, how_held(sim, on, name, held, value)))
+            elif not sim_holds or name == dependency:
+                # Otherwise the new branch reads sim's value as its own.
+                inputs.append((name, slot, value, on, value))
 
+    guessed = {}
     with branch_without(sim, variable_name, period, trace=True) as branch:
-        zeroed = branch.tax_benefit_system.variables[dependency]
-        if zeroed.is_neutralized:
-            zeroed.default_value = 0
+        if dependency is not None:
+            variable = branch.tax_benefit_system.variables[dependency]
+            if variable.is_neutralized:
+                variable.default_value = 0
         for name, on, deleted in deletions:
             if on is None:
                 delete_and_hold_the_rest(branch, name, deleted)
             else:
                 branch.get_holder(name).delete_arrays(deleted, on)
-        for name, held, value, on, status in inputs:
+        for name, slot, stored, on, value in inputs:
             stored_under = branch.branch_name if on is None else on
-            branch.get_holder(name)._set(held, value, stored_under, is_input=True)
-            if status in ("model", "calculated"):
+            branch.get_holder(name)._set(slot, stored, stored_under, is_input=True)
+            was = how_held(sim, on, name, slot, value)
+            if was != "supplied":
                 record_model_value(
-                    branch,
-                    name,
-                    held,
-                    stored_under,
-                    calculated=status == "calculated",
+                    branch, name, slot, stored_under, calculated=was == "calculated"
                 )
+                if on is not None and on not in sim.branches:
+                    key = (name, on, slot)
+                    guessed[key] = branch._model_values[key]
+        since = next_sequence_number()
+        held_before = {
+            key: held(branch, *key[1:], since, guessed)
+            for key in keys
+            if key[0] is None
+        }
+        inputs_set = branch._inputs_set
+        made = note_simulations(branch)
+        note_attempts(branch.tracer)
         try:
-            result = branch.calculate(variable_name, period, map_to=map_to)
+            values = branch.calculate(variable_name, period, map_to=map_to)
         except ValueError as error:
             raise ValueError(
                 f"Recalculating '{variable_name}' over {period} with "
-                f"'{dependency}' zero and every other variable it read held "
-                f"raised: {error}"
+                f"{what_is_held(dependency)} raised: {error}"
             ) from error
         node = next(node for node in branch.tracer.trees if node.name == variable_name)
-        check_reads_held(branch, variable_name, dependency, node, reads)
-        return result
+        read_again = reads_of(get_dependency_nodes(node), branch)
+        chain, held_after = branch_chain(branch), {}
+        for simulation in made:
+            name = simulation.branch_name
+            on = None if name in chain else name
+            for key in keys:
+                if key[0] == on:
+                    held_after.setdefault(key, []).append(
+                        held(simulation, *key[1:], since, guessed)
+                    )
+        sets_inputs = branch._inputs_set != inputs_set
+        return Run(values, read_again, held_after, held_before, sets_inputs)
+
+
+def what_is_held(dependency):
+    if dependency is None:
+        return "every variable it read held"
+    return f"'{dependency}' zero and every other variable it read held"
+
+
+def is_zero(values):
+    values = np.asarray(values)
+    return values.dtype.kind not in "biuf" or not np.any(values != 0)
+
+
+def check_run(sim, variable_name, dependency, zeroed, reads, run, unchanged):
+    # Raises unless run read, and left every simulation it made holding, what
+    # reads and unchanged (see run_unchanged) show, with zero in each slot in
+    # zeroed. A formula can store a value, delete one, or neutralize a variable,
+    # on the simulation it runs in or on one it makes. That can replace what the
+    # run holds, or change whether it counts as supplied, and the result then
+    # says nothing about dependency alone.
+    def error(name, over, on, found):
+        where = "" if on is None else f" on branch '{on}'"
+        return ValueError(
+            f"Recalculating '{variable_name}' with {what_is_held(dependency)} is "
+            f"not possible: its formula {found} '{name}' over {over}{where}. The "
+            f"formula stores or deletes a value, or changes the variables on a "
+            f"branch it makes, which replaces the value held there."
+        )
+
+    variables = sim.tax_benefit_system.variables
+    for (on, name), read in run.reads.items():
+        for period, nodes in read.items():
+            covering = definition_periods(variables[name], [period])
+            zeros = [(on, name, slot) in zeroed for slot in covering]
+            if any(zeros) and not all(zeros):
+                raise error(name, period, on, "first read only a part of")
+            wanted = "zero" if all(zeros) else reads[on, name][period][-1].value
+            for node in nodes:
+                if all(zeros):
+                    as_wanted = is_zero(node.value)
+                else:
+                    as_wanted = same_values(node.value, wanted)
+                if not as_wanted:
+                    found = f"read {node.value}, not {wanted}, for"
+                    raise error(name, period, on, found)
+    for key, after in run.held.items():
+        on, name, slot = key
+        expected = unchanged.held.get(key) or [run.held_before[key]]
+        for now in after:
+            if now.status == "unclear" or not any(
+                now[1:] == then[1:]
+                and (
+                    is_zero(now.value)
+                    if key in zeroed
+                    else same_values(now.value, then.value)
+                )
+                for then in expected
+            ):
+                raise error(name, slot, on, "changes how the simulation holds")
+
+
+def run_unchanged(sim, variable_name, period, reads, values=None):
+    """Run variable_name over period again with every read held and none zero.
+
+    The run shows what the formula itself stores: marginal_tax_rate stores
+    higher earnings on a branch. A run with a dependency zero has to store the
+    same (see check_run). values are variable_name's, by default those sim
+    stores. Raises ValueError unless the run gives them, from the same reads.
+    Otherwise the formula takes something from outside reads, such as what the
+    simulation has stored, and holding reads does not hold that. Also raises
+    if the calculation read two amounts of one variable over one period on one
+    branch: it stored one between the reads, say, or made two branches of that
+    name, one after the other. A run holds the last.
+    """
+    run = run_again(sim, variable_name, period, reads)
+    if values is None:
+        values = sim.get_holder(variable_name).get_array(period, sim.branch_name)
+    read, read_again = (
+        {(*key, p) for key, read in found.items() for p in read}
+        for found in (reads, run.reads)
+    )
+    if read != read_again:
+        names = sorted({name for _, name, _ in read ^ read_again})
+        raise ValueError(
+            f"'{variable_name}' over {period} does not read {names} the same way "
+            f"when it runs again with {what_is_held(None)}, so no recalculation "
+            f"shows what one of them contributes."
+        )
+    for key, read in run.reads.items():
+        for read_period, nodes in read.items():
+            # What the last attempt read is last in the original too.
+            count = sum(not hasattr(node, "discarded") for node in nodes)
+            original = reads[key][read_period]
+            for node in original[len(original) - count :]:
+                if not same_values(node.value, original[-1].value):
+                    raise ValueError(
+                        f"'{variable_name}' reads {node.value} and then "
+                        f"{original[-1].value} for '{key[1]}' over {read_period}, "
+                        f"on one branch or on two of one name, and no "
+                        f"recalculation can hold both."
+                    )
+    check_run(sim, variable_name, None, (), reads, run, run)
+    if values is not None and not same_values(run.values, values):
+        raise ValueError(
+            f"'{variable_name}' over {period} is {values}, but {run.values} when "
+            f"it runs again with {what_is_held(None)}, so its formula takes "
+            f"something else from the simulation, and no recalculation shows "
+            f"what one of them contributes."
+        )
+    return run
+
+
+def calculated_over(sim, variable_name, period, reads):
+    # The period to run variable_name again over. Core keeps one value of an
+    # eternal variable, whichever period it was calculated over, so that is the
+    # period of the calculation reads came from: a node's parent is the
+    # calculation that read it.
+    definition_period = sim.tax_benefit_system.variables[
+        variable_name
+    ].definition_period
+    if reads and definition_period == periods.ETERNITY:
+        node = next(iter(next(iter(reads.values())).values()))[-1]
+        return periods.period(node.parent.period)
+    return period
+
+
+def calculate_with_dependency_zeroed(
+    sim, variable_name, dependency, year, map_to=None, reads=None, unchanged=None
+):
+    """Recalculate variable_name over year with dependency zero.
+
+    What is zero: dependency, over each period and on each branch that
+    variable_name read it in the calculation that gave its value, and nowhere
+    else. What is held: everything else that calculation read, over the same
+    periods and on the same branches, each with the amount it had and the
+    status it had (supplied, set by the model with set_model_value, or
+    calculated). A zero keeps the status of the value it replaces. If the
+    formula, given the zero, reads something that calculation did not (last
+    year's amount, say), it gets the value sim gives, as if nothing were zero.
+    The function raises ValueError rather than return a result for which any of
+    this fails: see below. So the difference from variable_name's value is the
+    change from dependency alone. The function returns the recalculated values,
+    not that difference.
+
+    reads (by default get_direct_reads(variable_name, sim, year)) gives what
+    variable_name read directly, and unchanged a run of variable_name with
+    nothing zero (by default run_unchanged's).
+
+    Runs on a new branch of sim, with a trace of its own, which it removes from
+    sim.branches before returning: what the branch stores or deletes stays in
+    the branch, so sim stays as it was. The branch has a tax-benefit system of
+    its own, so a formula that takes values from the nearest ancestor with the
+    same system (response_source in utils/labour_supply_responses.py) takes
+    them from the branch, not from sim.
+
+    The function stores the zeros, and a value read the branch does not hold,
+    as inputs straight into the branch's holders. Simulation.set_input would
+    also drop the values calculated from the value it replaces, and the branch
+    would then work those out again with dependency zero. As inputs, they stay
+    in a branch a formula creates from it and then sets an input on. A read on
+    another branch is stored under that branch's name, so the branch of that
+    name the formula creates from the new branch reads it. A neutralized
+    dependency reads as its default, whatever a branch stores, so the function
+    makes that default zero in the branch's tax-benefit system. A value that sim
+    calculated is recorded as a model value that stands for a calculation, so
+    supplied_input, is_supplied_input, stored_as_input and
+    reads_nonderived_value (utils/supplied_inputs.py) answer as they did in sim.
+
+    Raises ValueError if:
+
+    - variable_name read on a branch of a subset of households
+      (utils/household_subset.py), or read its own value within year, or read
+      two amounts of one variable over one period on one branch (see
+      run_unchanged);
+    - running it again with nothing zero reads something else or gives other
+      values (see run_unchanged);
+    - with dependency zero, it reads something it did not read before, either
+      on a branch it makes, or where it also sets an input on the simulation it
+      runs in: nothing shows what that would have been;
+    - with dependency zero, it reads dependency over a period of which only a
+      part is zero (the year, where it read January before);
+    - it reads anything but zero for dependency, or anything but the value held
+      for another read, or a simulation it ran in or made does not end up
+      holding each of them as it does with nothing zero (see check_run), or
+      what it stores leaves the record of the value it replaces (see held).
+      marginal_tax_rate stores higher earnings on a branch, so its earnings
+      there cannot be zero.
+    """
+    period = periods.period(year)
+    if reads is None:
+        reads = get_direct_reads(variable_name, sim, period)
+    period = calculated_over(sim, variable_name, period, reads)
+    if unchanged is None:
+        unchanged = run_unchanged(sim, variable_name, period, reads)
+    zeroed = {
+        (on, name, slot)
+        for (on, name), read in reads.items()
+        if name == dependency
+        for slot in definition_periods(
+            sim.tax_benefit_system.variables[name], list(read)
+        )
+    }
+    reads = {key: dict(read) for key, read in reads.items()}
+    while True:
+        run = run_again(sim, variable_name, period, reads, dependency, zeroed, map_to)
+        new = [
+            (on, name, read_period)
+            for (on, name), read in run.reads.items()
+            for read_period in read
+            if read_period not in reads.get((on, name), {})
+        ]
+        if not new:
+            check_run(sim, variable_name, dependency, zeroed, reads, run, unchanged)
+            return run.values
+        for on, name, read_period in new:
+            if on is not None or run.sets_inputs:
+                where = "" if on is None else f" on branch '{on}'"
+                raise ValueError(
+                    f"With '{dependency}' zero, '{variable_name}' reads '{name}' "
+                    f"over {read_period}{where}, which it did not read before. "
+                    f"It reads it on a branch it makes, or sets an input too, so "
+                    f"nothing shows the value to hold there."
+                )
+            with branch_without(sim, variable_name, period, trace=True) as branch:
+                branch.calculate(name, read_period)
+                nodes = [branch.tracer.trees[-1]]
+                reads.setdefault((on, name), {})[read_period] = nodes
 
 
 def calculate_dependency_contributions(
@@ -693,39 +963,37 @@ def calculate_dependency_contributions(
     Raises ValueError if sim holds variable_name over year as an input
     (which reads nothing) and the system does not neutralize it, or if neither
     the trace nor the formula gives the values sim holds. Where a float
-    dependency needs a recalculation, also raises if variable_name reads its
-    own value within year, reads on a branch of a subset of households, or
-    replaces the zero or a held value, as marginal_tax_rate does with earnings
-    and marginal_tax_rate_on_capital_gains with gains (see
-    calculate_with_dependency_zeroed).
+    dependency needs a recalculation, also raises if the recalculation cannot
+    keep that one zero and everything else variable_name read as it was, in
+    amount and in status: calculate_with_dependency_zeroed says what it keeps
+    and when it raises. marginal_tax_rate raises because it stores higher
+    earnings on a branch, and marginal_tax_rate_on_capital_gains because it
+    stores higher gains.
 
     Limitations:
 
-    - What a formula reads from another simulation (sim.baseline, say)
-      isn't in sim's trace, so it gets no contribution and the function
-      doesn't hold it. The recalculation reads it from that simulation
-      afresh, from the values the formula gives it there
-      (relative_income_change sets the earnings it read as inputs on a
-      branch of sim.baseline), and that simulation can calculate and trace
+    - What a formula reads from another simulation (sim.baseline, say, or a
+      clone it makes with Simulation.clone) isn't in sim's trace, so it gets
+      no contribution and the function doesn't hold it. The recalculation
+      reads it from that simulation afresh, from the values the formula gives
+      it there (relative_income_change sets the earnings it read as inputs on
+      a branch of sim.baseline), and that simulation can calculate and trace
       more.
     - A formula that names the branch it makes by the first name free on the
-      simulation it runs on (marginal_tax_rate, say) takes the name it took
-      in sim only if that name is free on the recalculation's branch too,
-      which holds no branches. Where sim held a branch by that name, the
-      formula took another in sim, the recalculation does not hold what the
-      formula read on it, and the contributions change. A formula that names
-      its own branch dependency-contribution, as the function names its
-      branch, can show reads there as reads on sim's own branch, or raise
-      core's CycleError if it calculates itself there. No PE-UK formula does.
+      simulation it runs on (marginal_tax_rate, say) takes another name if sim
+      held a branch by that name. The recalculation's branch holds none, so
+      the formula reads elsewhere there, and the function raises.
+    - A formula that names its own branch dependency-contribution, as the
+      function names its branch, can show reads there as reads on sim's own
+      branch, or raise core's CycleError if it calculates itself there. No
+      PE-UK formula does.
     - Of the calculations that gave the values sim holds, the latest gives
       the reads. Where calculations with other reads gave equal values,
       that need not be the calculation the values came from: a branch keeps
       the values its parent held when the parent made it, and the parent
-      can calculate equal values from other reads later. A reform can also
-      replace a formula with a constant equal to what it gave, which leaves
-      no calculation in the index. Where the function runs a formula again,
-      equal values don't show equal reads either: what the formula reads can
-      have changed since the calculation that gave them.
+      can calculate equal values from other reads later. The function raises
+      if the formula, run again, does not read what that calculation read: a
+      reform can replace it with a constant equal to what it gave, say.
     - The function runs formulas again, on branches of its own. A formula that
       writes to its parent simulation (sim, on those branches) or to an object
       outside the simulation writes there again, so sim can change. PE-UK's
@@ -742,8 +1010,8 @@ def calculate_dependency_contributions(
       (utils/stored_draws.py) carried over from an earlier year refuses a zero
       in its place, because no one supplied it.
     - A variable a reform abolishes through gov.abolitions reads as its default,
-      also on the recalculation's branch, so it contributes zero even where
-      that default isn't zero. PE-UK's own parameters have no such switch.
+      also on the recalculation's branch, so the function raises where that
+      default isn't zero. PE-UK's own parameters have no such switch.
     - A formula can read a stored value with no calculation, through
       supplied_input or a holder, and the trace shows no such read. That value
       gets no contribution, and the function doesn't hold it. net_income adds
@@ -751,10 +1019,18 @@ def calculate_dependency_contributions(
       one supplied it shows only those two reads, and the contributions don't
       sum to it.
     - A formula that asks what the simulation stores can take another route
-      when it runs again. uses_property_allowance compares income tax before
-      the winter fuel payment charge until the simulation holds income_tax, so
-      running it again reads income_tax where the calculation read the tax
-      before the charge.
+      when it runs again, and the function then raises (see run_unchanged).
+      uses_property_allowance compares income tax before the winter fuel
+      payment charge until the simulation holds income_tax, so running it again
+      reads income_tax where the calculation read the tax before the charge.
+    - On a plain policyengine-core simulation, the function can raise for a
+      formula that supplies a value on a branch and then removes the branch.
+      Core's set_input keeps the record of a model value when it stores an
+      equal input. PE-UK's set_input drops the record.
+    - A formula that, only with the zero, deletes a value or neutralizes a
+      variable on the simulation it runs in, and then reads something for the
+      first time, gets the value sim gives for that, not one worked out from
+      the change. No PE-UK formula does this.
     - A target with an infinite or NaN value can have contributions that
       aren't finite: subtracting infinity from itself gives NaN, also for a
       variable that otherwise contributes zero. uc_benefit_cap holds infinity
@@ -782,13 +1058,27 @@ def calculate_dependency_contributions(
 
     dependency_contributions = {}
     reads = get_direct_reads(variable_name, sim, year, value=original_values)
+    unchanged = None
     for variable in dict.fromkeys(name for _, name in reads):
         if "weight" in variable:
             continue
         value_type = sim.tax_benefit_system.get_variable(variable).value_type
         if value_type == float:
+            if unchanged is None:
+                period = calculated_over(
+                    sim, variable_name, periods.period(year), reads
+                )
+                unchanged = run_unchanged(
+                    sim, variable_name, period, reads, original_values
+                )
             new_values_mapped = calculate_with_dependency_zeroed(
-                sim, variable_name, variable, year, map_to=map_to, reads=reads
+                sim,
+                variable_name,
+                variable,
+                year,
+                map_to=map_to,
+                reads=reads,
+                unchanged=unchanged,
             )
         else:
             new_values_mapped = original_values_mapped
