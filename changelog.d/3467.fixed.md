@@ -1,0 +1,1 @@
+Childcare for a disabled child of 16 now counts for Working Tax Credit where the child is on Disability Living Allowance, Personal Independence Payment, Armed Forces Independence Payment or Child Disability Payment, without the separate disability input.
