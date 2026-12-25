@@ -13,13 +13,16 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
     Benefit counts a child or young person, whose young-person test follows
     Child Benefit (HB Regs 2006 regs 2, 19). A Housing Benefit young person
     who is not a UC qualifying young person is, under UC, a non-dependant
-    (UC Sch 4 para 9), which the household composition proxy
-    (lha_renter_has_non_dependant) does not identify. Either way the renter
-    is not limited to the shared accommodation rate (UC Sch 4 para
-    28(3)-(4)), so the UC test reads responsibility under either scheme. That
-    holds only while such a person lives in the home. If the family's only
-    children or young people are ones who no longer do (lives_elsewhere), such
-    as hospital patients of more than 52 weeks, responsibility under Housing
+    (UC Sch 4 para 9). The ordinary household composition test in
+    lha_renter_has_non_dependant omits that young person. When a patient
+    leaves, someone_stays_when_a_patient_leaves checks whether the young
+    person remains at home as a UC non-dependant. Either responsibility
+    or a resident non-dependant rules out the shared accommodation rate
+    (UC Sch 4 para 28(3)-(4)), so the UC test reads responsibility under
+    either scheme. That holds only while the young person lives at home.
+    If all the family's children or young people have left the home
+    (lives_elsewhere), for example because they have been away
+    in hospital for more than 52 weeks, responsibility under Housing
     Benefit rules does not count here: under UC they are neither the renter's
     responsibility nor a non-dependant.
     Housing Benefit's own test does not read this: housing_benefit_LHA_category
