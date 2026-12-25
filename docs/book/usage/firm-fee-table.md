@@ -3080,9 +3080,8 @@ are not business premises; the 75% early sum on a repeat animal health notice, w
 regulations leave unclear; and the 25% early reduction of the Northern Ireland
 dilapidation penalty, which applies only where the notice says so. Not yet built:
 interest on late Scottish devolved taxes and the visitor levy (Bank Rate plus 2.5 points
-a year for the devolved taxes; the dated rates are not yet coded), Farm Sustainability
-Payment reductions (a cut to a support payment, not a charge) and the Northern Ireland
-four-week floor on the unfair dismissal basic award, which needs each employee's award.
+a year for the devolved taxes; the dated rates are not yet coded) and Farm Sustainability
+Payment reductions (a cut to a support payment, not a charge).
 
 ## The industry checks of 24 December 2026
 
@@ -3246,6 +3245,7 @@ where the sum applies. Each case goes in one of the two.
 
 - Scotland: Revenue Scotland late return, late payment and information penalties and the aggregates tax's fixed penalties; planning, listed building, animal health, road works, nuisance, sunbed, smoke-free premises, horse identification, home report and council tax information penalties (the last also in England); late building warrants.
 - Northern Ireland: street works inspection fee, dilapidation (from 24 February 2027), offender levy, street trading, early payment of tobacco penalties, and the Pensions Regulator notice penalty.
+- The Northern Ireland four-week floor on the unfair dismissal basic award, for a dismissal made without the statutory dismissal procedure (Employment Rights (Northern Ireland) Order 1996 art 154(1A)). The firm enters `firm_unfair_dismissal_ni_procedure_floor_shortfall_weeks`, the weeks of pay needed to lift each such award to four weeks, summed over employees, and the model multiplies them by the capped week's pay. A tribunal may leave an award as it is where a rise would be unjust to the employer, so enter only awards it raised.
 - Removed, clamped and seized vehicle charges in Scotland, Wales and Northern Ireland.
 
 **Road and vehicle fixed penalties:**
@@ -3268,7 +3268,7 @@ where the sum applies. Each case goes in one of the two.
 - The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.
 - SDLT late payment and alcohol duty under Finance Act 2009 Schedules 55 and 56: no source read shows them in force for that tax. Machine games duty is built for periods of more than 2 and less than 6 months; its penalties for shorter periods are not.
 - Interest on late Scottish devolved taxes (Bank Rate plus 2.5 points): no series in the model follows Revenue Scotland's timing. The visitor levy's interest formula was not read.
-- Northern Ireland Farm Sustainability Payment reductions, which cut a support payment, and the four-week floor on the Northern Ireland basic award, which applies employee by employee.
+- Northern Ireland Farm Sustainability Payment reductions, which cut a support payment.
 - Two rows of this check whose start date was not found, the Scottish council tax information penalties, begin on the day they were read, so earlier years read 0.
 
 ## Adding a row
