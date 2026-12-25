@@ -174,9 +174,10 @@ paternity pay above £100 for each week it was paid
 ([SI 2002/2006 regulation 4(1)(g) and (h)](https://www.legislation.gov.uk/uksi/2002/2006/regulation/4)).
 Enter the weeks as `statutory_maternity_pay_weeks` and
 `statutory_paternity_pay_weeks`. Without them the model assumes that every
-week was paid at the flat rate, up to 39 weeks and 2 weeks. Weeks carry to
-later years, as the pay does: when you enter pay for a later year, enter its
-weeks too, or -1 to have them estimated.
+week was paid at the flat rate, up to 39 weeks and 2 weeks. In a
+household situation the pay and its weeks apply only to the year they are
+entered for. In a dataset both carry to later years: when you enter pay for a
+later year there, enter its weeks too, or -1 to have them estimated.
 
 ## One-off Covid-19 support payment
 

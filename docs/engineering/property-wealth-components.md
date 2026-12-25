@@ -208,6 +208,25 @@ purchase; overseas and unclassified other-property stocks create no UK SDLT
 transaction. `main_residential_property_purchased` retains its existing
 main-residence-value calculation.
 
+In a simulation of a household situation, `property_purchased`,
+`additional_residential_property_purchased` and
+`non_residential_property_purchased` apply only to the year they are entered
+for, so each purchase is taxed once. For a purchase in another year, enter it
+for that year too. A purchase entered for several years at once applies to each
+of them, except a year that has its own entry. An entry covers every household in
+the simulation, so where one household has an entry for a year, a household with
+none for that year has no purchase in it. Enter each one for a model year, such
+as 2026 for a purchase in 2026-27: a period that doesn't start on 1 January,
+such as June 2026, gives an error. An entry for January alone counts for that
+whole model year.
+
+In a simulation built from a dataset or a DataFrame they carry into later years,
+because the buyers in the data stand for each later year's buyers. A frame
+exported from a situation loads back only if it has the identifiers that data
+need, such as `person_id`. It then counts as data, so a purchase in it carries
+forward. A simulation that takes another one's populations
+(`build_from_populations`) treats their purchases as that simulation does.
+
 The current consumer paths below replace historical wheel file-and-line
 citations. Paths are relative to `policyengine_uk/variables/`.
 
