@@ -288,7 +288,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "the claim keeps the family premium "
         "(council_tax_reduction_family_premium_protected, Schedule 3 "
         "paragraph 4A), and in Kingston upon Thames it never is, because no "
-        "claim keeps the premium. The other routes, such as a disabled "
+        "the ordinary premium has ended. The other routes, such as a disabled "
         "worker, an ESA component or 30 hours at 25 or over, do not need the "
         "premium. "
         "The model does not track the eight weeks after a carer benefit ends. "

@@ -46,7 +46,7 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         "place. Newham's exceptions are Child Tax Credit's own, which count "
         "the children in that credit's family. "
         "It does not model the protection Westminster gave existing "
-        "applicants when it ended the family premium, the higher premium for "
+        "applicants when it ended the family premium, or the higher premium for "
         "some lone parents on benefit since April 1998. Kingston upon "
         "Thames's Schedule 3 paragraph 4(1A) ends the ordinary premium "
         "from May 2016. "
@@ -115,9 +115,10 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
         ctc_exception = ((ctc_position > 0) & (ctc_position <= ctc_child_limit)) | (
             person("is_CTC_child_limit_exception", period)
         )
-        existing_claim = benunit(
-            "council_tax_reduction_claim_before_april_2017", period
-        ) & ~has_trading_loss(benunit, period)
+        loss = has_trading_loss(benunit, period)
+        existing_claim = (
+            benunit("council_tax_reduction_claim_before_april_2017", period) & ~loss
+        )
         born_from = where(
             benunit.project(existing_claim),
             newham.existing_claim_child_limit_born_from,
@@ -145,9 +146,9 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
         )
 
-        protected = benunit(
-            "council_tax_reduction_family_premium_protected", period
-        ) & ~has_trading_loss(benunit, period)
+        protected = (
+            benunit("council_tax_reduction_family_premium_protected", period) & ~loss
+        )
 
         def weekly_amount(p, counted, disabled, enhanced, protected_premium=0):
             each_child = (
@@ -158,6 +159,13 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             # While a council pays every family the premium, a protected one
             # gets it once.
             family_premium = max_(p.family_premium, protected * protected_premium)
+            # Main used the previous April rate for Kingston. Preserve the
+            # entire assessment for families outside this change (#3536).
+            if p is kingston and period.start.year == 2016:
+                previous = parameters(
+                    period.last_year
+                ).gov.local_authorities.kingston_upon_thames.council_tax_reduction.working_age.applicable_amount
+                family_premium = where(loss, previous.family_premium, family_premium)
             return benunit.sum(child * each_child) + has_child * family_premium
 
         weekly = select(

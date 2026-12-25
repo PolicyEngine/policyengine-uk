@@ -18,8 +18,8 @@ class council_tax_reduction_family_premium_protected(Variable):
         "does not change the reduction, because the schemes then take the "
         "Universal Credit maximum amount as the applicable amount, though "
         "council_tax_reduction_applicable_amount still shows the premium. "
-        "Kingston "
-        "upon Thames sets the premium at nil for everyone from May 2016. An "
+        "Kingston upon Thames ends the ordinary premium in May 2016. The "
+        "exceptional long-standing lone-parent premium is not modelled. An "
         "input: the model has no claim history."
     )
     definition_period = YEAR

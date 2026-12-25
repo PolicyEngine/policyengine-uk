@@ -15,6 +15,7 @@
 #   disabled child premium                                             84.46
 #   enhanced disability premium, child                                 33.99
 #   family premium, while payable        17.45
+# Kingston's April 2016 ordinary family premium was 17.60 (Sch 3 para 4(1A)).
 #   lone parent, or single 25 or over              90.50     92.05     95.55
 
 - name: A working lone parent in Merton has an amount for her child
@@ -1062,6 +1063,7 @@
 
 - name: The family premium was payable in all four councils in April 2016
   # 52 x (66.90 + 17.45) = 4,386.20.
+  # Kingston alone uses 52 x (66.90 + 17.60) = 4,394.
   period: 2016
   absolute_error_margin: 0.01
   input:
@@ -1121,7 +1123,7 @@
         council_tax: 2_000
         savings: 0
   output:
-    council_tax_reduction_local_working_age_child_amounts: [4_386.20, 4_386.20, 4_386.20, 4_386.20]
+    council_tax_reduction_local_working_age_child_amounts: [4_386.20, 4_394.00, 4_386.20, 4_386.20]
 
 - name: Westminster alone still paid new applicants the family premium in 2017
   # Merton and Kingston ended it in May 2016, and Newham in April 2017. 52 x 66.90 =
@@ -1383,3 +1385,19 @@
   output:
     council_tax_reduction_applicable_amount: [18_900.96, 14_498.64, 14_498.64]
     council_tax_reduction: [1_132.64, 32.06, 32.06]
+
+- name: Kingston annualises the April 2016 premium for a family on the taper
+  # 52 x (73.10 + 66.90 + 17.60). Deduct 20% of the excess of 11,327.20 over that amount.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 40, employment_income: 12_000, weekly_hours: 25}
+      p01: {age: 7}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: KINGSTON_UPON_THAMES, council_tax: 2_000}
+  output:
+    council_tax_reduction_applicable_amount: 8_195.20
+    council_tax_reduction: 1_373.60
