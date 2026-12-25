@@ -48,4 +48,7 @@ class newham_council_tax_reduction(Variable):
                 0,
                 weekly_tariff_income * WEEKS_IN_YEAR,
             ),
+            disregards_universal_credit_capital=(
+                ctr.means_test.disregards_universal_credit_applicants_capital
+            ),
         )
