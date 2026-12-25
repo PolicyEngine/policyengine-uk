@@ -43,7 +43,6 @@ KNOWN_FAILURES = {
     "savings allowance, higher rate limit": {"exact", "above"},
     "Winter Fuel Payment charge": {"exact"},
     "Child Benefit charge, first step": {"exact"},
-    "earned income, two-year-olds' places": {"exact"},
 }
 
 INCOMES = ("employment_income", "private_pension_income", "savings_interest_income")
