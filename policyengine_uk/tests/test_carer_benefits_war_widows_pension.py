@@ -218,3 +218,14 @@ def test_a_negative_benefit_pays_nobody_without_a_pension():
     assert total == pytest.approx([0] * 4 + [4_495.40] * 4, abs=0.02)
     entitled = simulation.calculate("is_entitled_to_carer_benefit", 2026)
     assert entitled.tolist() == [False] * 4 + [True] * 4
+
+
+def test_combined_overlap_leaves_no_payable_week():
+    person = {
+        **CARER,
+        "war_widows_pension": 39.33 * 52,
+        "incapacity_benefit": 47.12 * 52,
+    }
+    sim, _ = paid([person], 2026, ["SCOTLAND"])
+    assert sim.calculate("carer_support_payment", 2026)[0] == 0
+    assert sim.calculate("scottish_carer_supplement", 2026)[0] == 0

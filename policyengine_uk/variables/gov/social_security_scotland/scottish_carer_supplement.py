@@ -105,7 +105,7 @@ class scottish_carer_supplement(Variable):
             _, weeks_left = award_after_overlap(
                 amount, overlapping, pension, pension_share
             )
-            share = share * where((pension > 0) & (weeks_left > 0), weeks_left, 1)
+            share = share * where(pension > 0, weeks_left, 1)
         # The model counts 52 award weeks in a year.
         year_of_supplement = csp.supplement * WEEKS_IN_YEAR
         return where(payable > 0, year_of_supplement * min_(share, 1), 0)

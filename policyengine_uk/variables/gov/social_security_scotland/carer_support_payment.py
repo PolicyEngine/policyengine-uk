@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
+    HALF_PENNY,
     award_after_overlap,
     war_widows_pension_in,
 )
@@ -45,4 +46,4 @@ class carer_support_payment(Variable):
         ).gov.social_security_scotland.carer_support_payment.overlapping_benefits
         pension, share = war_widows_pension_in(person, period, overlapping, benefits)
         paid, _ = award_after_overlap(pre_overlap, overlapping, pension, share)
-        return paid
+        return where(paid < HALF_PENNY, 0, paid)
