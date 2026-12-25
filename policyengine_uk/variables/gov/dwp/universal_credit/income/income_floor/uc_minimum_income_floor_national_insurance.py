@@ -1,6 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
-from policyengine_uk.utils.employee_ni import average_employee_additional_rate
+from policyengine_uk.utils.employee_ni import primary_class_1_on_pay
 
 
 class uc_minimum_income_floor_national_insurance(Variable):
@@ -36,18 +36,9 @@ class uc_minimum_income_floor_national_insurance(Variable):
         ni = p.gov.hmrc.national_insurance
         threshold = person("uc_minimum_income_floor_gross", period)
         # Primary Class 1 on pay equal to the threshold, with the annual
-        # thresholds (weekly amounts times 52) the model uses for employees.
-        class_1 = ni.class_1
-        primary_threshold = (
-            class_1.employee_scale.components[1].threshold * WEEKS_IN_YEAR
-        )
-        upper_earnings_limit = (
-            class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
-        )
-        additional_rate = average_employee_additional_rate(parameters, period)
-        employee = class_1.employee_scale.components[1].rate * max_(
-            0, min_(threshold, upper_earnings_limit) - primary_threshold
-        ) + additional_rate * max_(0, threshold - upper_earnings_limit)
+        # thresholds (weekly amounts times 52) the model uses for employees,
+        # on paydays from 16 up to State Pension age.
+        employee = primary_class_1_on_pay(person, period, parameters, threshold)
         # Class 2 and Class 4 on profits equal to the threshold, by the same
         # s.11(2) test and contribution weeks as ni_class_2: from 2022-23
         # profits up to the lower profits threshold are treated as paid.
@@ -66,13 +57,12 @@ class uc_minimum_income_floor_national_insurance(Variable):
         )
         # Each class is due only from those the model treats as liable for
         # it, as for the person's actual contributions. Primary Class 1 and
-        # Class 2 stop at State Pension age (ni_liable). Class 4 is due for
+        # Class 2 stop at State Pension age (ni_class_1_primary_liable on each
+        # payday, and ni_liable for the year). Class 4 is due for
         # the whole tax year from anyone not over it on 6 April (SI 2001/1004
         # reg. 91(a), ni_class_4_liable). No class is due from anyone under 16.
         liable = person("ni_liable", period)
         class_4_liable = person("ni_class_4_liable", period)
         self_employed = liable * class_2 + class_4_liable * class_4_amount
         mif = p.gov.dwp.universal_credit.means_test.minimum_income_floor
-        return where(
-            mif.self_employed_national_insurance, self_employed, liable * employee
-        )
+        return where(mif.self_employed_national_insurance, self_employed, employee)

@@ -152,6 +152,7 @@ carries:
     - in_rural_fuel_duty_relief_area
     - in_specified_or_temporary_accommodation
     - is_apprentice
+    - is_barred_from_carer_support_payment_by_education
     - is_blind
     - is_council_tax_reduction_applicant
     - is_disabled_for_benefits
@@ -164,6 +165,7 @@ carries:
     - is_looked_after_by_local_authority
     - is_parent
     - is_placed_for_adoption
+    - is_relevant_person_for_council_tax_exemption
     - is_shared_accommodation
     - jsa_contrib_assessed_conditions_met
     - jsa_contrib_use_assessed_award
@@ -526,7 +528,9 @@ known_faults:
     - property_finance_costs_brought_forward
     - ssmg_reported
     - statutory_maternity_pay
+    - statutory_maternity_pay_weeks
     - statutory_paternity_pay
+    - statutory_paternity_pay_weeks
     - statutory_sick_pay
     - uc_has_offer_of_paid_work_starting_by_end_of_next_assessment_period
     - uc_is_foster_parent_or_new_friend_or_family_carer
