@@ -52,8 +52,10 @@ invariant 4:
    zero floor does not bind. One of them can lower another: IB comes off SDA
    (SI 1979/597 reg 4(5)). The reduction never rises where the applicable
    amount, the disregard and the route (general rules, savings credit only,
-   guarantee credit) are unchanged. IB and SDA can raise the applicable amount
-   of a person under pension age, through the disability premium. In the
+   guarantee credit) are unchanged and tax doesn't rise by more than the
+   benefits. It can where IB, which is taxed, replaces SDA, which isn't. IB
+   and SDA can raise the applicable amount of a person under pension age,
+   through the disability premium. In the
    national schemes, where both awards are strictly between nil and the
    liability, the reduction falls by 20% of the rise in assessed income less
    any rise in the applicable amount.
@@ -202,6 +204,22 @@ COUPLE_WITH_RENT = dict(
     council_tax=2_000.0,
     savings=0.0,
     would_claim_pc=False,
+)
+# A further £2,286.96 of IB takes as much off the first person's SDA. IB is
+# taxed, so the couple's income falls and their reduction rises by £20.86.
+IB_IN_PLACE_OF_SDA = dict(
+    ages=[77, 90],
+    state_pensions=[1_722.92, 13_091.51],
+    earnings=[0.0, 0.0],
+    benefits=[
+        dict(iidb=577.96, incapacity_benefit=3_378.80, sda=True),
+        dict(iidb=0.0, incapacity_benefit=0.0, sda=True),
+    ],
+    property_income=1_501.68,
+    area="MAIDSTONE",
+    council_tax=4_000.0,
+    savings=0.0,
+    would_claim_pc=True,
 )
 # A pensioner whose reduction is partial before and after each change, so the
 # 20% taper in invariant 2 is checked.
@@ -400,6 +418,7 @@ ADDED = {
     ],
     "incapacity_benefit",
 )
+@example([IB_IN_PLACE_OF_SDA], "incapacity_benefit")
 @example([PARTIAL_AWARD_PENSIONER], "iidb")
 def test_each_benefit_counts_pound_for_pound_in_every_scheme(families, change):
     variants = []
@@ -437,7 +456,11 @@ def test_each_benefit_counts_pound_for_pound_in_every_scheme(families, change):
     assert np.all(amount[plus] >= amount[base] - 0.01), change
     same_amount = np.isclose(amount[base], amount[plus], atol=0.01, rtol=0)
     assert np.all(same_amount) or change != "iidb"
-    comparable = (r[base] == r[plus]) & same_disregard & same_amount
+    # IB is taxed and SDA isn't, so replacing one with the other can leave less.
+    deduction = v["council_tax_reduction_tax_deduction"]
+    taxed_more = deduction[plus] - deduction[base] > added + 0.01
+    assert not taxed_more.any() or change == "incapacity_benefit"
+    comparable = (r[base] == r[plus]) & same_disregard & same_amount & ~taxed_more
     assert np.all((ctr[plus] <= ctr[base] + 0.01)[comparable]), change
     national = np.array([fam["area"] in NATIONAL_SCHEME_AREAS for fam in families])
     liability = v["liability"]
