@@ -33,7 +33,7 @@ The table below shows how the HBAI income components map to PolicyEngine variabl
 | **Subtractions** | |
 | Income tax payments |`income_tax`|
 | National Insurance contributions |`national_insurance`|
-| Domestic rates/council tax |`council_tax` and `domestic_rates`|
+| Domestic rates/council tax |`council_tax` and `domestic_rates_payable`|
 | Contributions to occupational pension schemes (including all additional voluntary contributions (AVCs) to occupational pension schemes, and any contributions to stakeholder and personal pensions) |`employee_pension_contributions`, `personal_pension_contributions`|
 | All maintenance and child support payments, which are deducted from the income of the person making the payment |`maintenance_expenses`|
 | Parental contributions to students living away from home | `external_child_payments`|
@@ -44,6 +44,12 @@ The table below shows how the HBAI income components map to PolicyEngine variabl
 | Mortgage interest payments | `mortgage_interest_repayment`|
 | Structural insurance premiums (for owner occupiers) | `structural_insurance_payments` |
 | Ground rent and service charges |`housing_service_charges`|
+
+## Northern Ireland domestic rates
+
+`domestic_rates_less_reliefs` floors the supplied bill at zero. A Housing Benefit report marked `housing_benefit_report_is_rate_rebate_only` reduces the bill before Lone Pensioner Allowance. For Universal Credit Rate Relief, enter each family’s fraction in `share_of_domestic_rates`. It defaults to the rent share, which may differ from rates liability for joint owners.
+
+HBAI deducts `domestic_rates_payable`. Abolition sets this charge to zero in Northern Ireland and removes reported Council Tax Benefit up to the bill from income. A report above the bill retains the excess. A fully supported household gains nothing.
 
 ## Property income
 
