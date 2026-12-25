@@ -378,3 +378,23 @@ def test_worker_with_current_esa(area, maximum, taper):
     assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
         0
     ] == pytest.approx(maximum - taper * max(0, income - amount), abs=0.01)
+
+
+@pytest.mark.parametrize("past", [False, True])
+def test_merton_lcw_without_current_esa(past):
+    sim = family(
+        "MERTON",
+        {
+            "adult": dict(
+                age=40,
+                is_disabled_for_benefits=True,
+                private_pension_income=9000,
+                uc_limited_capability_for_work=True,
+                had_main_phase_esa_claim=past,
+            )
+        },
+    )
+    amount = 52 * (95.55 + (37.95 if past else 0))
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(1500 - 0.2 * (9000 - amount), abs=0.01)

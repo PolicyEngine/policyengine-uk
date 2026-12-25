@@ -11,6 +11,9 @@ class had_main_phase_esa_claim(Variable):
         "A previous Employment and Support Allowance claim passed the assessment "
         "phase or met an exception to it. National Insurance credits alone do "
         "not establish this history. Supply the continuing capability decision "
-        "separately. A previous support award does not establish the current group."
+        "separately. With a continuing limited capability decision but no current "
+        "award, the person normally needs this input to qualify for a Council "
+        "Tax Reduction component. A previous support award does not establish "
+        "the current group."
     )
     reference = "https://www.legislation.gov.uk/uksi/2008/794/regulation/7"
