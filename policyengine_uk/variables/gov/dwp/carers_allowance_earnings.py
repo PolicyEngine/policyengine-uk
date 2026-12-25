@@ -67,81 +67,102 @@ class carers_allowance_earnings(Variable):
     ]
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hmrc
-        income_tax = p.income_tax
-        class_4 = p.national_insurance.class_4
-        scottish = person("pays_scottish_income_tax", period)
-        personal_allowance = income_tax.allowances.personal_allowance.amount
+        annual, _ = earnings_components(person, period, parameters)
+        return annual
 
-        # Recover pennies before subtracting in float64. Otherwise a float32
-        # subtraction can put net earnings just below a whole weekly penny.
-        # Employment: PAYE on the pay alone (reg. 10(4)(a)).
-        pay = exact_amount(person("employment_income", period))
-        employee_pension = exact_amount(
-            person("employee_pension_contributions", period)
-        )
-        taxable_pay = max_(0, pay - employee_pension)
-        pay_tax = calc_main_income_tax(
-            person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
-        )
-        primary_class_1 = exact_amount(person("ni_class_1_employee", period))
 
-        # Self-employment: notional basic-rate tax and main-rate Class 4
-        # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
-        # income, less the full personal allowance.
-        profit = max_(0, exact_amount(person("self_employment_income", period)))
-        # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
-        # exception to the UK basic rate for trading profits.
-        # The basic rate is the first band of the rest-of-UK scale (ITA 2007
-        # s. 6(2)). The Scottish basic rate is the second bracket of the
-        # Scottish scale, after the starter rate; read it from the parameter
-        # tree, which keeps the null starter bracket of years before 2018-19 in
-        # place. The scale at an instant drops null brackets, so its index 1
-        # was the higher rate in 2016-17 and 2017-18.
-        scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
-        basic_rate = where(
-            scottish,
-            scottish_scale.brackets[1].rate(period.start),
-            income_tax.rates.uk.rates[0],
-        )
-        trading_tax = basic_rate * max_(0, profit - personal_allowance)
-        trading_class_4 = (
-            person("ni_class_4_liable", period)
-            * class_4.contribution_scale.components[1].rate
-            * max_(
-                0,
-                min_(profit, class_4.contribution_scale.components[2].threshold)
-                - class_4.contribution_scale.components[1].threshold,
-            )
-        )
-        # Reg. 14(2)(a), omitted from 6 April 2024: the Class 2 contributions
-        # payable on the chargeable profit (SSCBA 1992 s. 11), on the
-        # profit itself rather than ni_class_2's base after capital
-        # allowances. The flat rate is nil from 2024-25.
-        class_2 = p.national_insurance.class_2
-        trading_class_2 = (
-            person("ni_liable", period)
-            * class_2_liable(profit, class_2)
-            * np.float64(class_2.flat_rate)
-            * class_2_contribution_weeks(period.start.year)
-        )
+def earnings_components(person, period, parameters, *, weekly=False):
+    """Annual net earnings and the part attributable to trading, in float64."""
+    p = parameters(period).gov.hmrc
+    income_tax = p.income_tax
+    class_4 = p.national_insurance.class_4
+    scottish = person("pays_scottish_income_tax", period)
+    personal_allowance = income_tax.allowances.personal_allowance.amount
 
-        # Regs. 10(4)(b) and 13(1)(b)(ii), (4)(c) and (10)(b): one half of
-        # combined contributions and premiums (DMG 15386).
-        pension_share = parameters(
-            period
-        ).gov.dwp.carers_allowance.pension_contribution_deduction_rate
-        pension_deduction = pension_share * exact_amount(
-            person("pension_contributions", period)
-        )
-        return max_(
+    # Recover pennies before subtracting in float64. Otherwise a float32
+    # subtraction can put net earnings just below a whole weekly penny.
+    # Employment: PAYE on the pay alone (reg. 10(4)(a)).
+    pay = exact_amount(person("employment_income", period))
+    employee = person("employee_pension_contributions", period)
+    employee_pension = exact_amount(employee)
+    taxable_pay = max_(0, pay - employee_pension)
+    pay_tax = calc_main_income_tax(
+        person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
+    )
+    primary_class_1 = exact_amount(person("ni_class_1_employee", period))
+
+    # Self-employment: notional basic-rate tax and main-rate Class 4
+    # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
+    # income, less the full personal allowance.
+    profit = max_(0, exact_amount(person("self_employment_income", period)))
+    # Welsh PAYE applies to pay, but reg. 14(1) names only a Scottish
+    # exception to the UK basic rate for trading profits.
+    # The basic rate is the first band of the rest-of-UK scale (ITA 2007
+    # s. 6(2)). The Scottish basic rate is the second bracket of the
+    # Scottish scale, after the starter rate; read it from the parameter
+    # tree, which keeps the null starter bracket of years before 2018-19 in
+    # place. The scale at an instant drops null brackets, so its index 1
+    # was the higher rate in 2016-17 and 2017-18.
+    scottish_scale = person.simulation.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.scotland.rates
+    basic_rate = where(
+        scottish,
+        scottish_scale.brackets[1].rate(period.start),
+        income_tax.rates.uk.rates[0],
+    )
+    trading_tax = basic_rate * max_(0, profit - personal_allowance)
+    trading_class_4 = (
+        person("ni_class_4_liable", period)
+        * class_4.contribution_scale.components[1].rate
+        * max_(
             0,
-            pay
-            - pay_tax
-            - primary_class_1
-            + profit
-            - trading_tax
-            - trading_class_4
-            - trading_class_2
-            - pension_deduction,
+            min_(profit, class_4.contribution_scale.components[2].threshold)
+            - class_4.contribution_scale.components[1].threshold,
         )
+    )
+    # Reg. 14(2)(a), omitted from 6 April 2024: the Class 2 contributions
+    # payable on the chargeable profit (SSCBA 1992 s. 11), on the
+    # profit itself rather than ni_class_2's base after capital
+    # allowances. The flat rate is nil from 2024-25.
+    class_2 = p.national_insurance.class_2
+    trading_class_2 = (
+        person("ni_liable", period)
+        * class_2_liable(profit, class_2)
+        * np.float64(class_2.flat_rate)
+        * class_2_contribution_weeks(period.start.year)
+    )
+
+    # Regs. 10(4)(b) and 13(1)(b)(ii), (4)(c) and (10)(b): one half of
+    # combined contributions and premiums (DMG 15386).
+    pension_share = parameters(
+        period
+    ).gov.dwp.carers_allowance.pension_contribution_deduction_rate
+    total = person("pension_contributions", period)
+    contributions = exact_amount(total)
+    if weekly:
+        # Adding two float32 inputs can move the sum more than half a
+        # spacing away from a penny. Recover each input before addition
+        # when the total is their sum. Keep a different total authoritative.
+        personal = person("personal_pension_contributions", period)
+        contributions = where(
+            total == employee + personal,
+            employee_pension + exact_amount(personal),
+            contributions,
+        )
+    pension_deduction = pension_share * contributions
+    annual = max_(
+        0,
+        pay
+        - pay_tax
+        - primary_class_1
+        + profit
+        - trading_tax
+        - trading_class_4
+        - trading_class_2
+        - pension_deduction,
+    )
+    # Employee contributions reduce pay. Allocate the balance of the total
+    # (normally personal premiums) to profit first. Carry unused deductions
+    # across sources so the annual deduction counts exactly once.
+    premiums = max_(0, pension_deduction - pension_share * employee_pension)
+    trading = profit - trading_tax - trading_class_4 - trading_class_2 - premiums
+    return annual, min_(annual, max_(0, trading))

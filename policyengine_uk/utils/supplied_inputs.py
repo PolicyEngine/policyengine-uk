@@ -98,6 +98,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "carer_support_payment",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
+        "carers_allowance_earnings",
         "carers_allowance_pre_couple_limit",
         "carers_allowance_pre_overlap",
         "cdp_care_category",
