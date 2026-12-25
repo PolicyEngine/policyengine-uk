@@ -425,6 +425,21 @@ def calculate_gain_to_work(
     # Calculate both in-work and out-of-work income for each adult group
     original_employment = employment_income.copy()
 
+    # Net income by the earnings it was calculated on. Where no adult i works,
+    # taking away their earnings changes nothing, and where every adult i works,
+    # neither does giving them imputed ones, so the same earnings come up again.
+    calculated = {}
+
+    def net_income_on(earnings):
+        key = np.asarray(earnings).tobytes()
+        if key not in calculated:
+            sim.reset_calculations()
+            sim.set_input("employment_income", year, earnings)
+            calculated[key] = sim.calculate(
+                "household_net_income", year, map_to="person"
+            )
+        return calculated[key]
+
     for i in range(1, count_adults + 1):
         is_adult_i = adult_index == i
 
@@ -433,11 +448,9 @@ def calculate_gain_to_work(
             temp_employment_out = employment_income.copy()
             temp_employment_out[is_adult_i] = 0
 
-            sim.reset_calculations()
-            sim.set_input("employment_income", year, temp_employment_out)
-            out_of_work_income[is_adult_i] = sim.calculate(
-                "household_net_income", year, map_to="person"
-            )[is_adult_i]
+            out_of_work_income[is_adult_i] = net_income_on(temp_employment_out)[
+                is_adult_i
+            ]
 
             # Calculate in-work income (use imputed wages if applicable).
             # employment_income is stored as float32; imputed wages are float64,
@@ -450,11 +463,7 @@ def calculate_gain_to_work(
                 is_adult_i
             ].astype(temp_employment_in.dtype)
 
-            sim.reset_calculations()
-            sim.set_input("employment_income", year, temp_employment_in)
-            in_work_income[is_adult_i] = sim.calculate(
-                "household_net_income", year, map_to="person"
-            )[is_adult_i]
+            in_work_income[is_adult_i] = net_income_on(temp_employment_in)[is_adult_i]
 
     # Reset to original state
     sim.reset_calculations()
