@@ -736,18 +736,18 @@ def frozen_rank(people, value, eligible, excluded):
 
 
 def gains_rank(household):
-    """Adults by gains, then age, then the household head, then family heads.
+    """Adults by gains, then age, then family heads, then the household head.
 
-    Nobody is supplied as household head, so it is the first listed of the
-    eldest."""
+    The family heads are supplied. Nobody is supplied as household head, so it
+    is the first listed of the eldest."""
     head = max(range(len(household)), key=lambda i: (household[i]["age"], -i))
     ordered = sorted(
         (i for i, p in enumerate(household) if p["age"] >= 18),
         key=lambda i: (
             -household[i]["capital_gains_before_response"],
             -household[i]["age"],
-            i != head,
             not household[i]["is_benunit_head"],
+            i != head,
         ),
     )
     return [ordered.index(i) + 1 if i in ordered else 0 for i in range(len(household))]

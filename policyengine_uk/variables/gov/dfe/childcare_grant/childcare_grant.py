@@ -26,10 +26,12 @@ class childcare_grant(Variable):
         "parent's assessment. When their balance reaches zero, the other "
         "parent can become the payee. Between two of the same age, the model "
         "pays the one with the larger award, then the head of the family. "
-        "Use the assessed result only for a single claimant. "
-        "Student partners can agree on "
-        "one claimant. If they cannot agree, the Student Loans Company "
-        "splits the award, which the model does not simulate."
+        "But where both parents are students who claim and both have an "
+        "assessment entered (childcare_grant_assessed_dependants_income), "
+        "each assessment counts the children, so regulation 47(5) halves "
+        "each parent's grant and both are paid. Student partners can agree "
+        "on one claimant instead: enter the assessment for that parent only, "
+        "or set would_claim_childcare_grant to false for the other."
     )
     definition_period = YEAR
     unit = GBP
@@ -51,6 +53,18 @@ class childcare_grant(Variable):
         award_balance = person("childcare_grant_award_balance", period)
         family_award = min_(covered_expenses, award_balance)
         eligible_parent = person("childcare_grant_eligible", period)
+        # Reg. 47(5): one half where the partner is an eligible student too and
+        # their support takes account of their dependants. Their own grant can
+        # still be nil, where the income in their assessment is too high.
+        assessed_student = (
+            person("would_claim_childcare_grant", period)
+            & person("is_parent", period)
+            & person("childcare_grant_full_time_student", period)
+            & person("childcare_grant_student_finance_eligible", period)
+            & (person("childcare_grant_assessed_dependants_income", period) >= 0)
+        )
+        both_assessed = person.benunit.sum(assessed_student) >= 2
+        halved = both_assessed & assessed_student & eligible_parent
         receives_family_award = (
             rank_members(
                 person,
@@ -62,4 +76,5 @@ class childcare_grant(Variable):
             )
             == 0
         )
-        return where(receives_family_award, family_award, 0)
+        single_claimant = receives_family_award & ~both_assessed
+        return where(halved, family_award / 2, where(single_claimant, family_award, 0))

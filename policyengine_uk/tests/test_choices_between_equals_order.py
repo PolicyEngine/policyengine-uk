@@ -222,14 +222,84 @@ def test_a_childcare_award_goes_to_the_elder_and_then_the_head(
         assert result[grant] == {"first": amount, "second": 0, "child": 0}
 
 
-def test_the_larger_childcare_grant_is_paid_between_parents_of_the_same_age():
-    # The head's assessed income leaves no award above the limit.
-    income = "childcare_grant_assessed_dependants_income"
+ASSESSMENT = "childcare_grant_assessed_dependants_income"
+
+
+@pytest.mark.parametrize(
+    "charges, first, second",
+    [
+        # £199.62 x 52 = £10,380.24, less £19,000 - £9,727 = £9,273 for the
+        # second parent: £1,107.24. Reg. 47(5) halves each.
+        (30_000, 5_190.12, 553.62),
+        # 85% of £5,000 is £4,250 for the first.
+        (5_000, 2_125, 553.62),
+        (0, 0, 0),
+    ],
+)
+def test_two_assessed_student_parents_get_half_a_grant_each(charges, first, second):
     people = student_parents(
-        30, "TERTIARY", 4, first={income: 0}, second={income: 19_000}
+        30, "TERTIARY", 4, first={ASSESSMENT: 0}, second={ASSESSMENT: 19_000}
+    )
+    people["child"]["childcare_expenses"] = charges
+    for ages in ((30, 30), (31, 30), (30, 31)):
+        people["first"]["age"], people["second"]["age"] = ages
+        for result in in_every_order(people, ["childcare_grant"]):
+            assert result["childcare_grant"] == pytest.approx(
+                {"first": first, "second": second, "child": 0}, abs=0.01
+            )
+
+
+@pytest.mark.parametrize("income", [20_107.23, 20_107.24])
+def test_a_partner_whose_own_grant_is_nil_still_halves_the_other(income):
+    # Above £20,107.23 the second parent's grant is nil, but their assessment
+    # still counts the child.
+    people = student_parents(
+        30, "TERTIARY", 4, first={ASSESSMENT: 0}, second={ASSESSMENT: income}
+    )
+    people["child"]["childcare_expenses"] = 30_000
+    for result in in_every_order(people, ["childcare_grant"]):
+        assert result["childcare_grant"]["first"] == pytest.approx(5_190.12, abs=0.01)
+
+
+def test_a_single_claimant_gets_the_whole_grant():
+    # The second parent doesn't claim, so has no assessment that counts.
+    people = student_parents(
+        30,
+        "TERTIARY",
+        4,
+        first={ASSESSMENT: 0},
+        second={ASSESSMENT: 19_000, "would_claim_childcare_grant": False},
     )
     for result in in_every_order(people, ["childcare_grant"]):
         assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
+
+
+def test_the_larger_childcare_grant_is_paid_between_parents_of_the_same_age():
+    # Only the head has an assessment. They remain eligible, with £1,107.24 of
+    # award balance.
+    people = student_parents(30, "TERTIARY", 4, second={ASSESSMENT: 19_000})
+    for result in in_every_order(people, ["childcare_grant"]):
+        assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
+
+
+def test_two_stated_family_heads_rank_before_an_unstated_household_head():
+    # The marginal rate is simulated for the first two only: 18% on gains of
+    # £10,000 over the £3,000 exempt amount, within the basic rate band.
+    adult = {"age": 40, "capital_gains_before_response": 10_000}
+    people = {
+        "partner": {**adult, "is_benunit_head": False},
+        "head": {**adult, "is_benunit_head": True},
+        "lodger": {**adult, "is_benunit_head": True},
+    }
+    families = {"couple": ["partner", "head"], "lodgers": ["lodger"]}
+    rate = "marginal_tax_rate_on_capital_gains"
+    for result in in_every_order(
+        people, [GAINS_RANK, rate], region="WALES", families=families
+    ):
+        assert result[GAINS_RANK]["partner"] == 3
+        assert result[rate] == pytest.approx(
+            {"partner": 0, "head": 0.18, "lodger": 0.18}, abs=0.001
+        )
 
 
 def test_the_head_makes_the_election_between_spouses_alike():
