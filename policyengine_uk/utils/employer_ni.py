@@ -33,6 +33,14 @@ CHARGE_VARIABLES = (
 # the variables above.
 CLASS_1_VARIABLES = ("ni_employer", "ni_class_1_employer", "ni_class_1_income")
 
+# The rest of an employer's cost, which the response holds fixed.
+FIXED_COST_VARIABLES = (
+    "statutory_sick_pay",
+    "statutory_maternity_pay",
+    "statutory_paternity_pay",
+    "employer_pension_contributions",
+)
+
 # The same for the salary sacrifice terms of an employer's cost.
 SALARY_SACRIFICE_VARIABLES = (
     "employment_income_before_lsr",
@@ -183,7 +191,8 @@ def before_pay_response(person, period):
     zero.
     """
     simulation = person.simulation
-    if not is_redefined(simulation, (*CHARGE_VARIABLES, *CLASS_1_VARIABLES), period):
+    names = (*CHARGE_VARIABLES, *CLASS_1_VARIABLES, *FIXED_COST_VARIABLES)
+    if not is_redefined(simulation, names, period):
         return person
     branch_name = f"{simulation.branch_name}_before_employer_ni_response"
     while branch_name in simulation.branches:
@@ -191,9 +200,11 @@ def before_pay_response(person, period):
     branch = simulation.get_branch(branch_name)
     # Only the caller holds the branch, so a later calculation starts afresh.
     simulation.branches.pop(branch_name, None)
-    branch.set_input(
-        "employer_ni_fixed_employer_cost_change", period, np.zeros(person.count)
-    )
+    # Last year's too, for a charge that depends on last year's pay.
+    for year in (period, period.last_year):
+        branch.set_input(
+            "employer_ni_fixed_employer_cost_change", year, np.zeros(person.count)
+        )
     return branch.populations["person"]
 
 
