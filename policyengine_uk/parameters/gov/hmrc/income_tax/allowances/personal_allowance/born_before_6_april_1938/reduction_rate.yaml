@@ -1,0 +1,9 @@
+description: Share of adjusted net income above the income limit that reduces the Personal Allowance for people born before 6 April 1938.
+values:
+  2015-04-06: 0.5
+metadata:
+  unit: /1
+  label: Reduction rate of the personal allowance for people born before 6 April 1938
+  reference:
+    - title: Income Tax Act 2007 s. 37, as in force for 2015-16
+      href: https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06
