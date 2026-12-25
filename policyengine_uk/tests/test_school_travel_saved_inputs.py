@@ -12,6 +12,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.data import Dataset
 from policyengine_core.errors import SituationParsingError, VariableNotFoundError
 
 from policyengine_uk import Microsimulation, Simulation
@@ -524,14 +525,39 @@ def test_a_calculated_value_can_be_set_again(field):
     assert _status(Simulation(dataset=frame), 2026) == [YES]
 
 
-def test_an_exported_simulation_can_be_loaded_again():
-    simulation = Microsimulation(dataset=_dataset(2026, **FACTS))
+class _CoreDataset(Dataset):
+    """A policyengine-core dataset held in memory."""
+
+    def __init__(self, dataset):
+        self.arrays = {
+            name: {dataset.time_period: column.to_numpy()}
+            for table in dataset.tables
+            for name, column in table.items()
+        }
+
+    def load_dataset(self):
+        return self.arrays
+
+
+@pytest.mark.parametrize("facts", [FACTS, {"walking_distance": 2.5}])
+def test_an_export_or_a_core_dataset_can_be_loaded(tmp_path, facts):
+    """All the facts, or one: main has none of these inputs."""
+    dataset = _dataset(2026, **facts)
+    simulation = Microsimulation(dataset=dataset)
+    expected = _status(simulation, 2026)
+    assert expected == [YES if facts == FACTS else "MISSING_FACTS"]
     export = UKSingleYearDataset.from_simulation(simulation, fiscal_year=2026)
+    several = UKMultiYearDataset(datasets=[_dataset(2025), export])
+    export.save(tmp_path / "export.h5")
     for copied in (
         Microsimulation(dataset=export),
+        Simulation(dataset=export),
+        Microsimulation(dataset=several),
+        Microsimulation(dataset=UKSingleYearDataset(tmp_path / "export.h5")),
         Simulation(dataset=simulation.to_input_dataframe()),
+        Microsimulation(dataset=_CoreDataset(dataset)),
     ):
-        assert _status(copied, 2026) == [YES]
+        assert _status(copied, 2026) == expected
 
 
 def test_an_index_with_one_plain_value_for_each_person_is_read():
