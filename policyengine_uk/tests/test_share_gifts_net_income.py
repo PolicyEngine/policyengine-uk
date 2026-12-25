@@ -91,3 +91,27 @@ def test_untapered_taxpayers_deduct_gift_once(household):
             gift = draws.randint(0, salary)
             value = household(salary, gift, region)
             assert value("earned_taxable_income") == max(0, salary - gift - 12_570)
+
+
+@pytest.mark.parametrize("gift", [4_999, 5_000, 5_001, 60_000])
+def test_supplied_income_restores_only_available_gift(household, gift):
+    value = household(
+        5_000,
+        gift,
+        adjusted_net_income=max(0, 5_000 - gift),
+        student_loan_plan="PLAN_5",
+    )
+    assert value("student_loan_repayment") == 0
+    assert value("net_income") == 5_000
+    assert value("earned_taxable_income") == 0
+
+
+def test_zero_supplied_income_without_known_earnings(household):
+    assert household(0, 60_000, adjusted_net_income=0)("net_income") == 0
+
+
+def test_employee_relief_uses_income_before_gift(household):
+    value = household(
+        5_000, 60_000, adjusted_net_income=0, employee_pension_contributions=500
+    )
+    assert value("net_income") == 5_000

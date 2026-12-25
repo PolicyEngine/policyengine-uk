@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import employee_pension_relief
+from policyengine_uk.utils.income_tax import investment_gift_relief
 
 
 class adjusted_net_income(Variable):
@@ -23,12 +23,7 @@ class adjusted_net_income(Variable):
         # ITA 2007 ss.23, 25 and 431 limit the gift to income left after
         # employee relief, before s.58 deducts Gift Aid and relief at source.
         income = person("net_income", period)
-        gifts = person("charitable_investment_gifts", period)
-        if np.any(gifts):
-            available = max_(
-                0, income - employee_pension_relief(person, period, parameters)
-            )
-            income = income - min_(gifts, available)
+        income = income - investment_gift_relief(person, period, parameters, income)
         return (
             income
             - person("gift_aid_grossed_up", period)
