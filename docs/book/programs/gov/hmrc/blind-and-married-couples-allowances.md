@@ -56,7 +56,7 @@ The model takes `covenanted_payments` off taxable income, but they do not count
 here. Payments to a charity under a deed of covenant get relief only as
 [Gift Aid][gift-aid]: enter them in `gift_aid`.
 
-The comparison is to the penny, from the amounts entered. The model cannot store
+The comparison is exact, from the amounts entered. The model cannot store
 every penny of an amount of £131,072 or more: it can be a penny out there, and
 further out the larger the amount is. If that leaves it unclear which income is
 higher, the two count as equal.

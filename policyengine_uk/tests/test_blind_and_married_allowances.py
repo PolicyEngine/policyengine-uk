@@ -493,6 +493,103 @@ def test_a_trading_loss_next_to_its_limits(pay, loss, his_pension, recipient):
     np.testing.assert_allclose(got, expected, atol=0.01)
 
 
+# Households whose stored amounts add up to a penny more or less than the
+# amounts entered. Each has the wife's net income by hand.
+ROUNDED = {
+    # 77,293.23 - 68,883.06 + 6,134.03.
+    "large expenses": (
+        {
+            "employment_income": 77_293.23,
+            "employment_expenses": 68_883.06,
+            "private_pension_income": 6_134.03,
+        },
+        14_544.20,
+    ),
+    # 122,275.67 - 114,152.30 + 8,737.44.
+    "large capital allowances": (
+        {
+            "self_employment_income": 122_275.67,
+            "capital_allowances": 114_152.30,
+            "private_pension_income": 8_737.44,
+        },
+        16_860.81,
+    ),
+    # Receipts of 78,143.37 less the trading allowance of 1,000.
+    "trading allowance on receipts": (
+        {
+            "self_employment_income": 77_802.81,
+            "self_employment_gross_receipts": 78_143.37,
+        },
+        77_143.37,
+    ),
+    # All her pay after expenses, 103,421.71, goes into the pension.
+    "net pay relief entered": (
+        {
+            "employment_income": 104_203.48,
+            "employment_expenses": 781.77,
+            "employee_pension_contributions": 103_421.71,
+            "net_pay_pension_relief": 103_421.71,
+            "private_pension_income": 22_807.52,
+        },
+        22_807.52,
+    ),
+    # Pay and profits, 74,725.28, go into the pension.
+    "net pay relief entered beside profits": (
+        {
+            "employment_income": 73_324.91,
+            "self_employment_income": 1_400.37,
+            "employee_pension_contributions": 74_725.28,
+            "net_pay_pension_relief": 73_324.91,
+            "private_pension_income": 16_457.50,
+        },
+        16_457.50,
+    ),
+    # Income of 316,919.84. A loss comes off up to 25% of it, 79,229.96.
+    "loss limited to 25%": (
+        {
+            "private_pension_income": 116_702.26,
+            "employment_income": 119_701.75,
+            "dividend_income": 80_515.83,
+            "trading_loss": 130_000,
+        },
+        237_689.88,
+    ),
+}
+
+
+@pytest.mark.parametrize("name", ROUNDED)
+def test_rounding_in_storage_does_not_choose_the_spouse(name):
+    """A penny either way decides who gets it, and equal incomes give nobody."""
+    wife, net_income = ROUNDED[name]
+    for penny, recipient in ((-1, "wife"), (0, None), (1, "husband")):
+        # In two parts, so that each is stored to the penny.
+        his = round(net_income * 100) + penny
+        husband = {
+            "private_pension_income": min(his, 13_000_000) / 100,
+            "savings_interest_income": max(0, his - 13_000_000) / 100,
+        }
+        got = couple_with(2026, wife, husband).calculate(CLAIM, 2026)
+        gets_it = [person == recipient for person in ("husband", "wife")]
+        assert (got > 0).tolist() == gets_it, penny
+
+
+def test_a_quarter_of_a_penny_is_more_income():
+    """Her loss of 130,000 comes off up to 25% of 220,000.01, 55,000.0025. That
+    leaves 165,000.0075, a quarter of a penny less than his 165,000.01."""
+    simulation = couple_with(
+        2026,
+        {
+            "private_pension_income": 110_000,
+            "employment_income": 110_000.01,
+            "trading_loss": 130_000,
+        },
+        {"private_pension_income": 100_000, "savings_interest_income": 65_000.01},
+    )
+    # 4,530, the least there is, because his income is far above 39,200.
+    got = simulation.calculate(CLAIM, 2026)
+    np.testing.assert_allclose(got, [4_530, 0], atol=0.01)
+
+
 def test_drawn_contributions_near_earnings():
     """400 wives whose contribution is within two pence of their earnings, with
     and without profits and contributions relieved at source, in exact pence."""
