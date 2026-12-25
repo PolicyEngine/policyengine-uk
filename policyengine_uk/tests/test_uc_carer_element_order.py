@@ -265,6 +265,23 @@ def test_the_element_follows_the_carer_benefit_for_the_same_person(region, limit
         assert result[HOURS] == 0
 
 
+@pytest.mark.parametrize("year, holder", [(2015, ["second"]), (2016, [])])
+def test_the_allowance_keeps_the_element_from_a_partner_from_2016(year, holder):
+    # The rule began on 3 November 2015 (SI 2015/1754). The first has the
+    # allowance and the LCWRA element. £150.39 x 12 = £1,804.68 in 2015-16.
+    allowance = {
+        "carers_allowance_reported": 3_229.20,
+        "would_claim_carers_allowance": True,
+        "uc_limited_capability_for_WRA": True,
+    }
+    people = family(allowance, {})
+    names = [HOLDER, "uc_carer_element"]
+    for result in in_every_order(people, names, year, family=SAME_PERSON):
+        assert holders(result) == holder
+        expected = 1_804.68 if holder else 0
+        assert result["uc_carer_element"] == pytest.approx(expected, abs=0.02)
+
+
 def test_the_limited_capability_element_leaves_the_carer_benefit_its_own():
     # Both have limited capability and care for one person. The LCWRA element
     # goes to the one without the allowance, so the other keeps the carer's.
