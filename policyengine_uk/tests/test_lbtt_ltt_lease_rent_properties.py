@@ -46,6 +46,8 @@ Invariants, for households in all four countries:
    in exact fractions, however close to zero the rate is.
 8. Rent that changes: the worked example on the documentation page and in the
    two reported inputs is what the law counts, and the model charges it.
+9. Indexed rent: the two reported inputs say to leave out a rise that only
+   follows an index, and their worked example does so.
 """
 
 import re
@@ -399,3 +401,37 @@ def test_a_rent_that_changes_after_five_years(later_rent):
             text = re.sub(r"\s+", " ", variables[name].documentation)
             for amount in amounts:
                 assert f"£{amount:,.2f}" in text, name
+
+
+def test_the_reported_inputs_leave_out_a_rise_that_follows_an_index():
+    # 9. Finance Act 2003 schedule 17A paragraph 7(5): no account is taken of a
+    # provision for rent to follow the retail prices index. £80,000 in both
+    # years counts, not £84,000 in the second.
+    value = value_the_law_counts([80_000, 80_000], five_year_rule=True)
+    with_the_rise = value_the_law_counts([80_000, 84_000], five_year_rule=True)
+    reported = "new_{}_lease_rent_net_present_value_reported"
+    simulation = Simulation(
+        situation=situation_for(
+            [value, with_the_rise],
+            lambda npv: {
+                "country": {2026: "ENGLAND"},
+                reported.format("non_residential"): {2026: npv},
+            },
+        )
+    )
+    # 1% of the value above £150,000: £19.76, not £57.10.
+    np.testing.assert_allclose(
+        simulation.calculate("stamp_duty_land_tax", 2026), [19.76, 57.10], atol=0.01
+    )
+    for kind in ("residential", "non_residential"):
+        documentation = simulation.tax_benefit_system.variables[
+            reported.format(kind)
+        ].documentation
+        text = re.sub(r"\s+", " ", documentation)
+        assert "Leave out a rise that only follows the retail prices index" in text
+        assert "use a reasonable estimate" in text
+        assert f"£{value:,.2f}" in text
+        # Schedule 19 paragraph 13 of the Scottish Act and schedule 6 of the
+        # Welsh one name the consumer prices index and similar indices as well.
+        # They charge no tax on the rent of a home.
+        assert ("consumer prices index" in text) == (kind == "non_residential")
