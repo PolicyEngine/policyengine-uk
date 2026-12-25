@@ -2,6 +2,7 @@ import warnings
 from typing import NamedTuple, Tuple
 
 import numpy as np
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import key_period_size, period as period_
 
 from policyengine_uk.model_api import WEEKS_IN_YEAR
@@ -26,11 +27,8 @@ COMPONENTS = (
     "new_state_pension",
     "additional_state_pension",
 )
-# The amounts that read whether a supplied split applies, not only what it gives.
-OVERLAPS = (
-    "overlapping_state_pension",
-    "carer_support_payment_overlapping_state_pension",
-)
+# Whether a supplied split gives the components.
+USES_SPLIT = "state_pension_uses_split"
 # Only for cache invalidation. The decision itself compares values.
 SPLIT_CACHE_INPUTS = frozenset(
     {
@@ -73,6 +71,25 @@ def current_law_state_pension():
     return processed_parameters().gov.dwp.state_pension
 
 
+def _full_rate(rates, leaf, when):
+    """The full weekly rate of a type's pension."""
+    return _known(
+        getattr(rates, leaf).amount, f"gov.dwp.state_pension.{leaf}.amount", when
+    )
+
+
+def _known(parameter, name, when):
+    """A parameter's value, or the error core raises for a missing parameter.
+
+    Before its first value a parameter gives None, and arithmetic with that
+    raises an error that doesn't say what is missing.
+    """
+    value = parameter(when)
+    if value is None:
+        raise ParameterNotFoundError(name, str(period_(when).start))
+    return value
+
+
 def rate_by_type(pension_type, rates, year):
     """Each person's full weekly rate for their type in a year; zero for NONE.
 
@@ -83,7 +100,7 @@ def rate_by_type(pension_type, rates, year):
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = np.where(has_type, getattr(rates, leaf).amount(year), rate)
+            rate = np.where(has_type, _full_rate(rates, leaf, year), rate)
     return rate
 
 
@@ -232,6 +249,15 @@ def has_reformed_pension_type(simulation):
     )
 
 
+def components_redefined(person, period) -> bool:
+    """Whether a reform redefines (``redefines``) or abolishes a component."""
+    return any(
+        _abolished(person.simulation, variable_class.__name__, period)
+        or redefines(person, variable_class, period)
+        for variable_class in _component_classes()
+    )
+
+
 def components_follow_formulas(person, period) -> bool:
     """Whether Core works out basic, new and additional State Pension for
     the period from the model's own formulas.
@@ -258,17 +284,15 @@ def components_follow_formulas(person, period) -> bool:
     Public ``Simulation.delete_arrays`` schedules a refresh for the next
     outermost calculation and refuses another calculation within the same call.
     """
+    if components_redefined(person, period):
+        return False
     simulation = person.simulation
-    for variable_class in _component_classes():
-        name = variable_class.__name__
-        if _abolished(simulation, name, period):
-            return False
-        if redefines(person, variable_class, period):
-            return False
-        holder = simulation.get_holder(name)
-        if reads_nonderived_value(holder, period, simulation.branch_name):
-            return False
-    return True
+    return not any(
+        reads_nonderived_value(
+            simulation.get_holder(name), period, simulation.branch_name
+        )
+        for name in COMPONENTS
+    )
 
 
 class _Report(NamedTuple):
@@ -315,7 +339,8 @@ def _uprating(parameters, period, data_year):
     if period == period_(data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
-    return september_cpi(period) / september_cpi(data_year)
+    name = "gov.economic_assumptions.indices.september_cpi_uprating"
+    return _known(september_cpi, name, period) / _known(september_cpi, name, data_year)
 
 
 def _cap_component(person, period, parameters, report, component):
@@ -342,10 +367,8 @@ def _cap_component(person, period, parameters, report, component):
     has_type = pension_type == types[kind]
     if not has_type.any():
         return np.zeros(len(weekly))
-    share = _cap_share(
-        weekly, getattr(current_law_state_pension(), leaf).amount(data_year)
-    )
-    rate = getattr(parameters.gov.dwp.state_pension, leaf).amount(period)
+    share = _cap_share(weekly, _full_rate(current_law_state_pension(), leaf, data_year))
+    rate = _full_rate(parameters.gov.dwp.state_pension, leaf, period)
     return np.where(has_type, share * rate, 0) * WEEKS_IN_YEAR
 
 
@@ -376,7 +399,7 @@ def data_year_cap_split(person, period) -> Tuple[np.ndarray, np.ndarray]:
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = getattr(rates, leaf).amount(data_year)
+            rate = _full_rate(rates, leaf, data_year)
             share = np.where(has_type, _cap_share(weekly, rate), share)
     cap = rate_by_type(pension_type, rates, data_year)
     return share, np.maximum(weekly - cap, 0)
@@ -468,7 +491,7 @@ def _split_component(person, period, parameters, report, share, addon, component
     has_type = pension_type == types[kind]
     if not has_type.any():
         return np.zeros(len(weekly))
-    rate = getattr(parameters.gov.dwp.state_pension, leaf).amount(period)
+    rate = _full_rate(parameters.gov.dwp.state_pension, leaf, period)
     return np.where(has_type, share * rate, 0) * WEEKS_IN_YEAR
 
 
