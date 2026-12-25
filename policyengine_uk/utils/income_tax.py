@@ -2,6 +2,7 @@ import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
 
+from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
@@ -51,8 +52,8 @@ def income_tax_base(person, name, period):
     return person(income_tax_base_name(person, name), period)
 
 
-def personal_allowance_before_election(person, period, parameters, *, ani=None):
-    """The tapered s. 35 allowance, before any transfer."""
+def ordinary_personal_allowance(person, period, parameters, *, ani=None):
+    """The tapered s. 35 allowance."""
     allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
     if ani is None:
         ani = person("adjusted_net_income", period)
@@ -66,6 +67,44 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
     return max_(0, np.ceil(allowance.amount - reduction))
+
+
+def extra_allowance_born_before_1938(person, period, parameters, *, ani=None):
+    """How far the s. 37 allowance exceeds the s. 35 one, for people born
+    before 6 April 1938."""
+    allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
+    older = allowance.born_before_6_april_1938
+    # Parliament removed s. 37 from 2016-17, when its amount becomes zero.
+    if older.amount <= 0:
+        return np.zeros(person.count)
+    if ani is None:
+        ani = person("adjusted_net_income", period)
+    # S. 37(2) takes off half the income above the limit, but never goes below
+    # the ordinary allowance. It has no rounding, unlike s. 35(3).
+    higher = older.amount - older.reduction_rate * max_(0, ani - older.income_limit)
+    ordinary = ordinary_personal_allowance(person, period, parameters, ani=ani)
+    entitled = birth_day(person, period) < older.born_before
+    return np.where(entitled, max_(0, higher - ordinary), 0)
+
+
+def personal_allowance_before_election(person, period, parameters, *, ani=None):
+    """The s. 35 allowance, or the s. 37 one if greater, before any transfer."""
+    return ordinary_personal_allowance(
+        person, period, parameters, ani=ani
+    ) + extra_allowance_born_before_1938(person, period, parameters, ani=ani)
+
+
+def extra_allowance_outside_notional_tax(person, period, parameters):
+    """The s. 37 extra that a benefit's notional tax on profit leaves out.
+
+    In 2015-16 the rules for Pension Credit, Housing Benefit and Income Support
+    allowed only the relief of ICTA 1988 s. 257(1), the ordinary allowance. The
+    higher ones for older people were in s. 257(2) and (3).
+    """
+    # A supplied allowance stands as it is.
+    if supplied_tax_input(person, "personal_allowance", period) is not None:
+        return np.zeros(person.count)
+    return extra_allowance_born_before_1938(person, period, parameters)
 
 
 def supplied_tax_input(person, name, period):
