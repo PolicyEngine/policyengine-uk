@@ -185,6 +185,24 @@ REQUIRED_STORED_INPUTS = frozenset(
 )
 
 
+# Variables whose input for an earlier year a formula reads even in a year that
+# has an input of its own: an assessed year's PIP points, the Class 4 balance of
+# earlier losses, and the evidence of earlier study for a maintenance loan. A
+# dataset for one year cannot hold those earlier inputs, so its export names
+# them (exported_input). test_dataset_export_later_inputs.py lists the files that
+# read earlier inputs, so a new one there is a prompt to add to this set.
+READS_EARLIER_INPUTS = frozenset(
+    {
+        "current_education",
+        "in_HE",
+        "ni_class_4_trading_loss",
+        "pip_dl_points",
+        "pip_m_points",
+        "trading_loss",
+    }
+)
+
+
 def _check_registered(variable_name: str) -> None:
     if variable_name not in SUPPLIED_INPUT_VARIABLES:
         raise ValueError(
@@ -278,6 +296,11 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
     earliest first. A period whose input a value carried over, calculated or
     cached in its place has replaced is left out."""
     _check_registered(variable_name)
+    return _supplied_periods(population, variable_name)
+
+
+def _supplied_periods(population, variable_name: str) -> List[Period]:
+    """``supplied_input_periods``, for any variable."""
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
@@ -528,6 +551,43 @@ def _supplied_value(population, variable_name: str, period: Period):
                     return holder.default_array()
                 return value
     return None
+
+
+def exported_input(
+    simulation, variable_name: str, period: Period
+) -> Tuple[bool, List[Period]]:
+    """Whether a dataset for the year ``period`` can hold the input supplied for
+    ``variable_name``, and the periods of the inputs it leaves out that the
+    simulation may read in that year, earliest first.
+
+    A dataset gives each value as the input for its own year, and many formulas
+    ask whether an input was supplied for exactly that year (``supplied_input``,
+    ``is_supplied_input``): a trading loss supplied for one year, for example, is
+    not a new Class 4 loss in the next. So only an input supplied for the whole
+    year itself can go in. One supplied for an earlier year, or for months, is
+    left out even where the simulation carries it into the year.
+
+    A neutralized or abolished variable reads as its default, so neither applies.
+    """
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable.is_neutralized or simulation._abolished(variable_name, period):
+        return False, []
+    population = simulation.get_variable_population(variable_name)
+    supplied = [
+        each
+        for each in _supplied_periods(population, variable_name)
+        if each.start.year <= period.start.year
+    ]
+    own = None
+    if variable.definition_period == period.unit:
+        # Core stores a year under its text, so it reads "month:2026-01:12" as 2026.
+        own = next((each for each in supplied if str(each) == str(period)), None)
+    exported = (
+        own is not None and _supplied_value(population, variable_name, own) is not None
+    )
+    if exported and variable_name not in READS_EARLIER_INPUTS:
+        return True, []
+    return exported, [each for each in supplied if each is not own]
 
 
 def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:
@@ -786,11 +846,11 @@ def copy_other_populations(simulation, populations):
     other simulation keeps its populations, values and records. A copy holds
     what the original held when the copy was made, and inputs either stores
     later do not reach the other. The copy shares each in-memory array with
-    the original until it first reads it (``share_arrays``, see core's
-    ``InMemoryStorage.clone``), so writing in place into the original's
-    array before then changes what the copy reads. Populations no simulation
-    has taken yet (from ``instantiate_entities``) are installed as they
-    are."""
+    the original (``share_arrays``, see core's ``InMemoryStorage.clone``) only
+    until ``keep_population_records`` has dropped the calculated ones and
+    copied the rest. Values of a variable that ``simulation``'s tax-benefit
+    system does not have are left out. Populations no simulation has taken yet
+    (from ``instantiate_entities``) are installed as they are."""
     person_key = simulation.tax_benefit_system.person_entity.key
     copy_all = _made_elsewhere(simulation, populations[person_key].simulation)
     copied = {
@@ -815,9 +875,16 @@ def copy_other_populations(simulation, populations):
         result[key] = populations[key].clone(
             simulation, result[person_key], share_arrays=True
         )
+    for key in copied:
+        _own_structure(result[key])
     adopted = []
+    variables = simulation.tax_benefit_system.variables
     for (key, name), record in records.items():
         population = result[key]
+        if name not in variables:
+            # A reform removed it here. Loading data skips such a variable too.
+            del population._holders[name]
+            continue
         holder = population._holders[name]
         if key not in copied:
             holder = holder.clone(population, share_arrays=True)
@@ -825,6 +892,39 @@ def copy_other_populations(simulation, populations):
         holder.simulation = simulation
         adopted.append((holder, *record))
     return result, adopted
+
+
+def _own_structure(population) -> None:
+    """Give a population made by ``clone`` its own copy of the identifiers and
+    memberships, which core's ``clone`` shares. The identifiers can be a column
+    of the dataset the original was built from."""
+    for name in (
+        "ids",
+        "_members_entity_id",
+        "_members_role",
+        "_members_position",
+        "_ordered_members_map",
+    ):
+        value = population.__dict__.get(name)
+        if value is not None:
+            setattr(population, name, value.copy())
+
+
+def _own_arrays(holder) -> None:
+    """Copy every array a holder made by ``clone`` still shares with the
+    original. An original's array can in turn be a column of its dataset, so a
+    change there would reach this holder too. Values on disk need no copy:
+    core reads each into a new array, and writes over no file a clone reads."""
+    storage = holder._memory_storage
+    for key in storage._shared:
+        if key in storage._arrays:
+            storage._arrays[key] = storage._arrays[key].copy()
+    storage.__dict__.pop("_shared", None)
+    omissions = getattr(holder, "_split_omissions", None)
+    if omissions:
+        holder._split_omissions = {
+            slot: missing.copy() for slot, missing in omissions.items()
+        }
 
 
 def _match_storage(holder, simulation) -> None:
@@ -869,7 +969,7 @@ def keep_population_records(simulation, adopted) -> None:
     }
     for holder, keys, values, legacy in adopted:
         kept_keys.update(keys)
-        model_values.update(values)
+        model_values.update({key: value.copy() for key, value in values.items()})
     # Install new containers rather than edit the old ones, so that nothing
     # still holding an old one sees the change.
     if input_keys is not None:
@@ -878,6 +978,7 @@ def keep_population_records(simulation, adopted) -> None:
     for holder, keys, values, legacy in adopted:
         if not legacy:
             holder._drop_computed()
+        _own_arrays(holder)
         _match_storage(holder, simulation)
 
 
