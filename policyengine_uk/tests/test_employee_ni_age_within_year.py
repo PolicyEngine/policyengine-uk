@@ -314,6 +314,15 @@ def test_a_directors_other_measures_follow_the_same_paydays(year, birth):
     assert weekly == pytest.approx((30_000 - tax - charge) / 52, abs=0.01)
 
 
+def test_a_directors_salary_sacrifice_charge_follows_the_same_paydays():
+    # Half of the £6,000 above the cap is paid before 6 October 2022, above the
+    # threshold: 12.73% x 3,000.
+    facts = director(salary_sacrifice_pension_ni_excess=6_000)
+    simulation = simulate(2022, [(D(1956, 10, 6), facts)])
+    result = values(simulation, "salary_sacrifice_pension_ni_employee", 2022)
+    assert result[0] == pytest.approx(0.1273 * 3_000, abs=0.01)
+
+
 def test_a_man_reaching_65_in_2016():
     # Pensions Act 1995 Sch 4 para 1 rule (1): a man born on 6 November 1951
     # attains pensionable age at 65, on 6 November 2016. Seven paydays at

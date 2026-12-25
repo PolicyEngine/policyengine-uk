@@ -60,6 +60,12 @@ maximum uses primary Class 1 contributions, so it can change for a director
 who also has trading profits. That is propagation through the existing cap,
 not a new Class 4 rule or a certification of all mixed-income cases.
 
+No contribution is due on earnings paid before 16 or after State Pension age
+(SSCBA 1992 s. 6(1) and (3)). The model pays a director evenly at month ends and
+leaves out the paydays outside those ages, as for other employees, but keeps the
+annual thresholds whole. A director paid £30,000 who reaches State Pension age on
+6 October 2022 has £15,000 before then: 12.73% × (£15,000 − £11,908) = £393.61.
+
 A policy-test input for this restricted case is:
 
 ```yaml
