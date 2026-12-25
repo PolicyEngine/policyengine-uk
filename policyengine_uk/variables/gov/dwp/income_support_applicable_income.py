@@ -131,8 +131,9 @@ class income_support_applicable_income(Variable):
         disregarded += wpa_disregard
         # Para 36 caps the family total, including student disregards not
         # modelled here. Annual inputs cannot identify para 37 payment dates.
+        family_limit = IS.means_test.family_disregard_limit * WEEKS_IN_YEAR
         income -= where(
-            in_great_britain, min_(disregarded, 20 * WEEKS_IN_YEAR), wpa_disregard
+            in_great_britain, min_(disregarded, family_limit), wpa_disregard
         )
         income += benunit("income_support_tariff_income", period)
         income -= tax

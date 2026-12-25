@@ -47,3 +47,27 @@ def test_income_support_counts_each_pound_once(benefit, disregard):
     )
     expected = [4706 - max(0, amount - disregard) for amount in amounts]
     assert simulation.calculate("income_support_entitlement", 2024).tolist() == expected
+
+
+def test_income_support_family_disregard_limit_can_be_reformed():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "adult": {
+                    "age": {2024: 40},
+                    "is_claimant_or_partner": {2024: True},
+                    "afcs": {2024: 1_000},
+                    "war_widows_pension": {2024: 1_000},
+                }
+            },
+            "benunits": {"family": {"members": ["adult"]}},
+            "households": {"home": {"members": ["adult"]}},
+        },
+        reform={
+            "gov.dwp.income_support.means_test.family_disregard_limit": {"2024": 15}
+        },
+    )
+    # Two £10 weekly disregards limited to £15 for the family.
+    assert simulation.calculate("income_support_applicable_income", 2024).item() == (
+        2_000 - 15 * 52
+    )
