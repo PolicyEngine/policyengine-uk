@@ -18,7 +18,8 @@ class capital_gains_behavioural_response(Variable):
         "qualifying for Business Asset Disposal Relief respond at their own "
         "elasticity (capital_gains_badr_behavioural_response); the rest at the "
         "main one, and carried interest taxed as income (from 2026-27) not at "
-        "all. Zero where the simulation has no baseline, applies its "
+        "all. Nor does someone respond whose carried interest a reform moves "
+        "between Income Tax and Capital Gains Tax. Zero where the simulation has no baseline, applies its "
         "baseline's rules, or has no one with gains."
     )
     unit = GBP

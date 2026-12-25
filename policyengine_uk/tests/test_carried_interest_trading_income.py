@@ -188,6 +188,40 @@ def test_earlier_trading_losses_do_not_reduce_its_class_4():
     assert class_4(0, own_loss=5_000) == pytest.approx([685.8, 30_000], abs=0.02)
 
 
+def test_a_loss_set_against_wages_reduces_its_class_4_later():
+    """SSCBA 1992 Sch. 2 para. 3(4)(b): "any relevant trade"."""
+
+    def class_4(wages_2025, supplied=None):
+        person = {
+            "age": {2025: 45, 2026: 45, 2027: 45},
+            "employment_income": {2025: wages_2025, 2026: 0, 2027: 0},
+            "trading_loss": {2025: 30_000, 2026: 0, 2027: 0},
+            "capital_gains_before_response": {2025: 0, 2026: 40_000, 2027: 40_000},
+            "capital_gains_carried_interest": {2025: 0, 2026: 40_000, 2027: 40_000},
+        }
+        if supplied is not None:
+            person["ni_class_4_losses_brought_forward"] = {2026: supplied}
+        simulation = Simulation(
+            situation={
+                "people": {"person": person},
+                "benunits": {"benunit": {"members": ["person"]}},
+                "households": {"household": {"members": ["person"]}},
+            }
+        )
+        return [
+            simulation.calculate(name, year)[0]
+            for year in (2026, 2027)
+            for name in ("ni_class_4_loss_relief", "ni_class_4_losses_carried_forward")
+        ]
+
+    # All £30,000 was set against wages: £29,000 of profits, then £1,000.
+    assert class_4(60_000) == pytest.approx([29_000, 1_000, 1_000, 0], abs=0.01)
+    # Wages of £12,000 took £12,000. The other £18,000 waits for its trade.
+    assert class_4(12_000) == pytest.approx([12_000, 18_000, 0, 18_000], abs=0.01)
+    # Nothing says how a supplied balance arose, so it waits too.
+    assert class_4(60_000, 5_000) == pytest.approx([0, 5_000, 0, 5_000], abs=0.01)
+
+
 def test_post_tax_income_counts_what_it_deducts_the_tax_on():
     # £100,000 less £32,625 of Income Tax and £1,198.60 of Class 4.
     received = simulate(2026, [manager(200_000, 100_000)])
