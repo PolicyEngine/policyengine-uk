@@ -1,0 +1,12 @@
+description: Scotland's working-age Council Tax Reduction scheme deducts this amount of student income for each week of an assessment period in which the applicant has no award of Universal Credit.
+values:
+  2022-04-01: 27.5
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Scotland working-age council tax reduction student income disregard without Universal Credit
+  reference:
+    - title: The Council Tax Reduction (Scotland) Regulations 2021 reg. 62, step 4(b)
+      href: https://www.legislation.gov.uk/ssi/2021/249/regulation/62
+    - title: The Council Tax Reduction (Scotland) Amendment Regulations 2022 reg. 14 (the amount, before the scheme began on 1 April 2022)
+      href: https://www.legislation.gov.uk/ssi/2022/52/regulation/14
