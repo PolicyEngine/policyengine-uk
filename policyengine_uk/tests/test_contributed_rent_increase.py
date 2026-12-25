@@ -1,0 +1,388 @@
+"""gov.contrib.policyengine.economy.rent raises rents by a percentage, once.
+
+The parameter had no reader, so a reform that set it changed nothing. It now
+raises the household's rent and what boarders and lodgers pay the householder,
+before rent is shared out and before any limit on benefits.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+YEAR = 2026
+RENT = "gov.contrib.policyengine.economy.rent"
+MARKET_INCOME = "gov.contrib.policyengine.economy.gdp_per_capita"
+NATIONS = ["NORTH_EAST", "SCOTLAND", "WALES", "NORTHERN_IRELAND"]
+
+
+def simulate(homes, reform=None, year=YEAR):
+    """Several homes in one simulation. A home is its people, its families
+    (the names of their members, and their inputs) and its own inputs."""
+
+    def dated(values):
+        return {name: {year: value} for name, value in values.items()}
+
+    people, benunits, households = {}, {}, {}
+    for h, (members, families, inputs) in enumerate(homes):
+        for name, values in members.items():
+            people[f"{name}_{h}"] = dated(values)
+        for f, (names, values) in enumerate(families):
+            benunits[f"family_{h}_{f}"] = {
+                "members": [f"{name}_{h}" for name in names],
+                **dated(values),
+            }
+        households[f"home_{h}"] = {
+            "members": [f"{name}_{h}" for name in members],
+            **dated(inputs),
+        }
+    return Simulation(
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=reform,
+    )
+
+
+def change(rate, year=YEAR):
+    return {RENT: {str(year): rate}}
+
+
+def one_adult(age=35, person=None, family=None, **household):
+    person = {"age": age, **(person or {})}
+    return {"adult": person}, [(["adult"], family or {})], household
+
+
+def market_renter(**household):
+    return one_adult(
+        **{
+            "household_market_income": 30_000,
+            "household_benefits": 0,
+            "household_tax": 0,
+            "rent": 10_000,
+            **household,
+        }
+    )
+
+
+def values(sim, variable, year=YEAR):
+    return np.asarray(sim.calculate(variable, year), dtype=float)
+
+
+@pytest.mark.parametrize("year", [2015, 2020, YEAR])
+def test_rent_of_10000_up_ten_percent(year):
+    homes = [market_renter(region=nation) for nation in NATIONS]
+    before = simulate(homes, year=year)
+    after = simulate(homes, change(0.1, year), year)
+    # £10,000 x 1.1 = £11,000, and £30,000 - £11,000 = £19,000.
+    np.testing.assert_allclose(values(before, "housing_costs", year), 10_000)
+    np.testing.assert_allclose(values(after, "housing_costs", year), 11_000)
+    ahc = "household_net_income_ahc"
+    np.testing.assert_allclose(values(before, ahc, year), 20_000)
+    np.testing.assert_allclose(values(after, ahc, year), 19_000)
+    hbai = "hbai_household_net_income_ahc"
+    np.testing.assert_allclose(
+        values(after, hbai, year) - values(before, hbai, year), -1_000, atol=0.01
+    )
+    # The household's own rent, and each family's and person's part of it.
+    for variable in ("personal_rent", "benunit_rent", "family_rent"):
+        np.testing.assert_allclose(values(after, variable, year), 11_000)
+    # The input stays as recorded.
+    np.testing.assert_allclose(values(after, "rent", year), 10_000)
+
+
+@pytest.mark.parametrize(
+    "rate, rent", [(0, 10_000), (-0.25, 7_500), (-1, 0), (-1.5, 0), (1, 20_000)]
+)
+def test_other_percentages(rate, rent):
+    after = simulate([market_renter()], change(rate))
+    np.testing.assert_allclose(values(after, "housing_costs"), rent)
+    np.testing.assert_allclose(values(after, "household_net_income_ahc"), 30_000 - rent)
+
+
+def test_mortgages_water_and_homes_without_rent_do_not_change():
+    owner = market_renter(
+        rent=0,
+        mortgage_interest_repayment=6_000,
+        mortgage_capital_repayment=3_000,
+        water_and_sewerage_charges=400,
+        tenure_type="OWNED_WITH_MORTGAGE",
+    )
+    renter = market_renter(water_and_sewerage_charges=400)
+    after = simulate([owner, market_renter(rent=0), renter], change(0.1))
+    np.testing.assert_allclose(values(after, "housing_costs"), [9_400, 0, 11_400])
+    np.testing.assert_allclose(values(after, "mortgage"), [9_000, 0, 0])
+
+
+def test_the_percentage_applies_in_its_own_years():
+    people, benunits, households = {}, {}, {}
+    people["adult"] = {"age": {2026: 35}}
+    benunits["family"] = {"members": ["adult"]}
+    households["home"] = {
+        "members": ["adult"],
+        "rent": {2026: 10_000, 2027: 10_000, 2028: 10_000},
+        "water_and_sewerage_charges": {2026: 0, 2027: 0, 2028: 0},
+    }
+    sim = Simulation(
+        situation={"people": people, "benunits": benunits, "households": households},
+        reform=change(0.1, 2027),
+    )
+    costs = [float(sim.calculate("housing_costs", y)[0]) for y in (2026, 2027, 2028)]
+    np.testing.assert_allclose(costs, [10_000, 11_000, 10_000])
+
+
+def test_with_a_rise_in_market_incomes():
+    # £30,000 x 1.1 - £10,000 x 1.2 = £21,000.
+    renter = one_adult(
+        person={"private_transfer_income": 30_000},
+        household_benefits=0,
+        household_tax=0,
+        rent=10_000,
+    )
+    reform = {**change(0.2), MARKET_INCOME: {str(YEAR): 0.1}}
+    after = simulate([renter], reform)
+    np.testing.assert_allclose(values(after, "household_net_income_ahc"), 21_000)
+
+
+def test_universal_credit_meets_a_council_tenants_rise():
+    homes = [
+        one_adult(
+            family={"would_claim_uc": True},
+            rent=6_000,
+            tenure_type="RENT_FROM_COUNCIL",
+            region=nation,
+        )
+        for nation in NATIONS
+    ]
+    before, after = simulate(homes), simulate(homes, change(0.1))
+    element = "uc_housing_costs_element"
+    np.testing.assert_allclose(values(before, element), 6_000)
+    np.testing.assert_allclose(values(after, element), 6_600)
+    award = values(after, "universal_credit") - values(before, "universal_credit")
+    np.testing.assert_allclose(award, 600, atol=0.01)
+    ahc = "hbai_household_net_income_ahc"
+    np.testing.assert_allclose(values(after, ahc), values(before, ahc), atol=0.01)
+
+
+def test_universal_credit_stops_at_the_local_housing_allowance():
+    homes = [
+        one_adult(
+            family={"would_claim_uc": True},
+            rent=30_000,
+            tenure_type="RENT_PRIVATELY",
+            region=nation,
+        )
+        for nation in NATIONS
+    ]
+    before, after = simulate(homes), simulate(homes, change(0.1))
+    award = values(before, "universal_credit")
+    assert (award > 0).all()
+    np.testing.assert_allclose(values(after, "universal_credit"), award)
+    ahc = "hbai_household_net_income_ahc"
+    np.testing.assert_allclose(
+        values(after, ahc) - values(before, ahc), -3_000, atol=0.01
+    )
+
+
+def test_housing_benefit_meets_a_pensioners_rise():
+    homes = [
+        one_adult(
+            age=80,
+            family={"would_claim_housing_benefit": True, "would_claim_pc": True},
+            rent=6_000,
+            tenure_type="RENT_FROM_COUNCIL",
+            region=nation,
+        )
+        for nation in NATIONS
+    ]
+    before, after = simulate(homes), simulate(homes, change(0.1))
+    np.testing.assert_allclose(values(before, "housing_benefit"), 6_000, atol=0.01)
+    np.testing.assert_allclose(values(after, "housing_benefit"), 6_600, atol=0.01)
+    ahc = "hbai_household_net_income_ahc"
+    np.testing.assert_allclose(values(after, ahc), values(before, ahc), atol=0.01)
+
+
+def test_the_householder_receives_what_the_lodger_pays():
+    home = (
+        {
+            "host": {"age": 45, "is_household_head": True, "employment_income": 20_000},
+            "lodger": {"age": 30, "rent_paid_as_lodger": 10_000},
+        },
+        [(["host"], {}), (["lodger"], {})],
+        {"tenure_type": "OWNED_OUTRIGHT", "region": "NORTH_EAST"},
+    )
+    before, after = simulate([home]), simulate([home], change(0.1))
+    np.testing.assert_allclose(values(after, "personal_rent"), [0, 11_000])
+    received = "rent_from_boarders_and_lodgers"
+    np.testing.assert_allclose(values(after, received), [11_000, 0])
+    # £1,000 more above the £7,500 rent-a-room limit, at 20%.
+    tax = values(after, "income_tax") - values(before, "income_tax")
+    np.testing.assert_allclose(tax, [200, 0], atol=0.01)
+    # The payment stays inside the household, which pays no rent itself.
+    np.testing.assert_allclose(values(after, "rent_after_contributed_change"), 0)
+
+
+def test_stamp_duty_on_a_rent():
+    # 1% above £125,000: £130,000 pays £50 and £143,000 pays £180.
+    homes = [market_renter(rent=130_000)]
+    duty = "sdlt_on_residential_property_rent"
+    np.testing.assert_allclose(values(simulate(homes), duty), 50)
+    np.testing.assert_allclose(values(simulate(homes, change(0.1)), duty), 180)
+
+
+def shared_homes(raised):
+    """Homes whose rents are entered in every way, multiplied by ``raised``."""
+
+    def r(amount):
+        return round(amount * raised, 2)
+
+    head = {"age": 45, "is_household_head": True}
+    council = {"tenure_type": "RENT_FROM_COUNCIL"}
+    joint = {"age": 40, "is_liable_for_household_rent": True}
+    commercial = {"householder_rent_agreement_type": "COMMERCIAL"}
+    return [
+        # A second family shares the rent, and a grown-up child pays none.
+        (
+            {"host": head, "sharer": {"age": 40}, "child": {"age": 25}},
+            [
+                (["host"], {}),
+                (["sharer"], {"liable_for_share_of_household_rent": True}),
+                (["child"], {}),
+            ],
+            {"rent": r(12_000), "region": "NORTH_EAST", **council},
+        ),
+        # Unequal rents supplied for each person, and a lodger in arrears.
+        (
+            {
+                "host": {**head, **joint, "personal_rent": r(7_000)},
+                "sharer": {**joint, "personal_rent": r(3_000)},
+                "lodger": {
+                    "age": 30,
+                    "personal_rent": r(5_200),
+                    "rent_paid_as_lodger": r(2_600),
+                    "is_liable_for_household_rent": False,
+                    **commercial,
+                },
+                "adult": {"age": 28, "is_liable_for_household_rent": False},
+            },
+            [(["host"], {}), (["sharer"], {}), (["lodger"], {}), (["adult"], {})],
+            {"rent": r(10_000), "region": "SCOTLAND", **council},
+        ),
+        # Rents supplied for each family.
+        (
+            {"host": {**head, **joint}, "sharer": {**joint, **commercial}},
+            [
+                (["host"], {"benunit_rent": r(4_000)}),
+                (["sharer"], {"benunit_rent": r(8_000)}),
+            ],
+            {"rent": r(12_000), "region": "WALES", **council},
+        ),
+        # A pensioner on Housing Benefit takes a boarder, whose family claims.
+        (
+            {
+                "host": {"age": 80, "is_household_head": True},
+                "boarder": {"age": 40, "rent_paid_as_boarder": r(5_200)},
+                "partner": {"age": 38},
+            },
+            [(["host"], {}), (["boarder", "partner"], {})],
+            {"rent": r(6_000), "region": "NORTHERN_IRELAND", **council},
+        ),
+        # A son who pays his father without a commercial agreement.
+        (
+            {
+                "host": head,
+                "son": {
+                    "age": 24,
+                    "rent_paid_as_lodger": r(2_000),
+                    "householder_relationship": "PARENT",
+                    "householder_rent_agreement_type": "NON_COMMERCIAL",
+                },
+            },
+            [(["host"], {}), (["son"], {})],
+            {"rent": r(8_000), "region": "LONDON", "tenure_type": "RENT_PRIVATELY"},
+        ),
+        # A couple who own their home, and a rent below zero.
+        (
+            {"host": head, "partner": {"age": 45}},
+            [(["host", "partner"], {})],
+            {"rent": 0, "mortgage_interest_repayment": 5_000},
+        ),
+        one_adult(rent=r(-1_000), **council),
+    ]
+
+
+@pytest.mark.parametrize("year", [2016, 2022, YEAR])
+def test_the_percentage_equals_entering_higher_rents(year):
+    """Raising every rent by 10% gives what entering rents 10% higher gives."""
+    reformed = simulate(shared_homes(1), change(0.1, year), year)
+    entered = simulate(shared_homes(1.1), year=year)
+    changed = simulate(shared_homes(1), year=year)
+    for variable in (
+        "uc_eligible_rent",
+        "housing_benefit_eligible_rent",
+        "housing_benefit_entitlement",
+        "housing_benefit",
+        "universal_credit",
+        "housing_benefit_non_dep_deductions",
+        "uc_non_dep_deductions",
+        "council_tax_benefit",
+        "income_tax",
+        "housing_costs",
+        "household_net_income",
+        "household_net_income_ahc",
+        "hbai_household_net_income_ahc",
+        "benunit_is_rent_liable",
+        "pays_rent_to_householder",
+    ):
+        np.testing.assert_allclose(
+            values(reformed, variable, year),
+            values(entered, variable, year),
+            atol=0.02,
+            err_msg=variable,
+        )
+    # Not because nothing moved.
+    for variable in ("uc_eligible_rent", "housing_benefit_eligible_rent"):
+        assert (
+            values(reformed, variable, year) > values(changed, variable, year)
+        ).any()
+
+
+@pytest.mark.parametrize("supplied_for", ["person", "family"])
+def test_rents_supplied_to_the_penny_keep_their_split(supplied_for):
+    """Three tenants owe £10,000. A tenth more is not a whole number of pence
+    for each, and must not make the split look incomplete."""
+    split = [5_000.01, 3_333.33, 1_666.66]
+    names = ["a", "b", "c"]
+    people = {
+        name: {
+            "age": 40,
+            "is_household_head": name == "a",
+            "is_liable_for_household_rent": True,
+            "householder_rent_agreement_type": "COMMERCIAL",
+        }
+        for name in names
+    }
+    families = [([name], {}) for name in names]
+    for (members, inputs), rent in zip(families, split):
+        if supplied_for == "person":
+            people[members[0]]["personal_rent"] = rent
+        else:
+            inputs["benunit_rent"] = rent
+    home = people, families, {"rent": 10_000, "tenure_type": "RENT_FROM_COUNCIL"}
+    after = simulate([home], change(0.1))
+    np.testing.assert_allclose(
+        values(after, "housing_benefit_eligible_rent"),
+        [5_500.011, 3_666.663, 1_833.326],
+        atol=0.005,
+    )
+    # Universal Credit shares one bill by the number of tenants.
+    np.testing.assert_allclose(
+        values(after, "uc_eligible_rent"), 11_000 / 3, atol=0.005
+    )
+    assert not values(after, "pays_rent_to_householder").any()
+    # An amount supplied for a person or a family is the rent before the change.
+    if supplied_for == "person":
+        np.testing.assert_allclose(values(after, "personal_rent"), split)
+        np.testing.assert_allclose(
+            values(after, "benunit_rent"), np.multiply(split, 1.1), atol=0.005
+        )
