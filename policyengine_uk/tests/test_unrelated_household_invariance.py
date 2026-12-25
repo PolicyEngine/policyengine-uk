@@ -202,7 +202,8 @@ def value_to_enter(variable):
     if variable.value_type is bool:
         return not variable.default_value
     if variable.value_type is float:
-        return 1_000.0
+        # A share or rate of 1,000 overflows where a response is its exponential.
+        return 0.5 if variable.unit == "/1" else 1_000.0
     if variable.value_type is int:
         return 1
     if variable.value_type is datetime.date:
