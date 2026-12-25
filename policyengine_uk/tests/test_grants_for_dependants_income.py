@@ -147,7 +147,8 @@ def test_a_high_household_income_brings_a_contribution():
         (None, 200_000, 50, 0),
         # £51,616 - £39,796 = £11,820, or 1,353 steps, off £1,545.
         (12_746, 40_000, 2_024, 192),
-        # £61,616 - £39,796 = £21,820, or 2,499 steps: £1,545, then £954.
+        # £61,616 - £39,796 = £21,820, or 2,499 steps. They use up the first
+        # grant, £1,545, and £954 comes off the second.
         (12_746, 50_000, 1_070, 0),
         # £45,870 - £39,796 = £6,074, or 695 steps, off £979.
         (17_000, 30_000, 284, 0),
@@ -162,6 +163,24 @@ def test_a_high_household_income_brings_a_contribution():
     learning, adult = awards(families)
     np.testing.assert_allclose(learning, [case[2] for case in cases], atol=0.002)
     np.testing.assert_allclose(adult, [case[3] for case in cases], atol=0.002)
+
+
+def test_where_the_contribution_starts():
+    # No child, so nothing comes off the student's interest. The grant is for
+    # another adult dependant.
+    cases = [(39_795.99, 3_545), (39_796, 3_545), (39_796.01, 3_545)]
+    # The first complete £8.73.
+    cases += [(39_804.72, 3_545), (39_804.73, 3_544)]
+    student = {
+        "maintenance_loan_in_higher_education": True,
+        "adult_dependants_grant_has_other_adult_dependant": True,
+    }
+    families = [
+        ([{**student, "savings_interest_income": interest}], {}, {})
+        for interest, _ in cases
+    ]
+    _, adult = awards(families)
+    np.testing.assert_allclose(adult, [case[1] for case in cases], atol=0.002)
 
 
 def test_who_counts_in_the_contribution():
@@ -252,6 +271,76 @@ def test_a_student_in_their_parents_benefit_unit():
     np.testing.assert_allclose(adult, [0, 1_231, 1_231, 658], atol=0.002)
 
 
+PARENTS_CHILD = {
+    "age": 19,
+    "maintenance_loan_in_higher_education": True,
+    "adult_dependants_grant_has_other_adult_dependant": True,
+}
+BROTHER = {
+    "age": 17,
+    "current_education": "UPPER_SECONDARY",
+    "employment_income": 10_000,
+}
+
+
+def adults_grant(student, parents, separate):
+    """Adult Dependants' Grant of a student in the parents' benefit unit, or in
+    one of their own in the parents' home."""
+    names = ["student"] + [f"parent_{i}" for i in range(len(parents))]
+    people = {
+        name: {key: {2026: value} for key, value in inputs.items()}
+        for name, inputs in zip(names, [student, *parents])
+    }
+    units = [names[:1], names[1:]] if separate else [names]
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {f"unit_{i}": {"members": who} for i, who in enumerate(units)},
+            "households": {"home": {"members": names, "region": {2026: "LONDON"}}},
+        }
+    )
+    return simulation.calculate("adult_dependants_grant", 2026)[0]
+
+
+@pytest.mark.parametrize("separate", [False, True])
+@pytest.mark.parametrize(
+    "parents, award",
+    [
+        # £60,000 is 2,314 steps over £39,796.
+        ([{"age": 50, "employment_income": 60_000}, {"age": 49}], 1_231),
+        ([{"age": 50, "employment_income": 60_000}], 1_231),
+        # A loss brought forward doesn't come off, so the whole £6,210 is due.
+        ([{"age": 50, "self_employment_income": 1e5, "loss_relief": 6e4}], 0),
+        # Pension contributions do. £55,000 is 1,741 steps over.
+        (
+            [
+                {
+                    "age": 50,
+                    "employment_income": 60_000,
+                    "employee_pension_contributions": 5_000,
+                }
+            ],
+            1_804,
+        ),
+        # A brother's pay doesn't count, and £1,130 comes off for him:
+        # £58,870 is 2,184 steps over.
+        ([{"age": 50, "employment_income": 60_000}, BROTHER], 1_361),
+    ],
+)
+def test_the_parents_income_brings_a_contribution(separate, parents, award):
+    assert adults_grant(PARENTS_CHILD, parents, separate) == pytest.approx(award)
+
+
+def test_which_older_people_are_the_students_parents():
+    older = {"age": 60, "employment_income": 60_000}
+    # In the student's own benefit unit, whatever the gap in age.
+    assert adults_grant(PARENTS_CHILD, [older], False) == pytest.approx(1_231)
+    # A lodger in the student's own home is no parent.
+    head = {**PARENTS_CHILD, "is_household_head": True}
+    lodger = {**older, "age": 45}
+    assert adults_grant(head, [lodger], True) == pytest.approx(3_545)
+
+
 def test_a_couple_far_apart_in_age():
     # £3,545 - (£12,746 - £8,746) / 2 = £1,545.
     student = {"age": 30, "maintenance_loan_in_higher_education": True}
@@ -332,6 +421,154 @@ def test_what_comes_off_a_dependants_income():
     learning, adult = awards(families)
     np.testing.assert_allclose(learning, [2_024, 2_024, 2_024, 979], atol=0.01)
     np.testing.assert_allclose(adult, [463, 463, 758.20, 0], atol=0.01)
+
+
+CHILD_IN_WORK = {
+    "age": 17,
+    "current_education": "UPPER_SECONDARY",
+    "employment_income": 15_000,
+}
+
+
+def test_which_of_a_childs_income_counts():
+    # Reg. 42(2). £15,000 of pay is £14,319.60 after tax and National Insurance.
+    # Employment and Support Allowance and sick pay don't count, nor does the
+    # tax they add. All other income does, taxed or not.
+    young = {"age": 5}
+    maintenance = {"maintenance_income": 15_000}
+    families = []
+    for more in ({}, {"esa_contrib_reported": 2_000}, {"statutory_sick_pay": 1_000}):
+        members, _, household = family(child={**CHILD_IN_WORK, **more})
+        families.append(([*members, young], {}, household))
+    families += [
+        family(student=maintenance, child={"age": 5, source: 900})
+        for source in (
+            "lump_sum_income",
+            "self_employment_income",
+            "tax_free_savings_income",
+        )
+    ]
+    for less in ({"ni_class_3": 500}, {"trading_loss": 700}):
+        child = {**CHILD_IN_WORK, "employment_income": 12_000, **less}
+        families.append(family(child=child))
+    income = of_first_members(
+        simulate(2026, families), "student_support_dependants_income", 2026, families
+    )
+    np.testing.assert_allclose(
+        income, [14_319.60] * 3 + [15_900] * 3 + [12_000] * 2, atol=0.01
+    )
+    learning, _ = awards(families)
+    # £2,024 - (£15,900 - £14,910) / 2.
+    np.testing.assert_allclose(
+        learning, [2_024] * 3 + [1_529] * 3 + [2_024] * 2, atol=0.01
+    )
+
+
+def test_losses_brought_forward_do_not_come_off():
+    # Total income at Step 1 of section 23 of the Income Tax Act 2007 is before
+    # the relief in section 83. A partner's £15,000 is not £12,000:
+    # £2,024 - £90 / 2 and £3,545 - £6,254 / 2. A student's £50,000 is not
+    # £40,000: 1,039 steps, off £2,024.
+    families = [
+        family({"self_employment_income": 15_000, "loss_relief": 3_000}),
+        family(student={"self_employment_income": 50_000, "loss_relief": 10_000}),
+    ]
+    learning, adult = awards(families)
+    np.testing.assert_allclose(learning, [1_979, 985], atol=0.002)
+    np.testing.assert_allclose(adult, [418, 0], atol=0.002)
+
+
+def test_a_taxable_profit_entered_without_the_profit_counts():
+    families = [family({"taxable_self_employment_income": 17_000})]
+    learning, adult = awards(families)
+    np.testing.assert_allclose(learning, [979], atol=0.002)
+    np.testing.assert_allclose(adult, [0], atol=0.002)
+
+
+def awards_by_hand(student, partner, children, married):
+    """Regs. 42, 46, 47 and 103 and Sch. 4 for a student with children, from
+    the amounts entered."""
+
+    def residual(person):
+        taken_off = ("employee_pension_contributions", "personal_pension_contributions")
+        return max(
+            0,
+            person["employment_income"]
+            + person["self_employment_income"]
+            + person["savings_interest_income"]
+            - sum(person[name] for name in taken_off),
+        )
+
+    def net(child):
+        pay = child["employment_income"]
+        counted = pay + child["savings_interest_income"] + child["lump_sum_income"]
+        return counted - 0.28 * max(0, pay - 12_570)
+
+    counts = partner is not None and (married or student["age"] >= 25)
+    partner_income = residual(partner) if counts else 0
+    income = partner_income + sum(map(net, children)) + student["maintenance_income"]
+    own = max(0, residual(student) - student["employment_income"])
+    over = own + partner_income - 1_130 * len(children) - 39_796
+    left = min(6_210, max(0, round(over * 100)) // 873)
+
+    adult = 0
+    if partner is not None and student["age"] >= 25 and income <= 15_835.98:
+        adult = 3_545 - max(0, income - 8_746) / 2
+    learning = 0
+    if income <= 18_957.98:
+        learning = max(50, 2_024 - max(0, income - 14_910) / 2)
+    left_after = max(0, left - adult)
+    return max(min(50, learning), learning - left_after), max(0, adult - left)
+
+
+def test_drawn_families_match_the_regulations():
+    rng = np.random.default_rng(3318)
+
+    def amount(highest, share):
+        return round(rng.uniform(0, highest), 2) if rng.random() < share else 0
+
+    def drawn_adult(highest_pay, highest_interest):
+        pay = amount(highest_pay, 0.7)
+        profit = 1_001 + amount(20_000, 1) if rng.random() < 0.3 else 0
+        return {
+            "employment_income": pay,
+            "self_employment_income": profit,
+            "savings_interest_income": amount(highest_interest, 0.6),
+            "loss_relief": amount(profit, 0.5),
+            "trading_loss": 0 if profit else amount(5_000, 0.2),
+            "employee_pension_contributions": amount(pay / 4, 0.4),
+            "personal_pension_contributions": amount(pay / 4, 0.3),
+        }
+
+    families, expected = [], []
+    for _ in range(300):
+        student = {**STUDENT, **drawn_adult(40_000, 70_000)}
+        student["age"] = int(rng.choice([24, 25, 40]))
+        student["maintenance_income"] = amount(6_000, 0.3)
+        partner = drawn_adult(15_000, 5_000) if rng.random() < 0.7 else None
+        married = partner is not None and bool(rng.random() < 0.5)
+        children = [
+            {
+                **CHILD_IN_WORK,
+                "employment_income": amount(16_000, 0.3),
+                "savings_interest_income": amount(900, 0.3),
+                "lump_sum_income": amount(2_000, 0.2),
+                "esa_contrib_reported": amount(4_000, 0.3),
+                "statutory_sick_pay": amount(2_000, 0.3),
+                "ni_class_3": amount(900, 0.2),
+            }
+            for _ in range(rng.integers(1, 3))
+        ]
+        # Both adults are flagged as the children's parents.
+        adults = [student] + ([{**partner, "is_parent": True}] if partner else [])
+        families.append((adults + children, {"is_married": married}, {}))
+        expected.append(awards_by_hand(student, partner, children, married))
+    learning, adult = awards(families)
+    np.testing.assert_allclose(learning, [e[0] for e in expected], atol=0.02)
+    np.testing.assert_allclose(adult, [e[1] for e in expected], atol=0.02)
+    # The draw reaches every part of the rules.
+    assert 0 < np.mean(learning == 50) < np.mean(learning > 50) < 1
+    assert np.mean(adult > 0) > 0.05
 
 
 def test_the_grants_are_paid_in_england_only():
