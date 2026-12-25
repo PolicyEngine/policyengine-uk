@@ -614,6 +614,19 @@ def test_a_split_that_does_not_fit_is_reported_for_the_people_taken():
         recipient.calculate("state_pension", 2024)
 
 
+def test_removed_gains_have_no_application_record():
+    class RemoveGains(Reform):
+        def apply(self):
+            del self.variables[GAINS]
+
+    donor = pensioner(1, GDP_PER_HEAD, capital_gains_badr=100.0)
+    recipient = pensioner(2, GDP_PER_HEAD, reform=RemoveGains)
+    recipient.build_from_populations(donor.populations)
+    application = recipient.capital_gains_projection_metadata["application"]
+    assert GAINS not in application["by_variable"]
+    assert gains_records(donor)["2023"]["status"] == "supplied"
+
+
 def test_gains_the_donor_projected_stay_projected():
     donor = pensioner(1, GDP_PER_HEAD, capital_gains_badr=100.0)
     recipient = pensioner(2, GDP_PER_HEAD)

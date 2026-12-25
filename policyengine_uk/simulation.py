@@ -1014,7 +1014,7 @@ class Simulation(CoreSimulation):
             self.branches = {}
         if isinstance(donor, Simulation):
             self._adopt_data_records(donor)
-        self._capture_cgt_supplied_inputs()
+        self._capture_cgt_supplied_inputs(donor)
 
     def _check_branch_inputs(self, donor: CoreSimulation, adopted) -> None:
         """Refuse inputs copied from ``donor`` that this simulation would not
@@ -1110,12 +1110,6 @@ class Simulation(CoreSimulation):
         self._savings_income_projection = getattr(
             donor, "_savings_income_projection", None
         )
-        # Keep where each capital gains input came from: an amount the donor
-        # projected when it loaded its data stays projected.
-        self._cgt_input_provenance = {
-            **copy.deepcopy(getattr(donor, "_cgt_input_provenance", {})),
-            **self._cgt_input_provenance,
-        }
         if getattr(self, "input_variables", None) is not None:
             self.input_variables = self._adopted_input_names(donor)
             # Those names that stand for supplied values (delete_arrays).
@@ -1500,8 +1494,9 @@ class Simulation(CoreSimulation):
             ):
                 del records[slot, period, tier]
 
-    def _capture_cgt_supplied_inputs(self) -> None:
+    def _capture_cgt_supplied_inputs(self, donor=None) -> None:
         # Population adoption installs input keys without writing the values again.
+        origins = getattr(donor, "_cgt_input_provenance", {})
         for variable, branch, period in getattr(self, "_user_input_keys", ()) or ():
             if variable not in CGT_DATASET_INPUTS:
                 continue
@@ -1512,7 +1507,13 @@ class Simulation(CoreSimulation):
                 if key not in records and holder._stores_user_input(
                     period, branch, tier
                 ):
-                    records[key] = _CgtOrigin(self._cgt_supplied_record())
+                    # Preserve projected origins only for slots we actually took.
+                    origin = origins.get(variable, {}).get(key)
+                    records[key] = (
+                        copy.deepcopy(origin)
+                        if origin is not None
+                        else _CgtOrigin(self._cgt_supplied_record())
+                    )
 
     def _cgt_visible_slot(
         self, holder, period: Period
