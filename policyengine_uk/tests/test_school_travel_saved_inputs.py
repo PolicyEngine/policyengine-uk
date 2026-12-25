@@ -505,3 +505,80 @@ def test_native_values_remain_usable():
         child.set_input(PREFIX + "walking_distance", 2026, [np.float32(2.5)])
         child.set_input(PREFIX + "assessment_date", 2026, [pd.Timestamp("2026-06-15")])
         assert _status(child, 2026) == [YES]
+
+
+@pytest.mark.parametrize("field", FACTS)
+def test_a_calculated_value_can_be_set_again(field):
+    """A simulation from a dataset gives a weighted subclass of pandas' Series,
+    on its own and as a column of its exported frame."""
+    simulation = Microsimulation(dataset=_dataset(2026, **FACTS))
+    calculated = simulation.calculate(PREFIX + field, 2026)
+    assert isinstance(calculated, pd.Series) and type(calculated) is not pd.Series
+    simulation.set_input(PREFIX + field, 2026, calculated)
+    assert _status(simulation, 2026) == [YES]
+    child = _child()
+    child.set_input(PREFIX + field, 2026, calculated)
+    assert _status(child, 2026) == [YES]
+    frame = _frame().copy()
+    frame[f"{PREFIX}{field}__2026"] = calculated
+    assert _status(Simulation(dataset=frame), 2026) == [YES]
+
+
+def test_an_exported_simulation_can_be_loaded_again():
+    simulation = Microsimulation(dataset=_dataset(2026, **FACTS))
+    export = UKSingleYearDataset.from_simulation(simulation, fiscal_year=2026)
+    for copied in (
+        Microsimulation(dataset=export),
+        Simulation(dataset=simulation.to_input_dataframe()),
+    ):
+        assert _status(copied, 2026) == [YES]
+
+
+def test_an_index_with_one_plain_value_for_each_person_is_read():
+    children = _children(FACTS, FACTS)
+    for field, values in (
+        ("assessment_date", pd.DatetimeIndex(["2026-06-15"] * 2)),
+        ("verified_date_of_birth", pd.Index(["2014-01-15"] * 2)),
+        ("walking_distance", pd.Index([2.5, 2.5])),
+        ("nearer_suitable_school_count", pd.RangeIndex(1, 3)),
+        ("financial_basis", pd.Index(["TARGETED_FSM_512ZB4"] * 2)),
+        ("financial_basis", pd.Index([0, 0])),
+    ):
+        children.set_input(PREFIX + field, 2026, values)
+        assert _status(children, 2026) == [YES] * 2
+
+
+@pytest.mark.parametrize(
+    "field, values",
+    [
+        ("assessment_date", pd.DatetimeIndex(["2026-06-15 09:00"])),
+        ("assessment_date", pd.DatetimeIndex(["2026-06-15"], tz="UTC")),
+        ("assessment_date", pd.PeriodIndex(["2026-06"], freq="M")),
+        ("assessment_date", pd.Index([20_000])),
+        ("walking_distance", pd.to_timedelta([2], unit="D")),
+        ("walking_distance", pd.Index([True])),
+        ("walking_distance", pd.MultiIndex.from_tuples([(2.5, 2.5)])),
+        ("financial_basis", pd.Index([0.0])),
+        ("financial_basis", pd.Index(["yes"])),
+    ],
+)
+def test_an_index_of_other_values_is_refused(field, values):
+    child = _child()
+    with pytest.raises(ValueError):
+        child.set_input(PREFIX + field, 2026, values)
+    assert _status(child, 2026) == [YES]
+
+
+def test_pandas_reads_a_month_in_a_frame_as_its_first_day(tmp_path):
+    """The column holds 1 June 2026 before the model sees it. The page says so.
+    Set directly, or as text in a frame, a month is refused."""
+    month = np.datetime64("2026-06")
+    for route in ("frame", "dataset"):
+        simulation = _given(route, tmp_path, assessment_date=month)
+        assert str(simulation.calculate(PREFIX + "assessment_date", 2026)[0])[:10] == (
+            "2026-06-01"
+        )
+        with pytest.raises(ValueError):
+            _given(route, tmp_path, assessment_date="2026-06")
+    with pytest.raises(ValueError):
+        _given("set", tmp_path, assessment_date=month)

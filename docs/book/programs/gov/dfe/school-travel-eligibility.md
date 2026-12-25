@@ -67,6 +67,10 @@ Household dictionaries also accept infinity as an invalid measurement. It
 gives `INVALID_FACTS` when relevant. Other entry points reject nonfinite
 measurements.
 
+A data frame can't refuse a month given as a NumPy date: pandas turns
+`np.datetime64("2026-06")` into 1 June 2026 when it makes the column, before the
+model sees it. Give the full day there. As text, `2026-06` is refused.
+
 For a date, null, NaT, empty text and 0001-01-01 mean missing. In a household's
 dictionary, null leaves any input missing. Elsewhere a null choice, distance or
 count is an error: give UNKNOWN or -1. Outside a dictionary, give positions as

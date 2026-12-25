@@ -262,7 +262,8 @@ SCHOOL_TRAVEL_INPUTS = frozenset(
 
 def check_school_travel_input(variable, values):
     """Check each original value before NumPy can coerce a mixed list."""
-    if type(values) is pd.Series:
+    # A simulation from a dataset gives a weighted subclass of Series.
+    if isinstance(values, (pd.Series, pd.Index)):
         if variable.value_type == Enum and values.dtype.kind in "iu":
             values = values.values  # Only native integer columns hold positions.
         else:
