@@ -70,10 +70,10 @@ def received(person, payment, period):
     if variable.is_neutralized:
         return np.zeros(person.count)
     entered = person(payment, period)
+    if variable.get_formula(period) is not None:
+        return entered
     calculated = person(f"{payment}_calculated", period)
-    if variable.get_formula(period) is None and not is_supplied_input(
-        person, payment, period, entered
-    ):
+    if not is_supplied_input(person, payment, period, entered):
         weeks = sum(np.abs(person(name, period)) for name in WEEKS[payment])
         entered = np.where(weeks > 0, 0, entered)
     return np.where(entered != 0, entered, calculated)

@@ -371,3 +371,24 @@ def test_tax_credits_keep_entered_weeks_even_when_amount_matches():
     parent = mother(500, 1, 0, **{SMP: 450, f"{SMP}_weeks": 2})
     sim = simulate(2024, alone([parent]))
     assert values(sim, "tax_credits_statutory_parental_pay", 2024) == near([250])
+
+
+@pytest.mark.parametrize("payment, facts", [(SMP, mother), (SPP, father)])
+def test_selective_reform_can_pay_zero(payment, facts):
+    class selective(Reform):
+        def apply(self):
+            class replacement(Variable):
+                value_type = float
+                entity = self.variables[payment].entity
+                definition_period = "year"
+                label = "Selective parental pay"
+
+                def formula(person, period, parameters):
+                    return (person("age", period) >= 35) * 300
+
+            replacement.__name__ = payment
+            self.update_variable(replacement)
+
+    sim = simulate(2026, alone([facts(500), facts(500, age=35)]), reform=selective)
+    for name in (payment, f"{payment}_received", "employment_benefits"):
+        assert values(sim, name, 2026) == [0, 300]
