@@ -50,7 +50,9 @@ values:
   # Allowance, the 16 to 19 Bursary, which the model pays as participation
   # costs, Healthy Start, the childcare entitlements and Tax-Free Childcare);
   # one-off grants and lump sums, whether paid to a person (Sure Start
-  # Maternity Grant, lump_sum_income) or to the household (cost of living
+  # Maternity Grant, lump_sum_income, and the first month's Bereavement
+  # Support Payment, which the formula takes off bsp where the calculated
+  # award identifies it) or to the household (cost of living
   # payments, the energy rebate, bill credits), because question 10 works out
   # annual income from regular pay and the bonuses a parent expects, read here
   # as a test of recurring income (question 8's current-tax-year test and

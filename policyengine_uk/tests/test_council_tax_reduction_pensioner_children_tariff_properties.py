@@ -42,12 +42,16 @@ scheme, whose applicable amount can be lower.
 3. A pensioner with no child and capital up to £10,000 gets no child amount,
    family premium or tariff income, and a working-age family gets no child
    amount or family premium under the pensioner rules. For the comparison
-   households, their applicable amount and applicable income match main.
+   households, their applicable amount and applicable income match main,
+   except that a working-age family's income leaves out Child Benefit (#3160).
    We exclude lone parents where Schedule 7 changes their earnings disregard.
-   Their awards match main too, except that Scottish and Welsh
-   working-age families take theirs from the working-age route
-   (council_tax_reduction_devolved_working_age). An English working-age family
-   also gets no tariff income here, because its local scheme sets its own.
+   Their awards match main too, except that leaving out Child Benefit changes
+   lone parents' awards in Merton, Kingston and Westminster, that Merton counts
+   tariff income (#3161), and that Scottish and Welsh working-age families take
+   theirs from the working-age route
+   (council_tax_reduction_devolved_working_age). An English working-age
+   family's applicable income leaves tariff income out, because its local
+   scheme sets its own.
    test_matches_origin_main_on_unchanged_households checks that against values
    computed on main and, for those awards, by hand.
 """
@@ -359,6 +363,19 @@ DIFFERENTIAL_OUTPUTS = (
 # Welsh family with savings of 8,000 in 2026 has 9,000 - 5 * 52 + 416 = 9,156
 # against 101.85 * 52 = 5,296.20, so an award of 1,228.04.
 #
+# The rows for working-age families with children leave out Child Benefit,
+# which main counted (#3160): 52 times 20.70 in 2019, 25.60 in 2024 and 27.05 in
+# 2026 for one child, plus 52 times 13.70, 16.95 and 17.90 for the second. That
+# lifts the lone parents' awards in Kingston and Westminster. In 2026 in
+# Westminster, the 14,000 of savings adds (14,000 - 6,000) / 250 = 32 a week, so
+# the award is 2,000 - 20% x (12,000 + 32 x 52 - 4,968.60) = 260.92. Newham's
+# lone parent still gets nothing, and Oxford's band already left it out.
+#
+# Merton's lone parent, the first of unchanged_lone_parents in 2019 and 2024,
+# also has the 1,664 a year of tariff income that main left out (#3161). The
+# award is 2,000 - 20% x (11,595.84 + 1,664 - 3,801.20) = 108.27 in 2019 and
+# 2,000 - 20% x (12,000 + 1,664 - 4,706) = 208.40 in 2024, as in Kingston.
+#
 # Three 2019 Scottish rows use 2019-20's Scottish limits, which main lacked;
 # the notes beside them give the arithmetic.
 ORIGIN_MAIN = {
@@ -366,8 +383,8 @@ ORIGIN_MAIN = {
         (9_412, 12_000, 1_482.4),
         (14_071.2, 17_150, 1_384.24),
         (9_412, 9_592.34, 1_963.93),
-        (3_801.2, 14_812.24, 0),
-        (5_972.2, 22_574.64, 0),
+        (3_801.2, 13_735.84, 0),
+        (5_972.2, 20_785.84, 0),
         (3_801.2, 8_955.84, 0),
         (9_412, 12_000, 1_482.4),
         # Scottish taxpayers pay 19% on the first 2,049 of taxable income in
@@ -378,72 +395,72 @@ ORIGIN_MAIN = {
         (14_071.2, 17_170.49, 1_380.14),
         (9_412, 9_592.34, 1_963.93),
         # The same 0.49 on this parent's 2,500 of taxable income.
-        (3_801.2, 16_080.73, 889.13),
+        (3_801.2, 15_004.33, 889.13),
         # The Scottish couple on 25,000 of pay. The Marriage Allowance comes
         # off the tax at Step 6, so taxable income stays 12,500 and its last
         # 56 reach the 21% band from 12,444: 389.31 + 2,079 + 11.76 - 250 =
         # 2,230.07 of tax. At 2018-19's limits the tax was 2,233.50, so income
         # rises by 3.43 and the award falls by 20% of that. With the allowance
         # off taxable income the tax would be 2,229.51.
-        (5_972.2, 24_674.57, 460.79),
+        (5_972.2, 22_885.77, 460.79),
         (3_801.2, 9_371.84, 937.87),
         (9_412, 12_000, 1_482.4),
         (14_071.2, 17_150, 1_384.24),
         (9_412, 9_592.34, 1_963.93),
-        (3_801.2, 16_060.24, 950.63),
-        (5_972.2, 24_654.64, 376.27),
+        (3_801.2, 14_983.84, 950.63),
+        (5_972.2, 22_865.84, 376.27),
         (3_801.2, 9_371.84, 987.79),
-        (3_801.2, 12_672.24, 225.79),
-        (3_801.2, 12_672.24, 0),
-        (3_801.2, 12_672.24, 0),
-        (3_801.2, 12_672.24, 0),
-        (3_801.2, 12_672.24, 2_000),
+        (3_801.2, 11_595.84, 108.27),
+        (3_801.2, 11_595.84, 108.27),
+        (3_801.2, 11_595.84, 0),
+        (3_801.2, 11_595.84, 108.27),
+        (3_801.2, 11_595.84, 2_000),
     ],
     2024: [
         (12_230.4, 12_000, 2_000),
         (18_304, 17_166, 2_000),
         (12_230.4, 0, 2_000),
-        (4_706, 15_650.8, 0),
-        (7_397, 23_984.2, 0),
+        (4_706, 14_319.6, 0),
+        (7_397, 21_771.6, 0),
         (4_706, 9_000, 0),
         (12_230.4, 12_000, 2_000),
         (18_304, 17_189.06, 2_000),
         (12_230.4, 0, 2_000),
-        (4_706, 16_921.86, 1_165.19),
-        (7_397, 26_087.26, 972.71),
+        (4_706, 15_590.66, 1_165.19),
+        (7_397, 23_874.66, 972.71),
         (4_706, 9_416, 1_110),
         (12_230.4, 12_000, 2_000),
         (18_304, 17_166, 2_000),
         (12_230.4, 0, 2_000),
-        (4_706, 16_898.8, 1_214.42),
-        (7_397, 26_064.2, 839.31),
+        (4_706, 15_567.6, 1_214.42),
+        (7_397, 23_851.6, 839.31),
         (4_706, 9_416, 1_171.88),
-        (4_706, 13_331.2, 274.96),
-        (4_706, 13_331.2, 0),
-        (4_706, 13_331.2, 0),
-        (4_706, 13_331.2, 2_000),
+        (4_706, 12_000, 208.4),
+        (4_706, 12_000, 208.4),
+        (4_706, 12_000, 208.4),
+        (4_706, 12_000, 2_000),
     ],
     2026: [
         (13_312, 12_000, 2_000),
         (19_934.2, 17_166, 2_000),
         (12_376, 0, 2_000),
-        (4_968.6, 15_726.2, 0),
-        (7_807.8, 24_109, 0),
+        (4_968.6, 14_319.6, 0),
+        (7_807.8, 21_771.6, 0),
         (4_968.6, 9_000, 0),
         (13_312, 12_000, 2_000),
         (19_934.2, 17_205.67, 2_000),
         (13_312, 0, 2_000),
-        (4_968.6, 16_998.5, 1_277.78),
-        (7_807.8, 26_228.67, 1_172.19),
+        (4_968.6, 15_591.9, 1_277.78),
+        (7_807.8, 23_891.27, 1_172.19),
         (4_968.6, 9_416, 1_162.52),
         (13_312, 12_000, 2_000),
         (19_934.2, 17_166, 2_000),
         (13_312, 0, 2_000),
-        (4_968.6, 16_974.2, 1_329.96),
-        (7_807.8, 26_189, 1_034.31),
+        (4_968.6, 15_567.6, 1_329.96),
+        (7_807.8, 23_851.6, 1_034.31),
         (4_968.6, 9_416, 1_228.04),
-        (4_968.6, 13_406.6, 0),
-        (4_968.6, 13_406.6, 2_000),
+        (4_968.6, 12_000, 260.92),
+        (4_968.6, 12_000, 2_000),
     ],
 }
 

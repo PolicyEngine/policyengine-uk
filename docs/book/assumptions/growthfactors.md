@@ -20,7 +20,7 @@ We apply CPI to these variables:
 
 `domestic_energy_consumption`, `electricity_consumption` and `gas_consumption` are deliberately excluded. The data build calibrates them to NEED mean kWh and converts to pounds at Ofgem Q2 2026 unit rates, so the stored values already carry FY26/27 price levels; uprating them from the dataset's data year would re-apply price changes that are already included. See PolicyEngine/policyengine-uk#1867. A dataset that declares its energy price year instead projects them with household electricity and gas price indices (`gov.economic_assumptions.energy_prices`): ONS CPI prices to the latest outturn, then the OBR's utilities inflation forecast, holding VAT on electricity at 5% so the VAT formulas apply any change in the rate. See the economic assumptions README. `liquid_fuel_consumption` and `solid_fuel_consumption` (heating oil, LPG, coal and wood) are not covered by Ofgem's price cap, so they are CPI-uprated from the data year like other LCFS spending.
 
-- Other variables– `afcs_reported`, `bsp_reported`, `bus_fare_spending`, `bus_fare_spending_reported`, `childcare_expenses`, `company_car_capital_contributions`, `company_car_list_price`, `company_car_private_use_payments`, `free_school_fruit_veg`, `free_school_meals`, `free_school_milk`, `local_bus_uncapped_single_fare`, `maintenance_expenses`, `statutory_maternity_pay`, `statutory_paternity_pay`, `statutory_sick_pay`, `state_pension`, `war_widows_pension_reported`, `widowed_parents_allowance_reported`
+- Other variables– `afcs_reported`, `armed_forces_independence_payment`, `bsp_reported`, `bus_fare_spending`, `bus_fare_spending_reported`, `childcare_expenses`, `company_car_capital_contributions`, `company_car_list_price`, `company_car_private_use_payments`, `free_school_fruit_veg`, `free_school_meals`, `free_school_milk`, `local_bus_uncapped_single_fare`, `maintenance_expenses`, `statutory_maternity_pay`, `statutory_paternity_pay`, `statutory_sick_pay`, `state_pension`, `war_widows_pension_reported`, `widowed_parents_allowance_reported`
 
 `bsp_reported` stays nominally flat when a dataset explicitly supplies both
 `war_widows_pension_reported` and `widowed_parents_allowance_reported` in
@@ -85,7 +85,8 @@ exist in the base year, while the other nations' plans for those intakes are
 already in the data. Plan 1 loans first paid before September 2006 (the 2005
 and earlier intakes) are written off at 65, later ones about 29 years after
 the course started. Take-up stays at a fixed 40%
-probability with a draw keyed on person ID. These routes and the write-off
+probability with a draw keyed on person ID, unless the dataset supplies
+`would_claim_student_loan`. These routes and the write-off
 ages decide only which new loans we assign. Existing holders keep their
 recorded plan and repayment, because the data hold no course or repayment
 dates that could establish a new plan or a cancellation.
@@ -106,7 +107,7 @@ We derive these rates as calendar-year nominal GDP growth from the OBR's October
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 10.0% | 5.2% | 4.0% | 4.6% | 4.0% | 3.1% | 3.4% | 3.6% | 3.4% | 3.3% |
 
-We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_property_value`, `other_residential_property_secured_debt`, `overseas_property_value`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `owned_land_secured_debt`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
+We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_property_value`, `other_residential_property_secured_debt`, `overseas_property_value`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `owned_land_secured_debt`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `student_loan_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
 
 ## Capital gains
 
@@ -155,12 +156,12 @@ A Northern Ireland household's rates bill equals its home's capital value times 
 
 ## Water and sewerage
 
-We project `water_and_sewerage_charges` by country. Households in England and Wales follow the average household bill from Ofwat. Households in Scotland follow Scottish Water's charges, which Scottish Water sets within limits from the Water Industry Commission for Scotland. Both series end at 2029-30 and keep that rate in later years. Northern Ireland has no domestic water charges, so any a dataset gives its households stay flat. These country routes run to the end of the dataset projection in 2032. From 2033 policyengine-core grows every household's charges by the Ofwat index the variable declares, in Scotland and Northern Ireland too. That index grows to 2074, the last year any growth series covers, so charges hold from 2075.
+We project `water_and_sewerage_charges` by country. Households in England and Wales follow the average household bill from Ofwat. Households in Scotland follow Scottish Water's charges, which Scottish Water sets within limits from the Water Industry Commission for Scotland. The England and Wales series ends at 2029-30 and keeps that rate in later years. The Scottish series runs to 2032-33. Northern Ireland has no domestic water charges, so any a dataset gives its households stay flat. These country routes run to the end of the dataset projection in 2032. From 2033 policyengine-core grows every household's charges by the Ofwat index the variable declares, in Scotland and Northern Ireland too. That index grows to 2074, the last year any growth series covers, so charges hold from 2075.
 
-| Fiscal year | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 |
-|-------------------|------|------|------|------|------|------|------|------|
-| England and Wales | 5.2% | 9.2% | 4.4% | 27.0% | 5.4% | 6.2% | 6.2% | 5.0% |
-| Scotland | 4.2% | 5.0% | 8.8% | 9.9% | 8.7% | 3.9% | 3.9% | 4.1% |
+| Fiscal year | 2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 |
+|-------------------|------|------|------|------|------|------|------|------|------|------|------|
+| England and Wales | 5.2% | 9.2% | 4.4% | 27.0% | 5.4% | 6.2% | 6.2% | 5.0% | 5.0% | 5.0% | 5.0% |
+| Scotland | 4.2% | 5.0% | 8.8% | 9.9% | 8.7% | 5.7% | 4.6% | 4.4% | 4.5% | 4.5% | 4.5% |
 
 ## House prices
 
@@ -170,7 +171,7 @@ We use the OBR's house price growth (October 2026 EFO, economy Table 1.16).
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 9.3% | 0.4% | 0.7% | 2.6% | 2.1% | 2.4% | 2.8% | 2.8% | 2.8% | 2.8% |
 
-We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_value`, `other_residential_property_value`
+We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_land_value`, `main_residence_value`, `other_residential_property_value`
 
 ## Mortgage interest
 

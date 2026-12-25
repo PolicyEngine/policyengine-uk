@@ -59,7 +59,7 @@ The situation dictionary has three main sections:
 "households": {
     "home": {
         "members": ["sarah", "tom"],
-        "housing_costs": {2025: 11400},  # Annual rent
+        "rent": {2025: 11400},  # Annual rent
         "council_tax": {2025: 1_800}   # Annual
     }
 }
@@ -228,7 +228,7 @@ and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedul
 
 ## Simulating policy scenarios
 
-To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people over 25 from the current rate to £500 per month:
+To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:
 
 ```{note}
 Scenarios create reformed simulations without modifying your original baseline simulation. This allows easy comparison between policy options.
@@ -240,20 +240,28 @@ from policyengine_uk import Scenario
 # Create a scenario that increases UC standard allowance
 scenario = Scenario(
     parameter_changes={
-        "gov.dwp.universal_credit.standard_allowance.single.OVER_25": 500
+        "gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 500
     }
 )
 
-# Apply the scenario to create a new simulation
-reformed_sim = Simulation(situation=situation, scenario=scenario)
+# A single person with low earnings
+low_earner = {
+    "people": {"person": {"age": {2025: 30}, "employment_income": {2025: 8_000}}},
+    "benunits": {"benunit": {"members": ["person"]}},
+    "households": {"household": {"members": ["person"]}},
+}
+
+# Simulate them with and without the scenario
+baseline_sim = Simulation(situation=low_earner)
+reformed_sim = Simulation(situation=low_earner, scenario=scenario)
 
 # Compare the average UC payment between baseline and scenario
-baseline_uc = sim.calculate("universal_credit", 2025).mean()
+baseline_uc = baseline_sim.calculate("universal_credit", 2025).mean()
 reformed_uc = reformed_sim.calculate("universal_credit", 2025).mean()
 
 # Calculate the difference to see the policy impact
 difference = reformed_uc - baseline_uc
-print(f"Average UC increase: £{difference:.2f} per month")
+print(f"Average UC increase: £{difference:.2f} per year")
 ```
 
 ## Working with families and children
@@ -270,14 +278,14 @@ family_with_children = {
         "parent": {"age": {2025: 35}, "employment_income": {2025: 28_000}},
         "partner": {"age": {2025: 33}, "employment_income": {2025: 12_000}},
         "child_1": {"age": {2025: 7}},
-        "child_2": {"age": {2025: 4}},
+        # Annual childcare costs, recorded on the child
+        "child_2": {"age": {2025: 4}, "childcare_expenses": {2025: 7200}},
     },
     "benunits": {"family": {"members": ["parent", "partner", "child_1", "child_2"]}},
     "households": {
         "home": {
             "members": ["parent", "partner", "child_1", "child_2"],
-            "housing_costs": {2025: 9600},  # Annual housing costs
-            "childcare_costs": {2025: 7200},  # Annual childcare costs
+            "rent": {2025: 9600},  # Annual rent
         }
     },
 }
@@ -286,10 +294,11 @@ family_sim = Simulation(situation=family_with_children)
 
 # Calculate family-specific benefits - these are per benefit unit (family)
 child_benefit = family_sim.calculate("child_benefit", 2025).mean()
-childcare_support = family_sim.calculate("universal_credit_childcare", 2025).mean()
+childcare_support = family_sim.calculate("uc_childcare_element", 2025).mean()
 
-print(f"Child benefit: £{child_benefit:.2f} per month")
-print(f"Childcare support: £{childcare_support:.2f} per month")
+print(f"Child benefit: £{child_benefit:.2f} per year")
+# The element before the income taper, not the amount received
+print(f"UC childcare element: £{childcare_support:.2f} per year")
 ```
 
 ## Using different data sources
@@ -394,9 +403,10 @@ Restore those attributes before reloading when preserving the source's
 declarations. The loader cannot recover metadata that a writer discarded.
 
 ```{important}
-The model stores `person_household_id` and `person_benunit_id` as 32-bit
-floats, which round identifiers of `2**24` (16,777,216) or more, so a frame
-exported from a simulation with large identifiers holds them rounded. The
+Older versions of the model stored `person_household_id` and
+`person_benunit_id` as 32-bit floats, which round identifiers of `2**24`
+(16,777,216) or more, so a frame they exported can hold large identifiers
+rounded. The
 loader takes the groups from the exact `household_id` and `benunit_id` columns,
 preserving group membership when the frame is saved as CSV. It refuses a
 frame that names its groups only with 32-bit float identifiers that large, and
@@ -435,6 +445,8 @@ household_2025 = pd.DataFrame(
     {
         "household_id": [1],
         "region": ["LONDON"],
+        "tenure_type": ["RENT_PRIVATELY"],
+        "rent": [12_000],
         "council_tax": [1_800],
     }
 )
@@ -454,7 +466,7 @@ Each table should contain the ID columns needed to link entities together:
 
 - `person`: `person_id`, `person_benunit_id`, `person_household_id`, plus any person-level variables
 - `benunit`: `benunit_id`, plus any benefit-unit variables
-- `household`: `household_id`, plus any household-level variables
+- `household`: `household_id`, plus any household-level variables. A single-year dataset also needs `region`, `tenure_type`, `rent` and `council_tax`, which the projection to later years reads
 
 Whatever the data source, keep identifiers to whole numbers from
 -2,147,483,648 to 2,147,483,647. A simulation stores them as 32-bit integers,
@@ -483,7 +495,9 @@ Use `UKSingleYearDataset` when you have one cross-section and want PolicyEngine
 UK to extend it forward using its standard uprating assumptions.
 
 Use `UKMultiYearDataset` when you already have explicit tables for multiple
-years and want those year-by-year values loaded as-is:
+years and want those year-by-year values loaded as-is. Here `person_2026`,
+`benunit_2026` and `household_2026` are tables you supply with the same columns
+as the 2025 ones:
 
 ```python
 dataset = UKMultiYearDataset(
@@ -510,6 +524,8 @@ Files written by either `UKSingleYearDataset.save(path)` or
 The loader detects single-year tables and multi-year groups from the H5 layout.
 
 ```python
+from policyengine_uk import Microsimulation
+
 sim = Microsimulation(
     dataset="gs://policyengine-uk-data-private/enhanced_frs_2023_24.h5@1.55.10"
 )
@@ -593,7 +609,7 @@ Revenue calculations use the accounting identity: when household net income decr
 
 ```python
 # Analyse distributional impact by looking at poverty rates
-# in_poverty is a boolean variable, so mean() gives us the poverty rate
+# in_poverty is a boolean variable, so mean() gives us the share of households in poverty
 poverty_baseline = baseline.calculate("in_poverty", 2025).mean()
 poverty_reformed = reformed.calculate("in_poverty", 2025).mean()
 
@@ -624,10 +640,11 @@ sim.set_input(
 # Parameters are also cached when requested
 parameters = sim.tax_benefit_system.parameters(2025)  # Cached for 2025
 
-# If you have a reform that changes parameters after requesting them:
+# Applying a scenario clears these caches, so it takes effect at once:
 scenario = Scenario(parameter_changes={"gov.hmrc.income_tax.rates.uk[0].rate": 0.25})
-# The parameter change won't take effect unless you reset the cache:
-sim.tax_benefit_system.reset_parameter_caches()
+scenario.apply(sim)
+# After calling a parameter's own update method, drop the calculated values:
+sim.drop_computed_arrays()
 ```
 
 ### Moving stored values
@@ -726,7 +743,7 @@ weights = sim.get_weights("income_tax", 2025)
 modified_weights = weights * 1.1  # Increase all weights by 10%
 
 # Calculate population total with modified weights
-unweighted_values = sim.calculate("income_tax", 2025, use_weights=False)
+unweighted_values = sim.calculate("income_tax", 2025, unweighted=True)
 weighted_total = (unweighted_values * modified_weights).sum()
 print(f"Total with 10% higher weights: £{weighted_total / 1e9:.1f}bn")
 ```
@@ -772,17 +789,19 @@ Trace through calculations step by step to understand how PolicyEngine UK derive
 # These help you trace through how income tax is calculated step by step
 employment_income = sim.calculate("employment_income", 2025).mean()
 personal_allowance = sim.calculate("personal_allowance", 2025).mean()
-taxable_income = sim.calculate("adjusted_net_income", 2025).mean()
+adjusted_net_income = sim.calculate("adjusted_net_income", 2025).mean()
 income_tax = sim.calculate("income_tax", 2025).mean()
 
 print(f"Employment income: £{employment_income:.2f}")
 print(f"Personal allowance: £{personal_allowance:.2f}")
-print(f"Taxable income: £{taxable_income:.2f}")
+print(f"Adjusted net income: £{adjusted_net_income:.2f}")
 print(f"Income tax: £{income_tax:.2f}")
 
 # Verify the household composition was interpreted correctly
 avg_age = sim.calculate("age", 2025).mean()
-children_per_household = sim.calculate("household_count_children", 2025).mean()
+children_per_household = sim.calculate(
+    "benunit_count_children", 2025, map_to="household"
+).mean()
 print(f"Average age: {avg_age:.1f} years")
 print(f"Average children per household: {children_per_household:.1f}")
 ```
@@ -798,11 +817,13 @@ The `get_variable_dependencies` method helps you understand what variables feed 
 ```python
 from policyengine_uk import Microsimulation
 
-sim = Microsimulation()
+sim = Microsimulation(
+    dataset="hf://policyengine/policyengine-uk-data/enhanced_frs_2022_23.h5"
+)
 
 # Get direct dependencies of income tax
 deps = sim.get_variable_dependencies("income_tax")
-# Returns: ['earned_income_tax', 'savings_income_tax', 'dividend_income_tax', 'CB_HITC', ...]
+# Returns: ['income_tax_before_winter_fuel_payment_charge', 'winter_fuel_payment_charge']
 
 # Get dependencies up to 3 levels deep to see the full calculation tree
 deep_deps = sim.get_variable_dependencies("income_tax", depth=3)
@@ -1014,3 +1035,74 @@ instead supplies `council_tax_benefit` supplies an override and is rejected.
 The diagnostic identifies a computational source switch. It does not change
 the award, anchor a reform to reported cash, or establish that a cash difference
 is a policy effect.
+
+## English council tax joint liability
+
+The model can use verified person-level interests and statutory disregard facts
+when it decides who is liable for an English household's council tax. These
+facts apply before a Council Tax Reduction scheme assesses the claim.
+
+Set `council_tax_resident_interest` to the resident's first applicable class under
+[LGFA 1992 section 6(2)](https://www.legislation.gov.uk/ukpga/1992/14/section/6):
+
+| Value | Recorded fact |
+| --- | --- |
+| `FREEHOLDER` | Resident with a freehold interest |
+| `NON_INFERIOR_LEASEHOLDER` | Resident with a leasehold interest not inferior to another resident's |
+| `STATUTORY_SECURE_OR_INTRODUCTORY_TENANT` | Resident in this statutory tenancy class |
+| `CONTRACTUAL_LICENSEE` | Resident with a contractual licence |
+| `RESIDENT_ONLY` | Other resident |
+| `UNKNOWN` | Interest not established |
+
+Household tenure alone cannot identify each person's interest. The model uses
+these classes only when every resident aged 18 or over has a known class.
+Otherwise it retains its household-head, partner and rent-sharing inference.
+The existing limitation for non-resident owners remains.
+
+Set `council_tax_liability_disregard_category` from the complete applicable
+statutory qualification:
+
+- `SEVERELY_MENTALLY_IMPAIRED` means the permanent severe impairment, medical
+  certificate and prescribed qualifying conditions of
+  [Schedule 1 paragraph 2](https://www.legislation.gov.uk/ukpga/1992/14/schedule/1/paragraph/2)
+  and [SI 1992/548 article 3](https://www.legislation.gov.uk/uksi/1992/548/article/3)
+  are satisfied. A disability benefit receipt alone does not prove this.
+- `STUDENTS_ETC` means the applicable student, language-assistant, apprentice,
+  student-nurse or youth-trainee conditions in
+  [paragraph 4](https://www.legislation.gov.uk/ukpga/1992/14/schedule/1/paragraph/4)
+  and [the Order](https://www.legislation.gov.uk/uksi/1992/548/schedule/1)
+  are satisfied. The full-time course route also tests establishment, duration,
+  weeks, hours and work experience. HE/FE enrolment, a full-time flag or a
+  Universal Credit education status alone does not prove these conditions.
+- `NOT_DISREGARDED` records verified absence of those disregards.
+- `UNKNOWN` means the qualification is not established. The model imputes none
+  of these categories.
+
+A disregarded person is also left out of the count behind
+`council_tax_discount_rate`, in England, Wales and Scotland. For the statutory
+disregards with no category here, such as a resident carer, set
+`has_other_council_tax_discount_disregard` to true.
+
+Within the highest applicable interest class, the model removes disregarded
+people only when every primary member's category is known and the group contains
+both disregarded and ordinary members. All-disregarded primary groups stay
+jointly liable under section 6(3). A sole student owner therefore retains primary
+liability beside an ordinary lodger with a lower interest. A resident spouse or
+cohabiting partner can acquire liability under
+[section 9](https://www.legislation.gov.uk/ukpga/1992/14/section/9), unless that
+partner has a qualified paragraph 2 or 4 disregard. An unknown partner category
+keeps the existing inclusion assumption.
+
+Both inputs describe a constant status during the modeled year. Core carries
+earlier supplied values forward; callers update them when circumstances change.
+There is no daily proration. The source qualification and tests cover model
+years 2015 onward; this is not a new 2026 English rule. Wales, Scotland, Northern
+Ireland and UNKNOWN-country calculations retain their existing rules.
+
+These are property and statutory qualification facts, rather than overrides of
+CTR income, eligibility or an award. An explicit
+`council_tax_reduction_liable_person` input remains an authoritative final
+override: its caller must supply the liability after the statutory rules.
+Existing datasets without the new facts keep their legacy treatment; no release
+is reclassified or population effect measured here. Council tax inputs continue
+to describe the actual bill after discounts and exemptions.

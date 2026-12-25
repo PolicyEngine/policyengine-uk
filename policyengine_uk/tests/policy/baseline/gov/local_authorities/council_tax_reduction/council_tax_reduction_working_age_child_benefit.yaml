@@ -1,0 +1,181 @@
+# Councils in Great Britain leave Child Benefit out of a working-age
+# applicant's income where the applicant has no Universal Credit (#3160):
+# - England's default scheme, SI 2012/2886 Sch 8 para 66. Merton and Kingston
+#   repeat it in Sch 8 para 66 and Newham in Sch 8 para 65. Westminster bases
+#   its scheme on the default scheme. Oxford's Appendix 5 ignores it.
+# - Wales, WSI 2013/3029 Sch 9 para 66.
+# - Scotland, SSI 2021/249 reg 57(1), a closed list that does not name it.
+#
+# Child Benefit for one child is 27.05 x 52 = 1,406.60 in 2026.
+#
+# Applicable amounts are supplied from the schemes' 2026-27 weekly figures for
+# a lone parent and one child, so that the awards test the income alone:
+# Merton, Newham and Westminster 52 x (95.55 + 87.88) = 9,538.36, and Kingston
+# 52 x (90.50 + 83.24) = 9,034.48.
+
+- name: Merton leaves Child Benefit out of a working lone parent's income
+  # 12,000 of pay bears no tax or NI. The lone parent's earnings disregard is
+  # 25 x 52 = 1,300, so income is 10,700. The award is 2,000 - 20% x (10,700 -
+  # 9,538.36) = 1,767.67. Counting the 1,406.60 would give 1,486.35.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, weekly_hours: 12}
+      child: {age: 7}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_amount: 9_538.36
+    households:
+      home:
+        members: [parent, child]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+  output:
+    child_benefit: 1_406.60
+    council_tax_reduction_applicable_income: 10_700
+    council_tax_reduction: 1_767.67
+
+- name: Each modelled English council leaves Child Benefit out of a lone parent's pension income
+  # A pension of 12,000 bears no tax, so each council counts 12,000.
+  # Merton and Westminster: 2,000 - 20% x (12,000 - 9,538.36) = 1,507.67.
+  # Kingston: 2,000 - 20% x (12,000 - 9,034.48) = 1,406.90.
+  # Newham: 70% x 2,000 - 25% x (12,000 - 9,538.36) = 784.59.
+  # Oxford: 12,000 / 52 = 230.77 a week is in the 100% band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m: {age: 50, private_pension_income: 12_000}
+      mc: {age: 7}
+      k: {age: 50, private_pension_income: 12_000}
+      kc: {age: 7}
+      n: {age: 50, private_pension_income: 12_000}
+      nc: {age: 7}
+      w: {age: 50, private_pension_income: 12_000}
+      wc: {age: 7}
+      o: {age: 50, private_pension_income: 12_000}
+      oc: {age: 7}
+    benunits:
+      m: &merton_family
+        members: [m, mc]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_applicable_amount: 9_538.36
+      k:
+        <<: *merton_family
+        members: [k, kc]
+        council_tax_reduction_applicable_amount: 9_034.48
+      n:
+        <<: *merton_family
+        members: [n, nc]
+      w:
+        <<: *merton_family
+        members: [w, wc]
+      o:
+        <<: *merton_family
+        members: [o, oc]
+    households:
+      m: &merton_home
+        members: [m, mc]
+        region: LONDON
+        local_authority: MERTON
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 2_000
+        savings: 0
+      k:
+        <<: *merton_home
+        members: [k, kc]
+        local_authority: KINGSTON_UPON_THAMES
+      n:
+        <<: *merton_home
+        members: [n, nc]
+        local_authority: NEWHAM
+      w:
+        <<: *merton_home
+        members: [w, wc]
+        local_authority: WESTMINSTER
+      o:
+        <<: *merton_home
+        members: [o, oc]
+        region: SOUTH_EAST
+        local_authority: OXFORD
+  output:
+    child_benefit: [1_406.60, 1_406.60, 1_406.60, 1_406.60, 1_406.60]
+    council_tax_reduction_applicable_income: [12_000, 12_000, 12_000, 12_000, 12_000]
+    council_tax_reduction: [1_507.67, 1_406.90, 784.59, 1_507.67, 2_000]
+
+- name: Oxford takes Child Benefit out once when it chooses the income band
+  # 28,707.50 less tax of 20% x (28,707.50 - 12,570) = 3,227.50 is 25,480 a
+  # year, 490 a week: band 2, 75% of 1,800 = 1,350. Taking off a further 27.05
+  # a week would give 462.95, band 1, and the full 1,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 50, private_pension_income: 28_707.50}
+      child: {age: 7}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+        would_claim_council_tax_reduction: true
+    households:
+      home:
+        members: [parent, child]
+        region: SOUTH_EAST
+        local_authority: OXFORD
+        tenure_type: OWNED_OUTRIGHT
+        council_tax: 1_800
+        savings: 0
+  output:
+    child_benefit: 1_406.60
+    council_tax_reduction_applicable_income: 25_480
+    council_tax_reduction: 1_350
+
+- name: Scottish and Welsh councils leave Child Benefit out of a lone parent's pension income
+  # Each counts the 12,000 pension, which bears no tax. The second variable is
+  # the income these councils' working-age awards use.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      s: {age: 50, private_pension_income: 12_000}
+      sc: {age: 7}
+      c: {age: 50, private_pension_income: 12_000}
+      cc: {age: 7}
+    benunits:
+      s:
+        members: [s, sc]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+      c:
+        members: [c, cc]
+        would_claim_uc: false
+        would_claim_child_benefit: true
+    households:
+      s:
+        members: [s, sc]
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        council_tax: 2_000
+        savings: 0
+      c:
+        members: [c, cc]
+        region: WALES
+        local_authority: CARDIFF
+        council_tax: 2_000
+        savings: 0
+  output:
+    child_benefit: [1_406.60, 1_406.60]
+    council_tax_reduction_applicable_income: [12_000, 12_000]
+    council_tax_reduction_working_age_applicable_income: [12_000, 12_000]
