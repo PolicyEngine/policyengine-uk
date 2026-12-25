@@ -488,16 +488,19 @@ def test_c1_later_explicit_property_value_overrides_2026(year):
 
 
 @pytest.mark.parametrize("year", [2029, 2032])
-def test_c1_one_float32_step_below_current_price_boundary_is_not_snapped(year):
-    parameters = c1_direct_properties([1_000_000]).tax_benefit_system.parameters
-    hpi = parameters.get_child("gov.economic_assumptions.indices.obr.house_prices")
-    # This is the storage representation of each fixed published boundary,
-    # not a neighbourhood or pound-rounding allowance.
-    boundaries = np.array(
-        [2_000_000, 2_500_000, 3_500_000, 5_000_000], dtype=np.float32
+def test_c1_one_storage_step_below_current_price_boundary_is_not_snapped(year):
+    system = c1_direct_properties([1_000_000]).tax_benefit_system
+    hpi = system.parameters.get_child(
+        "gov.economic_assumptions.indices.obr.house_prices"
     )
+    # This is the storage representation of each fixed published boundary,
+    # not a neighbourhood or pound-rounding allowance. Build it in the
+    # variable's own dtype, as the formula does: rounding a float64 boundary
+    # to float32 lands above or below it depending on the index ratio.
+    dtype = np.dtype(system.variables["main_residence_value"].dtype)
+    boundaries = np.array([2_000_000, 2_500_000, 3_500_000, 5_000_000], dtype=dtype)
     boundaries = boundaries * (hpi(str(year)) / hpi("2026"))
-    below = np.nextafter(boundaries, np.float32(-np.inf))
+    below = np.nextafter(boundaries, dtype.type(-np.inf))
     assert np.all(below < boundaries)
     values = np.column_stack([below, boundaries]).ravel()
     sim = c1_direct_properties(values, observed_year=year)

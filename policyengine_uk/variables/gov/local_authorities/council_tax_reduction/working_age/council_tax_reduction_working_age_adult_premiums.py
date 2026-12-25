@@ -24,14 +24,38 @@ class council_tax_reduction_working_age_adult_premiums(Variable):
         "rate; where the household head applies alone, the conditions are her "
         "own, as in council_tax_reduction_premiums. The carer premium is paid "
         "for each qualifying applicant or partner, once where partners care "
-        "for the same person. The employment and support allowance components, and the "
-        "disability premium's exclusion for limited capability for work, are "
-        "not modelled."
+        "for the same person. "
+        "The disability premium also counts an applicant or partner whose "
+        "disability benefit stopped because of a hospital stay, unless the "
+        "applicant has limited capability for work "
+        "(council_tax_reduction_applicant_has_limited_capability_for_work) or "
+        "the family has Universal Credit. A Scottish applicant whose partner "
+        "is the patient and has no part in the Universal Credit award still "
+        "gets it. Attendance Allowance, Disability Living Allowance and "
+        "Personal Independence Payment must have been paid before the stay "
+        "stopped them "
+        "(disability_benefit_first_awarded_during_hospital_stay). From 2023-24 "
+        "Scotland's own payments need not have been. In Wales, Personal "
+        "Independence Payment that stopped counts "
+        "only where the patient is the applicant. Only a person liable for the "
+        "council tax can apply. Where is_council_tax_reduction_applicant does "
+        "not name one, the premium is due if it would be with either liable "
+        "partner as the applicant. "
+        "The hospital inputs cover the care and daily living components, not a "
+        "mobility component, lowest rate care component or armed forces "
+        "independence payment that stopped. They "
+        "do not record the rate, so they add no enhanced disability premium. "
+        "The model does not apply the exclusion for limited capability for "
+        "work to any other disability premium, and leaves out the employment "
+        "and support allowance components."
     )
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/12",
         "https://www.legislation.gov.uk/ssi/2021/249/schedule/1/paragraph/17",
+        "https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/10/2022-03-31",
+        "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/10",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/17",
     )
 

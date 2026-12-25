@@ -21,7 +21,12 @@ metadata:
   label: Postgraduate loan threshold
   unit: currency-GBP
   period: year
-  uprating: gov.economic_assumptions.indices.obr.rpi
+  # A fixed sum with no annual rise, so no uprating.
+  held_flat: The regulations fix the threshold at £21,000 and provide for no annual rise, so it stays there until they are amended.
   reference:
     - title: GOV.UK Student loan repayment thresholds
       href: https://www.gov.uk/repaying-your-student-loan/what-you-pay
+    - title: The Education (Student Loans) (Repayment) Regulations 2009, Schedule 1A, paragraph 3 (plan 3 loan)
+      href: https://www.legislation.gov.uk/uksi/2009/470/schedule/1A
+    - title: Student Loans Repayment Threshold Announcement, 12 November 2026 (£21,000 in 2027-28)
+      href: https://www.gov.uk/government/news/student-loans-repayment-threshold-announcement
