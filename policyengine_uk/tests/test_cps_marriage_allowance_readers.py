@@ -518,6 +518,10 @@ REVIEWED_READERS = {
         "income_tax_allocation.py": 1,
         "makes_marriage_allowance_election.py": 1,
         "marriage_allowance_tax_reduction.py": 1,
+        # Looks only for an entered amount, to refuse it beside a claim for
+        # Married Couple's Allowance. No tax is worked out from it, and a
+        # reform's own amount is not an entry.
+        "married_couples_allowance_from_claim.py": 1,
     },
     "allowances": {
         # Route the raw aggregate, check its provenance for comparisons,

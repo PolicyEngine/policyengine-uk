@@ -869,7 +869,9 @@ def test_income_tax_and_nics_use_the_indexed_thresholds_in_2031(system):
 
 
 def test_canonical_threshold_registration_keeps_incoming_savings_writer():
-    """The merged indexation owns ten unique paths, including annual savings."""
+    """The merged indexation owns fourteen unique paths: the ten thresholds,
+    including annual savings, and the four amounts of Blind Person's Allowance
+    and Married Couple's Allowance (test_blind_and_married_allowances.py)."""
     from policyengine_uk.parameters.gov.hmrc.create_threshold_indexation import (
         INDEXED_THRESHOLDS,
     )
@@ -885,6 +887,10 @@ def test_canonical_threshold_registration_keeps_incoming_savings_writer():
         "gov.hmrc.national_insurance.class_1.thresholds.apprentice_upper_secondary_threshold",
         "gov.hmrc.national_insurance.class_4.contribution_scale[1].threshold",
         "gov.hmrc.national_insurance.class_4.contribution_scale[2].threshold",
+        "gov.hmrc.income_tax.allowances.blind_persons_allowance.amount",
+        "gov.hmrc.income_tax.allowances.married_couples_allowance.maximum",
+        "gov.hmrc.income_tax.allowances.married_couples_allowance.minimum",
+        "gov.hmrc.income_tax.allowances.married_couples_allowance.income_limit",
     }
     assert len(INDEXED_THRESHOLDS) == len(expected)
     assert set(INDEXED_THRESHOLDS) == expected
