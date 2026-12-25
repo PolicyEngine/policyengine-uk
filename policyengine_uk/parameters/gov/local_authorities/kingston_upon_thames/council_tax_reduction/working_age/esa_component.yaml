@@ -1,7 +1,11 @@
-description: Weekly ESA components in the working-age Council Tax Reduction applicable amount in Kingston upon Thames.
+description: >-
+  Weekly ESA components in the working-age Council Tax Reduction applicable
+  amount in Kingston upon Thames. The 2025-26 and 2026-27 schemes print £29.55
+  for work-related activity and £39.20 for support. The introduction uprates
+  personal allowances and premiums without naming components. The model
+  extends that policy to components using Housing Benefit rates of £36.55
+  and £48.50 in 2025-26 and £37.95 and £50.35 in 2026-27.
 metadata:
-  # Both schemes print £29.55 and £39.20. Apply the introduction’s uprating
-  # policy to components using the corresponding Housing Benefit rates.
   label: Kingston upon Thames Council Tax Reduction ESA components
 work_related_activity:
   description: Weekly work-related activity component for a qualifying applicant or partner in Kingston upon Thames.
