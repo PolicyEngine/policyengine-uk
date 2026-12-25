@@ -102,6 +102,13 @@ PAYMENTS = [
     "statutory_maternity_pay",
     "statutory_paternity_pay",
 ]
+# What the model's lists hold for each payment: the amount received, which is the
+# one entered where there is one.
+RECEIVED = {
+    "statutory_sick_pay": "statutory_sick_pay",
+    "statutory_maternity_pay": "statutory_maternity_pay_received",
+    "statutory_paternity_pay": "statutory_paternity_pay_received",
+}
 # The model charges income tax on these, as on wages (employment_benefits).
 TAXED_AS_WAGES = [
     "statutory_sick_pay",
@@ -360,7 +367,9 @@ def test_award_never_rises_with_a_claimants_statutory_pay(population):
                 variable, LOW
             )
 
-        others = sum(change(benefit) for benefit in BENEFITS if benefit != payment)
+        others = sum(
+            change(benefit) for benefit in BENEFITS if benefit != RECEIVED[payment]
+        )
         paid = np.array([family["high"] - family["low"] for family in population])
         np.testing.assert_allclose(
             (change("household_benefits") - others)[rows],
@@ -380,7 +389,7 @@ def test_each_payment_is_household_income_and_government_spending():
     }
     for name, listed in lists.items():
         for payment in PAYMENTS:
-            assert listed.count(payment) == 1, (name, payment)
+            assert listed.count(RECEIVED[payment]) == 1, (name, payment)
 
 
 def counts_as_wages(family):

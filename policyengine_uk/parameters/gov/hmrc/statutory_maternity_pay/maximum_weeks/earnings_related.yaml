@@ -1,0 +1,9 @@
+description: Employers pay the earnings-related rate for at most this many weeks under Statutory Maternity Pay.
+values:
+  2015-04-06: 6
+metadata:
+  label: Statutory Maternity Pay weeks at the earnings-related rate
+  unit: week
+  reference:
+  - title: Social Security Contributions and Benefits Act 1992, section 166(1)(a)
+    href: https://www.legislation.gov.uk/ukpga/1992/4/section/166
