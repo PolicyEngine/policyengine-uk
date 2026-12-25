@@ -38,6 +38,7 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_BENEFIT_VARIABLES = [
     "energy_bills_rebate",
     "household_energy_payment",
     "carer_support_payment",
+    "carers_allowance_supplement",
     "scottish_carer_supplement",
     "disability_basic_income",
     "adult_disability_payment",
