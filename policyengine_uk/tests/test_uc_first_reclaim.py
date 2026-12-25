@@ -309,24 +309,6 @@ def test_core_builder_fresh_mid_month_calculation():
     _assert_july(sim, [True], [391.07], [119.82])
 
 
-@pytest.mark.parametrize("method", ["calculate", "calculate_add"])
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation.py:2480 reads July's cache key "
-        "and line 2986 subdivides sums from the first of July."
-    ),
-)
-def test_core_mid_month_calculation_after_july(method):
-    sim = _core_simulation()
-    for name in OUTPUTS:
-        sim.calculate(name, "2022-07")
-    calculate = getattr(sim, method)
-    results = [calculate(name, MID_MONTH)[0] for name in OUTPUTS]
-    assert results == [False, 0, 0]
-
-
 MIDS = pytest.mark.parametrize(
     "mid", [MID_MONTH, period(MID_MONTH)], ids=["string", "period"]
 )
@@ -344,19 +326,6 @@ def test_mid_month_get_array_cannot_return_july(mid):
         for name in names:
             with pytest.raises(ValueError, match="one calendar month"):
                 sim.get_array(name, mid)
-
-
-@MIDS
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Core 3.43.0 simulations/simulation.py:3433 reads the monthly key "
-        "from data_storage/in_memory_storage.py:207 without a formula."
-    ),
-)
-def test_core_mid_month_get_array_cannot_return_july(mid):
-    assert _core_simulation().get_array("uc_reclaim_earnings", mid) is None
 
 
 def test_core_mid_month_default_cannot_supply_july():

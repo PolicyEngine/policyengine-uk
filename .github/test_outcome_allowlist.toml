@@ -20,13 +20,13 @@
 # warning; remove it once its bug is fixed. Failures can never be accepted.
 
 [[allow]]
-nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_calculation_after_july[[]*]"
+nodeid = "policyengine_uk/tests/test_core_mid_month_reads.py::test_core_mid_month_calculation_after_july[[]*]"
 outcome = "xfailed"
 reason = 'Core 3\.43\.0 simulations/simulation\.py:2480'
 why = "Core reads July's cached result or starts the sum on 1 July before the reclaim formulas see 15 July (policyengine-core#526, #282)."
 
 [[allow]]
-nodeid = "policyengine_uk/tests/test_uc_first_reclaim.py::test_core_mid_month_get_array_cannot_return_july[[]*]"
+nodeid = "policyengine_uk/tests/test_core_mid_month_reads.py::test_core_mid_month_get_array_cannot_return_july[[]*]"
 outcome = "xfailed"
 reason = 'Core 3\.43\.0 simulations/simulation\.py:3433'
 why = "Core's get_array uses the same cache key for 1 and 15 July (policyengine-core#526, #282)."
