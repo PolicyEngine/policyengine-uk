@@ -3,6 +3,7 @@ from policyengine_uk.utils.income_tax import (
     first_extended_scottish_threshold,
     supplied_tax_input,
 )
+from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.utils.pensions import pension_contributions_relief_amount
 from policyengine_uk.utils.supplied_inputs import set_model_value
@@ -198,6 +199,11 @@ def _tax_on_other_counted_income(
     counted = {
         name: taxable[name] for name in COUNTED_TAXABLE_INCOME if name in taxable
     }
+    if "taxable_social_security_income" in counted:
+        # Neither test counts the Scottish carers' two supplements.
+        counted["taxable_social_security_income"] = counted[
+            "taxable_social_security_income"
+        ] - add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
     # The tests leave out miscellaneous receipts matched to Part 2 capital. The
     # trading allowance then comes off the receipts that are left.
     counted["taxable_miscellaneous_income"] = person(
@@ -393,7 +399,7 @@ def legacy_applicable_income_tax(
     (_tax_on_other_counted_income).
     ``counted_income_changes`` returns a scheme's changes to that income, by
     taxable income variable. Housing Benefit passes one for Part 2 capital
-    income, rent from non-dependants and the Scottish Carer Supplement.
+    income and rent from non-dependants.
     """
     person = benunit.members
     members = person("is_claimant_or_partner", period)
