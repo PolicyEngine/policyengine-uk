@@ -409,6 +409,52 @@ def first_extended_scottish_threshold(scale):
     return 1 if len(scale.thresholds) == 3 else 2
 
 
+def starting_rate_limit_used_by_relief_at_source(person, period):
+    """How much of the starting rate limit for savings relief at source hides.
+
+    The model takes a personal pension contribution off non-savings income,
+    which gives basic rate relief on it. In law the relief is given at source
+    (FA 2004 s. 192(1)) and that income stays in place: the contribution raises
+    the basic and higher rate limits (s. 192(4)) but not the starting rate limit
+    for savings (ITA 2007 s. 12(3)). So the non-savings income left after
+    allowances sits higher in law than in the model, by up to the
+    contribution, and uses up that much more of the limit. A net pay
+    contribution does come off employment income (s. 193(2)), so it counts
+    first and hides nothing. The formula sets allowances against non-savings
+    income first; a share that moves some of them to savings or dividends
+    raises both positions by the same amount.
+    """
+    relief = np.asarray(person("pension_contributions_relief", period), np.float64)
+    at_source = np.clip(person("personal_pension_contributions", period), 0, relief)
+    if not (at_source > 0).any():
+        return np.zeros(person.count)
+
+    def base(name):
+        return np.asarray(income_tax_base(person, name, period), dtype=np.float64)
+
+    loss_relief = base("trade_loss_relief_against_general_income")
+    allowances = base("allowances")
+    non_savings = np.maximum(
+        0,
+        base("net_income")
+        + loss_relief
+        - np.maximum(0, base("taxable_savings_interest_income"))
+        - np.maximum(0, base("taxable_dividend_income")),
+    )
+    # As the allocation holds pension relief on non-savings income.
+    held = np.clip(relief, 0, np.minimum(np.maximum(0, allowances), non_savings))
+    held_at_source = np.maximum(0, held - (relief - at_source))
+    left = non_savings - (loss_relief + allowances)
+    return np.maximum(0, left + held_at_source) - np.maximum(0, left)
+
+
+def starting_rate_limit(person, period, income_tax):
+    """The starting rate limit for savings, in the model's income positions."""
+    starting_rate = income_tax.rates.savings_starter_rate
+    hidden = starting_rate_limit_used_by_relief_at_source(person, period)
+    return np.maximum(0, starting_rate.allowance - hidden * starting_rate.phase_out)
+
+
 def taxable_savings_income_in_band(
     person,
     period,
@@ -440,7 +486,7 @@ def taxable_savings_income_in_band(
     starting_end = other_income + person("savings_starter_rate_income", period)
     starting_in_band = np.maximum(0, np.minimum(band_end, starting_end) - band_start)
     nil_start = np.maximum(
-        np.maximum(other_income, income_tax.rates.savings_starter_rate.allowance),
+        np.maximum(other_income, starting_rate_limit(person, period, income_tax)),
         starting_end,
     )
     nil_end = np.minimum(savings_end, nil_start + person("savings_allowance", period))

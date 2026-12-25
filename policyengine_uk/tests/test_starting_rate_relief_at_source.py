@@ -1,0 +1,164 @@
+"""Relief at source leaves the starting rate for savings alone (#3586).
+
+ITA 2007 s. 12 taxes savings at 0% in the first £5,000 of income after the
+allowance. FA 2004 s. 192 lets a saver keep back 20% of a gross personal
+pension contribution, and raises only the basic and higher rate limits. So
+for a basic rate taxpayer the contribution lowers tax by 20% of itself and no
+more. The model's income_tax includes that relief.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+WAGES, INTEREST, DIVIDENDS = (
+    "employment_income",
+    "savings_interest_income",
+    "dividend_income",
+)
+AT_SOURCE, NET_PAY = "personal_pension_contributions", "employee_pension_contributions"
+
+
+def simulate(year, households, region="LONDON", reform=None):
+    people, benunits, homes = {}, {}, {}
+    for h, members in enumerate(households):
+        names = [f"p{h}_{i}" for i in range(len(members))]
+        for name, facts in zip(names, members):
+            people[name] = {
+                "age": {year: 45},
+                **{fact: {year: value} for fact, value in facts.items()},
+            }
+        benunits[f"b{h}"] = {"members": names}
+        homes[f"h{h}"] = {"members": names, "region": {year: region}}
+    return Simulation(
+        situation=dict(people=people, benunits=benunits, households=homes),
+        reform=reform,
+    )
+
+
+def tax(year, households, **kwargs):
+    sim = simulate(year, households, **kwargs)
+    return np.asarray(sim.calculate("income_tax", year), dtype=float)
+
+
+SAVER = {WAGES: 17_570, INTEREST: 6_000}
+
+
+def test_a_contribution_does_not_give_the_starting_rate_back():
+    """Wages of £17,570 fill the £5,000 band after the £12,570 allowance: £1,000
+    of tax. £1,000 of the interest is in the savings allowance and £5,000 bears
+    20%, £1,000. Relief at source on £5,000 is £1,000, and on £2,000 £400.
+    Net pay on £5,000 does lower wages, so all the interest is free."""
+    people = [
+        SAVER,
+        {**SAVER, AT_SOURCE: 5_000},
+        {**SAVER, AT_SOURCE: 2_000},
+        {**SAVER, NET_PAY: 5_000},
+    ]
+    assert tax(2026, [[person] for person in people]) == pytest.approx(
+        [2_000, 1_000, 1_600, 0], abs=0.01
+    )
+
+
+def test_wages_below_and_part_way_into_the_band():
+    """Wages of £13,000 use £430 of the band. Interest of £12,000 has £4,570 at
+    0% and £1,000 in the allowance, and £6,430 bears 20%: with £86 on wages,
+    £1,372. A £5,000 contribution takes off £1,000. Wages of £12,000 use none:
+    £570 of allowance and £6,000 come off the interest, which leaves £5,430 at
+    20%, £1,086, less £1,000."""
+    people = [
+        {WAGES: wages, INTEREST: 12_000, AT_SOURCE: paid}
+        for wages in (13_000, 12_000)
+        for paid in (0, 5_000)
+    ]
+    assert tax(2026, [[person] for person in people]) == pytest.approx(
+        [1_372, 372, 1_086, 86], abs=0.01
+    )
+
+
+@pytest.mark.parametrize("region", ["LONDON", "WALES", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize(
+    "year, allowance", [(2015, 10_600), (2016, 11_000), (2019, 12_500), (2024, 12_570)]
+)
+def test_basic_rate_savers_get_twenty_per_cent(year, allowance, region):
+    """200 drawn savers with at most £30,000 of income: 20% off, down to nil."""
+    rng = np.random.default_rng(year)
+    wages = np.round(rng.uniform(4_000, 20_000, 200), 2)
+    interest = np.round(rng.uniform(0, 10_000, 200), 2)
+    paid = np.round(rng.uniform(0, 1, 200) * np.maximum(3_600, wages) * 0.6, 2)
+    paid[:10], interest[10:20] = 0, 0
+    left = np.maximum(0, wages - allowance)
+    savings = np.maximum(0, interest - np.maximum(0, allowance - wages))
+    nil = np.maximum(0, 5_000 - left) + (1_000 if year >= 2016 else 0)
+    law = 0.2 * (left + np.maximum(0, savings - nil))
+    model = tax(
+        year,
+        [
+            [{WAGES: float(w), INTEREST: float(i), AT_SOURCE: float(p)}]
+            for w, i, p in zip(wages, interest, paid)
+        ],
+        region=region,
+    )
+    assert model == pytest.approx(np.maximum(0, law - 0.2 * paid), abs=0.02)
+
+
+def test_scotland_keeps_the_same_limit():
+    """The starting rate limit is £5,000 for Scottish taxpayers too. Wages of
+    £17,570 with and without £5,000 of interest differ by £4,000 at 20%, the
+    interest above the £1,000 allowance. After a contribution the model reads the
+    wages left at the 19% starter rate (#3346), so setting £3,967 of the allowance
+    against interest saves 1% of that, £39.67."""
+    people = [
+        {WAGES: 17_570, INTEREST: interest, AT_SOURCE: paid}
+        for paid in (0, 5_000)
+        for interest in (0, 5_000)
+    ]
+    bills = tax(2026, [[person] for person in people], region="SCOTLAND")
+    assert np.diff(bills)[[0, 2]] == pytest.approx([800, 760.33], abs=0.01)
+
+
+def test_from_2027_interest_bears_24_per_cent():
+    """2027-28: £5,000 at 20%, £1,000, and £5,000 of interest at 24%, £1,200,
+    less £1,000."""
+    assert tax(2027, [[SAVER], [{**SAVER, AT_SOURCE: 5_000}]]) == pytest.approx(
+        [2_200, 1_200], abs=0.01
+    )
+
+
+def test_a_partners_contribution_does_not_move_a_savers_band():
+    paid = {WAGES: 20_000, AT_SOURCE: 5_000}
+    alone, with_partner = tax(2026, [[SAVER], [SAVER, paid]])[:2]
+    assert alone == with_partner == pytest.approx(2_000, abs=0.01)
+
+
+def test_dividends_still_move_the_allowance_for_the_least_tax():
+    """The search shares out the allowance with the same limit: more dividends
+    or interest never lower the bill, and a contribution never saves a basic
+    rate taxpayer more than 20% of itself."""
+    rng = np.random.default_rng(12)
+    people = [
+        {
+            WAGES: round(float(rng.uniform(5_000, 22_000)), 2),
+            INTEREST: round(float(rng.uniform(0, 9_000)), 2),
+            DIVIDENDS: round(float(rng.uniform(0, 9_000)), 2),
+        }
+        for _ in range(150)
+    ]
+    paid = [{**person, AT_SOURCE: 3_600} for person in people]
+    before = tax(2026, [[person] for person in people])
+    after = tax(2026, [[person] for person in paid])
+    assert (before - after <= 720.01).all()
+    assert (after <= before + 0.01).all()
+
+
+def test_a_reform_of_the_limit():
+    """With a £7,000 limit, £2,000 of the band is left above £17,570 of wages:
+    £3,000 of interest bears 20%, £600, with £1,000 on wages, less £1,000."""
+    reform = {
+        "gov.hmrc.income_tax.rates.savings_starter_rate.allowance": {
+            "2026-01-01.2027-12-31": 7_000
+        }
+    }
+    bills = tax(2026, [[SAVER], [{**SAVER, AT_SOURCE: 5_000}]], reform=reform)
+    assert bills == pytest.approx([1_600, 600], abs=0.01)
