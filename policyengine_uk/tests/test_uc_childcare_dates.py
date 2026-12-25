@@ -146,3 +146,15 @@ def test_higher_addition_for_a_disabled_child_in_2017_18():
     )
     paid = simulation.calculate("uc_individual_severely_disabled_child_element", 2017)
     assert paid.sum() == pytest.approx(372.30 * 12, abs=0.01)
+
+
+@pytest.mark.parametrize("year", [2015, 2016, 2022, 2025])
+def test_scottish_council_tax_reduction_deducts_the_whole_cost(year):
+    """The deduction undoes the share Universal Credit pays, 70% in 2015-16,
+    so 3,000 of costs, below every limit, are deducted in full."""
+    families = [(1, [3_000], "SCOTLAND")]
+    deduction = simulate(families, year).calculate(
+        "council_tax_reduction_working_age_childcare_deduction", year
+    )[0]
+    # Weekly charges are rounded to the penny: 57.69 x 52.
+    assert deduction == pytest.approx(2_999.88, abs=0.01)
