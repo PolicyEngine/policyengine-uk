@@ -1,0 +1,29 @@
+from policyengine_uk.model_api import *
+
+
+class extended_childcare_entitlement_meets_minimum_income(Variable):
+    value_type = bool
+    entity = Person
+    label = "Expects the minimum income for the extended childcare entitlement"
+    documentation = (
+        "Whether this person expects to earn at least the minimum income over "
+        "three months: 16 hours a week at their minimum wage (SI 2022/1134 "
+        "reg 18). Any waiver of the minimum is applied elsewhere."
+    )
+    definition_period = YEAR
+    reference = "https://www.legislation.gov.uk/uksi/2022/1134/regulation/18"
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.dfe.extended_childcare_entitlement
+
+        # Calculate eligible income by summing countable sources
+        yearly_eligible_income = add(person, period, p.income.countable_sources)
+        quarterly_income = yearly_eligible_income / 4
+
+        # Get minimum wage rate using existing variable
+        min_wage_rate = person("minimum_wage", period)
+
+        # Reg 18(1): expected income over the three-month relevant period must
+        # be equal to or greater than the minimum weekly income (16 hours at
+        # the person's minimum wage) times the number of weeks (13).
+        return quarterly_income >= min_wage_rate * p.minimum_weekly_hours * 13
