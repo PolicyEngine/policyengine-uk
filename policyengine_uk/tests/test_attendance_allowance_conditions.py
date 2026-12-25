@@ -3,7 +3,8 @@
 SSCBA 1992 s. 64(1): the person has attained pensionable age (65 or over until
 6 December 2018) and is not entitled to an allowance within s. 64(1A):
 personal independence payment, Adult Disability Payment or the care component
-of disability living allowance.
+of disability living allowance. Northern Ireland's s. 64 named only the care
+component until 2 May 2016.
 """
 
 import pytest
@@ -88,6 +89,7 @@ def test_the_age_is_65_in_2018_19_and_pensionable_age_from_2019_20():
 
 @pytest.mark.parametrize("year", sorted(RATES))
 def test_pip_and_dla_care_rule_it_out_and_dla_mobility_does_not(year):
+    """In Great Britain."""
     people = [
         higher(75, dla_sc_category="HIGHER"),
         higher(75, dla_sc_category="LOWER"),
@@ -101,6 +103,32 @@ def test_pip_and_dla_care_rule_it_out_and_dla_mobility_does_not(year):
     assert list(paid) == [False, False, True, False, False, True]
     flag = simulation.calculate("receives_higher_rate_attendance_allowance", year)
     assert list(flag) == list(paid)
+
+
+def test_northern_ireland_named_personal_independence_payment_later():
+    """£82.30 a week in 2015-16 and 2016-17, and £83.10 in 2017-18. The Act for
+    Northern Ireland added personal independence payment on 2 May 2016, after
+    the model reads 2016-17. The care component always ruled it out there."""
+    people = [higher(75, pip_dl_category="ENHANCED")] * 2
+    people += [higher(75, dla_sc_category="LOWER")] * 2
+    regions = ["NORTHERN_IRELAND", "LONDON"] * 2
+    for year, paid in ((2015, 82.30), (2016, 82.30), (2017, 0), (2026, 0)):
+        result = simulate(people, year, regions=regions).calculate(
+            "attendance_allowance", year
+        )
+        assert list(result) == pytest.approx([paid * 52, 0, 0, 0], abs=0.02)
+
+
+def test_adult_disability_payment_joins_each_nations_list_on_its_own_date():
+    """Adult Disability Payment entered for someone in Northern Ireland counts
+    from 2025-26, and in Great Britain in 2024-25 too."""
+    people = [higher(75, adult_disability_payment=1_000)] * 2
+    regions = ["NORTHERN_IRELAND", "WALES"]
+    for year, paid in ((2024, 108.55 * 52), (2025, 0)):
+        result = simulate(people, year, regions=regions).calculate(
+            "attendance_allowance", year
+        )
+        assert list(result) == pytest.approx([paid, 0], abs=0.02)
 
 
 def test_adult_disability_payment_rules_it_out_in_scotland():
@@ -192,7 +220,10 @@ def test_no_one_gets_two_awards_for_attendance(year, cases):
     ]
     simulation = simulate(people, year, regions=[case[-1] for case in cases])
     paid = simulation.calculate("attendance_allowance", year)
-    for (age, category, care, _, daily_living, _), amount in zip(cases, paid):
-        payable = age >= 68 and care == "NONE" and daily_living == "NONE"
+    for (age, category, care, _, daily_living, region), amount in zip(cases, paid):
+        # PIP isn't on Northern Ireland's list until the model's 2017-18.
+        pip_counts = region != "NORTHERN_IRELAND" or year >= 2017
+        excluded = care != "NONE" or (daily_living != "NONE" and pip_counts)
+        payable = age >= 68 and not excluded
         rate = {"NONE": 0, "HIGHER": RATES[year][0], "LOWER": RATES[year][1]}[category]
         assert amount == pytest.approx(rate * 52 * payable, abs=0.02)
