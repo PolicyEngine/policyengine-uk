@@ -15,7 +15,7 @@ Invariants:
    per-child cap.
 2. Extended childcare (SI 2022/1134 regs 11A, 13-15 and 18). A family is
    eligible if and only if it has a young child of the minimum age for the
-   year (3, 2 in 2024, nine months from 2025), under 5 and not looked after.
+   year (3, and nine months from September 2024), under 5 and not looked after.
    Each claimant or partner must also meet reg 14(3)/15(3), meaning earnings
    of at least 16 x minimum wage x 13 a quarter and adjusted net income of at
    most £100,000, or meet reg 14(4)/15(4): a specified benefit or limited
@@ -211,7 +211,7 @@ extended_family = st.tuples(
     st.lists(extended_child, min_size=0, max_size=2),
     st.sampled_from(UC_AWARDS),
 )
-YOUNG_CHILD_MINIMUM_AGE = {2023: 3, 2024: 2, 2025: 0.75, 2026: 0.75}
+YOUNG_CHILD_MINIMUM_AGE = {2023: 3, 2024: 0.75, 2025: 0.75, 2026: 0.75}
 
 
 def meets_work_and_income(adult):

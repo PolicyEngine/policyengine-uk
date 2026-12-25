@@ -1032,9 +1032,23 @@ the final award directly. Ordinary `council_tax_benefit_reported` person inputs
 remain supported; dataset loaders preserve that column name. A dataset that
 instead supplies `council_tax_benefit` supplies an override and is rejected.
 
-The diagnostic identifies a computational source switch. It does not change
-the award, anchor a reform to reported cash, or establish that a cash difference
-is a policy effect.
+The diagnostic identifies a computational source switch, not a policy effect.
+
+A reform can move a claim between a scheme the model simulates and one it does
+not. A small Universal Credit award, for example, takes a mixed-age couple in
+England out of the pension-age scheme. The gap between the simulated and the
+reported reduction is not an effect of the reform, and the model cannot work out
+what the other scheme would pay. So `council_tax_benefit` keeps the family's
+current-law reduction, within the bill after the reform. Current law is worked out
+on the inputs the simulation has at the time, so a change of pay made to measure
+a marginal rate is not taken for an effect of the reform. `reform_source` and
+`source_changed` still show the scheme the reform puts the family under. This
+needs a simulation that holds its own current law, as one built with a reform
+does. It can miss a real gain or loss, where the two schemes would pay different
+amounts, or where the reform also changes the pension-age reduction itself. A
+reform made by setting inputs, such as take-up, changes them on both sides, so
+a claim it moves still switches source. So does a claim that a labour supply
+response moves by changing pay.
 
 ## English council tax joint liability
 
@@ -1082,6 +1096,11 @@ A disregarded person is also left out of the count behind
 `council_tax_discount_rate`, in England, Wales and Scotland. For the statutory
 disregards with no category here, such as a resident carer, set
 `has_other_council_tax_discount_disregard` to true.
+
+For a student, or someone treated like one, also set
+`is_relevant_person_for_council_tax_exemption`. A home where every adult is a
+student is exempt, but `STUDENTS_ETC` alone gives only the discount, because it
+includes apprentices, student nurses and youth trainees.
 
 Within the highest applicable interest class, the model removes disregarded
 people only when every primary member's category is known and the group contains

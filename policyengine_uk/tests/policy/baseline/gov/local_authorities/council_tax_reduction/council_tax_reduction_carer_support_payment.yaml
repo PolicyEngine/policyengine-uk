@@ -340,21 +340,20 @@
     # 2,000 - 0.2 x (22,995.40 - 22,438.00)
     council_tax_reduction: 1_888.52
 
-- name: A pension-age carer whose State Pension exceeds the Carer Support Payment rate has it counted in Council Tax Reduction
+- name: A pension-age carer whose State Pension exceeds the Carer Support Payment rate has none counted in Council Tax Reduction
   # The partner's State Pension (142.31 a week) exceeds the CSP rate, so CSP
   # Regs (SSI 2023/302) reg 16(2)(b) reduces the CSP given to them to nil,
-  # and with it the supplement. Whether pension-age CTR should count CSP
-  # before or after that reduction is open: SSI 2012/319 reg 27(3) counts a
-  # benefit before any deduction other than the reg 27(5) adjustments, and
-  # reg 27(5) lists the Overlapping Benefits Regulations 1979 but not reg
-  # 16(2). Until it is decided CTR counts the 86.45 x 52 before the
-  # reduction (carer_support_payment_pre_overlap). Whoever settles it must
-  # update this case; it fails if CTR income silently drops the CSP. The
+  # and with it the supplement. Pension-age CTR counts the CSP given, which
+  # is nil. This is a reading: SSI 2012/319 reg 27(3) counts a benefit before
+  # any deduction other than the reg 27(5) adjustments, and reg 27(5) lists
+  # the Overlapping Benefits Regulations 1979 but not reg 16(2). Reg 16(2)
+  # sets the amount the carer "is to be given" (Social Security (Scotland)
+  # Act 2018 s. 28(2)(b)), so we find no deduction from a payment to add back.
+  # The case fails if CTR counts the CSP before the reduction. The carer
+  # premium stays: Sch 1 para 10(1) asks whether the carer is entitled. The
   # couple is unmarried, so no marriage allowance links the claimant's tax to
-  # the partner's income. The partner's taxable income is 7,400, below the
-  # personal allowance, and would stay below it (7,400 + 4,495.40 + 608.40 =
-  # 12,503.80) if the CSP were paid, so the tax does not depend on the
-  # choice. Guarantee Credit is nil either way.
+  # the partner's income. The partner's income of 7,400 is below the personal
+  # allowance.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -385,14 +384,88 @@
     # (15,000 - 12,570) x 19%, all in the Scottish starter band.
     income_tax: [461.70, 0]
     # Income is above the minimum guarantee of (363.25 + 48.15) x 52 =
-    # 21,392.80 with or without the CSP: 15,000 + 7,400 - 461.70 = 21,938.30.
+    # 21,392.80: 15,000 + 7,400 - 461.70 = 21,938.30.
     guarantee_credit: 0
-    # 15,000 + 7,400 + 86.45 x 52 - 461.70. Leaving the CSP out would give
-    # 21,938.30, below the applicable amount, and a full award of 2,000.
-    council_tax_reduction_applicable_income: 15_000 + 7_400 + 86.45 * 52 - 461.70
+    # The two State Pensions less the tax. Counting the CSP before the
+    # reduction would give 26,433.70 and an award of
+    # 2,000 - 0.2 x (26,433.70 - 22,438.00) = 1,200.86.
+    council_tax_reduction_applicable_income: 15_000 + 7_400 - 461.70
     council_tax_reduction_applicable_amount: (383.35 + 48.15) * 52
-    # 2,000 - 0.2 x (26,433.70 - 22,438.00)
-    council_tax_reduction: 1_200.86
+    # The applicable amount of 22,438.00 exceeds the income, so the award is
+    # the whole bill.
+    council_tax_reduction: 2_000
+
+- name: A pension-age carer whose State Pension reduces Carer Support Payment has the rest counted in Council Tax Reduction
+  # A new State Pension on 11 qualifying years: 241.30 x 11 / 35 = 75.84 a
+  # week, 3,943.68 a year. CSP Regs reg 16(2)(a) leaves 86.45 - 75.84 = 10.61
+  # a week of CSP, 551.72 a year. The pension and the CSP together come to
+  # 86.45 a week, so the award equals that of the carer with no State Pension
+  # above. Reg 14A pays the whole supplement with any CSP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 70
+        state_pension: 3_943.68
+        private_pension_income: 14_000
+        care_hours: 35
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        country: SCOTLAND
+        region: SCOTLAND
+        council_tax: 2_000
+        savings: 0
+  output:
+    carer_support_payment: 10.61 * 52
+    scottish_carer_supplement: 11.70 * 52
+    # The tax on the counted 14,000 + 3,943.68 + 551.72 = 18,495.40, less the
+    # 12,570 personal allowance: 3,967 x 19% + 1,958.40 x 20%.
+    council_tax_reduction_tax_deduction: 1_145.41
+    # 18,495.40 - 1,145.41. Counting the CSP before the reduction would add
+    # 3,943.68, giving 21,293.67 and an award of 904.43.
+    council_tax_reduction_applicable_income: 17_349.99
+    council_tax_reduction_applicable_amount: (256 + 48.15) * 52
+    # Income is above the minimum guarantee of (238 + 48.15) x 52 = 14,879.80.
+    guarantee_credit: 0
+    # 2,000 - 0.2 x (17,349.99 - 15,815.80)
+    council_tax_reduction: 1_693.16
+
+- name: An English pension-age carer whose State Pension reduces Carer's Allowance has the rest counted in Council Tax Reduction
+  # The same State Pension reduces Carer's Allowance by the same amount (SI
+  # 1979/597 reg 4), and SI 2012/2885 Sch 1 para 16(4)(a) counts what is left.
+  # Aged 72, as in the English case below, whose award this equals.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      carer:
+        age: 72
+        state_pension: 3_943.68
+        private_pension_income: 14_000
+        care_hours: 35
+    benunits:
+      benunit:
+        members: [carer]
+    households:
+      household:
+        members: [carer]
+        country: ENGLAND
+        region: NORTH_WEST
+        council_tax: 2_000
+        savings: 0
+  output:
+    carers_allowance: 10.61 * 52
+    carer_support_payment: 0
+    # (14,000 + 3,943.68 + 551.72 - 12,570) x 20% = 1,185.08 of tax.
+    council_tax_reduction_applicable_income: 18_495.40 - 1_185.08
+    council_tax_reduction_applicable_amount: (256 + 48.15) * 52
+    # 2,000 - 0.2 x (17,310.32 - 15,815.80)
+    council_tax_reduction: 1_701.10
 
 - name: A pension-age couple below the applicable amount keeps full Council Tax Reduction
   period: 2026
