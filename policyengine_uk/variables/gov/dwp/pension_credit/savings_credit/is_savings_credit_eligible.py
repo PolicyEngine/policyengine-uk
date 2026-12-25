@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.dates import MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
 
 
 class is_savings_credit_eligible(Variable):
@@ -6,17 +7,37 @@ class is_savings_credit_eligible(Variable):
     entity = BenUnit
     definition_period = YEAR
     value_type = bool
-    reference = "https://www.legislation.gov.uk/ukpga/2002/16/section/3"
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/2002/16/section/3",
+        "https://www.legislation.gov.uk/ukpga/2002/16/section/3ZA",
+        "https://www.legislation.gov.uk/uksi/2002/1792/regulation/7A",
+    )
 
     def formula(benunit, period, parameters):
-        # The claimant or partner must have reached SPA before the cutoff year.
-        has_pre_cutoff_spa_member = benunit.any(
-            benunit.members("is_claimant_or_partner", period)
-            & benunit.members("meets_savings_credit_age_requirement", period)
-        )
+        member = benunit.members("is_claimant_or_partner", period)
+        meets_age = benunit.members("meets_savings_credit_age_requirement", period)
+        qualifies = benunit.any(member & meets_age)
         income = benunit("savings_credit_income", period)
         sc = parameters(period).gov.dwp.pension_credit.savings_credit
         relation_type = benunit("relation_type", period)
         threshold = sc.threshold[relation_type] * WEEKS_IN_YEAR
         meets_income_threshold = income > threshold
-        return has_pre_cutoff_spa_member & meets_income_threshold
+        eligible = qualifies & meets_income_threshold
+        if period.start.year < 2016:
+            return eligible
+
+        # Section 3ZA tests pensionable age alone. A partner could have
+        # reached it before the cutoff but still be under 65 in 2016-17.
+        months_from_cutoff = (
+            12 * (period.start.year - sc.cutoff_year)
+            + MONTHS_FROM_TAX_YEAR_START_TO_MID_YEAR
+        )
+        reached_later = (
+            benunit.members("months_since_state_pension_age", period)
+            <= months_from_cutoff
+        )
+        has_later_member = benunit.any(member & ~meets_age & reached_later)
+        protected = benunit(
+            "has_continuous_savings_credit_award_since_before_april_2016", period
+        )
+        return eligible & (~has_later_member | protected)
