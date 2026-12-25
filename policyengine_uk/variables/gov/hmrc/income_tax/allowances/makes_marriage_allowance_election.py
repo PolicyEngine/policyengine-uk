@@ -1,4 +1,3 @@
-from contextlib import contextmanager
 from typing import NamedTuple, Optional
 
 from policyengine_uk.model_api import *
@@ -10,8 +9,16 @@ from policyengine_uk.utils.income_tax import (
     cps_full_transfer_mask,
     cps_income_split_choice,
     statutory_marriage_allowance_value,
+    supplied_tax_input,
 )
-from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    redefines,
+    set_model_value,
+)
+from policyengine_uk.variables.gov.hmrc.income_tax.allowances.marriage_allowance_if_income_conditions_met import (
+    marriage_allowance_if_income_conditions_met,
+)
 
 # The election is weighed on income tax before the winter fuel payment charge.
 # The charge is Step 7 tax on a person whose own total income (ITA 2007 s.23
@@ -63,7 +70,7 @@ class Case(NamedTuple):
     # What each person gives up of their personal allowance (s. 55B(6)).
     relinquished: np.ndarray
     # The transfer proposed to each person, or None where the case proposes
-    # none and they receive what the simulation's own formula or input gives.
+    # none and they receive what the simulation gives them with no election.
     receivable: Optional[np.ndarray] = None
 
 
@@ -77,8 +84,8 @@ def tax_positions(homes, period, cases, held):
 
     Where ``homes`` holds the households once for each case, each case is
     set on a copy of its own and one calculation gives them all. Where it
-    holds them once (a subset could not be made), the cases are calculated
-    one after another.
+    holds them once (see ``copies_for``, or a subset could not be made), the
+    cases are calculated one after another.
     """
     if homes.copies == len(cases):
         return calculate_cases(homes, "marriage_allowance_cases", period, cases, held)
@@ -111,7 +118,11 @@ def calculate_cases(homes, name, period, cases, held):
     """
     relinquished = homes.take_each([case.relinquished for case in cases.values()])
     held = {variable: homes.take(value) for variable, value in held.items()}
-    with dropped_branch(homes.simulation, name) as branch:
+    simulation = homes.simulation
+    while name in simulation.branches or name == simulation.branch_name:
+        name += "_"
+    branch = simulation.get_branch(name)
+    try:
         # A supplied tax is authoritative in the real simulation, but these
         # private counterfactuals must compare formula tax at each allowance
         # cut. Deletion only changes the branch's private storage.
@@ -127,16 +138,24 @@ def calculate_cases(homes, name, period, cases, held):
             np.zeros(len(relinquished), dtype=bool),
         )
         branch.set_input("marriage_allowance_relinquished", period, relinquished)
+        if any(case.receivable is not None for case in cases.values()):
+            # One input holds every copy's receipts. Without an election or a
+            # proposal, a person receives nothing (see ``copies_for``).
+            receivable = [
+                np.zeros_like(case.relinquished)
+                if case.receivable is None
+                else case.receivable
+                for case in cases.values()
+            ]
+            branch.set_input(RECEIPT, period, homes.take_each(receivable))
         hold(branch, period, held)
-        receivable = proposed_receipts(branch, homes, period, cases)
-        if receivable is not None:
-            branch.set_input(RECEIPT, period, receivable)
-            # Setting it can drop held values too.
-            hold(branch, period, held)
+        population = branch.populations["person"]
         outputs = {
-            variable: person_values(branch, variable, period)
-            for variable in BRANCH_OUTPUTS
+            variable: population(variable, period) for variable in BRANCH_OUTPUTS
         }
+    finally:
+        del simulation.branches[name]
+        release(branch)
     return {
         case_name: {
             variable: homes.expand(values, copy) for variable, values in outputs.items()
@@ -145,42 +164,23 @@ def calculate_cases(homes, name, period, cases, held):
     }
 
 
-def proposed_receipts(branch, homes, period, cases):
-    """What each person of ``branch`` would receive, or None where none of
-    ``cases`` proposes a transfer.
+def copies_for(cases, person, period):
+    """How many copies of the couples' households to weigh ``cases`` on.
 
-    One input holds the receipts of every copy, so the people of a case that
-    proposes none need theirs too: the amount the branch gives them without a
-    proposal, which is nil under current law, or a supplied amount.
-    policyengine-core keeps no result that read a branch whose inputs changed
-    afterwards. So that amount is read in a branch of its own: read in
-    ``branch``, before the receipts are set there, it would leave the couple's
-    choice to be made again each time something reads it.
+    One for each case, so that one calculation gives them all. A case that
+    proposes no transfer then has its receipts fixed at nil, which is what the
+    model's own formula gives with no election. Where a reform redefines the
+    receipt, or an input supplies it, those cases need the simulation's own
+    amount, and a counterfactual made from their branch (one with earnings set
+    to nil, say) has to work it out again. An input would fix it, so the cases
+    are then weighed one after another, on households held once.
     """
-    proposals = [case.receivable for case in cases.values()]
-    if all(proposal is None for proposal in proposals):
-        return None
-    if all(proposal is not None for proposal in proposals):
-        return homes.take_each(proposals)
-    with dropped_branch(branch, "marriage_allowance_receipts") as unproposed:
-        receipts = copy_of(person_values(unproposed, RECEIPT, period))
-    for copy, proposal in enumerate(proposals):
-        if proposal is not None:
-            homes.set_copy(receipts, copy, proposal)
-    return receipts
-
-
-@contextmanager
-def dropped_branch(simulation, name):
-    """A branch of ``simulation``, dropped when the block ends."""
-    while name in simulation.branches or name == simulation.branch_name:
-        name += "_"
-    branch = simulation.get_branch(name)
-    try:
-        yield branch
-    finally:
-        del simulation.branches[name]
-        release(branch)
+    if (
+        redefines(person, marriage_allowance_if_income_conditions_met, period)
+        or supplied_tax_input(person, RECEIPT, period) is not None
+    ):
+        return 1
+    return len(cases)
 
 
 # Choices settled with the election: the property allowance route is weighed
@@ -248,11 +248,6 @@ def fix_choices(branch, period, held):
     for variable, value in held.items():
         if variable in SETTLED_WITH_ELECTION:
             set_model_value(branch, variable, period, copy_of(value))
-
-
-def person_values(branch, variable, period):
-    """``variable`` for each person of ``branch``, calculated if need be."""
-    return branch.populations["person"](variable, period)
 
 
 def copy_of(value):
@@ -452,7 +447,10 @@ class makes_marriage_allowance_election(Variable):
             ),
         }
         with household_subset(
-            simulation, "electing_households", compare, copies=len(cases)
+            simulation,
+            "electing_households",
+            compare,
+            copies=copies_for(cases, person, period),
         ) as homes:
             positions = tax_positions(homes, period, cases, held)
         without, relinquishing, receiving = positions.values()

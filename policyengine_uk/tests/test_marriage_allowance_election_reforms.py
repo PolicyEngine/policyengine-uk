@@ -37,8 +37,8 @@ From the review at 2253efb286:
 From the three cases being worked out together, each on its own copy of the
 couples' households:
 
-6. A receipt the reform gives a spouse with no election. The cases that
-   propose no receipt must still count it.
+6. A receipt the reform gives a spouse with no election, or one supplied as an
+   input. The cases that propose no receipt must still count it.
 7. That receipt, and a charge on what is left of it in a counterfactual with
    earnings set to nil. The cases that propose no receipt must let such a
    counterfactual work it out again, not fix it.
@@ -47,7 +47,7 @@ couples' households:
    each other.
 
 Each choice works income tax out once (test_one_choice_makes_one_tax_calculation),
-except where the reform redefines the receipt, as 6 and 7 do.
+except where the receipt is redefined or supplied, as in 6 and 7.
 
 Known limits, expected to fail:
 
@@ -365,6 +365,11 @@ YOUNGER = adults([40, 38])
 # Giving up £1,260 costs the second spouse £200. It saves the first £252, but
 # £152 beside the receipt ReceiptWithoutAnElection gives them anyway.
 NEARLY_SAVING = adults([40, 38], incomes=(30_000.0, 12_310.0))
+# The same £500 supplied, which leaves an election nothing to save.
+SUPPLIED_RECEIPT = [
+    {**NEARLY_SAVING[0], "marriage_allowance_if_income_conditions_met": 500.0},
+    NEARLY_SAVING[1],
+]
 # Giving up £1,260 costs the second spouse £50 and saves the first £152 beside
 # the same receipt. The 10% charge on what they receive adds £126, so it does
 # not save the couple anything.
@@ -471,6 +476,7 @@ CASES = {
         automatic,
         True,
     ),
+    "supplied receipt": (None, SUPPLIED_RECEIPT, automatic, True),
     "charge on a receipt without earnings": (
         ChargeOnAReceiptWithoutEarnings,
         SAVING_LESS_THAN_THE_CHARGE,

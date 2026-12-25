@@ -77,10 +77,8 @@ PROPERTY_SETTINGS = settings(
 )
 YEARS = [2026, 2027]
 ELECTION = "makes_marriage_allowance_election"
-# The branches one choice makes: the first weighs the three cases, and the
-# second, made from it, gives the receipts of the cases that propose none.
+# The branch in which one choice weighs its three cases.
 CASES_BRANCH = "marriage_allowance_cases"
-ELECTION_BRANCHES = [CASES_BRANCH, "marriage_allowance_receipts"]
 OUTPUTS = [
     ELECTION,
     "marriage_allowance_tax_reduction",
@@ -399,7 +397,7 @@ def test_election_branches_keep_other_benefit_units_and_years(monkeypatch):
         False,
         False,
     ]
-    assert checked == ELECTION_BRANCHES
+    assert checked == [CASES_BRANCH]
 
 
 @PROPERTY_SETTINGS
@@ -481,7 +479,7 @@ def test_the_election_releases_its_branches(monkeypatch):
     assert simulation.calculate(ELECTION, year).any()
     assert [branch.branch_name for branch in made] == [
         "electing_households",
-        *ELECTION_BRANCHES,
+        CASES_BRANCH,
     ]
     for branch in made:
         assert not any(p._holders for p in branch.populations.values())

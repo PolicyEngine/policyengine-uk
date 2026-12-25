@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import whole_population_value
 
 
 class household_wealth_decile(Variable):
@@ -17,6 +18,11 @@ class household_wealth_decile(Variable):
     value_type = int
 
     def formula(household, period, parameters):
+        # A branch holding only some households (utils.household_subset)
+        # keeps each household's place in the whole population.
+        whole = whole_population_value(household, "household_wealth_decile", period)
+        if whole is not None:
+            return whole
         wealth = household("total_wealth", period)
         count_people = household("household_count_people", period)
         household_weight = household("household_weight", period)

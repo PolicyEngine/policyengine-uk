@@ -33,8 +33,11 @@ from policyengine_core.simulations.simulation import _CurrentLawSource
 # household_income_decile, say) is not listed: the tests follow what a subset
 # actually works out, so they cover it. A household subset takes the whole
 # population's value of those in TAKEN_FROM_WHOLE_POPULATION
-# (whole_population_value). None of the others feeds income tax or any
-# benefit, so the property allowance election never works them out.
+# (whole_population_value). Current law reads the wealth decile and the
+# shareholdings in no tax or benefit, but a reform could, and neither depends
+# on tax. Copies of a household would otherwise be ranked against each other,
+# or share out one household's holding. None of the others feeds income tax or
+# any benefit, so the elections never work them out.
 #
 # Tests in test_household_subset.py keep it so. One fails if a formula reads
 # a population weight, ranks, takes a median, spreads records or walks up to
@@ -67,7 +70,13 @@ WHOLE_POPULATION_VARIABLES = frozenset(
 )
 # Those a household subset takes from the whole population.
 TAKEN_FROM_WHOLE_POPULATION = frozenset(
-    {"employment_income_behavioral_response", "months_since_last_birthday"}
+    {
+        "consumption_shareholding",
+        "employment_income_behavioral_response",
+        "household_wealth_decile",
+        "months_since_last_birthday",
+        "shareholding",
+    }
 )
 
 # The attribute of a household subset (and of each branch made from it, which
@@ -81,7 +90,8 @@ class HouseholdSubset:
     people are in it.
 
     ``simulation`` is the branch holding the households, or the simulation
-    itself where it already holds no others or a subset cannot be made.
+    itself where it already holds each once and no others, or where a subset
+    cannot be made.
     ``person`` holds the positions of the branch's people in the simulation,
     those of each copy after those of the one before, or None where
     ``simulation`` is the simulation itself. ``copies`` is how many times the
@@ -117,15 +127,13 @@ class HouseholdSubset:
             )
         if self.person is None:
             return values[0]
-        return np.concatenate(
-            [own[self.person[self.members(copy)]] for copy, own in enumerate(values)]
-        )
-
-    def set_copy(self, values: np.ndarray, copy: int, own: np.ndarray) -> None:
-        """Replace one copy's values among those of the subset's people with
-        theirs from ``own``, an array over everyone."""
-        members = self.members(copy)
-        values[members] = own if self.person is None else own[self.person[members]]
+        each_copy = [
+            own[self.person[self.members(copy)]] for copy, own in enumerate(values)
+        ]
+        # NumPy's concatenate drops a masked array's mask.
+        if any(np.ma.isMaskedArray(own) for own in each_copy):
+            return np.ma.concatenate(each_copy)
+        return np.concatenate(each_copy)
 
     def expand(self, values: np.ndarray, copy: int = 0) -> np.ndarray:
         """An array over everyone from one copy's values among those of the

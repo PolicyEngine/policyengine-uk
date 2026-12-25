@@ -186,7 +186,9 @@ def effective_income_tax_allowances(person, period, *, split=False):
             # only the donor would increase the couple's total allowances.
             shortfall = covered & (transfer < 0) & (available < -transfer)
             if shortfall.any():
-                count = np.count_nonzero(shortfall)
+                # The Marriage Allowance election weighs copies of each
+                # household, which keep its people's identifiers.
+                count = len(np.unique(np.asarray(person.ids)[shortfall]))
                 rows = "row" if count == 1 else "rows"
                 raise ValueError(
                     "The CPS transfer exceeds the donor's supplied allowances "
