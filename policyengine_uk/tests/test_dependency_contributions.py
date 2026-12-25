@@ -3731,6 +3731,42 @@ def test_temporary_write(write):
         calculate_with_dependency_zeroed(sim, "temporary", "core_leaf", 2026)
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_mutable_definition(fail):
+    class bundle(CoreVariable):
+        label = "Bundle"
+        value_type = float
+        entity = CORE_PERSON
+        definition_period = YEAR
+        adds = ["core_leaf"]
+
+    class mutate(CoreVariable):
+        label = "Mutate"
+        value_type = float
+        entity = CORE_PERSON
+        definition_period = YEAR
+
+        def formula(person, period):
+            leaf = person("core_leaf", period)
+            if not leaf.any():
+                person.simulation.tax_benefit_system.variables["bundle"].adds.append(
+                    "core_kept"
+                )
+                if fail:
+                    raise ValueError("refused")
+            return leaf + 1
+
+    sim = core_toy_simulation(core_leaf, core_kept, bundle, mutate)
+    assert sim.calculate("mutate", 2026) == 11
+    if fail:
+        with pytest.raises(ValueError, match="refused"):
+            calculate_with_dependency_zeroed(sim, "mutate", "core_leaf", 2026)
+    else:
+        assert calculate_with_dependency_zeroed(sim, "mutate", "core_leaf", 2026) == 1
+    assert sim.calculate("bundle", 2026) == 10
+    assert sim.tax_benefit_system.variables["bundle"].adds == ["core_leaf"]
+
+
 def core_asking_at_zero(store):
     # A formula that stores 10 for core_kept on a branch it removes, and asks
     # only when core_leaf is zero whether the 10 was supplied or stored.

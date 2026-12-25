@@ -421,7 +421,12 @@ def branch_without(sim, variable_name, period, trace=False):
     branch_name = unused_branch_name(sim)
     branch = sim.get_branch(branch_name, clone_system=True)
     try:
-        # Setting trace gives the branch a new tracer, whichever the value.
+        # Core's Variable.clone shares the lists used by additive formulas.
+        for variable_copy in branch.tax_benefit_system.variables.values():
+            if isinstance(variable_copy.adds, list):
+                variable_copy.adds = variable_copy.adds.copy()
+            if isinstance(variable_copy.subtracts, list):
+                variable_copy.subtracts = variable_copy.subtracts.copy()
         branch.trace = trace
         copy_model_values(sim, branch)
         branch.__dict__.pop("_state_pension_split_decisions", None)
@@ -846,12 +851,10 @@ def calculate_with_dependency_zeroed(
     variable_name read directly, and unchanged a run of variable_name with
     nothing zero (by default run_unchanged's).
 
-    Runs on a new branch of sim, with a trace of its own, which it removes from
-    sim.branches before returning: what the branch stores or deletes stays in
-    the branch, so sim stays as it was. The branch has a tax-benefit system of
-    its own, so a formula that takes values from the nearest ancestor with the
-    same system (response_source in utils/labour_supply_responses.py) takes
-    them from the branch, not from sim.
+    The temporary branch has its own trace, model records and cloned system.
+    response_source therefore stops at this branch. The clone copies adds
+    and subtracts lists but can still share nested metadata. Formulas must
+    not mutate system definitions.
 
     The function stores the zeros, and a value read the branch does not hold,
     as inputs straight into the branch's holders. Simulation.set_input would
