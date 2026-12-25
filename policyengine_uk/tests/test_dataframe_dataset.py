@@ -1550,6 +1550,14 @@ def test_a_reloaded_simulation_reads_the_same_identifiers_in_each_year_given_inp
 
     for year in sorted(input_years):
         for variable in identifier_readers:
+            if variable == "household_wealth_decile" and not np.any(
+                population.values["household_weight"]
+            ):
+                # Its ranking needs some weight, so both simulations refuse.
+                for built in (simulation, reloaded):
+                    with pytest.raises(ZeroDivisionError, match="zero total weight"):
+                        built.calculate(variable, year)
+                continue
             np.testing.assert_array_equal(
                 reloaded.calculate(variable, year),
                 simulation.calculate(variable, year),
