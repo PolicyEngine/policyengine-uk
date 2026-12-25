@@ -1,4 +1,4 @@
-description: The Department for Work and Pensions adds this amount to the nil Universal Credit threshold when calculating surplus earnings on a new claim.
+description: The Department for Work and Pensions adds this amount to the nil Universal Credit threshold when calculating surplus earnings on a new claim in Great Britain. The regulations set £300 but replace it with £2,500 for a temporary period, which the Secretary of State has extended to 31 March 2027. The 2026 Budget said it would be extended for one more year.
 values:
   2018-04-11: 2_500
 metadata:
@@ -15,3 +15,9 @@ metadata:
       href: https://data.parliament.uk/DepositedPapers/Files/DEP2022-0217/Signed_Determination_De_Minimis.pdf
     - title: Ministerial determinations extending the temporary period through 31 March 2025
       href: https://www.gov.uk/government/publications/welfare-reform-act-2012-ministerial-determinations/ministerial-determinations-relating-to-universal-credit
+    - title: Secretary of State's determination of 26 February 2025 extending the temporary period through 31 March 2026
+      href: https://www.gov.uk/government/publications/secretary-of-state-determination-under-regulation-5-of-the-universal-credit-surpluses-and-self-employed-losses-digital-service-amendment-regulatio
+    - title: Secretary of State's determination of 20 January 2026 extending the temporary period through 31 March 2027
+      href: https://www.gov.uk/government/publications/secretary-of-state-determination-under-regulation-5-of-the-universal-credit-surpluses-and-self-employed-losses-digital-service-amendment-regulatio--2
+    - title: Budget 2026, which says the government will keep the threshold at £2,500 until the end of March 2028
+      href: https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carer_support_payment import award_barred_by_education
 from policyengine_uk.utils.couple_carer_award import unlimited_carer_benefit_entitlement
 
 
@@ -30,7 +31,12 @@ class partners_care_for_same_severely_disabled_person(Variable):
         "people cared for, while caring hours cannot show who is cared for, "
         "so the default doesn't read as an award the entitlement of someone "
         "who cares the qualifying hours for a severely disabled person and "
-        "would claim. "
+        "would claim. The education bar on Carer Support Payment "
+        "(is_barred_from_carer_support_payment_by_education) never changes the "
+        "default, because the bar says nothing about who is cared for. So a "
+        "reported award still counts where only that bar ends the "
+        "entitlement, and does not where earnings, age, another condition or a "
+        "supplied input ends it. "
         "With more than two members supplied as claimant or partner, "
         "two awards make the default false for all of them. The model's "
         "Carer's Allowance and Carer Support Payment candidate amounts follow "
@@ -49,7 +55,14 @@ class partners_care_for_same_severely_disabled_person(Variable):
 
     def formula(benunit, period, parameters):
         claimant_or_partner = benunit.members("is_claimant_or_partner", period)
-        entitled = unlimited_carer_benefit_entitlement(benunit.members, period)
+        # SSI 2023/302 reg 13 ends entitlement for some people under 20 in
+        # education or training. It doesn't change who they care for, so this
+        # test reads the entitlement they would have without it.
+        entitled = unlimited_carer_benefit_entitlement(
+            benunit.members,
+            period,
+            award_barred_by_education(benunit.members, period, parameters),
+        )
         reported_award = benunit.members("carers_allowance_reported", period) > 0
         # The model makes someone entitled to a carer benefit only on a
         # reported award or the qualifying hours of care for a severely
