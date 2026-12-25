@@ -104,3 +104,15 @@ def test_calculated_exemption(age, award):
     sim.set_input("is_household_head", 2026, [True, False])
     assert sim.calculate(award, 2026)[1] > 0
     assert addition(sim)[0] == pytest.approx(150)
+
+
+def test_fractional_cost_without_non_dependants():
+    sim = home({"age": 45, "pays_rent_to_householder": True})
+    sim.set_input("pension_credit_eligible_housing_costs", 2026, [7801, 0])
+    assert addition(sim)[0] == pytest.approx(150.02)
+
+
+def test_fractional_weekly_cost():
+    sim = home({"age": 45})
+    sim.set_input("pension_credit_eligible_housing_costs", 2026, [7801, 0])
+    assert addition(sim)[0] == pytest.approx(150.02 - 20.40)

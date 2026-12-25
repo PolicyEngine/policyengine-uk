@@ -34,6 +34,8 @@ class housing_costs_minimum_guarantee_addition(Variable):
         costs = max_(0, benunit("pension_credit_eligible_housing_costs", period))
         if not costs.any():
             return costs
+        weekly_cost_pence = np.ceil(exact_pence(costs) / WEEKS_IN_YEAR)
+        rounded_costs = weekly_cost_pence * WEEKS_IN_YEAR / 100
         person = benunit.members
         partners = person("is_claimant_or_partner", period)
         other_family = ~benunit.project(costs > 0)
@@ -43,7 +45,7 @@ class housing_costs_minimum_guarantee_addition(Variable):
             & ~commercial_payer_to_householder(person, period)
         )
         if not non_dep.any():
-            return costs
+            return rounded_costs
 
         # Paragraph 14(6), (7)(dd). Do not read calculated HB or Pension
         # Credit here, as both awards depend on this guarantee.
@@ -74,7 +76,7 @@ class housing_costs_minimum_guarantee_addition(Variable):
         share = exact_pence(costs)
         total = household_total_over_families(benunit, share, costs > 0)
         deduction = _sum_of_rounded_shares(benunit, [(amounts, share, max_(total, 1))])
-        return where(exempt, costs, max_(0, costs - deduction))
+        return where(exempt, rounded_costs, max_(0, rounded_costs - deduction))
 
 
 def _deductions(benunit, period, partners, scale):
