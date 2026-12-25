@@ -43,6 +43,7 @@ class hbai_benefits(Variable):
         "statutory_paternity_pay",
         "ssmg",
         "cost_of_living_support_payment",
+        "northern_ireland_energy_payment",
         "winter_fuel_allowance",
         "pawhp",
         "tax_free_childcare",
