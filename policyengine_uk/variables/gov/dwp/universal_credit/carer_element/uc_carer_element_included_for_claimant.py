@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entered_pay import entered_employment_income
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.single_precision import whole_pence
 from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
@@ -32,11 +34,24 @@ class uc_carer_element_included_for_claimant(Variable):
         "(`partners_care_for_same_severely_disabled_person`); then only one "
         "is included, which they elect or the Secretary of State decides, "
         "and the model takes the elder. Between two of the same age, here and "
-        "for the LCWRA element, it takes the one who earns less, then the "
-        "one who works fewer hours, then the head of the family."
+        "for the LCWRA element, it takes one who earns too little for "
+        "extended childcare before one who earns enough, then the one who "
+        "earns less, then the one who works fewer hours, then the head of "
+        "the family. One person only can have Carer's Allowance or Carer "
+        "Support Payment and this element for the same severely disabled "
+        "person (SSCBA 1992 s. 70(7) and (7A); reg. 29(1), (5) and (6)), so "
+        "a partner entitled to either comes before all of that. Where that "
+        "partner reports the allowance but cannot hold the element, because "
+        "the LCWRA element is included for them, nobody does. Where the "
+        "model chose who has the allowance, the couple could as well have "
+        "elected the other, so the other holds the element."
     )
     definition_period = YEAR
     reference = [
+        dict(
+            title="Social Security Contributions and Benefits Act 1992 s. 70(7) and (7A)",
+            href="https://www.legislation.gov.uk/ukpga/1992/4/section/70",
+        ),
         dict(
             title="Welfare Reform Act 2012 s. 12(2)(c)",
             href="https://www.legislation.gov.uk/ukpga/2012/5/section/12",
@@ -62,13 +77,21 @@ class uc_carer_element_included_for_claimant(Variable):
         # to have a benefit such as this element, whatever their hours. They
         # are those before any behavioural response or marginal rise in pay,
         # neither of which may move the element.
+        earnings = entered_employment_income(person, period) + person(
+            "self_employment_income", period
+        )
+        # The least each must earn depends on their own minimum wage, which is
+        # lower for an apprentice.
+        childcare = parameters(period).gov.dfe.extended_childcare_entitlement
+        enough = (
+            person("minimum_wage", period)
+            * childcare.minimum_weekly_hours
+            * WEEKS_IN_YEAR
+        )
         elder_then_less_work = (
             -person("age", period),
-            add(
-                person,
-                period,
-                ["employment_income_before_lsr", "self_employment_income"],
-            ),
+            whole_pence(earnings) >= whole_pence(enough),
+            earnings,
             person("hours_worked", period),
             *stated_heads(person, period),
         )
@@ -96,5 +119,14 @@ class uc_carer_element_included_for_claimant(Variable):
         # only if they are not caring for the same severely disabled person";
         # reg. 29(3): otherwise one, by election or the Secretary of State.
         same_person = benunit("partners_care_for_same_severely_disabled_person", period)
-        carer_rank = rank_members(person, period, qualifies, *elder_then_less_work)
-        return qualifies & (~same_person | (carer_rank == 0))
+        # SSCBA 1992 s. 70(7) and (7A): one person only can have a carer benefit
+        # or this element for the same severely disabled person.
+        entitled = person("is_claimant_or_partner", period) & person(
+            "is_entitled_to_carer_benefit", period
+        )
+        reported = entitled & (person("carers_allowance_reported", period) > 0)
+        partner_reports_it = benunit.any(reported) & ~entitled
+        carer_rank = rank_members(
+            person, period, qualifies, ~entitled, *elder_then_less_work
+        )
+        return qualifies & (~same_person | ((carer_rank == 0) & ~partner_reports_it))

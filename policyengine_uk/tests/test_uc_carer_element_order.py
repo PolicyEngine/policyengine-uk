@@ -1,7 +1,10 @@
-"""Which partner holds the carer element does not depend on listing order.
+"""Which partner holds the carer element.
 
-Partners who care for the same person get one Universal Credit carer element
-between them. The model gives it to the elder; for partners of the same age the
+It does not depend on the order they are entered, unless they are alike in every
+fact that the model ranks them by. Partners who care for the same person get one Universal Credit carer element
+between them. Whoever has Carer's Allowance or Carer Support Payment for that
+person holds it (SSCBA 1992 s. 70(7) and (7A)). Otherwise the model gives it to
+the elder; for partners of the same age the
 order they were entered used to decide, and with it extended childcare (#3339).
 """
 
@@ -235,3 +238,141 @@ def test_a_household_head_counts_where_no_family_head_is_named():
     for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
         assert holders(result) == ["second"]
         assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+
+
+APPRENTICE = {"qualifies_for_apprentice_minimum_wage": True}
+
+
+def test_the_partner_with_carers_allowance_holds_it():
+    """One person only can have both for the same child. The apprentice earns
+    £8,000, enough for the childcare at their own minimum wage, and has the
+    allowance, £86.45 x 52. The other has no pay and nothing that excuses it, so
+    there are no extended hours. On main they were £4,202.80 in one order."""
+    people = family(
+        {
+            "employment_income_before_lsr": 8_000,
+            "hours_worked": 900,
+            "would_claim_carers_allowance": True,
+            **APPRENTICE,
+        },
+        {},
+        3,
+    )
+    variables = [HOLDER, HOURS, "carers_allowance", "uc_carer_element"]
+    for result in in_every_order(people, variables, family=SAME_PERSON):
+        assert holders(result) == ["first"]
+        assert result["carers_allowance"]["first"] == pytest.approx(4_495.40, abs=0.01)
+        assert result["carers_allowance"]["second"] == 0
+        assert result["uc_carer_element"] == pytest.approx(2_512.08, abs=0.01)
+        assert result[HOURS] == 0
+
+
+@pytest.mark.parametrize(
+    "region, year, benefit",
+    [
+        ("NORTHERN_IRELAND", 2023, "carers_allowance"),
+        ("SCOTLAND", 2026, "carer_support_payment"),
+    ],
+)
+def test_a_carer_benefit_comes_before_age_and_earnings(region, year, benefit):
+    # The younger partner earns £5,000 and has the benefit. The elder has no pay.
+    people = family(
+        {
+            "age": 30,
+            "employment_income_before_lsr": 5_000,
+            "would_claim_carers_allowance": True,
+        },
+        {},
+    )
+    for result in in_every_order(
+        people, [HOLDER, benefit], year, region, family=SAME_PERSON
+    ):
+        assert result[benefit]["first"] > 0
+        assert result[benefit]["second"] == 0
+        assert holders(result) == ["first"]
+
+
+def test_a_reported_allowance_leaves_the_partner_no_element():
+    """The one who reports the allowance has the LCWRA element, so can't hold
+    this one too (reg. 29(4)), and the allowance keeps it from the other."""
+    people = family(
+        {
+            "carers_allowance_reported": 4_495.40,
+            "would_claim_carers_allowance": True,
+            "uc_limited_capability_for_WRA": True,
+        },
+        {},
+    )
+    for result in in_every_order(
+        people, [HOLDER, "uc_carer_element"], family=SAME_PERSON
+    ):
+        assert holders(result) == []
+        assert result["uc_carer_element"] == 0
+    apart = {"partners_care_for_same_severely_disabled_person": False}
+    for result in in_every_order(people, [HOLDER], family=apart):
+        assert holders(result) == ["second"]
+
+
+@pytest.mark.parametrize("apprentice_pay", [8_000, 9_000])
+@pytest.mark.parametrize(
+    "region, child_age, childcare, amount",
+    [
+        ("NORTH_WEST", 2, HOURS, AGED_2),
+        ("WALES", 3, "wales_childcare_offer", 7_003.50),
+    ],
+)
+def test_the_one_who_cannot_earn_enough_alone_holds_it(
+    apprentice_pay, region, child_age, childcare, amount
+):
+    # 16 x 52 x £8.00 = £6,656 is enough for the apprentice, and 16 x 52 x
+    # £12.71 = £10,574.72 for the other, who is on £9,000.
+    people = family(
+        {"employment_income_before_lsr": apprentice_pay, **APPRENTICE},
+        {"employment_income_before_lsr": 9_000},
+        child_age,
+    )
+    results = in_every_order(
+        people, [HOLDER, childcare], region=region, family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[childcare] == pytest.approx(amount, abs=0.5)
+
+
+def test_pay_entered_as_employment_income_counts():
+    """Through the situation, and through set_input after the simulation is
+    built. A marginal rise in it still moves nothing."""
+    pay = {"employment_income": 30_000, "hours_worked": 0}
+    for result in in_every_order(
+        family(pay, {}), [HOLDER, HOURS, "marginal_tax_rate"], family=SAME_PERSON
+    ):
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+        assert 0 < result["marginal_tax_rate"]["first"] < 1
+    for worker in (0, 1):
+        names = ["one", "two"]
+        members = dict(zip(names, list(family({}, {}).values())[:2]))
+        members["disabled"] = {"age": 8, **CHILD, "dla_sc_category": "HIGHER"}
+        simulation = Simulation(
+            situation={
+                "people": {
+                    name: {key: {2026: value} for key, value in inputs.items()}
+                    for name, inputs in members.items()
+                },
+                "benunits": {
+                    "family": {
+                        "members": list(members),
+                        "partners_care_for_same_severely_disabled_person": {2026: True},
+                    }
+                },
+                "households": {"home": {"members": list(members)}},
+            }
+        )
+        earnings = np.zeros(3)
+        earnings[worker] = 30_000
+        simulation.set_input("employment_income", 2026, earnings)
+        assert simulation.calculate(HOLDER, 2026).tolist() == [
+            worker == 1,
+            worker == 0,
+            False,
+        ]
