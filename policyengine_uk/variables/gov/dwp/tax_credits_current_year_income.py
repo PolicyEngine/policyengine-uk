@@ -29,8 +29,9 @@ STEP_ONE_INCOME = [
 # 2007 (reg 7(1)(a)), and amounts under regulations made under s.28 of the
 # Social Security (Scotland) Act 2018 (reg 7(1)(ab), from 15 March 2023):
 # Carer Support Payment and the Scottish Carer Supplement component. It is the
-# model's social_security_income without the State Pension and Widowed
-# Parent's Allowance (SSCBA 1992 s.39A): "Pensions under the Contributions and
+# model's social_security_income without Carer's Allowance Supplement, which
+# is paid under s.81 of that Act and which reg 7(1) does not list, and without
+# the State Pension and Widowed Parent's Allowance (SSCBA 1992 s.39A): "Pensions under the Contributions and
 # Benefits Act which are pension income by virtue of regulation 5(1)(a) are not
 # social security income" (reg 7(2)). The model's
 # other benefits are disregarded by reg 7(3) Table 3, or are not under an Act

@@ -8,6 +8,18 @@ import numpy as np
 
 from policyengine_uk.model_api import add, max_, min_
 
+# Benefits that are taxed (ITEPA 2003 s.660(1) Table A) but that the means
+# tests do not count as the claimant's income: Income Support (IS Regs 1987
+# Sch 9 paras 81 and 88), income-related ESA (ESA Regs 2008 Sch 8 paras 69 and
+# 76), Pension Credit (SPC Regs 2002 reg 15(1)(ra) and (ri)), Housing Benefit
+# (HB Regs 2006 Sch 5 paras 68 and 75; HB (SPC) Regs 2006 reg 29(1)(j)(xviib)
+# and (xviiha)) and Scottish Council Tax Reduction (SSI 2012/319 reg
+# 27(1)(j)(xxi) and (xxib); SSI 2021/249 reg 57(1)(b)(iv)).
+TAXED_BUT_NOT_COUNTED_BENEFITS = (
+    "carers_allowance_supplement",
+    "scottish_carer_supplement",
+)
+
 
 def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
     """Split the Step 4 tax and Step 6 reductions between counted income and
