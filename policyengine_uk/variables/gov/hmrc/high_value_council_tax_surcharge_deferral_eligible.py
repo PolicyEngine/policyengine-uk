@@ -6,6 +6,7 @@ from policyengine_uk.utils.capital_valuation import (
 )
 from policyengine_uk.utils.exact_amounts import ExactAmounts, is_abolished
 from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.supplied_inputs import supplied_by
 
 SURCHARGE = "high_value_council_tax_surcharge"
 
@@ -41,7 +42,8 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         "with a qualifying benefit, or a home with a room or space a disabled "
         "resident needs. council_tax_liability_disregard_category and "
         "has_council_tax_disabled_band_reduction give them where entered. The "
-        "data hold neither, so is_severely_disabled_for_benefits counts too. "
+        "model uses is_severely_disabled_for_benefits as a proxy only when "
+        "the member's category is unknown and no band decision was supplied. "
         "The check that "
         "the home has enough equity to secure the debt is not modelled. The "
         "formula makes nobody eligible where a reform abolishes the "
@@ -109,14 +111,17 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         else:
             meets_means_test = meets_income_test | meets_capital_test
 
-        # Council Tax's own two tests, where entered, and the benefit test that
-        # stands in for them in the data.
+        # An explicit negative band decision differs from the default False.
         category = people("council_tax_liability_disregard_category", period)
         impaired = category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED
-        severely_disabled = people("is_severely_disabled_for_benefits", period)
+        band = "has_council_tax_disabled_band_reduction"
+        if not supplied_by(household, band, period):
+            unknown = category == category.possible_values.UNKNOWN
+            impaired = impaired | (
+                unknown & people("is_severely_disabled_for_benefits", period)
+            )
         meets_disability_criteria = p.disability_route & (
-            household("has_council_tax_disabled_band_reduction", period)
-            | household.any(impaired | severely_disabled)
+            household(band, period) | household.any(impaired)
         )
 
         owes_surcharge = (

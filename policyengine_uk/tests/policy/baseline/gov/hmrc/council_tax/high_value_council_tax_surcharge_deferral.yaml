@@ -385,6 +385,42 @@
     high_value_council_tax_surcharge_deferral_eligible: true
     high_value_council_tax_surcharge_deferred: 2_500
 
+- name: Negative Council Tax decisions rule out deferral despite PIP
+  period: 2028
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 50
+    employment_income: 96_000.01
+    savings: 60_000
+    pip_dl: 8_500
+    council_tax_liability_disregard_category: NOT_DISREGARDED
+    has_council_tax_disabled_band_reduction: false
+  output:
+    is_severely_disabled_for_benefits: true
+    high_value_council_tax_surcharge_deferral_eligible: false
+    high_value_council_tax_surcharge_deferred: 0
+    high_value_council_tax_surcharge: 2_500
+
+- name: PIP stands in when neither Council Tax decision is known
+  period: 2028
+  input:
+    gov.hmrc.council_tax.high_value_surcharge.deferral.deduct_from_tax: true
+    region: LONDON
+    tenure_type: OWNED_OUTRIGHT
+    main_residence_value: 2_300_000
+    age: 50
+    employment_income: 96_000.01
+    savings: 60_000
+    pip_dl: 8_500
+  output:
+    is_severely_disabled_for_benefits: true
+    high_value_council_tax_surcharge_deferral_eligible: true
+    high_value_council_tax_surcharge_deferred: 2_500
+    high_value_council_tax_surcharge: 0
+
 - name: A member entered as severely mentally impaired for council tax qualifies the household
   period: 2028
   absolute_error_margin: 0.01
