@@ -112,11 +112,13 @@ amount there too.
 - The model takes the mother to be someone flagged with `is_parent` who is not the
   claimant or partner, such as a daughter at school. If there is no such person,
   she is the claimant or partner flagged with `is_parent`, or either of them if
-  neither is flagged. If several of these people qualify, the youngest one's age
-  counts. The same person is taken as the mother of every baby in the benefit
-  unit. So if a claimant has a newborn, and her daughter of 15 has a child who is
-  already one, leave the daughter's `is_parent` off. If it is entered, the newborn
-  gets no second amount.
+  neither is flagged. If several of these people qualify, she is the youngest, and
+  only her own age and benefit count. If two of them were born at the same time,
+  one on Income Support, income-based Jobseeker's Allowance or Child Tax Credit
+  is taken first. The same person is taken as the mother of every baby in the
+  benefit unit. So if a claimant has a newborn, and her daughter of 15 has a child
+  who is already one, leave the daughter's `is_parent` off. If it is entered, the
+  newborn gets no second amount.
 - Her amount starts on her 16th birthday. Before that, a baby covered by the
   grandparents' benefit still gets the child's amount.
 - A benefit covers the claimant, their partner and a young person they are
@@ -127,7 +129,10 @@ amount there too.
 - On Income Support, income-based Jobseeker's Allowance or Child Tax Credit, the
   mother's amount for a baby born early runs to the first anniversary of the due
   date. Enter that date in `healthy_start_estimated_delivery_date`. Universal
-  Credit and Pension Credit have no such rule.
+  Credit and Pension Credit have no such rule, even if someone else in the benefit
+  unit is on one of the older benefits.
+- Her amount has its own limits, so a reform that lowers `child_age_limit` doesn't
+  shorten it.
 
 ## Supplied amounts and take-up
 
