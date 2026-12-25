@@ -473,3 +473,23 @@ def test_a_formula_that_pays_a_years_own_entry_answers_household_by_household():
     assert simulation.calculate(name, 2026).tolist() == pytest.approx(
         [955.50, 0, 0], abs=0.01
     )
+
+
+@pytest.mark.parametrize("first", [True, False], ids=["first", "second"])
+def test_a_neighbours_enrolment_for_two_years_at_once(first):
+    # The 17-year-old is at school by age in both years.
+    homes = [
+        ([{"age": {2025: 16, 2026: 17}}], {}),
+        ([adult(current_education={"year:2025:2": "TERTIARY"})], {}),
+    ]
+    simulation = simulate(2026, *(homes if first else homes[::-1]))
+    if not first:
+        homes = homes[::-1]
+    for year in (2026, 2025):
+        together = simulation.calculate("current_education", year).tolist()
+        alone = [
+            simulate(2026, home).calculate("current_education", year)[0]
+            for home in homes
+        ]
+        assert together == alone
+        assert ("TERTIARY" in together) == (year == 2026)

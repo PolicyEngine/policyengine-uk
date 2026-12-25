@@ -211,6 +211,10 @@ calculated, but anyone left out in the same household takes the variable's
 default. An array set with `set_input`, or in a dataset, covers everyone.
 Each household's inputs are stored as if it were simulated alone, so one can give
 a year where another gives a month.
+`Simulation.dataset` keeps note of who gave nothing, but a copy of it or a saved
+file does not. Its unentered values then count as entered defaults. The frame
+`to_input_dataframe` returns holds the values worked out for them, so a later
+reform does not change those.
 Supply the Housing Benefit fact for every relevant person in the household. Do
 not rely on partially specified person rows to inherit the Universal Credit
 fact individually.
