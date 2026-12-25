@@ -14,6 +14,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
+from policyengine_core.reforms import Reform
+
 from policyengine_uk import Simulation
 
 WEEKLY_RATE = {
@@ -221,3 +223,57 @@ def test_a_small_award_comes_off_a_carer_benefit_once():
     assert entered.calculate("carers_allowance", 2026)[0] == pytest.approx(
         86.45 * 52 - 2_000, abs=0.02
     )
+
+
+CARER_ON_SDA = {"age": 50, "care_hours": 40, "sda_reported": 1}
+
+
+def carer_benefits(people, year=2026, reform=None):
+    simulation = simulate(people, year, reform)
+    return list(
+        simulation.calculate("carers_allowance", year)
+        + simulation.calculate("carer_support_payment", year)
+    )
+
+
+def test_abolishing_the_allowance_restores_the_carer_benefits():
+    # £86.45 x 52 = £4,495.40.
+    people = [CARER_ON_SDA] * 4 + [{**CARER_ON_SDA, "maternity_allowance": 1_000}] * 4
+    assert carer_benefits(people) == [0] * 8
+
+    class abolish(Reform):
+        def apply(self):
+            self.neutralize_variable("sda")
+
+    assert carer_benefits(people, reform=abolish) == pytest.approx(
+        [4_495.40] * 4 + [3_495.40] * 4, abs=0.01
+    )
+
+
+@pytest.mark.parametrize("amount, left", [(0, 4_495.40), (2_000, 2_495.40)])
+def test_an_amount_entered_beside_a_report_is_the_one_deducted(amount, left):
+    people = [{**CARER_ON_SDA, "sda": amount}] * 4
+    assert carer_benefits(people) == pytest.approx([left] * 4, abs=0.01)
+
+
+def test_two_benefits_that_equal_the_allowance_leave_exactly_nothing():
+    # £1,695.88 + £4,510.32 = £119.35 x 52.
+    split = {"war_widows_pension": 1_695.88, "maternity_allowance": 4_510.32}
+    less = {**split, "maternity_allowance": 4_510.31}
+    people = [{"age": 50, "sda_reported": 1, **facts} for facts in (split, less)]
+    result = simulate(people, 2026).calculate("sda", 2026)
+    assert result[0] == 0
+    assert result[1] == pytest.approx(0.01, abs=0.005)
+
+
+def test_a_reformed_list_can_name_a_familys_benefit():
+    path = "gov.dwp.sda.overlapping_benefits"
+    simulation = Simulation(
+        situation={
+            "people": {"p": {"age": {2026: 50}, "sda_reported": {2026: 1}}},
+            "benunits": {"b": {"members": ["p"], "child_benefit": {2026: 1_000}}},
+            "households": {"h": {"members": ["p"]}},
+        },
+        reform={path: {"2026": ["child_benefit"]}},
+    )
+    assert simulation.calculate("sda", 2026)[0] == pytest.approx(5_206.20, abs=0.01)

@@ -1,4 +1,19 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.overlapping_benefits import total_above_nil
+
+# Amounts are stored as 32-bit numbers, so a balance of exactly nil can come
+# out as a small part of a penny, which rules that ask whether the allowance
+# is paid would count.
+HALF_PENNY = 0.005
+
+
+def sda_after_overlap(person, period, parameters):
+    """The full award less the overlapping benefits, never below nil."""
+    benefits = parameters(period).gov.dwp.sda.overlapping_benefits
+    balance = person("sda_pre_overlap", period) - total_above_nil(
+        person, period, benefits
+    )
+    return where(balance < HALF_PENNY, 0, balance)
 
 
 class sda(Variable):
@@ -25,9 +40,4 @@ class sda(Variable):
     )
 
     def formula(person, period, parameters):
-        overlapping_benefits = parameters(period).gov.dwp.sda.overlapping_benefits
-        # A negative input for one benefit doesn't offset another.
-        overlapping = sum(
-            max_(person(benefit, period), 0) for benefit in overlapping_benefits
-        )
-        return max_(person("sda_pre_overlap", period) - overlapping, 0)
+        return sda_after_overlap(person, period, parameters)

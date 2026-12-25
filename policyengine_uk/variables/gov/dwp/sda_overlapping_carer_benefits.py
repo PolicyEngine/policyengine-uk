@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.sda import HALF_PENNY, sda_after_overlap
 
 
 class sda_overlapping_carer_benefits(Variable):
@@ -8,8 +9,8 @@ class sda_overlapping_carer_benefits(Variable):
     documentation = (
         "The Severe Disablement Allowance by which Carer's Allowance and "
         "Carer Support Payment are reduced: the award before other benefits "
-        "reduce it, or an amount of the allowance entered directly, if that "
-        "is more."
+        "reduce it. Where an amount of the allowance is entered directly, or a "
+        "reform replaces it, it is that amount."
     )
     definition_period = YEAR
     unit = GBP
@@ -19,4 +20,9 @@ class sda_overlapping_carer_benefits(Variable):
     )
 
     def formula(person, period, parameters):
-        return max_(person("sda_pre_overlap", period), person("sda", period))
+        paid = person("sda", period)
+        # An amount other than the award less its overlapping benefits was
+        # entered or comes from a reform.
+        calculated = sda_after_overlap(person, period, parameters)
+        as_calculated = np.abs(paid - calculated) < HALF_PENNY
+        return where(as_calculated, person("sda_pre_overlap", period), paid)
