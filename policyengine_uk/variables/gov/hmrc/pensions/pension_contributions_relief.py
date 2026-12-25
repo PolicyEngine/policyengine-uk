@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import exact_total
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
@@ -53,7 +54,7 @@ class pension_contributions_relief(Variable):
 
     def formula(person, period, parameters):
         hmrc = parameters(period).gov.hmrc
-        contributions = person("pension_contributions", period)
+        contributions = exact_total(person, period, "pension_contributions")
         return pension_contributions_relief_amount(
             contributions,
             relevant_uk_earnings(person, period, hmrc),

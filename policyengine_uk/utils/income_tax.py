@@ -1,11 +1,13 @@
 import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
+from policyengine_core.parameters import get_parameter
 
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
 )
+from policyengine_uk.utils.single_precision import STEPS, exact_amount_if_unique
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, supplied_input
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances import (
     cps_baseline_marriage_allowance_debit as baseline_debit_input,
@@ -253,6 +255,70 @@ def listed_statutory_marriage_allowance_value(person, period, name, list_name):
             "under CPS full Personal Allowance transfer. Supply the listed "
             "amount or resolve the dependency with an upstream input."
         ) from error
+
+
+def _adds_up_for_person(variable, period):
+    """Whether a person's variable is only the sum of the ones it lists."""
+    return (
+        bool(variable.adds)
+        and not variable.subtracts
+        and variable.entity.key == "person"
+        and variable.get_formula(period) is None
+    )
+
+
+def exact_total(person, period, name):
+    """The stored total ``name``, as the pennies its parts add up to.
+
+    Core adds a variable's ``adds`` in 32 bits, so whole pennies can come out a
+    few 32-bit steps from their total. An amount further from it was worked out
+    another way, and an amount that was entered is its own total: both stay as
+    stored."""
+    stored = person(name, period)
+    system = person.simulation.tax_benefit_system
+    variable = system.variables[name]
+    parts = variable.adds or ()
+    if isinstance(parts, str):
+        parts = get_parameter(system.parameters, parts)(period.start)
+    if (
+        not all(part in system.variables for part in parts)
+        or variable.get_formula(period) is not None
+        or is_supplied_input(person, name, period, stored)
+    ):
+        return stored
+    # A part can be a total of its own.
+    total = sum(
+        exact_amount_if_unique(
+            exact_total(person, period, part)
+            if _adds_up_for_person(system.variables[part], period)
+            else add(person, period, [part])
+        )
+        for part in parts
+    )
+    # The step at zero is subnormal, which numpy reports as an underflow, and an
+    # infinite amount has none.
+    with np.errstate(invalid="ignore", under="ignore"):
+        near = np.abs(total - stored) <= STEPS * np.spacing(np.abs(stored))
+    return np.where(near, total, stored)
+
+
+def add_exact_with_statutory_marriage_allowance(person, period, names, list_name):
+    """The same sum, added in 64 bits from the amounts the stored 32-bit
+    numbers stand for, so that whole pennies add up to whole pennies. A reform
+    can list a yes-or-no variable, which Core's sum treats in its own way, so
+    a list with one keeps that sum."""
+    variables = person.simulation.tax_benefit_system.variables
+    amounts = [
+        exact_total(person, period, name)
+        if name not in STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES
+        and name in variables
+        and _adds_up_for_person(variables[name], period)
+        else add_with_statutory_marriage_allowance(person, period, [name], list_name)
+        for name in names
+    ]
+    if any(np.asarray(amount).dtype == bool for amount in amounts):
+        return add_with_statutory_marriage_allowance(person, period, names, list_name)
+    return sum(exact_amount_if_unique(amount) for amount in amounts)
 
 
 def add_with_statutory_marriage_allowance(person, period, names, list_name):

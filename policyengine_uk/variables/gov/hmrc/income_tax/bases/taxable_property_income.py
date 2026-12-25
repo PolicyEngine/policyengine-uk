@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import (
+    exact_amount_if_unique,
+    exact_difference,
+)
 
 
 class taxable_property_income(Variable):
@@ -31,9 +35,12 @@ class taxable_property_income(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        return max_(
-            0,
-            person("property_income", period)
-            - person("deductible_property_finance_costs", period)
-            - person("property_allowance_deduction", period),
-        ) + person("taxable_rent_a_room_income", period)
+        # To the penny, so that it adds up to exactly a limit where it should.
+        profit = exact_difference(
+            person("property_income", period),
+            person("deductible_property_finance_costs", period),
+            person("property_allowance_deduction", period),
+        )
+        return max_(0, profit) + exact_amount_if_unique(
+            person("taxable_rent_a_room_income", period)
+        )
