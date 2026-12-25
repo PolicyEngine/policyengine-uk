@@ -3703,6 +3703,34 @@ def test_a_formula_that_reads_two_amounts_of_one_variable_raises(
     assert sim.calculate(target, 2026) == at_zero
 
 
+@pytest.mark.parametrize("write", ["models the same", "supplies the same"])
+def test_temporary_write(write):
+    class temporary(CoreVariable):
+        label = "Temporary write"
+        value_type = float
+        entity = CORE_PERSON
+        definition_period = YEAR
+
+        def formula(person, period):
+            leaf = person("core_leaf", period)
+            sim = person.simulation
+            aside = sim.get_branch("aside")
+            if not leaf.any():
+                TOUCHES[write](aside, period)
+            kept = aside.calculate("core_kept", period)
+            stored = reads_nonderived_value(
+                aside.get_holder("core_kept"), period, "aside"
+            )
+            aside.delete_arrays("core_kept", period)
+            del sim.branches["aside"]
+            return leaf + kept + 1000 * stored
+
+    sim = core_toy_simulation(core_leaf, core_kept, temporary)
+    assert sim.calculate("temporary", 2026) == 20
+    with pytest.raises(ValueError, match="core_kept"):
+        calculate_with_dependency_zeroed(sim, "temporary", "core_leaf", 2026)
+
+
 def core_asking_at_zero(store):
     # A formula that stores 10 for core_kept on a branch it removes, and asks
     # only when core_leaf is zero whether the 10 was supplied or stored.

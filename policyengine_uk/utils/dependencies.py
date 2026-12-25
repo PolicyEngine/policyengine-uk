@@ -414,16 +414,9 @@ def delete_and_hold_the_rest(branch, variable_name, period):
 
 @contextmanager
 def branch_without(sim, variable_name, period, trace=False):
-    # A new branch of sim that holds no value of variable_name over period or
-    # the definition periods that make it up or contain it, and so calculates
-    # it again: a yearly variable over a month divides whatever the branch
-    # holds for the year. The branch has a tax-benefit system of its own and,
-    # with trace, a tracer of its own. It starts with no record of whether a
-    # supplied State Pension split applied (_state_pension_split_decisions,
-    # utils/state_pension.py): a zeroed dependency can change that, and the
-    # record would raise. It has a record of model values of its own too: a
-    # plain policyengine-core clone shares sim's. Removes the branch from
-    # sim.branches on exit.
+    # Drop the target and its covering periods so Core recalculates it.
+    # Plain Core shares model records. Copy them and discard pension split
+    # decisions because zeroing a component can change whether a split applies.
     variable = sim.tax_benefit_system.variables[variable_name]
     branch_name = unused_branch_name(sim)
     branch = sim.get_branch(branch_name, clone_system=True)
@@ -535,13 +528,8 @@ class Held(NamedTuple):
 
 
 def held(sim, name, period, since, guessed):
-    # How sim holds name's value over period. since is the number core gave the
-    # last value stored before the formula ran. guessed has the records of the
-    # values read on a branch the formula removed, whose status there nothing
-    # shows (see how_held). A formula that stores an equal value over one can
-    # leave its record (plain policyengine-core's set_input does, and so does a
-    # write to the holder). The record then answers for the formula's own value
-    # too, so the status is "unclear".
+    # A write after "since" can leave our guessed record for a removed
+    # branch attached to an equal input. Its status is then unclear.
     holder = sim.get_holder(name)
     neutralized = sim.tax_benefit_system.variables[name].is_neutralized
     stored_on = holder._branch_storing(period, sim.branch_name)
@@ -565,11 +553,8 @@ def held(sim, name, period, since, guessed):
     )
 
 
-def note_simulations(branch):
-    # A list that gains each simulation a formula makes from branch, or from
-    # another in the list, also one the formula removes from its branches.
-    # get_branch makes a branch with clone, and core binds a method kept on a
-    # simulation to each clone of it.
+def note_simulations(branch, keys, since, guessed):
+    # Core rebinds these methods to clones, including branches later removed.
     made = [branch]
 
     def clone(self, *args, **kwargs):
@@ -577,6 +562,16 @@ def note_simulations(branch):
         made.append(new)
         return new
 
+    def calculate(self, variable_name, period):
+        value = type(self)._calculate(self, variable_name, period)
+        on = None if self is branch else self.branch_name
+        if self.trace and (on, variable_name, period) in keys:
+            # A later deletion can erase evidence of a temporary write.
+            node = self.tracer._current_node
+            node.read_status = held(self, variable_name, period, since, guessed).status
+        return value
+
+    branch._calculate = MethodType(calculate, branch)
     branch.clone = MethodType(clone, branch)
     return made
 
@@ -676,7 +671,7 @@ def run_again(
             if key[0] is None
         }
         inputs_set = branch._inputs_set
-        made = note_simulations(branch)
+        made = note_simulations(branch, set(keys), since, guessed)
         note_attempts(branch.tracer)
         try:
             values = branch.calculate(variable_name, period, map_to=map_to)
@@ -735,7 +730,12 @@ def check_run(sim, variable_name, dependency, zeroed, reads, run, unchanged):
             if any(zeros) and not all(zeros):
                 raise error(name, period, on, "first read only a part of")
             wanted = "zero" if all(zeros) else reads[on, name][period][-1].value
+            original = unchanged.reads.get((on, name), {}).get(period, ())
+            statuses = {getattr(n, "read_status", None) for n in original}
             for node in nodes:
+                status = getattr(node, "read_status", None)
+                if status == "unclear" or (statuses and status not in statuses):
+                    raise error(name, period, on, "changes the status of")
                 if all(zeros):
                     as_wanted = is_zero(node.value)
                 else:
