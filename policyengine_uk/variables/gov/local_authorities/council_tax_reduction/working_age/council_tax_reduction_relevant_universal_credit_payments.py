@@ -1,4 +1,10 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    adds_up,
+)
+from policyengine_uk.variables.gov.dwp.universal_credit.deductions._reduction_allocation import (
+    uc_reductions_by_period,
+)
 
 
 class council_tax_reduction_relevant_universal_credit_payments(Variable):
@@ -11,7 +17,9 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
         "including the disabled child additions, plus the childcare costs "
         "element, or the whole award if lower. An award with no child element "
         "counts nothing. The standard allowance and the housing, carer and "
-        "limited capability elements are never income."
+        "limited capability elements are never income. For a family with "
+        "student income, which can end the award in some assessment periods "
+        "only, the elements are compared with the award in each period."
     )
     definition_period = YEAR
     unit = GBP
@@ -32,9 +40,17 @@ class council_tax_reduction_relevant_universal_credit_payments(Variable):
             "council_tax_reduction_working_age_universal_credit_award", period
         )
         has_child_element = child_element > 0
-        counted = min_(
-            child_element + disabled_child_additions + childcare_element, award
-        )
+        elements = child_element + disabled_child_additions + childcare_element
+        counted = min_(elements, award)
+        by_period = uc_reductions_by_period(benunit, period, parameters)
+        if by_period is not None:
+            known, awards, _, cap_reductions = by_period
+            awards = awards - cap_reductions
+            counted = where(
+                known & adds_up(awards, award),
+                min_(elements / MONTHS_IN_YEAR, awards).sum(axis=0),
+                counted,
+            )
         has_universal_credit = benunit(
             "council_tax_reduction_working_age_has_universal_credit", period
         )
