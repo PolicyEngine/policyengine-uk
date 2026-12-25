@@ -1,1 +1,1 @@
-Childcare Offer for Wales: a parent's income and earnings now add up to the penny, so how they are split no longer decides whether the parent is within the £100,000 limit or earns the minimum.
+Childcare Offer for Wales: the £100,000 cap and minimum earnings test now count split income to the penny where storage preserves each penny. Large inputs of £131,072 or more in absolute value can still lose precision.

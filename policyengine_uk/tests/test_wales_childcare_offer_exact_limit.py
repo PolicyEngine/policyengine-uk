@@ -1,4 +1,4 @@
-"""How a parent's income is split doesn't decide the Childcare Offer for Wales.
+"""Childcare Offer for Wales limits when storage preserves individual pennies.
 
 The model tests each parent's gross income against £100,000 a year, and their
 pay and profit against 16 hours a week at the minimum wage. Pay of £75,516.70, a
@@ -6,9 +6,9 @@ pension of £19,529.60 and interest of £4,953.70 are exactly £100,000, but add
 as stored 32-bit numbers they come to £100,000.0078, so this parent was refused
 where one with £100,000 of pay was not.
 
-These tests don't say which side of either limit an exact amount falls: the
-Welsh Government's guidance says that, and the model follows it for an amount
-in one input. They hold a split amount to the same answer.
+Split amounts are compared with the same total in one input. Award tests use
+the model’s inclusive cap. From £131,072 in magnitude a stored input can
+represent more than one penny, so the original comparison can still err.
 """
 
 import numpy as np
