@@ -1,0 +1,1897 @@
+Document: Council Tax Reduction Scheme, Council Tax, London Borough of Newham: Council Tax Reduction Scheme 2026
+Address: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026
+Fetched: 2026-12-25
+Paragraphs held: 26, 30B, 52, 57, 58B, 61, 62, the whole of Schedule 3, the whole of Schedule 7 (with its paragraphs 12 and 18)
+Note: Text layer of the council's PDF, words unchanged (pdftotext -layout). Page numbers, footnotes and footnote
+numbers stand where the PDF puts them, so a footnote number can touch a word or a paragraph number.
+The "=====" lines are added here to separate the extracts; they are not in the document.
+
+===== Paragraph 26 =====
+
+     Applicable amounts: persons who are not pensioners
+      26.         —(1) Subject to paragraphs 27 and 28, the applicable amount for a
+     week for a person who is not a pensioner is the aggregate of such of the following
+     amounts as may apply in his case—
+       (a) an amount in respect of himself or, if he is a member of a couple, an
+              amount in respectof both of them, determined in accordance with
+              paragraph 1 of Schedule 3;
+        (b) an amount in respect of any child or young person who is a member of
+              his family, determined in accordance with paragraph 3 of that Schedule;
+        (ba) […]
+
+91
+  Substituted by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025
+92
+  Paragraphs (1A),(1B) and (1C) omitted by The Council Tax Reduction Schemes (Prescribed Requirements) (England)
+(Amendment) Regulations 2025
+                                                         65
+        (bb) […]93
+        (c) if he is a member of a family of which at least one member is a child or
+               young person, an amount determined in accordance with Part 2 of that
+               Schedule (family premium);
+        (d) the amount of any premiums which may be applicable to him, determined
+               in accordance with Parts 3 and 4 of that Schedule (premiums);
+        (e) the amount of either the—
+               (i) work-related activity component; or
+               (ii) support component,
+               which may be applicable to him in accordance with Parts 5 and 6 of that
+               Schedule (the components94);
+         (f)    the amount of any transitional addition which may be applicable to him in
+               accordance with Parts 7 and 8 of that Schedule (transitional addition).
+     (2) In Schedule 3—
+        “additional spouse” means a spouse by the party to the marriage who is
+        additional to the party to the marriage;
+        “converted employment and support allowance” means an employment and
+        support allowance which is not income-related and to which a person is
+        entitled as a result of a conversion decision within the meaning of the
+        Employment and Support Allowance (Existing Awards) Regulations 200895;
+        “patient” means a person (other than a person who is serving a sentence of
+        imprisonment or detention in a youth custody institution) who is regarded as
+        receiving free in-patient treatment within the meaning of regulation 2(4) and
+        (5) of the Social Security (Hospital In- Patients) Regulations 200596
+
+===== Paragraph 30B =====
+
+   Non-dependant deductions: persons who are not pensioners
+     30B.—(1) Subject to the following provisions of this paragraph, the non-
+   dependant deductions in respect of a day referred to in paragraph 29 are—
+       (a) in respect of a non-dependant aged 18 or over in remunerative work,
+             £22.61 x 1/7;
+       (b) in respect of a non-dependant aged 18 or over to whom sub-paragraph (a)
+       does not apply, £7.54 x 1/7.
+     (2)          In the case of a non-dependant aged 18 or over to whom sub-
+         paragraph (1)(a) applies, where it is shown to the appropriate authority that
+         his normal gross weekly income is—
+       (a) less than £183.00, the deduction to be made under this paragraph is that
+            specified in sub- paragraph (1)(b);
+       (b) not less than £183.00 but less than £316.00, the deduction to be made
+            under this paragraph is £14.96;
+       (c) not less than £316.00 but less than £394.00, the deduction to be made
+            under this paragraph is £18.84.
+     (3) Only one deduction is to be made under this paragraph in respect of a
+         couple or, as the case may be, members of a polygamous marriage and,
+         where, but for this paragraph, the amount that would fall to be deducted in
+         respect of one member of a couple or polygamous marriage is higher than
+
+119 Inserted by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025
+
+                                                         78
+  the amount (if any) that would fall to be deducted in respect of the other, or
+  any other, member, the higher amount is to be deducted.
+(4) In applying the provisions of sub-paragraph (2) in the case of a couple or, as
+  the case may be, a polygamous marriage, regard must be had, for the
+  purpose of that sub- paragraph, to the couple’s or, as the case may be, all
+  members of the polygamous marriage’s joint weekly gross income.
+(5) Where in respect of a day—
+ (a) a person is a resident in a dwelling but is not himself liable for council tax
+     in respect of that dwelling and that day;
+ (b) other residents in that dwelling (the liable persons) have joint and several
+     liability for council tax in respect of that dwelling and that day otherwise
+     than by virtue of section 9 of the 1992 Act (liability of spouses and civil
+     partners); and
+ (c) the person to whom paragraph (a) refers is a non-dependant of two or
+     more of the liable persons,
+  the deduction in respect of that non-dependant must be apportioned equally
+  between those liable persons.
+(6) No deduction is to be made in respect of any non-dependants occupying an
+  applicant’s dwelling if the applicant or his partner is—
+ (a) severely sight impaired or blind or treated as severely sight impaired or
+     blind (a) by virtue of paragraph 10 of Schedule 3 (additional condition for
+     the disability premium); or
+ (b) receiving in respect of himself—
+      (i) attendance allowance, or would be receiving that allowance but for—
+         (aa) a suspension of benefit in accordance with regulations under
+         section 113(2)
+              of the SSCBA; or
+         (bb) an abatement as a result of hospitalisation; or
+     (ii) the care component of the disability living allowance, or would be
+         receiving that component but for—
+         (aa) a suspension of benefit in accordance with regulations under
+                                       79
+                  section 113(2) of the SSCBA; or
+            (bb) an abatement as a result of hospitalisation; or
+       (iii) the daily living component of personal independence payment, or
+            would be receiving that allowance but for a suspension of benefit in
+            accordance with regulations under section 86 of the Welfare Reform
+            Act 2012 (hospital in-patients); or
+       (iv) an AFIP.
+(7) No deduction is to be made in respect of a non-dependant if—
+ (a) although he resides with the applicant, it appears to the authority that his
+       normal home is elsewhere; or
+ (b)    he is in receipt of a training allowance paid in connection with youth
+       training established under section 2 of the Employment and Training Act
+       1973 or section 2 of the Enterprise and New Towns (Scotland) Act 1990;
+       or
+ (c) he is a full-time student within the meaning of Part 11 (students); or
+ (d) he is not residing with the applicant because he has been a patient for a
+       period in excess of 52 weeks, and for these purposes—
+        (i) “patient” has the meaning given in paragraph 19(6) of this scheme,
+            and
+       (ii) where a person has been a patient for two or more distinct periods
+            separated by one or more intervals each not exceeding 28 days, he is
+            to be treated as having been a patient continuously for a period equal
+            in duration to the total of those distinct periods.
+ (e)        he is not residing with the claimant because he is a member of the
+   armed forces away on operations
+
+(8) No deduction is to be made in respect of a non-dependant—
+ (a) who is on income support, state pension credit, an income-based
+       jobseeker’s allowance or an income-related employment and support
+       allowance; or
+ (b) to whom Schedule 1 to the 1992 Act applies (persons disregarded for
+                                          80
+     purposes of discount) but this paragraph does not apply to a non-
+     dependant who is a student to whom paragraph 4 of that Schedule refers;
+     or
+ (c) who is entitled to universal credit where the award is calculated on the
+     basis that the non-dependant does not have any earned income.
+(9) In the application of sub-paragraph (2) there is to be disregarded from the
+  non- dependant’s weekly gross income—
+ (a) any attendance allowance, disability living allowance, child disability
+     payment, armed forces independence payment or personal independence
+     payment received by him;
+ (b) any payment made under or by the Trusts, the Fund, the Eileen Trust,
+     MFET Limited, the Skipton Fund, the Caxton Foundation or the
+     Independent Living Fund (2006) which, had his income fallen to be
+     calculated under paragraph 54 (calculation of income other than earnings:
+     persons who are not pensioners), would have been disregarded under
+     paragraph 24 of Schedule 4 (income in kind);
+ (ba)any Grenfell Tower support payment which is paid as income in kind (see
+     sub- paragraph(13);
+ (bb) any child abuse payment; (bc) any Windrush payment; and
+  (c) any payment which, had his income fallen to be calculated under
+     paragraph 54, would have been disregarded under paragraph 41 of
+     Schedule 8 (payments made under certain trusts and certain other
+     payments).
+(10) The payments mentioned in sub-paragraph (9) are –
+ (a)any payment made under or by the Trusts, the Fund, the Eileen Trust,
+ MFET Limited, the Skipton Fund, the Caxton Foundation, the Scottish Infected
+ Blood Support Scheme, an approved blood scheme, the London Emergencies
+ Trust, the We Love Manchester Emergency Fund, the Grenfell Tower
+ charitable funds, the Grenfell Tower Residents’ Discretionary Fund, the
+ Windrush Compensation Scheme, or the Independent Living Fund (2006);
+ (aa) any Grenfell Tower support payment; (ab) any historical child abuse
+
+                                      81
+ payment; (ac) any Windrush payment;
+ (b) any payment by or on behalf of a person who is suffering or who suffered
+ from haemophilia or who is or was a qualifying person, which derives from a
+ payment made under or by any of the Trusts to which paragraph (a) refers or
+ from a Grenfell Tower support payment and which is made to or for the benefit
+ of -
+   (i) that person’s partner or former partner from which he is not , or where
+   that person has died was not, estranged or divorced or with whom he has
+   formed a civil partnership that has not been dissolved or, where that person
+   has died, had not been dissolved at the time of that person’s death;
+   (ii) any child who is a member of that person’s family or who was such a
+   member and who is a member of the applicant’s family; or
+   (iii) any young person who is a member of that person’s family or who was
+        such a member and who is a member of the applicant’s family;
+(c) any payment by or on behalf of the partner or former partner of a person
+   who is suffering or who suffered from haemophilia or who is or was a
+   qualifying person provided that the partner or former partner and that
+   person are not, or if either of them has died were not, estranged or divorced
+   or, where the partner or former partner and that person have formed a civil
+   partnership, the civil partnership has not been dissolved or, if either of them
+   has died, had not been dissolved at the time of the death, which derives
+   from a payment made under or by any of the Trusts to which paragraph (a)
+   refers or from a Grenfell Tower support payment and which is made to or for
+   the benefit of –
+   (i) the person who is suffering from haemophilia or who is a qualifying
+        person;
+   (ii) any child who is a member of that person’s family or who was such a
+        member and who is a member of the applicant’s family; or
+   (iii) any young person who is a member of that person’s family or who was
+        such a member and who is a member of the applicant’s family ;
+(d) any payment by a person who is suffering from haemophilia or who is a
+
+                                      82
+   qualifying person, which derives from a payment under or by any of the
+   Trusts to which paragraph
+   (a) refers or from a Grenfell Tower support payment, where –
+   (i) that person has no partner or former partner from whom he is not
+          estranged or divorced or with whom he has formed a civil partnership
+          that has not been dissolved, nor any child or young person who is or had
+          ever been a member of that person’s family; and
+   (ii) the payment is made either –
+           (aa) to that person’s parent or step-parent, or
+           (bb) where that person at the date of the payment is a child, a young
+           person or a student who has not completed his full-time education and
+           has no parent or step- parent, to his guardian,
+          but only for a period from the date of the payment until the end of two
+          years from that person’s death;
+(e) any payment out of the estate of a person who suffered from haemophilia or
+   who was a qualified person, which derives from a payment under or by any
+   of the Trusts to which paragraph (a) refers or from a Grenfell Tower support
+   payment, where –
+   (i)        that person at the date of his death (the relevant date) had no partner
+              or former partner from whom he was not estranged or divorced or
+              with whom he has formed a civil partnership that has not been
+              dissolved, nor any child or young person who was or had been a
+              member of his family; and
+   (ii)       the payment is made either –
+              (aa) to that person’s parent or step-parent, or
+              (bb) where that person at the relevant date was a child, a young
+                 person or a student who had not completed his full-time
+                 education and had no parent or step-parent, to his guardian,
+   but only for a period of two years from the relevant date;
+(f) in the case of a person to whom or for whose benefit a payment referred to
+   in this sub- paragraph is made, any income which derives from –
+                                          83
+         (i) any payment of income or capital made under or deriving from any of
+            the Trusts referred to in paragraph(a); or
+         (ii) A Grenfell Tower support payment;
+  (11) An applicant or his partner is severely sight-impaired or blind or treated as
+    such for the purposes of sub-paragraph (6)(a) if the applicant or his partner –
+    (a) is registered as severely sight-impaired in a register kept by a local
+    authority in Wales under section 18(1) of the Social Services and Well-being
+    (Wales) Act 2014; or
+    (b) is registered as severely sight-impaired in a register kept by a local
+    authority in England under section 77(1) of the Care Act 2014 (registers of
+    sight-impaired adults); or
+    (c) in Scotland, has been certified as blind and in consequence he is
+    registered in a register maintained by or on behalf of a council constituted
+    under section 2 of the Local Government (Scotland) Act 1994.
+ (11A) For the purposes of sub-paragraph (8), “earned income” has the meaning
+    given in regulation 52 of the Universal Credit Regulations 2013.
+ (12) For the purposes of sub-paragraph (11) , a person who has ceased to be
+    registered as severely sight-impaired or blind or regaining his eyesight is
+    nevertheless to be treated as such for a period of 28 weeks following the date
+    on which he ceased to be so registered.
+ (13) The reference in sub-paragraph (9)(b) to “income in kind” does not include a
+    payment to a third party made in respect of the applicant which is used by the
+    third party to provide benefits in kind to the applicant.
+
+===== Paragraph 52 =====
+
+   Calculation of net earnings of employed earners: persons who are not
+   pensioners
+     52.          —(1) For the purposes of paragraph 47 (average weekly earnings of
+   employed earners: persons who are not pensioners), the earnings of an applicant
+   who is not a pensioner derived or likely to be derived from employment as an
+   employed earner to be taken into account must, subject to sub-paragraph (2), be
+   his net earnings.
+     (2) There is to be disregarded from an applicant’s net earnings, any sum, where
+   applicable, specified in paragraphs 1 to 16 of Schedule 7 (sums disregarded in
+   the calculation of earnings: persons who are not pensioners).
+     (3) For the purposes of sub-paragraph (1) net earnings must, except where sub-
+   paragraph(6) applies, be calculated by taking into account the gross earnings of
+   the applicant from that employment over the assessment period, less—
+       (a) any amount deducted from those earnings by way of—
+              (i) income tax;
+             (ii) primary Class 1 contributions under the SSCBA;
+       (b) one-half of any sum paid by the applicant by way of a contribution towards
+             an occupational pension scheme;
+       (c) one-half of the amount calculated in accordance with sub-paragraph (5) in
+             respect of any qualifying contribution payable by the applicant; and
+       (d) where those earnings include a payment which is payable under any
+             enactment having effect in Northern Ireland and which corresponds to
+             statutory sick pay, statutory maternity pay, statutory paternity pay.
+             statutory adoption pay or statutory shared parental pay152, any amount
+             deducted from those earnings by way of any contributions which are
+
+151 Regulation 17(5) of SI 2014/3255
+152 SI 2014/591 and SI 2014/3255
+
+                                             117
+              payable under any enactment having effect in Northern Ireland and which
+              correspond to primary Class 1 contributions under the SSCBA.
+       (4) In this paragraph “qualifying contribution” means any sum which is payable
+   periodically as a contribution towards a personal pension scheme.
+       (5) The amount in respect of any qualifying contribution is to be calculated by
+   multiplying the daily amount of the qualifying contribution by the number equal to
+   the number of days in the assessment period; and for the purposes of this
+   paragraph the daily amount of the qualifying contribution is to be determined—
+        (a) where the qualifying contribution is payable monthly, by multiplying the
+              amount of the qualifying contribution by 12 and dividing the product by
+              365;
+        (b) in any other case, by dividing the amount of the qualifying contribution by
+              the number equal to the number of days in the period to which the
+              qualifying contribution relates.
+       (6) Where the earnings of an applicant are estimated under paragraph 47(2)(b)
+   (average weekly earnings of employed earners: classes D to F), his net earnings
+   is to be calculated by taking into account those earnings over the assessment
+   period, less—
+        (a) an amount in respect of income tax equivalent to an amount calculated by
+              applying to those earnings the basic rate, or in the case of a Scottish
+              taxpayer, the Scottish basic rate of tax applicable to the assessment
+              period less only the personal reliefs to which the claimant is entitled under
+              Chapters 2, 3 and 3A of Part 3 of the Income Tax Act 2007153 as are
+              appropriate to his circumstances but, if the assessment period is less than
+              a year, the earnings to which the basic rate, or the Scottish basic rate, of
+              tax is to be applied and the amount of the personal reliefs deductible
+              under this sub-paragraph is to be calculated on a pro rata basis;
+
+ 153
+       2007 c.3; the heading and subsection (1) of section 35 were amended by section 4 of the Finance Act 2012
+  (c.14) (“2012 Act”); subsections (2) and (4) were inserted by section 4 of the Finance Act 2009 (c.10). In section
+  36, the heading and subsection (2) were amended by, subsection (1) substituted by, and subsection (2A)
+  inserted by section 4 of the 2012 Act; subsection (2) has also been amended by S.I. 2011/2926 and section 4 of
+  the Finance Act 2009. In section 37, the heading and subsection (2) were amended by, subsection (1)
+  substituted by, and subsection (2A) inserted by section 4 of the 2012 Act; subsection (2) has also been amended
+  by
+S.I. 2011/2926 and section 4 of the Finance Act 2009.
+                                                             118
+   (b) an amount equivalent to the amount of the primary Class 1 contributions
+       that would be payable by him under the SSCBA in respect of those
+       earnings if such contributions were payable; and
+   (c) one-half of any sum which would be payable by the applicant by way of a
+       contribution towards an occupational or personal pension scheme, if the
+       earnings so estimated were actual earnings.
+
+===== Paragraph 57 =====
+
+   Calculation of income on a weekly basis
+     57.          —(1) Subject to paragraph 60 (disregard of changes in tax, etc.), the
+   income of an applicant is to be calculated on a weekly basis—
+       (a) by estimating the amount which is likely to be his average weekly income
+             in accordance with this Part;
+       (b) by adding to that amount the weekly income calculated—
+              (i) if the applicant is a pensioner, under paragraph 71 (tariff income:
+                  pensioners);
+             (ii) if the applicant is a person who is not a pensioner, under paragraph 72
+             (tariff income: persons who are not pensioners); and
+       (c) deducting from the sum of paragraphs (a) and (b) any relevant child care
+             charges to which paragraph 58 (treatment of child care charges) applies
+
+158 SI 2016/233
+159 SI 2014/591
+
+                                              129
+       from any earnings which form part of the average weekly income or, in a
+       case where the conditions in sub- paragraph (2) are met, from those
+       earnings plus whichever credit specified in paragraph (b) of that sub-
+       paragraph is appropriate, up to a maximum deduction in respect of the
+       applicant’s family of whichever of the sums specified in sub-paragraph
+       (3) applies in his case.
+ (2) The conditions of this paragraph are that—
+   (a) the applicant’s earnings which form part of his average weekly income are
+       less than the lower of either his relevant child care charges or whichever of
+       the deductions specified in sub-paragraph (3) otherwise applies in his
+       case; and
+   (b) that applicant or, if he is a member of a couple either the applicant or his
+       partner, is in receipt of either working tax credit or child tax credit.
+ 3) The maximum deduction to which sub-paragraph (1)(c) above refers is to
+ be—
+   (a) where the applicant’s family includes only one child in respect of whom
+       relevant child care charges are paid, £175.00 per week;
+   (b) where the applicant’s family includes more than one child in respect of
+       whom relevant child care charges are paid, £300 per week.
+
+===== Paragraph 58B =====
+
+   Treatment of child care charges: persons who are not pensioners
+     58B.—(1) This paragraph applies where an applicant (within the meaning in this
+   paragraph) is incurring relevant child care charges and—
+        (a) is a lone parent and is engaged in remunerative work;
+        (b) is a member of a couple both of whom are engaged in remunerative work;
+
+183 S.I. 1987/1967; Schedule 1B was inserted by S.I. 1996/206
+
+                                                           140
+             or
+        (c) is a member of a couple where one member is engaged in remunerative
+             work and the other—
+              (i) is incapacitated;
+              (ii) is an in-patient in hospital; or
+             (iii) is in prison (whether serving a custodial sentence or remanded in
+                     custody awaiting trial or sentence).
+      (2) For the purposes of sub-paragraph (1) and subject to sub-paragraph (4), a
+   person to whom sub-paragraph (3) applies must be treated as engaged in
+   remunerative work for a period not exceeding 28 weeks during which he—
+        (a) is paid statutory sick pay;
+        (b) is paid short-term incapacity benefit at the lower rate under sections 30A
+        to 30E of the SSCBA;
+        (c) is paid an employment and support allowance;
+        (d) is paid income support on the grounds of incapacity for work under
+             regulation 4ZA of, and paragraph 7 or 14 of Schedule 1B to, the Income
+             Support (General) Regulations 1987184; or
+       (e) is credited with earnings on the grounds of incapacity for work or limited
+             capability for work under regulation 8B of the Social Security (Credits)
+             Regulations 1975185.
+     (3) This sub-paragraph applies to a person who was engaged in remunerative
+   work immediately before—
+        (a) the first day of the period in respect of which he was first paid statutory
+             sick pay, short- term incapacity benefit, an employment and support
+             allowance or income support on the grounds of incapacity for work; or
+        (b) the first day of the period in respect of which earnings are credited, as the
+             case may be.
+     (4) In a case to which sub-paragraph (2)(d) or (e) applies, the period of 28
+   weeks begins on the day on which the person is first paid income support or on
+
+184 S.I. 1987/1967
+185 S.I. 1975/556
+
+                                                 141
+the first day of the period in respect of which earnings are credited, as the case
+may be.
+ (5) Relevant child care charges are those charges for care to which sub-
+    paragraphs (6) and (7) apply, and are to be calculated on a weekly basis in
+    accordance with sub-paragraph (10).
+ (6) The charges are paid by the applicant for care which is provided—
+   (a) in the case of any child of the applicant’s family who is not disabled, in
+       respect of the period beginning on that child’s date of birth and ending on
+       the day preceding the first Monday in September following that child’s
+       fifteenth birthday; or
+   (b) in the case of any child of the applicant’s family who is disabled, in respect
+       of the period beginning on that person’s date of birth and ending on the
+       day preceding the first Monday in September following that person’s
+       sixteenth birthday
+ (7) The charges are paid for care which is provided by one or more of the care
+providers listed in sub-paragraph (8) and are not paid—
+   (a) in respect of the child’s compulsory education;
+   (b) by an applicant to a partner or by a partner to an applicant in respect of
+       any child for whom either or any of them is responsible in accordance with
+       paragraph 7 (circumstances in which a person is treated as responsible or
+       not responsible for another); or
+   (c) in respect of care provided by a relative of the child wholly or mainly in the
+       child’s home.
+(8) The care to which sub-paragraph (7) refers may be provided—
+   (a) out of school hours, by a school on school premises or by a local
+       authority—
+        (i) for children who are not disabled in respect of the period beginning on
+           their eighth birthday and ending on the day preceding the first Monday
+           in September following their fifteenth birthday; or
+       (ii) for children who are disabled in respect of the period beginning on
+           their eighth birthday and ending on the day preceding the first Monday
+
+                                          142
+                     in September following their sixteenth birthday; or
+        (b) by a child care provider approved in accordance with the Tax Credit (New
+             Category of Child Care Provider) Regulations 1999186; or
+        (c) by persons registered under Part 2 of the Children and Families (Wales)
+             Measure 2010; or
+        (d) by a person who is excepted from registration under Part 2 of the
+             Children and Families (Wales) Measure 2010 because the child care that
+             person provides is in a school or establishment referred to in article 11, 12
+             or 14 of the Child Minding and Day Care Exceptions (Wales) Order
+             2010187; or
+        (e) by—
+              (i) persons registered under section 59(1) of the Public Services Reform
+                     (Scotland)
+              Act 2010; or
+             (ii) local authorities registered under section 83(1) of that Act,
+             where the care provided is child minding or day care of children within the
+             meaning of that Act; or
+        (f) by a person prescribed in regulations made pursuant to section 12(4) of
+        the Tax Credits Act 2002; or
+       (g) by a person who is registered under Chapter 2 or 3 of Part 3 of the
+             Childcare Act 2006; or
+        (h) by any of the schools mentioned in section 34(2) of the Childcare Act 2006
+             in circumstances where the requirement to register under Chapter 2 of
+             Part 3 of that Act does not apply by virtue of section 34(2) of that Act; or
+        (i) by any of the schools mentioned in section 53(2) of the Childcare Act 2006
+             in circumstances where the requirement to register under Chapter 3 of
+             Part 3 of that Act does not apply by virtue of section 53(2) of that Act; or
+        (j) by any of the establishments mentioned in section 18(5) of the Childcare
+             Act 2006 in circumstances where the care is not included in the meaning
+
+186 S.I. 1999/3110
+187 S.I. 2010/2574 (W.214).
+
+                                                 143
+             of “childcare” for the purposes of Part 1 and Part 3 of that Act by virtue of
+             that subsection; or
+        (k) by a foster parent or kinship carer under the Fostering Services
+             Regulations 2011188, the Fostering Services (Wales) Regulations 2003189
+             or the Looked After Children (Scotland) Regulations 2009190 in relation to
+             a child other than one whom the foster parent is fostering or kinship carer
+             is looking after; or
+        (l) by a provider of personal care within the meaning of paragraph 1 of
+             Schedule 1 to the Health and Social Care Act 2008 (Regulated Activities)
+             Regulations 2010191 and being a regulated activity prescribed by those
+             Regulations; or
+        (m) by a person who is not a relative of the child wholly or mainly in the child’s
+             home.
+      (9) In sub-paragraphs (6) and (8)(a), “the first Monday in September” means
+   the Monday which first occurs in the month of September in any year.
+     (10)Relevant child care charges must be estimated over such period, not
+   exceeding a year, as is appropriate in order that the average weekly charge may
+   be estimated accurately having regard to information as to the amount of that
+   charge provided by the child minder or person providing the care.
+      (11) For the purposes of sub-paragraph (1)(c) the other member of a couple is
+   incapacitated where—
+        (a) the applicant is a pensioner and the other member of the couple is aged
+             not less than 80;
+        (b) the applicant is a pensioner and the other member of the couple is aged
+        less than 80, and—
+              (i) the additional condition specified in paragraph 10 of Schedule 3
+                    (additional condition for the disability premium) to this scheme is
+                    treated as applying in his case; and
+
+188 S.I. 2011/581
+189 S.I. 2003/237
+190 S.I. 2009/210
+191 S.I. 2010/781; amended by S.I. 2012/1513
+
+                                                144
+      (ii) he satisfies that conditions or would satisfy it but for his being treated
+         as capable of work by virtue of a determination made in accordance
+         with regulations made under section 171E of the SSCBA;
+(c) the applicant is not a pensioner, the applicant’s applicable amount includes
+a disability premium on account of the other member’s incapacity or the
+support component or the work-related activity component on account of his
+having limited capability for work;
+(d) the applicant is not a pensioner, the applicant’s applicable amount would
+      include a disability premium on account of the other member’s incapacity
+      but for that other member being treated as capable of work by virtue of a
+      determination made in accordance with regulations made under section
+      171E of the SSCBA;
+(e) the applicant’s applicable amount would include the support component
+      or the work- related activity component on account of the other member
+      having limited capability for work but for that other member being treated
+      as not having limited capability for work by virtue of a determination made
+      in accordance with the Employment and Support Allowance Regulations
+      2008 or the Employment and Support Allowance Regulations 2013;
+(f)   he is, or is treated as, incapable of work and has been so incapable, or
+      has been so treated as incapable, of work in accordance with the
+      provisions of, and regulations made under, Part 12A of the SSCBA
+      (incapacity for work) for a continuous period of not less than 196 days; and
+      for this purpose any two or more separate periods separated by a break of
+      not more than 56 days must be treated as one continuous period;
+(g) he is, or is treated as having, limited capability for work and has had, or
+      been treated as having, limited capability for work in accordance with the
+      Employment and Support Allowance Regulations 2008 or the Employment
+      and Support Allowance Regulations 2013 for a continuous period of not
+      less than 196 days and for this purpose any two or more separate periods
+      separated by a break of not more than 84 days must be treated as one
+      continuous period;
+(h)    there is payable in respect of him one or more of the following pensions
+                                       145
+                or allowances—
+                 (i) long-term incapacity benefit or short-term incapacity benefit at the
+                higher rate under Schedule 4 to the SSCBA;
+               (ii) attendance allowance under section 64 of the SSCBA;
+              (iii) severe disablement allowance under section 68 of the SSCBA;
+              (iv) disability living allowance under section 71 of the SSCBA;
+               (v) personal independence payment;
+               (vi) an AFIP;
+               (via) Scottish Adult Disability Living Allowance;
+             (vii) increase of disablement pension under section 104 of the SSCBA;
+             (viii)    a pension increase paid as part of a war disablement pension or
+                      under an industrial injuries scheme which is analogous to an allowance
+                      or increase of disablement pension under sub-paragraph (ii), (iv), (v) or
+                      (vii) above;
+              (ix) main phase employment and support allowance;
+              (x) adult disability payment192
+        (i) a pension or allowance to which sub-paragraph ( v ) , (vii) or (viii) of
+              paragraph (h) above refers was payable on account of his incapacity but
+              has ceased to be payable in consequence of his becoming a patient,
+              which in this paragraph means a person (other than a person who is
+              serving a sentence of imprisonment or detention in a youth custody
+              institution) who is regarded as receiving free in-patient treatment within the
+              meaning of regulation 2(4) and (5) of the Social Security (Hospital In-
+              Patients) Regulations 2005;
+       (j)       an attendance allowance under section 64 of the SSCBA or disability
+              living allowance would be payable to that person but for—
+                (i) a suspension of benefit in accordance with regulations under section
+                113(2) of the SSCBA; or
+               (ii) an abatement as a consequence of hospitalisation;
+
+192 The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023
+
+                                                       146
+        (k) the daily living component of personal independence payment would be
+              payable to that person but for a suspension of benefit in accordance with
+              regulations under section 86 of the Welfare Reform Act 2012 (hospital in-
+              patients);
+        (l) an AFIP would be payable to that person but for any suspension of
+              payment in accordance with any terms of the armed and reserve forces
+              compensation scheme which allow for a suspension because a person is
+              undergoing medical treatment in a hospital or similar institution;
+        (m) paragraph (h), (i), (j) or (k) would apply to him if the legislative provisions
+              referred to in those paragraphs were provisions under any corresponding
+              enactment having effect in Northern Ireland; or
+        (n) he has an invalid carriage or other vehicle provided to him by the
+              Secretary of State or a integrated care board193 under paragraph 9 of
+              Schedule 1 to the National Health Service Act 2006194 or under section 46
+              of the National Health Service (Scotland) Act 1978195 or provided by the
+              Department of Health, Social Services and Public Safety in Northern
+              Ireland under Article 30(1) of the Health and Personal Social Services
+              (Northern Ireland) Order 1972196.
+      (12)For the purposes of sub-paragraph (11), once sub-paragraph (11)(f) applies
+   to the person, if he then ceases, for a period of 56 days or less, to be incapable,
+   or to be treated as incapable, of work, that sub-paragraph is, on his again
+   becoming so incapable, or so treated as incapable, of work at the end of that
+   period, immediately thereafter to apply to him for so long as he remains
+   incapable, or is treated as remaining incapable, of work.
+      (13)For the purposes of sub-paragraph (11), once sub-paragraph (11)(g)
+   applies to the person, if he then ceases, for a period of 84 days or less, to have,
+   or to be treated as having, limited capability for work, that paragraph is, on his
+   again having, or being treated as having, limited capability for work at the end of
+
+193 The Health and Care Act 2022 (Consequential and Related Amendments and Transitional Provisions) Regulations 2022
+194 2006 c.41; paragraph 9 has been amended by sections 17(10) of the Health and Social Care Act 2012 (c.7) (to replace
+references to the Secretary of State with references to integrated care boards), but those provisions are not yet fully in force
+195 1978 c.29
+196 S.I. 1972/1265 (N.I. 14
+
+                                                               147
+   that period, immediately thereafter to apply to him for so long as he has, or is
+   treated as having, limited capability for work.
+       (14)         For the purposes of sub-paragraphs (6) and (8)(a), a person is
+            disabled if he is a person—
+         (a) to whom an attendance allowance or the care component of disability
+              allowance is payable or would be payable but for—
+               (i) a suspension of benefit in accordance with regulations under section
+               113(2) of the SSCBA; or
+              (ii) an abatement as a consequence of hospitalisation;
+        (aa) in respect of whom child disability payment is payable;
+         (b) to whom the daily living component of personal independence payment is
+              payable or has ceased to be payable by virtue of a suspension of benefit
+              in accordance with regulations under section 86 of the Welfare Reform Act
+              2012 (hospital in-patients);
+         (ba) in respect of whom adult disability payment is payable, or has ceased to
+              be payable solely by virtue of regulation 28 (effect of admission to hospital
+              on ongoing entitlement to Adult Disability Payment) of the DAWAP
+              Regulations197;
+         (c) who is certified as severely sight impaired or blind by a consultant
+              ophthalmologist198; or
+         (d) who ceased to be severely sight impaired or blind199 within the period
+              beginning 28 weeks before the first Monday in September following that
+              person’s fifteenth birthday and ending on the day preceding that person’s
+              sixteenth birthday; or
+         (e) in respect of whom an AFIP is payable.
+       (15) For the purposes of sub-paragraph (1) a person on maternity leave,
+   paternity leave, shared parental leave200, parental bereavement leave or adoption
+   leave is to be treated as if he is engaged in remunerative work for the period
+
+ 197
+       The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023
+198 see reg 3(5) of SI 2014/ 2888
+199 see reg 3(5) of SI 2014/ 2888
+200 reg 17(4)(a) of SI 2014/3255
+
+                                                         148
+   specified in sub-paragraph (16) (“the relevant period”) provided that—
+        (a) in the week before the period of maternity leave, paternity leave, shared
+             parental leave201, parental bereavement leave or adoption leave began he
+             was in remunerative work;
+        (b) the applicant is incurring relevant child care charges within the meaning of
+        sub- paragraph (5); and
+      (c)    he is entitled to either statutory maternity pay under section 164 of
+             the SSCBA202, statutory paternity pay by virtue of section 171ZA or 171ZB
+             of that Act, statutory adoption pay by of section 171ZL of that Act,
+             maternity allowance under section 35 of that Act, statutory shared parental
+             pay by virtue of section 171ZLL or 171ZV of the SSCB Act, statutory
+             parental bereavement pay by virtue of section 171ZZ6 of that Act or
+             qualifying support.
+     (16)           For the purposes of sub-paragraph (15) the relevant period begins on
+   the day on which the person’s maternity, paternity leave, shared parental leave,
+   parental bereavement leave or adoption leave commences and ends on—
+        (a) the date that leave ends;
+        (b) if no child care element of working tax credit is in payment on the date that
+             entitlement to maternity allowance or qualifying support, statutory
+             maternity pay, ordinary or additional statutory paternity pay, statutory
+             shared parental pay, statutory parental bereavement pay or statutory
+             adoption pay ends, the date that entitlement ends; or
+        (c) if a child care element of working tax credit is in payment on the date that
+             entitlement to maternity allowance or qualifying support, statutory
+             maternity pay, ordinary or additional statutory paternity pay, statutory
+             shared parental pay, statutory parental bereavement pay or statutory
+             adoption pa y ends, the date that entitlement to that award of the child
+             care element of the working tax credit ends,
+        whichever shall occur first.
+
+201 reg 17(4)(a) of SI 2014/3255
+202 1992 c.4; section 164 was amended by paragraph 12 of the Social Security Contributions (Transfer of Functions, etc.) Act;
+1999 (c.2) and section 20 of, and paragraph 6 of Schedule 7 and paragraph 1 of Schedule 8 to, the Employment Act 2002
+(c.22)
+                                                            149
+     (17)          In sub-paragraphs (15) and (16)—
+        (a) “qualifying support” means income support to which that person is entitled
+             by virtue of paragraph 14B of Schedule 1B to the Income Support
+             (General) Regulations 1987203; and
+        (b) “child care element” of working tax credit means the element of working
+             tax credit prescribed under section 12 of the Tax Credits Act 2002 (child
+             care element).
+     (18)          In this paragraph “applicant” does not include an applicant—
+       (a) who has, or
+        (b) who (jointly with his partner) has, an award of universal credit.
+
+===== Paragraph 61 =====
+
+   Calculation of net profit of self-employed earners
+     61.            —(1) For the purposes of paragraphs 48 (average weekly earnings of
+   self-employed earners: persons who are not pensioners) and 57 (calculation of
+   income on a weekly basis) the earnings of an applicant to be taken into account
+   must be—
+
+204 S.I. 2016/233/ SI2016/1262
+205 Regulation 17(4) of SI 2014/3255
+206 Inserted as the result of SI 2014 No 3312 , which inserts the phrase into para 28(c) of the Council Tax Reduction Schemes
+(Prescribed Requirements) (England) Regulations 2012
+207 Inserted as the result of the Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment)
+Regulations 2015 which inserts the phrase into para 28(c) of the Council Tax Reduction Schemes (Prescribed Requirements)
+(England) Regulations 2012
+208 Inserted as the result of reg 39(3)(c) of the Pensions Act 2014 (Consequential, Supplementary and Incidental Amendments)
+Order 2015, which inserts the phrase into para 28(d) of the Council Tax Reduction Schemes (Prescribed Requirements)
+(England) Regulations 2012.
+                                                            151
+   (a) in the case of a self-employed earner who is engaged in employment on
+      his own account, the net profit derived from that employment;
+   (b) in the case of a self-employed earner who is a pensioner whose
+      employment is carried on in partnership, his share of the net profit derived
+      from that employment, less—
+       (i) an amount in respect of income tax and of national insurance
+          contributions payable under the SSCBA calculated in accordance with
+          paragraph 62 (deduction of tax and contributions of self-employed
+          earners); and
+       (ii) one-half of the amount calculated in accordance with sub-paragraph
+          (11) in respect of any qualifying premium;
+   (c) in the case of a self-employed earner who is not a pensioner whose
+      employment is carried on in partnership or is that of a share fisherman
+      within the meaning of the Social Security (Mariners’ Benefits) Regulations
+      1975, his share of the net profit derived from that employment, less—
+       (i) an amount in respect of income tax and of social security contributions
+          payable under the SSCBA calculated in accordance with paragraph 62
+          (deduction of tax and contributions for self-employed earners); and
+       (ii) one-half of the amount calculated in accordance with sub-paragraph
+          (11) in respect of any qualifying premium.
+ (2) There must be disregarded from the net profit of an applicant who is not a
+pensioner, any sum, where applicable, specified in paragraphs 1 to 16 of
+Schedule 7 (sums disregarded in the calculation of earnings: persons who are not
+pensioners).
+ (3) For the purposes of sub-paragraph (1)(a) the net profit of the employment
+must, except where sub-paragraph (9) applies, be calculated by taking into
+account the earnings of the employment over the assessment period less—
+   (a) subject to sub-paragraphs (5) to (8), any expenses wholly and exclusively
+      incurred in that period for the purposes of that employment;
+   (b) an amount in respect of—
+       (i) income tax; and
+
+                                      152
+         (ii) national insurance contributions payable under the SSCBA,
+         calculated in accordance with paragraph 62 (deduction of tax and
+         contributions for self- employed earners); and
+     (c) one-half of the amount calculated in accordance with sub-paragraph (11)
+         in respect of any qualifying premium.
+   (4) For the purposes of sub-paragraph (1)(b) the net profit of the employment is
+  to be calculated by taking into account the earnings of the employment over the
+  assessment period less, subject to sub-paragraphs (5) to (8), any expenses
+  wholly and exclusively incurred in that period for the purposes of the employment.
+   (5) Subject to sub-paragraph (6), no deduction is to be made under sub-
+  paragraph (3)(a) or (4), in respect of—
+     (a) any capital expenditure;
+     (b) the depreciation of any capital asset;
+     (c) any sum employed or intended to be employed in the setting up or
+         expansion of the employment;
+     (d) any loss incurred before the beginning of the assessment period;
+     (e) the repayment of capital on any loan taken out for the purposes of the
+     employment;
+     (f) any expenses incurred in providing business entertainment; and
+     (g) in the case of an applicant who is not a pensioner, any debts, except bad
+         debts proved to be such, but this paragraph does not apply to any
+         expenses incurred in the recovery of a debt.
+   (6) A deduction is to be made under sub-paragraph (3)(a) or (4) in respect of the
+  repayment of capital on any loan used for—
+     (a) the replacement in the course of business of equipment or machinery; or
+     (b) the repair of an existing business asset except to the extent that any sum
+         is payable under an insurance policy for its repair.
+(7) The authority must refuse to make a deduction in respect of any expenses under
+  sub- paragraph (3)(a) or (4) where it is not satisfied given the nature and the
+  amount of the expense that it has been reasonably incurred.
+
+                                            153
+(8) For the avoidance of doubt—
+     (a) a deduction must not be made under sub-paragraph (3)(a) or (4) in
+          respect of any sum unless it has been expended for the purposes of the
+          business;
+     (b) a deduction must be made thereunder in respect of—
+           (i) the excess of any value added tax paid over value added tax received
+              in the assessment period;
+          (ii) any income expended in the repair of an existing business asset
+              except to the extent that any sum is payable under an insurance policy
+              for its repair;
+          (iii) any payment of interest on a loan taken out for the purposes of the
+              employment.
+   (9) Where an applicant is engaged in employment as a child minder the net
+  profit of the employment is to be one-third of the earnings of that employment,
+  less—
+(a) an amount in respect of—
+          (i) income tax; and
+     (ii) national insurance contributions payable under the SSCBA, calculated in
+          accordance with paragraph 62 (deduction of tax and contributions for self-
+          employed earners); and
+     (b) one-half of the amount calculated in accordance with sub-paragraph (11)
+          in respect of any qualifying premium.
+   (10) For the avoidance of doubt where an applicant is engaged in employment
+  as a self- employed earner and he is also engaged in one or more other
+  employments as a self- employed or employed earner any loss incurred in any
+  one of his employments must not be offset against his earnings in any other of his
+  employments.
+   (11) The amount in respect of any qualifying premium is to be calculated by
+  multiplying the daily amount of the qualifying premium by the number equal to the
+  number of days in the assessment period; and for the purposes of this paragraph
+  the daily amount of the qualifying premium must be determined—
+
+                                          154
+   (a) where the qualifying premium is payable monthly, by multiplying the
+         amount of the qualifying premium by 12 and dividing the product by 365;
+   (b) in any other case, by dividing the amount of the qualifying premium by the
+         number equal to the number of days in the period to which the qualifying
+         premium relates.
+ (12) In this paragraph, “qualifying premium” means any premium which is
+payable periodically in respect of a personal pension scheme and is so payable
+on or after the date of application.
+
+===== Paragraph 62 =====
+
+Calculation of deduction of tax and contributions of self-employed earners
+ 62.         —(1) The amount to be deducted in respect of income tax under
+paragraph 61(1)(b)(i), (3)(b)(i) or (9)(a)(i) (calculation of net profit of self-
+employed earners) must be calculated—
+   (a) on the basis of the amount of chargeable income, and
+   (b) as if that income were assessable to income tax at the basic rate or the
+         Scottish basic rate of tax applicable to the assessment period less only the
+         personal reliefs to which the applicant is entitled under Chapters 2, 3, and
+         3A of Part 3 of the Income Tax Act 2007 as are appropriate to his
+         circumstances.
+ (2) But, if the assessment period is less than a year, the earnings to which the
+basic rate or the Scottish basic rate of tax is to be applied and the amount of the
+personal reliefs deductible under this paragraph must be calculated on a pro rata
+basis.
+ (3) The amount to be deducted in respect of social security contributions under
+paragraph 60(1)(b)(i), (3)(b)(ii) or (9)(a)(ii) is the total of—
+   (a) the amount of Class 2 contributions payable under section 11(1) or, as the
+         case may be, 11(3) of the SSCBA at the rate applicable to the assessment
+         period except where the applicant’s chargeable income is less than the
+         amount specified in section 11(4) of that Act (small earnings exception) for
+         the tax year applicable to the assessment period; but if the assessment
+         period is less than a year, the amount specified for that tax year must be
+
+                                           155
+       reduced pro rata; and
+   (b) the amount of Class 4 contributions (if any) which would be payable under
+       section 15 of the SSCBA (Class 4 contributions recoverable under the
+       Income Tax Acts) at the percentage rate applicable to the assessment
+       period on so much of the chargeable income as exceeds the lower limit
+       but does not exceed the upper limit of profits and gains applicable for the
+       tax year applicable to the assessment period; but if the assessment period
+       is less than a year, those limits must be reduced pro rata.
+ (4) In this paragraph “chargeable income” means—
+   (a) except where paragraph (b) applies, the earnings derived from the
+       employment less any expenses deducted under sub-paragraph (3)(a) or,
+       as the case may be, (5) of paragraph 61;
+   (b) in the case of employment as a child minder, one-third of the earnings of
+       that employment.
+
+===== Schedule 3 =====
+
+                                                 SCHEDULE 3                             Paragraphs 26 and 27
+                             Applicable amounts: persons who are not pensioners
+
+PART 1
+     Personal allowances
+       1. For the purposes of paragraphs 26(1)(a) and 27(2)(a), the amounts in
+    respect of each category of person or couple listed in column (1) are the
+    amounts specified for the same category of person or couple in Part 1,
+    paragraph 1 of Schedule 3 to the Housing Benefit Regulations 2006.
+
+277 The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025
+278 Inserted as the result of the Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment)
+Regulations 2015, which inserts the phrase into para 28(c) of the Council Tax Reduction Schemes (Prescribed Requirements)
+(England) Regulations 2012
+                                                          241
+ Column (1)                                                Column (2)
+ Person or couple                                          Amount
+
+ (1) A single applicant who—                               (Amount follows Schedule
+ (a) is entitled to main phase ESA;                        3, para 1 of the HB Regs
+ (b) is aged not less than 25;                             2006)
+ (c) is aged not less than 18 but less than 25.
+
+ (2) Lone parent.                                          (Amount follows Schedule
+                                                           3, para 1 of the HB Regs
+                                                           2006)
+
+ (3) Couple.                                               (Amount follows Schedule
+                                                           3, para 1 of the HB Regs
+                                                           2006)
+
+      2. For the purposes of paragraph 1 an applicant is entitled to main phase
+     employment and support allowance if—
+       (a) paragraph 18 is satisfied in relation to the applicant; or
+       (b) the applicant is entitled to a converted employment and support
+           allowance.
+
+Child or young person amounts
+3.     —(1) For the purposes of paragraphs 26(1)(b) and 27(2)(c), the amounts in
+respect of each category of person listed in column (1) are the amounts specified
+for the same category of person in Part 1, paragraph 2 of Schedule 3 to the Housing
+Benefit Regulations 2006.
+
+ Column (1)                                                Column (2)
+ Child or young person                                     Amount
+
+ Person in respect of the period—                          (Amount follows Schedule
+ (a) beginning on the date of birth and ending on the      3, para 1 of the HB Regs
+
+                                           242
+day before the first Monday in September following        2006)
+the 16th birthday;
+(b) beginning on the first Monday in September
+following the 16th birthday and ending on the day
+before the 20th birthday.
+
+   (2) In column (1) of the table in sub-paragraph (1), “the first Monday in
+   September” means the Monday which first occurs in the month of September in
+   any year.
+
+                                          PART 2
+                                     Family premium
+
+       4. —(1) The amount for the purposes of paragraphs 26(1)(c) and 27(2)(d) in
+   respect of a family of which at least one member is a child or young person is—
+     (a) £17.45, in the case of a person who, immediately before 6th April 2017,
+     was entitled to a family premium under the authority’s council tax reduction
+     scheme or in the case of a person who was claiming council tax reduction
+     before 6th April 2017 and has a first child born between 6th April 2017 and 31st
+     March 2018,
+     (b) Nil, in any other case.
+    (2) The amount in sub-paragraph (1)(a) is applicable to a lone parent—
+
+     (a) who was entitled to council tax benefit on 5th April 1998 and whose
+         applicable amount on that date included the amount applicable under
+         paragraph 3(1)(a) of Schedule 1 to the Council Tax Benefit (Persons who
+         have attained the qualifying age for state pension credit) Regulations
+         2006 as in force on that date; or
+     (b) on becoming entitled to council tax benefit where that lone parent—
+          (i) had been treated as entitled to that benefit in accordance with sub-
+               paragraph (3) as at the day before the date of claim for that benefit;
+                                          243
+             and
+          (ii) was entitled to housing benefit as at the date of claim for council tax
+             benefit or would have been entitled to housing benefit as at that date
+             had that day not fallen during a rent free period as defined in
+             regulation 81 of the Housing Benefit Regulations 2006,
+ and in respect of whom, all of the conditions specified in sub-paragraph (3) have
+ continued to apply.
+  (3) The conditions specified for the purposes of sub-paragraph (2) are that, in
+ respect of the period commencing on 6th April 1998—
+    (a) the applicant has not ceased to be entitled, or has not ceased to be
+    treated as entitled, to
+          (i) council tax benefit (in relation to the period prior to 1st April 2013, and
+         (ii) a reduction under this scheme (in relation to the period commencing
+         on 1st April 2013;
+   (b) the applicant has not ceased to be a lone parent;
+   (c) where the applicant was entitled to income support or to an income-based
+         jobseeker’s allowance on 5th April 1998, he has continuously, since that
+         date, been entitled to income support, an income-based jobseeker’s
+         allowance or income-related employment and support allowance or a
+         combination of those benefits;
+   (d)    where the applicant was not entitled to income support or to an income-
+         based jobseeker’s allowance on 5th April 1998, he has not become
+         entitled to income support, an income- based jobseeker’s allowance or an
+         income-related employment and support allowance; and
+   (e) a premium under paragraph 9 or a component under paragraph 21 or 22
+         has not become applicable to the applicant.
+ (4) For the purposes of sub-paragraphs (2)(b)(i) and (3)(a), an applicant is to be
+treated as entitled to council tax benefit during any period where he was not, or
+had ceased to be, so entitled and—
+   (a) throughout that period, he had been awarded housing benefit and his
+         applicable amount included the amount applicable under paragraph 3(1)(a)
+
+                                          244
+        of Schedule 3 to the Housing Benefit Regulations 2006 (lone parent rate of
+        family premium); or
+    (b) he would have been awarded housing benefit during that period had that
+        period not been a rent free period as defined in regulation 81 of the
+        Housing Benefit Regulations 2006 and his applicable amount throughout
+        that period would have included the amount applicable under paragraph
+        3(1)(a) of Schedule 3 to those Regulations.
+
+                                      PART 3
+                                     Premiums
+
+5. Except as provided in paragraph 6, the premiums specified in Part 4 are, for the
+  purposes of paragraphs 26(1)(d) and 27(1)(e) (premiums), applicable to an
+  applicant who satisfies the condition specified in paragraphs 9 to 14 in respect of
+  that premium.
+6. Subject to paragraph 7, where an applicant satisfies the conditions in respect of
+  more than one premium in this Part of this Schedule, only one premium is
+  applicable to him and, if they are different amounts, the higher or highest amount
+  applies.
+7. The following premiums, namely—
+    (c) a severe disability premium to which paragraph 11 applies;
+    (d) an enhanced disability premium to which paragraph 12 applies;
+    (e) a disabled child premium to which paragraph 13 applies; and
+    (f) a carer premium to which paragraph 14 applies,
+may be applicable in addition to any other premium which may apply under this
+Schedule.
+8. —(1) Subject to sub-paragraph (2), for the purposes of this Part of this
+  Schedule, once a premium is applicable to an applicant under this Part, a person
+  is to be treated as being in receipt of any benefit for—
+
+                                         245
+             (g) in the case of a benefit to which the Social Security (Overlapping
+             Benefits) Regulations 1979279 applies, any period during which, apart from
+             the provisions of those Regulations, he would be in receipt of that benefit;
+             and
+        (h) any period spent by a person in undertaking a course of training or
+             instruction provided or approved by the Secretary of State under section 2
+             of the Employment and Training Act
+             1973 or by Skills Development Scotland, Scottish Enterprise or Highlands
+             and Islands
+             Enterprise under section 2 of the Enterprise and New Towns (Scotland)
+             Act 1990 for any period during which he is in receipt of a training
+             allowance.
+     (2) For the purposes of the carer premium under paragraph 14, a person is to
+   be treated as being in receipt of carer’s allowance by virtue of sub-paragraph
+   (1)(a) only if and for so long as the person in respect of whose care the allowance
+   has been claimed remains in receipt of attendance allowance, or the care
+   component of disability living allowance at the highest or middle rate prescribed in
+   accordance with section 72(3) of the SSCBA, or the care component of child
+   disability payment at the highest or middle rate in accordance with regulation
+   11(5) of the DACYP Regulations, armed forces independence payment or the
+   daily living component of personal independence payment payable under Part 4
+   of the Welfare Reform Act 2012.
+
+   Disability premium
+  9. The condition is that—
+        (i) where the applicant is a single applicant or a lone parent, he has not
+             attained the qualifying age for state pension credit and the additional
+             condition specified in paragraph
+             10 is satisfied; or
+        (j) where the applicant has a partner, either—
+
+279 S.I. 1979/597.
+
+                                             246
+              (i) the applicant has not attained the qualifying age for state pension
+                     credit and the additional condition specified in paragraph 10(1)(a) or
+                     (b) is satisfied by him; or
+             (ii) his partner has not attained the qualifying age for state pension credit
+                     and the additional condition specified in paragraph 10(1)(a) is satisfied
+                     by his partner.
+
+   Additional condition for the disability premium
+    10.    —(1) Subject to sub-paragraph (2) and paragraph 8, the additional condition
+                                                               referred to in paragraph 9 is that either—
+       (k) the applicant or, as the case may be, his partner—
+              (i) is in receipt of one or more of the following benefits: attendance
+                     allowance, disability living allowance, personal independence payment,
+                     an AFIP, the disability element or the severe disability element of
+                     working tax credit as specified in regulation 20(1)(b) and (f) of the
+                     Working Tax Credit (Entitlement and Maximum Rate) Regulations
+                     2002280, mobility supplement, long-term incapacity benefit under Part 2
+                     of the SSCBA or severe disablement allowance under Part 3 of that
+                     Act but, in the case of long-term incapacity benefit or severe
+                     disablement allowance, only where it is paid in respect of him; or
+             (ii) was in receipt of long-term incapacity benefit under Part 2 of the
+                     SSCBA when entitlement to that benefit ceased on account of the
+                     payment of a retirement pension under that Act or a state pension
+                     under Part 1 of the Pensions Act 2014281 and the applicant remained
+                     continuously entitled to—
+                     (aa) council tax benefit (in relation to the period prior to 1st April 2013,
+                     and
+                     (bb) a reduction under this scheme (in relation to the period
+
+280 S.I. 2002/2005
+281 Inserted as the result of reg 39(3)(b) of the Pensions Act 2014 (Consequential, Supplementary and Incidental Amendments)
+Order 2015, which inserts the phrase into para 26(1)(a)(ii) of the Council Tax Reduction Schemes (Prescribed Requirements)
+(England) Regulations 2012
+                                                           247
+                    commencing on 1st April 2013), and
+                    if the long-term incapacity benefit was payable to his partner, the
+                    partner is still a member of the family; or
+             (iii) was in receipt of attendance allowance or disability living allowance but
+                    payment of benefit has been suspended in accordance with
+                    regulations made under section 113(2) of the SSCBA or otherwise
+                    abated as a consequence of the applicant or his partner becoming a
+                    patient within the meaning of paragraph 58(11)(i) (treatment of child
+                    care charges); or
+               (iv) was in receipt of personal independence payment, but payment of that
+                    benefit has been suspended in accordance with section 86 of the
+                    Welfare Reform Act 2012 as a consequence of the applicant becoming
+                    a patient within the meaning of paragraph 58(11)(i) (treatment of child
+                    care charges); or
+              (v) was in receipt of an AFIP, but payment has been suspended in
+                    accordance with any terms of the armed and reserve forces
+                    compensation scheme which allow for suspension because a person is
+                    undergoing medical treatment in a hospital or similar institution; or
+             (vi) he has an invalid carriage or other vehicle provided to him by the
+                    Secretary of State or a integrated care board under paragraph 9 of
+                    Schedule 1 to the National Health Service Act 2006282 or under section
+                    46 of the National Health Service (Scotland) Act 1978 or provided by
+                    the Department of Health, Social Services and Public Safety in
+                    Northern Ireland under Article 30(1) of the Health and Personal Social
+                    Services (Northern Ireland) Order 1972283; or
+             (vii) is certified as severely sight impaired or blind by a consultant
+                    ophthalmologist284; or
+        (l) the applicant—
+               (i) is, or is treated as, incapable of work in accordance with the
+
+282 2006 c.41; paragraph 9 has been amended by sections 17(10) of the Health and Social Care Act 2012 (c.7) (to replace
+references to the Secretary of State with references to integrated care boards), but those provisions are not yet fully in force.
+283 S.I. 1972/1265 (N.I. 14)
+284 See regulation 3(5)(c)(i)(aa) of SI 2014/ 2888
+
+                                                               248
+                   provisions of, and regulations made under, Part 12A of the SSCBA
+                   (incapacity for work); and
+              (ii) has been incapable, or has been treated as incapable, of work for a
+                   continuous period of not less than—
+                   (aa) in the case of an applicant who is terminally ill within the meaning
+                   of section 30B(4) of the SSCBA, 196 days;
+                    (bb) in any other case, 364 days.
+     (2) (2) For the purposes of sub-paragraph (1)(a)(vii), a person who has ceased
+   to be certified as severely sight impaired or blind on regaining his eyesight is
+   nevertheless to be treated as severely sight impaired or blind, as the case may
+   be, and as satisfying the additional condition set out in that sub-paragraph for a
+   period of 28 weeks following the date on which he ceased to be so certified.285
+     (3) For the purposes of sub-paragraph (1)(b), once the disability premium is
+   applicable to an applicant by virtue of his satisfying the additional condition
+   specified in that provision, if he then ceases, for a period of 8 weeks or less, to be
+   treated as incapable of work or to be incapable of work he is, on again becoming
+   so incapable of work, immediately thereafter to be treated as satisfying the
+   condition in sub-paragraph (1)(b).
+     (4) For the purposes of sub-paragraph (1)(b), once the disability premium is
+   applicable to an applicant by virtue of his satisfying the additional condition
+   specified in that provision, he is to continue to be treated as satisfying that
+   condition for any period spent by him in undertaking a course of training provided
+   under section 2 of the Employment and Training Act 1973 or section 2 of the
+   Enterprise and New Towns (Scotland) Act 1990 or for any period during which he
+   is in receipt of a training allowance.
+     (5) For the purposes of sub-paragraph (1)(b), where any two or more periods of
+   incapacity are separated by a break of not more than 56 days, those periods are
+   to be treated as one continuous period.
+     (6) For the purposes of this paragraph, a reference to a person who is or was in
+   receipt of long- term incapacity benefit includes a person who is or was in receipt
+
+285 See regulation 3(5)(c)(i)(bb) of SI 2014/ 2888
+
+                                                     249
+of short-term incapacity benefit at a rate equal to the long-term rate by virtue of
+section 30B(4)(a) of the Act (short-term incapacity benefit for a person who is
+terminally ill), or who would be or would have been in receipt of short- term
+incapacity benefit at such a rate but for the fact that the rate of short-term
+incapacity benefit already payable to him is or was equal to or greater than the
+long-term rate.
+ (7) In the case of an applicant who is a welfare to work beneficiary (a person to
+whom regulation 13A(1) of the Social Security (Incapacity for Work) (General)
+Regulations 1995 applies, and who again becomes incapable of work for the
+purposes of Part 12A of the SSCBA)—
+   (a) the reference to a period of 8 weeks in sub-paragraph (3); and
+   (b) the reference to a period of 56 days in sub-paragraph (5), in each case is
+to be treated as a reference to a period of 104 weeks.
+ (8) The applicant is not entitled to the disability premium if he has, or is treated
+as having, limited capability for work.
+
+Severe disability premium
+       11.     —(1) The condition is that the applicant is a severely disabled person.
+ (2) For the purposes of sub-paragraph (1), an applicant is to be treated as being
+a severely disabled person if, and only if—
+   (a) in the case of a single applicant, a lone parent or an applicant who is
+       treated as having no partner in consequence of sub-paragraph (3)—
+        (i) he is in receipt of attendance allowance, or the care component of
+              disability living allowance at the highest or middle rate prescribed in
+              accordance with section 72(3) of the SSCBA, or the daily living
+              component of personal independence payment payable at either rate
+              under Part 4 of the Welfare Reform Act 2012, or an AFIP; and
+       (ii)    subject to sub-paragraph (4), he has no non-dependants aged 18 or
+              over normally residing with him or with whom he is normally residing;
+              and
+       (iii) no person is entitled to, and in receipt of, a carer’s allowance under
+
+                                           250
+     section 70 of the SSCBA in respect of caring for him;
+ (b) in the case of an applicant who has a partner—
+      (i) the applicant is in receipt of attendance allowance, or the care
+         component of disability living allowance at the highest or middle rate
+         prescribed in accordance with section 72(3) of the SSCBA or the daily
+         living component of personal independence payment payable at either
+         rate under Part 4 of the Welfare Reform Act 2012, or an AFIP; and
+     (ii) his partner is also in receipt of such an allowance o r p a y m e n t or, if
+         he is a member of a polygamous marriage, all the partners of that
+         marriage are in receipt of such an allowance or payment; and
+     (iii) subject to sub-paragraph (4), the applicant has no non-dependants
+         aged 18 or over normally residing with him or with whom he is normally
+         residing,
+     and either a person is entitled to and in receipt of a carer’s allowance in
+     respect of caring for only one of a couple or, in the case of a polygamous
+     marriage, for one or more but not all the partners of the marriage, or as the
+     case may be, no person is entitled to and in receipt of such an allowance
+     in respect of caring for either member of a couple or any partner of a
+     polygamous marriage.
+(3) Where an applicant has a partner who does not satisfy the condition in sub-
+paragraph (2)(b)(ii), and that partner is severely sight impaired or blind or
+treated as severely sight impaired or blind within the meaning of paragraph
+10(1)(a)(v) and (2), that partner is to be treated for the purposes of sub-
+paragraph (2)(b)(ii) as if he were not a partner of the applicant.
+(4) For the purposes of sub-paragraph (2)(a)(ii) and (2)(b)(iii) no account is to be
+   taken of—
+ (a) a person receiving attendance allowance, or disability living allowance by
+     virtue of the care component at the highest or middle rate prescribed in
+     accordance with section 72(3) of the SSCBA, the daily living component of
+     personal independence payment payable at either rate prescribed in
+     accordance with Part 4 of the Welfare Reform Act 2012 or armed forces
+     independence payment; or
+                                       251
+        (b) a person who is severely sight impaired or blind or treated as severely
+        sight impaired or blind286 within the meaning of paragraph 10(1)(a)(v) and (2).
+     (5) For the purposes of sub-paragraph (2)(b) a person is to be treated—
+        (a) as being in receipt of attendance allowance, or the care component of
+              disability living allowance at the highest or middle rate prescribed in
+              accordance with section 72(3) of the SSCBA, or the daily living component
+              of personal independence payment payable at either rate under Part 4 of
+              the Welfare Reform Act 2012, or an AFIP if he would, but for his being a
+              patient for a period exceeding 28 days, be so in receipt;
+        (b) as being entitled to and in receipt of a carer’s allowance if he would, but
+              for the person for whom he was caring being a patient in hospital for a
+              period exceeding 28 days, be so entitled and in receipt.
+     (6) For the purposes of sub-paragraph (2)(a)(iii) and (2)(b), no account is to be
+   taken of an award of carer’s allowance to the extent that payment of such an
+   award is back-dated for a period before the date on which the award is first paid.
+     (7) In sub-paragraph (2)(a)(iii) and (b), references to a person being in receipt of
+   a carer’s allowance include references to a person who would have been in
+   receipt of that allowance but for payment ceasing by virtue of287 the application of
+   a restriction under section 6B or 7 of the Social Security Fraud Act 2001288 (loss
+   of benefit provisions).
+
+   Enhanced disability premium
+                                   12. —(1) Subject to sub-paragraph (2), the condition is that—
+       (m) the Secretary of State has decided that the applicant has, or is to be
+         treated as having, limited capability for work-related activity;
+       (aa) the care component of child disability premium is payable at the highest
+         rate in accordance with regulation 11(5) of the DACYP Regulations; or
+        (n) the care component of disability living allowance is or has ceased to be
+              payable solely by virtue of (b) a suspension of benefit in accordance with
+
+286 See regulation 3(5)(c)(ii)(aa) of SI 2014/ 2888
+287 SI 2014/ 213, reg 4(5)
+288 See regulation 3(5)(c)(ii)(bb) of SI 2014/ 2888
+
+                                                      252
+       regulations made under section 113(2) of the Act or but for an abatement
+       as a consequence of hospitalisation be payable at the highest rate
+       prescribed under section 72(3) of the Act in respect of–
+        (i) the applicant; or
+       (ii) a member of the applicant’s family,
+       who has not attained the qualifying age for state pension credit; or
+   (o) the daily living component of personal independence payment is, or would
+       be payable at either rate under Part 4 of the Welfare Reform Act 2012, but
+       for a suspension of benefit in accordance with section 86 of the Welfare
+       Reform Act 2012 in respect of—
+        (i) the applicant; or
+       (ii) a member of the applicant’s family,
+       who has not attained the qualifying age for state pension credit; or
+   (p) armed forces independence payment is payable in respect of –
+        (i) the applicant; or
+        (ii) a member of the applicant’s family,
+       who has not attained the qualifying age for state pension credit.
+ (2) Where the condition in sub-paragraph (1) ceases to be satisfied because of
+the death of a child or young person, the condition is that the applicant or partner
+is entitled to child benefit in respect of that person under section 145A of the
+SSCBA (entitlement after death of child or qualifying young person).
+ (3) The condition is not satisfied if the person to whom sub-paragraph (1) refers
+    is—
+  (a) an applicant who—
+        (i) is not a member of a couple or a polygamous marriage; and
+        (ii) is a patient within the meaning of paragraph 58(11)(i) (treatment of
+           child care charges) and has been for a period of more than 52 weeks;
+           or
+   (b) a member of a couple or a polygamous marriage where each member is a
+       patient within the meaning of paragraph 58(11)(i) and has been for a
+
+                                        253
+               period of more than 52 weeks.
+
+   Disabled child premium
+         13.      The condition is that a child or young person for whom the applicant or a
+                          partner of his is responsible and who is a member of the applicant’s
+                                                                                   household—
+         (q) is in receipt of disability living allowance or personal independence
+               payment or is no longer in receipt of such allowance because he is a
+               patient, provided that the child or young person continues to be a member
+               of the family; or
+         (aa) is in receipt of child disability payment; or
+         (r) severely sight impaired or blind or treated as severely sight impaired or
+         blind289 within the meaning of paragraph 10; or
+         (s)    is a child or young person in respect of whom section 145A of the
+               SSCBA (entitlement after death of child or qualifying young person)
+               applies for the purposes of entitlement to child benefit but only for the
+               period prescribed under that section, and in respect of whom a disabled
+               child premium was included in the applicant’s applicable amount
+               immediately before the death of that child or young person, or ceased to
+               be included in the applicant’s applicable amount because of that child or
+               young person’s death.
+         (t) is a young person who is in receipt of armed forces independence
+               payment.
+
+   Carer premium
+   14.     —(1) The condition is that the applicant or his partner is, or both of them are,
+                                  entitled to a carer’s allowance under section 70 of the SSCBA.
+      (2) Where a carer premium is awarded but—
+         (a) the person in respect of whose care the carer’s allowance has been
+
+289 See regulation 3(5)(c)(iii) of SI 2014/ 2888
+
+                                                    254
+         awarded dies; or
+      (b) in any other case the person in respect of whom a carer premium has
+         been awarded ceases to be entitled to a carer’s allowance,
+the condition for the award of the premium is to be treated as satisfied for a
+period of eight weeks from the relevant date specified in sub-paragraph (3).
+ (3) The relevant date for the purposes of sub-paragraph (2) is—
+      (a) where sub-paragraph (2)(a) applies, the Sunday following the death of the
+         person in respect of whose care a carer’s allowance has been awarded or
+         the date of death if the death occurred on a Sunday;
+      (b) in any other case, the date on which the person who has been entitled to
+         a carer’s allowance ceases to be entitled to that allowance.
+ (4) Where a person who has been entitled to a carer’s allowance ceases to be
+entitled to that allowance and makes an application for a reduction, the condition
+for the award of the carer premium is to be treated as satisfied for a period of
+eight weeks from the date on which—
+      (a) the person in respect of whose care the carer’s allowance has been
+         awarded dies; or
+      (b) in any other case, the person who has been entitled to a carer’s allowance
+         ceased to be entitled to that allowance.
+
+Persons in receipt of concessionary payments
+15.     For the purpose of determining whether a premium is applicable to a person
+       under paragraphs 10 to 14, any concessionary payment made to compensate
+      that person for the non- payment of any benefit mentioned in those paragraphs
+                               is to be treated as if it were a payment of that benefit.
+ Persons in receipt of benefit for another
+  16.      For the purposes of this Part of this Schedule, a person is to be regarded
+  as being in receipt of any benefit if, and only if, it is paid in respect of him and is
+        to be so regarded only for any period in respect of which that benefit is paid.
+
+                                         255
+                                        PART 4
+                      Amounts of Premiums Specified in Part 3
+
+Premium                                       Amount
+
+17 - (1) Disability Premium—
+(a) where the applicant satisfies the         (a) The amount specified in Part 4,
+condition in paragraph 9(a);                  paragraph 20(5)(a) of Schedule 3 to the
+                                              Housing Benefit Regulations 2006;
+
+(b) where the applicant satisfies the         (b) The amount specified in Part 4,
+condition in paragraph 9(b).                  paragraph 20(5)(b) of Schedule 3 to the
+                                              Housing Benefit Regulations 2006;
+
+(2) Severe Disability Premium—
+(a) where the applicant satisfies the         (a) The amount specified in Part 4,
+condition in paragraph 11(2)(a);              paragraph 20(6)(a) of Schedule 3 to the
+                                              Housing Benefit Regulations 2006;
+
+(b)(i) where the applicant satisfies the      (b)(i) The amount specified in Part 4,
+condition in paragraph 11(2)(b) and           paragraph 20(6)(b)(i) of Schedule 3 to
+there is someone in receipt of a carer’s      the Housing Benefit Regulations 2006;
+allowance or the condition is met only
+by virtue of paragraph 11(5);
+
+(b)(ii) where the applicant satisfies the     (b)(ii) The amount specified in Part 4,
+condition in paragraph 11(2)(b) and           paragraph 20(6)(b)(ii) of Schedule 3 to
+there is no-one in receipt of such an         the Housing Benefit Regulations 2006;
+allowance.
+
+(3) Disabled Child Premium—
+In respect of each child or young             The amount specified in Part 4,
+person in respect of whom the condition       paragraph 20(7) of Schedule 3 to the
+specified in paragraph 13 is satisfied.       Housing Benefit Regulations 2006.
+
+(4) Carer Premium—
+In respect of each person who satisfies The amount specified in Part 4,
+the condition specified in the paragraph. paragraph 20(8) of Schedule 3 to the
+                                          Housing Benefit Regulations 2006.
+
+                                            256
+Premium                                      Amount
+
+(5) Enhanced Disability Premium—
+(a) In respect of each child or young    (a) The amount specified in Part 4,
+person in respect of whom the            paragraph 20(9)(a) of Schedule 3 to the
+conditions specified in paragraph 12 are Housing Benefit Regulations 2006;
+satisfied;
+
+(b) In respect of each person who is     (b) The amount specified in Part 4,
+neither a child or young person nor a    paragraph 20(9)(b) of Schedule 3 to the
+member of a couple or a polygamous       Housing Benefit Regulations 2006;
+marriage, in respect of whom the
+conditions specified in paragraph 12 are
+satisfied;
+
+(c) Where the applicant is a member of   (c) The amount specified in Part 4,
+a couple or a polygamous marriage and paragraph 20(9)(c) of Schedule 3 to the
+the conditions specified in paragraph 12 Housing Benefit Regulations 2006.
+are satisfied in respect of a member of
+that couple or polygamous marriage.
+
+                                          PART 5
+                                     The components
+
+  18. (1) Subject to paragraph 20 the applicant is entitled to one, but not both, of
+ the components in paragraph 21 or 22 if—
+    (a) the applicant or the applicant’s partner has made a claim for employment
+        and support allowance;
+    (b) the Secretary of State has determined that the applicant or the applicant’s
+        partner –
+          (i) has limited capability for work or limited capability for work related
+             activity; or
+          (ii) is to be treated as having limited capability for work other than by
+             virtue of regulation 30 of the Employment and Support Allowance
+             Regulations 2008 (conditions for treating a claimant as having limited
+             capability for work until a determination about limited capability has
+
+                                           257
+            been made); and
+         (iii) the conditions in sub-paragraph (2) apply.
+   (c) one of the following applies —
+
+         (i) the assessment phase as defined in section 24(2) of the Welfare
+            Reform Act has ended;
+         (ii) regulation 7 of the Employment and Support Allowance Regulations
+            2008 (circumstances where the condition that the assessment phase
+            has ended before entitlement to the support component or the work
+            related activity component arises does not apply) applies.
+ (2) The condition referred to in sub-paragraph (1)(b)(iii) are –
+       (a) neither the claimant nor the claimant’s partner is entitled to an
+       employment and support allowance;
+       (b) either is or both are entitled to be credited with earnings equal to the
+       lower earning limit then in force under regulation 8B(2)(a)(iv) of the Social
+       Security (Credits) Regulations 1975 (credits for incapacity for work or limited
+       capability for work); or
+       (c) paragraph (1(c)(i) or (ii) would have applied to the claimant or the
+       claimant’s partner (or both) had they been entitled to an employment and
+       support allowance.
+ 19. Subject to paragraph 20, the applicant is entitled to one, but not both, of the
+components in paragraphs 21 and 22 if the applicant or his partner is entitled to a
+converted employment and support allowance.
+ 20.         —(1) The applicant has no entitlement under paragraph 21 or 22 if the
+applicant is entitled to the disability premium under paragraphs 9 and 10.
+ (2) Where the applicant and the applicant’s partner each satisfies paragraph 21
+or 22, the component to be included in the applicant’s applicable amount is that
+which relates to the applicant.
+
+ The work-related activity component
+ 21. The applicant is entitled to the work-related activity component if the
+Secretary of State has decided that the applicant or the applicant’s partner has,
+                                         258
+ or is to be treated as having, limited capability for work.
+
+ The support component
+  22. The applicant is entitled to the support component if the Secretary of State
+ has decided that the applicant or the applicant’s partner has, or is to be treated
+ as having, limited capability for work-related activity.
+
+                                         PART 6
+                                Amount of Components
+
+  23. The amount of the work-related activity component is the amount specified in
+  Part 6, paragraph 25 of Schedule 3 to the Housing Benefit Regulations 2006.
+  24. The amount of the support component is the amount specified Part 6,
+  paragraph 26 of Schedule 3 to the Housing Benefit Regulations 2006
+PART 7
+  Transitional Addition
+  25.        —(1) The applicant is entitled to the transitional addition calculated in
+ accordance with paragraph 28 where the applicant or the applicant’s partner (“the
+ relevant person”)—
+    (a) is entitled to a converted employment and support allowance; or
+
+    (b) is appealing a conversion decision as described in regulation 5(2)(b) of the
+         Employment and Support Allowance (Transitional Provisions, Housing
+         Benefit and Council Tax Benefit) (Existing Awards) (No. 2) Regulations
+         2008 and—
+         (i) is treated as having limited capability for work by virtue of regulation 30
+            of the Employment and Support Allowance Regulations 2008 or
+            regulation 26 of the Employment and Support Allowance Regulations
+            2013, in either case as modified by the Employment and Support
+            Allowance (Transitional Provisions, Housing Benefit and Council Tax
+
+                                          259
+           Benefit) (Existing Awards) (No. 2) Regulations 2008; and
+       (ii) is not in receipt of an income-related employment and support
+           allowance,
+unless the amount of the transitional addition calculated in accordance with
+paragraph 28 would be nil.
+ (2) The applicant’s entitlement to a transitional addition by virtue of this
+paragraph ends on any of the following—
+   (a) the reduction of the transitional addition to nil in accordance with
+       paragraph 29;
+   (b) the termination of the applicant’s award of reduction under this scheme;
+   (c) the relevant person ceasing to meet the requirements of sub-paragraph
+       (1)(a) or (b), as the case may be;
+   (d) the applicant or the applicant’s partner becoming entitled to an income-
+       related employment and support allowance, an income-based jobseeker’s
+       allowance or income support;
+   (e) 5th April 2020.
+
+ 26.       —(1) This paragraph applies where—
+   (a) the applicant’s entitlement to a transitional addition ends, by virtue of the
+       termination of the applicant’s award of reduction, under—
+        (i) paragraph 25(2)(b);
+       (ii) sub-paragraph (3)(b); or
+       (iii) paragraph 27(3)(b);
+   (b) within 12 weeks of that termination but before 5th April 2020 the applicant
+       again becomes entitled to a reduction under this scheme;
+   (c) in the reduction week in which the applicant again becomes entitled to a
+       reduction under this scheme the relevant person satisfies the requirements
+       of paragraph 25(1) or is entitled to an employment and support allowance
+       which is not income-related; and
+   (d) at the date on which the applicant again becomes entitled to a reduction
+
+                                        260
+       under this scheme, neither the applicant nor the applicant’s partner is
+       entitled to an income- related employment and support allowance, an
+       income-based jobseeker’s allowance or income support.
+ (2) Where this paragraph applies, the applicant is entitled, with effect from the
+day on which the applicant again becomes entitled to a reduction under this
+scheme, to a transitional addition of the amount of the transitional addition that
+would have applied had the applicant’s entitlement to a transitional addition not
+ended (but taking account of the effect which any intervening change of
+circumstances would have had by virtue of paragraph 29), unless the amount of
+the transitional addition would be nil.
+ (3) The applicant’s entitlement to a transitional addition by virtue of this
+paragraph ends on any of the following—
+   (a) the reduction of the transitional addition to nil in accordance with
+   paragraph 29;
+   (b) the termination of the applicant’s award of a reduction under this scheme;
+   (c) the relevant person no longe r satisfies the requir eme nts of pa ra gra ph
+       25 ( 1 ) or no longer being entitled to the employment and support
+       allowance referred to in sub-paragraph (1)(c);
+   (d) the applicant or the applicant’s partner becoming entitled to an income-
+       related employment and support allowance, an income-based jobseeker’s
+       allowance or income support;
+   (e) 5th April 2020.
+
+ 27.       —(1) This paragraph applies where—
+   (a) the applicant’s entitlement to a transitional addition ends, by virtue of the
+       relevant person ceasing to be entitled to an employment and support
+       allowance, under—
+        (i) paragraph 25(2)(c);
+        (ii) paragraph 26(3)(c); or
+       (iii) sub-paragraph (3)(c);
+   (b) before 5th April 2020 the relevant person again becomes entitled to an
+                                          261
+             employment and support allowance which is not income-related;
+       (c)   at the date on which the relevant person again becomes entitled to an
+             employment support allowance which is not income-related regulation
+             145(1) of the Employment and Support Allowance Regulations 2008 or
+             regulation 86 of the Employment and Support Allowance Regulations 2013
+             applies to the relevant person; and
+       (d) at the date on which the relevant person again becomes entitled to an
+             employment support allowance which is not income-related, neither the
+             applicant nor the applicant’s partner is entitled to an income-related
+             employment and support allowance, an income-based jobseeker’s
+             allowance or income support.
+  (2) Where this paragraph applies, the applicant is entitled, with effect from the
+day that the relevant person’s entitlement to employment and support allowance
+takes effect for the purposes of a reduction under this scheme, to a transitional
+addition of the amount of the transitional addition that would have applied had the
+applicant’s entitlement to a transitional addition not ended (but taking account of
+the effect which any intervening change of circumstances would have had by
+virtue of paragraph 29), unless the amount of the transitional addition would be
+nil.
+  (3) The applicant’s entitlement to a transitional addition by virtue of this
+paragraph ends on any of the following—
+       (a) the reduction of the transitional addition to nil in accordance with
+       paragraph 29;
+       (b) the termination of the applicant’s award of a reduction under this scheme;
+       (c)    the relevant person no longer being entitled to the employment and
+             support allowance referred to in sub-paragraph (1)(b);
+       (d) the applicant or the applicant’s partner becoming entitled to an income-
+             related employment and support allowance, an income-based jobseeker’s
+             allowance or income support;
+       (e) 5th April 2020.
+
+                                             262
+                                     PART 8
+                          Amount of Transitional Addition
+
+ 28. —(1) Subject to paragraph 29, the amount of the transitional addition is the
+   amount bycwhich Amount A exceeds Amount B.
+ (2) Where a conversion decision as described in regulation 5(2)(a) of the
+Employment and Support Allowance (Transitional Provisions, Housing Benefit
+and Council Tax Benefit) (Existing Awards) (No. 2) Regulations 2010 (“the 2010
+Regulations”) is made in respect of the relevant person—
+   (a) Amount A is the basic amount that would have applied on the day that
+        decision took effect had that decision not been made; and
+   (b) Amount B is the basic amount that applied on that day as a result of that
+        decision.
+(3) Where the relevant person is appealing a conversion decision as described in
+regulation 5(2)(b) of the 2010 Regulations and is treated as having limited
+capability for work by virtue of regulation 30 of the Employment and Support
+Allowance Regulations 2008 as modified by the 2010 Regulations—
+    (a) Amount A is the basic amount that would have applied on the day the
+        relevant person was first treated as having limited capability for work if
+        the relevant person had not been so treated; and
+    (b) Amount B is the basic amount that applied on that day as a result of the
+        relevant person being so treated.
+  (4) In this paragraph and paragraph 29, “basic amount” means the aggregate of
+such amounts as may apply in the applicant’s case in accordance with
+paragraph 26(1)(a) to
+(e) or paragraph 27(1)(a) to (f) (applicable amounts).
+  29.       —(1) Subject to sub-paragraph (2), where there is a change of
+circumstances which leads to an increase in the applicant’s basic amount, the
+transitional addition that applies immediately before the change of
+circumstances must be reduced by the amount by which Amount C exceeds
+                                        263
+Amount D.
+ (2) If Amount C exceeds Amount D by more than the amount of the transitional
+addition that applies immediately before the change of circumstances, that
+transitional addition must be reduced to nil.
+ (3) Amount C is the basic amount that applies as a result of the increase.
+
+ (4) Amount D is the basic amount that applied immediately before the increase.
+
+===== Schedule 7 =====
+
+                                               SCHEDULE 7                                   Paragraph 53
+  Sums disregarded in the calculation of earnings: persons who are not pensioners
+
+      1. In the case of an applicant who has been engaged in remunerative work as
+    an employed earner or, had the employment been in Great Britain, would have
+
+299 Inserted by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025
+
+                                                        279
+   been so engaged—
+       (a) where—
+(i) the employment has been terminated because of retirement; and
+             (ii) on retirement he is entitled to a retirement pension under the Act or a
+                  state pension under Part 1 of the Pensions Act 2014300 or is not so
+                  entitled solely because of his failure to satisfy the contribution
+                  conditions or to have the minimum number of qualifying years,
+            any earnings paid or due to be paid in respect of that employment, but
+            only for a period commencing on the day immediately after the date on
+            which the employment was terminated;
+       (b) where before the first day of entitlement to a reduction under this
+            scheme the employment has been terminated otherwise than because of
+            retirement, any earnings paid or due to be paid in respect of that
+            employment except—
+             (i) any payment of the nature described in— (aa) paragraph 51(1)(e)
+                  (retainer), or
+                  (bb) section 28, 64 or 68 of the Employment Rights Act 1996
+                         (guarantee payments, suspension from work on medical or
+                         maternity grounds); and
+             (ii) any award, sum or payment of the nature described in—
+                  (aa) paragraph 51(1)(g) or (i) (compensation etc. relating to
+                  employment), or (bb) section 34 or 70 of the Employment Rights Act
+                  1996 (guarantee payments
+ and suspension from work: complaints to employment tribunals),
+                  including any payment made following the settlement of a complaint to
+                  an employment tribunal or of court proceedings;
+       (c) where before the first day of entitlement to a reduction under this
+             scheme—
+
+ 300
+    Inserted by regulation 40 of the Pensions Act 2014 (Consequential, Supplementary and Incidental
+ Amendments) Order 2015
+
+                                                        280
+       (i) the employment has not been terminated, but
+       (ii) the applicant is not engaged in remunerative work,
+       any earnings paid or due to be paid in respect of that employment except
+       any payment or remuneration of the nature described in paragraph (b)(i)
+       or (ii)(bb) or paragraph 51(1)(j) (statutory sick pay etc.).
+ 2. In the case of an applicant who, before the first day of entitlement to a
+reduction under this scheme—
+   (a) has been engaged in part-time employment as an employed earner or,
+       where the employment has been outside Great Britain, would have been
+       so engaged had the employment been in Great Britain; and
+   (b) has ceased to be engaged in that employment, whether or not that
+       employment has been terminated,
+any earnings paid or due to be paid in respect of that employment except—
+       (i) where that employment has been terminated, any payment of the
+           nature described in paragraph 1(b)(i) or (ii)(bb);
+       (ii) where that employment has not been terminated, any payment or
+           remuneration of the nature described in paragraph 1(b)(i) or (ii)(bb) or
+           paragraph 51(1)(j) (statutory sick pay etc.).
+ 3. In the case of an applicant who has been engaged in remunerative work or
+part- time employment as a self-employed earner or, had the employment been
+in Great Britain, would have been so engaged and who has ceased to be so
+employed, from the date of the cessation of his employment, any earnings
+derived from that employment except earnings to which paragraph 53(3) and (4)
+(earnings of self-employed earners) apply.
+ 4. —(1) In a case to which this paragraph applies and paragraph 5 does not
+apply, £20; but notwithstanding paragraph 33 (calculation of income and capital
+of members of an applicant’s family and of a polygamous marriage) if this
+paragraph applies to an applicant it does not apply to his partner except where,
+and to the extent that, the earnings of the applicant which are to be disregarded
+under this paragraph are less than £20.
+ (2) This paragraph applies where the applicant’s applicable amount includes an
+
+                                        281
+amount by way of the disability premium, severe disability premium, work-related
+activity component or support component under Schedule 3 (applicable
+amounts: persons who are not pensioners).
+ (3) This paragraph applies where—
+   (a) the applicant is a member of a couple and his applicable amount includes
+       an amount by way of the disability premium under Schedule 3; and
+   (b) he or his partner has not attained the qualifying age for state pension
+       credit and at least one is engaged in employment.
+ 5. In a case where the applicant is a lone parent, £25.
+ 6. —(1) In a case to which neither paragraph 4 nor paragraph 5 applies to the
+applicant and, subject to sub-paragraph (2), where the applicant’s applicable
+amount includes an amount by way of the carer premium under Schedule 3
+(applicable amounts: persons who are not pensioners), £20 of the earnings of
+the person who is, or at any time in the preceding eight weeks was, in receipt of
+carer’s allowance or treated in accordance with paragraph 14(2) of that Schedule
+as being in receipt of carer’s allowance.
+ (2) Where the carer premium is awarded in respect of the applicant and of any
+partner of his, their earnings must for t he purposes of this paragraph be
+aggregated, but the amount to be disregarded in accordance with sub-paragraph
+(1) must not exceed £20 of the aggregated amount.
+ 7. Where the carer premium is awarded in respect of an applicant who is a
+member of a couple and whose earnings are less than £20, but is not awarded in
+respect of the other member of the couple, and that other member is engaged in
+an employment—
+   (a) specified in paragraph 9(1), so much of the other member’s earnings as
+       would not when aggregated with the amount disregarded under
+       paragraph 6 exceed £20;
+   (b) other than one specified in paragraph 9(1), so much of the other
+       member’s earnings from such other employment up to £10 as would not
+       when aggregated with the amount disregarded under paragraph 5 exceed
+       £20.
+
+                                      282
+       8. In a case where paragraphs 4, 6, 7 and 9 do not apply to the applicant and
+    he is one of a couple and a member of that couple is in employment, £10; but,
+    notwithstanding paragraph 33 (calculation of income and capital of members of
+    applicant’s family and of a polygamous marriage), if this paragraph applies to an
+    applicant it must not apply to his partner except where, and to the extent that, the
+    earnings of the applicant which are to be disregarded under this paragraph are
+    less than £10.
+       9. —(1) In a case where paragraphs 4, 6, 7 and 9 do not apply to the applicant,
+    £20 of earnings derived from one or more employments as—
+         (a) a part-time fire-fighter employed by a fire and rescue authority under the
+              Fire and Rescue Services Act 2004 or by the Scottish Fire and Rescue
+              Service established under section 1A of the Fire (Scotland) Act 2005;
+         (b) [deleted]301;
+         (c) an auxiliary coastguard in respect of coast rescue activities;
+         (d) a person engaged part-time in the manning or launching of a life boat;
+         (e) a member of any territorial or reserve force prescribed in Part I of
+         Schedule 6 to the Social Security (Contributions) Regulations 2001;
+    but, notwithstanding paragraph 33 (calculation of income and capital of members
+    of applicant’s family and of a polygamous marriage), if this paragraph applies to
+    an applicant it must not apply to his partner except to the extent specified in sub-
+    paragraph (2).
+       (2) If the applicant’s partner is engaged in employment—
+         (a) specified in sub-paragraph (1), so much of his earnings as would not in
+              aggregate with the amount of the applicant’s earnings disregarded under
+              this paragraph exceed £20;
+         (b) other than one specified in sub-paragraph (1), so much of his earnings
+              from that employment up to £10 as would not in aggregate with the
+              applicant’s earnings disregarded under this paragraph exceed £20.
+       10. Where the applicant is engaged in one or more employments specified in
+    paragraph 9(1), but his earnings derived from such employments are less than
+
+301 Regulation 11(5) of SI 2013/ 2536
+
+                                             283
+£20 in any week and he is also engaged in any other employment, so much of
+his earnings from that other employment, up to
+£5 if he is a single applicant, or up to £10 if he has a partner, as would not in
+aggregate with the amount of his earnings disregarded under paragraph 9
+exceed £20.
+ 11. In a case to which none of the paragraphs 4 to 10 applies, £5.
+ 12.       —(1) Where—
+   (a) the applicant (or if the applicant is a member of a couple, at least one
+       member of that couple) is a person to whom sub-paragraph (5) applies;
+   (b) the Secretary of State is satisfied that that person is undertaking exempt
+       work as defined in sub-paragraph (6); and
+   (c) paragraph 14 does not apply,
+the amount specified in sub-paragraph (7) (“the specified amount”).
+ (2) Where this paragraph applies, paragraphs 4 to 11 do not apply; but in any
+case where the applicant is a lone parent, and the specified amount would be
+less than the amount specified in paragraph 5, then paragraph 5 applies instead
+of this paragraph.
+ (3) Notwithstanding paragraph 33 (calculation of income and capital of
+members of applicant’s family and of a polygamous marriage), if sub-paragraph
+(1) applies to one member of a couple (“A”) it does not apply to the other
+member of that couple (“B”) except to the extent provided in sub-paragraph (4).
+ (4) Where A’s earnings are less than the specified amount, there must also be
+disregarded so much of B’s earnings as would not when aggregated with A’s
+earnings exceed the specified amount; but the amount of B’s earnings which
+may be disregarded under this sub-paragraph is limited to a maximum of £20
+unless the Secretary of State is satisfied that B is also undertaking exempt work.
+ (5) This sub-paragraph applies to a person who is—
+   (a) in receipt of a contributory employment and support allowance;
+   (b) in receipt of incapacity benefit;
+   (c) in receipt of severe disablement allowance; or
+   (d) being credited with earnings on the grounds of incapacity for work or
+                                           284
+       limited capability for work under regulation 8B of the Social Security
+       (Credits) Regulations 1975.
+ (6) “Exempt work” means work of the kind described in—
+   (a) regulation 45(2), (3) or (4) of the Employment and Support Allowance
+       Regulations 2008 or regulation 39(1)(a), (b) or (c) of the Employment and
+       Support Allowance Regulations 2013; or (as the case may be)
+   (b) regulation 17(2), (3) or (4) of the Social Security (Incapacity for Work)
+       (General) Regulations 1995,
+and, in determining for the purposes of this paragraph whether an applicant or a
+member of a couple is undertaking any type of exempt work, it is immaterial
+whether that person or their partner is also undertaking other work.
+ (7) The specified amount is the amount of money from time to time mentioned
+in any provision referred to in sub-paragraph (6) by virtue of which the work
+referred to in sub- paragraph (1) is exempt (or, where more than one such
+provision is relevant and those provisions mention different amounts of money,
+the highest of those amounts).
+ 13. Any amount or the balance of any amount which would fall to be
+disregarded under paragraph 23 or 24 of Schedule 8 had the applicant’s income
+which does not consist of earnings been sufficient to entitle him to the full
+disregard thereunder.
+ 14. Where an applicant is on income support, an income-based jobseeker’s
+allowance or an income-related employment and support allowance, or where he
+is entitled to Universal Credit, his earnings.
+ 15. Any earnings derived from employment which are payable in a country
+outside the United Kingdom for such period during which there is a prohibition
+against the transfer to the United Kingdom of those earnings.
+ 16. Where a payment of earnings is made in a currency other than Sterling, any
+banking charge or commission payable in converting that payment into Sterling.
+ 17. Any earnings of a child or young person.
+ 18.       —(1) In a case where the applicant is a person who satisfies at least
+one of the conditions set out in sub-paragraph (2), and his net earnings equal or
+
+                                        285
+exceed the total of the amounts set out in sub-paragraph (3), the amount of his
+earnings that falls to be disregarded under paragraphs 4 to 12 must be
+increased by £17.10.
+ (2) The conditions of this sub-paragraph are that—
+   (a) the applicant, or if he is a member of a couple, either the applicant or his
+      partner, is a person to whom regulation 20(1)(c) of the Working Tax
+      Credit (Entitlement and Maximum Rate) Regulations 2002 applies; or
+   (b) the applicant—
+       (i) is, or if he is a member of a couple, at least one member of that
+          couple is aged at least 25 and is engaged in remunerative work for on
+          average not less than 30 hours per week; or
+          (ii)   is a member of a couple and—
+                 (aa) at least one member of that couple, is engaged in
+                 remunerative work for on average not less than 16 hours per
+                 week; and
+          (bb) his family includes at least one child or young person; or
+      (iii) is a lone parent who is engaged in remunerative work for on average
+          not less than 16 hours per week; or
+      (iv) is, or if he is a member of a couple, at least one member of that
+          couple is engaged in remunerative work for on average not less than
+          16 hours per week; and—
+          (aa) the applicant’s applicable amount includes a disability premium
+                 under paragraph 9, the work-related activity component under
+                 paragraph 21 or the support component under paragraph 22 of
+                 Schedule 3 respectively;
+          (bb) where he is a member of a couple, at least one member of that
+                 couple satisfies the qualifying conditions for the disability
+                 premium or either of the components referred to in paragraph
+                 (aa) above and is engaged in remunerative work for on average
+                 not less than 16 hours per week; or
+   (c) the applicant is, or if he has a partner, one of them is, a person to whom
+                                        286
+         regulation 18(3) of the Working Tax Credit (Entitlement and Maximum
+         Rate) Regulations 2002 (eligibility for 50 plus element) applies, or would
+         apply if an application for working tax credit were to be made in his case.
+ (3) The following are the amounts referred to in sub-paragraph (1)—
+   (a)    the amount calculated as disregardable from the applicant’s earnings
+         under paragraphs 4 to 12;
+  (b) the amount of child care charges calculated as deductible under
+  paragraph 57(1)(c); and
+   (c) £17.10.
+ (4) The provisions of paragraph 10 (remunerative work) apply in determining
+whether or not a person works for on average not less than 30 hours per week,
+but as if the reference to 16 hours in sub-paragraph (1) of that paragraph were a
+reference to 30 hours.
+ 19. In this Schedule “part-time employment” means employment in which the
+person is engaged on average for less than 16 hours a week.

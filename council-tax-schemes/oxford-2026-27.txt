@@ -1,0 +1,53 @@
+Document: Oxford City Council, Council Tax Reduction Scheme 2026 to 2027 (published as web pages, not a PDF)
+Address: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27 (Part 1, paragraphs 1 to 59) and https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27/4 (Appendices)
+Fetched: 2026-12-25
+Paragraphs held: 47, with the rest of its section "Non-dependant deductions" (paragraphs 42 to 48), footnotes 16 to 19, and the opening and "Non-dependant deductions" parts of Appendix 3 (applicants who receive Universal Credit)
+Note: Text of the web pages, words unchanged; "*" marks a bullet and "|" ends a table cell. The "=====" lines are added here; they are not in the document.
+
+===== Part 1, Non-dependant deductions (paragraphs 42 to 48) =====
+
+Non-dependant deductions
+42. A non-dependant is a person living as a member of the applicant’s household who is not their partner or a child/young person for whom they are responsible. There are certain exceptions such as joint-occupiers, boarders and paid carers, who are not treated as non-dependants. Non-dependants aged 18 or over are usually expected to contribute to household expenses such as council tax.
+43. The weekly deductions for a non-dependant aged 18 or over are shown in the table below:
+Table showing weekly deductions for a non-dependant aged 18
+Non-dependant status and earnings | Deduction made |
+Not in work or working fewer than 16 hours | £5.20 |
+Earnings of £278.99 or less | £5.20 |
+Earnings between £279 and £484.99 | £10.60 |
+Earnings between £485 and £604.99 | £13.30 |
+Earnings of £605 or over | £15.95 |
+44. In the case of a couple, the deduction to be made is the highest that would apply to either member of the couple were they a single person, or, where either member of the couple is in remunerative work, the deduction that applies to their combined gross income.
+45. Where there is joint liability for council tax in a household, other than joint liability between an applicant and their spouse or civil partner, and there is a non-dependant who is a non-dependant of two or more of the liable persons, the deduction is divided equally between the liable persons. If the non-dependant is a non-dependant of one liable person, the full rate of the deduction is applied solely to that liable person.
+46. No non-dependant deductions are applied if the applicant or their partner:
+  * is registered as severely sight-impaired or blind;
+  * is receiving Attendance Allowance, the care component of Disability Living Allowance or Scottish Adult Disability Living Allowance, the daily living component of Personal Independence Payment, a Pension Age Disability Payment, or an Armed Forces Independence Payment, or the daily living component of Adult Disability Payment, including where these benefits and payments are temporarily suspended, for example through hospitalisation.
+47. No non-dependant deductions are applied where the non-dependant:
+  * normally lives elsewhere;
+  * is receiving a training allowance paid as part of a youth training scheme;
+  * is a full-time student;
+  * has been a hospital in-patient for more than 52 weeks;[footnote16]
+  * is not living with the applicant because they are a member of the armed forces away on operations;
+  * is receiving a payment for a disability caused by the Thalidomide drug;
+  * is receiving Income Support, State Pension Credit, income-based Jobseeker’s Allowance or income-related Employment and Support Allowance (pensioner applicants only)[footnote17];
+  * is receiving Universal Credit on the basis that they do not have any earnings (pensioner applicants only);
+  * is a person disregarded for the purposes of council tax discount.[footnote18]
+48. In calculating a non-dependant’s income, the following are ignored:
+  * Attendance Allowance, Disability Living Allowance, Scottish Adult Disability Living Allowance, Child Disability Payment, Personal Independence Payment, Adult Disability Payment, a Pension Age Disability Payment, or Armed Forces Independence Payment;
+  * payments made under certain specified trust funds and compensation schemes[footnote19] including analogous payments.
+
+===== Part 1, footnotes 16 to 19 =====
+
+16. Gaps in the 52-week period of up to 28 days are ignored if there are substantial periods of hospitalisation on either side. Return to where footnote 16 is referenced ↩
+17. Where the applicant is working-age, any non-dependant deductions are determined in accordance with the table in paragraph 43. Return to where footnote 17 is referenced ↩
+18. See Schedule 1 to the Local Government Finance Act 1992 for a full list of persons disregarded for the purposes of a council tax discount. Return to where footnote 18 is referenced ↩
+19. See paragraph 8 (9) and (10) of schedule 1 to Council Tax Reduction Schemes (Prescribed Requirements) (England) Regulations 2012 for a full list of trust funds and compensation schemes. Return to where footnote 19 is referenced ↩
+
+===== Appendix 3, opening =====
+
+Appendix 3 - Applicants who receive Universal Credit
+This appendix applies to working-age applicants who have either been awarded Universal Credit or would have been awarded Universal Credit but for any deductions (such as sanctions) or other adjustments to the award.
+
+===== Appendix 3, Non-dependant deductions =====
+
+Non-dependant deductions
+Where an applicant is receiving Universal Credit, deductions for non-dependants are calculated in accordance with the table at paragraph 43 of this scheme.
