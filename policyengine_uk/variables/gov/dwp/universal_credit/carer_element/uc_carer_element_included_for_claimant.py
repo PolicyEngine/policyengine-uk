@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.uc_work_related_requirements import (
     other_member_of_single_claim,
 )
@@ -69,6 +70,7 @@ class uc_carer_element_included_for_claimant(Variable):
                 ["employment_income_before_lsr", "self_employment_income"],
             ),
             person("hours_worked", period),
+            *stated_heads(person, period),
         )
         # Reg. 29(1): "where a claimant has regular and substantial caring
         # responsibilities for a severely disabled person" (reg. 30).

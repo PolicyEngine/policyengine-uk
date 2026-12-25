@@ -216,3 +216,22 @@ def test_a_reform_to_the_element_leaves_the_holder_alone():
         family(WORKER, {}), [HOLDER], family=SAME_PERSON, reform=reform
     )
     assert all(holders(result) == ["second"] for result in results)
+
+
+def test_a_household_head_counts_where_no_family_head_is_named():
+    # Two on £9,000, where only the apprentice earns enough on their own. The
+    # other heads the household, so holds the element, and childcare follows.
+    pay = {"employment_income_before_lsr": 9_000}
+    people = family(
+        {
+            **pay,
+            "qualifies_for_apprentice_minimum_wage": True,
+            "is_household_head": False,
+        },
+        {**pay, "is_household_head": True},
+    )
+    for name in ("disabled", "toddler"):
+        people[name]["is_household_head"] = False
+    for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
