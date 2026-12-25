@@ -213,6 +213,29 @@ def test_an_amount_added_for_an_earlier_year_moves_no_band():
     assert_penny_bands(simulation, 2028)
 
 
+@pytest.mark.parametrize("build", [from_situation, from_dataset])
+@pytest.mark.parametrize("earlier_zero", [False, True])
+def test_a_replaced_valuation_cannot_lower_the_threshold(build, earlier_zero):
+    # £232,111,320,000,000 / 110,000,099 lies between these two pence.
+    path = {2026: 1.10000099, 2027: 1.10000106, 2028: 1.16055660}
+    values = [2_110_101.01, 2_110_101.02]
+    home = {
+        "region": ["LONDON"] * 4,
+        "tenure_type": ["OWNED_OUTRIGHT"] * 4,
+        "main_residence_value": values + [0.0, 0.0],
+        "additional_home_value": [0.0, 0.0] + values,
+        "additional_home_country": ["ENGLAND"] * 4,
+    }
+    simulation = build(home, house_price_reform(path), 2028)
+    if earlier_zero:
+        for name in ("main_residence_value", "additional_home_value"):
+            simulation.set_input(name, 2027, np.zeros(4))
+    np.testing.assert_array_equal(
+        simulation.calculate("high_value_council_tax_surcharge", 2028),
+        [0, 2_500, 0, 2_500],
+    )
+
+
 def assert_penny_bands(simulation, entered):
     parameters = simulation.tax_benefit_system.parameters
     cpi = parameters.get_child("gov.economic_assumptions.indices.obr.lagged_cpi")

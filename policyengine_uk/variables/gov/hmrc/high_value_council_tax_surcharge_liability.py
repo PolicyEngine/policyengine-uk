@@ -29,31 +29,38 @@ def thresholds_in_the_prices_of(period, thresholds, household, value_name):
         return end / start if start else 1
 
     valuation = level("2026-01-01")
-    # The levels of the years that hold the value, the latest last. Any of
-    # them can be the year it was given for: a dataset fills the later ones.
-    held = [
-        level(start)
-        for start in sorted(
-            stored.start
-            for stored in simulation.get_holder(value_name).get_input_periods(
-                simulation.branch_name
-            )
+    holder = simulation.get_holder(value_name)
+    latest = max(
+        (
+            stored
+            for stored in holder.get_input_periods(simulation.branch_name)
             if stored.start <= period.start
-        )
-    ] or [valuation]
+        ),
+        key=lambda stored: stored.start,
+        default=None,
+    )
+    last = level(latest.start) if latest else valuation
+    given = last
+    if latest:
+        years = getattr(simulation.dataset, "datasets", {})
+        projection = years.get(latest.start.year)
+        source = getattr(projection, "_residential_property_source_year", None)
+        if source is not None and value_name in projection.household:
+            # A later set_input can replace even a projected year. Compare in
+            # the same household order as the simulation's dataset loader.
+            table = projection.household
+            order = np.argsort(table["household_id"].to_numpy())
+            if np.array_equal(
+                holder.get_array(latest, simulation.branch_name),
+                table[value_name].to_numpy()[order],
+            ):
+                given = level(f"{source}-01-01")
 
     def move(threshold):
-        def exact(year_level):
-            # The nearest stored number to the true product, so that an
-            # amount entered for that year is compared with the true threshold.
-            return float(
-                Decimal(str(threshold))
-                * Decimal(str(year_level))
-                / Decimal(str(valuation))
-            )
-
-        in_last_year = min(exact(given) * growth(given, held[-1]) for given in held)
-        return in_last_year * growth(held[-1], level(period.start))
+        exact = float(
+            Decimal(str(threshold)) * Decimal(str(given)) / Decimal(str(valuation))
+        )
+        return exact * growth(given, last) * growth(last, level(period.start))
 
     return [move(threshold) for threshold in thresholds]
 
