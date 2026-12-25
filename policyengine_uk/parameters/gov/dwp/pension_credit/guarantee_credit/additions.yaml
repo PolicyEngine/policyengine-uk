@@ -2,7 +2,13 @@ description: Additional elements available in Pension Credit.
 metadata:
   economy: false
   propagate_metadata_to_children: true
-  reference: none
+  reference:
+  - title: State Pension Credit Regulations 2002, reg 6(4) to (6) and (8) (additional amounts for severe disability, carers and children)
+    href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/6
+  - title: State Pension Credit Regulations 2002, Sch I Parts I and II (who counts as severely disabled or as a carer)
+    href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/I
+  - title: State Pension Credit Regulations 2002, Sch IIA (amounts for a child or qualifying young person, from 1 February 2019)
+    href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/IIA
   unit: currency-GBP
 values:
   2002-01-01:
