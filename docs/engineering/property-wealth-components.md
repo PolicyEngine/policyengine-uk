@@ -230,7 +230,8 @@ forward. A simulation that takes another one's populations
 A Lifetime ISA withdrawal (`lifetime_isa_withdrawals`) still carries forward,
 without the purchase that made it free of the 25% withdrawal charge. After a
 £10,000 withdrawal for a first home in 2026, the model charges £2,500 in 2027
-and in each later year. If the withdrawal happened once, enter
+and in each later year in which the withdrawal is chargeable: while the investor
+is under 60 and not terminally ill. If the withdrawal happened once, enter
 `lifetime_isa_withdrawals` as 0 for 2027.
 
 The current consumer paths below replace historical wheel file-and-line
