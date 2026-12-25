@@ -1333,3 +1333,194 @@
       household: *scottish_council_tenants
   output:
     council_tax_reduction_working_age_earnings_disregard: 520
+
+# One person is both the Housing Benefit claimant and the applicant here, so either
+# Housing Benefit input on limited capability for work rules this premium out too.
+#   Wales, 2025-26: 2,000 - 20% * (9,000 - 98.10 * 52) = 1,220.24.
+#   Scotland, 2025-26: 2,000 - 20% * (9,000 - 92.05 * 52) = 1,157.32.
+
+- name: Wales, main-phase Employment and Support Allowance entered for Housing Benefit takes a single person's premium away
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        private_pension_income: 9_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        housing_benefit_has_main_phase_esa: true
+    households:
+      household:
+        members: [person]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 1_220.24
+
+- name: Wales, limited capability for work entered for Housing Benefit takes a single person's premium away
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        private_pension_income: 9_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        housing_benefit_claimant_has_limited_capability_for_work: true
+    households:
+      household:
+        members: [person]
+        country: WALES
+        region: WALES
+        local_authority: CARDIFF
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 1_220.24
+
+- name: Scotland, main-phase Employment and Support Allowance entered for Housing Benefit takes a single person's premium away
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        private_pension_income: 9_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        housing_benefit_has_main_phase_esa: true
+    households:
+      household:
+        members: [person]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 1_157.32
+
+- name: Scotland, limited capability for work entered for Housing Benefit takes a single person's premium away
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 60
+        private_pension_income: 9_000
+        would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: false
+        would_claim_council_tax_reduction: true
+        housing_benefit_claimant_has_limited_capability_for_work: true
+    households:
+      household:
+        members: [person]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 5_200
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_adult_premiums: 0
+    council_tax_reduction: 1_157.32
+
+- name: Wales, limited capability for work entered for Housing Benefit does not decide for a couple
+  # The Housing Benefit claimant and the council tax applicant can be different
+  # people. 2,000 - 20% * (16,960 - 11,640.20) = 936.04.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *part_time_worker
+      patient: *patient_with_pension
+    benunits:
+      benunit:
+        <<: *couple_claims_council_tax_reduction_only
+        housing_benefit_claimant_has_limited_capability_for_work: true
+    households:
+      household: *welsh_couple_home
+  output:
+    council_tax_reduction_working_age_adult_premiums: 3_328
+    council_tax_reduction: 936.04
+
+# Two changes that reach people with no hospital stay.
+
+- name: Wales, a single worker's pay equal to both disregards brings both, with no hospital stay
+  # (5 + 17.10) * 52 = 1,149.20. 2,000 - 20% * (8,000 - 101.85 * 52) = 1,459.24.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person:
+        age: 45
+        employment_income: 1_149.20
+        weekly_hours: 30
+        private_pension_income: 8_000
+    benunits:
+      benunit: *claims_council_tax_reduction_only
+    households:
+      household: *single_welsh_home
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_149.20
+    council_tax_reduction: 1_459.24
+
+- name: Scotland, the limited capability for work element brings a single worker the £20 disregard, with no hospital stay
+  # 2,000 - 20% * (9,000 - 20 * 52 - 95.55 * 52) = 1,401.72.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 45
+        employment_income: 9_000
+        weekly_hours: 15
+    benunits:
+      benunit:
+        members: [person]
+        would_claim_uc: true
+        would_claim_council_tax_reduction: true
+        council_tax_reduction_working_age_uc_has_lcw_element: true
+    households:
+      household:
+        members: [person]
+        country: SCOTLAND
+        region: SCOTLAND
+        local_authority: GLASGOW_CITY
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_200
+        council_tax: 2_000
+        savings: 0
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_040
+    council_tax_reduction: 1_401.72

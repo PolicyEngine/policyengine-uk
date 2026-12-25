@@ -21,7 +21,12 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
         "(council_tax_reduction_working_age_adult_premiums). "
         "Enter it where it is known. Otherwise the model takes it from the "
         "applicant's own award of Employment and Support Allowance "
-        "(has_own_esa_award). Only a person liable for the council tax can "
+        "(has_own_esa_award). In a family with one claimant and no partner it "
+        "also takes the answer for Housing Benefit, since that claimant is the "
+        "same person (housing_benefit_claimant_has_limited_capability_for_work, "
+        "which counts housing_benefit_has_main_phase_esa). In a couple the "
+        "Housing Benefit claimant and the applicant can be different people, so "
+        "it doesn't. Only a person liable for the council tax can "
         "apply. Where is_council_tax_reduction_applicant does not name one, a "
         "couple may choose. The model then looks at each liable partner whose "
         "application would meet the premium's hospital condition, or at each "
@@ -48,6 +53,13 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
             possible_applicants(benunit, period),
         )
         has_award = applicant & benunit.members("has_own_esa_award", period)
-        return benunit.any(has_award) & (
-            benunit.sum(has_award) == benunit.sum(applicant)
+        claimant = benunit.members("is_claimant_or_partner", period)
+        same_person = (benunit.sum(claimant) == 1) & benunit.any(applicant & claimant)
+        return (
+            benunit.any(has_award) & (benunit.sum(has_award) == benunit.sum(applicant))
+        ) | (
+            same_person
+            & benunit(
+                "housing_benefit_claimant_has_limited_capability_for_work", period
+            )
         )
