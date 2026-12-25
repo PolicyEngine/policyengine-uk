@@ -961,3 +961,96 @@
   output:
     # 52 x 4.65 x 0.5 for the second baby.
     healthy_start_vouchers: [0, 0, 0, 120.90]
+
+- name: The due date counts for a baby born early only if the mother herself is on one of the older benefits
+  # Two daughters are flagged as parents, and the youngest who qualifies is
+  # taken as the mother. In families 1 to 3 she is 17 and covered by the
+  # grandparent's Universal Credit, so regulation 3(3)(da) ends her amount on the
+  # baby's first birthday, 6 April 2024. Her sister's Income Support is her
+  # sister's alone. In family 4 the youngest is the one on Income Support, so
+  # regulation 3(3)(d)(ii) carries her amount on to 6 July 2024. In family 5 the
+  # sisters were born at the same time.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent_1: {age: 50, is_claimant_or_partner: true}
+      older_1: {age: 22, is_claimant_or_partner: false, is_parent: true, income_support_reported: 5_000}
+      younger_1: {age: 17, is_claimant_or_partner: false, is_parent: true, current_education: UPPER_SECONDARY}
+      baby_1: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706}
+      # The same family in another order.
+      baby_2: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706}
+      younger_2: {age: 17, is_claimant_or_partner: false, is_parent: true, current_education: UPPER_SECONDARY}
+      older_2: {age: 22, is_claimant_or_partner: false, is_parent: true, income_support_reported: 5_000}
+      grandparent_2: {age: 50, is_claimant_or_partner: true}
+      grandparent_3: {age: 50, is_claimant_or_partner: true}
+      older_3: {age: 22, is_claimant_or_partner: false, is_parent: true, income_support_reported: 5_000}
+      younger_3: {age: 17, is_claimant_or_partner: false, is_parent: true, current_education: UPPER_SECONDARY}
+      baby_3: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706}
+      grandparent_4: {age: 50, is_claimant_or_partner: true}
+      older_4: {age: 19, is_claimant_or_partner: false, is_parent: true, current_education: UPPER_SECONDARY}
+      younger_4: {age: 18, is_claimant_or_partner: false, is_parent: true, current_education: NOT_IN_EDUCATION, income_support_reported: 5_000}
+      baby_4: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706}
+      grandparent_5: {age: 50, is_claimant_or_partner: true}
+      twin_at_school: {age: 18, is_claimant_or_partner: false, is_parent: true, current_education: UPPER_SECONDARY}
+      twin_on_income_support: {age: 18, is_claimant_or_partner: false, is_parent: true, current_education: NOT_IN_EDUCATION, income_support_reported: 5_000}
+      baby_5: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706}
+    benunits:
+      unit_1: {members: [grandparent_1, older_1, younger_1, baby_1], universal_credit: 1_000, income_support: 0, child_tax_credit: 0}
+      unit_2: {members: [baby_2, younger_2, older_2, grandparent_2], universal_credit: 1_000, income_support: 0, child_tax_credit: 0}
+      unit_3: {members: [grandparent_3, older_3, younger_3, baby_3], universal_credit: 1_000, income_support: 0, child_tax_credit: 0}
+      unit_4: {members: [grandparent_4, older_4, younger_4, baby_4], universal_credit: 1_000, income_support: 0, child_tax_credit: 0}
+      unit_5: {members: [grandparent_5, twin_at_school, twin_on_income_support, baby_5], universal_credit: 1_000, income_support: 0, child_tax_credit: 0}
+    households:
+      household_1: {members: [grandparent_1, older_1, younger_1, baby_1], region: LONDON}
+      household_2: {members: [baby_2, younger_2, older_2, grandparent_2], region: LONDON}
+      household_3: {members: [grandparent_3, older_3, younger_3, baby_3], region: NORTHERN_IRELAND}
+      household_4: {members: [grandparent_4, older_4, younger_4, baby_4], region: LONDON}
+      household_5: {members: [grandparent_5, twin_at_school, twin_on_income_support, baby_5], region: LONDON}
+  output:
+    # 52 x 4.25 for the baby, and 13 x 4.25 more in families 4 and 5.
+    healthy_start_vouchers: [0, 0, 0, 221, 221, 0, 0, 0, 0, 0, 0, 221, 0, 0, 0, 276.25, 0, 0, 0, 276.25]
+
+- name: A lower age limit for the child leaves the mother's own amount alone
+  # Born on 6 April 2023 and due on 6 July 2023. The first birthday ends the
+  # child's amount under the reform and every amount on Universal Credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.dhsc.healthy_start.child_age_limit: 1
+    people:
+      mother_1: {age: 30}
+      looked_after_baby: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      mother_2: {age: 30}
+      baby_2: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706}
+      mother_3: {age: 30}
+      baby_3: {age: 1, date_of_birth: 20230406, healthy_start_estimated_delivery_date: 20230706}
+    benunits:
+      unit_1: {members: [mother_1, looked_after_baby], universal_credit: 0, income_support: 4_000}
+      unit_2: {members: [mother_2, baby_2], universal_credit: 0, income_support: 4_000}
+      unit_3: {members: [mother_3, baby_3], universal_credit: 1_000, income_support: 0}
+    households:
+      household_1: {members: [mother_1, looked_after_baby], region: LONDON}
+      household_2: {members: [mother_2, baby_2], region: LONDON}
+      household_3: {members: [mother_3, baby_3], region: LONDON}
+  output:
+    # 13 x 4.25 for each mother on Income Support.
+    healthy_start_vouchers: [0, 55.25, 0, 55.25, 0, 0]
+
+- name: A first-year multiplier below one takes nothing once a lower age limit has ended the child's amount
+  # The baby turns one on 6 July 2024 and was due on 6 October 2023.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.dhsc.healthy_start.child_age_limit: 1
+    gov.dhsc.healthy_start.higher_rate_multiplier: 0.5
+    people:
+      mother: {age: 30}
+      baby: {age: 1, date_of_birth: 20230706, healthy_start_estimated_delivery_date: 20231006}
+    benunits:
+      benunit: {members: [mother, baby], universal_credit: 0, income_support: 4_000}
+    households:
+      household: {members: [mother, baby], region: LONDON}
+  output:
+    # 13 x 4.25 x 0.5.
+    healthy_start_vouchers: [0, 27.625]
