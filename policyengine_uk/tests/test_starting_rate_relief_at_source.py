@@ -242,3 +242,29 @@ def test_a_reform_of_the_limit():
     }
     bills = tax(2026, [[SAVER], [{**SAVER, AT_SOURCE: 5_000}]], reform=reform)
     assert bills == pytest.approx([1_600, 600], abs=0.01)
+
+
+ENACTED_SAVINGS_RATE = {
+    "gov.hmrc.income_tax.rates.savings.basic": {"2027-01-01.2035-12-31": 0.22}
+}
+
+
+@pytest.mark.parametrize(
+    "year, reform, bill",
+    [
+        (2026, None, 1_960.33),
+        (2027, None, 2_158.97),
+        (2027, ENACTED_SAVINGS_RATE, 2_058.97),
+        (2028, None, 2_158.11),
+    ],
+)
+def test_a_scottish_saver_gets_the_whole_relief_at_every_savings_rate(
+    year, reform, bill
+):
+    """£5,000 of taxable wages bears 19% and 20%, and £5,000 of the interest the
+    savings rate: 20% in 2026-27, 24% from 2027-28, or 22% as Finance Act 2026
+    enacted it. Relief at source on £5,000 is £1,000 whichever rate applies."""
+    people = [SAVER, {**SAVER, AT_SOURCE: 5_000}]
+    assert tax(
+        year, [[person] for person in people], region="SCOTLAND", reform=reform
+    ) == pytest.approx([bill, bill - 1_000], abs=0.02)
