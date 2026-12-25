@@ -1074,6 +1074,8 @@ amounts decide how the payment is divided between the families:
   or lodger, enter both payments together in `benunit_rent`. The model takes the part that
   isn't paid to the householder as the site or mooring payment. Without `benunit_rent`, it
   takes the payment to the householder as all that the family owes.
+  Like any lodger, the family bears no deduction for the householder or for other adults who
+  live there.
 - **No household amount.** If `rent` is left out, the model cannot tell a shared bill from
   separate ones, and each family keeps its own amount.
 

@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
     liable_for_rent_or_site,
+    owner_lodges_with_householder,
 )
 
 
@@ -30,6 +31,7 @@ class uc_non_dependants_counted(Variable):
         liable_family = benunit.any(liable_for_rent_or_site(person, period))
         claims = (
             liable_family
+            & ~owner_lodges_with_householder(benunit, period)
             & benunit("uc_householder_rent_is_allowed", period)
             & benunit("is_uc_eligible", period)
             & benunit("claims_universal_credit", period)

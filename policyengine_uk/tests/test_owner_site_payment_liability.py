@@ -538,6 +538,79 @@ def test_owners_share_a_deduction_as_they_share_the_payment(amounts, rent, award
         assert list(paid.values()) == pytest.approx([*awards, 0], abs=0.01)
 
 
+@pytest.mark.parametrize("landlord", [(42,), (42, 42), (72, 72)])
+@pytest.mark.parametrize("declared", [False, True])
+@pytest.mark.parametrize("site", [500, 5_200])
+def test_an_owners_landlord_is_not_their_non_dependant(landlord, declared, site):
+    """The second family owes a site payment and pays the head £1,500 as a
+    lodger. HB reg 3(2)(e)(ii)-(iii) and UC Sch 4 para 9(2)(e) leave out the
+    person paid and their household. main gives the same amounts, all as rent
+    from a private landlord."""
+    homes = []
+    for place, age, friends in itertools.product(NATIONS, (42, 72), (0, 1)):
+        head = dict(
+            would_claim_uc=False,
+            would_claim_housing_benefit=False,
+            would_claim_pc=False,
+            benunit_rent=0,
+        )
+        owner = dict(
+            would_claim_pc=False,
+            has_qualifying_site_or_mooring_liability=True,
+            qualifying_site_or_mooring_provider_is_social=True,
+            benunit_rent=site + 1_500,
+        )
+        if declared:
+            head["benunit_is_rent_liable"] = False
+            owner["benunit_is_rent_liable"] = True
+        lodger = {"rent_paid_as_lodger": 1_500}
+        home = dict(
+            place=place,
+            tenure="OWNED_OUTRIGHT",
+            rent=site,
+            head=0,
+            families=[
+                (0, {"ages": list(landlord), "facts": head}),
+                (1, {"ages": [age], "facts": owner, "people": [lodger]}),
+            ],
+        )
+        homes.append(with_friends(home, ages=[42] * friends))
+    for awards in support(homes):
+        assert awards[1] == pytest.approx(site + 1_500, abs=0.01)
+        assert sum(awards.values()) == awards[1]
+
+
+def test_an_owner_who_does_not_lodge_bears_the_whole_deduction():
+    # Two owners of 72 owe £2,600 each. The second also lodges with the head,
+    # who owes nothing and is the first owner's non-dependant only: £2,600 -
+    # £20.40 x 52. main gives the first nothing.
+    owner = dict(would_claim_pc=False, has_qualifying_site_or_mooring_liability=True)
+    head = dict(would_claim_uc=False, would_claim_pc=False, benunit_rent=0)
+    homes = [
+        dict(
+            place=place,
+            tenure="OWNED_OUTRIGHT",
+            rent=5_200,
+            head=0,
+            families=[
+                (0, {"ages": [42], "facts": head}),
+                (1, {"ages": [72], "facts": {**owner, "benunit_rent": 2_600}}),
+                (
+                    2,
+                    {
+                        "ages": [72],
+                        "facts": {**owner, "benunit_rent": 4_100},
+                        "people": [{"rent_paid_as_lodger": 1_500}],
+                    },
+                ),
+            ],
+        )
+        for place in NATIONS
+    ]
+    for awards in support(homes):
+        assert awards == pytest.approx({0: 0, 1: 1_539.20, 2: 4_100}, abs=0.01)
+
+
 def test_drawn_owners_and_non_dependants_never_get_more_than_the_bill():
     """Owners on either benefit, with zero, unequal and repeated amounts, and
     one or two adults who owe nothing. Housing Benefit owners bear their part

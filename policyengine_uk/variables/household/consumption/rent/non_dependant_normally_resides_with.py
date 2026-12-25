@@ -5,6 +5,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
 )
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
     liable_for_rent_or_site,
+    owner_lodges_with_householder,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
@@ -141,7 +142,7 @@ def non_dependants_residing_with(benunit, period, non_dependant):
     ):
         in_household = benunit.max(person.household.sum(source * (residence == value)))
         count = count + joint_occupier * in_household
-    return count
+    return count * ~owner_lodges_with_householder(benunit, period)
 
 
 def resides_with_every_joint_occupier(
@@ -292,6 +293,10 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # Families in a home with an owner's site or mooring payment report what
     # each owes, including nothing. Keep the claim's part within a family.
     site_pence, pays_for_site = site_payment_pence(benunit, period)
+    # An owner who lodges with the householder bears none of a deduction, so
+    # the other owners bear it all.
+    bears = ~owner_lodges_with_householder(benunit, period)
+    site_pence = site_pence * bears
     claim_pence = site_pence * claim / where(family > 0, family, 1)
 
     def payment_share(amounts, fraction, occupiers):
@@ -303,7 +308,7 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
         by_payment = pays_for_site & (site_total > 0)
         return (
             amounts,
-            where(by_payment, claim_pence * occupiers, numerator),
+            bears * where(by_payment, claim_pence * occupiers, numerator),
             where(by_payment, site_total, denominator),
         )
 
@@ -329,7 +334,7 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
             )
 
         total = household_total_over_families(benunit, payment(other), tenant_family)
-        part = payment(other & claimant)
+        part = bears * payment(other & claimant)
         parts.append((other_only, part, where(total > 0, total, 1)))
     return _sum_of_rounded_shares(benunit, parts)
 

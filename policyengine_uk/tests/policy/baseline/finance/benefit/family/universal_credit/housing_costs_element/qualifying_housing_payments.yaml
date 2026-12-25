@@ -1060,7 +1060,8 @@
     uc_housing_costs_element: [0, 5_200]
 
 # The owner's benunit_rent is 5,200 for the site and 1,000 paid to the head as
-# a lodger: 6,200 - 96.55 x 12 = 5,041.40.
+# a lodger, 6,200 in all. The person a lodger pays is not their non-dependant
+# (UC Sch 4 para 9(2)(e)). main gives 6,200 too.
 - name: Case 41, an owner who also pays the household head as a lodger keeps support for both payments.
   period: 2026
   absolute_error_margin: 0.01
@@ -1074,7 +1075,7 @@
     households:
       home: {members: [friend, owner], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
   output:
-    uc_housing_costs_element: [0, 5_041.40]
+    uc_housing_costs_element: [0, 6_200]
 
 # Both owners report the one bill of 5,200, and the second also pays the head
 # 1,000 as a lodger: 5,200 / 2 = 2,600, and 2,600 + 1,000 = 3,600.

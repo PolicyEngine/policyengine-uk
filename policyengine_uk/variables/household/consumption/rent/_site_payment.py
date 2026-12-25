@@ -83,6 +83,18 @@ def owes_site_payment(benunit, period):
     return site & beyond_lodging
 
 
+def owner_lodges_with_householder(benunit, period):
+    """Families that owe a site or mooring payment and also pay the householder
+    as boarders or lodgers. The person they pay, and that person's household,
+    are not their non-dependants (HB reg 3(2)(e)(ii)-(iii), UC Sch 4 para
+    9(2)(e)), so, like any lodger, they bear no deduction."""
+    owes = owes_site_payment(benunit, period)
+    if not owes.any():
+        return owes
+    pays = benunit.any(benunit.members("pays_rent_to_householder", period))
+    return owes & pays & ~benunit("benunit_contains_household_head", period)
+
+
 def reports_site_payment(benunit, period):
     """Families whose supplied amount holds a site or mooring payment. Whatever
     their members don't pay the householder is that payment."""

@@ -756,7 +756,8 @@
     housing_benefit: [0, 5_200]
 
 # The owner's benunit_rent is 5,200 for the site and 1,000 paid to the head as
-# a lodger: 6,200 - 20.40 x 52 = 5,139.20.
+# a lodger, 6,200 in all. The person a lodger pays is not their non-dependant
+# (HB reg 3(2)(e)(ii)). main gives 6,200 too.
 - name: Case 35, an owner who also pays the household head as a lodger keeps support for both payments.
   period: 2026
   absolute_error_margin: 0.01
@@ -770,7 +771,7 @@
     households:
       home: {members: [friend, owner], country: ENGLAND, region: LONDON, brma: INNER_SOUTH_EAST_LONDON, tenure_type: OWNED_OUTRIGHT, accommodation_type: MOBILE, rent: 5200}
   output:
-    housing_benefit: [0, 5_139.20]
+    housing_benefit: [0, 6_200]
 
 # Both owners report the one bill of 5,200, and the second also pays the head
 # 1,000 as a lodger: 5,200 / 2 = 2,600, and 2,600 + 1,000 = 3,600.
