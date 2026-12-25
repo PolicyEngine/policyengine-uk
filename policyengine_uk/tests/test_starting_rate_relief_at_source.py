@@ -146,11 +146,21 @@ def test_nobody_is_charged_more_than_the_law_asks():
     assert tax(2026, [[scot]], region="SCOTLAND")[0] <= 960.33
 
 
-def test_from_2027_interest_bears_24_per_cent():
-    """2027-28: £5,000 at 20%, £1,000, and £5,000 of interest at 24%, £1,200,
+def test_announced_2027_interest_rate():
+    """Budget 2026 announcement for 2027-28: £5,000 at 20%, £1,000,
+    and £5,000 of interest at 24%, £1,200,
     less £1,000."""
-    assert tax(2027, [[SAVER], [{**SAVER, AT_SOURCE: 5_000}]]) == pytest.approx(
-        [2_200, 1_200], abs=0.01
+    people = [[{**SAVER, AT_SOURCE: p}] for p in (0, 100, 5_000)]
+    assert tax(2027, people) == pytest.approx([2_200, 2_180, 1_200], abs=0.01)
+
+
+def test_enacted_2027_interest_rate():
+    # Finance Act 2026 s. 5. £1,000 + £5,000 × 22% - £20.
+    reform = {
+        "gov.hmrc.income_tax.rates.savings.basic": {"2027-01-01.2028-12-31": 0.22}
+    }
+    assert tax(2027, [[{**SAVER, AT_SOURCE: 100}]], reform=reform)[0] == pytest.approx(
+        2_080, abs=0.01
     )
 
 
