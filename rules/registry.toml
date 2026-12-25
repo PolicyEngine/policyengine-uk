@@ -3,7 +3,7 @@
 # It names the source checks that pull requests to this repository must pass:
 # what each one says, the test or command that enforces it, and the CI job that
 # runs it. It also includes the formula rules that policyengine-core shares with
-# country packages, with the reads each is allowed to accept.
+# country packages, with the exceptions to them.
 #
 # The checks come from the installed policyengine-core. The Lint job in
 # .github/workflows/pr_code_changes.yaml runs both on every pull request and
@@ -132,7 +132,7 @@ invocation = "ruff check ."
 [[rule]]
 id = "uk.quality.ruff-lint-package"
 category = "quality"
-statement = "In policyengine_uk, no definition replaces an earlier one of the same name (F811) and no code uses an undefined name (F821). pyproject.toml ignores both rules, so the Lint job selects them by name."
+statement = "In policyengine_uk, no definition replaces an unused earlier one of the same name (F811) and no code uses an undefined name (F821). pyproject.toml ignores both rules, so the Lint job selects them by name."
 rationale = "docs/engineering/skills/github-prs.md#required-lint-and-format"
 scope = ["policyengine_uk/**/*.py"]
 tier = "mechanical"
@@ -150,9 +150,9 @@ invocation = "ruff check --select F811,F821 policyengine_uk"
 [[rule]]
 id = "uk.quality.simulation-methods-defined-once"
 category = "quality"
-statement = "Each method of the simulation classes in policyengine_uk/simulation.py is defined once, so a method that two pull requests add can't silently replace the other's."
+statement = "Each method of the classes in policyengine_uk/simulation.py and policyengine_uk/microsimulation.py is defined once, so a method that two pull requests add can't silently replace the other's."
 rationale = "policyengine_uk/tests/code_health/test_simulation_methods_defined_once.py"
-scope = ["policyengine_uk/simulation.py"]
+scope = ["policyengine_uk/simulation.py", "policyengine_uk/microsimulation.py"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -237,7 +237,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.formulas.household-benefits-in-government-spending"
 category = "formulas"
-statement = "Every benefit in household_benefits is also in gov_spending, or is listed with the reason government doesn't pay it, and the two totals agree under each reform that changes what either adds."
+statement = "Every benefit in household_benefits is also in gov_spending, or is listed with the reason government doesn't pay it, and under each reform that changes what either adds, the two totals differ only by the items that gov_spending alone lists."
 rationale = "policyengine_uk/tests/code_health/test_household_benefits_in_government_spending.py"
 scope = ["policyengine_uk/variables/**/*.py"]
 tier = "mechanical"
@@ -288,7 +288,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.formulas.no-engine-time-randomness"
 category = "formulas"
-statement = "The package draws no random number, and hashes no entity ID in place of one, while a simulation is built or run. The dataset holds random draws as inputs."
+statement = "No code of the package newly draws a random number, or hashes an entity ID in place of one, while a simulation is built or run. The test lists the places that still do, and their number may only fall. A new draw goes in the dataset, as an input."
 rationale = "policyengine_uk/tests/code_health/test_no_engine_time_randomness.py"
 scope = ["policyengine_uk/**/*.py"]
 tier = "mechanical"
@@ -305,9 +305,9 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.formulas.no-generic-child-adult-flags"
 category = "formulas"
-statement = "No model code reads the deprecated generic child and adult variables, whose cut-offs at age 18 have no basis in law. Each programme uses its own definition."
+statement = "No model code reads the deprecated generic child and adult variables, whose age limits of 18 have no basis in law. Each programme uses its own definition."
 rationale = "policyengine_uk/tests/code_health/test_no_generic_child_adult_flags.py"
-scope = ["policyengine_uk/**/*.py"]
+scope = ["policyengine_uk/**/*.py", "policyengine_uk/**/*.yaml"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -339,7 +339,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.formulas.variables"
 category = "formulas"
-statement = "Every variable has a label of its own, and its value type fits its name: a whole number for num_, true or false for is_."
+statement = "Every variable has a label, and its value type fits its name: a whole number for num_, true or false for is_."
 rationale = "docs/engineering/skills/model-structure.md#variables-and-parameters"
 scope = ["policyengine_uk/variables/**/*.py"]
 tier = "mechanical"
@@ -375,9 +375,14 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.parameters.labour-supply-parameters-are-read"
 category = "parameters"
-statement = "Every labour supply parameter is read by a formula or by the labour supply dynamics, so none can be set without effect."
+statement = "Every labour supply parameter is read by a formula or by the labour supply dynamics."
 rationale = "policyengine_uk/tests/code_health/test_labour_supply_parameters_are_read.py"
-scope = ["policyengine_uk/parameters/gov/**/*.yaml", "policyengine_uk/dynamics/**/*.py"]
+scope = [
+  "policyengine_uk/parameters/gov/**/*.yaml",
+  "policyengine_uk/dynamics/**/*.py",
+  "policyengine_uk/variables/**/*.py",
+  "policyengine_uk/utils/labour_supply_responses.py",
+]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -462,7 +467,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.core.weekly-uv-lock"
 category = "core"
-statement = "The weekly update of uv.lock keeps policyengine-core at its locked version and upgrades every other package."
+statement = "The weekly update of uv.lock keeps policyengine-core at the version in QUALIFIED_CORE_VERSIONS and upgrades every other package."
 rationale = "policyengine_uk/tests/code_health/test_weekly_uv_lock.py"
 scope = [".github/workflows/weekly-uv-lock.yaml"]
 tier = "mechanical"
@@ -555,6 +560,9 @@ statement = "The Test job runs every test in exactly one of its parallel jobs, a
 rationale = "policyengine_uk/tests/code_health/test_ci_test_shards.py"
 scope = [
   ".github/workflows/test-suite.yaml",
+  ".github/workflows/pr_code_changes.yaml",
+  ".github/workflows/code_changes.yaml",
+  ".github/workflows/versioning.yaml",
   ".github/check_test_shards.py",
   ".github/changed_code.py",
   ".github/pytest_outcome_log.py",
@@ -578,7 +586,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.releases.changelog-fragments"
 category = "releases"
-statement = "The changelog check accepts exactly the files in changelog.d that towncrier writes to CHANGELOG.md, and the version bump follows from their types alone."
+statement = "The changelog check accepts only files in changelog.d named <name>.<type>.md with a type that pyproject.toml configures, which towncrier writes to CHANGELOG.md, and the version bump follows from their types alone."
 rationale = "policyengine_uk/tests/code_health/test_changelog_fragments.py"
 scope = [
   "changelog.d/*",
@@ -601,7 +609,11 @@ id = "uk.releases.prepare-release"
 category = "releases"
 statement = "A release adds one commit to main that changes only the version and the changelog, never rewrites main's history, and tags that commit."
 rationale = "policyengine_uk/tests/code_health/test_prepare_release.py"
-scope = [".github/prepare_release.py", ".github/publish-git-tag.sh"]
+scope = [
+  ".github/prepare_release.py",
+  ".github/publish-git-tag.sh",
+  ".github/workflows/versioning.yaml",
+]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -652,9 +664,9 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.docs.docs-toc"
 category = "docs"
-statement = "The documentation's table of contents lists every page and notebook except those left out on purpose, and every relative link in a listed page reaches a page, heading or file."
+statement = "The documentation's table of contents, in myst.yml, lists every page under docs/book and every notebook under docs, except the notebooks that the test lists with a reason, and every relative link in a listed page reaches a page, heading or file. A pull request that changes only documentation gets this check in the merge queue."
 rationale = "policyengine_uk/tests/code_health/test_docs_toc.py"
-scope = ["docs/**/*.md", "docs/**/*.ipynb"]
+scope = ["myst.yml", "docs/**/*.md", "docs/**/*.ipynb"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
@@ -669,9 +681,11 @@ invocation = 'pytest "$TESTS"'
 # --- Core's shared formula rules ---------------------------------------------
 #
 # policyengine-core states these rules and has the check that finds what breaks
-# them. A finding that main already has fails nothing, and isn't listed here.
-# core.formulas.supplied-inputs and core.formulas.survey-data are left out: core
-# has no public call yet that a formula could use instead.
+# them. The rows below accept each read of current law that main has and that
+# doesn't use one of core's declared calls. What main already has under the other
+# rules fails nothing, and isn't listed. core.formulas.supplied-inputs and
+# core.formulas.survey-data are left out: core has no public call yet that a
+# formula could use instead.
 
 [[include]]
 package = "policyengine_uk"
@@ -703,7 +717,7 @@ rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/labour_supply_responses.py"
 function = "measurement_branches"
 finding = "simulation.current_law_simulation()"
-reason = "Shared helper. It calculates current law again with each person's hours held fixed, to measure labour supply responses."
+reason = "Shared helper. It calculates current law again with each person's employment income and capital gains before any response held fixed, to measure labour supply responses."
 
 [[include.exception]]
 rule = "core.formulas.current-law"

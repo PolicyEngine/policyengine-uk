@@ -26,6 +26,12 @@ devolved programs, use the appropriate devolved agency path, such as
 - Use `np.ceil` and other NumPy functions where OpenFisca formulas need array
   behavior.
 - Cite durable policy sources in `reference` fields when available.
+- Give every variable a label. A name that starts with `num_` is for a whole
+  number, and one that starts with `is_` for true or false.
+- Give an input no `defined_for`, formula, `adds` or `subtracts`: its value is
+  the one the user or the dataset supplies.
+- Name each variable once in a list that a formula adds up, such as the benefits
+  that count towards the benefit cap. One named twice counts twice.
 - Parameter labels should be concise, use sentence case, and stay stable.
 - Add or update focused tests alongside variables and parameters.
 
@@ -40,17 +46,18 @@ and semantic review.
 
 ## Formulas And policyengine-core
 
-After editing a formula, or a function that a formula calls, run
-`uv run policyengine-core check-formulas --base-ref origin/main`. It fails when
-one of the formula rules that [rules/registry.toml](../../../rules/registry.toml)
+After editing a formula, or a function that a formula calls, run `uv run
+policyengine-core check-formulas --base-ref origin/main`. It fails when one of
+the formula rules that [rules/registry.toml](../../../rules/registry.toml)
 includes from policyengine-core has more findings than on `main`, such as a
 formula that reads current law through `simulation.baseline`. Each message gives
 the form to use: write the formula that way. If none fits, add an
-`[[include.exception]]` row to `rules/registry.toml` with the reason, in the same
-pull request. The Lint job runs this check on every pull request. It also runs
-`policyengine-core rules guard`, which fails when a test file in
-`policyengine_uk/tests/code_health/` has no rule in that registry, so add a
-`[[rule]]` with a new file.
+`[[include.exception]]` row to `rules/registry.toml` with the reason, in the
+same pull request. When you remove a finding that has a row, delete the row too:
+one that accepts nothing fails the check. The Lint job runs this check on every
+pull request. It also runs `policyengine-core rules guard`, which fails when a
+test file in `policyengine_uk/tests/code_health/` has no rule in that registry,
+so add a `[[rule]]` with a new file.
 
 ## Program Registry
 
