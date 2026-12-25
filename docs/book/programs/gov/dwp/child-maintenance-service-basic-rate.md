@@ -12,7 +12,7 @@ There are three outputs, each in pounds per week and each with an availability f
 
 ## Which rate applies
 
-`child_maintenance_service_assessed_route` says what decides the rate. The default, `UNREPORTED`, gives no rate unless the caller confirms a basic-rate assessment (below). Any other value confirms an assessed GB 2012-scheme case with no variation and no other maintenance arrangement under [paragraph 5A](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/5A).
+`child_maintenance_service_assessed_route` says what decides the rate. The default, `UNREPORTED`, gives no rate unless the caller confirms a basic-rate assessment (below). Each of the four routes in the table confirms an assessed GB 2012-scheme case with no variation and no other maintenance arrangement under [paragraph 5A](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/5A). A name that is none of the five values is refused, and a stored number that stands for none of them gives no rate, even with the confirmation. Enter the route by its name: a few impossible numbers, such as 4.5, are changed into the number of a route before the model can check them.
 
 | Route | Gross weekly income | Weekly rate in 2026 |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ The caller supplies these person-level facts for the assessment year:
 
 The three numeric inputs default to **-1, meaning unreported**. An explicit zero is distinct: zero other children permits calculation, whereas zero income or zero qualifying children is outside this basic component's domain. The route `INCOME` does the same job as the confirmation, and a flat- or nil-rate route rules the basic rate out even if the confirmation is given. Confirmation alone does not supply missing facts. Inputs apply only in the year supplied: a dataset projected to later years drops them all.
 
-**Whole numbers.** The number of qualifying children must be whole on every route. The number of relevant other children must be whole where the rate depends on income: with the route `INCOME`, or with the confirmation and no route. A number that has to be whole and is not makes the rate unavailable. The model stores these numbers, like its other decimal inputs, to about seven significant digits, and checks what it has stored. A number that differs from a whole one only beyond about the seventh significant digit counts as that whole number: 51.999999 nights are stored as 52, and 366.00001 as 366.
+**Whole numbers.** The number of qualifying children must be whole on every route. The number of relevant other children must be whole where the rate depends on income: with the route `INCOME`, or with the confirmation and no route. A number that has to be whole and is not makes the rate unavailable. The model stores these numbers as 32-bit decimals, like its other decimal inputs, and checks what it has stored. A value close enough to a whole number is stored as that whole number: 51.999999 nights are stored as 52, and 366.00001 as 366.
 
 `child_maintenance_service_basic_rate_component_available` is true only for a 2026 snapshot with confirmation or the route `INCOME`, complete supported facts, gross weekly income of at least £200, and an England, Wales or Scotland household. False means unavailable, not zero maintenance liability. When unavailable, `child_maintenance_service_basic_rate_weekly_component` returns a placeholder zero; always read it together with availability.
 

@@ -37,8 +37,12 @@ class child_maintenance_service_weekly_rate_available(Variable):
         )
         income_known = np.isfinite(gross) & (gross >= 0) & is_assessed_count(other, 0)
         # A prescribed benefit or description sets the rate whatever the income.
-        route_known = where(
-            route == routes.INCOME, income_known, route != routes.UNREPORTED
+        # Each route is named: an integer input can hold a code that names none.
+        route_known = (
+            ((route == routes.INCOME) & income_known)
+            | (route == routes.FLAT_RATE_BENEFIT)
+            | (route == routes.FLAT_RATE_BENEFIT_PARTNER_ALSO_PAYS)
+            | (route == routes.NIL_RATE)
         )
         basic_rate = person(
             "child_maintenance_service_basic_rate_component_available", period
