@@ -183,14 +183,47 @@
     age: 45
     country: ENGLAND
     care_hours: 40
-    employment_income: 12713.09
-    personal_pension_contributions: 9641.01
+    employment_income: 12570.40
+    personal_pension_contributions: 9435.53
   output:
-    # Tax 20% x £143.09 = £28.618 and Class 1 8% x £143.09 = £11.4472.
-    # £12713.09 - £28.618 - £11.4472 - £9641.01 / 2 = £7852.5198, and / 52 =
-    # £151.009996..., which counts as £151.00. Stored, the year is £7852.52.
+    # Tax 20% x £0.40 = £0.08. Class 1 starts at £241.73 x 52 = £12569.96:
+    # 8% x £0.44 = £0.0352. £12570.40 - £0.08 - £0.0352 - £9435.53 / 2 =
+    # £7852.5198, and / 52 = £151.009996..., which counts as £151.00.
     carers_allowance_weekly_earnings_above_limit: 0
     carers_allowance: 4258.80
+
+- name: Class 1 contributions of a few pence keep their last digits beside a profit
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    country: ENGLAND
+    care_hours: 40
+    employment_income: 12570.21
+    employee_pension_contributions: 9442.64
+    self_employment_income: 3.66
+  output:
+    # Class 1 is 8% x (£12570.21 - £12569.96) = £0.02, and there is no tax.
+    # (£12570.21 - £0.02 - £9442.64 / 2) / 52 + £3.66 x 7 / 365 =
+    # £151.0099995, which counts as £151.00.
+    carers_allowance_weekly_earnings_above_limit: 0
+    carers_allowance: 4258.80
+
+- name: The same household with contributions entered a penny lower is over the limit
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    country: ENGLAND
+    care_hours: 40
+    employment_income: 12570.21
+    employee_pension_contributions: 9442.64
+    self_employment_income: 3.66
+    ni_class_1_employee: 0.01
+  output:
+    # £0.01 / 52 more a week: £151.0102, so £151.01.
+    carers_allowance_weekly_earnings_above_limit: 0.01
+    carers_allowance: 0
 
 # Two partners care for the same person, so one of them has the award. Equal
 # awards go to the head of the benefit unit, whose State Pension of £10,000

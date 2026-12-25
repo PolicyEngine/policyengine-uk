@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
+from policyengine_uk.utils.employee_ni import employee_additional_rate
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 
 
@@ -71,6 +72,49 @@ class carers_allowance_earnings(Variable):
         return annual
 
 
+def precise_class_1(person, period, parameters, stored, amount):
+    """The year's primary Class 1 contributions in float64.
+
+    The model adds twelve monthly float32 amounts, which can put a
+    contribution of a few pence out by a hundredth of a penny. That is enough
+    to move weekly earnings past a whole penny. This works the same sum out
+    again on the year's pay, and takes it only where the stored amount is that
+    sum to within the storage error. An amount that is entered or reformed, or
+    a director's, isn't, and is kept as ``amount``. So is one that is stored
+    as a whole number of pence."""
+    pay = sum(
+        exact_amount(person(name, period))
+        for name in (
+            "employment_income",
+            "salary_sacrifice_pension_ni_excess",
+            "statutory_sick_pay",
+            "statutory_maternity_pay",
+            "statutory_paternity_pay",
+        )
+    )
+    scale = parameters(period).gov.hmrc.national_insurance.class_1.employee_scale
+    lower, upper = [
+        np.float64(scale.components[i].threshold) * WEEKS_IN_YEAR for i in (1, 2)
+    ]
+    above = max_(0, pay - upper)
+    main = np.float64(scale.components[1].rate) * (max_(0, pay - lower) - above)
+    months = period.get_subperiods(MONTH)
+    worked_out = sum(
+        person("ni_class_1_primary_liable", month)
+        * (main + np.float64(employee_additional_rate(parameters, month)) * above)
+        for month in months
+    ) / len(months)
+    with np.errstate(under="ignore"):
+        storage_error = len(months) * (
+            np.spacing(np.abs(pay / len(months)).astype(np.float32))
+            * np.float64(scale.components[1].rate)
+            + np.spacing(np.abs(stored).astype(np.float32))
+        )
+    whole_pence = np.round(stored.astype(np.float64), 2).astype(np.float32) == stored
+    near = np.abs(worked_out - stored) <= storage_error
+    return where(near & ~whole_pence, worked_out, amount)
+
+
 def earnings_components(person, period, parameters, *, weekly=False):
     """Annual net earnings and the part attributable to trading, in float64."""
     p = parameters(period).gov.hmrc
@@ -89,7 +133,12 @@ def earnings_components(person, period, parameters, *, weekly=False):
     pay_tax = calc_main_income_tax(
         person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
     )
-    primary_class_1 = exact_amount(person("ni_class_1_employee", period))
+    stored_class_1 = person("ni_class_1_employee", period)
+    primary_class_1 = exact_amount(stored_class_1)
+    if weekly:
+        primary_class_1 = precise_class_1(
+            person, period, parameters, stored_class_1, primary_class_1
+        )
 
     # Self-employment: notional basic-rate tax and main-rate Class 4
     # (reg. 14(1)-(2)). The tax is on the profit as if it were the only

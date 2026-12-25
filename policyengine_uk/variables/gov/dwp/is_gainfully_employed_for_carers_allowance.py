@@ -8,7 +8,9 @@ class is_gainfully_employed_for_carers_allowance(Variable):
     documentation = (
         "Whether the person's weekly net earnings exceed the Carer's Allowance "
         "earnings limit, so that they are treated as gainfully employed and "
-        "are not entitled to the allowance. The regulation tests the earnings "
+        "are not entitled to the allowance, except where the Budget 2026 earnings "
+        "taper applies (England and Wales): there the allowance tapers away "
+        "instead of stopping. The regulation tests the earnings "
         "of the preceding week. The model divides net pay for the year by 52, "
         "and net trading profit by the days in the tax year, times 7. It adds "
         "the two and then disregards a fraction of a penny, as regulation 5 of "
