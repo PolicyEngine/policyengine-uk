@@ -1,0 +1,248 @@
+# benunit_reported_capital records a family's own savings and investments (-1
+# when there is no record). Housing Benefit counts the claimant's and
+# partner's own capital (SI 2006/213 regs 25 and 44, SI 2006/214 regs 23 and
+# 44; Northern Ireland: SR 2006/405 regs 22 and 41, SR 2006/406 regs 21 and
+# 42), so a record takes the place of the family's share of the home's
+# savings. The families without a record share the rest. Nobody here claims
+# Universal Credit, which would disregard the capital.
+
+- name: Three families, two with a record, and the third has the rest
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+      third:
+        age: 30
+      partner:
+        age: 30
+    benunits:
+      saver:
+        members: first
+        would_claim_uc: false
+        benunit_reported_capital: 9_000
+      nobody:
+        members: second
+        would_claim_uc: false
+        benunit_reported_capital: 0
+      unrecorded:
+        members: [third, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [first, second, third, partner]
+        savings: 21_000
+  output:
+    # 21,000 - 9,000. By adults it would be 5,250, 5,250 and 10,500.
+    housing_benefit_assessable_capital: [9_000, 0, 12_000]
+
+- name: Records above the home's savings leave nothing to share
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+    benunits:
+      saver:
+        members: first
+        would_claim_uc: false
+        benunit_reported_capital: 9_000
+      unrecorded:
+        members: second
+        would_claim_uc: false
+    households:
+      home:
+        members: [first, second]
+        savings: 5_000
+  output:
+    housing_benefit_assessable_capital: [9_000, 0]
+
+- name: Any negative record means no record
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+    benunits:
+      minus_five:
+        members: first
+        would_claim_uc: false
+        benunit_reported_capital: -5
+      unrecorded:
+        members: second
+        would_claim_uc: false
+    households:
+      home:
+        members: [first, second]
+        savings: 10_000
+  output:
+    housing_benefit_assessable_capital: [5_000, 5_000]
+
+- name: A record leaves out land and property, which count beside it
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+      partner:
+        age: 30
+    benunits:
+      recorded:
+        members: first
+        would_claim_uc: false
+        benunit_reported_capital: 2_000
+      unrecorded:
+        members: [second, partner]
+        would_claim_uc: false
+    households:
+      home:
+        members: [first, second, partner]
+        savings: 5_000
+        owned_land: 10_000
+        owned_land_secured_debt: 3_000
+        other_residential_property_value: 20_000
+        other_residential_property_secured_debt: 9_000
+        non_residential_property_value: 10_000
+        overseas_property_value: 10_000
+        other_property_value: 10_000
+  output:
+    # Land and property: 6,000 + 9,000 + 9,000 + 9,000 + 9,000 = 42,000, a
+    # third to the first family. Savings: 2,000, and the 3,000 left.
+    housing_benefit_assessable_capital: [16_000, 31_000]
+
+- name: A record covers the family's own ISA
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      holder:
+        age: 30
+        cash_isa_balance: 3_000
+      other:
+        age: 30
+        cash_isa_balance: 1_000
+    benunits:
+      recorded:
+        members: holder
+        would_claim_uc: false
+        # The 3,000 ISA and 4,000 of the savings.
+        benunit_reported_capital: 7_000
+      unrecorded:
+        members: other
+        would_claim_uc: false
+    households:
+      home:
+        members: [holder, other]
+        savings: 8_000
+  output:
+    # The other 4,000 of the savings, and the other family's own 1,000 ISA.
+    housing_benefit_assessable_capital: [7_000, 5_000]
+
+- name: A record covers the family's Lifetime ISA
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 30
+    savings: 5_000
+    cash_isa_balance: 3_000
+    lifetime_isa_balance: 4_000
+    would_claim_uc: false
+    benunit_reported_capital: 6_500
+  output:
+    housing_benefit_assessable_capital: 6_500
+
+- name: A child's ISA counts for no family
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+        cash_isa_balance: 10_000
+      lodger:
+        age: 30
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+        benunit_reported_capital: 0
+      lodger:
+        members: lodger
+        would_claim_uc: false
+    households:
+      home:
+        members: [parent, child, lodger]
+        savings: 500
+  output:
+    housing_benefit_assessable_capital: [0, 500]
+
+- name: The head of family given for one home only leaves the other home's record in place
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+      alone:
+        age: 30
+        is_benunit_head: true
+    benunits:
+      saver:
+        members: first
+        would_claim_uc: false
+        benunit_reported_capital: 9_000
+      unrecorded:
+        members: second
+        would_claim_uc: false
+      alone:
+        members: alone
+        would_claim_uc: false
+    households:
+      home:
+        members: [first, second]
+        savings: 10_000
+      other_home:
+        members: alone
+        savings: 4_000
+  output:
+    housing_benefit_assessable_capital: [9_000, 1_000, 4_000]
+
+- name: Guarantee Credit still disregards a record above the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 80
+        state_pension: 5_000
+    benunits:
+      benunit:
+        members: pensioner
+        benunit_reported_capital: 20_000
+    households:
+      home:
+        members: pensioner
+        savings: 20_000
+        rent: 5_200
+        tenure_type: RENT_FROM_COUNCIL
+  output:
+    # SI 2006/214 reg 26.
+    in_receipt_of_guarantee_credit: true
+    housing_benefit_assessable_capital: 0
+    housing_benefit: 5_200
