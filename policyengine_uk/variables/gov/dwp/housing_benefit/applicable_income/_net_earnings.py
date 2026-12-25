@@ -5,7 +5,8 @@ from policyengine_uk.utils.income_tax import (
 )
 from policyengine_uk.utils.part_2_tax import calculated_tax
 from policyengine_uk.utils.pensions import pension_contributions_relief_amount
-from policyengine_uk.utils.supplied_inputs import set_model_value
+from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.supplied_inputs import set_model_value, stored_as_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     PRE_CHARGE_TAX,
@@ -25,6 +26,25 @@ HB_STATUTORY_PAY = [
 # Miscellaneous income and rent for letting part of the home are added
 # separately.
 COUNTED_TAXABLE_INCOME = ("taxable_pension_income", "taxable_social_security_income")
+
+
+def legacy_national_insurance(person, period, *, exact=False):
+    """Exclude voluntary Class 3 before combining members' deductions."""
+    total = person("national_insurance", period)
+    class_3 = person("ni_class_3", period)
+    if exact:
+        total = exact_amount(total)
+        class_3 = exact_amount(class_3)
+    # A calculated total includes the signed component. An entered total
+    # is a ceiling, so a negative entry must never increase it.
+    if not class_3.any():
+        return total
+    excluded = (
+        max_(0, class_3)
+        if stored_as_input(person, "national_insurance", period)
+        else class_3
+    )
+    return where(class_3 == 0, total, max_(0, total - excluded))
 
 
 def _legacy_payroll_report(

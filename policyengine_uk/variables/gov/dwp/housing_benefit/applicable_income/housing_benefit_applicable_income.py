@@ -12,6 +12,7 @@ from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     HB_STATUTORY_PAY,
     legacy_applicable_income_tax,
+    legacy_national_insurance,
 )
 from policyengine_uk.variables.gov.dwp.legacy_benefits_home_letting_income import (
     tax_on_disregarded_non_dependant_rent,
@@ -265,7 +266,13 @@ def hb_income_before_deductions(benunit, period, parameters):
         estimated_tax=estimated_tax,
         counted_income_changes=counted_income_changes,
     )
-    tax = exact_amount(income_tax) + add_exactly(["national_insurance"])
+    # HB Regs 2006 regs 36 and 39 and HB (SPC) Regs 2006 regs 36 and 40 deduct
+    # Classes 1, 2 and 4 (NI: SR 2006/405 regs 33 and 36, SR 2006/406 regs 34
+    # and 38). Nothing deducts voluntary Class 3 contributions.
+    national_insurance = benunit.sum(
+        legacy_national_insurance(person, period, exact=True) * members
+    )
+    tax = exact_amount(income_tax) + national_insurance
     increased_income_reduced_by_tax_and_pensions = (
         increased_income - tax - pension_contributions
     )
@@ -328,7 +335,8 @@ class housing_benefit_applicable_income(Variable):
         "model leaves out tax on uncounted income, and charges such as the "
         "High Income Child Benefit Charge. If the pay moves that charge from "
         "one partner to the other, the estimate for a partner without a "
-        "report holds between nothing and what the couple's earnings add to it."
+        "report holds between nothing and what the couple's earnings add to it. "
+        "Voluntary Class 3 contributions are not deducted."
     )
     reference = (
         "https://www.legislation.gov.uk/uksi/2006/213/regulation/25",
