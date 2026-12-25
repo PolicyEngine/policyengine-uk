@@ -1,0 +1,22 @@
+description: The Department of Health and Social Care credits this amount to a Healthy Start card for each eligible week of pregnancy and for each week of an eligible child under the age limit.
+values:
+  # The model covers the scheme from April 2021. The amount was £3.10 a week
+  # before that. Ministers set the amount, so it is not uprated.
+  0001-01-01: 0
+  2021-04-01: 4.25
+  2026-04-01: 4.65
+metadata:
+  unit: currency-GBP
+  period: week
+  label: Healthy Start basic weekly rate
+  reference:
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 8 (the minimum, and the power to set the value)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/8
+    - title: The Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 10
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/10
+    - title: Written answer 2528, 19 May 2022 (£3.10 to £4.25 from April 2021)
+      href: https://questions-statements.parliament.uk/written-questions/detail/2022-05-16/2528
+    - title: Written answer 9930, 23 June 2026 (£4.25 to £4.65 in April 2026)
+      href: https://questions-statements.parliament.uk/written-questions/detail/2026-06-15/9930
+    - title: NHS Healthy Start, Your payments and how to shop
+      href: https://www.healthystart.nhs.uk/what-youll-get-and-how-to-shop/

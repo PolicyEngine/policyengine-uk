@@ -1,0 +1,18 @@
+description: >
+  Share of people eligible for Healthy Start who receive it. This is a
+  reference value for data builds that set would_claim_healthy_start; no
+  formula reads it. The Department of Health and Social Care counted 394,348
+  recipients among 547,719 eligible people in March 2022 (72%). The NHS
+  Business Services Authority withdrew the eligibility and uptake figures it
+  had published for January 2023 onwards because they were wrong, and has
+  published no replacement, so this is the latest official rate that stands.
+values:
+  2022-03-01: 0.72
+metadata:
+  unit: /1
+  label: Healthy Start take-up rate
+  reference:
+    - title: Written answer 15383, 20 June 2022
+      href: https://questions-statements.parliament.uk/written-questions/detail/2022-06-09/15383
+    - title: NHS Healthy Start, Healthcare professionals (correction notice on the scheme data)
+      href: https://www.healthystart.nhs.uk/healthcare-professionals/

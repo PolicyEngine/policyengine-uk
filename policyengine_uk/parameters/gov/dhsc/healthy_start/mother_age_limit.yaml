@@ -1,0 +1,12 @@
+description: The Department of Health and Social Care credits the second weekly Healthy Start amount in a child's first year only if the child's mother has reached this age.
+values:
+  # Northern Ireland applies the same age from 18 October 2017.
+  2016-11-01: 16
+metadata:
+  unit: year
+  label: Healthy Start minimum age of the mother for the second amount
+  reference:
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3(3)(d), (da) and (db)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: The Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4(3)(d), (da) and (db)
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4

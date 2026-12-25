@@ -1,0 +1,15 @@
+description: The Department of Health and Social Care qualifies Universal Credit claimants for Healthy Start if their earned income in an assessment period does not exceed this amount.
+values:
+  # Northern Ireland applies the same limit from 18 October 2017.
+  2016-11-01: 408
+metadata:
+  unit: currency-GBP
+  period: month
+  label: Healthy Start Universal Credit earned income limit
+  reference:
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2005, regulation 3(8), (9) and (11)
+      href: https://www.legislation.gov.uk/uksi/2005/3262/regulation/3
+    - title: The Healthy Start Scheme and Welfare Food (Amendment) Regulations 2016, regulation 2
+      href: https://www.legislation.gov.uk/uksi/2016/985/regulation/2
+    - title: The Healthy Start Scheme and Day Care Food Scheme Regulations (Northern Ireland) 2006, regulation 4(8), (9) and (11)
+      href: https://www.legislation.gov.uk/nisr/2006/478/regulation/4
