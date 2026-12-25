@@ -79,7 +79,9 @@ def test_mixed_assessments_stay_with_their_claim_and_month():
         ("WALES", "QUALIFYING", july, 600.01, 600, None, None),
     )
     amounts = sim.calculate(ELEMENT, "2025-07")
-    np.testing.assert_allclose(amounts, [200, 675, *([0] * 10), 0.01], atol=0.0001)
+    np.testing.assert_allclose(
+        amounts, [200, 675, *([0] * 5), 200, *([0] * 4), 0.01], atol=0.0001
+    )
     assert 400 + amounts[1] - 475 == 600
     august = sim.calculate(ELEMENT, "2025-08")
     np.testing.assert_array_equal(august, [0] * 8 + [600] + [0] * 4)
