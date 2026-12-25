@@ -389,6 +389,35 @@ def test_child_benefit_charge_falls_on_the_higher_2015_income():
     assert sim.calculate("CB_HITC", 2015).tolist() == [0, 11, 0, 11, 0, 0]
 
 
+def test_the_partner_who_gets_child_benefit_is_charged_at_equal_2015_incomes():
+    """£41,100 of pay and £9,000 of dividends, with the credit of £1,000, are the
+    partner's £51,100 of pay to the penny. Neither income exceeds the other, so
+    the charge falls on the partner entitled to the benefit (ITEPA 2003
+    s. 681B). A penny more of dividends is ten ninths of a penny more income,
+    and 1p of pay for 1p of dividends a ninth of a penny: then the higher
+    income is charged, whoever is entitled."""
+    paid = dict(age=45, employment_income=51_100)
+    rows, expected = [], []
+    for pay, dividends, claims, charged in [
+        (41_100, 9_000, True, "dividends"),
+        (41_100, 9_000, False, "paid"),
+        (41_100, 9_000.01, False, "dividends"),
+        (41_099.99, 9_000.01, False, "dividends"),
+        (41_100.01, 8_999.99, True, "paid"),
+    ]:
+        mixed = dict(age=40, employment_income=pay, dividend_income=dividends)
+        partner = dict(paid)
+        (mixed if claims else partner)["child_benefit_reported"] = 1_076
+        for couple in ([mixed, partner], [partner, mixed]):
+            rows.append((*couple, "ENGLAND"))
+            expected += [(one is mixed) == (charged == "dividends") for one in couple]
+    sim = families_2015(rows)
+    adults = np.arange(3 * len(rows)) % 3 < 2
+    assert sim.calculate("is_higher_earner", 2015)[adults].tolist() == expected
+    charge = sim.calculate("CB_HITC", 2015)[adults]
+    np.testing.assert_array_equal(charge, np.where(expected, 121, 0))
+
+
 def test_child_benefit_opt_out_reads_the_income_entered_in_2015():
     """A family that opted out takes payment again once the charge would be less
     than the whole benefit, below 60,000. Income is 50,000.01 + 9,999.9888... =
@@ -535,7 +564,8 @@ def test_2015_limits_match_exact_fractions_whoever_is_listed_first():
             )
             answers.append([allowance, within <= 31_785, band])
             incomes.append(income)
-        # On equal incomes the model charges the older.
+        # Nobody reports Child Benefit, so between equal incomes the model
+        # charges the older.
         payer = 0 if incomes[0] >= incomes[1] else 1
         points = min(100, floor(max(0, incomes[payer] - 50_000) / 100))
         for spouse, answer in enumerate(answers):
