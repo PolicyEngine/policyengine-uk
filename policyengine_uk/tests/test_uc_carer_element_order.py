@@ -446,3 +446,29 @@ def test_the_allowance_kept_it_from_a_partner_only_from_november_2015(year, held
         assert holders(result) == held
         expected = 1_804.68 if held else 0
         assert result["uc_carer_element"] == pytest.approx(expected, abs=0.02)
+
+
+@pytest.mark.parametrize("ages", [(35, 35), (40, 35), (30, 35)])
+def test_where_both_report_the_allowance_the_one_who_can_holds_it(ages):
+    """The first has the LCWRA element. The second's allowance is entered too,
+    so the couple can elect them: £209.34 x 12 = £2,512.08, as on main."""
+    people = family({**REPORTS, **LIMITED, "age": ages[0]}, {**REPORTS, "age": ages[1]})
+    for result in in_every_order(
+        people, [HOLDER, "uc_carer_element"], family=SAME_PERSON
+    ):
+        assert holders(result) == ["second"]
+        assert result["uc_carer_element"] == pytest.approx(2_512.08, abs=0.01)
+
+
+def test_a_marginal_rise_does_not_move_it_in_the_taper_year():
+    """2030-31, when the allowance starts to taper with pay. A rise for the one
+    who reports it doesn't bring the other the element."""
+    people = family(
+        {**REPORTS, **LIMITED, "age": 40, "employment_income_before_lsr": 13_500},
+        {"would_claim_carers_allowance": True, "employment_income_before_lsr": 14_000},
+    )
+    for result in in_every_order(
+        people, [HOLDER, "marginal_tax_rate"], 2030, family=SAME_PERSON
+    ):
+        assert holders(result) == []
+        assert 0 < result["marginal_tax_rate"]["first"] < 1

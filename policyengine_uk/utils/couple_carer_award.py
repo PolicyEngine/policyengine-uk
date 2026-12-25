@@ -55,7 +55,9 @@ def stated_carer_benefit(person, period):
         supplied = supplied_input(person, name, period)
         if supplied is not None:
             stated = stated | (supplied > 0)
-    return stated & person("is_entitled_to_carer_benefit", period)
+    # Before the couple limit: where both report one, the model's pick between
+    # them doesn't cancel the other's report.
+    return stated & unlimited_carer_benefit_entitlement(person, period)
 
 
 def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
