@@ -1,5 +1,9 @@
 description: Lowest price of a residential purchase on which HMRC charges the Stamp Duty Land Tax surcharge for non-resident buyers.
 values:
+  2003-07-10:
+    value: 40_000
+    metadata:
+      note: No surcharge applies before 1 April 2021 (gov.hmrc.stamp_duty.residential.purchase.non_resident.surcharge is zero), so this value has no effect in current law before then.
   2021-04-01:
     value: 40_000
     metadata:
