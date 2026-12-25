@@ -1,4 +1,7 @@
 description: The Department for Work and Pensions, and the Department for Communities in Northern Ireland, pay this amount for each seven-day period of cold weather.
+# Universal Credit families in Northern Ireland are paid on nidirect's word. SR
+# 2010/344 as made doesn't name Universal Credit, and the amended Northern Ireland
+# regulations of 1988 aren't online, so nidirect's page is the accepted source.
 values:
   # Amounts before November 1995 are not recorded here.
   0001-01-01: 0
@@ -16,5 +19,7 @@ metadata:
       href: https://www.legislation.gov.uk/uksi/1995/2620/contents/made
     - title: The Social Fund Cold Weather Payments (General) Amendment Regulations 2008, regulation 3 (£25 for winter 2008-09)
       href: https://www.legislation.gov.uk/uksi/2008/2569/regulation/3/made
+    - title: nidirect, Cold Weather Payment (who qualifies in Northern Ireland, Universal Credit included)
+      href: https://www.nidirect.gov.uk/articles/cold-weather-payment
     - title: The Social Fund (Cold Weather Payments) (General) (Amendment No. 2) Regulations (Northern Ireland) 2010, regulation 2
       href: https://www.legislation.gov.uk/nisr/2010/351/contents/made
