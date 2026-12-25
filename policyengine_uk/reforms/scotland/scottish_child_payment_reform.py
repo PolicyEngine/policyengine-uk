@@ -44,11 +44,17 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
             in_effect = scp_reform.in_effect
             under_one = scp_reform.under_one
 
+            # The weeks in which the scheme pays: seven in 2020-21, when it began.
+            later = p.later_terms
+            weeks_payable = (WEEKS_IN_YEAR - later.weeks) * (
+                p.amount > 0
+            ) + later.weeks * (later.amount > 0)
+
             # For under-1s when reform in effect: use under_one total
             # Otherwise: use base rate
             annual_amount = where(
                 (age < 1) & in_effect,
-                under_one * WEEKS_IN_YEAR,
+                under_one * weeks_payable,
                 base_annual,
             )
 

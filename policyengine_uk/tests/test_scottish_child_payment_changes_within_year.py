@@ -114,6 +114,20 @@ def test_baby_bonus_reform_keeps_the_november_change():
     np.testing.assert_allclose(result, [0, 1_140, 1_140, 500])
 
 
+def test_baby_bonus_covers_only_the_weeks_the_scheme_pays():
+    path = "gov.contrib.scotland.scottish_child_payment"
+    reform = {
+        f"{path}.in_effect": {"2020-01-01.2030-12-31": True},
+        f"{path}.under_one": {"2020-01-01.2030-12-31": 40},
+    }
+    family = [(ages(30, 0, 5), ON_UC)]
+    # 2020-21: 7 x £40 = £280, and 7 x £10. 2022-23: 52 x £40 = £2,080.
+    result = payments(2020, family, reform=reform)
+    np.testing.assert_allclose(result, [0, 280, 70], atol=0.01)
+    result = payments(2022, family, reform=reform)
+    np.testing.assert_allclose(result, [0, 2_080, 1_140], atol=0.01)
+
+
 @pytest.mark.parametrize("year", [2020, 2021, 2022, 2023])
 def test_drawn_families(year):
     rng = np.random.default_rng(year)
