@@ -5,6 +5,9 @@ house prices, and the bands are moved to the same year's prices, so the home
 stays in the band its 2026 value puts it in (#2171).
 """
 
+import math
+from fractions import Fraction
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -29,22 +32,23 @@ VALUES = np.array(list(CHARGE_BY_2026_VALUE), dtype=float)
 CHARGES = np.array(list(CHARGE_BY_2026_VALUE.values()), dtype=float)
 
 
-def from_situation(home, reform=None):
-    people = {f"adult{i}": {"age": {2026: 40}} for i in range(len(VALUES))}
+def from_situation(home, reform=None, year=2026):
+    n = len(home["region"])
+    people = {f"adult{i}": {"age": {year: 40}} for i in range(n)}
     households = {
         f"home{i}": {
             "members": [f"adult{i}"],
-            **{name: {2026: values[i]} for name, values in home.items()},
+            **{name: {year: values[i]} for name, values in home.items()},
         }
-        for i in range(len(VALUES))
+        for i in range(n)
     }
     return Simulation(
         situation={"people": people, "households": households}, reform=reform
     )
 
 
-def from_dataset(home, reform=None):
-    ids = np.arange(1, len(VALUES) + 1)
+def from_dataset(home, reform=None, year=2026):
+    ids = np.arange(1, len(home["region"]) + 1)
     return Microsimulation(
         dataset=UKSingleYearDataset(
             person=pd.DataFrame(
@@ -66,7 +70,7 @@ def from_dataset(home, reform=None):
                     **home,
                 }
             ),
-            fiscal_year=2026,
+            fiscal_year=year,
         ),
         reform=reform,
     )
@@ -113,6 +117,11 @@ HOUSE_PRICE_PATHS = {
 }
 
 
+def house_price_reform(path):
+    levels = {f"{year}-01-01.{year}-12-31": level for year, level in path.items()}
+    return {HOUSE_PRICES: levels} if path else None
+
+
 @pytest.mark.parametrize(
     "path", list(HOUSE_PRICE_PATHS.values()), ids=HOUSE_PRICE_PATHS
 )
@@ -139,13 +148,7 @@ def test_a_home_keeps_its_2026_band_after_the_last_projected_year(home, build, p
     )
     simulation = build(
         facts,
-        reform={
-            HOUSE_PRICES: {
-                f"{year}-01-01.{year}-12-31": level for year, level in path.items()
-            }
-        }
-        if path
-        else None,
+        reform=house_price_reform(path),
     )
     # The published charges grow with the model's lagged CPI from 2028.
     cpi = simulation.tax_benefit_system.parameters.get_child(
@@ -159,3 +162,92 @@ def test_a_home_keeps_its_2026_band_after_the_last_projected_year(home, build, p
             atol=0.01,
             err_msg=str(year),
         )
+
+
+THRESHOLDS = [2_000_000, 2_500_000, 3_500_000, 5_000_000]
+BELOW_AND_AT = [(0, 2_500), (2_500, 3_500), (3_500, 5_000), (5_000, 7_500)]
+CHARGE_YEARS = range(2028, 2036)
+# Under the second, the first threshold in 2028 prices is £2,139,475.3900004.
+# Under the third, thresholds are whole pounds in every year, so a home can be
+# worth exactly a threshold whichever year its value is entered for.
+PENNY_PATHS = {
+    "the model's own index": {},
+    "1.23774 in 2028": {2026: 1.15705, 2028: 1.23774},
+    "round numbers": {
+        2024: 0.9,
+        2026: 1.0,
+        2027: 1.06,
+        2028: 1.1,
+        2029: 1.13,
+        2030: 1.2,
+        2031: 1.26,
+        2032: 1.4,
+        2033: 1.43,
+        2034: 1.46,
+        2035: 1.51,
+    },
+}
+
+
+@pytest.mark.parametrize("path", list(PENNY_PATHS.values()), ids=PENNY_PATHS)
+@pytest.mark.parametrize(
+    "build, entered",
+    [(from_situation, year) for year in (2024, 2026, 2027, 2028, 2031, 2033, 2035)]
+    + [(from_dataset, year) for year in (2024, 2026, 2028, 2032)],
+)
+def test_a_penny_decides_the_band_whichever_year_is_entered(build, entered, path):
+    """The lowest whole pence at or above a threshold, and a penny less."""
+    simulation = build(
+        home_at_pennies(path, entered), house_price_reform(path), entered
+    )
+    assert_penny_bands(simulation, entered)
+
+
+def test_an_amount_added_for_an_earlier_year_moves_no_band():
+    """The later years of a dataset still come from the year it was given for."""
+    path = PENNY_PATHS["round numbers"]
+    home = home_at_pennies(path, 2028)
+    simulation = from_dataset(home, house_price_reform(path), 2028)
+    for name in ("main_residence_value", "additional_home_value"):
+        simulation.set_input(name, 2026, np.zeros(len(home["region"])))
+    assert_penny_bands(simulation, 2028)
+
+
+def assert_penny_bands(simulation, entered):
+    parameters = simulation.tax_benefit_system.parameters
+    cpi = parameters.get_child("gov.economic_assumptions.indices.obr.lagged_cpi")
+    charges = np.array(BELOW_AND_AT, dtype=float).ravel()
+    for year in CHARGE_YEARS:
+        if year < entered:
+            continue
+        growth = cpi(f"{year}-01-01") / cpi("2028-01-01")
+        np.testing.assert_allclose(
+            simulation.calculate("high_value_council_tax_surcharge", year),
+            np.tile(charges, 2) * growth,
+            rtol=0,
+            atol=0.01,
+            err_msg=str(year),
+        )
+
+
+def home_at_pennies(path, entered):
+    """Owned main homes, then additional homes, each side of each threshold."""
+    index = Simulation(
+        situation={"people": {"adult": {}}}, reform=house_price_reform(path)
+    ).tax_benefit_system.parameters.get_child(HOUSE_PRICES)
+
+    def level(year):
+        return Fraction(str(index(f"{year}-01-01")))
+
+    values = []
+    for threshold in THRESHOLDS:
+        pence = math.ceil(threshold * level(entered) / level(2026) * 100)
+        values += [(pence - 1) / 100, pence / 100]
+    n = len(values)
+    return {
+        "region": ["LONDON"] * n + ["WALES"] * n,
+        "tenure_type": ["OWNED_OUTRIGHT"] * n + ["RENT_PRIVATELY"] * n,
+        "main_residence_value": values + [0.0] * n,
+        "additional_home_value": [0.0] * n + values,
+        "additional_home_country": ["UNKNOWN"] * n + ["ENGLAND"] * n,
+    }
