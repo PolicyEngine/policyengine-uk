@@ -337,6 +337,23 @@ def test_isa_interest_grows_from_the_households_own_input(own, next_door, year):
     )
 
 
+def test_isa_interest_beside_a_household_with_none():
+    # The formula gives nothing for the last household, which must not undo
+    # what it gives the first. £1,000 in 2024 is 2.76% less in 2025 and then
+    # grows by 3.02%.
+    total = "individual_savings_account_interest_income"
+    simulation = simulate(
+        2026,
+        ([adult(**{total: {2024: 1_000}})], {}),
+        ([adult(non_cash_isa_cash_interest={2025: 5})], {}),
+        ([adult(**{total: {2023: 7, 2026: 9}})], {}),
+        ([adult()], {}),
+    )
+    assert simulation.calculate(total, 2026).tolist() == pytest.approx(
+        [1_000 * 0.9724 * 1.0302, 5 * 1.0302, 9, 0], abs=0.02
+    )
+
+
 def test_neighbours_benefit_cap_totals_leave_housing_benefit_alone():
     # A council tenant of 82 whose Pension Credit passports the whole rent.
     def dated(**inputs):

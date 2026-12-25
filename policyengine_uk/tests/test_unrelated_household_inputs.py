@@ -543,6 +543,55 @@ def test_an_exported_simulation_reloads_the_same():
     assert reloaded.calculate("income_tax", 2026)[0] == pytest.approx(2_286)
 
 
+def test_a_simulation_built_from_the_snapshot_works_the_same_rows_out():
+    # Simulation.dataset holds a situation's inputs for 2025 as whole columns.
+    def dated(inputs):
+        return {name: {2025: value} for name, value in inputs.items()}
+
+    home = dict(region="WALES", council_tax=1_500, rent=0, household_weight=1)
+    situation = {
+        "people": {
+            "parent": dict(age=40, employment_income=24_000, person_id=1),
+            "teenager": dict(age=17, person_id=2),
+            "neighbour": dict(
+                age=40, personal_allowance=1_000, current_education="TERTIARY"
+            )
+            | dict(person_id=3),
+        },
+        "benunits": {"family": dict(benunit_id=1), "other": dict(benunit_id=2)},
+        "households": {
+            "home": dict(home, household_id=1),
+            "other_home": dict(home, household_id=2),
+        },
+    }
+    members = [["parent", "teenager"], ["neighbour"]]
+    for number, names in enumerate(members, start=1):
+        for name in names:
+            situation["people"][name].update(
+                person_benunit_id=number, person_household_id=number
+            )
+    for plural, instances in situation.items():
+        for (name, inputs), names in zip(instances.items(), members):
+            instances[name] = dated(inputs)
+            if plural != "people":
+                instances[name]["members"] = names
+        if plural == "people":
+            instances["neighbour"] = dated(instances["neighbour"])
+    simulation = Simulation(situation=situation)
+    rebuilt = Simulation(dataset=simulation.dataset)
+    for each in (simulation, rebuilt):
+        # (£24,000 - £12,570) x 20%, and £26.05 a week for the 17-year-old.
+        assert each.calculate("income_tax", 2025).tolist() == [2_286, 0, 0]
+        assert each.calculate("personal_allowance", 2025).tolist() == [
+            12_570,
+            12_570,
+            1_000,
+        ]
+        assert each.calculate("child_benefit", 2025)[0] == pytest.approx(
+            26.05 * 52, abs=0.01
+        )
+
+
 def test_receipts_dated_to_one_year_are_not_paid_again_beside_a_neighbour():
     # Six instalments in 2025 and 20 weeks in 2025 pay nothing in 2026.
     def widowed(year, number):

@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from policyengine_core.enums import EnumArray
 from policyengine_core.errors import CycleError, SpiralError
+from policyengine_core.periods import period as period_
 from policyengine_core.simulations.simulation import _latest_input_key
 
 ATTRIBUTE = "_unrelated_omissions"
@@ -98,6 +99,39 @@ def record_unrelated_omissions(simulation, builder) -> None:
             if when in stored
         }
         if kept:
+            setattr(holder, ATTRIBUTE, kept)
+            simulation._has_unrelated_omissions = True
+
+
+def omissions_by_id(simulation, year) -> dict:
+    """For each input of ``year`` a situation gave some households only, the
+    identifiers of the people or groups in the others: what a simulation
+    built from the situation's snapshot (``Simulation.dataset``) needs to
+    work their rows out, as this one does."""
+    when = period_(year)
+    result = {}
+    for population in simulation.populations.values():
+        name = f"{population.entity.key}_id"
+        ids = None
+        for holder in population._holders.values():
+            rows = (getattr(holder, ATTRIBUTE, None) or {}).get(("default", when))
+            if rows is None:
+                continue
+            if ids is None:
+                ids = np.asarray(simulation.calculate(name, year))
+            result[holder.variable.name] = ids[rows]
+    return result
+
+
+def record_omissions_by_id(simulation, omissions, year) -> None:
+    """Record ``omissions_by_id`` in a simulation built from the snapshot, for
+    every year its loader projected the inputs to."""
+    for name, missing in (omissions or {}).items():
+        holder = simulation.get_holder(name)
+        entity = holder.population.entity.key
+        rows = np.isin(np.asarray(simulation.calculate(f"{entity}_id", year)), missing)
+        kept = {("default", when): rows for when in holder.get_input_periods("default")}
+        if rows.any() and kept:
             setattr(holder, ATTRIBUTE, kept)
             simulation._has_unrelated_omissions = True
 
@@ -268,12 +302,7 @@ def _value_without_input(simulation, variable, holder, period):
         # finding an input is its default.
         return None
     if value is None:
-        # Which other periods hold inputs decides this, so an input set for
-        # any of them can change it.
-        simulation._record_derived(variable.name)
-        value = _carried(simulation, variable, holder, period)
-        if value is None:
-            return None
+        return None
     value = simulation._cast_formula_result(value, variable)
     if applies is not None:
         value = _choose(applies, value, holder.default_array())
@@ -384,7 +413,7 @@ def finish_run(token) -> None:
     _answers.reset(token)
 
 
-def separate_households(simulation, variable, first, answers, run, needed=None):
+def separate_households(simulation, variable, period, first, answers, run, needed=None):
     """``first``, the result of the variable's formula, with the rows of each
     household that was not given an input the formula asked about replaced by
     those of a run that is told so. ``run`` runs the formula again. Only the
@@ -393,13 +422,15 @@ def separate_households(simulation, variable, first, answers, run, needed=None):
     ``Simulation._run_formula`` makes the first run itself: a call between
     the two would add to the depth of every formula's stack."""
     asked = dict(answers.asked)
-    result = simulation._cast_formula_result(first, variable)
     rows = _household_of_rows(simulation, variable.entity.key)
     done = np.ones(simulation.populations["household"].count, dtype=bool)
     for key, missing in asked.items():
         done &= missing == (key in answers.not_supplied)
     if needed is not None:
         done |= ~needed
+    if done.all():
+        return first
+    result = _formula_value(simulation, variable, period, first)
     while not done.all():
         household = int(np.argmin(done))
         answers, token = start_run(
@@ -409,12 +440,15 @@ def separate_households(simulation, variable, first, answers, run, needed=None):
         try:
             value = run()
         except CycleError:
+            # The households that would be told the same keep the first result.
             _warn_circle(variable, "calculated separately for the others")
-            return first
+            same = ~done
+            for missing in asked.values():
+                same &= missing == missing[household]
+            done |= same
+            continue
         finally:
             finish_run(token)
-        if value is None:
-            return first
         asked.update(answers.asked)
         # These rows are right for the households with the same answers to
         # everything this run asked. If it asked about something else this
@@ -423,10 +457,33 @@ def separate_households(simulation, variable, first, answers, run, needed=None):
         for key, missing in answers.asked.items():
             same &= missing == (key in answers.not_supplied)
         if same.any():
-            value = simulation._cast_formula_result(value, variable)
+            value = _formula_value(simulation, variable, period, value)
             result = _choose((rows >= 0) & same[rows], value, result)
             done |= same
     return result
+
+
+def _formula_value(simulation, variable, period, value):
+    """What a run of the variable's formula gives. Where that is nothing, core
+    goes on to an earlier input or the default, so this does too, reading
+    each household's own."""
+    if value is None:
+        value = carried_apart(simulation, variable, period)
+        if value is None:
+            value = simulation.get_holder(variable.name).default_array()
+    return simulation._cast_formula_result(value, variable)
+
+
+def carried_apart(simulation, variable, period):
+    """``_carried`` for a variable whose formula gives nothing for ``period``
+    and that a situation gave some households only; None for any other."""
+    holder = simulation.get_holder(variable.name)
+    if not has_omissions(holder):
+        return None
+    # Which other periods hold inputs decides this, so an input set for any
+    # of them can change it.
+    simulation._record_derived(variable.name)
+    return _carried(simulation, variable, holder, period)
 
 
 def _warn_circle(variable, what):
