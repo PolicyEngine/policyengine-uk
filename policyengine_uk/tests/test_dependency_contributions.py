@@ -3781,6 +3781,19 @@ def test_mutable_definition(fail):
     assert sim.tax_benefit_system.variables["bundle"].adds == ["core_leaf"]
 
 
+def test_private_pension_provenance_registration():
+    sim = Simulation(situation={"people": {"person": {}}})
+    name = "private_pension_income"
+    period = periods.period(2026)
+    sim.set_input(name, period, [10.0])
+    person = sim.populations["person"]
+    assert is_supplied_input(person, name, period, sim.calculate(name, period))
+    assert reads_nonderived_value(sim.get_holder(name), period, sim.branch_name)
+    for helper in (supplied_input, stored_as_input):
+        with pytest.raises(ValueError, match="SUPPLIED_INPUT_VARIABLES"):
+            helper(person, name, period)
+
+
 def core_asking_at_zero(store):
     # A formula that stores 10 for core_kept on a branch it removes, and asks
     # only when core_leaf is zero whether the 10 was supplied or stored.

@@ -959,15 +959,13 @@ def calculate_dependency_contributions(
     gives those values (see calculation_again). An error from that run reaches
     the caller.
 
-    Raises ValueError if sim holds variable_name over year as an input
-    (which reads nothing) and the system does not neutralize it, or if neither
-    the trace nor the formula gives the values sim holds. Where a float
-    dependency needs a recalculation, also raises if the recalculation cannot
-    keep that one zero and everything else variable_name read as it was, in
-    amount and in status: calculate_with_dependency_zeroed says what it keeps
-    and when it raises. marginal_tax_rate raises because it stores higher
-    earnings on a branch, and marginal_tax_rate_on_capital_gains because it
-    stores higher gains.
+    Raises ValueError for an input target unless neutralized, or if neither
+    trace nor formula reproduces the stored values. Replay checks traced
+    amounts, status at definition-period reads and final storage. It raises
+    for conflicting writes such as higher earnings in marginal_tax_rate or
+    higher gains in marginal_tax_rate_on_capital_gains. is_supplied_input
+    and reads_nonderived_value support any variable. supplied_input and
+    stored_as_input require registration in SUPPLIED_INPUT_VARIABLES.
 
     Limitations:
 
@@ -993,11 +991,9 @@ def calculate_dependency_contributions(
       can calculate equal values from other reads later. The function raises
       if the formula, run again, does not read what that calculation read: a
       reform can replace it with a constant equal to what it gave, say.
-    - The function runs formulas again, on branches of its own. A formula that
-      writes to its parent simulation (sim, on those branches) or to an object
-      outside the simulation writes there again, so sim can change. PE-UK's
-      formulas write to branches they make, not to their parents. What one
-      writes to another simulation falls under the first limitation.
+    - Formulas must not mutate shared system metadata or external objects.
+      Writes to parents can change sim. Temporary changes between traced
+      reads can escape validation if undone before the final storage check.
     - A formula can refuse the values the recalculation gives it, and the
       function then raises a ValueError with that formula's message and the
       dependency it zeroed, with sim as it was. The recalculation holds every
