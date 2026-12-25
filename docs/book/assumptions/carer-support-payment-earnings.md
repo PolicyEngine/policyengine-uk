@@ -104,11 +104,23 @@ model's own awards differ only under the Budget 2026 Carer's Allowance
 earnings taper; everywhere else each eligible partner has the same rate. An
 award that an input supplies can differ in any year, and the election then
 follows it. Where the awards are equal, the model prefers a reported
-recipient, then an eligible benefit-unit head, then the eldest eligible
-partner, and member order breaks an age tie. That order is a modelling
-convention, not statutory priority. An ineligible reported recipient or head
-cannot displace an eligible partner. The caring-hours, earnings, age and
-take-up conditions stay as they are.
+recipient. It then applies these preferences among the remaining candidates.
+
+1. Prefer the partner without limited capability for work and work-related
+   activity (LCWRA) if electing them gives them the carer element in a paid
+   Universal Credit award. A claim with a nil award does not qualify.
+2. Prefer a stated benefit-unit head. If the family has a child who could
+   receive extended hours in England or the Childcare Offer for Wales and
+   only the head meets the earnings threshold, prefer the other partner.
+3. Prefer the elder. At the same age, apply the childcare earnings preference
+   again where a child could qualify.
+4. Prefer a partner whose overlapping benefits leave some payment. Then
+   prefer lower earnings, fewer hours worked and the household head, in
+   that order. Listing order resolves any remaining tie.
+
+These are modelling choices. An ineligible reported recipient or head cannot
+displace an eligible partner. The caring-hours, earnings, age and take-up
+conditions stay as they are.
 
 In 2030-31, the year the taper starts, the model applies the election
 separately to the weeks before the taper and the weeks under it, since the law
