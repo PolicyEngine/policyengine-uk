@@ -1,0 +1,9 @@
+description: Pension Credit makes a deduction from housing costs only for non-dependants at or above this age.
+values:
+  2002-01-01: 18
+metadata:
+  unit: year
+  label: Pension Credit non-dependant deduction minimum age
+  reference:
+    - title: State Pension Credit Regulations 2002, Schedule II, paragraph 14(1)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14
