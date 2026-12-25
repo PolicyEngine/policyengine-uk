@@ -23,7 +23,9 @@ class uc_student_income_reduction(Variable):
         "shorter of their two sets of periods to fall within the longer. Nil "
         "where a caller supplies uc_unearned_income, uc_income_reduction or "
         "universal_credit_pre_benefit_cap, which stand as supplied: student "
-        "income takes nothing off them."
+        "income takes nothing off them. For a family that does not claim "
+        "Universal Credit, this is what student income would take off the "
+        "award if it claimed: nothing is taken from it in fact."
     )
     definition_period = YEAR
     unit = GBP

@@ -44,10 +44,10 @@
     simulated_council_tax_reduction_benunit: 1_406.70
 
 - name: Scotland counts the child element only in the periods that have an award
-  # £12,990 - 9 x £110 = £12,000 of a grant, £1,333.33 in each of 9 periods, uses
+  # £12,990 / 9 - £110 = £1,333.33 of a grant in each of 9 periods, £11,999.97, uses
   # up the award of £728.84 in those. In each of the other 3 the child element,
-  # £303.94, is less than the award: £911.82. Income: £12,911.82. Less £10,680.80,
-  # £2,231.02 x 20% = £446.20. Reduction: £1,800 - £446.20 = £1,353.80.
+  # £303.94, is less than the award: £911.82. Income: £12,911.79. Less £10,680.80,
+  # £2,230.99 x 20% = £446.20. Reduction: £1,800 - £446.20 = £1,353.80.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -75,13 +75,13 @@
   output:
     universal_credit: 2_186.52
     council_tax_reduction_relevant_universal_credit_payments: 911.82
-    council_tax_reduction_working_age_applicable_income: 12_911.82
+    council_tax_reduction_working_age_applicable_income: 12_911.79
     simulated_council_tax_reduction_benunit: 1_353.80
 
 - name: Wales counts student income once, in the Secretary of State's figure
   # WSI 2013/3029 Sch. 6 para. 9 takes the Secretary of State's income figure,
-  # here £2,600 - 9 x £110 = £1,610, plus the award, (£424.90 + £303.94) x 12 -
-  # £1,610 = £7,136.08. The total, £8,746.08, is the applicable amount, so the
+  # here £178.89 x 9 = £1,610.01, plus the award, (£424.90 + £303.94) x 12 -
+  # £1,610.01 = £7,136.07. The total, £8,746.08, is the applicable amount, so the
   # reduction is the whole £1,800.
   period: 2026
   absolute_error_margin: 0.01
@@ -108,8 +108,8 @@
         council_tax: 1_800
         savings: 0
   output:
-    uc_unearned_income: 1_610
-    universal_credit: 7_136.08
+    uc_unearned_income: 1_610.01
+    universal_credit: 7_136.07
     council_tax_reduction_working_age_unearned_income: 0
     council_tax_reduction_working_age_applicable_income: 8_746.08
     simulated_council_tax_reduction_benunit: 1_800

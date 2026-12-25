@@ -18,6 +18,13 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 STUDENT_INCOME = "uc_student_income"
 
 
+def nearest_penny(amount):
+    """Half a penny or more counts as a penny, and less as nothing (reg. 6(1)).
+    A thousandth of a penny allows for 32-bit storage of the year's amounts."""
+    pence = np.round(np.asarray(amount, dtype=np.float64) * 100, 2)
+    return np.floor(pence + 0.5) / 100
+
+
 def supplied(benunit, period, variables):
     """Whether a caller supplies any of these totals."""
     return any(
@@ -73,17 +80,24 @@ def award_and_student_income(benunit, period, parameters):
     periods = np.clip(
         person("uc_student_income_assessment_periods", period), 1, MONTHS_IN_YEAR
     )
-    income = (
+    income = nearest_penny(
         counted_student_income(benunit, period, parameters).astype(np.float64) / periods
     )
-    award = max_(
-        0,
-        benunit("uc_maximum_amount", period)
-        - income_reduction_without_student_income(benunit, period, parameters),
-    )
-    return award.astype(np.float64) / MONTHS_IN_YEAR, np.stack(
+    maximum = benunit("uc_maximum_amount", period).astype(np.float64)
+    reduction = income_reduction_without_student_income(
+        benunit, period, parameters
+    ).astype(np.float64)
+    award = max_(0, maximum - reduction) / MONTHS_IN_YEAR
+    income = np.stack(
         [benunit.sum(income * (periods > number)) for number in range(MONTHS_IN_YEAR)]
     )
+    # The rest of the model leaves fractions of a penny in the year's award.
+    # Student income ends the award of a period where it does so to the penny.
+    award_in_pence = nearest_penny(maximum / MONTHS_IN_YEAR) - nearest_penny(
+        reduction / MONTHS_IN_YEAR
+    )
+    ends = (income > 0) & (np.round(income - award_in_pence, 4) >= 0)
+    return award, where(ends, max_(income, award), income)
 
 
 def adds_up(amounts, total):
