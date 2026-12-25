@@ -9,4 +9,4 @@ class age_over_64(Variable):
     definition_period = YEAR
 
     def formula(person, period, parameters):
-        return person("age", period) > 64
+        return person("age", period) >= 65
