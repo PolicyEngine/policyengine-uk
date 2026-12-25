@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.single_precision import adds_up_to, exact_amount
 
 
 class extended_childcare_entitlement_meets_minimum_income(Variable):
@@ -17,17 +17,20 @@ class extended_childcare_entitlement_meets_minimum_income(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.dfe.extended_childcare_entitlement
 
-        # Calculate eligible income by summing countable sources
-        yearly_eligible_income = add(person, period, p.income.countable_sources)
-
-        # Get minimum wage rate using existing variable
+        sources = p.income.countable_sources
         min_wage_rate = person("minimum_wage", period)
-
         # Reg 18(1): expected income over the three-month relevant period must
         # be equal to or greater than the minimum weekly income (16 hours at
         # the person's minimum wage) times the number of weeks (13).
+        weekly_hours = p.minimum_weekly_hours
+        as_stored = (
+            add(person, period, sources) / 4 >= min_wage_rate * weekly_hours * 13
+        )
         # Compare over the year's four periods, to the penny: income that equals
         # the minimum in pounds and pence can come out a fraction of a penny
         # below it.
-        required_threshold = min_wage_rate * p.minimum_weekly_hours * 13 * 4
-        return whole_pence(yearly_eligible_income) >= whole_pence(required_threshold)
+        return adds_up_to(
+            [person(source, period) for source in sources],
+            exact_amount(min_wage_rate) * weekly_hours * 13 * 4,
+            as_stored,
+        )

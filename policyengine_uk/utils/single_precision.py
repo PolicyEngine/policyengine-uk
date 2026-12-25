@@ -82,6 +82,21 @@ def exact_difference(amount, *deductions):
     return np.where(every_one_fits, exact, plain)
 
 
+def adds_up_to(parts, minimum, as_stored):
+    """Whether ``parts`` add up to at least ``minimum``, to the penny.
+
+    They are added in 64 bits from the whole pennies they stand for. A 32-bit
+    sum of pay and a large loss can be up to half a penny out, so rounding it
+    would let in someone a penny short. Where a part can stand for two
+    whole-penny amounts, the answer is ``as_stored``, the caller's comparison of
+    the stored amounts.
+    """
+    total = sum(exact_amount_if_unique(part) for part in parts)
+    every_one_fits = np.all([_one_penny_fits(part) for part in parts], axis=0)
+    # The allowance covers only the rounding of a 64-bit sum.
+    return np.where(every_one_fits, total >= minimum - 0.000_001, as_stored)
+
+
 def _one_penny_fits(stored):
     """Whether 32-bit steps next to ``stored`` are narrower than a penny."""
     return _step(stored) < 0.01

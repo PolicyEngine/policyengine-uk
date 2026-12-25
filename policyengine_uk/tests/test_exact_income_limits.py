@@ -62,6 +62,7 @@ def three_incomes(pence):
     ]
 
 
+EXPECTED = "tax_free_childcare_expected_declaration_period_income"
 CHILD = {"age": 3}
 
 
@@ -560,6 +561,43 @@ def test_pay_of_exactly_the_minimum_income_is_enough(year, minimum_wage_pence):
     ):
         result = of_first_members(simulation, variable, year, families)
         np.testing.assert_array_equal(result, expected, err_msg=variable)
+
+
+@pytest.mark.parametrize("year, minimum_wage_pence", [(2023, 1042), (2026, 1271)])
+def test_a_large_loss_leaves_the_minimum_income_where_it_is(year, minimum_wage_pence):
+    # Pay set against a loss of £57,000 to £88,000, so adjusted net income stays
+    # under £100,000. In 32 bits, £78,611.09 - £69,941.66 comes out nearer
+    # £8,669.44, the minimum for 2023-24, than the £8,669.43 it is.
+    minimum = minimum_wage_pence * 16 * 52
+    families, expected = [], []
+    for pence, enough in ((-1, False), (0, True), (1, True)):
+        for loss in (69_941_66, *range(57_000_00, 88_000_00, 31_013)):
+            member = {
+                "employment_income": (minimum + pence + loss) / 100,
+                "self_employment_income": -loss / 100,
+            }
+            families.append(([member, CHILD], {}))
+            expected.append(enough)
+    simulation = simulate(year, families)
+    for variable in (
+        "tax_free_childcare_meets_income_requirements",
+        "extended_childcare_entitlement_meets_income_requirements",
+    ):
+        result = of_first_members(simulation, variable, year, families)
+        np.testing.assert_array_equal(result, expected, err_msg=variable)
+
+
+def test_an_entered_expected_income_still_counts():
+    # 13 weeks at 16 hours and £12.71 is £2,643.68.
+    families = [
+        ([{"employment_income": 0, EXPECTED: income}, CHILD], {})
+        for income in (2_643.67, 2_643.68)
+    ]
+    simulation = simulate(2026, families)
+    result = of_first_members(
+        simulation, "tax_free_childcare_meets_income_requirements", 2026, families
+    )
+    np.testing.assert_array_equal(result, [False, True])
 
 
 @pytest.mark.parametrize("year, threshold", [(2020, 7_248), (2026, 10_572)])
