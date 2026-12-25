@@ -57,14 +57,15 @@ Invariants:
    State Pension age, on the model's timetable by date of birth, before the
    April 2016 Savings Credit cutoff.
 4. Boundary: on the private-pension step where Guarantee Credit ends,
-   household net income, excluding the TV licence fee and Winter Heating
-   Payment, does not fall. The free TV licence for over-75s on Pension Credit
-   and Scotland's Winter Heating Payment, which goes to anyone on it (SSI
-   2023/16 reg 4), are genuine statutory cliffs, so they are excluded, as in
-   test_housing_benefit_savings_credit_only_properties.py.
-   This includes families whose Carer Support Payment an overlapping benefit
-   cuts: Pension Credit (SPC Regs reg 15(4)(g)), Housing Benefit and Council
-   Tax Reduction all count the payment after the cut.
+    household net income, excluding the TV licence fee, Winter Heating Payment
+    and Cold Weather Payment, does not fall. The free TV licence for over-75s
+    on Pension Credit, Cold Weather Payment and Scotland's Winter Heating
+    Payment, which goes to anyone on it (SSI 2023/16 reg 4), are genuine
+    statutory cliffs, so they are excluded, as in
+    test_housing_benefit_savings_credit_only_properties.py.
+    This includes families whose Carer Support Payment an overlapping benefit
+    cuts: Pension Credit (SPC Regs reg 15(4)(g)), Housing Benefit and Council
+    Tax Reduction all count the payment after the cut.
 """
 
 import numpy as np
@@ -377,13 +378,17 @@ def test_net_income_does_not_fall_where_guarantee_credit_ends(families):
             "guarantee_credit",
             "household_net_income",
             "tv_licence",
+            "cold_weather_payment",
             "winter_heating_payment",
             "housing_benefit",
             "council_tax_benefit",
         ],
     )
     step = np.diff(
-        g["household_net_income"] + g["tv_licence"] - g["winter_heating_payment"],
+        g["household_net_income"]
+        + g["tv_licence"]
+        - g["winter_heating_payment"]
+        - g["cold_weather_payment"],
         axis=1,
     )
     gc = g["guarantee_credit"]

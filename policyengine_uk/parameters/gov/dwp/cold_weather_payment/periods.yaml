@@ -1,0 +1,241 @@
+description: >-
+  Average number of Cold Weather Payments a qualifying claimant in each region
+  receives over a winter (1 November to 31 March), which is the number of
+  seven-day cold periods weighted by the claimants each weather station covers.
+  A year's value is for the winter that starts in it. England and Wales have a
+  count from published figures for 2015-16 to 2025-26, Scotland for 2015-16 to
+  2021-22 and Northern Ireland for 2019-20 to 2023-24. Other winters have the
+  plain average of the region's counts, except in Scotland, which left the
+  scheme. Set every region to 0 for a mild winter, or to a higher number for a
+  cold one.
+# Winters before 2015-16 are zero because the model does not cover them.
+UNKNOWN:
+  values:
+    0001-01-01: 0
+  metadata:
+    label: Cold periods per winter, unknown region
+    unit: week
+NORTH_EAST:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0.03
+    2016-04-01: 0
+    2017-04-01: 1.69
+    2018-04-01: 1.33
+    2019-04-01: 0
+    2020-04-01: 1.1
+    2021-04-01: 0
+    2022-04-01: 2.32
+    2023-04-01: 1.3
+    2024-04-01: 0.21
+    2025-04-01: 1
+    2026-04-01: 0.82
+  metadata:
+    label: Cold periods per winter, North East
+    unit: week
+NORTH_WEST:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0.02
+    2016-04-01: 0
+    2017-04-01: 1.1
+    2018-04-01: 0.2
+    2019-04-01: 0
+    2020-04-01: 0.77
+    2021-04-01: 0
+    2022-04-01: 1.6
+    2023-04-01: 0.76
+    2024-04-01: 0.68
+    2025-04-01: 0.59
+    2026-04-01: 0.52
+  metadata:
+    label: Cold periods per winter, North West
+    unit: week
+YORKSHIRE:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0.01
+    2016-04-01: 0
+    2017-04-01: 1.37
+    2018-04-01: 0.4
+    2019-04-01: 0
+    2020-04-01: 1.18
+    2021-04-01: 0
+    2022-04-01: 1.58
+    2023-04-01: 0.39
+    2024-04-01: 0.38
+    2025-04-01: 0.22
+    2026-04-01: 0.5
+  metadata:
+    label: Cold periods per winter, Yorkshire and the Humber
+    unit: week
+EAST_MIDLANDS:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0
+    2016-04-01: 0
+    2017-04-01: 1.02
+    2018-04-01: 0.03
+    2019-04-01: 0
+    2020-04-01: 1.03
+    2021-04-01: 0
+    2022-04-01: 1.24
+    2023-04-01: 0.06
+    2024-04-01: 0.19
+    2025-04-01: 0.18
+    2026-04-01: 0.34
+  metadata:
+    label: Cold periods per winter, East Midlands
+    unit: week
+WEST_MIDLANDS:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0
+    2016-04-01: 0
+    2017-04-01: 1.17
+    2018-04-01: 0.11
+    2019-04-01: 0
+    2020-04-01: 1.01
+    2021-04-01: 0
+    2022-04-01: 1.08
+    2023-04-01: 0.08
+    2024-04-01: 0.92
+    2025-04-01: 0.17
+    2026-04-01: 0.41
+  metadata:
+    label: Cold periods per winter, West Midlands
+    unit: week
+EAST_OF_ENGLAND:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0
+    2016-04-01: 0
+    2017-04-01: 1
+    2018-04-01: 0
+    2019-04-01: 0
+    2020-04-01: 1
+    2021-04-01: 0
+    2022-04-01: 2.31
+    2023-04-01: 0.23
+    2024-04-01: 0.49
+    2025-04-01: 0.84
+    2026-04-01: 0.53
+  metadata:
+    label: Cold periods per winter, East of England
+    unit: week
+LONDON:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0
+    2016-04-01: 0
+    2017-04-01: 1
+    2018-04-01: 0
+    2019-04-01: 0
+    2020-04-01: 1
+    2021-04-01: 0
+    2022-04-01: 1
+    2023-04-01: 0
+    2024-04-01: 0
+    2025-04-01: 0
+    2026-04-01: 0.27
+  metadata:
+    label: Cold periods per winter, London
+    unit: week
+SOUTH_EAST:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0
+    2016-04-01: 0.15
+    2017-04-01: 1
+    2018-04-01: 0.15
+    2019-04-01: 0
+    2020-04-01: 0.75
+    2021-04-01: 0
+    2022-04-01: 1.53
+    2023-04-01: 0.15
+    2024-04-01: 0.24
+    2025-04-01: 0.2
+    2026-04-01: 0.38
+  metadata:
+    label: Cold periods per winter, South East
+    unit: week
+SOUTH_WEST:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0
+    2016-04-01: 0.11
+    2017-04-01: 0.8
+    2018-04-01: 0.01
+    2019-04-01: 0
+    2020-04-01: 0.29
+    2021-04-01: 0
+    2022-04-01: 1.4
+    2023-04-01: 0
+    2024-04-01: 0.01
+    2025-04-01: 0.11
+    2026-04-01: 0.25
+  metadata:
+    label: Cold periods per winter, South West
+    unit: week
+WALES:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0
+    2016-04-01: 0
+    2017-04-01: 1.35
+    2018-04-01: 0.27
+    2019-04-01: 0
+    2020-04-01: 0.56
+    2021-04-01: 0
+    2022-04-01: 1.25
+    2023-04-01: 0.26
+    2024-04-01: 0.03
+    2025-04-01: 0.27
+    2026-04-01: 0.36
+  metadata:
+    label: Cold periods per winter, Wales
+    unit: week
+SCOTLAND:
+  values:
+    0001-01-01: 0
+    2015-04-01: 0.33
+    2016-04-01: 0.08
+    2017-04-01: 2.08
+    2018-04-01: 1
+    2019-04-01: 0.02
+    2020-04-01: 2.12
+    2021-04-01: 0.03
+    # Scotland left the scheme on 1 November 2022; Winter Heating Payment
+    # replaced it.
+    2022-04-01: 0
+  metadata:
+    label: Cold periods per winter, Scotland
+    unit: week
+NORTHERN_IRELAND:
+  values:
+    0001-01-01: 0
+    # The average of 2019-20 to 2023-24: no count was found for these winters.
+    2015-04-01: 0.19
+    2019-04-01: 0
+    2020-04-01: 0.19
+    2021-04-01: 0
+    2022-04-01: 0.62
+    2023-04-01: 0.16
+    # No award total for 2024-25 or later had been published by December 2026.
+    2024-04-01: 0.19
+  metadata:
+    label: Cold periods per winter, Northern Ireland
+    unit: week
+metadata:
+  label: Cold Weather Payment periods per winter by region
+  reference:
+    - title: DWP, Cold Weather Payment estimates, Table 1 (Wales, Scotland) and Table 3 (triggers and eligible recipients by weather station), 2015 to 2016 through 2025 to 2026
+      href: https://www.gov.uk/government/collections/social-fund-cold-weather-payments
+    - title: ONS, Output Area (2021) to Postcode Sector Lookup and Output Area (2021) to Region Lookup, used to divide weather stations between English regions
+      href: https://geoportal.statistics.gov.uk/
+    - title: Department for Communities, Annual Report on the Social Fund 2023/2024 and earlier years (Northern Ireland awards)
+      href: https://www.communities-ni.gov.uk/publications/annual-report-social-fund-2023-2024
+    - title: Northern Ireland Assembly written ministerial statement, 11 January 2010 (166,000 qualifying customers)
+      href: https://archive.niassembly.gov.uk/record/wms2009/090111wms01.htm
+    - title: The Social Security (Scotland) Act 2018 (Winter Heating Assistance) (Consequential Modifications) Order 2022, article 2
+      href: https://www.legislation.gov.uk/uksi/2022/1018/article/2
