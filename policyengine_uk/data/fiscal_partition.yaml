@@ -1098,6 +1098,13 @@ spending_heads:
     report_group: disability_and_carers_benefits
     totals: [gov_spending, household_benefits]
     sign: nonnegative
+  - id: carer_additional_person_payment
+    label: Carer Additional Person Payment
+    variable: carer_additional_person_payment
+    entity: person
+    report_group: disability_and_carers_benefits
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
   - id: sda
     label: Severe Disablement Allowance
     variable: sda

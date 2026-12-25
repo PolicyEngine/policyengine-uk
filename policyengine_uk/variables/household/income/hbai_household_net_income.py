@@ -76,6 +76,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "scottish_child_payment",
     "carer_support_payment",
     "scottish_carer_supplement",
+    "carer_additional_person_payment",
     # HBAI classifies the Warm Home Discount as miscellaneous income:
     # https://www.gov.uk/government/statistics/households-below-average-income-for-financial-years-ending-1995-to-2025/households-below-average-income-background-information-and-methodology-report-fye-2025
     "warm_home_discount",
