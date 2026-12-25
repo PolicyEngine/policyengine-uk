@@ -7,7 +7,7 @@ class widowed_parents_allowance_additional_pension(Variable):
     label = "Additional pension within Widowed Parent's Allowance"
     documentation = (
         "The part of `widowed_parents_allowance` that is additional pension "
-        "(SSCBA 1992 s. 39C(1) and (2)). It doesn't overlap with other benefits "
+        "(SSCBA 1992 s. 39C(1) and (4)). It doesn't overlap with other benefits "
         "(regulations 4(2)(f) and 12 of the Social Security (Overlapping "
         "Benefits) Regulations 1979). Reports give the whole payment, so it is "
         "nil unless entered, and the whole payment then overlaps."
