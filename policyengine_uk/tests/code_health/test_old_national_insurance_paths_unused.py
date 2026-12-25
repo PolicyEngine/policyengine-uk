@@ -42,9 +42,10 @@ DEFINING_FILES = {
     PACKAGE_ROOT / "parameter_aliases.py",
 }
 
-# Python code may break a path over several lines at its dots.
+# Python code may break a path over several lines at its dots, and may give the
+# parameters a prefixed name, such as ``baseline_class_1``.
 OLD_PATH_PATTERN = re.compile(
-    r"\b(?:"
+    r"(?<![A-Za-z0-9])(?:"
     + "|".join(r"\s*\.\s*".join(path.split(".")) for path in OLD_PATHS)
     + r")\b"
 )
