@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    nearest_penny,
+)
 
 
 class uc_student_income(Variable):
@@ -10,7 +13,8 @@ class uc_student_income(Variable):
         "(Universal Credit Regulations 2013 reg. 66(1)(e)). Reg. 71 divides "
         "the countable loan and grant for the course year by the assessment "
         "periods in which the student has student income and deducts £110 "
-        "from each. The model reads the loan and grant from "
+        "from each, and reg. 6(1) rounds the result to the nearest penny. The "
+        "model reads the loan and grant from "
         "student_loan_counted_for_benefits and "
         "student_grant_counted_for_benefits and the number of periods from "
         "uc_student_income_assessment_periods. It counts a whole course year "
@@ -36,7 +40,8 @@ class uc_student_income(Variable):
             0, person("student_loan_counted_for_benefits", period)
         ) + max_(0, person("student_grant_counted_for_benefits", period))
         periods = person("uc_student_income_assessment_periods", period)
-        # Reg. 71 steps 3 and 4: (amount / periods - 110) in each period.
-        return (periods > 0) * max_(
-            0, yearly_amount - periods * p.student_income_disregard
-        )
+        # Reg. 71 steps 3 and 4: (amount / periods - 110) in each period, to
+        # the penny (reg. 6(1); in Northern Ireland reg. 7(1)).
+        yearly_amount = yearly_amount.astype(np.float64)
+        monthly_amount = yearly_amount / max_(periods, 1) - p.student_income_disregard
+        return periods * nearest_penny(max_(0, monthly_amount)) * (periods > 0)
