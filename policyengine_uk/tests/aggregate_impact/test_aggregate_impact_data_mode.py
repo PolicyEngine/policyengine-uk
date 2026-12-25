@@ -78,8 +78,10 @@ def test_without_data_the_data_tests_skip_and_the_rest_run(tmp_path):
 def test_in_mandatory_mode_every_data_test_fails_even_one_marked_skip(tmp_path):
     done = run(tmp_path, POLICYENGINE_UK_REQUIRE_TEST_DATA="1")
     assert done.returncode != 0
-    assert "1 passed, 2 errors" in done.stdout, done.stdout
-    assert "skipped" not in done.stdout.splitlines()[-1]
+    # Pytest names any warnings between the two counts.
+    summary = done.stdout.splitlines()[-1]
+    assert "1 passed" in summary and "2 errors" in summary, done.stdout
+    assert "skipped" not in summary
     assert "Mandatory-data mode" in done.stdout
 
 
