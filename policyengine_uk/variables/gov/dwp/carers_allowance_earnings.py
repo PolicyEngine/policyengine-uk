@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.capital_valuation import exact_amount
+from policyengine_uk.utils.carers_class_1 import carers_class_1
 from policyengine_uk.utils.class_2 import class_2_liable
 from policyengine_uk.utils.income_tax import calc_main_income_tax
 
@@ -16,7 +17,13 @@ class carers_allowance_earnings(Variable):
         "from gov.dwp.carers_allowance.pension_contribution_deduction_rate. "
         "A trading loss counts as nil.\n\n"
         "Employment (reg. 10(4)): gross pay less the income tax and primary "
-        "Class 1 contributions deducted from it. The law deducts the tax "
+        "Class 1 contributions deducted from it. The model rounds employee "
+        "NI to the nearest penny, dropping exact halfpennies, on equal monthly "
+        "pay at monthly thresholds and rates for 2015–16 through 2026–27. Outside "
+        "these years, or when a reform changes the main rate, thresholds or "
+        "Class 1 calculation, it uses modelled employee NI. For full-year category A "
+        "directors in 2022–23 it rounds the annual total once. Net earnings "
+        "are then spread over 52 weeks. The law deducts the tax "
         "actually withheld; the model approximates it as the tax PAYE would "
         "take on a standard code if the pay were the person's only income "
         "(pay less net-pay pension contributions and the personal allowance, "
@@ -68,6 +75,10 @@ class carers_allowance_earnings(Variable):
             href="https://www.legislation.gov.uk/ukpga/1992/4/section/11",
         ),
         dict(
+            title="Social Security (Contributions) Regulations 2001 reg. 12(1)",
+            href="https://www.legislation.gov.uk/uksi/2001/1004/regulation/12",
+        ),
+        dict(
             title="Social Security (Contributions) Regulations 2001 reg. 91(a)",
             href="https://www.legislation.gov.uk/uksi/2001/1004/regulation/91",
         ),
@@ -91,7 +102,7 @@ class carers_allowance_earnings(Variable):
         pay_tax = calc_main_income_tax(
             person, period, income_tax.rates, max_(0, taxable_pay - personal_allowance)
         )
-        primary_class_1 = exact_amount(person("ni_class_1_employee", period))
+        primary_class_1 = carers_class_1(person, period, parameters)
 
         # Self-employment: notional basic-rate tax and main-rate Class 4
         # (reg. 14(1)-(2)). The tax is on the profit as if it were the only
