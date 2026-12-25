@@ -102,6 +102,7 @@ import yaml
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
+from legacy_award_work_reference import esa_higher_earnings_limit
 from policyengine_uk import CountryTaxBenefitSystem, Simulation
 from policyengine_uk.model_api import YEAR, BenUnit, Variable
 
@@ -458,6 +459,29 @@ def aggregate(individual, persons, couple, benunit_count, each_member):
             )
             for age in [24, 25]
         ],
+        # The head's work rules out a claim but allows the partner to claim.
+        *[
+            dict(
+                country="ENGLAND",
+                claimant_age=70,
+                claimant_disability=None,
+                benefits={**dict.fromkeys(BENEFITS, 0.0), award: 1_000.0},
+                non_dependants=[
+                    dict(
+                        age=age,
+                        education="NOT_IN_EDUCATION",
+                        earnings=pay,
+                        other_income=0.0,
+                        hours=hours,
+                        income_rise=0.0,
+                        self_employment=0.0,
+                        approved_training=False,
+                    )
+                    for age, pay, hours in [(28, 28_290.0, 16.0), (23, 0.0, 0.0)]
+                ],
+            )
+            for award in ["esa_income", "jsa_income"]
+        ],
     ],
     year=2026,
     explicit_uc_claimants=False,
@@ -509,7 +533,7 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
     }
 
     def payee_of(i, benefit):
-        """The award's payee: the member who reports it, or the head."""
+        """Apply age and work tests before preferring a reporter or head."""
         person = persons[i]
         household = population[person["household"]]
         reporter = household.get("reporter")
@@ -519,9 +543,51 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
             and reporter < len(household["non_dependants"])
             and household["benefits"][benefit] > 0
         )
-        if reported:
+        candidates = [j for j in members_of[person["benunit"]] if couple[j]]
+        if (
+            not candidates
+            or benefit == "income_support"
+            or (benefit == "jsa_income" and reported)
+        ):
+            if reported:
+                return person["position"] == reporter
+            return bool(r["is_benunit_head"][i])
+
+        def inputs(j):
+            return persons[j]["non_dependant"]
+
+        # Whole ages here put birthdays in April. The first April cohort
+        # reaching pension age at 67 was born in 1961.
+        if benefit == "esa_income":
+            pension_age_years = 66 if year <= 2026 else 67
+            candidates_by_age = [
+                j for j in candidates if inputs(j)["age"] < pension_age_years
+            ]
+        else:
+            candidates_by_age = candidates
+
+        def can_claim(j):
+            # No carers in these draws. ESA reg 42 and JSA reg 51.
+            if any(inputs(k)["hours"] >= 24 for k in candidates if k != j):
+                return False
+            nd = inputs(j)
+            if benefit == "jsa_income":
+                return nd["hours"] < 16
+            # ESA reg 45(2), (4). In these years both earnings limits
+            # fall below tax and NI thresholds. The generator supplies
+            # no individual employee or personal pension contributions.
+            earnings = (
+                float(f32(nd["earnings"])) + max(0, float(f32(nd["self_employment"])))
+            ) / WEEKS
+            return earnings <= 20 or (
+                nd["hours"] < 16 and earnings <= esa_higher_earnings_limit(p)
+            )
+
+        eligible = [j for j in candidates_by_age if can_claim(j)]
+        pool = eligible or candidates_by_age or candidates
+        if reported and any(persons[j]["position"] == reporter for j in pool):
             return person["position"] == reporter
-        return bool(r["is_benunit_head"][i])
+        return i == max(pool, key=lambda j: (r["is_benunit_head"][j], inputs(j)["age"]))
 
     f32 = np.float32
 
@@ -564,8 +630,8 @@ def test_non_dependant_deduction_invariants(population, year, explicit_uc_claima
         # 9. The exemptions, read straight from the inputs.
         # IS, JSA(IB), ESA(IR) and SPC count for their payee (HB reg 2(1),
         # (3)-(3A)): the model's is_on_* status. Where the reporter, if any, is
-        # the claimant or partner, that is the reporter, or the benefit unit's
-        # head where none reports. Universal Credit counts for the claimants
+        # the claimant or partner, check their claim against payee_of.
+        # Universal Credit counts for the claimants
         # it assesses.
         on = {b: bool(r[IS_ON[b]][i]) for b in REPORTED}
         reporter = household.get("reporter")
