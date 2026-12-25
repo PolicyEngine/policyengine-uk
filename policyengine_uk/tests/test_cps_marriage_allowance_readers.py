@@ -521,8 +521,9 @@ REVIEWED_READERS = {
     },
     "allowances": {
         # Route the raw aggregate, check its provenance for comparisons,
-        # and read it through the effective or pooled allowance amount.
-        "income_tax.py": 4,
+        # and read it through the effective or pooled allowance amount. The
+        # starting rate limit for savings reads it through income_tax_base.
+        "income_tax.py": 5,
         # Four routed reads, three uses of the resulting allocation column,
         # and one rounding check of the raw aggregate and its components.
         "income_tax_allocation.py": 8,
