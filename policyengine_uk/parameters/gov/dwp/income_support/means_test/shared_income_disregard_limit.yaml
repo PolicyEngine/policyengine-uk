@@ -1,0 +1,13 @@
+description: Income Support disregards at most this much of a family's weekly income in total under its rules for war pensions, guaranteed income payments and Widowed Parent's Allowance.
+# The Regulations also count student income disregards towards this limit. The
+# model doesn't have those. The £20 is the same in the texts of April 2015 and
+# April 2024.
+values:
+  2001-04-09: 20
+metadata:
+  period: week
+  unit: currency-GBP
+  label: Income Support shared limit on income disregards
+  reference:
+    - title: The Income Support (General) Regulations 1987, Schedule 9 paragraph 36
+      href: https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/36

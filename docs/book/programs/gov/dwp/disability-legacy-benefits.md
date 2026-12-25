@@ -72,7 +72,9 @@ nearly all recipients qualify for the highest age-related addition.
 ## Income Support income treatment
 
 Under [regulation 40](https://www.legislation.gov.uk/uksi/1987/1967/regulation/40)
-and [Schedule 9](https://www.legislation.gov.uk/uksi/1987/1967/schedule/9),
+and [Schedule 9](https://www.legislation.gov.uk/uksi/1987/1967/schedule/9)
+(in Northern Ireland, [regulation 40](https://www.legislation.gov.uk/nisr/1987/459/regulation/40)
+and [Schedule 9](https://www.legislation.gov.uk/nisr/1987/459/schedule/9) of its own Regulations),
 Income Support counts the claimant's and partner's SDA, Industrial Injuries
 Disablement Benefit (IIDB) and Maternity Allowance in full. A child's own
 benefits do not count. Paragraphs 6 to 9 exclude DLA, Attendance Allowance
@@ -87,7 +89,7 @@ so they receive one disregard together. The model cannot identify a pension
 that reduced a guaranteed income payment under paragraph 16(cc).
 
 Paragraph 36 limits the family's combined disregard to £20 a week (£1,040
-over 52 weeks). The model omits the student income disregards that share
+over 52 weeks; the parameter `shared_income_disregard_limit`). The model omits the student income disregards that share
 this limit. Annual totals cannot identify the paragraph 37 exception for
 same-source payments that fall in one week and cannot be assigned to their
 due weeks.

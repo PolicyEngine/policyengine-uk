@@ -52,6 +52,9 @@ class income_support_applicable_income(Variable):
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/37",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/9/paragraph/73",
+        # Northern Ireland's own regulations.
+        "https://www.legislation.gov.uk/nisr/1987/459/regulation/40",
+        "https://www.legislation.gov.uk/nisr/1987/459/schedule/9",
     )
 
     def formula(benunit, period, parameters):
@@ -111,7 +114,9 @@ class income_support_applicable_income(Variable):
             )
         # Para 36 caps the family total, including student disregards not
         # modelled here. Annual inputs cannot identify para 37 payment dates.
-        income -= min_(disregarded, 20 * WEEKS_IN_YEAR)
+        income -= min_(
+            disregarded, IS.means_test.shared_income_disregard_limit * WEEKS_IN_YEAR
+        )
         income += benunit("income_support_tariff_income", period)
         income -= tax
         # IS Regs 1987 reg 36(3)(b) and reg 38(1)(b)(ii), (3)(c) and (9)(b).

@@ -47,3 +47,39 @@ def test_income_support_counts_each_pound_once(benefit, disregard):
     )
     expected = [4706 - max(0, amount - disregard) for amount in amounts]
     assert simulation.calculate("income_support_entitlement", 2024).tolist() == expected
+
+
+@pytest.mark.parametrize("limit, disregarded", [(None, 1_040), (30, 1_560), (0, 0)])
+def test_a_family_shares_one_limit_which_a_reform_can_change(limit, disregarded):
+    """Two partners in 2024-25 with £1,000 of each payment: four disregards of
+    £10 x 52 = £520 come to £2,080, and the family's limit is £20 x 52 = £1,040.
+    In either order. A second family in the home has its own limit."""
+    path = "gov.dwp.income_support.means_test.shared_income_disregard_limit"
+    pensions = {"afcs": {2024: 1_000}, "war_widows_pension": {2024: 1_000}}
+    adult = {"age": {2024: 35}, "is_claimant_or_partner": {2024: True}}
+    people = {
+        "first": {**adult, **pensions},
+        "second": {**adult, **pensions},
+        "lodger": {**adult, "afcs": {2024: 1_000}},
+    }
+    fixed = {
+        "income_support_eligible": {2024: True},
+        "income_support_applicable_amount": {2024: 6_000},
+    }
+    for couple in (["first", "second"], ["second", "first"]):
+        simulation = Simulation(
+            situation={
+                "people": people,
+                "benunits": {
+                    "couple": {"members": couple, **fixed},
+                    "lodger": {"members": ["lodger"], **fixed},
+                },
+                "households": {"home": {"members": [*couple, "lodger"]}},
+            },
+            reform=None if limit is None else {path: {"2024": limit}},
+        )
+        # £4,000 of pensions less the disregard; the lodger's £520, or £0.
+        assert simulation.calculate("income_support_entitlement", 2024).tolist() == [
+            6_000 - (4_000 - disregarded),
+            6_000 - (1_000 - min(520, disregarded)),
+        ]
