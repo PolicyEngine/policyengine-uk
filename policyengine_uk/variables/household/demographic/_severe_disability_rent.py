@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import max_, where
+from policyengine_uk.utils.partly_entered_inputs import rows_entered, switched_off
 from policyengine_uk.variables.household.consumption.rent.non_dependant_normally_resides_with import (
     outside_joint_occupiers,
     rent_shared_with_another_family,
@@ -8,9 +9,47 @@ from policyengine_uk.variables.household.demographic.has_non_dependant_for_sever
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     close_relative_of_householder,
+    commercial_agreement,
+    householder_is_childs_parent,
+)
+from policyengine_uk.variables.household.income.pays_rent_to_householder import (
+    liable_in_own_right,
 )
 
 FIRST_PREMIUM_RATE_YEAR = 2015
+
+
+def rent_payers(person, period):
+    """Who owes the household head rent, as entered or worked out.
+
+    First settle each person: an entry stands for the person it was given
+    for, and everyone else's own payments decide. Then a claimant or partner
+    shares the other's liability (HB reg 8(1)(b)), however it was given.
+    Nobody in the head's own family gains a liability that way.
+    """
+    name = "pays_rent_to_householder"
+    owes = person(name, period)
+    in_head_family = person.benunit("benunit_contains_household_head", period)
+    entered = rows_entered(person, name, period)
+    if not entered.all() and not switched_off(person, name, period):
+        worked_out = liable_in_own_right(person, period) & ~in_head_family
+        owes = where(entered, owes, worked_out)
+    couple = person("is_claimant_or_partner", period)
+    return owes | (couple & ~in_head_family & person.benunit.any(owes & couple))
+
+
+def commercial_rent_payers(person, period, *, housing_benefit):
+    """The payers whom the rent rules leave out, apart from close relatives
+    and people whose agreement isn't commercial. Housing Benefit also counts
+    someone responsible for the head's child (HB reg 9(1)(d))."""
+    payer = (
+        rent_payers(person, period)
+        & commercial_agreement(person, period)
+        & ~close_relative_of_householder(person, period)
+    )
+    if housing_benefit:
+        payer = payer & ~householder_is_childs_parent(person, period)
+    return payer
 
 
 def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household):
@@ -65,15 +104,24 @@ def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household
     return blocked
 
 
+def rent_rules_apply(benunit, period):
+    """Whether there is a premium for the rent rules to allow: its rates have
+    started and no reform switches it off."""
+    return period.start.year >= FIRST_PREMIUM_RATE_YEAR and not switched_off(
+        benunit, "severe_disability_premium", period
+    )
+
+
 def premium_after_rent_rules(benunit, period, parameters, payer, *, payers_household):
     """The shared premium, plus the premium that only the rent rules allow.
 
     Leaving people out can only lift the bar, so the result is never less than
     the shared premium, including one supplied as an input. The rates start in
-    2015-16, so in an earlier year only a supplied premium can count.
+    2015-16, so in an earlier year only a supplied premium can count. A reform
+    that switches the shared premium off leaves nothing to add.
     """
     shared = benunit("severe_disability_premium", period)
-    if period.start.year < FIRST_PREMIUM_RATE_YEAR:
+    if not rent_rules_apply(benunit, period):
         return shared
 
     def blocks(excluded):

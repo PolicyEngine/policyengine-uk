@@ -1,9 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.demographic._severe_disability_rent import (
+    commercial_rent_payers,
     premium_after_rent_rules,
-)
-from policyengine_uk.variables.household.income._householder_rent import (
-    ctr_commercial_payer,
 )
 
 
@@ -24,7 +22,9 @@ class income_support_severe_disability_premium(Variable):
         "non_dependant_normally_resides_with gives. The model takes a benefit "
         "unit as a household. Northern Ireland follows the Great Britain "
         "rule: legislation.gov.uk has only the 1987 text of its regulation 3, "
-        "which already left out a person liable to pay the claimant."
+        "which already left out a person liable to pay the claimant. An entry "
+        "for severe_disability_premium is the amount before these rules, "
+        "which can raise it and never lower it."
     )
     definition_period = YEAR
     unit = GBP
@@ -35,8 +35,7 @@ class income_support_severe_disability_premium(Variable):
     )
 
     def formula(benunit, period, parameters):
-        # The close relative and commercial tests are the same as CTR's.
-        payer = ctr_commercial_payer(benunit.members, period)
+        payer = commercial_rent_payers(benunit.members, period, housing_benefit=False)
         return premium_after_rent_rules(
             benunit, period, parameters, payer, payers_household=True
         )
