@@ -639,3 +639,85 @@
     uc_deductions: 997.905
     uc_benefit_cap_reduction_after_floor: 1_995
     universal_credit: 5_587.095
+
+- name: Case 20, in Northern Ireland's first year the weeks come off the time the cap ran.
+  # The cap ran for 310 of 365 days (SR 2016/55 reg 1). A whole year's
+  # reduction is 5,000 - 0.50 x 52 = 4,974. The 39 weeks all fall after 31 May
+  # 2016, so 310/365 - 39/52 of the year is capped: 4,974 x 0.0993151 = 493.99.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 60_000
+        working_tax_credit: 0
+        housing_benefit_benefit_cap_grace_period_weeks: 39
+    households:
+      household:
+        members: [claimant]
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit_benefit_cap_reduction: 493.99
+    housing_benefit: 4_506.01
+
+- name: Case 21, without the weeks Northern Ireland's first year is capped from 31 May.
+  # 4,974 x 310/365 = 4,224.49.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 60_000
+        working_tax_credit: 0
+    households:
+      household:
+        members: [claimant]
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit_benefit_cap_reduction: 4_224.49
+    housing_benefit: 775.51
+
+- name: Case 22, in Northern Ireland's first year more weeks than the cap ran take nothing.
+  # 46 weeks are more than 310 of 365 days. The reduction stops at nil.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 30
+        is_claimant_or_partner: true
+    benunits:
+      benunit:
+        members: [claimant]
+        would_claim_uc: false
+        would_claim_housing_benefit: true
+        universal_credit_pre_benefit_cap: 0
+        housing_benefit_pre_benefit_cap: 5_000
+        benefit_cap_welfare_benefits: 60_000
+        working_tax_credit: 0
+        housing_benefit_benefit_cap_grace_period_weeks: 46
+    households:
+      household:
+        members: [claimant]
+        region: NORTHERN_IRELAND
+  output:
+    housing_benefit_benefit_cap_reduction: 0
+    housing_benefit: 5_000

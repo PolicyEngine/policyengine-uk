@@ -17,7 +17,9 @@ class housing_benefit_benefit_cap_grace_period_weeks(Variable):
         "claimant and the partner can each have a period, so a couple's "
         "weeks can come to more than 39: count a week that falls in both "
         "once. The cap takes nothing in these weeks, and in the rest takes "
-        "what it would take from an even share of the year's award. The "
+        "what it would take from an even share of the year's award. In "
+        "Northern Ireland in 2016-17, where the cap started on 31 May 2016, "
+        "enter only the weeks after that day. The "
         "weeks count only in the year they are entered for."
     )
     definition_period = YEAR
