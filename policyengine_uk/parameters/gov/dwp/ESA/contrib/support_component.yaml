@@ -1,0 +1,21 @@
+description: Weekly support component of contributory Employment and Support Allowance, for claimants with limited capability for work-related activity after the assessment phase.
+metadata:
+  label: Contributory ESA support component
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  economy: false
+  reference:
+    - title: Employment and Support Allowance Regulations 2013 (SI 2013/379) reg. 62
+      href: https://www.legislation.gov.uk/uksi/2013/379/regulation/62
+values:
+  2015-04-01: 36.2
+  2018-04-01: 37.65
+  2019-04-01: 38.55
+  2020-04-01: 39.2
+  2021-04-01: 39.4
+  2022-04-01: 40.6
+  2023-04-01: 44.7
+  2024-04-01: 47.7
+  2025-04-01: 48.5
+  2026-04-01: 50.35
