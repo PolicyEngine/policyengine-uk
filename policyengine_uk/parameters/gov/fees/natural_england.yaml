@@ -1026,7 +1026,7 @@ nature_levy_surcharge_liability_not_assumed_minimum:
       nations: ENGLAND
       units:
         input:
-          label: "Material interests surcharged because nobody assumed nature restoration levy liability, where 2% of the levy amount is £300 or less (£15,000 or less)"
+          label: "Material interests surcharged because nobody assumed nature restoration levy liability, where 2% of the levy amount is £300 or less (levy amount £1,000 to £15,000)"
           unit: surcharge
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -1092,7 +1092,7 @@ nature_levy_surcharge_late_payment_minimum:
       nations: ENGLAND
       units:
         input:
-          label: "Nature restoration levy late payment surcharges, where 5% of the outstanding amount is £300 or less (£6,000 or less)"
+          label: "Nature restoration levy late payment surcharges, where 5% of the outstanding amount is £300 or less (outstanding amount £1,000 to £6,000)"
           unit: surcharge
   in_force:
     description: Whether the model has a verified amount for this charge.

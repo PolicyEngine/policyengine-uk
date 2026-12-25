@@ -330,3 +330,11 @@
     firm_fee_units__charging_authorities__cil_surcharge_works_not_notified_maximum: [3]
   output:
     firm_fee__charging_authorities__cil_surcharge_works_not_notified_maximum: [0]
+
+- name: charging_authorities.cil_surcharge_no_notice_of_chargeable_development_maximum, a firm with half of one apportioned surcharge.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_no_notice_of_chargeable_development_maximum: [0.5]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_notice_of_chargeable_development_maximum: [1250]

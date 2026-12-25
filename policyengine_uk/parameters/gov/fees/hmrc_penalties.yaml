@@ -1672,7 +1672,7 @@ ipt_tax_representative:
       unit: currency-GBP
       label: "Insurance Premium Tax tax representative penalty"
 ipt_late_initial:
-  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty"
     fee:
@@ -1705,7 +1705,7 @@ ipt_late_initial:
       unit: /1
       label: "Insurance Premium Tax late return or payment penalty"
 ipt_late_initial_minimum:
-  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). Not settled: para 15 does not say whether a late return and a late payment for the same period are one penalty or two. A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, minimum"
     fee:

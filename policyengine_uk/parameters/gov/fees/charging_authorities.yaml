@@ -83,7 +83,7 @@ cil_surcharge_no_assumption_of_liability:
       unit: currency-GBP
       label: "CIL surcharge, liability not assumed"
 cil_surcharge_apportionment:
-  description: "Community Infrastructure Levy surcharge when the authority has to apportion liability between material interests: £500 for each interest, paid by its owner (SI 2010/948 reg 81). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) and the late payment surcharges (reg 85) are separate rows. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge when the authority has to apportion liability between material interests: £500 for each interest, paid by its owner (SI 2010/948 reg 81). It is not payable where the authority has to apportion a surcharge (reg 81(3)), so do not enter it where a reg 82, 83 or 84 surcharge is apportioned. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. The surcharges set as the lower of a share and a cap (regs 82 to 84 and 86) and the late payment surcharges (reg 85) are separate rows. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, apportionment of liability"
     fee:
@@ -116,7 +116,7 @@ cil_surcharge_apportionment:
       unit: currency-GBP
       label: "CIL surcharge, apportionment of liability"
 cil_surcharge_no_notice_of_chargeable_development:
-  description: "Community Infrastructure Levy surcharge when development permitted by a general consent starts before the authority has a notice of chargeable development (SI 2010/948 reg 82(1)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_no_notice_of_chargeable_development_maximum, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the part of it that falls on the firm. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge when development permitted by a general consent starts before the authority has a notice of chargeable development (SI 2010/948 reg 82(1)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_no_notice_of_chargeable_development_maximum, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the firm's apportioned part of the chargeable amount. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, no notice of chargeable development"
     fee:
@@ -149,7 +149,7 @@ cil_surcharge_no_notice_of_chargeable_development:
       unit: /1
       label: "CIL surcharge, no notice of chargeable development"
 cil_surcharge_no_notice_of_chargeable_development_maximum:
-  description: "Community Infrastructure Levy surcharge when development permitted by a general consent starts before the authority has a notice of chargeable development (SI 2010/948 reg 82(1)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_no_notice_of_chargeable_development, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the part of it that falls on the firm. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge when development permitted by a general consent starts before the authority has a notice of chargeable development (SI 2010/948 reg 82(1)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_no_notice_of_chargeable_development, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter the firm's apportioned share as a fraction of one surcharge. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, no notice of chargeable development, maximum"
     fee:
@@ -182,7 +182,7 @@ cil_surcharge_no_notice_of_chargeable_development_maximum:
       unit: currency-GBP
       label: "CIL surcharge, no notice of chargeable development, maximum"
 cil_surcharge_no_commencement_notice:
-  description: "Community Infrastructure Levy surcharge when development starts before the authority has a valid commencement notice (SI 2010/948 reg 83(1)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_no_commencement_notice_maximum, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the part of it that falls on the firm. The authority may impose it. In England from 1 September 2019, for a residential annexe or self-build exemption, charitable relief or social housing relief, it must, on the amount that would have been payable without the relief, unless the surcharge is less than its reasonable administrative costs (reg 83(1A), (1B) and (5)); regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge when development starts before the authority has a valid commencement notice (SI 2010/948 reg 83(1)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_no_commencement_notice_maximum, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the firm's apportioned part of the chargeable amount. The authority may impose it. In England, where the liability notice was issued on or after 1 September 2019 and the development has a residential annexe or self-build exemption, charitable relief or social housing relief, the authority must instead impose the lower of 20% of the levy payable without the relief and £2,500; it need not where it is satisfied the surcharge is less than its reasonable administrative costs for it (reg 83(1A), (1B) and (5); SI 2019/1103 regs 1(4) and 6(8)). Regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, no commencement notice"
     fee:
@@ -192,7 +192,7 @@ cil_surcharge_no_commencement_notice:
       nations: [ENGLAND, WALES]
       units:
         input:
-          label: "CIL payable on developments started without a valid commencement notice, in cases where 20% is less than £2,500 (under £12,500), in pounds"
+          label: "CIL payable on developments started without a valid commencement notice (for a development with a relief or exemption in England, the CIL payable had it not been granted), in cases where 20% is less than £2,500 (under £12,500), in pounds"
           unit: currency-GBP
   in_force:
     description: Whether the model has a verified rate for this charge.
@@ -215,7 +215,7 @@ cil_surcharge_no_commencement_notice:
       unit: /1
       label: "CIL surcharge, no commencement notice"
 cil_surcharge_no_commencement_notice_maximum:
-  description: "Community Infrastructure Levy surcharge when development starts before the authority has a valid commencement notice (SI 2010/948 reg 83(1)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_no_commencement_notice, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the part of it that falls on the firm. The authority may impose it. In England from 1 September 2019, for a residential annexe or self-build exemption, charitable relief or social housing relief, it must, on the amount that would have been payable without the relief, unless the surcharge is less than its reasonable administrative costs (reg 83(1A), (1B) and (5)); regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge when development starts before the authority has a valid commencement notice (SI 2010/948 reg 83(1)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_no_commencement_notice, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter the firm's apportioned share as a fraction of one surcharge. The authority may impose it. In England, where the liability notice was issued on or after 1 September 2019 and the development has a residential annexe or self-build exemption, charitable relief or social housing relief, the authority must instead impose the lower of 20% of the levy payable without the relief and £2,500; it need not where it is satisfied the surcharge is less than its reasonable administrative costs for it (reg 83(1A), (1B) and (5); SI 2019/1103 regs 1(4) and 6(8)). Regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, no commencement notice, maximum"
     fee:
@@ -225,7 +225,7 @@ cil_surcharge_no_commencement_notice_maximum:
       nations: [ENGLAND, WALES]
       units:
         input:
-          label: "CIL surcharges for developments started without a valid commencement notice, where 20% of the chargeable amount is £2,500 or more (£12,500 or more)"
+          label: "CIL surcharges for developments started without a valid commencement notice, where 20% of the chargeable amount (for a development with a relief or exemption in England, the CIL payable had it not been granted) is £2,500 or more (£12,500 or more)"
           unit: surcharge
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -248,7 +248,7 @@ cil_surcharge_no_commencement_notice_maximum:
       unit: currency-GBP
       label: "CIL surcharge, no commencement notice, maximum"
 cil_surcharge_disqualifying_event:
-  description: "Community Infrastructure Levy surcharge for not notifying the authority within 14 days of an event that disqualifies a development from relief or exemption (SI 2010/948 reg 84(2)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_disqualifying_event_maximum, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the part of it that falls on the firm. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge for not notifying the authority within 14 days of an event that disqualifies a development from relief or exemption (SI 2010/948 reg 84(2)): 20% of the chargeable amount, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_disqualifying_event_maximum, and each case goes in one of the two rows. The surcharge is apportioned between owners only for charitable relief and exceptional circumstances relief (reg 84(6), (7) and (10)). There, pick the row by the chargeable amount of the whole development and enter only the firm's apportioned part of the chargeable amount. For exceptional circumstances relief the charging authority imposes it (reg 84(12)). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, disqualifying event not notified"
     fee:
@@ -281,7 +281,7 @@ cil_surcharge_disqualifying_event:
       unit: /1
       label: "CIL surcharge, disqualifying event not notified"
 cil_surcharge_disqualifying_event_maximum:
-  description: "Community Infrastructure Levy surcharge for not notifying the authority within 14 days of an event that disqualifies a development from relief or exemption (SI 2010/948 reg 84(2)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_disqualifying_event, and each case goes in one of the two rows. Where the surcharge is apportioned between owners, pick the row by the chargeable amount of the whole development and enter only the part of it that falls on the firm. The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
+  description: "Community Infrastructure Levy surcharge for not notifying the authority within 14 days of an event that disqualifies a development from relief or exemption (SI 2010/948 reg 84(2)), where 20% of the chargeable amount is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_disqualifying_event, and each case goes in one of the two rows. The surcharge is apportioned between owners only for charitable relief and exceptional circumstances relief (reg 84(6), (7) and (10)). There, pick the row by the chargeable amount of the whole development and enter the firm's apportioned share as a fraction of one surcharge. For exceptional circumstances relief the charging authority imposes it (reg 84(12)). The authority may impose it; regs 80 to 88 give no power to set a lower sum, and a reg 117 appeal can only quash or recalculate an incorrect surcharge. Carried forward, not a forecast."
   metadata:
     label: "CIL surcharge, disqualifying event not notified, maximum"
     fee:
@@ -357,7 +357,7 @@ cil_surcharge_late_payment_30_days_minimum:
       nations: [ENGLAND, WALES]
       units:
         input:
-          label: "CIL amounts due and not received in full after 30 days, where 5% of the amount due is £200 or less (£4,000 or less)"
+          label: "CIL late payment surcharges after 30 days, where 5% of the amount due is £200 or less (£4,000 or less)"
           unit: payment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -423,7 +423,7 @@ cil_surcharge_late_payment_6_months_minimum:
       nations: [ENGLAND, WALES]
       units:
         input:
-          label: "CIL amounts still unpaid after 6 months, where 5% of the amount still unpaid is £200 or less (£4,000 or less)"
+          label: "CIL late payment surcharges after 6 months, where 5% of the amount still unpaid is £200 or less (£4,000 or less)"
           unit: payment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -489,7 +489,7 @@ cil_surcharge_late_payment_12_months_minimum:
       nations: [ENGLAND, WALES]
       units:
         input:
-          label: "CIL amounts still unpaid after 12 months, where 5% of the amount still unpaid is £200 or less (£4,000 or less)"
+          label: "CIL late payment surcharges after 12 months, where 5% of the amount still unpaid is £200 or less (£4,000 or less)"
           unit: payment
   in_force:
     description: Whether the model has a verified amount for this charge.
@@ -522,7 +522,7 @@ cil_surcharge_information_notice:
       nations: [ENGLAND, WALES]
       units:
         input:
-          label: "CIL payable on developments with an information notice not met, in cases where 20% is less than £1,000 (under £5,000), in pounds"
+          label: "CIL the person is liable to pay on developments with an information notice not met, in cases where 20% is less than £1,000 (under £5,000), in pounds"
           unit: currency-GBP
   in_force:
     description: Whether the model has a verified rate for this charge.
