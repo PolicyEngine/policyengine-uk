@@ -58,3 +58,105 @@
     firm_fee_units__charging_authorities__cil_surcharge_apportionment: [1]
   output:
     firm_penalties_and_awards: [550]
+
+- name: charging_authorities.cil_surcharge_late_payment_30_days, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_30_days: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_30_days: [500]
+
+- name: charging_authorities.cil_surcharge_late_payment_30_days, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_30_days: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_30_days: [0]
+
+- name: charging_authorities.cil_surcharge_late_payment_30_days_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_30_days_minimum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_30_days_minimum: [600]
+
+- name: charging_authorities.cil_surcharge_late_payment_30_days_minimum, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_30_days_minimum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_30_days_minimum: [0]
+
+- name: charging_authorities.cil_surcharge_late_payment_6_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_6_months: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_6_months: [500]
+
+- name: charging_authorities.cil_surcharge_late_payment_6_months, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_6_months: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_6_months: [0]
+
+- name: charging_authorities.cil_surcharge_late_payment_6_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_6_months_minimum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_6_months_minimum: [600]
+
+- name: charging_authorities.cil_surcharge_late_payment_6_months_minimum, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_6_months_minimum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_6_months_minimum: [0]
+
+- name: charging_authorities.cil_surcharge_late_payment_12_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_12_months: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_12_months: [500]
+
+- name: charging_authorities.cil_surcharge_late_payment_12_months, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_12_months: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_12_months: [0]
+
+- name: charging_authorities.cil_surcharge_late_payment_12_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_12_months_minimum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_12_months_minimum: [600]
+
+- name: charging_authorities.cil_surcharge_late_payment_12_months_minimum, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_late_payment_12_months_minimum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_late_payment_12_months_minimum: [0]
