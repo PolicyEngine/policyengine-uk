@@ -120,7 +120,11 @@ class council_tax_reduction_pensioner(Variable):
         # council_tax_reduction_universal_credit_award. Without it, a payment
         # supplied for a family that the model finds no award for counts as
         # it did before student income was modelled.
-        has_student_income = benunit.any(person("uc_student_income", period) > 0)
+        has_student_income = benunit.any(
+            applicant_or_partner
+            & person("is_uc_assessed_claimant", period)
+            & (person("uc_student_income", period) > 0)
+        )
         universal_credit_award = (
             (
                 benunit("is_uc_entitled", period)

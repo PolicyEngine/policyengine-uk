@@ -501,3 +501,27 @@ def test_a_supplied_payment_without_student_income_keeps_the_pensioner_scheme():
     assert simulation.calculate("council_tax_reduction_pensioner", 2026)[0]
     got = simulation.calculate("council_tax_reduction", 2026).sum()
     assert got == pytest.approx(1_800, abs=0.01)
+
+
+@pytest.mark.parametrize("grant", [0, 990, 2_600])
+def test_child_grant_preserves_parents_pensioner_scheme(grant):
+    family = {
+        "people": [
+            {"age": 70, "state_pension": 13_000, "employment_income": 6_000},
+            {"age": 60},
+            {"age": 17, "student_grant_counted_for_benefits": grant},
+        ],
+        "benunit": {
+            "is_married": True,
+            "would_claim_uc": True,
+            "claims_all_entitled_benefits": True,
+            "uc_housing_costs_element": 0,
+            "universal_credit": 1_200,
+        },
+        "household": {**PLACES[3], "council_tax": 1_800, "savings": 0},
+    }
+    sim = simulate([family], 2026)
+    assert sim.calculate("uc_unearned_income", 2026)[0] == 13_000
+    assert sim.calculate("universal_credit", 2026)[0] == 1_200
+    assert sim.calculate("council_tax_reduction_pensioner", 2026)[0]
+    assert sim.calculate("council_tax_reduction", 2026).sum() == 1_800
