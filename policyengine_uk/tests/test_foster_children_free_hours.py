@@ -98,11 +98,20 @@ def test_income_conditions(income, partner, eligible):
     )
 
 
-@pytest.mark.parametrize("income, own", [(1_000, 0), (30_000, 3767.70)])
-def test_own_child_keeps_ordinary_test(income, own):
-    calculate = family(income=income, sibling=True)
+@pytest.mark.parametrize(
+    "year, income, rate, own",
+    [
+        (2019, 1_000, 5.88, 0),
+        (2019, 30_000, 5.88, 3351.60),
+        (2023, 1_000, 5.88, 3351.60),
+        (2026, 1_000, 6.61, 3767.70),
+        (2026, 30_000, 6.61, 3767.70),
+    ],
+)
+def test_own_child_minimum_income(year, income, rate, own):
+    calculate = family(year=year, income=income, sibling=True)
     assert calculate("extended_childcare_entitlement_per_child") == pytest.approx(
-        [0, 3767.70, own]
+        [0, rate * 38 * 15, own]
     )
 
 

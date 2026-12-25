@@ -131,9 +131,12 @@ class extended_childcare_entitlement_qualifying_child(Variable):
                 claimant_or_partner,
                 carer,
             )
+            # SI 2022/1134 reg 16(3)(a)(i) applies to the person from
+            # 30 March 2023, so all terms from April 2023 include own children.
+            own_work = foster_work if period.start.year >= 2023 else ordinary
             placement_qualifies = where(
                 not_looked_after,
-                ~person.benunit.any(carer) | ordinary,
+                ~person.benunit.any(carer) | own_work,
                 (foster_term_fraction(person, period, parameters) > 0) & foster_work,
             )
 
