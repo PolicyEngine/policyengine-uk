@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     award_after_overlap,
+    award_share,
     in_northern_ireland,
     war_widows_pension_in,
 )
@@ -35,14 +36,17 @@ class carers_allowance(Variable):
         "partway through the year, the annual comparison pays less than the "
         "weekly rule would; annual inputs carry no dates to do better. A war "
         "widow's pension is the exception: war_widows_pension_weeks gives "
-        "the weeks it was paid for, and it comes off only in those. It does not "
+        "the pension duration. A full-year pension comes off for the award "
+        "weeks only. Before the taper, whole multiples of the weekly rate "
+        "give the award weeks. Where the duration is unknown or both periods "
+        "are partial, the model leaves the pension out. It does not "
         "come off in Northern Ireland, whose own rule is still to be read. In the "
         "year the Budget 2026 earnings taper starts, overlapping benefits "
         "come off only for the share of the year the allowance pays for. A "
         "carers_allowance_pre_overlap or carers_allowance_pre_couple_limit "
         "that an input supplies, or that a reform neutralizes, calculates "
         "with a formula of its own or otherwise changes, carries no dates, so "
-        "the whole year's overlapping benefits come off the award; the payment "
+        "other benefits come off in full. The payment "
         "reads the stage before the couple restriction only where the model "
         "calculates the award before overlap. Less than half a penny for the "
         "year is nil."
@@ -60,6 +64,20 @@ class carers_allowance(Variable):
         # A negative input never raises the payment.
         overlapping = max_(person("carers_allowance_overlapping_benefits", period), 0)
         parts = carers_allowance_weekly_by_part_of_year(person, period, parameters)
+        ca = parameters(period).gov.dwp.carers_allowance
+        award_year = award_share(pre_overlap, ca.rate)
+        if ca.earnings_taper.applies:
+            # A reduced rate can also represent a full year. Use the model's
+            # duration for tapered awards, never infer it from the full rate.
+            award_year = where(award_year == 1, 1, 0)
+            if (
+                len(parts) == 1
+                and calculated_by_model(person, period, carers_allowance_pre_overlap)
+                and calculated_by_model(
+                    person, period, carers_allowance_pre_couple_limit
+                )
+            ):
+                award_year = 1
         if len(parts) == 1 or not calculated_by_model(
             person, period, carers_allowance_pre_overlap
         ):
@@ -91,12 +109,13 @@ class carers_allowance(Variable):
                 candidate * kept,
             )
             share_paid = where(by_parts, kept_share, 1)
-        benefits = parameters(period).gov.dwp.carers_allowance.overlapping_benefits
+            award_year = where(by_parts, kept_share, award_year)
+        benefits = ca.overlapping_benefits
         pension, share = war_widows_pension_in(person, period, overlapping, benefits)
         # It is not in the overlapping total there.
         pension = where(in_northern_ireland(person, period), 0, pension)
         paid, _ = award_after_overlap(
-            pre_overlap, overlapping, pension, share, share_paid
+            pre_overlap, overlapping, pension, share, award_year, share_paid
         )
         # Where an overlapping benefit equals the award, float32 leaves about a
         # thousandth of a pound, which is not a payment; a penny is.

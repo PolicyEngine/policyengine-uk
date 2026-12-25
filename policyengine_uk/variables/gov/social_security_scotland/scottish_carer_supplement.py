@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     award_after_overlap,
+    award_share,
     war_widows_pension_in,
 )
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
@@ -52,8 +53,8 @@ class scottish_carer_supplement(Variable):
         "reported carer; the reform doesn't uprate the report, so a report of "
         "a full year counts fewer weeks in later years. Where a user supplies "
         "a part-year amount before the overlapping-benefit reduction and the "
-        "person has an overlapping benefit paid all year, the model nets the "
-        "annual amounts. The formula can then count no weeks, while Social "
+        "person has another overlapping benefit besides a war widow's "
+        "pension, the model nets annual amounts for that benefit. Social "
         "Security Scotland compares the weekly amounts in each award week. "
         "The formula also counts part weeks where a payment falls between "
         "whole numbers of weekly rates. Such a payment arises for an award "
@@ -103,7 +104,11 @@ class scottish_carer_supplement(Variable):
                 person, period, overlapping, csp.overlapping_benefits
             )
             _, weeks_left = award_after_overlap(
-                amount, overlapping, pension, pension_share
+                amount,
+                overlapping,
+                pension,
+                pension_share,
+                award_share(amount, csp.rate),
             )
             share = share * where(pension > 0, weeks_left, 1)
         # The model counts 52 award weeks in a year.

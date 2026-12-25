@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
     HALF_PENNY,
     award_after_overlap,
+    award_share,
     war_widows_pension_in,
 )
 
@@ -24,7 +25,10 @@ class carer_support_payment(Variable):
         "of the year, the annual comparison pays less than the weekly rule "
         "would; annual inputs carry no dates to do better. A war widow's "
         "pension is the exception: war_widows_pension_weeks gives the weeks "
-        "it was paid for, and it comes off only in those."
+        "it was paid for. A full-year pension comes off for the award weeks "
+        "only, inferred from whole multiples of the weekly rate. Where the "
+        "duration is unknown or both periods are partial, the model leaves "
+        "the pension out. An annual balance below half a penny is nil."
     )
     definition_period = YEAR
     unit = GBP
@@ -41,9 +45,12 @@ class carer_support_payment(Variable):
         overlapping = max_(
             person("carer_support_payment_overlapping_benefits", period), 0
         )
-        benefits = parameters(
-            period
-        ).gov.social_security_scotland.carer_support_payment.overlapping_benefits
-        pension, share = war_widows_pension_in(person, period, overlapping, benefits)
-        paid, _ = award_after_overlap(pre_overlap, overlapping, pension, share)
+        csp = parameters(period).gov.social_security_scotland.carer_support_payment
+        pension, share = war_widows_pension_in(
+            person, period, overlapping, csp.overlapping_benefits
+        )
+        rate = csp.rate if period.start.year >= 2025 else 0
+        paid, _ = award_after_overlap(
+            pre_overlap, overlapping, pension, share, award_share(pre_overlap, rate)
+        )
         return where(paid < HALF_PENNY, 0, paid)

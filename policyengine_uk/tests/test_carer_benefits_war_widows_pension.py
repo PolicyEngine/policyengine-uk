@@ -229,3 +229,71 @@ def test_combined_overlap_leaves_no_payable_week():
     sim, _ = paid([person], 2026, ["SCOTLAND"])
     assert sim.calculate("carer_support_payment", 2026)[0] == 0
     assert sim.calculate("scottish_carer_supplement", 2026)[0] == 0
+
+
+@pytest.mark.parametrize(
+    "region, benefit",
+    [("SCOTLAND", "carer_support_payment"), ("WALES", "carers_allowance")],
+)
+def test_full_year_pension_during_thirteen_week_award(region, benefit):
+    # SI 2006/606 Schedule 2 Part II Table 5, childless spouse under 40.
+    person = {
+        "age": 35,
+        f"{benefit}_pre_overlap": 13 * 86.45,
+        "war_widows_pension": 52 * 45.07,
+    }
+    sim, _ = paid([person], 2026, [region])
+    assert sim.calculate(benefit, 2026)[0] == pytest.approx(
+        13 * (86.45 - 45.07), abs=0.005
+    )
+    if region == "SCOTLAND":
+        assert sim.calculate("scottish_carer_supplement", 2026)[0] == pytest.approx(
+            13 * 11.70, abs=0.005
+        )
+
+
+@pytest.mark.parametrize(
+    "region, benefit",
+    [("SCOTLAND", "carer_support_payment"), ("WALES", "carers_allowance")],
+)
+def test_partial_periods_with_unknown_coincidence(region, benefit):
+    person = {
+        "age": 50,
+        f"{benefit}_pre_overlap": 13 * 86.45,
+        "war_widows_pension": 24 * 188.15,
+        "war_widows_pension_weeks": 24,
+        "incapacity_benefit": 100,
+    }
+    sim, _ = paid([person], 2026, [region])
+    # Keep main's deduction for the other benefit when dates are missing.
+    assert sim.calculate(benefit, 2026)[0] == pytest.approx(13 * 86.45 - 100, abs=0.005)
+    if region == "SCOTLAND":
+        assert sim.calculate("scottish_carer_supplement", 2026)[0] == pytest.approx(
+            13 * 11.70, abs=0.005
+        )
+
+
+def test_taper_and_partial_pension_have_unknown_coincidence():
+    person = {
+        **CARER,
+        "employment_income": 13_000,
+        "war_widows_pension": 24 * 188.15,
+        "war_widows_pension_weeks": 24,
+    }
+    sim, total = paid([person], 2030, ["WALES"])
+    # The pension may end before the projected October start of the taper.
+    assert total[0] > 0
+    assert total[0] == sim.calculate("carers_allowance_pre_overlap", 2030)[0]
+
+
+def test_unknown_award_duration_keeps_other_deductions():
+    person = {
+        "age": 35,
+        "carer_support_payment_pre_overlap": 1_000,
+        "incapacity_benefit": 100,
+        "war_widows_pension": 52 * 45.07,
+    }
+    sim, _ = paid([person], 2026, ["SCOTLAND"])
+    assert sim.calculate("carer_support_payment", 2026)[0] == pytest.approx(
+        900, abs=0.005
+    )
