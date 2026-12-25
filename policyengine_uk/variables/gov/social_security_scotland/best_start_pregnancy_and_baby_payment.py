@@ -1,22 +1,25 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import (
+    add_months_to_yyyymmdd,
+    birth_day,
     birth_instant,
     grid_month,
-    yyyymmdd_to_grid_months,
 )
 
 
 class best_start_pregnancy_and_baby_payment(Variable):
     label = "Best Start Grant Pregnancy and Baby Payment"
     documentation = (
-        "Models one payment for each child born during the fiscal year, from "
-        "the grant's start on 10 December 2018, or "
+        "Models one payment for each child born during the fiscal year, or "
         "for a pregnancy of at least 24 completed weeks if no birth is counted "
         "in the same year. It checks other children's ages at the first birth "
         "in the year, using the model's midyear age date for a prenatal claim. "
         "Application delays, placements, stillbirths and previous awards "
         "are not inferred. Supply the higher-rate exception where "
-        "relevant. Extra payments for multiple births use the existing "
+        "relevant. The grant began on 10 December 2018 and could be claimed "
+        "up to six months after the birth, so 2018-19 covers births from 10 "
+        "June 2018. Where a family reports a Sure Start Maternity Grant, only "
+        "births from the start count. Extra payments for multiple births use the existing "
         "multiple-birth flag or, before birth, the number of babies expected."
     )
     value_type = float
@@ -33,9 +36,19 @@ class best_start_pregnancy_and_baby_payment(Variable):
         birth = birth_instant(person, period)
         year_start = grid_month(year, 4)
         year_end = grid_month(year + 1, 4)
-        any_birth_this_year = benunit.any((birth >= year_start) & (birth < year_end))
-        grant_start = yyyymmdd_to_grid_months(p.pregnancy_and_baby_start_date)
-        born_this_year = (birth >= max_(year_start, grant_start)) & (birth < year_end)
+        in_year = (birth >= year_start) & (birth < year_end)
+        any_birth_this_year = benunit.any(in_year)
+        # Schedule 2 paragraph 2(1)(a): the last day to apply is six months after
+        # the birth. Paragraph 1(b): not if a maternity grant was paid.
+        birth_date = birth_day(person, period)
+        start = p.pregnancy_and_baby_start_date
+        last_day = add_months_to_yyyymmdd(birth_date, p.pregnancy_and_baby_claim_months)
+        had_maternity_grant = benunit.any(person("ssmg_reported", period) > 0)
+        born_this_year = in_year & where(
+            benunit.project(had_maternity_grant),
+            birth_date >= start,
+            last_day >= start,
+        )
         newborns = benunit.sum(born_this_year)
         assessment_date = where(
             newborns > 0,

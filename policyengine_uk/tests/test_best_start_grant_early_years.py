@@ -78,7 +78,11 @@ def test_births_in_2018_19():
         return {"age": age, "date_of_birth": date}
 
     families = [
+        # Applications opened on 10 December 2018, for up to six months after birth.
+        ([ADULT, born(20180609, 0)], ON_UC),
+        ([ADULT, born(20180610, 0)], ON_UC),
         ([ADULT, born(20181209)], ON_UC),
+        ([{**ADULT, "ssmg_reported": 500}, born(20181209)], ON_UC),
         ([ADULT, born(20181210)], ON_UC),
         ([ADULT, born(20190405)], ON_UC),
         ([ADULT, born(20190110), {"age": 3}], ON_UC),
@@ -90,15 +94,17 @@ def test_births_in_2018_19():
         # The other two payments had not begun.
         ([ADULT, {"age": 2}, {"age": 5}], ON_UC),
     ]
-    expected = [0, 600, 600, 300, 0, 600, 0, 0]
+    expected = [0, 600, 600, 0, 600, 600, 300, 0, 600, 0, 0]
     np.testing.assert_allclose(grants(2018, families), expected, atol=0.01)
 
 
 def test_early_learning_in_its_first_year_covers_two_to_three_and_a_half():
     # Applications opened on 29 April 2019. A child born on 28 October 2015 was
-    # already over three and a half; one born on 30 October 2015 was not.
+    # already over three and a half; one born on 29 October 2015 was not,
+    # until the end of that day.
     births = {
         (3, 20151028): 0,
+        (3, 20151029): 250,
         (3, 20151030): 250,
         (2, 20170101): 250,
         (2, 20170405): 250,

@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import (
+    add_months_to_yyyymmdd,
+    birth_day,
     birth_instant,
     grid_month,
     yyyymmdd_to_grid_months,
@@ -32,11 +34,15 @@ class best_start_early_learning_payment(Variable):
         first_eligible = max_(
             birth + p.early_learning_minimum_age * MONTHS_IN_YEAR, start
         )
-        window_end = birth + p.early_learning_maximum_age * MONTHS_IN_YEAR
+        # The window closes at the end of the day six months after the third
+        # birthday, so compare calendar days.
+        last_day = add_months_to_yyyymmdd(
+            birth_day(person, period), p.early_learning_maximum_age * MONTHS_IN_YEAR
+        )
         eligible_this_year = (
             (first_eligible >= grid_month(year, 4))
             & (first_eligible < grid_month(year + 1, 4))
-            & (first_eligible < window_end)
+            & (last_day >= p.early_learning_start_date)
         )
         return (
             person.benunit("best_start_grant_eligible", period) & eligible_this_year

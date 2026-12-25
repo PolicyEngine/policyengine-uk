@@ -8,7 +8,7 @@ class ssmg(Variable):
         "The survey reports Sure Start Maternity Grant and Best Start Grant "
         "under the same benefit code. The model counts grants in Scotland "
         "through Best Start Grant from 2019-20, and in 2018-19 where the "
-        "family gets Best Start Grant for a birth from 10 December 2018."
+        "family gets Best Start Grant for a birth it covers."
     )
     entity = Person
     definition_period = YEAR
