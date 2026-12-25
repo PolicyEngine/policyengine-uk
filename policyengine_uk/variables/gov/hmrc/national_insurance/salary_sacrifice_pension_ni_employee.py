@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import employee_additional_rate
+from policyengine_uk.utils.employee_ni import (
+    employee_additional_rate,
+    full_year_director_schedule,
+)
 
 
 class salary_sacrifice_pension_ni_employee(Variable):
@@ -51,8 +54,8 @@ class salary_sacrifice_pension_ni_employee(Variable):
                 monthly_charge += rate_change * (
                     max_(earnings - limit, 0) - max_(earnings - excess - limit, 0)
                 )
-            directors = class_1.directors.full_year_category_a_2022_23
-            if directors.in_effect:
+            directors = full_year_director_schedule(class_1)
+            if directors is not None:
                 annual_earnings = person("ni_class_1_income", period)
                 annual_excess = person("salary_sacrifice_pension_ni_excess", period)
                 annual_charge = directors.employee_scale.calc(

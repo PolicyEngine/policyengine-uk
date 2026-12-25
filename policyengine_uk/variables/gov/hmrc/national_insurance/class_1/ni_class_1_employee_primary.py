@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import full_year_director_schedule
 
 
 class ni_class_1_employee_primary(Variable):
@@ -33,8 +34,8 @@ class ni_class_1_employee_primary(Variable):
         ordinary = (
             parameters.employee_scale.components[1].rate * primary_threshold_income
         )
-        directors = parameters.directors.full_year_category_a_2022_23
-        if not directors.in_effect:
+        directors = full_year_director_schedule(parameters)
+        if directors is None:
             return ordinary
 
         # These are annual earnings-period amounts, allocated evenly to model months.

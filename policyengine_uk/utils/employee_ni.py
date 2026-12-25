@@ -14,6 +14,23 @@ def employee_additional_rate(parameters, month):
     return class_1.employee_scale.components[2].rate
 
 
+def full_year_director_schedule(class_1):
+    """The annual employee schedule for full-year category A directors.
+
+    None in years without one. Only 2022-23 and 2023-24 have one, because the
+    Class 1 rates changed during those years and the law gives directors one
+    rate for the whole year. `class_1` is a Class 1 parameter node.
+    """
+    directors = class_1.directors
+    for schedule in (
+        directors.full_year_category_a_2022_23,
+        directors.full_year_category_a_2023_24,
+    ):
+        if schedule.in_effect:
+            return schedule
+    return None
+
+
 def average_employee_additional_rate(parameters, period):
     """Average the payday rates for annual pay spread evenly across months."""
     months = period.get_subperiods(MONTH)

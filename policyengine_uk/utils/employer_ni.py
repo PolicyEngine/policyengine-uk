@@ -41,6 +41,54 @@ def secondary_class_1_threshold(person, period, class_1):
     return np.asarray(weekly * WEEKS_IN_YEAR, dtype=np.float32)
 
 
+def _secondary_rates(class_1):
+    """The secondary percentage for employees and for full-year category A
+    directors.
+
+    In 2022-23 directors have the annual 14.53% (Health and Social Care Levy
+    (Repeal) Act 2022 Sch. para 5(3)(b)). The secondary percentage did not
+    change during any other year the model covers, so everyone shares it.
+    """
+    rate = class_1.employer_scale.components[1].rate
+    directors = class_1.directors.full_year_category_a_2022_23
+    return rate, directors.employer_rate if directors.in_effect else rate
+
+
+def secondary_class_1_rate(person, period, class_1, plus=0):
+    """The secondary percentage on earnings above the threshold, for the
+    category each person is in.
+
+    `class_1` is a Class 1 parameter node, as for secondary_class_1_threshold.
+    `plus` is added to the rate: with 1, the result is what £1 of pay above the
+    threshold costs an employer. Adding 1 to the 32-bit result would round
+    twice, and move pay by pennies.
+    """
+    rate, director_rate = _secondary_rates(class_1)
+    if not class_1.directors.full_year_category_a_2022_23.in_effect:
+        return plus + rate
+    # In the type that arithmetic with the 32-bit earnings gives the scalar
+    # rate, so that everyone else is charged exactly as with the scalar.
+    return where(
+        person("is_full_year_category_a_director", period),
+        plus + director_rate,
+        plus + rate,
+    ).astype(np.result_type(np.float32, rate))
+
+
+def secondary_class_1_rate_changes(person, period, baseline_class_1, reform_class_1):
+    """Whether the secondary percentage of the category each person is in
+    differs between two Class 1 parameter nodes."""
+    rate_b, director_rate_b = _secondary_rates(baseline_class_1)
+    rate_r, director_rate_r = _secondary_rates(reform_class_1)
+    changes = rate_b != rate_r
+    director_changes = director_rate_b != director_rate_r
+    if changes == director_changes:
+        return changes
+    return where(
+        person("is_full_year_category_a_director", period), director_changes, changes
+    )
+
+
 def salary_sacrifice_cost_terms(person, period, current_law=False):
     """The salary sacrifice terms in an employer's cost and NIC earnings.
 

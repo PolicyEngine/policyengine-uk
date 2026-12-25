@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
     salary_sacrifice_cost_terms,
+    secondary_class_1_rate,
+    secondary_class_1_rate_changes,
     secondary_class_1_threshold,
 )
 
@@ -27,18 +29,28 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # worked out.
         baseline_parameters = person.simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
-        r_b = baseline_class_1.employer_scale.components[1].rate
+        r_b = secondary_class_1_rate(person, period, baseline_class_1)
         # The secondary threshold, or the UST/AUST where a zero rate applies.
         t_b = secondary_class_1_threshold(person, period, baseline_class_1)
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
         reform_parameters = parameters(period)
         reform_class_1 = reform_parameters.gov.hmrc.national_insurance.class_1
-        r_r = reform_class_1.employer_scale.components[1].rate
+        r_r = secondary_class_1_rate(person, period, reform_class_1)
         t_r = secondary_class_1_threshold(person, period, reform_class_1)
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
-        if r_b == r_r and p_b == p_r and np.array_equal(t_b, t_r):
+        # Each person responds to a change in the schedule for the category they
+        # are in, whoever else is in the simulation. Directors can have their
+        # own rate, and people under 21 and apprentices their own threshold.
+        schedule_changes = (
+            secondary_class_1_rate_changes(
+                person, period, baseline_class_1, reform_class_1
+            )
+            | (p_b != p_r)
+            | (t_b != t_r)
+        )
+        if not schedule_changes.any():
             return 0
 
         # Calculate the earnings the baseline and reformed employer NI charge.
@@ -98,7 +110,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # below a threshold but NIC earnings are above it, and where a reform
         # moves the threshold across a person's earnings.
         k_r = pen_con_subtracted_r + t_r - ni_only_earnings_r
-        new_ni_class_1_income = where(c_b <= k_r, c_b, (c_b + r_r * k_r) / (1 + r_r))
+        one_plus_r_r = secondary_class_1_rate(person, period, reform_class_1, plus=1)
+        new_ni_class_1_income = where(c_b <= k_r, c_b, (c_b + r_r * k_r) / one_plus_r_r)
 
         # Find difference in employment income: the reformed pay before this
         # change includes the reform's own salary sacrifice pay terms.
@@ -118,4 +131,8 @@ class employer_ni_fixed_employer_cost_change(Variable):
 
         # Statutory pay and pension contributions are not adjusted, so a person
         # with no employment income has no pay to change.
-        return where(previous_employment_income > 0, interpolated_pay_change, 0)
+        return where(
+            schedule_changes & (previous_employment_income > 0),
+            interpolated_pay_change,
+            0,
+        )
