@@ -985,7 +985,7 @@
 "policyengine_uk/tests/test_carer_support_payment.py::test_csp_first_excluded_penny_in_the_actual_holder_dtype" = 20
 "policyengine_uk/tests/test_carers_allowance_earnings_taper.py::test_a_reform_changing_only_the_partners_award_meets_the_whole_years_pension[partner_penny-2031]" = 20
 "policyengine_uk/tests/test_cares_for_severely_disabled_person_properties.py::test_award_passes_to_the_partner_who_cares_for_a_severely_disabled_person" = 20
-"policyengine_uk/tests/test_company_car_benefit.py::test_2030_31_rise_changes_only_holders_income_tax_and_class_1a[2030]" = 20
+"policyengine_uk/tests/test_company_car_benefit.py::test_static_2030_31_rise_changes_only_holders_income_tax_and_class_1a[2030]" = 20
 "policyengine_uk/tests/test_construction_reform_wrappers.py::test_equal_constructor_wrapper_after_edit_matches_apply[False-direct-True]" = 20
 "policyengine_uk/tests/test_energy_price_indices.py::test_vat_reforms_leave_projected_energy_spending_unchanged[20% in Northern Ireland]" = 20
 "policyengine_uk/tests/test_income_tax_allocation.py::test_least_tax_never_exceeds_default_order_and_adds_up" = 20

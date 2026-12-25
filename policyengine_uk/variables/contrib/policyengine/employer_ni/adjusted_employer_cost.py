@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employer_ni import secondary_class_1_threshold
+from policyengine_uk.utils.employer_ni import (
+    CLASS_1_VARIABLES,
+    is_redefined,
+    secondary_class_1_threshold,
+)
 
 
 class adjusted_employer_cost(Variable):
@@ -26,6 +30,10 @@ class adjusted_employer_cost(Variable):
         ni_class_1_income = (
             employment_income + benefits + employer_pension_contributions
         )
+        if is_redefined(person.simulation, CLASS_1_VARIABLES, period):
+            # The reform removes the charge or defines it anew, so the rule
+            # below doesn't give it.
+            return ni_class_1_income + person("ni_employer", period)
         # The sacrifice above the cap bears employer NI but is not cash pay or
         # an actual pension payment.
         ni_only_earnings = person("salary_sacrifice_pension_ni_excess", period)
@@ -43,7 +51,10 @@ class adjusted_employer_cost(Variable):
         else:
             pen_con_subtracted_r = 0
 
-        employer_ni = r_r * max_(
-            0, ni_class_1_income - pen_con_subtracted_r + ni_only_earnings - t_r
+        # An employer pays no secondary Class 1 on an earner under 16.
+        employer_ni = (
+            r_r
+            * max_(0, ni_class_1_income - pen_con_subtracted_r + ni_only_earnings - t_r)
+            * person("ni_class_1_secondary_liable", period)
         )
-        return ni_class_1_income + employer_ni
+        return ni_class_1_income + employer_ni + person("ni_class_1a", period)
