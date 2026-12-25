@@ -161,6 +161,15 @@ def test_levy_repeal_in_employer_costs():
         )
 
 
+def test_child_below_annual_upper_limit():
+    # SI 2001/1004 reg 11(3B), £3,532 monthly and £42,385 annually.
+    cases = [(D(1999, 10, 16), pay, False) for pay in (42_384, 42_385)]
+    simulation = simulate(2015, cases)
+    np.testing.assert_array_equal(
+        values(simulation, "ni_class_1_employer", 2015), [0, 0]
+    )
+
+
 def test_couple_members_keep_their_own_birthdays():
     situation = {
         "people": {

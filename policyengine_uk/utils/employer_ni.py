@@ -1,4 +1,5 @@
 import calendar
+from typing import NamedTuple
 
 import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR, WEEKS_IN_YEAR, max_, where
@@ -38,8 +39,13 @@ def _payday_weights(system, year, rate, dates):
     return [on(day) / rate for day in dates]
 
 
+class SecondarySchedule(NamedTuple):
+    bands: list
+    exempt_through: np.ndarray
+
+
 def secondary_class_1_bands(person, period, class_1, *, current_law=False):
-    """The year's secondary Class 1 as (share of the year, threshold) pairs.
+    """The year's bands and any annual exemption for a new contributor.
 
     Each payment of earnings takes the earner's age when it is paid: Class 1
     is due over 16 (SSCBA 1992 s.6(1)), and the secondary threshold (s.9)
@@ -126,25 +132,38 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
                 np.float32(weekly * WEEKS_IN_YEAR),
             )
         )
-    return bands
+    # A child still under 16 on 6 October paid nothing on main. Do not
+    # introduce a charge in the gap between 52 weekly limits and the annual
+    # UST (SI 2001/1004 reg 11(3B)(b)). Above it keep the usual annualisation.
+    year = period.start.year
+    upper = thresholds.upper_secondary_threshold
+    annual_limit = 0
+    if year == 2015 and upper == 815:
+        annual_limit = 42_385
+    elif year >= 2021 and upper == 966.73:
+        annual_limit = 50_270
+    exempt = ~over_16 & (turns_21 > dates[-1])
+    return SecondarySchedule(bands, where(exempt, annual_limit, 0))
 
 
-def secondary_class_1(earnings, bands, rate):
+def secondary_class_1(earnings, schedule, rate):
     """Secondary Class 1 on annual earnings paid evenly over the year."""
-    return rate * sum(
-        share * max_(earnings - threshold, 0) for share, threshold in bands
+    charge = rate * sum(
+        share * max_(earnings - threshold, 0) for share, threshold in schedule.bands
     )
+    return where(earnings <= schedule.exempt_through, 0, charge)
 
 
-def cost_before_employer_ni(cost, bands, rate, offset):
+def cost_before_employer_ni(cost, schedule, rate, offset):
     """The x at which x + secondary_class_1(x - offset) equals ``cost``.
 
-    The left side is continuous and increasing in x, with a kink where
+    Above the annual exemption the left side is continuous and increasing in x, with a kink where
     x - offset reaches each band's threshold. At a positive rate it is convex:
     the highest of the straight lines that charge the bands below each kink,
     so x is the lowest of those lines' solutions. At a negative rate (a
     subsidy above -100%) it is concave, and x is the highest.
     """
+    bands = schedule.bands
     nearest = np.fmin if rate >= 0 else np.fmax
     solution = cost
     for _, kink in bands:
@@ -157,7 +176,7 @@ def cost_before_employer_ni(cost, bands, rate, offset):
         # An infinite threshold gives no finite solution, and is passed over.
         relief = sum(share * where(share > 0, start, 0) for share, start in charged)
         solution = nearest(solution, (cost + rate * relief) / slope)
-    return solution
+    return where(cost - offset <= schedule.exempt_through, cost, solution)
 
 
 def salary_sacrifice_cost_terms(person, period, current_law=False):
