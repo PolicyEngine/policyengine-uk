@@ -128,3 +128,40 @@
       n: {members: [n, nc], region: LONDON, local_authority: NEWHAM}
   output:
     council_tax_reduction_local_working_age_child_amounts: [4_386.20, 4_386.20]
+
+- name: With Universal Credit a protected premium does not change the reduction
+  # The schemes take the Universal Credit maximum amount, 12 x (666.97 + 351.88)
+  # = 12,226.20, in place of the applicable amount. Pay of 3,000 is under the
+  # work allowance, so income is 12,226.20 + 3,000 and the excess is 3,000.
+  # Merton 1,500 - 20% x 3,000 = 900. Newham 70% x 1,500 - 25% x 3,000 = 300.
+  # The applicable amount the model shows still moves with the premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 3_000}
+      ap: {age: 41}
+      ac: {age: 12}
+      b: {age: 40, employment_income: 3_000}
+      bp: {age: 41}
+      bc: {age: 12}
+      c: {age: 40, employment_income: 3_000}
+      cp: {age: 41}
+      cc: {age: 12}
+      d: {age: 40, employment_income: 3_000}
+      dp: {age: 41}
+      dc: {age: 12}
+    benunits:
+      a: {members: [a, ap, ac], would_claim_uc: true, would_claim_council_tax_reduction: true}
+      b: {members: [b, bp, bc], would_claim_uc: true, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
+      c: {members: [c, cp, cc], would_claim_uc: true, would_claim_council_tax_reduction: true}
+      d: {members: [d, dp, dc], would_claim_uc: true, would_claim_council_tax_reduction: true, council_tax_reduction_family_premium_protected: true}
+    households:
+      a: {members: [a, ap, ac], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      b: {members: [b, bp, bc], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      c: {members: [c, cp, cc], region: LONDON, local_authority: NEWHAM, council_tax: 1_500}
+      d: {members: [d, dp, dc], region: LONDON, local_authority: NEWHAM, council_tax: 1_500}
+  output:
+    universal_credit: [12_226.20, 12_226.20, 12_226.20, 12_226.20]
+    council_tax_reduction_applicable_amount: [12_377.56, 13_429, 12_377.56, 13_284.96]
+    council_tax_reduction: [900, 900, 300, 300]
