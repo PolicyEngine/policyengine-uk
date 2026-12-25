@@ -1,3 +1,23 @@
+## [3.23.0] - 2026-12-25
+
+### Added
+
+- Add optional 2026 weekly amounts for the Child Maintenance Service nil, flat and reduced rates, and for shared care, worked out from assessed facts.
+
+### Fixed
+
+- Decided five Marriage Allowance cases at the edge of the income limit from the amounts entered: a company car benefit of a penny, a Personal Allowance taper at a whole pound, pay in fractions of a penny, a Scottish limit raised by a small Gift Aid gift, and incomes that add up to exactly the limit.
+- Keep a family's current-law Council Tax Reduction when a reform moves it between a scheme the model simulates and one it does not, instead of swapping a simulated amount for a reported one.
+- Merton, Kingston upon Thames, Newham and Westminster now add each council's amounts for children, disability premiums for disabled children and any family premium to the working-age Council Tax Reduction applicable amount. Only families without Universal Credit are assessed for more, but where several families share a Newham bill, the model's limit on their total can leave another working-age family with less.
+- Northern Ireland families with children now get the payment that makes up a benefit cap reduction: from 2022-23 on Housing Benefit and from 2025-26 on Universal Credit, until 2027-28.
+- Class 2 National Insurance now counts weeks from the one in which a person turns 16 to the one in which they reach State Pension age, instead of the whole year or none of it.
+- Families on Working Tax Credit with income of £16,190 or less now get the free childcare hours for 2-year-olds from 2018 until tax credits ended in April 2025.
+- Calculating Stamp Duty Land Tax for 2003 now returns zero, as the tax began on 1 December 2003, instead of stopping with an error.
+- From 2016–17, couples where only one partner reached State Pension age before 6 April 2016 qualify for Savings Credit only if the user confirms continuous entitlement from an award effective before that date.
+- Universal Credit now uses the 2015-16 work allowances of £111 to £734 a month, instead of those that began in April 2016.
+- Took what a carer pays for care while at work off their earnings for the Carer's Allowance and Carer Support Payment earnings limits, up to half, through the new input `carers_allowance_care_charges`.
+
+
 ## [3.22.0] - 2026-12-25
 
 ### Added
