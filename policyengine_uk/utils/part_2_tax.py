@@ -159,8 +159,8 @@ def on_counted_income(
 
     adjusted = _assess_tax(benunit, period, inputs, output)
     # A branch rebuilds supplied tax bases for the whole array. Keep the
-    # original assessment in every unaffected household, including overrides.
-    changed = person.household.any(
+    # original assessment in every unaffected benefit unit, including overrides.
+    changed = person.benunit.any(
         np.logical_or.reduce([(amount > 0) & members for amount in excluded.values()])
     )
     if changed.all():

@@ -260,7 +260,8 @@ def test_lower_supplied_tax_preserves_partners_deduction():
     assert sim.calculate(HB, 2026)[0] == pytest.approx(12570 + 15570 - 600, abs=0.005)
 
 
-def test_other_household_keeps_its_supplied_tax_base():
+@pytest.mark.parametrize("shared_home", [False, True])
+def test_other_household_keeps_its_supplied_tax_base(shared_home):
     # The other household reports no taxable earnings. The first household's
     # trust must not cause a fresh assessment of the second one's pension.
     cases = [
@@ -284,7 +285,11 @@ def test_other_household_keeps_its_supplied_tax_base():
             False,
         ),
     ]
-    sim = Simulation(situation=situation(2026, cases))
+    data = situation(2026, cases)
+    if shared_home:
+        data["households"]["h0"]["members"] = ["p0_0", "p1_0"]
+        del data["households"]["h1"]
+    sim = Simulation(situation=data)
     for name in (HB, IS, CTR):
         assert sim.calculate(name, 2026) == pytest.approx([12570, 14570], abs=0.005)
 
