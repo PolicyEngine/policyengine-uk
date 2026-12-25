@@ -1,3 +1,5 @@
+from typing import NamedTuple
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
@@ -176,7 +178,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "It does not track work before leave, custody or hospital stays "
         "apart from reported benefit suspensions. "
         "An award of Working Tax Credit with the 30-hour element also "
-        "meets the London work condition while tax credits are in force. "
+        "meets the work condition while tax credits are in force. "
         "The model does not track continuous claims that protect the "
         "family premium from 30 April 2016 under Schedule 3 paragraph 4A. "
         "The model does not track the eight weeks after a carer benefit ends. "
@@ -204,6 +206,17 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
     )
 
     def formula(benunit, period, parameters):
+        return _Disregards.calculate(benunit, period, parameters).earnings
+
+
+class _Disregards(NamedTuple):
+    """The additional amount can come from earnings or WTC, never both."""
+
+    earnings: np.ndarray
+    working_tax_credit: np.ndarray
+
+    @classmethod
+    def calculate(cls, benunit, period, parameters):
         p = parameters(period).gov.local_authorities
         country = benunit.household("country", period)
         scotland = is_scotland_scheme(country)
@@ -361,8 +374,14 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         # family premium, nil for new claims under Schedule 3 para 4.
         family = (children > 0) & ~(in_merton | in_kingston)
         # Paragraph 18(2)(a) requires an actual award with the element.
+        devolved = benunit("council_tax_reduction_devolved_working_age", period)
+        current_scheme = devolved & where(
+            scotland,
+            scotland_working_age.in_effect,
+            p.wales.council_tax_reduction.working_age.in_effect,
+        )
         wtc_worker = (
-            london
+            (london | (current_scheme & ~has_universal_credit))
             & parameters(period).gov.dwp.tax_credits.active
             & applicant_family(benunit, period)
             & (benunit("working_tax_credit", period) > 0)
@@ -410,6 +429,31 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         # Schedule 7 para 14 exempts earnings on the legacy benefits.
         passported = benunit("council_tax_reduction_working_age_passported", period)
         weekly = where(has_universal_credit & ~scotland, 0, weekly)
-        devolved = benunit("council_tax_reduction_devolved_working_age", period)
         annual = where(london & passported, earnings, weekly * WEEKS_IN_YEAR)
-        return where(london | devolved, min_(earnings, annual), 0)
+        # SSI 2021/249 reg 57(5) and WSI 2013/3029 Sch 9 para 58
+        # exclude the earnings case even if the credit is smaller.
+        credit = where(
+            current_scheme
+            & work_condition
+            & ~covers_additional
+            & ~has_universal_credit,
+            min_(
+                max_(0, benunit("working_tax_credit", period)),
+                additional * WEEKS_IN_YEAR,
+            ),
+            0,
+        )
+        return cls(where(london | devolved, min_(earnings, annual), 0), credit)
+
+
+def working_age_counted_tax_credits(benunit, period, parameters):
+    """Share the net amount between unearned income and Welsh childcare."""
+    credits = applicant_family(benunit, period) * add(
+        benunit, period, ["working_tax_credit", "child_tax_credit"]
+    )
+    if not parameters(period).gov.dwp.tax_credits.active or not np.any(
+        benunit("working_tax_credit", period) > 0
+    ):
+        return credits
+    disregard = _Disregards.calculate(benunit, period, parameters).working_tax_credit
+    return credits - applicant_family(benunit, period) * disregard
