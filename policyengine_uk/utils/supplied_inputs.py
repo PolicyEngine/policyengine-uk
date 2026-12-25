@@ -96,6 +96,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "bus_in_london_trips",
         "carbon_consumption",
         "carer_support_payment",
+        "carer_support_payment_pre_couple_limit",
         "carer_support_payment_pre_overlap",
         "carers_allowance",
         "carers_allowance_pre_couple_limit",
@@ -161,6 +162,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "trading_loss",
         "uc_carer_element",
         "uc_childcare_element",
+        "uc_expected_hours",
         "uc_LCWRA_element",
         "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
@@ -181,6 +183,24 @@ REQUIRED_STORED_INPUTS = frozenset(
         "pip_phase_in_draw",
         "uc_new_claimant_health_element_draw",
         "would_claim_student_loan",
+    }
+)
+
+
+# Variables whose input for an earlier year a formula reads even in a year that
+# has an input of its own: an assessed year's PIP points, the Class 4 balance of
+# earlier losses, and the evidence of earlier study for a maintenance loan. A
+# dataset for one year cannot hold those earlier inputs, so its export names
+# them (exported_input). test_dataset_export_later_inputs.py lists the files that
+# read earlier inputs, so a new one there is a prompt to add to this set.
+READS_EARLIER_INPUTS = frozenset(
+    {
+        "current_education",
+        "in_HE",
+        "ni_class_4_trading_loss",
+        "pip_dl_points",
+        "pip_m_points",
+        "trading_loss",
     }
 )
 
@@ -278,6 +298,11 @@ def supplied_input_periods(population, variable_name: str) -> List[Period]:
     earliest first. A period whose input a value carried over, calculated or
     cached in its place has replaced is left out."""
     _check_registered(variable_name)
+    return _supplied_periods(population, variable_name)
+
+
+def _supplied_periods(population, variable_name: str) -> List[Period]:
+    """``supplied_input_periods``, for any variable."""
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
     input_keys = getattr(simulation, "_user_input_keys", None) or ()
@@ -528,6 +553,43 @@ def _supplied_value(population, variable_name: str, period: Period):
                     return holder.default_array()
                 return value
     return None
+
+
+def exported_input(
+    simulation, variable_name: str, period: Period
+) -> Tuple[bool, List[Period]]:
+    """Whether a dataset for the year ``period`` can hold the input supplied for
+    ``variable_name``, and the periods of the inputs it leaves out that the
+    simulation may read in that year, earliest first.
+
+    A dataset gives each value as the input for its own year, and many formulas
+    ask whether an input was supplied for exactly that year (``supplied_input``,
+    ``is_supplied_input``): a trading loss supplied for one year, for example, is
+    not a new Class 4 loss in the next. So only an input supplied for the whole
+    year itself can go in. One supplied for an earlier year, or for months, is
+    left out even where the simulation carries it into the year.
+
+    A neutralized or abolished variable reads as its default, so neither applies.
+    """
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable.is_neutralized or simulation._abolished(variable_name, period):
+        return False, []
+    population = simulation.get_variable_population(variable_name)
+    supplied = [
+        each
+        for each in _supplied_periods(population, variable_name)
+        if each.start.year <= period.start.year
+    ]
+    own = None
+    if variable.definition_period == period.unit:
+        # Core stores a year under its text, so it reads "month:2026-01:12" as 2026.
+        own = next((each for each in supplied if str(each) == str(period)), None)
+    exported = (
+        own is not None and _supplied_value(population, variable_name, own) is not None
+    )
+    if exported and variable_name not in READS_EARLIER_INPUTS:
+        return True, []
+    return exported, [each for each in supplied if each is not own]
 
 
 def supplied_input_arrays(simulation) -> List[Tuple[str, Period, np.ndarray]]:

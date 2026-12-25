@@ -1,6 +1,10 @@
 # Test student loan interest rate calculations
 # Interest rates vary by plan type and income (for Plan 2)
-# Note: RPI for 2025 is ~4.33% per OBR forecasts
+# A tax year takes five months (April to August) of one academic year's rate and
+# seven (September to March) of the next. The rate is the rise in RPI to the
+# March before the academic year starts (SI 2009/470 reg. 3).
+# 2025-26: RPI rose 4.3% to March 2024 and 3.2% to March 2025, so RPI alone is
+# (5 x 4.3 + 7 x 3.2) / 12 = 3.66%.
 
 # Plan 2 income-contingent interest rate tests
 # Below lower threshold: RPI only
@@ -9,67 +13,84 @@
 
 - name: Plan 2 - Low income gets base rate (RPI only)
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person:
         student_loan_plan: PLAN_2
         adjusted_net_income: 20_000
   output:
-    # Below lower threshold, should be RPI (~4.33%)
-    plan_2_interest_rate: 0.0433
+    # Below lower threshold, should be RPI (3.66%)
+    plan_2_interest_rate: 0.0366
 
 - name: Plan 2 - High income gets max rate (RPI + 3%)
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person:
         student_loan_plan: PLAN_2
         adjusted_net_income: 60_000
   output:
-    # Above upper threshold, should be RPI + 3% (~7.33%)
-    plan_2_interest_rate: 0.0733
+    # Above upper threshold, should be RPI + 3% (6.66%)
+    plan_2_interest_rate: 0.0666
 
 - name: Plan 2 - Mid income gets tapered rate
   period: 2025
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.002
   input:
     people:
       person:
         student_loan_plan: PLAN_2
         adjusted_net_income: 40_000
   output:
-    # Between thresholds, tapered rate ~5.8%
-    plan_2_interest_rate: 0.058
+    # In law 2025-26's thresholds are 28,470 and 51,245: 3.66% + 3% x 11,530 /
+    # 22,775 = 5.18%. The model still reads 2024-25's upper threshold of 49,130
+    # for 2025, which gives 5.33%.
+    plan_2_interest_rate: 0.0518
+
+- name: Plan 2 - Halfway between the thresholds, with a market rate cap to August
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person:
+        age: 30
+        employment_income: 38_212.50
+        student_loan_plan: PLAN_2
+  output:
+    # Halfway between 27,295 and 49,130, so 1.5% is added to RPI. April to
+    # August: 13.5% + 1.5% is over the caps of 7.8%, 7.8%, 7.9%, 7.9% and 8%.
+    # September to March: 4.3% + 1.5% = 5.8%. (39.4 + 7 x 5.8) / 12 = 6.67%.
+    plan_2_interest_rate: 0.0667
 
 # Plan 5 interest rate (RPI only, regardless of income)
 
 - name: Plan 5 - High income still gets RPI only
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person:
         student_loan_plan: PLAN_5
         adjusted_net_income: 100_000
   output:
-    # RPI only regardless of income (~4.33%)
-    plan_5_interest_rate: 0.0433
+    # RPI only regardless of income (3.66%)
+    plan_5_interest_rate: 0.0366
 
 # Postgraduate interest rate (RPI + 3%)
 
 - name: Postgraduate - Gets RPI + 3% regardless of income
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person:
         student_loan_plan: POSTGRADUATE
         adjusted_net_income: 25_000
   output:
-    # RPI + 3% regardless of income (~7.33%)
-    postgraduate_interest_rate: 0.0733
+    # RPI + 3% regardless of income (6.66%)
+    postgraduate_interest_rate: 0.0666
 
 # Unified student_loan_interest_rate dispatch tests
 
@@ -85,27 +106,27 @@
 
 - name: Dispatch to Plan 2 rate
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person:
         student_loan_plan: PLAN_2
         adjusted_net_income: 60_000
   output:
-    # Should match plan_2_interest_rate at high income (~7.33%)
-    student_loan_interest_rate: 0.0733
+    # Should match plan_2_interest_rate at high income (6.66%)
+    student_loan_interest_rate: 0.0666
 
 - name: Dispatch to Postgraduate rate
   period: 2025
-  absolute_error_margin: 0.005
+  absolute_error_margin: 0.0001
   input:
     people:
       person:
         student_loan_plan: POSTGRADUATE
         adjusted_net_income: 30_000
   output:
-    # Should match postgraduate_interest_rate (~7.33%)
-    student_loan_interest_rate: 0.0733
+    # Should match postgraduate_interest_rate (6.66%)
+    student_loan_interest_rate: 0.0666
 
 # Repayment rate tests
 

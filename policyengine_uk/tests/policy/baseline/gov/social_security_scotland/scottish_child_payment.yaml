@@ -115,9 +115,9 @@
     # [parent, child_1]
     scottish_child_payment: [0, 0]
 
-- name: SCP before Nov 2022 only for under-6s
+- name: SCP covers under-16s from 14 November 2022
   period: 2022
-  absolute_error_margin: 10
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -135,9 +135,9 @@
         members: [parent, child_young, child_older]
         region: SCOTLAND
   output:
-    # Only child_young (age 4) eligible, £20/week * 52 = £1,040
+    # Age 4: 32 weeks at £20 and 20 at £25 = £1,140. Age 10: 20 weeks at £25 = £500.
     # [parent, child_young, child_older]
-    scottish_child_payment: [0, 1040, 0]
+    scottish_child_payment: [0, 1140, 500]
 
 - name: SCP for family receiving Child Tax Credit (2023 - CTC still qualifies)
   period: 2023
@@ -161,9 +161,9 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1300]
 
-- name: No SCP before Feb 2021
+- name: SCP starts in February 2021
   period: 2020
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -179,7 +179,28 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
+    # Seven weeks at £10, from 16 February to 5 April 2021.
     # [parent, child_1]
+    scottish_child_payment: [0, 70]
+
+- name: No SCP before the scheme began
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child_1:
+        age: 4
+    benunits:
+      benunit:
+        members: [parent, child_1]
+        universal_credit: 5000
+    households:
+      household:
+        members: [parent, child_1]
+        region: SCOTLAND
+  output:
     scottish_child_payment: [0, 0]
 
 - name: No SCP for child over 16
@@ -322,7 +343,7 @@
     # [parent, child_1]
     scottish_child_payment: [0, 1570.40]
 
-- name: CTC no longer qualifies from 2025 (after April 2024)
+- name: CTC no longer qualifies from 2025
   period: 2025
   absolute_error_margin: 1
   input:
@@ -341,11 +362,11 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # CTC removed as qualifying benefit from April 2024
+    # Tax credits ended on 5 April 2025
     # [parent, child_1]
     scottish_child_payment: [0, 0]
 
-- name: CTC still qualifies in 2023 (before April 2024)
+- name: CTC still qualifies in 2023
   period: 2023
   absolute_error_margin: 10
   input:
@@ -387,7 +408,7 @@
         members: [parent, child_1]
         region: SCOTLAND
   output:
-    # WTC removed as qualifying benefit from April 2024
+    # Tax credits ended on 5 April 2025
     # [parent, child_1]
     scottish_child_payment: [0, 0]
 
