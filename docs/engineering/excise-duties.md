@@ -13,13 +13,13 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Tobacco and car duty calculations cover 2024/25 to 2026/27. Alcohol duty covers
+Car duty calculations cover 2024/25 to 2026/27, and tobacco duty 2015/16 to
+2026/27. Alcohol duty covers
 2015/16 to 2026/27, under two Acts: the Alcoholic Liquor Duties Act 1979 to
 31 July 2023 and Finance (No. 2) Act 2023 from 1 August 2023. The model year 2023
 weights the two by days. Rates from 1 February 2027 are announced, and then
-projected (see "Alcohol inputs"). Tobacco rates start on 22 November 2023. The
-tobacco and car formulas return their default zero before 2024; that is an
-unmodelled period, not a statutory exemption.
+projected (see "Alcohol inputs"). The car formulas return their default zero before
+2024; that is an unmodelled period, not a statutory exemption.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
 that Budget 2025 announced and moved the December 2026 step to 1 January 2027.
 Budget 2026 then kept the proportionate cut to 1 July 2027, when the gas rates
@@ -124,11 +124,14 @@ Supply household `cigarettes_per_week`, `cigarette_price_per_pack`, and any of
 `other_tobacco_grams_per_week`, and `heated_tobacco_grams_per_week`.
 Weekly quantities are annualised with the model's 52-week convention. Prices
 refer to twenty cigarettes. The default price uses the ONS 2024 calendar-year
-average of £15.85 and stays constant thereafter; supply the actual price when
+average of £15.85 and stays constant thereafter. Before 2023 it is the 2023 average
+of £14.25, which is above the prices of those years, so supply the actual price when
 available. The default is a data assumption, not a tax parameter.
 
 `tobacco_duty` applies the higher of specific-plus-ad-valorem duty and minimum
-duty to cigarettes, plus weight-based duty on other products. Specific and
+duty to cigarettes, plus weight-based duty on other products. The minimum began on
+20 May 2017. Tobacco for heating has a rate from 1 July 2019; the Schedule lists none
+before, so the model charges nothing on it. Specific and
 minimum cigarette parameters are stored in pounds **per cigarette**; other
 specific rates are pounds per kilogram. Vaping products duty is outside this
 implementation.
