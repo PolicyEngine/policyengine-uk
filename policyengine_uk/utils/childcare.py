@@ -79,8 +79,10 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
     """Weekly working-parent hours a child is old enough for, term by term.
 
     Zero before the child reaches the minimum age in force for the term, or
-    where the law gives no hours at its age. School, compulsory school age,
-    nation and family conditions are applied elsewhere.
+    where the law gives no hours at its age. A family that needs the critical
+    worker income limit has no hours in a term that began before that limit
+    did (SI 2020/712 reg 1). School, compulsory school age, nation and other
+    family conditions are applied elsewhere.
     """
     born = birth_day(person, period)
     school_ages = parameters(period).gov.dfe.compulsory_school_age
@@ -88,6 +90,12 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         threshold
         for threshold, compulsory in zip(school_ages.thresholds, school_ages.amounts)
         if compulsory
+    )
+    needs_critical_worker_limit = person.benunit.any(
+        person("is_claimant_or_partner", period)
+        & person(
+            "extended_childcare_entitlement_critical_worker_income_exception", period
+        )
     )
     hours = []
     for start, instant in zip(
@@ -100,6 +108,7 @@ def working_parent_term_hours(person, period, parameters) -> tuple:
         hours.append(
             _scale_in_term(p.hours, born, start, below=school_age)
             * (attains_minimum_age < start)
+            * (~needs_critical_worker_limit | (p.income.critical_worker_limit > 0))
         )
     return tuple(hours)
 
