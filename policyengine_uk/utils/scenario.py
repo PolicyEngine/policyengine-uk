@@ -695,6 +695,12 @@ class Scenario(BaseModel):
         Args:
             simulation: The simulation to modify
         """
+        from policyengine_uk.simulation import Simulation as UKSimulation
+        from policyengine_uk.utils.late_switches import check_switches, switch_state
+
+        before = (
+            switch_state(simulation) if isinstance(simulation, UKSimulation) else None
+        )
         # The modifier keeps the reforms it was made with, which can be edited
         # since, and a copy of the scenario has fields of its own.
         for reform in (
@@ -763,6 +769,8 @@ class Scenario(BaseModel):
                 refresh_projection()
         from policyengine_uk.scenarios.uc_reform import warn_shadowed_lcwra_reform
 
+        if before is not None:
+            check_switches(simulation, before)
         warn_shadowed_lcwra_reform(simulation)
 
     def __repr__(self) -> str:
