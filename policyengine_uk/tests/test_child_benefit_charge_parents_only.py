@@ -261,6 +261,49 @@ def test_the_household_income_reform_charges_a_parent():
     assert result["CB_HITC"].tolist() == [281, 0]
 
 
+@pytest.mark.parametrize("key", ("2026", "2026-01-01.2100-12-31"))
+def test_the_household_income_reform_from_2026_charges_and_opts_out_alike(key):
+    """Two parents on £50,000 who opt out of payment above the full charge. On
+    their joint £100,000 the family is not paid. With no opt-out it is paid
+    £1,406.60 and charged £1,406. In 2025-26 nothing changes: £26.05 x 52."""
+    couple = [parent(50_000), parent(50_000), {"age": 5}]
+    path = "gov.contrib.conservatives.cb_hitc_household"
+    for opts_out, benefit, charge in ((True, 0, 0), (False, 1_406.60, 1_406)):
+        people = {
+            f"p{i}": {k: {2025: v} for k, v in m.items()} for i, m in enumerate(couple)
+        }
+        situation = {
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "child_benefit_opts_out": {2025: opts_out},
+                }
+            },
+            "households": {"home": {"members": list(people)}},
+        }
+        for person in people.values():
+            if "employment_income" in person:
+                person["employment_income"][2026] = 50_000
+        simulation = Simulation(situation=situation, reform={path: {key: True}})
+        paid = [simulation.calculate("child_benefit", y)[0] for y in (2025, 2026)]
+        charged = [simulation.calculate("CB_HITC", y).sum() for y in (2025, 2026)]
+        assert paid == pytest.approx([1_354.60, benefit], abs=0.01)
+        assert charged == [0, charge]
+
+
+def test_any_adult_can_be_charged_when_nobody_is_flagged_as_a_parent():
+    """A grandparent, two parents and a child, entered without roles. The model
+    takes the two eldest for the couple, which leaves out the parent on
+    £90,000. Marked as parents, the same two are the couple."""
+    ages = ((58, 10_000), (40, 20_000), (38, 90_000))
+    plain = [dict(age=age, employment_income=pay) for age, pay in ages]
+    marked = [plain[0], *(dict(m, is_parent=True) for m in plain[1:])]
+    for adults in (plain, marked):
+        result, _ = simulate(2026, [("LONDON", [[*adults, {"age": 5}]])], ["CB_HITC"])
+        assert result["CB_HITC"].tolist() == [0, 0, 1_406, 0]
+
+
 def test_a_reform_to_the_threshold_reads_the_parent():
     """With the taper from £20,000 to £40,000, £30,000 is charged 50%: £703."""
     band = "gov.hmrc.income_tax.charges.CB_HITC.phase_out_"

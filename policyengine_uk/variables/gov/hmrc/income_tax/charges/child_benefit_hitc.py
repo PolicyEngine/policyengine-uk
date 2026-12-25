@@ -37,7 +37,7 @@ class CB_HITC(Variable):
     def formula(person, period, parameters):
         CB_received = round_down_to_pounds(person.benunit("child_benefit", period))
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
-        income = person("adjusted_net_income", period)
+        income = person("child_benefit_charge_income", period)
         percentage = child_benefit_charge_percentage(
             income, hitc.phase_out_start, hitc.phase_out_end
         )

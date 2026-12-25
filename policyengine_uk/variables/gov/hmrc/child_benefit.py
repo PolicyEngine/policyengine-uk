@@ -24,11 +24,10 @@ class child_benefit(Variable):
         # The charge looks at the claimant and any partner only (ITEPA 2003
         # s. 681B), not at a child's own income.
         person = benunit.members
-        ani = person("adjusted_net_income", period)
-        income = benunit.sum(ani * person("is_liable_for_child_benefit_charge", period))
-        # The household income reform charges on the whole family's income.
-        if parameters(period).gov.contrib.conservatives.cb_hitc_household:
-            income = benunit.sum(ani)
+        income = benunit.sum(
+            person("child_benefit_charge_income", period)
+            * person("is_liable_for_child_benefit_charge", period)
+        )
         # Compute the fraction independently of payment to avoid the cycle
         # child_benefit -> CB_HITC -> child_benefit.
         charge_fraction = child_benefit_charge_share(

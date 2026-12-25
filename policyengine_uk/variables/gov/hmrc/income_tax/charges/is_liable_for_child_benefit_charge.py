@@ -14,9 +14,10 @@ class is_liable_for_child_benefit_charge(Variable):
         "s. 681G defines a partner). A child or young person under 20 is never "
         "charged for the family's Child Benefit, whatever their income, unless "
         "they are its claimant or partner. Where the model infers a single "
-        "claimant, anyone else aged 20 or over in the benefit unit counts too, "
-        "because the inference can take a much younger partner, entered without "
-        "a role, for the claimant's child. Supplying is_claimant_or_partner "
+        "claimant, or a couple neither of whom is flagged as a parent, anyone "
+        "else aged 20 or over in the benefit unit counts too, because the "
+        "inference can take a much younger partner for the claimant's child, "
+        "or a grandparent for a partner. Supplying is_claimant_or_partner "
         "settles who counts. "
         "Between equal incomes the person entitled to Child Benefit is charged, "
         "because their partner is charged only for an income that exceeds "
@@ -39,7 +40,12 @@ class is_liable_for_child_benefit_charge(Variable):
         can_be_charged = person("is_claimant_or_partner", period)
         if not supplied_by(person, "is_claimant_or_partner", period):
             one_claimant = person.benunit.sum(can_be_charged) < 2
-            can_be_charged = can_be_charged | (one_claimant & (age >= age_limit))
+            no_parent = ~person.benunit.any(
+                can_be_charged & person("is_parent", period)
+            )
+            can_be_charged = can_be_charged | (
+                (one_claimant | no_parent) & (age >= age_limit)
+            )
         # A unit with no such person: those aged 20 or over, such as where only
         # another household's claimants are supplied, or else anyone, such as a
         # mother of 15 with a baby.
