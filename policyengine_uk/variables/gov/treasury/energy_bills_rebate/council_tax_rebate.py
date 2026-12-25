@@ -18,9 +18,10 @@ class ebr_council_tax_rebate(Variable):
         "council_tax_reduction for the whole year. Councils in all three "
         "nations also paid band E homes they charged at band D under the "
         "disabled band reduction (England's paragraph 11(i), Scotland's "
-        "paragraph 12, Wales's condition B). The model has no input for that "
-        "reduction. In Scotland and Wales it pays those homes only when they "
-        "also receive Council Tax Reduction; in England it never pays them. It "
+        "paragraph 12, Wales's condition B). The model pays those homes in "
+        "England when has_council_tax_disabled_band_reduction is supplied. In "
+        "Scotland and Wales it pays them only when they also receive Council "
+        "Tax Reduction. It "
         "has no council tax exemption input, so it can't apply Scotland's "
         "rules for exempt dwellings (paragraphs 15 to 18). It doesn't simulate "
         "second adult rebate or Scotland's separate Council Tax Reduction for "
@@ -40,15 +41,22 @@ class ebr_council_tax_rebate(Variable):
 
     def formula(household, period, parameters):
         p = parameters(period).gov.treasury.energy_bills_rebate.council_tax_rebate
-        ct_band = household("council_tax_band", period)
-        ct_band_values = ct_band.possible_values
-        in_qualifying_band = np.any(
-            np.array([ct_band == getattr(ct_band_values, band) for band in p.bands]),
-            axis=0,
+        country = household("country", period)
+        # England paid by the band charged after the disabled band reduction.
+        in_qualifying_band = np.isin(
+            where(
+                np.isin(
+                    country.decode_to_str(), list(p.disabled_band_reduction_countries)
+                ),
+                household(
+                    "council_tax_band_after_disabled_band_reduction", period
+                ).decode_to_str(),
+                household("council_tax_band", period).decode_to_str(),
+            ),
+            list(p.bands),
         )
         # Scottish and Welsh councils also paid Council Tax Reduction recipients
         # in any band; English billing authorities paid by band alone.
-        country = household("country", period)
         pays_reduction_recipients = np.isin(
             country.decode_to_str(), list(p.council_tax_reduction_countries)
         )
