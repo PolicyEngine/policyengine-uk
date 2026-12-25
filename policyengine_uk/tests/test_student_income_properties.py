@@ -375,7 +375,8 @@ def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total
 
 
 def test_a_negative_loan_or_grant_is_not_set_against_the_other():
-    """12 periods in 2026-27: 2,600 - 12 x 110 = 1,280."""
+    """12 periods in 2026-27: 2,600 / 12 - 110 = 106.67 to the penny, x 12 =
+    1,280.04."""
     amounts = [(-300, 2_600), (2_600, -300), (0, 2_600), (-300, -300)]
     people = {
         f"student_{i}": {
@@ -388,4 +389,103 @@ def test_a_negative_loan_or_grant_is_not_set_against_the_other():
     }
     simulation = Simulation(situation={"people": people})
     got = simulation.calculate("uc_student_income", 2026)
-    np.testing.assert_allclose(got, [1_280, 1_280, 1_280, 0], atol=0.01)
+    np.testing.assert_allclose(got, [1_280.04, 1_280.04, 1_280.04, 0], atol=0.01)
+
+
+def lone_parent(grant, periods):
+    """A Scottish lone parent of 35 with a child of 5 and no other income. The
+    maximum amount is 424.90 + 303.94 = 728.84 a month in 2026-27."""
+    return Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {2026: 35},
+                    "student_grant_counted_for_benefits": {2026: grant},
+                    "would_claim_scp": {2026: True},
+                    "uc_student_income_assessment_periods": {2026: periods},
+                },
+                "child": {"age": {2026: 5}},
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "would_claim_uc": {2026: True},
+                    "claims_all_entitled_benefits": {2026: True},
+                    "uc_housing_costs_element": {2026: 0},
+                    "uc_deduction_rate": {2026: 0},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["parent", "child"],
+                    "country": {2026: "SCOTLAND"},
+                    "region": {2026: "SCOTLAND"},
+                    "savings": {2026: 0},
+                }
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "grant, periods, award, child_payment",
+    [
+        # 838.839166... - 110 = 728.839166..., which rounds to 728.84: no award,
+        # so no Scottish Child Payment.
+        (10_066.07, 12, 0, 0),
+        # 838.834166... - 110 rounds to 728.83 and leaves a penny a month. The
+        # Scottish Child Payment is 52 x 28.20.
+        (10_066.01, 12, 0.12, 1_466.40),
+        # 990.01 / 9 - 110 = 0.001111..., which rounds to nothing.
+        (990.01, 9, 8_746.08, 1_466.40),
+        # 990.05 / 9 - 110 = 0.005555..., a penny in each of nine periods.
+        (990.05, 9, 8_745.99, 1_466.40),
+    ],
+)
+def test_each_period_is_rounded_to_the_penny(grant, periods, award, child_payment):
+    """UC Regs 2013 reg. 6(1): half a penny or more counts as a penny."""
+    simulation = lone_parent(grant, periods)
+    got = simulation.calculate("universal_credit", 2026)[0]
+    assert got == pytest.approx(award, abs=0.002)
+    paid = simulation.calculate("scottish_child_payment", 2026).sum()
+    assert paid == pytest.approx(child_payment, abs=0.01)
+
+
+def test_a_supplied_payment_without_student_income_keeps_the_pensioner_scheme():
+    """A Merton couple of 70 and 60 with an entered Universal Credit payment
+    that the model finds no award for. The whole bill, as on main."""
+    simulation = Simulation(
+        situation={
+            "people": {
+                "older": {
+                    "age": {2026: 70},
+                    "state_pension": {2026: 11_000},
+                    "employment_income": {2026: 6_000},
+                },
+                "younger": {"age": {2026: 60}},
+            },
+            "benunits": {
+                "couple": {
+                    "members": ["older", "younger"],
+                    "is_married": {2026: True},
+                    "would_claim_uc": {2026: True},
+                    "claims_all_entitled_benefits": {2026: True},
+                    "uc_housing_costs_element": {2026: 6_000},
+                    "universal_credit": {2026: 1_200},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["older", "younger"],
+                    "country": {2026: "ENGLAND"},
+                    "region": {2026: "LONDON"},
+                    "local_authority": {2026: "MERTON"},
+                    "council_tax": {2026: 1_800},
+                    "savings": {2026: 0},
+                }
+            },
+        }
+    )
+    assert simulation.calculate("council_tax_reduction_pensioner", 2026)[0]
+    got = simulation.calculate("council_tax_reduction", 2026).sum()
+    assert got == pytest.approx(1_800, abs=0.01)

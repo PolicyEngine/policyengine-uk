@@ -353,8 +353,10 @@
 - name: Student income that equals the award leaves none, to the penny
   # Pay £25,010, less £2,488 income tax and £995.20 National Insurance:
   # £21,526.80. Award before student income: £12,393.36 - 55% x (£21,526.80 -
-  # £8,520) = £5,239.62. Over 12 periods a loan of £6,559.62 counts for
-  # £6,559.62 - £1,320 = £5,239.62. A penny less leaves a penny of award.
+  # £8,520) = £5,239.62. Each month: 1,032.78 - 596.145, which rounds to
+  # 596.15 (reg. 6(1)) = £436.63. A loan of £6,559.62 counts for £546.635 -
+  # £110 = £436.635, which rounds to £436.64, and one of £6,559.61 for £436.63.
+  # Both end the award. One of £6,559.49 counts for £436.62 and leaves a penny.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -362,7 +364,7 @@
       student0:
         age: 35
         employment_income: 25_010
-        student_loan_counted_for_benefits: 6_559.61
+        student_loan_counted_for_benefits: 6_559.49
         uc_student_income_assessment_periods: 12
       younger0:
         age: 5
@@ -380,7 +382,7 @@
       student2:
         age: 35
         employment_income: 25_010
-        student_loan_counted_for_benefits: 6_559.63
+        student_loan_counted_for_benefits: 6_559.61
         uc_student_income_assessment_periods: 12
       younger2:
         age: 5
