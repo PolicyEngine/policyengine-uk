@@ -28,11 +28,9 @@ from policyengine_uk import Simulation
 KNOWN_FAILURES = {
     "adjusted net income, Tax-Free Childcare": {"exact", "above"},
     "adjusted net income, 30 hours": {"exact", "above"},
-    "gross income, Childcare Offer for Wales": {"exact", "above"},
     "minimum income, Tax-Free Childcare": {"exact"},
     "minimum income, Tax-Free Childcare, 2019": {"exact", "exact, undivided"},
     "minimum income, 30 hours": {"exact"},
-    "minimum earnings, Childcare Offer for Wales": {"exact"},
     "benefit cap earnings exemption": {"exact"},
     "Working Tax Credit, 24 joint hours": {"exact"},
     "Working Tax Credit, 30 joint hours": {"exact"},
