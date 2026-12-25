@@ -1,0 +1,28 @@
+description: Claimants and partners under the qualifying age for State Pension Credit qualify for the legacy disability premium by receiving any of these benefits, or by being blind. Three others on the government's list are left out. The model has no variable for constant attendance allowance or the war pensioners' mobility supplement, and its Working Tax Credit disability element already needs the generic disability input, which gives the premium by itself.
+metadata:
+  economy: false
+  label: Legacy benefit disability premium qualifying benefits
+  period: year
+  unit: list
+  propagate_metadata_to_children: true
+  reference:
+    - title: Disability premiums (GOV.UK), eligibility
+      href: https://www.gov.uk/disability-premiums/eligibility
+    - title: The Housing Benefit Regulations 2006 Sch. 3 para. 13
+      href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/paragraph/13
+values:
+  # Personal independence payment and armed forces independence payment began
+  # in April 2013 and the Scottish payments in 2021 and 2022. The model pays
+  # none of them earlier, so one list serves every year.
+  2006-03-06:
+    - dla
+    - pip
+    - child_disability_payment
+    - adult_disability_payment
+    - armed_forces_independence_payment
+    - attendance_allowance
+    - sda
+    # A person whose Severe Disablement Allowance other benefits reduce to nil
+    # is treated as receiving it (S.I. 2006/213 Sch. 3 para. 7(1)(a)).
+    - sda_reported
+    - incapacity_benefit

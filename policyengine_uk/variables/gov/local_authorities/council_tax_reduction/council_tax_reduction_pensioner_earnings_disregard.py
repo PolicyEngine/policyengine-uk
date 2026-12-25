@@ -133,7 +133,11 @@ class council_tax_reduction_pensioner_earnings_disregard(Variable):
             head_applies_alone,
             head_meets_conditions,
             meets_additional_earnings_disregard_conditions(
-                benunit, period, parameters, family_with_child
+                benunit,
+                period,
+                parameters,
+                family_with_child,
+                disabled=person("is_disabled_for_benefits", period),
             ),
         )
         additional = where(

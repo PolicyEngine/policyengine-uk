@@ -11,6 +11,12 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_scotland_scheme,
+)
+from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
+    meets_legacy_disability_premium_condition,
+)
 
 
 def working_age_applicant_or_partner(person, period):
@@ -113,10 +119,35 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
         & ~person("is_cared_for_by_carer_benefit_recipient", period)
     ) & (others_counted == 0)
     head_disabled = head_has(
-        person("is_disabled_for_benefits", period)
-        | (person("adult_disability_payment", period) > 0)
-        | (person("child_disability_payment", period) > 0)
+        meets_legacy_disability_premium_condition(
+            person, period, parameters, applicant=head
+        )
     )
+    # Scotland: limited capability for work of anyone the family's Universal
+    # Credit award is made to ends a premium that rests on a listed benefit,
+    # whichever of a couple applies (SSI 2021/249 Sch 1 para 12(8)(b)).
+    scotland = parameters(period).gov.local_authorities.scotland.council_tax_reduction
+    if scotland.working_age.disability_premium_bars_partner_limited_capability:
+        applicant = working_age_applicant_or_partner(person, period)
+
+        has_award = applicant & person("is_uc_single_or_joint_claimant", period)
+        has_award = has_award & benunit.project(
+            benunit("council_tax_reduction_universal_credit_award", period)
+        )
+
+        def qualifies(bars_alone):
+            return benunit.any(
+                applicant
+                & meets_legacy_disability_premium_condition(
+                    person, period, parameters, applicant, bars_alone
+                )
+            )
+
+        disability = disability & ~(
+            is_scotland_scheme(benunit.household("country", period))
+            & qualifies(False)
+            & ~qualifies(has_award)
+        )
     return (
         where(head_applies_alone, head_disabled, disability),
         where(

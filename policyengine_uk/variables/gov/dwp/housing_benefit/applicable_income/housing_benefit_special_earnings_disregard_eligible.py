@@ -81,9 +81,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # Carers can reduce that premium to nil and leave the shared one. The
         # shared premium still counts here, as it did before: such a couple
         # receive a qualifying benefit, which usually gives the disability
-        # premium (para. 13(1)(a)). The model doesn't work that premium out
-        # from PIP alone, and para. 13(9) rules it out where the claimant has
-        # limited capability for work.
+        # premium (para. 13(1)(a)). Para. 13(9) rules it out where the claimant
+        # has limited capability for work, which this doesn't test.
         person = benunit.members
         qualifying_receipt = (
             add(
