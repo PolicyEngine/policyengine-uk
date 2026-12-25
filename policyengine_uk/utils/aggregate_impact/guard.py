@@ -258,6 +258,17 @@ def _guard_snapshot(sim, snapshot, variables):
     return _InputSnapshot(snapshot, owner=sim, origins=origins)
 
 
+def _is_neutralized(sim, variable) -> bool:
+    """Whether ``variable`` reads as its default, whatever ``sim`` stores.
+
+    Core stores no input for a neutralized variable. The values stored before a
+    reform neutralized it stay, with their records, and count again if the
+    variable is restored. So the guard neither writes nor restores one.
+    """
+    definition = sim.tax_benefit_system.variables.get(variable)
+    return getattr(definition, "is_neutralized", False)
+
+
 def _set_guard_value(sim, variable, period, value, touched=None):
     """A synthetic value is not a new user declaration of a legacy input."""
     from policyengine_uk.utils.supplied_inputs import (
@@ -265,6 +276,8 @@ def _set_guard_value(sim, variable, period, value, touched=None):
         set_model_value,
     )
 
+    if _is_neutralized(sim, variable):
+        return
     if touched is not None:
         touched.add(variable)
     if variable in SUPPLIED_INPUT_VARIABLES:
@@ -282,11 +295,7 @@ def _restore(sim, variable, snapshot):
         set_model_value,
     )
 
-    definition = sim.tax_benefit_system.variables.get(variable)
-    if getattr(definition, "is_neutralized", False):
-        # Core stores no input for a neutralized variable, so the synthetic value
-        # was never stored. What the holder has are the original values, which
-        # count again if the variable is restored. Leave them and their records.
+    if _is_neutralized(sim, variable):
         return
     origins = getattr(snapshot, "origins", {})
     if variable not in SUPPLIED_INPUT_VARIABLES and variable not in origins:
