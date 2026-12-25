@@ -1,18 +1,55 @@
 """Hand calculations for the employee NI deduction in the carer earnings test."""
 
 import pytest
+from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
 
 
-def carer(year, country="ENGLAND", **inputs):
+def carer(year, country="ENGLAND", reform=None, **inputs):
     person = {"age": 45, "care_hours": 40, **inputs}
     return Simulation(
+        reform=reform,
         situation={
             "people": {"carer": {k: {year: v} for k, v in person.items()}},
             "benunits": {"family": {"members": ["carer"]}},
             "households": {"home": {"members": ["carer"], "country": {year: country}}},
-        }
+        },
+    )
+
+
+class NoEmployeeNI(Reform):
+    def apply(self):
+        self.neutralize_variable("ni_class_1_employee")
+
+
+SCALE = "gov.hmrc.national_insurance.class_1.employee_scale"
+
+
+@pytest.mark.parametrize(
+    "reform,paid,deduction",
+    [
+        (None, 594.40, 12 * 49.49),
+        ({SCALE + "[1].rate": {"2025": 0.20}}, 1486.01, 1486.01),
+        (NoEmployeeNI, 0, 0),
+        ({SCALE + "[1].threshold": {"2025": 250}}, 560, 560),
+    ],
+)
+def test_employee_ni_reform(reform, paid, deduction):
+    # £20,000 less 52 × £241.73 (or £250) for liability. Without reform
+    # the deduction uses (£20,000 / 12 - £1,048) × 8% per month.
+    sim = carer(
+        "2025",
+        reform=reform,
+        employment_income=20000,
+        employee_pension_contributions=4000,
+    )
+    assert sim.calculate("ni_class_1_employee", 2025)[0] == pytest.approx(
+        paid, abs=0.005
+    )
+    # PAYE on £16,000, then half the employee pension.
+    assert sim.calculate("carers_allowance_earnings", 2025)[0] == pytest.approx(
+        20000 - 686 - 2000 - deduction, abs=0.005
     )
 
 

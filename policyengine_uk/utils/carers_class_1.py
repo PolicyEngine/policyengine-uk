@@ -5,7 +5,26 @@ from policyengine_core.model_api import MONTH, MONTHS_IN_YEAR
 
 from policyengine_uk.utils.capital_valuation import exact_amount
 from policyengine_uk.utils.employee_ni import employee_additional_rate, model_payday
-from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    redefines,
+    replaces_definition,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee import (
+    ni_class_1_employee,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee_primary import (
+    ni_class_1_employee_primary,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_employee_additional import (
+    ni_class_1_employee_additional,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_primary_liable import (
+    ni_class_1_primary_liable,
+)
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_income import (
+    ni_class_1_income,
+)
 
 
 def _payroll_round(amount):
@@ -22,8 +41,41 @@ def _entered(person, month, name):
     return None
 
 
+def _uses_model_ni(person, period, parameters):
+    # Compare like fiscal months. The raw baseline still has calendar dates.
+    from policyengine_uk.tax_benefit_system import processed_parameters
+
+    baseline = processed_parameters()
+    if replaces_definition(person, ni_class_1_income, period):
+        return False
+    for month in period.get_subperiods(MONTH):
+        current = parameters(month).gov.hmrc.national_insurance.class_1.employee_scale
+        original = baseline(month).gov.hmrc.national_insurance.class_1.employee_scale
+        if (
+            current.components[1] != original.components[1]
+            or current.components[2].threshold != original.components[2].threshold
+        ):
+            return False
+        # Handle entered amounts separately so a single supplied band
+        # still leaves the other band to be estimated.
+        if replaces_definition(person, ni_class_1_primary_liable, month):
+            return False
+        if any(
+            redefines(person, variable, month)
+            for variable in (
+                ni_class_1_employee,
+                ni_class_1_employee_primary,
+                ni_class_1_employee_additional,
+            )
+        ):
+            return False
+    return True
+
+
 def carers_class_1(person, period, parameters):
     """Rebuild the model's payroll bands before float32 storage loses ties."""
+    if not _uses_model_ni(person, period, parameters):
+        return exact_amount(person("ni_class_1_employee", period))
     income = exact_amount(person("ni_class_1_income", period))
     class_1 = parameters(period).gov.hmrc.national_insurance.class_1
     pay = income / MONTHS_IN_YEAR
