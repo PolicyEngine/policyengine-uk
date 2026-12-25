@@ -62,3 +62,29 @@ def test_pension_credit_counts_the_increase_once():
     assert sim.calculate("pension_credit_entitlement", 2026)[0] == pytest.approx(
         (238 - 151.50) * 52
     )
+
+
+def test_weeks_carry_forward_without_later_inputs():
+    sim = pensioner(241.30, 52)
+    for year in (2027, 2028):
+        assert sim.calculate("state_pension_weeks_deferred", year)[0] == 52
+        assert sim.calculate("state_pension", year)[0] == pytest.approx(
+            12_547.60 + 13.94 * 52, abs=0.005
+        )
+
+
+@pytest.mark.parametrize("reset", [False, True])
+def test_later_report_including_deferral_needs_explicit_zero(reset):
+    sim = pensioner(241.30, 52)
+    sim.set_input("state_pension_reported", 2027, [13_670.65])
+    if reset:
+        sim.set_input("state_pension_weeks_deferred", 2027, [0])
+
+    # Without a reset, £262.90 × 52 / 900 rounds to another £15.19 a week.
+    extra = 0 if reset else 15.19 * 52
+    assert sim.calculate("state_pension_deferral_increase", 2027)[0] == pytest.approx(
+        extra, abs=0.005
+    )
+    assert sim.calculate("state_pension", 2027)[0] == pytest.approx(
+        13_670.65 + extra, abs=0.005
+    )

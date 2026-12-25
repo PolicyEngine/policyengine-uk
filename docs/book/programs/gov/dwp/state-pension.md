@@ -93,10 +93,15 @@ calculations. Assessed Category D cases remain outside this calculation.
 
 The result is a full year's award at claim. Later increases follow prices
 under [section 150](https://www.legislation.gov.uk/ukpga/1992/5/section/150).
-The model has no claim date or separate history of awards. Weeks apply only
-in the input year. Repeating them recalculates on that year's pension, which
-can reflect triple-lock rises. For a later year, supply the total including
-the price-uprated increase and leave weeks at zero.
+The model has no claim date or separate history of awards. **Weeks carry
+forward until you enter 0 for a later year.** The model recalculates the
+increase on each year’s pension, which can reflect triple-lock rises.
+
+For example, enter 52 weeks and £12,547.60 for 2026. With no new inputs in
+2027, the model again adds £724.88. If you report a 2027 total of £13,670.65
+that already includes the price-uprated increase, explicitly enter 0 for
+`state_pension_weeks_deferred` in 2027. Otherwise the model adds £789.88
+and pays £14,460.53 instead of £13,670.65.
 
 ## Assessed Category D awards (from 2026–27)
 

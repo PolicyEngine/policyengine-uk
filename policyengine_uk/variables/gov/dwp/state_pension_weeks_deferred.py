@@ -13,6 +13,9 @@ class state_pension_weeks_deferred(Variable):
         "Credit or Carer's Allowance. With positive weeks enter the State "
         "Pension without the increase in state_pension_reported. Leave at "
         "zero for survey receipts or totals already including the increase. "
+        "Weeks carry forward until you enter 0 for a later year. After 52 "
+        "weeks in 2026, enter 0 weeks for a 2027 total of £13,670.65 that "
+        "includes the increase. Omitting weeks gives £14,460.53. "
         "A direct state_pension input overrides the calculated total."
     )
     reference = (
