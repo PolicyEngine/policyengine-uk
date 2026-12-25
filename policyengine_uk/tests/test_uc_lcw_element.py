@@ -99,6 +99,25 @@ def test_the_award_by_hand():
     assert award == pytest.approx(5_327.16, abs=0.01)
 
 
+def test_waiting_for_the_higher_element_does_not_bring_the_lower_one():
+    """Reg. 28(1): neither element is included until the waiting period ends.
+    Entered as a higher element of nil. Monthly amounts for 2015-16:
+
+    - one person, waiting: 317.82;
+    - a couple, one waiting and one well: 498.89;
+    - a couple, one waiting and one with the lower element: 498.89 + 126.11;
+    - a couple, one waiting and one with a lower element and the carer
+      element, which replaces it: 498.89 + 150.39.
+    """
+    families = [["lcwra"], ["lcwra", "well"], ["lcwra", "lcw"], ["lcw carer", "lcwra"]]
+    simulation = simulate(families, 2015)
+    nil = np.zeros(2 * len(families))
+    simulation.set_input("uc_LCWRA_element", 2015, nil)
+    maximum = simulation.calculate("uc_maximum_amount", 2015)[::2]
+    monthly = [317.82, 498.89, 625.00, 649.28]
+    np.testing.assert_allclose(maximum, 12 * np.array(monthly), atol=0.01)
+
+
 def test_a_child_with_limited_capability_brings_no_element():
     simulation = Simulation(
         situation={

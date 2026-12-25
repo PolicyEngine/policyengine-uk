@@ -17,7 +17,10 @@ class uc_LCW_element(Variable):
         "2017/204 Schedule 2). An award has one health element, the higher "
         "one if either joint claimant qualifies for it (regulation 27(4)). A "
         "claimant who gets the carer element doesn't get this one too "
-        "(regulation 29(4)(b))."
+        "(regulation 29(4)(b)). The model leaves out the three months a new "
+        "claimant waits for either element (regulation 28): for those, enter "
+        "nil for this element or for uc_LCWRA_element. A claimant who waits "
+        "for the higher element doesn't get the lower one instead."
     )
     definition_period = YEAR
     unit = GBP
@@ -40,6 +43,9 @@ class uc_LCW_element(Variable):
         qualifies = (
             claimant
             & person("uc_limited_capability_for_work", period)
+            # Regulation 27(1) gives this person the higher element, never the
+            # lower one, also while they wait for it (regulation 28).
+            & ~person("uc_limited_capability_for_WRA", period)
             & ~person("uc_carer_element_included_for_claimant", period)
         )
         higher_element = benunit("uc_LCWRA_element", period) > 0
