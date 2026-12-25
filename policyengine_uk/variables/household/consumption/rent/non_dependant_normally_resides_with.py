@@ -5,7 +5,6 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
 )
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
     liable_for_rent_or_site,
-    owner_lodges_with_householder,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
@@ -13,6 +12,7 @@ from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_ho
 from policyengine_uk.variables.household.income._householder_rent import (
     direct_rent_weights,
     hb_tenant_other_than_householder,
+    owner_lodges_with_householder,
     site_payment_pence,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (

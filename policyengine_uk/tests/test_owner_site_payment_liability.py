@@ -580,6 +580,48 @@ def test_an_owners_landlord_is_not_their_non_dependant(landlord, declared, site)
         assert sum(awards.values()) == awards[1]
 
 
+@pytest.mark.parametrize(
+    "terms",
+    [
+        {"householder_rent_agreement_type": "NON_COMMERCIAL"},
+        {"householder_relationship": "CLOSE_RELATIVE"},
+    ],
+)
+def test_lodging_that_is_not_commercial_leaves_the_deduction(terms):
+    # Support covers the £5,200 for the site alone, and the head is the owner's
+    # non-dependant: 96.55 x 12 and 20.40 x 52. main gives nothing.
+    head = dict(would_claim_uc=False, would_claim_pc=False, benunit_rent=0)
+    owner = dict(
+        would_claim_pc=False,
+        has_qualifying_site_or_mooring_liability=True,
+        qualifying_site_or_mooring_provider_is_social=True,
+        benunit_rent=6_700,
+    )
+    for age, expected in ((42, 4_041.40), (72, 4_139.20)):
+        homes = [
+            dict(
+                place=place,
+                tenure="OWNED_OUTRIGHT",
+                rent=5_200,
+                head=0,
+                families=[
+                    (0, {"ages": [42], "facts": head}),
+                    (
+                        1,
+                        {
+                            "ages": [age],
+                            "facts": owner,
+                            "people": [{"rent_paid_as_lodger": 1_500, **terms}],
+                        },
+                    ),
+                ],
+            )
+            for place in NATIONS
+        ]
+        for awards in support(homes):
+            assert awards == pytest.approx({0: 0, 1: expected}, abs=0.01)
+
+
 def test_an_owner_who_does_not_lodge_bears_the_whole_deduction():
     # Two owners of 72 owe £2,600 each. The second also lodges with the head,
     # who owes nothing and is the first owner's non-dependant only: £2,600 -

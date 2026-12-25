@@ -1,6 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
     liable_for_rent_or_site,
+)
+from policyengine_uk.variables.household.income._householder_rent import (
     owner_lodges_with_householder,
 )
 

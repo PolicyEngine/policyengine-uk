@@ -3,6 +3,7 @@ from policyengine_uk.utils.single_precision import exact_pence
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
     has_owner_site_payment,
     liable_for_rent_or_site,
+    owes_site_payment,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
@@ -165,6 +166,20 @@ def hb_commercial_payer(person, period):
     return ctr_commercial_payer(person, period) & ~householder_is_childs_parent(
         person, period
     )
+
+
+def owner_lodges_with_householder(benunit, period):
+    """Families that owe a site or mooring payment and also pay the householder
+    as boarders or lodgers on a commercial basis. The person they pay, and that
+    person's household, are not their non-dependants (HB reg 3(2)(e)(ii)-(iii),
+    UC Sch 4 para 9(2)(e)), so, like any lodger, they bear no deduction. Rent
+    owed to a close relative or on other terms is no liability under HB reg 9
+    or UC Sch 2 para 5, so it leaves nobody out."""
+    owes = owes_site_payment(benunit, period)
+    if not owes.any():
+        return owes
+    pays = benunit.any(hb_commercial_payer(benunit.members, period))
+    return owes & pays & ~benunit("benunit_contains_household_head", period)
 
 
 def joint_tenant_outside_hb_family(person, period):
