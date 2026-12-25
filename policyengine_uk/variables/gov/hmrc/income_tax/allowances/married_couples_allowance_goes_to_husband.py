@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entries_for_one_year import (
+    calculate_without_carrying_over,
+)
 
 
 class married_couples_allowance_goes_to_husband(Variable):
@@ -16,10 +19,12 @@ class married_couples_allowance_goes_to_husband(Variable):
         "civil partnership, also one between a man and a woman (the only "
         "exception is a marriage from before that date converted into a civil "
         "partnership, s. 45(2A)). It has no effect unless exactly one of the "
-        "couple is a man."
+        "couple is a man. An entry counts only for its own tax year, like the "
+        "claim: enter it for each year of a claim."
     )
     definition_period = YEAR
     default_value = True
+    calculate_output = calculate_without_carrying_over
     reference = (
         "https://www.legislation.gov.uk/ukpga/2007/3/section/44",
         "https://www.legislation.gov.uk/ukpga/2007/3/section/45",
