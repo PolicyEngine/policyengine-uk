@@ -30,7 +30,7 @@ class domestic_rates_less_reliefs(Variable):
     )
 
     def formula(household, period, parameters):
-        bill = household("domestic_rates", period)
+        bill = max_(household("domestic_rates", period), 0)
         rate_relief = add(
             household, period, ["universal_credit_rate_relief_above_report"]
         )
@@ -40,8 +40,7 @@ class domestic_rates_less_reliefs(Variable):
             + household("housing_benefit_rate_rebate", period)
             + household("lone_pensioner_allowance", period)
         )
-        # Reliefs and reported support together never exceed the bill. A bill
-        # of nothing or less stays as supplied.
+        # Reliefs and reported support together never exceed the bill.
         # Keep the pre-abolition bill available under the switch.
         reported = household("council_tax_reduction", period) + add(
             household, period, ["domestic_rates_support_removed"]

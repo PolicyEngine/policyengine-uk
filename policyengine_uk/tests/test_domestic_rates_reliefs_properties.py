@@ -74,7 +74,7 @@ CASES = [
     (dict(families=[[40]], adapted=True), 900),
     (dict(families=[[75]], adapted=True), 720),
     (dict(families=[[75]], bill=0), 0),
-    (dict(families=[[75]], bill=-100, adapted=True), -100),
+    (dict(families=[[75]], bill=-100, adapted=True), 0),
     *[
         (dict(families=[[75]], region=region, bill=1_200, adapted=True), 1_200)
         for region in ("LONDON", "WALES", "SCOTLAND")
