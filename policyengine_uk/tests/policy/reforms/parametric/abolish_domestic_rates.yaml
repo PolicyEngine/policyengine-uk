@@ -27,7 +27,7 @@
 #
 # The last two hold a 75-year-old living alone who earns 30,000 and has a bill
 # of 1,200. Lone Pensioner Allowance takes off 20%, so 960 is left, and the
-# switch is worth 960 and not 1,200. National Insurance stops at State Pension
+# switch is worth 960 and not 1,200. Employee Class 1 contributions stop at State Pension
 # age, so before rates the household pays only Income Tax, 3,486:
 #   household tax        3,486 + 960  =  4,446, then  3,486
 #   net income          30,000 - 4,446 = 25,554, then 26,514
@@ -320,6 +320,7 @@
   output:
     domestic_rates_less_reliefs: 960
     household_tax: 4_446
+    gov_tax: 8_196  # Includes employer Class 1 of 3,750.
     pre_budget_change_household_tax: 4_446
     household_net_income: 25_554
     hbai_household_net_income: 25_554
@@ -346,6 +347,7 @@
   output:
     domestic_rates_less_reliefs: 960
     household_tax: 3_486
+    gov_tax: 7_236  # Employer Class 1 continues.
     pre_budget_change_household_tax: 3_486
     household_net_income: 26_514
     hbai_household_net_income: 26_514
