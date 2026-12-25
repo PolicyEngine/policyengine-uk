@@ -1132,3 +1132,176 @@ def test_one_partner_has_the_award_for_the_year_at_any_taper_rate(
         for name in ("carers_allowance_pre_overlap", "is_entitled_to_carer_benefit"):
             award = sim.calculate(name, START_YEAR).reshape(-1, 2)
             assert ((award > 0).sum(axis=1) <= 1).all()
+
+
+def test_trading_profit_uses_days_before_the_taper():
+    # 2031-32 includes leap day. £10,980 x 7 / 366 = £210 a week,
+    # £10 over a fixed £200 limit, with no tax or NI.
+    situation = carer(0, FULL_YEAR, "WALES")
+    person = situation["people"]["carer"]
+    del person["carers_allowance_earnings"]
+    person["self_employment_income"] = {FULL_YEAR: 10_980}
+    reform = {"gov.dwp.carers_allowance.earnings_limit": {"2031": 200}}
+    sim = Simulation(situation=situation, reform=reform)
+    _, rate = ca_parameters(FULL_YEAR)
+    award = sim.calculate("carers_allowance_pre_couple_limit", FULL_YEAR)[0]
+    assert award == pytest.approx((rate - 10) * 52, abs=0.01)
+
+
+def test_annual_earnings_reforms_override_trading_profit():
+    from policyengine_core.reforms import Reform
+
+    class Neutralize(Reform):
+        def apply(self):
+            self.neutralize_variable("carers_allowance_earnings")
+
+    situation = carer(0, 2024, "NORTH_WEST")
+    person = situation["people"]["carer"]
+    del person["carers_allowance_earnings"]
+    person["self_employment_income"] = {2024: 9000}
+    replacement = replaced("carers_allowance_earnings", [7852.52])
+    for reform, expected in [(Neutralize, 0), (replacement, 0.01)]:
+        sim = Simulation(situation=situation, reform=reform)
+        excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
+        assert excess[0] == pytest.approx(expected)
+
+
+def test_a_supplied_annual_amount_keeps_52_weeks_in_a_branch():
+    # £7,852.52 / 52 is £151.01, a penny over. As profit it is £150.59.
+    situation = carer(0, 2024, "NORTH_WEST")
+    person = situation["people"]["carer"]
+    person["carers_allowance_earnings"] = {2024: 7852.52}
+    person["self_employment_income"] = {2024: 7852.52}
+    sim = Simulation(situation=situation)
+    for simulation in (sim, sim.get_branch("branch")):
+        excess = simulation.calculate(
+            "carers_allowance_weekly_earnings_above_limit", 2024
+        )
+        assert excess[0] == pytest.approx(0.01)
+
+
+# A trader aged 45 with £9,000 of profit and £500 of pay is over the 2024-25
+# limit of £151 a week. A reform can keep the model's formula for their annual
+# earnings and still change the amount, so the weekly test follows any change
+# to how the annual amount is worked out, and spreads it over 52 weeks.
+
+
+def trader(profit=9_000, pay=500):
+    situation = carer(0, 2024, "NORTH_WEST")
+    person = situation["people"]["carer"]
+    del person["carers_allowance_earnings"]
+    person["gender"] = {2024: "MALE"}
+    person["self_employment_income"] = {2024: profit}
+    person["employment_income"] = {2024: pay}
+    return situation
+
+
+def annual_earnings_reform(change):
+    from policyengine_core.model_api import YEAR, Variable
+    from policyengine_core.reforms import Reform
+
+    from policyengine_uk.entities import Person
+
+    name = "carers_allowance_earnings"
+    if change == "model formula for women only":
+        return updated([name], {"defined_for": "is_female"})
+    if change == "model formula less an amount":
+        return reformed(name, lambda annual: annual - 1_647.48)
+    if change == "formula from 2024 only":
+        dated = {
+            "formula_2024": lambda person, period, parameters: person("age", period)
+        }
+        return updated([name], dated)
+    if change == "no formula":
+        attributes = {}
+    elif change == "another default":
+        attributes = {"default_value": 7_852.52}
+    else:
+        attributes = {"adds": ["employment_income"]}
+    attributes |= {"value_type": float, "entity": Person, "definition_period": YEAR}
+    replacement = type(name, (Variable,), attributes | {"label": "earnings"})
+
+    class Replace(Reform):
+        def apply(self):
+            self.replace_variable(replacement)
+
+    return Replace
+
+
+@pytest.mark.parametrize(
+    "change, annual, excess",
+    [
+        ("model formula for women only", 0, 0),
+        ("model formula less an amount", 7_852.52, 0.01),
+        ("formula from 2024 only", 45, 0),
+        ("no formula", 0, 0),
+        ("another default", 7_852.52, 0.01),
+        ("a sum of pay", 500, 0),
+    ],
+)
+def test_the_weekly_test_follows_a_reform_of_the_annual_earnings(
+    change, annual, excess
+):
+    sim = Simulation(situation=trader(), reform=annual_earnings_reform(change))
+    name = "carers_allowance_weekly_earnings_above_limit"
+    # The weekly amount first, so that nothing calculated earlier decides it.
+    assert sim.calculate(name, 2024)[0] == pytest.approx(excess, abs=1e-4)
+    assert sim.calculate("carers_allowance_earnings", 2024)[0] == pytest.approx(annual)
+    award = 0 if excess else 52 * 81.90
+    assert sim.calculate("carers_allowance", 2024)[0] == pytest.approx(award)
+
+
+def test_a_reform_masking_annual_earnings_reaches_each_household():
+    # Only the woman has annual earnings, all of them spread over 52 weeks.
+    situation = trader(7_852.52, 0)
+    woman = situation["people"]["carer"] | {"gender": {2024: "FEMALE"}}
+    situation["people"]["woman"] = woman
+    situation["benunits"]["other"] = {"members": ["woman"]}
+    region = {"region": {2024: "WALES"}}
+    situation["households"]["other"] = {"members": ["woman"]} | region
+    reform = annual_earnings_reform("model formula for women only")
+    sim = Simulation(situation=situation, reform=reform)
+    excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
+    assert excess == pytest.approx([0, 0.01], abs=1e-4)
+
+
+def test_a_reform_of_the_label_keeps_profit_on_the_days_of_the_year():
+    reform = updated(["carers_allowance_earnings"], {"label": "relabelled"})
+    sim = Simulation(situation=trader(7_852.52, 0), reform=reform)
+    excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
+    assert excess[0] == 0
+
+
+def test_a_scenarios_own_annual_amount_keeps_52_weeks():
+    from policyengine_uk.utils.supplied_inputs import set_model_value
+
+    sim = Simulation(situation=trader(7_852.52, 0))
+    set_model_value(sim, "carers_allowance_earnings", 2024, np.array([7_852.52]))
+    excess = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
+    assert excess[0] == pytest.approx(0.01, abs=1e-4)
+
+
+@pytest.mark.parametrize(
+    "path, value, profit, excess",
+    [
+        # No allowance: (£9,842.61 - 20%) x 7 / 365 is under £151.01, and a
+        # profit two pence higher is over it.
+        ("gov.hmrc.income_tax.allowances.personal_allowance.amount", 0, 9_842.61, 0),
+        ("gov.hmrc.income_tax.allowances.personal_allowance.amount", 0, 9_842.63, 0.01),
+        # No Class 4: (£14,000 - £1,430 x 20%) x 7 / 365 = £263.008...
+        (
+            "gov.hmrc.national_insurance.class_4.contribution_scale[1].rate",
+            0,
+            14_000,
+            112,
+        ),
+        # The limit itself: £7,874.10 x 7 / 365 = £151.0101...
+        ("gov.dwp.carers_allowance.earnings_limit", 151.01, 7_874.10, 0),
+    ],
+)
+def test_a_reform_of_the_earnings_rules_keeps_profit_on_the_days_of_the_year(
+    path, value, profit, excess
+):
+    sim = Simulation(situation=trader(profit, 0), reform={path: {"2024": value}})
+    result = sim.calculate("carers_allowance_weekly_earnings_above_limit", 2024)
+    assert result[0] == pytest.approx(excess, abs=1e-4)

@@ -78,7 +78,7 @@
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance: 86.45 * 52
 
-- name: Case 6, trading profit of £14,000 is £262.08 a week net, over the limit.
+- name: Case 6, trading profit of £14,000 is £261.36 a week net, over the limit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -171,7 +171,7 @@
     country: ENGLAND
   output:
     # 15,000 - 20% x 2,430 (486) - 6% x 2,430 (145.80) - 7,700 / 2 (3,850)
-    # = 10,518.20, or £202.27 a week. Capital allowances are not deducted
+    # = 10,518.20, or £201.71 a week. Capital allowances are not deducted
     # (reg. 13(6)(a)), though they cut the actual Class 4 to nil.
     carers_allowance_earnings: 10_518.20
     is_gainfully_employed_for_carers_allowance: false
@@ -215,7 +215,7 @@
   output:
     # No tax or Class 1 on £10,000 of pay; no notional tax or Class 4 on
     # £5,000 of profit under the full £12,570 (reg. 14(1)). £15,000 is
-    # £288.46 a week.
+    # £288.19 a week.
     carers_allowance_earnings: 15_000
     is_gainfully_employed_for_carers_allowance: true
     carers_allowance: 0
@@ -231,9 +231,9 @@
     care_hours: 40
     country: ENGLAND
   output:
-    # 6,000 + 8,000 - 6,600 / 2 = 10,700, or £205.76 a week: over the limit.
+    # 6,000 + 8,000 - 6,600 / 2 = 10,700, or £205.52 a week: over the limit.
     # Sharing one allowance would deduct 20% x (8,000 - 6,570) = 286 and
-    # give £200.27, under it.
+    # give £200.03, under it.
     carers_allowance_earnings: 10_700
     is_gainfully_employed_for_carers_allowance: true
     carers_allowance: 0
@@ -250,8 +250,8 @@
   output:
     # 2018-19: no tax or Class 4 under the £11,850 allowance and lower
     # profits limit; Class 2 at £2.95 for 52 weeks (reg. 14(2)(a)) = 153.40;
-    # half the pension 700. 7,000 - 153.40 - 700 = 6,146.60, £118.20 a week,
-    # under the £120 limit. Without Class 2 it would be £121.15, over it.
+    # half the pension 700. 7,000 - 153.40 - 700 = 6,146.60, £117.88 a week,
+    # under the £120 limit. Without Class 2 it would be £120.82, over it.
     carers_allowance_earnings: 6_146.60
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance: 64.60 * 52
@@ -268,7 +268,7 @@
     country: ENGLAND
   output:
     # SSCBA 1992 s. 11(7)(b): no Class 2 after the week of State Pension
-    # age. 7,000 - 700 = 6,300, or £121.15 a week, above the £120 limit.
+    # age. 7,000 - 700 = 6,300, or £120.82 a week, above the £120 limit.
     # State Pension already prevents a cash CA award, but the earnings
     # limit also removes underlying entitlement and the PC carer addition.
     ni_liable: false
@@ -293,8 +293,8 @@
   output:
     # Contributions Regulations 2001 reg. 91(a): over State Pension age
     # at the start of the tax year. 15,000 - 486 tax - 3,850 pension
-    # = 10,664, or £205.08 a week, above £204. Deducting Class 4 wrongly
-    # gives £202.27. Capital allowances still do not reduce reg. 14 profit.
+    # = 10,664, or £204.51 a week, above £204. Deducting Class 4 wrongly
+    # gives £201.71. Capital allowances still do not reduce reg. 14 profit.
     ni_class_4_liable: false
     carers_allowance_earnings: 10_664
     is_gainfully_employed_for_carers_allowance: true
@@ -416,7 +416,6 @@
     country: ENGLAND
   output:
     # 14,000.01 - 26% x (14,000.01 - 12,570) - 6,039.38 / 2 = 10,608.5174 a
-    # year, or £204.0099 a week, which counts as £204.00 (reg. 5). Rounding the
-    # year's earnings to the nearest penny would make it £204.01.
+    # year, or £203.45 a week after dropping the fraction of a penny.
     is_gainfully_employed_for_carers_allowance: false
     carers_allowance: 86.45 * 52
