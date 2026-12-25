@@ -9,6 +9,7 @@ difference from current law, and a reform of who is an apprentice does.
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.parameters import Parameter, ParameterNode
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
@@ -18,7 +19,10 @@ from policyengine_uk.scenarios.company_car_tax_rise_2030 import (
 )
 from policyengine_uk.utils.employer_ni import (
     CHARGE_VARIABLES,
+    CLASS_1_VARIABLES,
+    FIXED_COST_VARIABLES,
     SALARY_SACRIFICE_VARIABLES,
+    is_redefined,
 )
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
@@ -514,3 +518,553 @@ def test_the_lists_hold_every_variable_the_current_law_reads_use(variables, read
         used.add(node.name)
         waiting.extend(node.children)
     assert used == set(variables)
+
+
+# Someone of 40 on £40,000, with a £50,000 zero-emission car unless a test says
+# otherwise: current law's cost is £45,851.40 (see CASES).
+WORKER = {
+    "age": 40,
+    "employment_income_before_lsr": 40_000,
+    "is_apprentice": None,
+    "company_car_list_price": 50_000,
+    "company_car_co2_emissions": 0,
+    "company_car_fuel_type": "ELECTRIC",
+    "employer_pension_contributions": 0,
+    "pension_contributions_via_salary_sacrifice": 0,
+}
+CAR = "company_car_list_price"
+
+
+def abolishing(variable):
+    """A reform that takes a variable away with Core's gov.abolitions."""
+
+    class reform(Reform):
+        def apply(self):
+            gov = self.parameters.gov
+            if "abolitions" not in gov.children:
+                gov.add_child("abolitions", ParameterNode("gov.abolitions", data={}))
+            gov.abolitions.add_child(
+                variable,
+                Parameter(
+                    f"gov.abolitions.{variable}",
+                    data={"values": {"2015-01-01": False, "2030-01-01": True}},
+                ),
+            )
+
+    return reform
+
+
+def defining(name, function, kind=float):
+    """A reform that gives a person's variable the formula `function(person,
+    period)`."""
+
+    def formula(person, period, parameters):
+        return function(person, period)
+
+    attributes = dict(
+        entity=Person,
+        definition_period=YEAR,
+        value_type=kind,
+        label=name,
+        formula=formula,
+    )
+
+    class reform(Reform):
+        def apply(self):
+            self.update_variable(type(name, (Variable,), attributes))
+
+    return reform
+
+
+@pytest.mark.parametrize("reform", [without(CAR), abolishing(CAR)])
+@pytest.mark.parametrize("calculate_first", [False, True])
+@pytest.mark.parametrize("start", [None, 0, 20_000])
+def test_an_input_stored_before_a_reform_takes_it_away(start, calculate_first, reform):
+    # The employer saves the £675 on the car as it was just before the reform.
+    simulation = Simulation(situation=household(**{**WORKER, CAR: start}))
+    if calculate_first:
+        results(simulation)
+    simulation.set_input(CAR, 2030, [50_000])
+    assert simulation.calculate("ni_class_1a", 2030).item() == pytest.approx(675)
+    simulation.apply_reform(reform)
+    found = results(simulation)
+    assert found == results(Simulation(situation=household(**WORKER), reform=reform))
+    assert found["baseline_employer_cost"] == pytest.approx(45_851.40, abs=0.02)
+    assert found[CHANGE] == pytest.approx(675 / 1.15, abs=0.02)
+    assert found["employment_income"] == pytest.approx(40_522.96, abs=0.02)
+
+
+@pytest.mark.parametrize("reform", [without(CAR), abolishing(CAR)])
+def test_a_car_entered_under_the_2030_rise_before_a_reform_takes_it_away(reform):
+    # The rise costs the employer £75 while there is a car. When the car goes,
+    # the employer saves current law's £675.
+    simulation = Simulation(
+        situation=household(**{**WORKER, CAR: 0}), reform=COMPANY_CAR_TAX_RISE_2030
+    )
+    simulation.set_input(CAR, 2030, [50_000])
+    assert results(simulation)[CHANGE] == pytest.approx(-75 / 1.15, abs=0.02)
+    simulation.apply_reform(reform)
+    found = results(simulation)
+    assert found[CHANGE] == pytest.approx(675 / 1.15, abs=0.02)
+    assert found["employer_cost"] == pytest.approx(45_851.40, abs=0.02)
+
+
+@pytest.mark.parametrize("reform", [without(CAR), abolishing(CAR)])
+def test_an_input_deleted_before_a_reform_takes_it_away(reform):
+    simulation = Simulation(situation=household(**WORKER))
+    simulation.delete_arrays(CAR)
+    simulation.apply_reform(reform)
+    assert results(simulation)[CHANGE] == 0
+
+
+def test_an_input_set_after_a_reform_abolishes_it_is_stored():
+    # An abolished variable still stores inputs. A neutralized one does not, so
+    # current law keeps the last value entered before the reform.
+    simulation = Simulation(
+        situation=household(**{**WORKER, CAR: 0}), reform=abolishing(CAR)
+    )
+    simulation.set_input(CAR, 2030, [50_000])
+    assert results(simulation)[CHANGE] == pytest.approx(675 / 1.15, abs=0.02)
+
+    simulation = Simulation(situation=household(**WORKER), reform=without(CAR))
+    with pytest.warns(Warning, match="neutralized"):
+        simulation.set_input(CAR, 2030, [20_000])
+    assert results(simulation)[CHANGE] == pytest.approx(675 / 1.15, abs=0.02)
+
+
+def test_every_kind_of_input_survives_the_reform_that_takes_it_away():
+    # Current law reads what was entered last before the reform: an age, an
+    # Enum and a yes or no, and one carried from the year before.
+    person = {**WORKER, "age": 23, "company_car_fuel_type": "PETROL"}
+    late = {"company_car_co2_emissions": 120, "is_apprentice": True}
+    names = ("age", "company_car_fuel_type", *late)
+    whole = Simulation(situation=household(**person, year=2029))
+    simulation = Simulation(situation=household(**{**person, "age": 40}, year=2029))
+    results(simulation)
+    simulation.set_input("age", 2029, [23])
+    for each in (whole, simulation):
+        for name, value in late.items():
+            each.set_input(name, 2029, [value])
+    cost = results(whole)["employer_cost"]
+    for name in names:
+        simulation.apply_reform(without(name))
+        assert results(simulation)["baseline_employer_cost"] == pytest.approx(
+            cost, abs=0.02
+        )
+
+
+@pytest.mark.parametrize("early", [False, True])
+def test_a_scenario_that_takes_an_input_away_at_either_time(early):
+    # Before the household is read, Core ignores the input, and the baseline's
+    # stands.
+    scenario = Scenario(
+        simulation_modifier=lambda simulation: (
+            simulation.tax_benefit_system.neutralize_variable(CAR)
+        ),
+        applied_before_data_load=early,
+    )
+    simulation = Simulation(situation=household(**WORKER), scenario=scenario)
+    assert results(simulation)[CHANGE] == pytest.approx(675 / 1.15, abs=0.02)
+
+
+# Reforms that remove a charge, or define it anew: the change in pay, and the
+# charge afterwards. Pay is £39,936, Class 1 £5,240.40 and Class 1A £675, or
+# £750 after the 2030 car rise.
+CHARGES = {
+    "Class 1": (without("ni_class_1_employer"), 5_240.40, 675),
+    "Class 1, abolished": (abolishing("ni_class_1_employer"), 5_240.40, 675),
+    "Class 1, by a formula of nil": (
+        defining(
+            "ni_class_1_employer", lambda person, period: person("age", period) * 0
+        ),
+        5_240.40,
+        675,
+    ),
+    "Class 1, and the car rise": (
+        (without("ni_class_1_employer"), COMPANY_CAR_TAX_RISE_2030),
+        5_165.40,
+        750,
+    ),
+    "Class 1, by a formula of nil, and the car rise": (
+        (
+            defining(
+                "ni_class_1_employer", lambda person, period: person("age", period) * 0
+            ),
+            COMPANY_CAR_TAX_RISE_2030,
+        ),
+        5_165.40,
+        750,
+    ),
+    # The higher rate still applies to Class 1A.
+    "Class 1, and a rate rise": (
+        (without("ni_class_1_employer"), {EMPLOYER_RATE: {FROM_2030: 0.16}}),
+        5_195.40,
+        720,
+    ),
+    # Without earnings for Class 1, 15% x (0 - 5,000) is nothing.
+    "Class 1's earnings": (without("ni_class_1_income"), 5_240.40, 675),
+    "Class 1's earnings, and the car rise": (
+        (without("ni_class_1_income"), COMPANY_CAR_TAX_RISE_2030),
+        5_165.40,
+        750,
+    ),
+    "Class 1A": (without("ni_class_1a"), 586.96, 5_328.44),
+    "the car benefit": (without("company_car_benefit"), 586.96, 5_328.44),
+    "benefits in kind, and the car rise": (
+        (without("benefits_in_kind"), COMPANY_CAR_TAX_RISE_2030),
+        586.96,
+        5_328.44,
+    ),
+    "both": (
+        (without("ni_class_1_employer"), without("ni_class_1a")),
+        5_915.40,
+        0,
+    ),
+    "their total": (without("ni_employer"), 5_915.40, 0),
+    "their total, and the car rise": (
+        (without("ni_employer"), COMPANY_CAR_TAX_RISE_2030),
+        5_915.40,
+        0,
+    ),
+    "a charge of £1,000 instead of Class 1": (
+        defining(
+            "ni_class_1_employer",
+            lambda person, period: person("age", period) * 0 + 1_000,
+        ),
+        4_240.40,
+        1_675,
+    ),
+}
+
+
+@pytest.mark.parametrize("charge", ["ni_class_1_employer", "ni_employer"])
+def test_a_charge_that_the_baseline_lacks_too_is_not_removed(charge):
+    # The reform is compared with a baseline that has the same removal.
+    simulation = Simulation(situation=household(**WORKER), reform=without(charge))
+    simulation.baseline = Simulation(
+        situation=household(**WORKER), reform=without(charge)
+    )
+    assert results(simulation)[CHANGE] == 0
+
+
+@pytest.mark.parametrize("late", [False, True])
+@pytest.mark.parametrize("reform, change, charge", CHARGES.values(), ids=CHARGES)
+def test_a_reform_that_removes_or_replaces_a_charge(reform, change, charge, late):
+    if late:
+        # The car and the pay are entered after the build. The structural part
+        # of the reform comes last.
+        parts = reform if isinstance(reform, tuple) else (reform,)
+        parameters = [part for part in parts if isinstance(part, dict)]
+        start = {**WORKER, CAR: 0, PAY: 10_000}
+        simulation = Simulation(
+            situation=household(**start), reform=parameters[0] if parameters else None
+        )
+        results(simulation)
+        simulation.set_input(CAR, 2030, [50_000])
+        simulation.set_input(PAY, 2030, [40_000])
+        for part in parts:
+            if not isinstance(part, dict):
+                simulation.apply_reform(part)
+    else:
+        simulation = Simulation(situation=household(**WORKER), reform=reform)
+    found = results(simulation)
+    assert found[CHANGE] == pytest.approx(change, abs=0.02)
+    assert found["ni_employer"] == pytest.approx(charge, abs=0.02)
+    for cost in ("baseline_employer_cost", "adjusted_employer_cost", "employer_cost"):
+        assert found[cost] == pytest.approx(45_851.40, abs=0.03), cost
+
+
+@pytest.mark.parametrize("pay", [0, 4_000, 5_000, 5_008.01, 5_009])
+def test_pay_at_the_threshold_when_class_1_and_the_car_go(pay):
+    # Pay is 0.16% less than entered, and the threshold is £5,000. The employer
+    # saves all of the £675 and any Class 1, whichever side pay is on.
+    simulation = Simulation(
+        situation=household(**{**WORKER, PAY: pay}),
+        reform=(without("ni_class_1_employer"), without(CAR)),
+    )
+    before = pay * 0.9984
+    saved = 675 + 0.15 * max(before - 5_000, 0) if pay else 0
+    assert results(simulation)[CHANGE] == pytest.approx(saved, abs=0.02)
+
+
+def test_someone_a_new_definition_leaves_alone_has_no_response():
+    # Class 1 stops for people of 50 and over. The other person's rule stays.
+    def formula(person, period):
+        pay = person("ni_class_1_income", period)
+        return (person("age", period) < 50) * 0.15 * np.maximum(pay - 5_000, 0)
+
+    situation = household(**{**WORKER, PAY: 38_123.45})
+    situation["people"]["other"] = {"age": {2030: 55}, PAY: {2030: 40_000}}
+    for group in ("benunits", "households"):
+        next(iter(situation[group].values()))["members"].append("other")
+    change = Simulation(
+        situation=situation, reform=defining("ni_class_1_employer", formula)
+    ).calculate(CHANGE, 2030)
+    assert change[0] == 0
+    assert change[1] == pytest.approx(5_240.40, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    "extra, change",
+    # The weighted costs: two people save £5,240.40 and three save
+    # 15% x (79,872 - 5,000) = £11,230.80 and four 15% x (59,904 - 5,000) =
+    # £8,235.60. The rise costs the first five £75 each.
+    [((), -77_115.60), ((COMPANY_CAR_TAX_RISE_2030,), -76_740.60)],
+)
+def test_the_other_channels_share_what_the_removal_saves(extra, change):
+    data = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1, 2, 3],
+                "person_benunit_id": [1, 2, 3],
+                "person_household_id": [1, 2, 3],
+                "age": [40, 45, 50],
+                "employment_income": [40_000, 80_000, 60_000],
+                "company_car_list_price": [50_000, 50_000, 0],
+                "company_car_co2_emissions": [0, 0, 0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1, 2, 3]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1, 2, 3],
+                "household_weight": [2, 3, 4],
+                "region": ["LONDON", "WALES", "LONDON"],
+                "council_tax": [0, 0, 0],
+                "tenure_type": ["OWNED_OUTRIGHT"] * 3,
+                "rent": [0, 0, 0],
+                "corporate_wealth": [10_000, 60_000, 30_000],
+                "food_and_non_alcoholic_beverages_consumption": [3_000, 8_000, 5_000],
+            }
+        ),
+        fiscal_year=2030,
+    )
+    on_employers = {
+        "gov.contrib.policyengine.employer_ni.employee_incidence": {FROM_2030: 0}
+    }
+    simulation = Simulation(
+        dataset=data, reform=(without("ni_class_1_employer"), *extra, on_employers)
+    )
+    weight = np.array([2, 3, 4])
+
+    def total(world, name):
+        return (np.asarray(world.calculate(name, 2030), dtype=float) * weight).sum()
+
+    assert total(simulation, "adjusted_employer_cost") - total(
+        simulation, "baseline_employer_cost"
+    ) == pytest.approx(change, abs=0.2)
+    assert total(simulation, "employer_cost") - total(
+        simulation.baseline, "employer_cost"
+    ) == pytest.approx(change, abs=0.2)
+    for channel in ("consumer", "capital"):
+        assert total(
+            simulation, f"employer_ni_response_{channel}_incidence"
+        ) == pytest.approx(change / 2, abs=0.2)
+
+
+TENTH_OF_PAY = defining(
+    "benefits_in_kind", lambda person, period: person("employment_income", period) * 0.1
+)
+
+
+@pytest.mark.parametrize("first", [CHANGE, "employment_income", "benefits_in_kind"])
+@pytest.mark.parametrize(
+    "year, reform, pay, change",
+    [
+        # Class 1A is taken at pay before the response, £600: pay is
+        # (40,000 + 5,250 - 600 + 750) / 1.15 = 39,478.26.
+        (2026, TENTH_OF_PAY, 40_000, -521.74),
+        # 15% x 3,993.60 = 599.04, off a cost of 39,936 + 5,240.40.
+        (2030, TENTH_OF_PAY, 39_936, -520.90),
+        # The car's £750 a year goes too: the rise adds nothing.
+        (2030, (TENTH_OF_PAY, COMPANY_CAR_TAX_RISE_2030), 39_936, -520.90),
+    ],
+)
+def test_a_benefit_that_depends_on_pay_is_taken_before_the_response(
+    year, reform, pay, change, first
+):
+    person = {**WORKER, CAR: 0}
+    for late in (False, True):
+        start = {**person, PAY: 10_000} if late else person
+        simulation = Simulation(situation=household(year, **start), reform=reform)
+        if late:
+            simulation.calculate(first, year)
+            simulation.set_input(PAY, year, [40_000])
+        simulation.calculate(first, year)
+        found = results(simulation, year)
+        assert found[CHANGE] == pytest.approx(change, abs=0.02)
+        assert found["employment_income"] == pytest.approx(pay + change, abs=0.02)
+        # The benefit itself follows pay after the response.
+        assert simulation.calculate("benefits_in_kind", year).item() == pytest.approx(
+            (pay + change) / 10, abs=0.02
+        )
+
+
+def test_an_apprenticeship_that_depends_on_pay_is_taken_before_the_response():
+    # A 23-year-old counts as an apprentice while pay is under £40,000. It is
+    # £39,936 before the response, so there is no Class 1.
+    reform = defining(
+        "is_apprentice",
+        lambda person, period: person("employment_income", period) < 40_000,
+        bool,
+    )
+    person = {**WORKER, "age": 23, CAR: 0}
+    simulation = Simulation(situation=household(**person), reform=reform)
+    assert results(simulation)[CHANGE] == pytest.approx(5_240.40, abs=0.02)
+
+
+def share_of_pay(name, share):
+    return defining(
+        name, lambda person, period: person("employment_income", period) * share
+    )
+
+
+PENSION_FROM_PAY = share_of_pay("employer_pension_contributions", 0.03)
+
+
+@pytest.mark.parametrize(
+    "reform, change, cost",
+    [
+        # The rise costs £75, so pay falls by 75 / 1.15. The pension follows
+        # pay: 39,870.78 + 1,196.12 + 15% x (39,870.78 - 5,000) + 750.
+        ((PENSION_FROM_PAY, COMPANY_CAR_TAX_RISE_2030), -65.22, 47_047.52),
+        # Statutory pay is charged Class 1 too:
+        # 39,870.78 + 3,987.08 + 15% x (43,857.86 - 5,000) + 750.
+        *(
+            (
+                (share_of_pay(name, 0.1), COMPANY_CAR_TAX_RISE_2030),
+                -65.22,
+                50_436.54,
+            )
+            for name in FIXED_COST_VARIABLES
+            if name.startswith("statutory")
+        ),
+        # The employer saves £675 of Class 1A: 675 / 1.15.
+        ((PENSION_FROM_PAY, without(CAR)), 586.96, 47_067.09),
+        # The employer saves 15% x (39,936 - 5,000).
+        ((PENSION_FROM_PAY, without("ni_class_1_employer")), 5_240.40, 47_206.69),
+        # The rate also raises Class 1A, by £45:
+        # (39,936 + 5,240.40 - 45 + 800) / 1.16 - 39,936.
+        ((PENSION_FROM_PAY, {EMPLOYER_RATE: {FROM_2030: 0.16}}), -339.96, 47_039.28),
+        # No charge changes, so pay stands: 39,936 + 1,198.08 + 5,240.40 + 675.
+        (PENSION_FROM_PAY, 0, 47_049.48),
+    ],
+)
+def test_a_pension_or_statutory_pay_that_depends_on_pay(reform, change, cost):
+    # No pension is entered: an input would stand in for the reform's formula.
+    person = {**WORKER, "employer_pension_contributions": None}
+    for first in (CHANGE, "employment_income", "employer_cost"):
+        simulation = Simulation(situation=household(**person), reform=reform)
+        simulation.calculate(first, 2030)
+        found = results(simulation)
+        assert found[CHANGE] == pytest.approx(change, abs=0.02)
+        assert found["employment_income"] == pytest.approx(39_936 + change, abs=0.02)
+        assert found["employer_cost"] == pytest.approx(cost, abs=0.03)
+
+
+@pytest.mark.parametrize(
+    "person, change",
+    [
+        # Pay is £4,792.32, and £4,936.09 with statutory pay: no Class 1, so
+        # pay falls by the whole £75.
+        ({PAY: 4_800}, -75),
+        # Pay is £4,892.16, and £5,038.92 with statutory pay. The cost before
+        # is 5,038.92 + 5.84 + 675. Less £750, it is £4,969.76, which bears no
+        # Class 1, so pay falls by 5,038.92 - 4,969.76.
+        ({PAY: 4_900}, -69.16),
+        # No Class 1 at 20, up to £50,270. At 21 it is due from £5,000.
+        ({"age": 20}, -75),
+        ({"age": 21}, -65.22),
+    ],
+)
+def test_statutory_pay_that_depends_on_pay_either_side_of_a_limit(person, change):
+    simulation = Simulation(
+        situation=household(**{**WORKER, **person}),
+        reform=(
+            share_of_pay("statutory_maternity_pay", 0.03),
+            COMPANY_CAR_TAX_RISE_2030,
+        ),
+    )
+    assert results(simulation)[CHANGE] == pytest.approx(change, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    "then, changes, costs",
+    [
+        # Two people instead of one have no current-law copy, so pay stands.
+        # Costs are 39,936 + 5,240.40 + 599.04 and 29,952 + 3,742.80 + 449.28.
+        ([40_000, 30_000], [0, 0], [45_775.44, 34_144.08]),
+        # One person still has one. The new pay is an input, and the benefit is
+        # the reform's: 15% x 2,995.20 / 1.15. The cost after that is
+        # 29,561.32 + 15% x (29,561.32 - 5,000) + 15% x 2,956.13.
+        ([30_000], [-390.68], [33_688.94]),
+    ],
+)
+def test_a_benefit_that_depends_on_pay_in_a_rebuilt_simulation(then, changes, costs):
+    def people(*pay):
+        situation = several(len(pay), **{**WORKER, CAR: 0})
+        for person, amount in zip(situation["people"].values(), pay):
+            person[PAY] = {2030: amount}
+        return situation
+
+    simulation = Simulation(situation=people(40_000), reform=TENTH_OF_PAY)
+    simulation.build_from_situation(people(*then))
+    np.testing.assert_allclose(simulation.calculate(CHANGE, 2030), changes, atol=0.02)
+    np.testing.assert_allclose(
+        simulation.calculate("employment_income", 2030),
+        np.array(then) * 0.9984 + changes,
+        atol=0.02,
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("adjusted_employer_cost", 2030), costs, atol=0.03
+    )
+
+
+@pytest.mark.parametrize("first", [CHANGE, "employment_income", "benefits_in_kind"])
+@pytest.mark.parametrize(
+    "last_year, benefit, change",
+    [
+        # £29,952 of pay, a benefit of £2,995.20 and Class 1A of £449.28.
+        (30_000, 2_995.20, -390.68),
+        (None, 0, 0),
+    ],
+)
+def test_a_benefit_worth_a_tenth_of_last_years_pay(last_year, benefit, change, first):
+    situation = household(**{**WORKER, CAR: 0})
+    if last_year is not None:
+        situation["people"]["person"][PAY][2029] = last_year
+    simulation = Simulation(
+        situation=situation,
+        reform=defining(
+            "benefits_in_kind",
+            lambda person, period: person("employment_income", period.last_year) * 0.1,
+        ),
+    )
+    simulation.calculate(first, 2030)
+    found = results(simulation)
+    assert found[CHANGE] == pytest.approx(change, abs=0.02)
+    assert found["employment_income"] == pytest.approx(39_936 + change, abs=0.02)
+    assert simulation.calculate("benefits_in_kind", 2030).item() == pytest.approx(
+        benefit, abs=0.02
+    )
+    # The benefit doesn't follow this year's pay, so the cost holds exactly.
+    assert found["employer_cost"] == pytest.approx(45_176.40, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    "reform",
+    [None, RATE_AND_CAR_REFORM, OTHER_REFORM],
+)
+def test_parameters_alone_define_nothing_anew(reform):
+    # So these simulations read the charges as they stand, with no branch.
+    simulation = Simulation(situation=household(), reform=reform)
+    results(simulation)
+    names = (
+        *CHARGE_VARIABLES,
+        *CLASS_1_VARIABLES,
+        *FIXED_COST_VARIABLES,
+        *SALARY_SACRIFICE_VARIABLES,
+    )
+    for year in (2015, 2025, 2030):
+        assert not is_redefined(simulation, names, year)
+    assert not any("before_employer_ni" in name for name in simulation.branches)
