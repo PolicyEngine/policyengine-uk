@@ -170,9 +170,7 @@ def to_the_penny(amount):
     return math.floor(round(amount * 100, 6) + 0.5) / 100
 
 
-def monthly_debt(family, plain, i):
-    rate = family["benunit"]["uc_deduction_rate"]
-    demand = rate * float(plain["uc_standard_allowance"][i]) / 12
+def uses_monthly_awards(family):
     for person in family["people"]:
         periods = person.get("uc_student_income_assessment_periods", 0)
         amount = sum(
@@ -183,7 +181,15 @@ def monthly_debt(family, plain, i):
             )
         )
         if periods and to_the_penny(amount / periods) > 110:
-            return to_the_penny(round(demand, 4))
+            return True
+    return False
+
+
+def monthly_debt(family, plain, i):
+    rate = family["benunit"]["uc_deduction_rate"]
+    demand = rate * float(plain["uc_standard_allowance"][i]) / 12
+    if uses_monthly_awards(family):
+        return to_the_penny(round(demand, 4))
     return demand
 
 
@@ -194,6 +200,11 @@ def reference_payment(family, plain, i):
     month = {name: float(values[i]) / 12 for name, values in plain.items()}
     award = month["universal_credit_pre_benefit_cap"]
     other = month["uc_benefit_cap_welfare_benefits"] - award
+    if uses_monthly_awards(family):
+        other = to_the_penny(round(other, 4))
+        for name in ("uc_benefit_cap", "uc_childcare_element"):
+            if math.isfinite(month[name]):
+                month[name] = to_the_penny(round(month[name], 4))
     demand = monthly_debt(family, plain, i)
     capped_share = plain["benefit_cap_share_of_year_in_operation"][i]
     year_award = year_payment = 0
@@ -262,8 +273,35 @@ def test_student_income_never_raises_an_award(year):
         assert (award >= 0).all() and (award <= maximum).all()
         assert (now["universal_credit"] <= award).all()
         if previous is not None:
-            for name in ("universal_credit_pre_benefit_cap", "universal_credit"):
-                assert (now[name] <= previous[name] + 0.01).all(), name
+            assert (award <= previous["universal_credit_pre_benefit_cap"] + 0.01).all()
+            before, after = previous["universal_credit"], now["universal_credit"]
+            # Only the first switch from annual to monthly rounding can
+            # increase a fully capped payment. Check every such pair to
+            # the penny, including the number of households affected.
+            expected = []
+            if scale == 0.5 and year == 2023:
+                child_benefit = 52 * (24 + 2 * 15.90)
+                expected = [
+                    (
+                        22020 - child_benefit - 12 * 0.1 * 368.74,
+                        12 * (1835 - 241.80 - 36.87),
+                    )
+                ]
+            if year == 2026:
+                child_benefit = 52 * (27.05 + 17.90)
+                two_children = (22020 - child_benefit, 12 * (1835 - 194.78))
+                if scale == 0.5:
+                    expected = [(14753, 12 * 1229.42), two_children, two_children]
+                elif scale == 1:
+                    # A 1,500 loan over 12 periods exceeds the disregard
+                    # only at full scale.
+                    expected = [two_children]
+            rising = after > before + 0.01
+            assert (now["uc_benefit_cap_reduction"][rising] > 0).all()
+            increases = sorted(
+                zip(before[rising].astype(float), after[rising].astype(float))
+            )
+            np.testing.assert_allclose(increases, expected, atol=0.003, rtol=0)
         previous = now
 
 

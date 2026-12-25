@@ -155,10 +155,14 @@ def benefit_cap_reductions_by_period(benunit, period, awards):
     other_benefits = benunit("uc_benefit_cap_welfare_benefits", period).astype(
         np.float64
     ) - benunit("universal_credit_pre_benefit_cap", period)
+    cap = benunit("uc_benefit_cap", period).astype(np.float64)
+    childcare = benunit("uc_childcare_element", period).astype(np.float64)
     excess = (
-        other_benefits - benunit("uc_benefit_cap", period)
-    ) / MONTHS_IN_YEAR + awards
-    childcare = benunit("uc_childcare_element", period) / MONTHS_IN_YEAR
+        awards
+        + nearest_penny(other_benefits / MONTHS_IN_YEAR)
+        - nearest_penny(cap / MONTHS_IN_YEAR)
+    )
+    childcare = nearest_penny(childcare / MONTHS_IN_YEAR)
     reductions = where(awards > 0, max_(excess - childcare, 0), 0)
     share = benunit("benefit_cap_share_of_year_in_operation", period)
     return where(share < 1, min_(reductions, awards) * share, reductions)

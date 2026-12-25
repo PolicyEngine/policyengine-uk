@@ -313,11 +313,11 @@
     uc_student_income: [4_500, 1_200]
     universal_credit: 3_002.73
 
-- name: The benefit cap can take the same award with or without student income
+- name: The London cap binds in all twelve student award periods
   # Maximum amount £12,393.36 + £21,000 of housing costs = £33,393.36, less
   # 9 x £178.89 = £31,783.35. With Child Benefit of £2,337.40 the
-  # family is over the £25,323 cap in London either way, so the payment is
-  # £25,323 - £2,337.40 = £22,985.60 either way.
+  # family is over the £25,323 cap in London throughout the year.
+  # 12 × (£2,110.25 - £194.78) = £22,985.64 after monthly rounding.
   period: 2026
   absolute_error_margin: 0.003
   input:
@@ -345,7 +345,7 @@
         region: LONDON
   output:
     universal_credit_pre_benefit_cap: 31_783.35
-    universal_credit: 22_985.60
+    universal_credit: 22_985.64
 
 - name: Student income that equals the award leaves none, to the penny
   # Pay £25,010, less £2,488 income tax and 8% x (£25,010 - £12,569.96) =
@@ -697,9 +697,9 @@
   # 12,000 / 9 - 110 = 1,223.33 in each of 9 periods, leaving 1,559.45. The London
   # cap is 25,323 / 12 = 2,110.25, less Child Benefit of 2,337.40 / 12 = 194.78:
   # 1,915.47. That is above the award in the 9 periods, and takes 867.31 in each
-  # of the other 3: 2,601.94. Payment: 22,383.39 - 2,601.94 = 19,781.45.
+  # of the other 3: 2,601.93. Payment: 22,383.39 - 2,601.93 = 19,781.46.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       parent1:
@@ -724,8 +724,8 @@
         region: LONDON
   output:
     universal_credit_pre_benefit_cap: 22_383.39
-    uc_benefit_cap_reduction: 2_601.94
-    universal_credit: 19_781.45
+    uc_benefit_cap_reduction: 2_601.93
+    universal_credit: 19_781.46
 
 - name: A supplied total of welfare benefits stands for the year
   # The same family, with an entered total of 20,000, under the London cap of
