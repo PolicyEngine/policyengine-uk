@@ -20,6 +20,23 @@ set the later limits. The original reduction multiplier is the standard
 allowance less £10,000, divided by £60,000: one half with the statutory
 £40,000 standard. From 2020–21 the multiplier is expressly one half.
 
+## Money purchase annual allowance
+
+Someone who has flexibly accessed a pension (`has_flexibly_accessed_pension`,
+an input that defaults to no) has a second limit on money purchase input:
+£10,000 in 2016–17, £4,000 from 2017–18 to 2022–23 and £10,000 from 2023–24.
+Above it the chargeable amount is the larger of the default amount and the
+alternative one ([FA 2004 s. 227B](https://www.legislation.gov.uk/ukpga/2004/12/section/227B)):
+money purchase input over the limit, plus defined-benefit input over the annual
+allowance less the limit. Unused allowance brought forward raises the annual
+allowance, so it covers only the defined-benefit part.
+
+The model counts the whole year's money purchase input, although in the year of
+first access only later contributions count. It estimates unused allowance from
+earlier years as it does for everyone else, without the s. 228A(8) change for
+years when the alternative amount applied. It leaves out hybrid arrangements
+(s. 227D) and 2015–16, when the limit applied to two parts of the year (s. 228C).
+
 ## Model income conventions
 
 The model's `net_income` includes income before pension relief; that relief
