@@ -483,3 +483,22 @@ def test_former_partner_paying_for_their_previous_shared_home(country, host):
     if host == HOST:
         assert first(simulation, HB_AMOUNT) == pytest.approx(WITHOUT, abs=0.01)
         assert first(simulation, IS_AMOUNT) == pytest.approx(WITH, abs=0.01)
+
+
+@pytest.mark.parametrize("neutralised", [False, True])
+def test_zero_premium_total_keeps_the_ordinary_earnings_disregard(neutralised):
+    name = "working_age_benefits_premiums"
+    home = host_home(
+        LODGER,
+        host=dict(age=40, pip_dl_category="STANDARD"),
+        housing_benefit_net_earnings=5_200,
+        **({} if neutralised else {name: 0}),
+    )
+    simulation = simulate(home, **({"reform": without(name)} if neutralised else {}))
+    assert first(simulation, "benefits_premiums") == 0
+    assert first(simulation, HB_AMOUNT) == pytest.approx(52 * 92.05, abs=0.01)
+    assert not first(simulation, "housing_benefit_special_earnings_disregard_eligible")
+    assert (
+        first(simulation, "housing_benefit_applied_standard_earnings_disregard")
+        == 52 * 5
+    )

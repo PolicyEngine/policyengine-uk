@@ -66,6 +66,19 @@ class pension_age_benefits_premiums(Variable):
     adds = PENSION_AGE_PREMIUMS
 
 
+def hb_premium_for(benunit, period, parameters, name, total):
+    # The rent rules add nothing to a total that was entered, or that a
+    # reform switches off.
+    hb_name = "housing_benefit_severe_disability_premium"
+    premium = benunit(hb_name, period)
+    fixed = is_supplied_input(benunit, name, period, total) or switched_off(
+        benunit, name, period
+    )
+    if fixed and not is_supplied_input(benunit, hb_name, period, premium):
+        _, premium = _premium_counting_lodgers(benunit, period, parameters)
+    return premium
+
+
 class benefits_premiums(Variable):
     value_type = float
     entity = BenUnit
@@ -96,21 +109,15 @@ class benefits_premiums(Variable):
     )
 
     def formula(benunit, period, parameters):
-        def hb_premium_for(name, total):
-            # The rent rules add nothing to a total that was entered, or that a
-            # reform switches off.
-            hb_name = "housing_benefit_severe_disability_premium"
-            premium = benunit(hb_name, period)
-            fixed = is_supplied_input(benunit, name, period, total) or switched_off(
-                benunit, name, period
-            )
-            if fixed and not is_supplied_input(benunit, hb_name, period, premium):
-                _, premium = _premium_counting_lodgers(benunit, period, parameters)
-            return premium
-
         shared_working_age = benunit("working_age_benefits_premiums", period)
         shared_sdp = benunit("severe_disability_premium", period)
-        hb_sdp = hb_premium_for("working_age_benefits_premiums", shared_working_age)
+        hb_sdp = hb_premium_for(
+            benunit,
+            period,
+            parameters,
+            "working_age_benefits_premiums",
+            shared_working_age,
+        )
         # Keep the original total exactly when HB changes no component.
         working_age_hb = where(
             _working_age_hospital_scope(benunit, period, parameters)
@@ -122,7 +129,13 @@ class benefits_premiums(Variable):
         pension_age_premiums = (
             shared_pension_age
             - benunit("pension_age_severe_disability_premium", period)
-            + hb_premium_for("pension_age_benefits_premiums", shared_pension_age)
+            + hb_premium_for(
+                benunit,
+                period,
+                parameters,
+                "pension_age_benefits_premiums",
+                shared_pension_age,
+            )
         )
         return where(
             benunit("housing_benefit_pension_age_regulations_apply", period),

@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.partly_entered_inputs import entered_or_worked_out
+from policyengine_uk.utils.partly_entered_inputs import switched_off
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.income.benefits_premiums import hb_premium_for
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
     _working_age_hospital_scope,
 )
@@ -71,27 +73,19 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # where the country is known, and otherwise uses the shared premium
         # (see benefits_premiums).
         covered = _working_age_hospital_scope(benunit, period, parameters)
-        severe_disability_premium = where(
-            covered,
-            entered_or_worked_out(
-                benunit,
-                "housing_benefit_severe_disability_premium_before_hospital_rules",
-                period,
-            ),
-            benunit("severe_disability_premium", period),
-        )
-        working = (benunit("disability_premium", period) > 0) | (
-            severe_disability_premium > 0
-        )
-        # Housing Benefit's own severe disability premium also covers a couple
-        # who qualify through a hospital stay (Sch. 3 para. 14(5)). Count it
-        # only where benefits_premiums puts it in a working-age applicable
-        # amount. The premium's rates start in 2015-16.
+        shared = benunit("severe_disability_premium", period)
+        working = (benunit("disability_premium", period) > 0) | (shared > 0)
         if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
-            working = working | (
-                covered
-                & (benunit("housing_benefit_severe_disability_premium", period) > 0)
-            )
+            name = "working_age_benefits_premiums"
+            total = benunit(name, period)
+            # Use the same replacement as the applicable amount, including
+            # any hospital entitlement that survives a fixed schedule total.
+            premium = hb_premium_for(benunit, period, parameters, name, total)
+            working = working | (covered & (premium > 0))
+            if is_supplied_input(benunit, name, period, total) or switched_off(
+                benunit, name, period
+            ):
+                working = working & (benunit("benefits_premiums", period) > 0)
         # Carers can reduce that premium to nil and leave the shared one. The
         # shared premium still counts here, as it did before: such a couple
         # receive a qualifying benefit, which usually gives the disability
