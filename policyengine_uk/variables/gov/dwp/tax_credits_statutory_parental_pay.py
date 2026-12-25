@@ -39,7 +39,7 @@ class tax_credits_statutory_parental_pay(Variable):
             # Pay worked out from facts comes with its own weeks.
             worked_out = weeks_worked_out(person, payment, period, parameters)
             weeks = select(
-                [given >= 0, worked_out >= 0], [given, worked_out], default=estimated
+                [worked_out >= 0, given >= 0], [worked_out, given], default=estimated
             )
             counted += max_(pay - weeks * p.weekly_disregard, 0)
         return counted

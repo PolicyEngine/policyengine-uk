@@ -352,3 +352,22 @@ def test_tax_credits_count_the_pay_worked_out():
     assert np.asarray(income, dtype=float) == pytest.approx(
         [19_872.99, 19_872.99, 17_100, 15_168.06, 15_000], abs=0.01
     )
+
+
+@pytest.mark.parametrize("previous, current", [(16, 23), (33, 1)])
+def test_tax_credits_use_current_calculated_weeks(previous, current):
+    parent = mother(500, 0, current, employment_income=15_000)
+    parent[SMP] = {2023: 6 * 450 + (previous - 6) * 172.48}
+    parent[f"{SMP}_weeks"] = {2023: previous}
+    sim = simulate(2024, [("LONDON", [[parent, {"age": 0}]])])
+    assert values(sim, f"{SMP}_received", 2024) == near([current * 184.03, 0])
+    assert values(sim, "tax_credits_current_year_income", 2024) == near(
+        [15_000 + current * (184.03 - 100)]
+    )
+
+
+def test_tax_credits_keep_entered_weeks_even_when_amount_matches():
+    # The reported £450 covers two weeks, though one week at 90% also gives £450.
+    parent = mother(500, 1, 0, **{SMP: 450, f"{SMP}_weeks": 2})
+    sim = simulate(2024, alone([parent]))
+    assert values(sim, "tax_credits_statutory_parental_pay", 2024) == near([250])

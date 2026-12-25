@@ -97,4 +97,9 @@ def weeks_worked_out(person, payment, period, parameters):
     from_facts = (calculated > 0) & (
         person(f"{payment}_received", period) == calculated
     )
+    # Equal amounts can cover different weeks. Keep the reported weeks for
+    # a current payment, but ignore weeks carried with an earlier payment.
+    entered = person(payment, period)
+    if is_supplied_input(person, payment, period, entered):
+        from_facts = from_facts & (entered == 0)
     return np.where(from_facts, weeks, -1)
