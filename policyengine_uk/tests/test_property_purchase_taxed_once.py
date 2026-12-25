@@ -140,6 +140,56 @@ def test_a_purchase_entered_for_part_of_a_year_is_refused(name, value, period):
 INPUTS = [("property_purchased", True), (ADDITIONAL, 300_000), (NON_RESIDENTIAL, 1)]
 
 
+MID_JANUARY = ["year:2026-01-15", "month:2026-01-15", "year:2026-01-02:2"]
+
+
+@pytest.mark.parametrize("name, value", INPUTS)
+@pytest.mark.parametrize("period", MID_JANUARY)
+def test_a_purchase_entered_from_within_january_is_refused(name, value, period):
+    # Core files the entry under its period's text, which leaves out the day, so
+    # it would be taxed as one for 2026. 15 January 2026 is in 2025-26.
+    message = f"{name} is an annual input.* model year: 2025 for"
+    household = situation(**{name: {period: value}})
+    with pytest.raises(ValueError, match=message):
+        Simulation(situation=household)
+    # A single home can also be given without a name.
+    household["household"] = household.pop("households")["home"]
+    with pytest.raises(ValueError, match=message):
+        Simulation(situation=household)
+    axis = {"name": name, "count": 2, "min": 0, "max": 1, "period": period}
+    with pytest.raises(ValueError, match=message):
+        Simulation(situation={**situation(), "axes": [[axis]]})
+    # Core refuses such an entry itself when it is added later.
+    simulation = Simulation(situation=situation())
+    with pytest.raises(ValueError, match="anchored mid-month"):
+        simulation.set_input(name, period, [value])
+
+
+@pytest.mark.parametrize("name, value", INPUTS)
+@pytest.mark.parametrize("period", MID_JANUARY[:2])
+@pytest.mark.parametrize("annual_first", [True, False])
+def test_an_entry_from_within_january_never_replaces_the_years_own(
+    name, value, period, annual_first
+):
+    # £200,000 for 2026 is £11,500. The second entry made it £20,000 if it came
+    # after the first, in the same home or in another.
+    annual, part = ("2026", value), (period, value)
+    entries = dict([annual, part] if annual_first else [part, annual])
+    homes = [{name: dict([annual])}, {name: dict([part])}]
+    for household in (
+        situation(**{name: entries}),
+        two_homes(*(homes if annual_first else homes[::-1])),
+    ):
+        with pytest.raises(ValueError, match="starts on 2026-01-15"):
+            Simulation(situation=household)
+
+
+def test_an_empty_entry_from_within_january_is_no_entry():
+    entries = {"2026": 200_000, "year:2026-01-15": None}
+    simulation = Simulation(situation=situation(**{ADDITIONAL: entries}))
+    assert tax(simulation, 2026) == pytest.approx(11_500, abs=0.01)
+
+
 def two_homes(first, second):
     """A situation with one adult in each of two homes in London."""
     homes = {"one": first, "two": second}

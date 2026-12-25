@@ -1198,17 +1198,23 @@ class Simulation(CoreSimulation):
             return
         entered = self.get_holder(variable.name).get_input_periods(self.branch_name)
         for source in entered:
-            # Core reads an annual input from the first 1 January it covers, so
-            # a purchase entered for June would be taxed in the next year.
-            # A model year stands for the tax year that starts in it.
-            if (source.start.month, source.start.day) != (1, 1):
-                year = source.start.year - (source.start.month < 4)
-                raise ValueError(
-                    f"{variable.name} is an annual input, so enter it for a "
-                    f"model year: {year} for a purchase from April {year} to "
-                    f"March {year + 1}. It was entered for a period that "
-                    f"starts on {source.start}."
-                )
+            self.check_purchase_start(variable, source.start)
+
+    def check_purchase_start(self, variable, start) -> None:
+        """Refuse a purchase entered for a period that starts within a year."""
+        # Core reads an annual input from the first 1 January it covers, so a
+        # purchase entered for June would be taxed in the next year. A model
+        # year stands for the tax year that starts in it.
+        if (start.month, start.day) == (1, 1) or variable is None:
+            return
+        if self._entered_for_its_year(variable):
+            year = start.year - (start.month < 4)
+            raise ValueError(
+                f"{variable.name} is an annual input, so enter it for a "
+                f"model year: {year} for a purchase from April {year} to "
+                f"March {year + 1}. It was entered for a period that "
+                f"starts on {start}."
+            )
 
     def _situation_purchase(self, variable, period):
         # The purchase a household situation has for this year, or None to
@@ -1825,11 +1831,10 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )  # Import here to avoid circular dependency
+        # Import here to avoid circular dependency
+        from policyengine_uk.utils.situation_builder import SituationBuilder
 
-        builder = SimulationBuilder()
+        builder = SituationBuilder(self)
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
