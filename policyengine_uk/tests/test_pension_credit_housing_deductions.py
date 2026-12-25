@@ -105,7 +105,7 @@ def test_commercial_lodger():
 
 def test_projected_scale():
     dwp = home({"age": 45}).tax_benefit_system.parameters(2030).gov.dwp
-    pc = dwp.pension_credit.guarantee_credit.non_dependant_deduction
+    pc = dwp.pension_credit.guarantee_credit.non_dependant_deduction.amount
     hb = dwp.housing_benefit.non_dep_deduction.amount
     assert pc.amounts == pytest.approx(hb.amounts)
     assert pc.thresholds == pytest.approx(hb.thresholds)
@@ -151,16 +151,22 @@ def test_fractional_weekly_cost():
         ("income_related_benefit_age_limit", 27, 26, 0, 0),
     ],
 )
-def test_shared_limits(name, value, age, hours, expected):
-    sim = home(
-        {
-            "age": age,
-            "weekly_hours": hours,
-            "employment_income": 250 * 52 if hours else 0,
-            "universal_credit_reported": 0 if hours else 520,
-        }
+def test_limits_are_pension_credits_own(name, value, age, hours, expected):
+    adult = {
+        "age": age,
+        "weekly_hours": hours,
+        "employment_income": 250 * 52 if hours else 0,
+        "universal_credit_reported": 0 if hours else 520,
+    }
+    before = 20.40 if name == "income_related_benefit_age_limit" else 46.85
+    sim = home(adult)
+    dwp = sim.tax_benefit_system.parameters.gov.dwp
+    getattr(dwp.housing_benefit.non_dep_deduction, name).update(
+        period="2026", value=value
     )
-    limits = sim.tax_benefit_system.parameters.gov.dwp.housing_benefit.non_dep_deduction
+    assert addition(sim)[0] == pytest.approx(150 - before)
+    sim = home(adult)
+    limits = dwp.pension_credit.guarantee_credit.non_dependant_deduction
     getattr(limits, name).update(period="2026", value=value)
     assert addition(sim)[0] == pytest.approx(150 - expected)
 
