@@ -156,8 +156,10 @@ def test_an_unedited_simulation_exports_the_columns_it_was_built_with():
             assert list(getattr(exported, table)) == [
                 name for name in built if entity[name] == table
             ]
-    # The build stores the Universal Credit health element itself for 2026-27 on.
-    assert "uc_LCWRA_element" in built
+    # The build stores which benefit units are new claimants of the Universal
+    # Credit health element for 2026-27 on, and calculates no element.
+    assert "uc_receives_new_claimant_health_element" in built
+    assert "uc_LCWRA_element" not in built
     before = list(export(sim).person)
     sim.set_input(INPUT, YEAR, [1_000, 0])
     assert list(export(sim).person) == [*before, INPUT]

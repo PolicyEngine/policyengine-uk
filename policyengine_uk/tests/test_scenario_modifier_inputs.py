@@ -18,6 +18,8 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 YEAR = 2027
 CHILD_BENEFIT = "child_benefit"
+# An input every build stores itself (scenarios/uc_reform.py).
+NEW_CLAIMANT_STATUS = "uc_receives_new_claimant_health_element"
 ELDEST_AMOUNT = "gov.hmrc.child_benefit.amount.eldest"
 RESPONSE = "employment_income_behavioral_response"
 INCOME_TERM = "income_elasticity_lsr"
@@ -604,8 +606,8 @@ def test_default_baseline_clones_after_framework_input_drain(monkeypatch):
         if donor == "bus_fare_spending":
             captured["owner"] = owner
             assert owner._external_input_change_pending
-            captured["health_element"] = (
-                owner.get_holder("uc_LCWRA_element")
+            captured["new_claimant_status"] = (
+                owner.get_holder(NEW_CLAIMANT_STATUS)
                 .get_array(period(YEAR), owner.branch_name)
                 .copy()
             )
@@ -638,10 +640,10 @@ def test_default_baseline_clones_after_framework_input_drain(monkeypatch):
             [25_000, 0],
         )
         np.testing.assert_array_equal(
-            owner.get_holder("uc_LCWRA_element").get_array(
+            owner.get_holder(NEW_CLAIMANT_STATUS).get_array(
                 period(YEAR), owner.branch_name
             ),
-            captured["health_element"],
+            captured["new_claimant_status"],
         )
 
 
@@ -685,8 +687,8 @@ def test_default_baseline_drain_failure_retains_pending_inputs(monkeypatch):
         result = move_values(owner, donor, target)
         if donor == "bus_fare_spending":
             captured["owner"] = owner
-            captured["health_element"] = (
-                owner.get_holder("uc_LCWRA_element")
+            captured["new_claimant_status"] = (
+                owner.get_holder(NEW_CLAIMANT_STATUS)
                 .get_array(period(YEAR), owner.branch_name)
                 .copy()
             )
@@ -723,10 +725,10 @@ def test_default_baseline_drain_failure_retains_pending_inputs(monkeypatch):
         [25_000, 0],
     )
     np.testing.assert_array_equal(
-        simulation.get_holder("uc_LCWRA_element").get_array(
+        simulation.get_holder(NEW_CLAIMANT_STATUS).get_array(
             period(YEAR), simulation.branch_name
         ),
-        captured["health_element"],
+        captured["new_claimant_status"],
     )
     np.testing.assert_allclose(
         values(simulation, "income_tax"), expected_tax, atol=0.01

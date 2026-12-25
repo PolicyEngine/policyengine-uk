@@ -1,9 +1,8 @@
-"""Universal Credit's health element is calculated when a year is first read.
+"""Universal Credit's health element is calculated when a year is read.
 
-A simulation sets ``uc_LCWRA_element`` for each year from 2026 to 2032 (see
-``scenarios/uc_reform.py``). It calculates a year's value the first time
-something reads that year, and the value is the one the simulation had when it
-was built, whatever changes afterwards.
+``scenarios/uc_reform.py`` gives the formula of ``uc_LCWRA_element`` the two
+rates of the 2026 rebalancing. Building a simulation calculates no year of the
+element, and a change made to a built simulation reaches it.
 """
 
 import numpy as np
@@ -29,6 +28,10 @@ pytestmark = [
 
 ELEMENT = "uc_LCWRA_element"
 FLAG = "uc_limited_capability_for_WRA"
+STATUS = "uc_receives_new_claimant_health_element"
+REBALANCING = "gov.dwp.universal_credit.rebalancing"
+PROTECTED_AMOUNT = f"{REBALANCING}.protected_health_element"
+NEW_CLAIMANT_AMOUNT = f"{REBALANCING}.new_claimant_health_element"
 YEARS = list(REBALANCING_YEARS)
 
 # (benefit unit, age in 2026, first year with limited capability, last year
@@ -45,7 +48,7 @@ PEOPLE = [
 ]
 
 # Values recorded from policyengine-uk 90250dbc1, which calculated all seven
-# years when it built the simulation: the protected amount for a benefit unit
+# years when it built a simulation: the protected amount for a benefit unit
 # with an existing claim, and the new claimants' amount.
 EXISTING = {
     2026: 5157.60,
@@ -141,7 +144,7 @@ def element(simulation, year):
     return np.asarray(simulation.calculate(ELEMENT, year), dtype=float)
 
 
-def assert_as_built(simulation, expected, years=YEARS):
+def assert_elements(simulation, expected, years=YEARS):
     for year in years:
         np.testing.assert_allclose(
             element(simulation, year), expected[year], atol=0.01, err_msg=str(year)
@@ -189,7 +192,7 @@ def test_reading_2026_leaves_later_years_uncalculated(
     simulation.calculate("universal_credit", 2026)
 
     assert [year for year in calculated_years if year in YEARS] == [2026]
-    assert_as_built(simulation, expected, [2026])
+    assert_elements(simulation, expected, [2026])
 
 
 @both_builds
@@ -200,24 +203,26 @@ def test_later_years_equal_the_values_calculated_at_construction(
     simulation = build()
     for year in order:
         assert year not in calculated_years
-        assert_as_built(simulation, expected, [year])
+        assert_elements(simulation, expected, [year])
         assert calculated_years.count(year) == 1
-        assert_as_built(simulation, expected, [year])
+        assert_elements(simulation, expected, [year])
 
     assert sorted(set(calculated_years) & set(YEARS)) == YEARS
     assert len([year for year in calculated_years if year in YEARS]) == len(YEARS)
 
 
 @both_builds
-def test_an_input_set_after_construction_leaves_the_health_element_as_built(
-    build, expected
-):
+def test_an_input_set_after_construction_reaches_the_health_element(build, expected):
     simulation = build()
+    assert_elements(simulation, expected, [2026])
+    award = simulation.calculate("universal_credit", 2026)[0]
     people = len(simulation.calculate("person_id"))
-    for year in YEARS:
-        simulation.set_input(FLAG, year, np.zeros(people, dtype=bool))
+    simulation.set_input(FLAG, 2026, np.zeros(people, dtype=bool))
 
-    assert_as_built(simulation, expected)
+    assert not element(simulation, 2026).any()
+    assert simulation.calculate("universal_credit", 2026)[0] < award
+    assert_elements(simulation, expected, [2027])
+    assert_elements(simulation.baseline, expected)
 
 
 def neutralize_the_flag(simulation):
@@ -228,83 +233,86 @@ def neutralize_the_flag(simulation):
     simulation.apply_reform(without_limited_capability)
 
 
-def edit_the_amounts(simulation):
-    rebalancing = (
-        simulation.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
+def change_the_protected_amount(simulation):
+    simulation.apply_parameter_changes(
+        {PROTECTED_AMOUNT: {"2026-01-01.2032-12-31": 500}}
     )
-    for amount in (
-        rebalancing.protected_health_element,
-        rebalancing.new_claimant_health_element,
-    ):
-        amount.update(period=period_("year:2026:10"), value=1)
-    simulation.tax_benefit_system.reset_parameter_caches()
-    simulation.drop_computed_arrays()
-
-
-def switch_the_rebalancing_off(simulation):
-    rebalancing = (
-        simulation.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing
-    )
-    rebalancing.active.update(period=period_("year:2026:10"), value=False)
-    simulation.tax_benefit_system.reset_parameter_caches()
-    simulation.drop_computed_arrays()
 
 
 @pytest.mark.parametrize(
-    "change", [neutralize_the_flag, edit_the_amounts, switch_the_rebalancing_off]
+    "change,amount", [(neutralize_the_flag, 0), (change_the_protected_amount, 6_000)]
 )
-@pytest.mark.parametrize("changes_baseline", [False, True], ids=["run", "baseline"])
-def test_a_change_after_construction_leaves_the_health_element_as_built(
-    change, changes_baseline
+@pytest.mark.parametrize("read_first", [False, True])
+def test_a_reform_of_a_built_simulation_reaches_the_health_element(
+    change, amount, read_first
 ):
     simulation = household_simulation()
-    change(simulation.baseline if changes_baseline else simulation)
+    if read_first:
+        assert_elements(simulation, HOUSEHOLD_ELEMENT)
+    change(simulation)
 
-    assert_as_built(simulation, HOUSEHOLD_ELEMENT)
-    assert_as_built(simulation.baseline, HOUSEHOLD_ELEMENT)
+    assert_elements(simulation, {year: [amount] for year in YEARS})
+    assert_elements(simulation.baseline, HOUSEHOLD_ELEMENT)
 
 
-def test_a_reform_given_at_construction_sets_the_amounts():
-    simulation = household_simulation(
-        reform={
-            "gov.dwp.universal_credit.rebalancing.protected_health_element": {
-                "2028-04-01.2029-03-31": 500
-            }
-        }
+@pytest.mark.parametrize(
+    "path,new_claimant",
+    [(PROTECTED_AMOUNT, False), (NEW_CLAIMANT_AMOUNT, True)],
+    ids=["protected", "new_claimant"],
+)
+def test_a_change_after_construction_reaches_the_health_element(path, new_claimant):
+    """A reform of a built simulation gives the element the same reform gives
+    at construction."""
+    changes = {path: {"2028-04-06.2029-04-05": 300}}
+    simulations = [
+        household_simulation(scenario=Scenario(parameter_changes=changes)),
+        household_simulation(),
+    ]
+    simulations[1].apply_parameter_changes(changes)
+    for simulation in simulations:
+        for year in YEARS:
+            simulation.set_input(STATUS, year, [new_claimant])
+
+    at_construction, after = (
+        {year: element(simulation, year) for year in YEARS}
+        for simulation in simulations
     )
+    assert at_construction[2028] == pytest.approx([3_600])
+    unchanged = NEW if new_claimant else EXISTING
+    assert at_construction[2027] == pytest.approx([unchanged[2027]], abs=0.01)
+    for year in YEARS:
+        np.testing.assert_array_equal(after[year], at_construction[year])
 
-    assert element(simulation, 2028) == pytest.approx([6_000])
-    assert_as_built(simulation, HOUSEHOLD_ELEMENT, [2026, 2027])
-    assert_as_built(simulation.baseline, HOUSEHOLD_ELEMENT)
 
-
-def test_a_scenario_modifier_leaves_the_health_element_as_built():
-    def modifier(simulation):
-        switch_the_rebalancing_off(simulation)
+def test_a_scenario_modifier_reaches_the_health_element():
+    def nobody_has_limited_capability(simulation):
         for year in YEARS:
             simulation.set_input(FLAG, year, [False, False])
 
-    simulation = household_simulation(scenario=Scenario(simulation_modifier=modifier))
+    simulation = household_simulation(
+        scenario=Scenario(simulation_modifier=nobody_has_limited_capability)
+    )
 
-    assert_as_built(simulation, HOUSEHOLD_ELEMENT)
-    assert_as_built(simulation.baseline, HOUSEHOLD_ELEMENT)
+    assert_elements(simulation, {year: [0] for year in YEARS})
+    assert_elements(simulation.baseline, HOUSEHOLD_ELEMENT)
 
 
-def test_copies_of_a_simulation_read_the_same_values(calculated_years):
+def test_copies_of_a_simulation_give_the_same_health_element():
     simulation = dataset_simulation()
     branch = simulation.get_branch("later")
     branch.set_input("employment_income", 2028, np.full(len(PEOPLE), 50_000.0))
-    clone = simulation.clone()
 
-    assert_as_built(branch, DATASET_ELEMENT)
-    assert_as_built(clone, DATASET_ELEMENT)
-    assert_as_built(branch.get_branch("nested"), DATASET_ELEMENT)
-    assert_as_built(simulation.baseline, DATASET_ELEMENT)
-    assert_as_built(simulation, DATASET_ELEMENT)
-    assert len([year for year in calculated_years if year in YEARS]) == len(YEARS)
+    for copy in (
+        branch,
+        branch.get_branch("nested"),
+        simulation.clone(),
+        simulation.baseline,
+        simulation,
+    ):
+        assert_elements(copy, DATASET_ELEMENT)
 
 
-def test_a_household_subset_reads_its_own_rows():
+def test_a_household_subset_gives_its_own_rows():
     simulation = dataset_simulation()
     benefit_unit = np.array([person[0] for person in PEOPLE])
     in_some = np.isin(benefit_unit, [3, 5, 6])
@@ -318,116 +326,91 @@ def test_a_household_subset_reads_its_own_rows():
             assert element(some.simulation, year) == pytest.approx(
                 [third, fifth, 0], abs=0.01
             )
-    assert_as_built(simulation, DATASET_ELEMENT)
-
-
-def test_the_health_element_stays_the_models_own_value():
-    simulation = household_simulation()
-    benefit_units = simulation.populations["benunit"]
-
-    assert ELEMENT in simulation.input_variables
-    for year in YEARS:
-        assert supplied_input(benefit_units, ELEMENT, period_(year)) is None
-        np.testing.assert_allclose(
-            simulation.get_array(ELEMENT, year), HOUSEHOLD_ELEMENT[year], atol=0.01
-        )
-        assert supplied_input(benefit_units, ELEMENT, period_(year)) is None
-    simulation.reset_calculations()
-    assert_as_built(simulation, HOUSEHOLD_ELEMENT)
-
-
-def test_a_health_element_set_for_a_waiting_year_is_used():
-    simulation = household_simulation()
-    benefit_units = simulation.populations["benunit"]
-
-    simulation.set_input(ELEMENT, 2028, [1_234.0])
-
-    assert element(simulation, 2028) == pytest.approx([1_234])
-    assert supplied_input(benefit_units, ELEMENT, period_(2028)) is not None
-    others = [year for year in YEARS if year != 2028]
-    assert_as_built(simulation, HOUSEHOLD_ELEMENT, others)
-    assert_as_built(simulation.baseline, HOUSEHOLD_ELEMENT)
-
-
-def test_deleting_a_waiting_year_returns_it_to_the_formula():
-    simulation = dataset_simulation()
-    formula_amount = (
-        12
-        * simulation.tax_benefit_system.parameters(
-            "2028"
-        ).gov.dwp.universal_credit.elements.disabled.amount
-    )
-
-    simulation.delete_arrays(ELEMENT, 2028)
-    simulation.delete_arrays(ELEMENT, "2029-05")
-
-    np.testing.assert_allclose(
-        element(simulation, 2028),
-        [formula_amount if amount else 0 for amount in DATASET_ELEMENT[2028]],
-    )
-    assert_as_built(
-        simulation, DATASET_ELEMENT, [year for year in YEARS if year != 2028]
-    )
-
-
-def test_applying_the_scenario_again_uses_the_changed_status():
-    simulation = household_simulation()
-    status = "uc_receives_new_claimant_health_element"
-    simulation.set_input(status, 2029, [True])
-
-    assert_as_built(simulation, HOUSEHOLD_ELEMENT, [2029])
-    add_universal_credit_reform(simulation)
-
-    assert element(simulation, 2029) == pytest.approx([NEW[2029]], abs=0.01)
-    assert_as_built(
-        simulation, HOUSEHOLD_ELEMENT, [year for year in YEARS if year != 2029]
-    )
-
-
-def test_exports_keep_the_health_element_of_every_year():
-    simulation = household_simulation()
-
-    supplied = simulation.to_input_dataframe()
-    every_value = simulation.to_input_dataframe(include_computed_variables=True)
-
-    for year in YEARS:
-        assert f"{ELEMENT}__{year}" not in supplied
-        np.testing.assert_allclose(
-            every_value[f"{ELEMENT}__{year}"], EXISTING[year], atol=0.01
-        )
+    assert_elements(simulation, DATASET_ELEMENT)
 
 
 def test_a_subsample_keeps_the_health_element_of_its_benefit_units():
     simulation = dataset_simulation()
-    simulation.set_input(FLAG, 2030, np.zeros(len(PEOPLE), dtype=bool))
     simulation.subsample(n=4, seed="health element", time_period=2026)
 
     kept = np.asarray(simulation.populations["benunit"].ids) - 1
     assert 0 < len(kept) < 6
-    for sampled in (simulation, simulation.baseline):
-        for year in YEARS:
-            np.testing.assert_allclose(
-                element(sampled, year),
-                np.array(DATASET_ELEMENT[year])[kept],
-                atol=0.01,
-            )
+    expected = {year: np.array(DATASET_ELEMENT[year])[kept] for year in YEARS}
+    assert_elements(simulation, expected)
+    assert_elements(simulation.baseline, expected)
 
 
-def test_a_traced_simulation_records_what_the_health_element_reads():
-    simulation = household_simulation(trace=True)
-    simulation.calculate(ELEMENT, 2026)
+def test_a_new_claimant_stays_a_new_claimant():
+    """One draw decides the status of every year, and the share of new
+    claimants never falls."""
+    benefit_units = 400
+    columns = {}
+    for year in YEARS:
+        for name in (
+            "person_id",
+            "person_benunit_id",
+            "person_household_id",
+            "benunit_id",
+            "household_id",
+        ):
+            columns[f"{name}__{year}"] = np.arange(benefit_units)
+        columns[f"age__{year}"] = np.full(benefit_units, 40)
+        columns[f"{FLAG}__{year}"] = np.ones(benefit_units, dtype=bool)
+        columns[f"household_weight__{year}"] = np.ones(benefit_units)
+    simulation = Microsimulation(dataset=pd.DataFrame(columns))
 
-    read = {
-        child.name
-        for tree in simulation.tracer.trees
-        for node in _nodes(tree)
-        if node.name == ELEMENT
-        for child in node.children
-    }
-    assert FLAG in read
+    paid_new_rate = np.array(
+        [np.isclose(element(simulation, year), NEW[year], atol=0.01) for year in YEARS]
+    )
+    assert 0 < paid_new_rate[0].sum() < paid_new_rate[-1].sum() < benefit_units
+    assert not (paid_new_rate[:-1] & ~paid_new_rate[1:]).any()
 
 
-def _nodes(tree):
-    yield tree
-    for child in tree.children:
-        yield from _nodes(child)
+@pytest.mark.parametrize("new_claimant", [False, True])
+def test_an_entered_health_element_keeps_todays_result(
+    new_claimant,
+):
+    """An element entered for a year the rebalancing is active is paid at the
+    year's protected or new claimants' amount, and is still an entry."""
+    entered = situation()
+    entered["people"]["claimant"][FLAG] = {year: False for year in YEARS}
+    entered["benunits"]["benunit"][ELEMENT] = {2026: 1_234, 2027: 0}
+    entered["benunits"]["benunit"][STATUS] = {2026: new_claimant}
+    simulation = Simulation(situation=entered)
+
+    amount = (NEW if new_claimant else EXISTING)[2026]
+    assert_elements(
+        simulation, {2026: [amount], 2027: [0], 2028: [0]}, range(2026, 2029)
+    )
+    benefit_unit = simulation.populations["benunit"]
+    for year, is_entry in ((2026, True), (2027, True), (2028, False)):
+        supplied = supplied_input(benefit_unit, ELEMENT, period_(year))
+        assert (supplied is not None) == is_entry, year
+
+
+def test_an_element_set_after_construction_is_used_as_given():
+    simulation = household_simulation()
+    simulation.set_input(ELEMENT, 2028, [1_234.0])
+
+    assert element(simulation, 2028) == pytest.approx([1_234])
+    others = [year for year in YEARS if year != 2028]
+    assert_elements(simulation, HOUSEHOLD_ELEMENT, others)
+    assert_elements(simulation.baseline, HOUSEHOLD_ELEMENT)
+
+
+def test_applying_the_rebalancing_again_recalculates_the_element():
+    simulation = household_simulation()
+    assert_elements(simulation, HOUSEHOLD_ELEMENT)
+    award = simulation.calculate("universal_credit", 2026)[0]
+    parameters = simulation.tax_benefit_system.parameters
+    parameters.get_child(PROTECTED_AMOUNT).update(
+        period=period_("year:2026:1"), value=500
+    )
+    simulation.tax_benefit_system.reset_parameter_caches()
+    add_universal_credit_reform(simulation)
+
+    assert element(simulation, 2026) == pytest.approx([6_000])
+    increase = 6_000 - EXISTING[2026]
+    assert simulation.calculate("universal_credit", 2026)[0] == pytest.approx(
+        award + increase, abs=0.01
+    )
