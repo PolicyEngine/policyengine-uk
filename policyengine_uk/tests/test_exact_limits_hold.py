@@ -249,7 +249,7 @@ LIMITS = [
         196_01 * 52,
         "carers_allowance_weekly_earnings_above_limit",
         (False, True, True),
-        ("employment_income", "self_employment_income"),
+        ("employment_income",),
     ),
     # Income equal to the whole award leaves nothing to pay. Awards are monthly, in
     # whole pence (UC Regs 2013 regs. 6 and 17), so income a penny a year less
@@ -597,3 +597,35 @@ def test_every_known_failure_is_a_limit_and_names_are_unique():
 def test_known_splits_add_up_to_the_limit_or_a_step_from_it(limit):
     sums = {limit.limit - limit.step, limit.limit, limit.limit + limit.step}
     assert {sum(split) for split in limit.known} <= sums
+
+
+def test_carers_allowance_mixed_splits_of_the_pay_limit():
+    # Keep the original 12 splits at each of the five points. The same
+    # annual total buys fewer weekly pence when part of it is profit.
+    limit = 196_01 * 52
+    people, expected = {}, []
+    clear = limit // 100
+    for offset in (-clear, -1, 0, 1, clear):
+        total = limit + offset
+        for share in range(53, 76, 2):
+            pay = total * share // 100
+            profit = total - pay
+            # In pence, floor pay / 52 + profit * 7 / 365 only once.
+            weekly = (pay * 365 + profit * 7 * 52) // (52 * 365)
+            expected.append(max(0, weekly - 196_00))
+            people[f"p{len(people)}"] = {
+                "age": {2025: 40},
+                "employment_income": {2025: pay / 100},
+                "self_employment_income": {2025: profit / 100},
+            }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {f"b{k}": {"members": [k]} for k in people},
+            "households": {
+                f"h{k}": {"members": [k], "region": {2025: "LONDON"}} for k in people
+            },
+        }
+    )
+    excess = simulation.calculate("carers_allowance_weekly_earnings_above_limit", 2025)
+    np.testing.assert_array_equal(np.rint(excess * 100), expected)
