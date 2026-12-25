@@ -2,6 +2,7 @@ import numpy as np
 from policyengine_core.errors import CycleError
 from policyengine_core.model_api import add, max_
 
+from policyengine_uk.utils.dates import birth_day
 from policyengine_uk.utils.pensions import (
     pension_contributions_relief_amount,
     relevant_uk_earnings,
@@ -52,13 +53,23 @@ def income_tax_base(person, name, period):
 
 
 def personal_allowance_before_election(person, period, parameters, *, ani=None):
-    """The tapered s. 35 allowance, before any transfer."""
+    """The tapered s. 35 allowance, or the s. 37 one if greater, before any
+    transfer."""
     allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
     if ani is None:
         ani = person("adjusted_net_income", period)
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
-    return max_(0, np.ceil(allowance.amount - reduction))
+    ordinary = max_(0, np.ceil(allowance.amount - reduction))
+    older = allowance.born_before_6_april_1938
+    # Parliament removed s. 37 from 2016-17, when its amount becomes zero.
+    if older.amount <= 0:
+        return ordinary
+    # S. 37(2) takes off half the income above the limit, but never goes below
+    # the ordinary allowance. It has no rounding, unlike s. 35(3).
+    higher = older.amount - older.reduction_rate * max_(0, ani - older.income_limit)
+    entitled = birth_day(person, period) < older.born_before
+    return np.where(entitled, max_(ordinary, higher), ordinary)
 
 
 def supplied_tax_input(person, name, period):
