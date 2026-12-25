@@ -51,9 +51,8 @@ class non_dependant_normally_resides_with(Variable):
         "non-paying members of a lodger's family. For HB and Council Tax Reduction "
         "it also identifies other joint tenants a known commercial lodger "
         "resides with when the household head receives the rent. Universal Credit does "
-        "not use this input because a "
-        "non-dependant counts in one Universal Credit claim only (see "
-        "uc_non_dependants_counted)."
+        "not use this input because it gives each non-dependant one claim "
+        "(uc_non_dependant_claim)."
     )
     definition_period = YEAR
     reference = (

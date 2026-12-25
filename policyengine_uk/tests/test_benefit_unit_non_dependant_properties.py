@@ -60,6 +60,7 @@ from policyengine_core.simulations import Simulation
 
 from policyengine_uk.tax_benefit_system import system
 from policyengine_uk.tests.hb_oracles import hb_share, shared_hb_deductions
+from policyengine_uk.tests.uc_claims import default_uc_claim
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._national_non_dependants import (
     household_head_family_is_pensioner,
     individual_non_dep_deduction,
@@ -283,10 +284,10 @@ def oracle(
     """Expected deductions per family from the generated structure.
 
     uc, hb and ctr are each person's individual deduction from the model;
-    the oracle decides independently who is whose non-dependant. Which
-    Universal Credit claim counts the household's non-dependants
-    (uc_non_dependants_counted), whether a family makes its own claim, the
-    CTR claim flags and the joint-liability shares are read from the model.
+    the oracle decides independently who is whose non-dependant. uc_counted
+    marks the Universal Credit claim that counts them by default
+    (default_uc_claim). Whether a family makes its own claim, the CTR claim
+    flags and the joint-liability shares are read from the model.
     ctr is each person's deduction under the scheme of the household head's
     family; ctr_other under the other scheme, which a claiming family on that
     scheme bears (SI 2012/2885 reg 3).
@@ -325,10 +326,8 @@ def oracle(
                 "dependant",
                 "looked_after",
             )
-            # UC: a member of a family not liable for rent counts in the
-            # claim that counts the household's non-dependants; a non-QYP
-            # member aged 16+ of any other family counts in their own family's
-            # claim if it makes one, otherwise in that same counted claim.
+            # UC Sch 4 para 9(2)(e)–(f). Joint tenants share the default
+            # order. A lodger claiming for separate lodging keeps their own.
             # Para 16: Attendance Allowance or PIP daily living, or Pension
             # Credit, which only a claimant or partner receives.
             uc_exempt = row["disability_benefit"] or (
@@ -337,7 +336,7 @@ def oracle(
             uc_non_dependant = other_family or own_family
             if uc_non_dependant and row["age"] >= 21 and not uc_exempt:
                 expected_uc_individual[p] = UC_CONTRIBUTION
-            own_claim = own_family and not other_family and uc_own_claim[f]
+            own_claim = own_family and role == "lodger" and uc_own_claim[f]
             bearer = f if own_claim else counted_family
             if (
                 uc_non_dependant
@@ -427,7 +426,7 @@ def run(population, convert=None):
         pension_credit=calc(sim, "pension_credit"),
         claims=calc(sim, "council_tax_reduction_claimant_benunit"),
         ctr_share=calc(sim, "council_tax_reduction_joint_liability_share"),
-        uc_counted=calc(sim, "uc_non_dependants_counted") > 0,
+        uc_counted=default_uc_claim(sim, YEAR),
         **ctr_by_scheme(sim, person_rows, family_rows),
         uc_own_claim=(
             (calc(sim, "benunit_is_rent_liable") > 0)

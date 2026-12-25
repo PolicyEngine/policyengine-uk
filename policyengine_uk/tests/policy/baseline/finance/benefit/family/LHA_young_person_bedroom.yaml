@@ -526,7 +526,7 @@
         brma: MAIDSTONE
   output:
     is_uc_eligible: [false, true]
-    uc_non_dependants_counted: [false, true]
+    uc_non_dependant_claim: [0, 2, 0]
     # The head's family makes no Universal Credit claim, so the sharer's
     # claim counts the son (para 9(2)(f)): the sharer bears his contribution
     # (96.55 x 12 = 1,158.60) and has his bedroom (renter 1 + son 1 = 2).
@@ -572,7 +572,7 @@
     # non-dependants, so the head's claim counts the son (para 9(2)(f)): it
     # bears his contribution and has his bedroom (renter 1 + son 1 = 2).
     is_benefit_unit_non_dependant_for_universal_credit: [false, false, true]
-    uc_non_dependants_counted: [true, false]
+    uc_non_dependant_claim: [0, 0, 1]
     LHA_allowed_bedrooms: [2, 2]
     # The third condition in para 28(4) fails, so the head, single and
     # under 35, is not a specified renter (para 27): category C, not A.
