@@ -38,6 +38,7 @@ from policyengine_uk.utils.uc_reclaim import (
 )
 from policyengine_uk.utils.parameters import (
     check_parameter_not_removed,
+    check_reform_names_no_removed_parameter,
     uk_fiscal_year_period,
 )
 
@@ -51,6 +52,12 @@ from policyengine_uk.data.entity_contract import (
     check_entity_tables,
     identifier_positions,
     whole_identifiers,
+)
+from policyengine_uk.utils.entered_fractions import (
+    lost_fractions,
+    mark_entry,
+    move_marks,
+    record_entered_fractions,
 )
 from policyengine_uk.utils.entity_ids import ENTITY_ID_VARIABLES, check_entity_ids
 from policyengine_uk.utils.scenario import ConstructionReformState, Scenario
@@ -699,6 +706,7 @@ class Simulation(CoreSimulation):
 
     def apply_reform(self, reform: dict | tuple | Type[Reform]) -> None:
         """Apply a runtime reform while keeping generated CGT assumptions coherent."""
+        check_reform_names_no_removed_parameter(reform)
         # Reforms that set inputs (disable_simulated_benefits, adjust_budgets)
         # reach the simulation through its tax-benefit system's link. A clone
         # or branch may share its parent's system, so link the system to this
@@ -990,9 +998,12 @@ class Simulation(CoreSimulation):
                 if external or refresh_split
                 else nullcontext(stored)
             )
+            # _record_input marks each slot this stores.
+            self._entry_lost_fractions = lost_fractions(value)
             with recording as stored:
                 super().set_input(variable_name, period, value)
         finally:
+            self._entry_lost_fractions = None
             forget_replaced_model_values(self, variable_name, records)
             if stored and refresh_split:
                 # The split inspects stores without calling their formulas.
@@ -1234,6 +1245,13 @@ class Simulation(CoreSimulation):
     def _record_input(
         self, variable: str, branch: str, period: Period, origin: Optional[dict]
     ) -> None:
+        mark_entry(
+            self,
+            variable,
+            branch,
+            period,
+            self.__dict__.get("_entry_lost_fractions"),
+        )
         if variable in (FLAT_SHARE, ADDON_WEEKLY_BASE):
             # An accepted array write supplies every row, even for an
             # unchanged zero. Clones share the old mapping until a write.
@@ -1789,6 +1807,7 @@ class Simulation(CoreSimulation):
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
+        record_entered_fractions(self, situation, builder)
         self.has_axes = builder.has_axes
         self._capture_cgt_supplied_inputs()
 
@@ -2297,6 +2316,7 @@ class Simulation(CoreSimulation):
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
         self.__dict__.pop("_state_pension_split_decisions", None)
+        self.__dict__.pop("_entered_fractions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
         if getattr(self, "_user_input_keys", None) is not None:
@@ -2519,7 +2539,9 @@ class Simulation(CoreSimulation):
             variable_donor not in CGT_DATASET_INPUTS
             or variable_target not in CGT_INPUTS
         ):
+            marks = self.__dict__.get("_entered_fractions")
             self._move_default_values(variable_donor, variable_target)
+            move_marks(self, marks, variable_donor, variable_target)
             return
 
         for simulation in list(self.branches.values()) + [self]:

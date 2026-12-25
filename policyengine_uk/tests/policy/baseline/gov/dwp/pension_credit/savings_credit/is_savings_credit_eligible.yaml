@@ -43,7 +43,7 @@
   output:
     is_savings_credit_eligible: false
 
-- name: One member reached SPA before cutoff year and income above threshold (couple), eligible
+- name: One member reached SPA before cutoff and has continuous Savings Credit entitlement
   period: 2023
   input:
     people:
@@ -58,6 +58,7 @@
     benunits:
       benunit:
         members: [person, spouse]
+        has_continuous_savings_credit_award_since_before_april_2016: true
         savings_credit_income: 16000
   output:
     is_savings_credit_eligible: true
@@ -165,4 +166,188 @@
   output:
     # Plain CPI: 208.07 * 1.035 * 52 = 11,198.33, below this income.
     # Derived: (247.282 - 18.588570 / 0.6) * 52 = 11,247.65, above it.
+    is_savings_credit_eligible: false
+
+# 2026, SI 2002/1792 regs 6 and 7. After tax of 20% * (20,000 - 12,570
+# - 1,260), income is 18,766. Guarantee Credit = 363.25 * 52 - 18,766
+# = 123. Savings Credit if eligible = 60% * (18,766 - 329.75 * 52).
+- name: Ages 80 and 67 without a continuous award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 80
+        private_pension_income: 20_000
+      second:
+        age: 67
+    benunits:
+      family:
+        members: [first, second]
+        would_claim_pc: true
+  output:
+    is_savings_credit_eligible: false
+    savings_credit: 0
+    guarantee_credit: 123
+    pension_credit: 123
+
+- name: Ages 80 and 80 without a continuous award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 80
+        private_pension_income: 20_000
+      second:
+        age: 80
+    benunits:
+      family:
+        members: [first, second]
+        would_claim_pc: true
+  output:
+    is_savings_credit_eligible: true
+    savings_credit: 971.40
+    guarantee_credit: 123
+    pension_credit: 1_094.40
+
+- name: Ages 67 and 67 without a continuous award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 67
+        private_pension_income: 20_000
+      second:
+        age: 67
+    benunits:
+      family:
+        members: [first, second]
+        would_claim_pc: true
+  output:
+    is_savings_credit_eligible: false
+    savings_credit: 0
+    guarantee_credit: 123
+    pension_credit: 123
+
+- name: Ages 67 and 80 without a continuous award, even with reported Pension Credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 67
+      second:
+        age: 80
+        private_pension_income: 20_000
+        pension_credit_reported: 123
+    benunits:
+      family:
+        members: [first, second]
+        would_claim_pc: true
+  output:
+    is_savings_credit_eligible: false
+    savings_credit: 0
+    guarantee_credit: 123
+    pension_credit: 123
+
+- name: In 2015-16 one qualifying member suffices without award history
+  period: 2015
+  input:
+    people:
+      older:
+        age: 70
+        meets_savings_credit_age_requirement: true
+      younger:
+        age: 60
+        meets_savings_credit_age_requirement: false
+    benunits:
+      couple:
+        members: [older, younger]
+        relation_type: COUPLE
+        savings_credit_income: 11_000
+  output:
+    # 11,000 > 201.80 * 52.
+    is_savings_credit_eligible: true
+
+- name: Ages 80 and 67 with continuous entitlement retain Savings Credit despite a non-dependant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 80
+        private_pension_income: 20_000
+      younger:
+        age: 67
+      non_dependant:
+        age: 35
+    benunits:
+      couple:
+        members: [older, younger]
+        has_continuous_savings_credit_award_since_before_april_2016: true
+        would_claim_pc: true
+      other:
+        members: [non_dependant]
+    households:
+      home:
+        members: [older, younger, non_dependant]
+  output:
+    is_savings_credit_eligible: [true, false]
+    savings_credit: [971.40, 0]
+    pension_credit: [1_094.40, 0]
+
+- name: Both reached pension age before April 2016 even though one is still under 65
+  period: 2016
+  input:
+    people:
+      older:
+        age: 70
+      younger:
+        age: 64
+        is_male: false
+    benunits:
+      family:
+        members: [older, younger]
+        savings_credit_income: 12_000
+  output:
+    # 12,000 > 212.97 * 52. The younger woman reached pension age in 2014.
+    meets_savings_credit_age_requirement: [true, false]
+    is_savings_credit_eligible: true
+
+- name: A younger non-dependant cannot disqualify two pre-cutoff partners
+  period: 2026
+  input:
+    people:
+      first:
+        age: 80
+        is_claimant_or_partner: true
+      second:
+        age: 80
+        is_claimant_or_partner: true
+      non_dependant:
+        age: 35
+        is_claimant_or_partner: false
+    benunits:
+      family:
+        members: [first, second, non_dependant]
+        savings_credit_income: 18_766
+  output:
+    is_savings_credit_eligible: true
+
+- name: The restriction starts in 2016-17 even if the couple report Pension Credit
+  period: 2016
+  input:
+    people:
+      younger:
+        age: 60
+      older:
+        age: 70
+        pension_credit_reported: 500
+    benunits:
+      family:
+        members: [younger, older]
+        savings_credit_income: 12_000
+  output:
     is_savings_credit_eligible: false

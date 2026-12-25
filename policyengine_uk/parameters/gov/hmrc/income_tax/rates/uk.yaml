@@ -97,6 +97,11 @@ brackets:
       2015-04-05: 0.45
   threshold:
     description: The lower threshold for the additional rate.
+    # The higher rate limit. Income Tax Act 2007 s10(5A) makes it twice the
+    # personal allowance plus the £100,000 at which the allowance starts to
+    # fall. From the tax year after the last value below (2031-32),
+    # policyengine_uk/parameters/gov/hmrc/create_threshold_indexation.py works
+    # it out from them, so this threshold has no uprating.
     metadata:
       label: Additional rate threshold
       period: year

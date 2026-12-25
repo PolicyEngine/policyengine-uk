@@ -77,11 +77,13 @@ PROPERTY_SETTINGS = settings(
     derandomize=True,
     suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large],
 )
-# Drawn benefit category -> whether Sch I para 1(1)(a)(i) lists it.
+# Attendance Allowance is entered as an amount, because the category pays only
+# people over pension age who have neither PIP nor DLA care.
+# Drawn benefit -> whether Sch I para 1(1)(a)(i) lists it.
 BENEFITS = {
     "none": ({}, False),
-    "aa_lower": ({"aa_category": "LOWER"}, True),
-    "aa_higher": ({"aa_category": "HIGHER"}, True),
+    "aa_lower": ({"attendance_allowance": 3_988.40}, True),
+    "aa_higher": ({"attendance_allowance": 5_959.20}, True),
     "dla_care_lowest": ({"dla_sc_category": "LOWER"}, False),
     "dla_care_middle": ({"dla_sc_category": "MIDDLE"}, True),
     "dla_care_highest": ({"dla_sc_category": "HIGHER"}, True),
