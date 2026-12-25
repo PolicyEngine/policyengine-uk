@@ -143,3 +143,32 @@ def test_pension_tax_allowance_uses_untapered_amount(amount, tax, state_pension)
         sim = household(adult, year=2027, reform={parameter: {DATES: amount}})
         assert sim.calculate("income_tax", 2027)[0] == pytest.approx(tax, abs=0.005)
         assert sim.calculate("pension_tax_allowance", 2027)[0] == 0
+
+
+@pytest.mark.parametrize(
+    "child_age, rate, transfer, remaining, tax",
+    [
+        # Outside the expansion, s. 55B still transfers 10% of £20,000.
+        (None, 1, 2_000, 18_000, 3_086),
+        # A 15% election or full transfer of unused allowance saves £600.
+        (4, 0.15, 3_000, 17_000, 2_886),
+        (4, 1, 0, 20_000, 2_886),
+    ],
+)
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+def test_cps_marriage_allowance(child_age, rate, transfer, remaining, tax):
+    from policyengine_uk.tests.test_cps_marriage_tax_reforms import (
+        EXPANDED,
+        changes,
+        couple,
+    )
+
+    pensioner = dict(age=70, private_pension_income=17_000, state_pension=0)
+    spouse = dict(age=55, employment_income=30_000)
+    sim = Simulation(
+        situation=couple(2026, pensioner, spouse, child_age=child_age),
+        reform={**PROPOSAL, **changes({**EXPANDED, "expanded_ma.ma_rate": rate})},
+    )
+    assert sim.calculate("marriage_allowance_transferable_amount", 2026)[0] == transfer
+    assert sim.calculate("personal_allowance", 2026)[0] == remaining
+    assert sim.calculate("income_tax", 2026)[1] == tax
