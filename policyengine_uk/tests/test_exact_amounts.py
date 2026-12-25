@@ -358,7 +358,7 @@ def reform(changes):
 
 
 def meet(home, total, limit, levers):
-    """Change one amount so that the total comes to the limit, if one can."""
+    """Adjust one input to reach the target or fail the test."""
     for amounts, name in levers:
         if name not in amounts:
             continue
@@ -367,6 +367,9 @@ def meet(home, total, limit, levers):
         if 0 <= amounts[name] <= 13_000_000 and total(home) == limit:
             return
         amounts[name] = before
+    raise AssertionError(
+        f"Expected {limit} pence, reached {total(home)} with {home.changes}"
+    )
 
 
 def check(draw, total, limit, changes, entered, seed, homes=100):
@@ -385,6 +388,8 @@ def check(draw, total, limit, changes, entered, seed, homes=100):
             first, second = SPARE[key]
             amounts[first] = rng.randint(100_000, 200_000)
             amounts[second] = rng.randint(0, 100_000)
+            if formula:
+                levers.append((amounts, first))
             known = HOUSEHOLD_NAMES if key == "household" else PERSON_NAMES
             for name in entered:
                 if name in known:
@@ -474,6 +479,7 @@ def draw_income(rng):
             6,
         )
     ]
+    levers.append((adults[1], "employment_income_before_lsr"))
     return {"savings": 10_000_000}, adults, levers
 
 
