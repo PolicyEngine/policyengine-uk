@@ -13,6 +13,7 @@ The dated dividend scale records these basic-rate limits:
 
 | Tax year beginning 6 April | Basic-rate limit | Authority |
 | --- | ---: | --- |
+| 2015 | £31,785 | [ITA 2007 s. 10(5), as at 6 April 2015](https://www.legislation.gov.uk/ukpga/2007/3/section/10/2015-04-06) |
 | 2016 | £32,000 | [Finance (No. 2) Act 2015 s. 6](https://www.legislation.gov.uk/ukpga/2015/33/section/6/enacted) |
 | 2017 | £33,500 | [Finance Act 2016 s. 2](https://www.legislation.gov.uk/ukpga/2016/24/section/2/enacted) |
 | 2018 | £34,500 | [SI 2017/1184 art 2](https://www.legislation.gov.uk/uksi/2017/1184/article/2/made) |
@@ -26,44 +27,65 @@ These limits apply after allowances. For example, in 2025, £49,000 of pay uses
 further £2,000 of dividends, £1,270 fits in the basic band, including the £500
 dividend nil-rate amount. The charge is £770 × 8.75% + £730 × 33.75% = £313.75.
 
-The 2015–16 non-dividend correction sets the UK basic-rate limit to £31,785
-under [Finance Act 2014 s. 2(1)(a)](https://www.legislation.gov.uk/ukpga/2014/26/section/2/enacted)
-and keeps the Personal Savings Allowance at zero before 2016–17.
+In 2015–16 the UK basic-rate limit is £31,785 under
+[Finance Act 2014 s. 2(1)(a)](https://www.legislation.gov.uk/ukpga/2014/26/section/2/enacted),
+and there is no Personal Savings Allowance.
 [Finance Act 2016 s. 4(17)](https://www.legislation.gov.uk/ukpga/2016/24/section/4/enacted)
 commences that savings nil rate in 2016–17. Annual model years from 2015
 read the fiscal-year parameter value sampled at 30 April.
 
-The 2015 dividend parameter backfill remains held pending support for the
-historical tax credit and gross-up. The model retains its inherited 2015
-dividend rates of 7.5%, 32.5% and 38.1%, a £37,500 higher-rate threshold and
-a processed £5,000 dividend allowance. These values preserve the existing
-approximation; they do not encode the statutory 2015 dividend regime.
-The raw allowance file first states £5,000 on 6 April 2016. Parameter
-processing backdates that earliest value for earlier calculations, which
-does not establish that the allowance legally applied before that date.
+In 2015–16 people born before 6 April 1938 start with £10,660 under
+[ITA 2007 s. 37](https://www.legislation.gov.uk/ukpga/2007/3/section/37/2015-04-06).
+Half of adjusted net income above £27,700 comes off that amount, down to
+the standard allowance. Income includes the dividend tax credit.
 
-Qualifying distributions before 6 April 2016 carried a tax credit and
-gross-up under [ITTOIA 2005 ss. 397–398](https://www.gov.uk/hmrc-internal-manuals/savings-and-investment-manual/saim5100).
-The model does not determine that qualification, gross up distributions or
-automatically apply the historical credit. The historical dividend controls
-assert recorded model behavior and do not certify complete pre-2016
-cash-dividend liability. [Finance Act 2016 s. 5(3), (5) and (10)](https://www.legislation.gov.uk/ukpga/2016/24/section/5/enacted)
-introduces the £5,000 dividend nil-rate amount and changes the ordinary and
-additional dividend rates to 7.5% and 38.1% from 2016–17. The 2016 and later
-dividend parameters retain their prior values.
+## The dividend tax credit before 2016–17
 
-The inherited 2016 Personal Allowance
-is a separate issue tracked in [#2359](https://github.com/PolicyEngine/policyengine-uk/issues/2359):
-the inherited amount was £10,600 while the statutory amount is £11,000. The 2016 regression
-uses £160,000 of dividends, which naturally withdraws the full allowance under
-either amount. It exercises the dividend bands without selecting an allowance
-through an intermediate input. Dividend rates, allowance allocation, Gift Aid
-extensions and the optional extra dividend bracket retain their existing
-interfaces.
+Until 5 April 2016 a dividend carried a tax credit of one-ninth of the amount
+paid ([ITTOIA 2005 s. 397](https://www.legislation.gov.uk/ukpga/2005/5/section/397/2015-04-06)).
+The dividend plus the credit counted as income for all income tax purposes
+([s. 398](https://www.legislation.gov.uk/ukpga/2005/5/section/398/2015-04-06)),
+was taxed at 10%, 32.5% or 37.5%
+([ITA 2007 s. 8](https://www.legislation.gov.uk/ukpga/2007/3/section/8/2015-04-06)),
+and the credit then came off the tax. There was no dividend allowance.
 
-The existing fixed-order allowance allocation does not always implement the
-most-beneficial allocation required by ITA 2007 s. 25(2) for mixed wages and
-dividends. The 2017, 2021 and 2026 threshold regressions also use dividend-only
-income with a naturally zero Personal Allowance. The selected 2018, 2019 and
-2025 mixed-income cases have independently checked allowance allocations;
-they do not certify the allocation formula for other situations.
+- `taxable_dividend_income` adds the credit
+  (`gov.hmrc.income_tax.rates.dividend_tax_credit`) to `dividend_income`, the
+  dividend paid. So it also counts in adjusted net income and in the bands.
+- `dividend_income_tax` is the tax before the credit, and part of the Step 5
+  tax. The tax reductions of Step 6 come off that tax first, then the credit
+  (`income_tax_before_winter_fuel_payment_charge`). The credit is never paid
+  out and does not reduce the Step 7 charges.
+- The credit is 10% of the grossed-up dividend, and falls in proportion when
+  allowances are set against the dividend (s. 397(3)). So 0%, 22.5% or 27.5% of
+  the part taxed is left to pay. Someone with £60,000 of pay and £10,000 of
+  dividends pays £11,111.11 × 22.5% = £2,500 on the dividends.
+- The search for the share of allowances that gives the least tax uses the
+  rates after the credit.
+- A dividend plus its credit is often not a whole number of pence, so income can
+  sit a ninth of a penny from a limit. The model stores amounts to about seven
+  figures, so before 2016–17 it works income out again from the amounts entered
+  for the personal allowance taper, the Marriage Allowance test, `tax_band` and
+  the Child Benefit charge. It cannot do so for someone with an amount that it
+  works out itself (the State Pension, a company car benefit, or pension or loss
+  relief that a limit cuts, say), that is not in whole pence, or that is
+  £131,072 or more and shares its stored value with another whole-pence amount.
+  Their stored income can fall on the wrong side of a limit that it is within a
+  few pence of.
+
+[Finance Act 2016 s. 5 and Sch. 1](https://www.legislation.gov.uk/ukpga/2016/24/section/5/enacted)
+ended the credit from 2016–17, brought in the £5,000 dividend nil-rate amount
+and changed the ordinary and additional rates to 7.5% and 38.1%.
+
+The model treats every dividend as one that carries the credit. Some
+distributions did not, such as those of some foreign companies.
+
+## What the dividend regressions cover
+
+The 2016, 2017, 2021 and 2026 threshold regressions use dividends alone, large
+enough to withdraw the whole Personal Allowance, so they test the bands and
+nothing else. The 2018, 2019 and 2025 regressions mix pay and dividends, and
+their shares of the allowance were worked out by hand. The model sets allowances
+against pay, savings and dividends in the share that gives the least tax
+(ITA 2007 s. 25(2)); `policyengine_uk/utils/income_tax_allocation.py` explains
+the search and its tests check it.

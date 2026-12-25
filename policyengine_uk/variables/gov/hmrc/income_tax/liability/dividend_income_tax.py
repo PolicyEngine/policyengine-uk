@@ -1,12 +1,19 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import income_tax_base
-from policyengine_uk.utils.income_tax import calc_income_tax_with_gift_aid
+from policyengine_uk.utils.income_tax import (
+    calc_income_tax_with_gift_aid,
+    income_tax_base,
+)
 
 
 class dividend_income_tax(Variable):
     value_type = float
     entity = Person
     label = "Income tax on dividend income"
+    documentation = (
+        "Income tax at the dividend rates, part of the Step 5 tax. Before "
+        "2016-17 this is before the dividend tax credit, which comes off after "
+        "the tax reductions (income_tax_before_winter_fuel_payment_charge)."
+    )
     definition_period = YEAR
     reference = dict(
         title="Income Tax Act 2007, s. 13",

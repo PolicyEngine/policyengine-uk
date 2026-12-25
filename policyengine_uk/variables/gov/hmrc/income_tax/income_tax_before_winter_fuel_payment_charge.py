@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import dividend_tax_credit_on_taxed_dividends
 
 
 class income_tax_before_winter_fuel_payment_charge(Variable):
@@ -8,6 +9,7 @@ class income_tax_before_winter_fuel_payment_charge(Variable):
     documentation = (
         "Income Tax liability before the winter fuel payment charge is added "
         "at Step 7. This is the Step 5 tax less the capped Step 6 reductions, "
+        "less any dividend tax credit (before 2016-17), "
         "plus the other Step 7 charges. The means tests deduct this rather "
         "than income_tax: the "
         "charge is not tax on the income they assess but the recovery of a "
@@ -30,4 +32,11 @@ class income_tax_before_winter_fuel_payment_charge(Variable):
             person("income_tax_pre_charges", period)
             - person("income_tax_reductions", period),
         )
-        return tax_left_after_step_6 + person("income_tax_charges", period)
+        # The credit comes off the tax charged on total income (ITTOIA 2005
+        # s. 397(2)), so not off the charges, and is never paid out.
+        tax_left = max_(
+            0,
+            tax_left_after_step_6
+            - dividend_tax_credit_on_taxed_dividends(person, period),
+        )
+        return tax_left + person("income_tax_charges", period)

@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.child_benefit import child_benefit_charge_share
+from policyengine_uk.utils.income_tax_allocation import (
+    adjusted_net_income_for_thresholds,
+)
 
 
 class child_benefit(Variable):
@@ -21,7 +24,14 @@ class child_benefit(Variable):
         entitlement = benunit("child_benefit_entitlement", period)
         opts_out = benunit("child_benefit_opts_out", period)
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
-        income = benunit.max(benunit.members("adjusted_net_income", period))
+        members = benunit.members
+        income = adjusted_net_income_for_thresholds(
+            members, period, parameters(period).gov.hmrc.income_tax
+        )
+        # Only the claimant and partner can incur the charge (ITEPA s. 681B).
+        income = benunit.max(
+            where(members("is_claimant_or_partner", period), income, 0)
+        )
         # Compute the fraction independently of payment to avoid the cycle
         # child_benefit -> CB_HITC -> child_benefit.
         charge_fraction = child_benefit_charge_share(
