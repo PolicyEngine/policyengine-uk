@@ -418,6 +418,20 @@ programs:
     parameter_prefix: gov.dwp.pip
     verified_start_year: 2022
 
+  - id: ni_pip_supplementary_payment
+    name: Northern Ireland PIP supplementary payment
+    full_name: Welfare Supplementary Payment (Loss of Disability Living Allowance), Part 3
+    category: Benefits
+    agency: Department for Communities
+    status: partial
+    coverage: Northern Ireland
+    variable: ni_pip_supplementary_payment
+    budget: benefit
+    parameter_prefix: gov.dfc.pip_supplementary_payment
+    verified_start_year: 2016
+    verified_end_year: 2027
+    notes: Requires the former weekly DLA award and qualifying weeks. Covers lower PIP awards only, through 31 March 2028.
+
   - id: benefit_cap
     name: Benefit cap
     full_name: Benefit Cap
@@ -1478,4 +1492,5 @@ budget_order:
     - education_maintenance_allowance
     - armed_forces_independence_payment
     - northern_ireland_energy_payment
+    - ni_pip_supplementary_payment
     - northern_ireland_benefit_cap_payment
