@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.benefit_cap import benefit_cap_couple
+from policyengine_uk.utils.benefit_cap import (
+    benefit_cap_couple,
+    counted_carers_allowance,
+)
 from policyengine_uk.utils.benefit_unit import award_of_couple
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.benefit_cap_welfare_benefits import (
@@ -102,9 +105,13 @@ class uc_benefit_cap_welfare_benefits(Variable):
             income_related_esa_award_on_reports,
             couple,
         )
-        return income_based + add_for_members(
-            benunit,
-            period,
-            CLAIMANT_OR_PARTNER_BENEFITS + UC_FAMILY_BENEFITS,
-            couple,
+        return (
+            income_based
+            + add_for_members(
+                benunit,
+                period,
+                CLAIMANT_OR_PARTNER_BENEFITS + UC_FAMILY_BENEFITS,
+                couple,
+            )
+            + counted_carers_allowance(benunit, period, parameters, couple)
         )
