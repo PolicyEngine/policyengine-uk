@@ -3,13 +3,15 @@ from policyengine_uk.utils.single_precision import exact_pence, lower_bound, upp
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     joint_liability_part,
 )
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    liable_for_rent_or_site,
+)
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
 )
 from policyengine_uk.variables.household.income._householder_rent import (
     direct_rent_weights,
     hb_tenant_other_than_householder,
-    liable_for_rent_or_site,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
