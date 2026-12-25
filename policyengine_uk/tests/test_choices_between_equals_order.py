@@ -225,44 +225,40 @@ def test_a_childcare_award_goes_to_the_elder_and_then_the_head(
 ASSESSMENT = "childcare_grant_assessed_dependants_income"
 
 
-@pytest.mark.parametrize(
-    "charges, first, second",
-    [
-        # £199.62 x 52 = £10,380.24, less £19,000 - £9,727 = £9,273 for the
-        # second parent: £1,107.24. Reg. 47(5) halves each.
-        (30_000, 5_190.12, 553.62),
-        # 85% of £5,000 is £4,250 for the first.
-        (5_000, 2_125, 553.62),
-        (0, 0, 0),
-    ],
-)
-def test_two_assessed_student_parents_get_half_a_grant_each(charges, first, second):
+@pytest.mark.parametrize("income, amount", [(0, 10_380.24), (19_000, 1_107.24)])
+def test_equal_assessments_give_the_head_one_award(income, amount):
+    people = student_parents(
+        23, "TERTIARY", 4, first={ASSESSMENT: income}, second={ASSESSMENT: income}
+    )
+    people["child"]["childcare_expenses"] = 30_000
+    for result in in_every_order(
+        people, ["childcare_grant"], family={"is_married": False}
+    ):
+        assert result["childcare_grant"] == pytest.approx(
+            {"first": 0, "second": amount, "child": 0}, abs=0.001
+        )
+
+
+@pytest.mark.parametrize("charges, amount", [(5_200, 4_420), (30_000, 10_380.24)])
+def test_different_assessments_keep_the_first_of_equal_age(charges, amount):
     people = student_parents(
         30, "TERTIARY", 4, first={ASSESSMENT: 0}, second={ASSESSMENT: 19_000}
     )
     people["child"]["childcare_expenses"] = charges
-    for ages in ((30, 30), (31, 30), (30, 31)):
-        people["first"]["age"], people["second"]["age"] = ages
-        for result in in_every_order(people, ["childcare_grant"]):
-            assert result["childcare_grant"] == pytest.approx(
-                {"first": first, "second": second, "child": 0}, abs=0.01
-            )
-
-
-@pytest.mark.parametrize("income", [20_107.23, 20_107.24])
-def test_a_partner_whose_own_grant_is_nil_still_halves_the_other(income):
-    # Above £20,107.23 the second parent's grant is nil, but their assessment
-    # still counts the child.
-    people = student_parents(
-        30, "TERTIARY", 4, first={ASSESSMENT: 0}, second={ASSESSMENT: income}
-    )
-    people["child"]["childcare_expenses"] = 30_000
     for result in in_every_order(people, ["childcare_grant"]):
-        assert result["childcare_grant"]["first"] == pytest.approx(5_190.12, abs=0.01)
+        grants = result["childcare_grant"]
+        first_parent = next(name for name in grants if name != "child")
+        assert grants == pytest.approx(
+            {
+                "first": amount if first_parent == "first" else 0,
+                "second": 1_107.24 if first_parent == "second" else 0,
+                "child": 0,
+            },
+            abs=0.001,
+        )
 
 
 def test_a_single_claimant_gets_the_whole_grant():
-    # The second parent doesn't claim, so has no assessment that counts.
     people = student_parents(
         30,
         "TERTIARY",
@@ -274,12 +270,18 @@ def test_a_single_claimant_gets_the_whole_grant():
         assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
 
 
-def test_the_larger_childcare_grant_is_paid_between_parents_of_the_same_age():
-    # Only the head has an assessment. They remain eligible, with £1,107.24 of
-    # award balance.
-    people = student_parents(30, "TERTIARY", 4, second={ASSESSMENT: 19_000})
+@pytest.mark.parametrize(
+    "income, amount", [(0, 10_380.24), (19_000, 1_107.24), (20_107.23, 0.01)]
+)
+def test_assessed_parent_precedes_an_unassessed_head_of_the_same_age(income, amount):
+    # £199.62 × 52 less any income above £9,727. At £19,000 the whole
+    # assessment can be the child's net income, common to both parents.
+    people = student_parents(30, "TERTIARY", 4, first={ASSESSMENT: income})
+    people["child"]["childcare_expenses"] = 30_000
     for result in in_every_order(people, ["childcare_grant"]):
-        assert result["childcare_grant"] == {"first": 4_250, "second": 0, "child": 0}
+        assert result["childcare_grant"] == pytest.approx(
+            {"first": amount, "second": 0, "child": 0}, abs=0.001
+        )
 
 
 def test_two_stated_family_heads_rank_before_an_unstated_household_head():

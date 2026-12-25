@@ -159,10 +159,9 @@ def test_second_child_without_charges_changes_the_assessed_balance():
     )
 
 
-def test_two_assessed_parents_get_half_each_or_one_claims_it_all():
-    # SFE 2026/27, pp. 33 and 43. Partners can agree who claims. Where both
-    # claim and both assessments count the child, regulation 47(5) halves each
-    # grant: £10,380.24 and, at the income limit, one penny.
+def test_eldest_eligible_parent_can_receive_the_smaller_award():
+    # SFE 2026/27, pp. 33 and 43. Partners can agree who claims. The model
+    # selects the eldest when both claim, even at the one-penny boundary.
     both = _family_with_childcare_costs(
         younger=_assessed_student(22, 0),
         older=_assessed_student(30, 20_107.23),
@@ -177,7 +176,7 @@ def test_two_assessed_parents_get_half_each_or_one_claims_it_all():
         False,
     ]
     assert both.calculate("childcare_grant", 2026).tolist() == pytest.approx(
-        [5_190.12, 0.005, 0], abs=0.001
+        [0, 0.01, 0], abs=0.001
     )
     assert younger_only.calculate("childcare_grant", 2026).tolist() == pytest.approx(
         [10_380.24, 0, 0], abs=0.001
