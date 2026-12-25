@@ -95,5 +95,6 @@ def test_no_code_names_an_old_national_insurance_path():
     assert not uses, (
         "These name a National Insurance rate or threshold by its old path. "
         "Use the scale path that docs/book/programs/gov/hmrc/"
-        "national-insurance-scales.md gives for it:\n" + "\n".join(uses)
+        "national-insurance-scales.md gives for it. In a formula, write "
+        "employee_scale.components[1] for employee_scale[1]:\n" + "\n".join(uses)
     )
