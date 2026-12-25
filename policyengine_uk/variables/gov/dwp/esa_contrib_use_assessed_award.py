@@ -11,8 +11,8 @@ class esa_contrib_use_assessed_award(Variable):
         "off unless all of those facts are known. It follows the Great "
         "Britain regulations. For about half a year in the support group, in a "
         "family that the benefit cap would otherwise reduce, net income can be "
-        "further from the law than with the switch off, by up to about £5,400 "
-        "too much a year."
+        "further from the law than with the switch off, by about one year of "
+        "Universal Credit's higher health element at most."
     )
     definition_period = YEAR
     default_value = False

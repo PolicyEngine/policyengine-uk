@@ -59,6 +59,16 @@ work out part weeks, sanctions, or the rules for hospital and prison. From April
 2017 it pays no work-related activity component, so it leaves out people who
 kept that component after 3 April 2017.
 
+It doesn't take off a councillor's allowance either. Permanent health insurance
+payments count as pension payments, unless the employee paid more than half of
+the premium, so include them in `esa_contrib_assessed_weekly_pension`.
+
+One support group week in a year in which some of the award is paid exempts the
+family from the benefit cap for the whole year, as a reported award does. So for
+about half a year in the support group, in a family that the cap would otherwise
+reduce, net income can be further from the law than with the switch off, by about
+one year of Universal Credit's higher health element at most.
+
 Some facts need their own input:
 
 - The work-related activity group's payments stop after 365 days, but limited
