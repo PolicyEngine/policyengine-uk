@@ -139,7 +139,7 @@ LCWRA_AMOUNT = "gov.dwp.universal_credit.elements.disabled.amount"
 
 
 class UCHealthElementOverrideWarning(UserWarning):
-    """An LCWRA amount reform is superseded by the rebalancing inputs."""
+    """An LCWRA amount reform is superseded by the rebalancing amounts."""
 
 
 def warn_shadowed_lcwra_reform(sim) -> None:
@@ -185,7 +185,7 @@ def warn_shadowed_lcwra_reform(sim) -> None:
     if years:
         warnings.warn(
             f"A reform to {LCWRA_AMOUNT} is superseded in "
-            f"{', '.join(map(str, years))} by Universal Credit rebalancing inputs. "
+            f"{', '.join(map(str, years))} by Universal Credit rebalancing amounts. "
             "For a health element reform in these years change "
             "gov.dwp.universal_credit.rebalancing.protected_health_element and "
             "gov.dwp.universal_credit.rebalancing.new_claimant_health_element.",
@@ -346,6 +346,10 @@ def add_universal_credit_reform(sim: Microsimulation):
     The element's formula pays them, when a year is read. This stores what the
     formula cannot work out one year at a time: which benefit units are new
     claimants, from one draw for every year, so that a new claimant stays one.
+
+    The formula belongs to the simulation's tax-benefit system. Each UK
+    simulation has its own; policyengine-core simulations given one system
+    share the amounts.
     """
     _add_rebalancing_formula(sim)
     rebalancing = sim.tax_benefit_system.parameters.gov.dwp.universal_credit.rebalancing

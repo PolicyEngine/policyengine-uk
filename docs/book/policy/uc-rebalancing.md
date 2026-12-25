@@ -24,8 +24,8 @@ Universal Credit Act 2025 s. 3 freezes the element for 2026-27 to 2029-30: it di
 
 Two parameters hold this amount, and both are uprated by `gov.economic_assumptions.indices.uc_health_element`, so they follow the same path:
 
-- `gov.dwp.universal_credit.elements.disabled.amount` is the LCWRA element the `uc_LCWRA_element` formula pays. For an inactive year processed by the rebalancing scenario, the scenario replaces that paid amount with the pre-Act counterfactual described below. From 2033-34, after the data's projection ends, the rebalancing scenario no longer sets the element and the formula reads this parameter.
-- `gov.dwp.universal_credit.rebalancing.new_claimant_health_element` is the amount the rebalancing scenario pays new claimants in the years it sets the element, `uc_reform.REBALANCING_YEARS` (2026-27 to 2032-33).
+- `gov.dwp.universal_credit.elements.disabled.amount` is the LCWRA element the `uc_LCWRA_element` formula pays. The rebalancing scenario gives that formula other amounts for 2026-27 to 2032-33: those below in a year the rebalancing is active, and the pre-Act counterfactual described below in a year it is not. From 2033-34, after the data's projection ends, the formula reads this parameter.
+- `gov.dwp.universal_credit.rebalancing.new_claimant_health_element` is the amount new claimants get in the years the rebalancing scenario covers, `uc_reform.REBALANCING_YEARS` (2026-27 to 2032-33).
 
 A change to the freeze or to the benefit uprating index moves both, and so does a reform that sets the index, `gov.economic_assumptions.indices.uc_health_element`, directly (it replaces the freeze and the no-fall floor for the years it names). A reform to either amount itself does not change the other.
 
@@ -70,7 +70,7 @@ The reforms are implemented through parameters, scenario modifiers, and scenario
 ```
 
 - **Parameters**: YAML files define the reform's activation status, the health element amounts for new claimants and for protected (pre-2026) claimants, the health element freeze, and the standard allowance uplift rates. The uplift reaches the standard allowance through its uprating index.
-- **Scenario modifier**: The `add_universal_credit_reform` function gives the health element's formula the protected and new-claimant amounts for 2026-27 to 2032-33, and stores which benefit units are new claimants. A year's element is calculated when it is read, so a reform or input applied to a built simulation changes it.
+- **Scenario modifier**: The `add_universal_credit_reform` function gives the health element's formula the protected and new-claimant amounts for 2026-27 to 2032-33, and stores which benefit units are new claimants. A year's element is calculated when it is read, so a reform of either amount, or an input, applied to a built simulation changes it. Who is a new claimant is settled when the simulation is built, so a reform that changes `new_claimant_share`, or turns the rebalancing on, has to be given at construction.
 - **Scenario**: The `universal_credit_july_2025_reform` scenario wraps this function. Every `Simulation` runs it when it is built, so the reforms are on by default.
 
 ## Examples
@@ -158,7 +158,7 @@ sim = Simulation(scenario=scenario)
 
 New claimants then get the uprated amount in 2028-29 and 2029-30, and every later year starts from that higher amount. The protected amount for existing claimants does not change; it follows the s. 4 floor.
 
-The freeze reaches the element through parameter processing. A `Scenario(parameter_changes=...)` change and a `reform=` dictionary keyed by year (`reform={"gov.dwp.universal_credit.rebalancing.health_element_freeze": {"2028": False, "2029": False}}`) both re-run it, before the rebalancing scenario sets the 2026-27 to 2029-30 health elements. A `reform=` key naming a single day edits the annualised parameter on that day only and does not.
+The freeze reaches the element through parameter processing. A `Scenario(parameter_changes=...)` change and a `reform=` dictionary keyed by year (`reform={"gov.dwp.universal_credit.rebalancing.health_element_freeze": {"2028": False, "2029": False}}`) both re-run it, before any 2026-27 to 2029-30 health element is calculated. A `reform=` key naming a single day edits the annualised parameter on that day only and does not.
 
 ## Legislative reference
 
