@@ -3,6 +3,9 @@ from policyengine_uk.utils.supplied_inputs import (
     supplied_input,
     supplied_input_periods,
 )
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_4.ni_class_4_loss_relief import (
+    class_4_loss_relief,
+)
 
 
 class ni_class_4_losses_brought_forward(Variable):
@@ -62,6 +65,7 @@ class ni_class_4_losses_brought_forward(Variable):
             if balance is not None:
                 brought_forward = max_(balance, 0)
             losses = person("ni_class_4_trading_loss", year) + brought_forward
-            profits = person("ni_class_4_profits_before_losses", year)
-            brought_forward = losses - min_(losses, profits)
+            brought_forward = losses - class_4_loss_relief(
+                person, year, brought_forward
+            )
         return brought_forward

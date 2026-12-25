@@ -147,6 +147,59 @@ def test_a_reform_to_the_share():
     assert as_gain.calculate("carried_interest_profits", 2026)[0] == 0
 
 
+def test_moving_it_between_taxes_is_no_new_tax_on_gains():
+    # At the default elasticity the gains stay as they are: £97,000 x 32%, and
+    # for someone with other gains £47,000 x 24% + £100,000 x 32%.
+    people = [manager(200_000, 100_000), manager(200_000, 100_000, 50_000)]
+    changed = simulate(2026, people, reform={SHARE: {"2026": 0}})
+    np.testing.assert_allclose(
+        changed.calculate("capital_gains_behavioural_response", 2026), 0
+    )
+    # The exempt amount goes to the gains taxed most: £97,000 x 32% + £12,000.
+    np.testing.assert_allclose(
+        changed.calculate("capital_gains_tax", 2026), [31_040, 43_040], atol=0.05
+    )
+
+
+def test_earlier_trading_losses_do_not_reduce_its_class_4():
+    def class_4(profit, own_loss=0):
+        person = {
+            "age": {2025: 45, 2026: 45},
+            "trading_loss": {2025: 30_000, 2026: own_loss},
+            "self_employment_income": {2025: 0, 2026: profit},
+            "capital_gains_before_response": {2025: 0, 2026: 40_000},
+            "capital_gains_carried_interest": {2025: 0, 2026: 40_000},
+        }
+        simulation = Simulation(
+            situation={
+                "people": {"person": person},
+                "benunits": {"benunit": {"members": ["person"]}},
+                "households": {"household": {"members": ["person"]}},
+            }
+        )
+        names = ("ni_class_4", "ni_class_4_losses_carried_forward")
+        return [simulation.calculate(name, 2026)[0] for name in names]
+
+    # (£29,000 - £12,570) x 6%, and the loss waits for the trade that made it.
+    assert class_4(0) == pytest.approx([985.8, 30_000], abs=0.02)
+    # That trade's £10,000 uses £10,000 of it.
+    assert class_4(10_000) == pytest.approx([985.8, 20_000], abs=0.02)
+    # This year's loss is set against all income: (£29,000 - £5,000 - £12,570).
+    assert class_4(0, own_loss=5_000) == pytest.approx([685.8, 30_000], abs=0.02)
+
+
+def test_post_tax_income_counts_what_it_deducts_the_tax_on():
+    # £100,000 less £32,625 of Income Tax and £1,198.60 of Class 4.
+    received = simulate(2026, [manager(200_000, 100_000)])
+    without = simulate(2026, [manager(200_000, 0)])
+    name = "post_tax_income"
+    rise = received.calculate(name, 2026)[0] - without.calculate(name, 2026)[0]
+    assert rise == pytest.approx(66_176.4, abs=0.1)
+    before = simulate(2025, [manager(200_000, 100_000)])
+    before_without = simulate(2025, [manager(200_000, 0)])
+    assert before.calculate(name, 2025)[0] == before_without.calculate(name, 2025)[0]
+
+
 def test_a_capital_gains_reform_moves_only_the_other_gains():
     reform = {
         "gov.hmrc.cgt.higher_rate": {"2026": 0.4},

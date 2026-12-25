@@ -171,6 +171,25 @@ def income_taxed_carried_interest(person, period, parameters) -> np.ndarray:
     return np.clip(carried, 0, left)
 
 
+def _carried_interest_changes_tax(person, period, parameters) -> np.ndarray:
+    """Who has carried interest that a reform moves between Income Tax and
+    Capital Gains Tax.
+
+    The marginal rates compared cover Capital Gains Tax alone, so they would
+    show such a move as a tax on gains that nobody had taxed before, or as its
+    end. These people are given no response."""
+
+    def share(at_instant):
+        return at_instant.gov.hmrc.income_tax.carried_interest.taxable_share
+
+    baseline = person.simulation.current_law_system.get_parameters_at_instant(
+        periods.period(period).start
+    )
+    if (share(parameters(period)) == 0) == (share(baseline) == 0):
+        return np.zeros(person.count, dtype=bool)
+    return person("capital_gains_carried_interest", period) > 0
+
+
 class CapitalGainsResponseWarning(UserWarning):
     """An MTR elasticity applies alone, its period's retention-rate
     elasticities being at their defaults and so treated as zero."""
@@ -373,7 +392,8 @@ def realisation_factors(person, period, parameters):
     capital_gains_badr_elasticity and the rest of the person's gains take
     capital_gains_elasticity. Both respond to the same share-weighted change
     in the person's marginal rate, so the elasticity is the only difference.
-    The marginal tax rate convention has one elasticity for all gains.
+    The marginal tax rate convention has one elasticity for all gains. Both
+    are 1 for someone whose carried interest a reform moves between taxes.
 
     Returns None where there is no response: no baseline to compare against,
     no elasticity in force (see capital_gains_response_assumption), or no
@@ -388,12 +408,15 @@ def realisation_factors(person, period, parameters):
     if not np.any(person("capital_gains_before_response", period) != 0):
         return None
 
+    moved = _carried_interest_changes_tax(person, period, parameters)
     if assumption.convention == "mtr":
-        change = person("relative_capital_gains_mtr_change", period)
+        change = np.where(moved, 0, person("relative_capital_gains_mtr_change", period))
         factor = np.exp(assumption.mtr_elasticity * change)
         return factor, factor
 
-    change = person("relative_capital_gains_retention_rate_change", period)
+    change = np.where(
+        moved, 0, person("relative_capital_gains_retention_rate_change", period)
+    )
     main = np.exp(person("capital_gains_elasticity", period) * change)
     badr = np.exp(person("capital_gains_badr_elasticity", period) * change)
     return main, badr
