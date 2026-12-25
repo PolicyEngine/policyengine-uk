@@ -674,3 +674,290 @@
   output:
     # 52 x 4.25 and 13 more x 4.25 to 6 July 2024; 52 x 4.25.
     healthy_start_vouchers: [0, 276.25, 0, 221]
+
+- name: The mother of a looked-after baby gets her own amount if she is in the benefit unit
+  # Regulation 3(3)(da)(i) turns on her age, her Universal Credit and the baby's
+  # age, not on whether the benefit covers the baby. The looked-after flag makes
+  # the baby's own test fail. For a baby who lives with a parent on Universal
+  # Credit the flag's own text says to leave it off, because regulation 4A(1)(b)
+  # of the Universal Credit Regulations 2013 covers that baby. With nothing
+  # entered the carer is presumed unrelated. Scotland has Best Start Foods.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_1: {age: 30}
+      baby_1:
+        age: 0
+        date_of_birth: 20260406
+        is_looked_after_by_local_authority: true
+        healthy_start_mother_location: IN_BENEFIT_UNIT
+      mother_2: {age: 30}
+      baby_2:
+        age: 0
+        date_of_birth: 20260406
+        is_looked_after_by_local_authority: true
+        healthy_start_mother_location: IN_BENEFIT_UNIT
+      mother_3: {age: 30}
+      baby_3:
+        age: 0
+        date_of_birth: 20260406
+        is_looked_after_by_local_authority: true
+        healthy_start_mother_location: IN_BENEFIT_UNIT
+      mother_4: {age: 30}
+      baby_4:
+        age: 0
+        date_of_birth: 20260406
+        is_looked_after_by_local_authority: true
+        healthy_start_mother_location: IN_BENEFIT_UNIT
+      foster_carer: {age: 30}
+      foster_baby:
+        age: 0
+        date_of_birth: 20260406
+        is_looked_after_by_local_authority: true
+    benunits:
+      england: {members: [mother_1, baby_1], universal_credit: 1_000}
+      wales: {members: [mother_2, baby_2], universal_credit: 1_000}
+      northern_ireland: {members: [mother_3, baby_3], universal_credit: 1_000}
+      scotland: {members: [mother_4, baby_4], universal_credit: 1_000}
+      foster_family: {members: [foster_carer, foster_baby], universal_credit: 1_000}
+    households:
+      household_1: {members: [mother_1, baby_1], region: LONDON}
+      household_2: {members: [mother_2, baby_2], region: WALES}
+      household_3: {members: [mother_3, baby_3], region: NORTHERN_IRELAND}
+      household_4: {members: [mother_4, baby_4], region: SCOTLAND}
+      household_5: {members: [foster_carer, foster_baby], region: LONDON}
+  output:
+    healthy_start_eligible_for_children: false
+    # 52 x 4.65.
+    healthy_start_vouchers: [0, 241.80, 0, 241.80, 0, 241.80, 0, 0, 0, 0]
+
+- name: Each baby in a family gets the amounts that are due for that baby
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, healthy_start_pregnancy_paid_weeks: 10}
+      # Twins, one of them looked after.
+      twin_1: {age: 0}
+      twin_2:
+        age: 0
+        is_looked_after_by_local_authority: true
+        healthy_start_mother_location: IN_BENEFIT_UNIT
+      # A foster child, and one more whose first birthday is on 6 October.
+      foster_baby: {age: 0, is_looked_after_by_local_authority: true}
+      one_in_october:
+        age: 1
+        date_of_birth: 20251006
+        is_looked_after_by_local_authority: true
+        healthy_start_mother_location: IN_BENEFIT_UNIT
+      lone_father: {age: 30}
+      his_baby: {age: 0, healthy_start_mother_location: ELSEWHERE}
+    benunits:
+      mother_unit:
+        members: [mother, twin_1, twin_2, foster_baby, one_in_october]
+        universal_credit: 1_000
+      father_unit: {members: [lone_father, his_baby], universal_credit: 1_000}
+    households:
+      mother_household:
+        members: [mother, twin_1, twin_2, foster_baby, one_in_october]
+        region: LONDON
+      father_household: {members: [lone_father, his_baby], region: LONDON}
+  output:
+    # 10 x 4.65; 52 x 9.30; 52 x 4.65; none; 26 x 4.65; none; 52 x 4.65.
+    healthy_start_vouchers: [46.50, 483.60, 241.80, 0, 120.90, 0, 241.80]
+
+- name: A dependent mother of 16 or over gets her amount for a looked-after baby
+  # Regulation 3(3)(da)(ii): the grandparent's Universal Credit covers her. The
+  # first turns 16 on 6 July 2026 and gets nothing before that, because the
+  # model leaves out regulation 3(3)(f)(iii).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent_16: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_16: {age: 16, date_of_birth: 20100706, current_education: LOWER_SECONDARY, is_parent: true}
+      baby_16: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      grandparent_17: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_17: {age: 17, current_education: UPPER_SECONDARY, is_parent: true}
+      baby_17: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      grandparent_18: {age: 45, is_claimant_or_partner: true, is_parent: true}
+      mother_18: {age: 18, current_education: UPPER_SECONDARY, is_parent: true}
+      baby_18: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+    benunits:
+      unit_16: {members: [grandparent_16, mother_16, baby_16], universal_credit: 1_000}
+      unit_17: {members: [grandparent_17, mother_17, baby_17], universal_credit: 1_000}
+      unit_18: {members: [grandparent_18, mother_18, baby_18], universal_credit: 1_000}
+    households:
+      household_16: {members: [grandparent_16, mother_16, baby_16], region: LONDON}
+      household_17: {members: [grandparent_17, mother_17, baby_17], region: LONDON}
+      household_18: {members: [grandparent_18, mother_18, baby_18], region: LONDON}
+  output:
+    # 39 x 4.65; 52 x 4.65; 52 x 4.65.
+    healthy_start_vouchers: [0, 0, 181.35, 0, 0, 241.80, 0, 0, 241.80]
+
+- name: A mother no benefit covers brings no second amount
+  # Each benefit covers the baby. It does not cover a grown-up daughter, a
+  # partner who cannot be a joint claimant, or a claimant before she is 16.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 50, is_claimant_or_partner: true, is_parent: true}
+      daughter: {age: 22, is_claimant_or_partner: false, is_parent: true}
+      her_baby: {age: 0}
+      father: {age: 30, is_claimant_or_partner: true}
+      ineligible_partner:
+        age: 30
+        is_claimant_or_partner: true
+        is_parent: true
+        uc_is_ineligible_partner: true
+      their_baby: {age: 0}
+      young_claimant: {age: 16, date_of_birth: 20100706, is_claimant_or_partner: true}
+      young_claimants_baby: {age: 0}
+    benunits:
+      unit_1: {members: [grandparent, daughter, her_baby], universal_credit: 1_000}
+      unit_2: {members: [father, ineligible_partner, their_baby], universal_credit: 1_000}
+      unit_3: {members: [young_claimant, young_claimants_baby], universal_credit: 1_000}
+    households:
+      household_1: {members: [grandparent, daughter, her_baby], region: LONDON}
+      household_2: {members: [father, ineligible_partner, their_baby], region: LONDON}
+      household_3: {members: [young_claimant, young_claimants_baby], region: LONDON}
+  output:
+    # 52 x 4.65 for each baby, and 39 x 4.65 from 6 July for the last one.
+    healthy_start_vouchers: [0, 0, 241.80, 0, 0, 241.80, 0, 423.15]
+
+- name: Pension Credit covers a looked-after baby's mother only if it includes the amount for a child
+  # Regulation 3(3)(db)(ii). The amount for a child is for the six-year-old.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant_1: {age: 70, is_claimant_or_partner: true}
+      mother_1: {age: 40, is_claimant_or_partner: true}
+      child_1: {age: 6}
+      baby_1: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      claimant_2: {age: 70, is_claimant_or_partner: true}
+      mother_2: {age: 40, is_claimant_or_partner: true}
+      baby_2: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+    benunits:
+      unit_1:
+        members: [claimant_1, mother_1, child_1, baby_1]
+        universal_credit: 0
+        pension_credit: 2_000
+        child_minimum_guarantee_addition: 3_000
+      unit_2:
+        members: [claimant_2, mother_2, baby_2]
+        universal_credit: 0
+        pension_credit: 2_000
+        child_minimum_guarantee_addition: 0
+    households:
+      household_1: {members: [claimant_1, mother_1, child_1, baby_1], region: LONDON}
+      household_2: {members: [claimant_2, mother_2, baby_2], region: LONDON}
+  output:
+    healthy_start_vouchers: [0, 0, 0, 241.80, 0, 0, 0]
+
+- name: On Income Support a looked-after baby placed with the mother brings only her amount
+  # Income Support Regulations 1987 regulation 16(4)(a): a child whom a local
+  # authority places with the claimant under section 22C(2) of the Children Act
+  # 1989 is not in the family. Universal Credit covers such a child (regulation
+  # 4A(1)(b) of its 2013 regulations), so there the flag stays off.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_is: {age: 30}
+      baby_is: {age: 0, date_of_birth: 20240406, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      mother_uc: {age: 30}
+      baby_uc: {age: 0, date_of_birth: 20240406}
+    benunits:
+      on_income_support: {members: [mother_is, baby_is], universal_credit: 0, income_support: 4_000}
+      on_universal_credit: {members: [mother_uc, baby_uc], universal_credit: 1_000, income_support: 0}
+    households:
+      household_is: {members: [mother_is, baby_is], region: LONDON}
+      household_uc: {members: [mother_uc, baby_uc], region: LONDON}
+  output:
+    # 52 x 4.25; 52 x 8.50.
+    healthy_start_vouchers: [0, 221, 0, 442]
+
+- name: On the older benefits the mother of a looked-after baby has her own amount to the due date's anniversary
+  # Born on 6 April 2023 and due on 6 July 2023. Working Tax Credit rules her
+  # out as it does the child, and income-related Employment and Support
+  # Allowance is not one of the benefits in regulation 3(3)(d).
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_is: {age: 30}
+      baby_is: {age: 1, healthy_start_estimated_delivery_date: 20230706, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      mother_uc: {age: 30}
+      baby_uc: {age: 1, healthy_start_estimated_delivery_date: 20230706, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      mother_jsa: {age: 30}
+      baby_jsa: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      mother_wtc: {age: 30}
+      baby_wtc: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      mother_esa: {age: 30}
+      baby_esa: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+    benunits:
+      on_income_support: {members: [mother_is, baby_is], universal_credit: 0, income_support: 4_000}
+      on_universal_credit: {members: [mother_uc, baby_uc], universal_credit: 1_000, income_support: 0}
+      on_jobseekers_allowance: {members: [mother_jsa, baby_jsa], universal_credit: 0, claimant_or_partner_jsa_income: 4_000}
+      with_working_tax_credit: {members: [mother_wtc, baby_wtc], universal_credit: 0, claimant_or_partner_jsa_income: 4_000, working_tax_credit: 500}
+      on_employment_and_support_allowance: {members: [mother_esa, baby_esa], universal_credit: 0, claimant_or_partner_esa_income: 4_000}
+    households:
+      household_is: {members: [mother_is, baby_is], region: LONDON}
+      household_uc: {members: [mother_uc, baby_uc], region: LONDON}
+      household_jsa: {members: [mother_jsa, baby_jsa], region: LONDON}
+      household_wtc: {members: [mother_wtc, baby_wtc], region: LONDON}
+      household_esa: {members: [mother_esa, baby_esa], region: LONDON}
+  output:
+    # 13 x 4.25; none; 52 x 4.25; none; none.
+    healthy_start_vouchers: [0, 55.25, 0, 0, 0, 221, 0, 0, 0, 0]
+
+- name: A grown-up daughter's own Income Support brings her amount but not the child's
+  # Regulation 3(3)(d)(iii). Her parent's Working Tax Credit is not hers.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 50, is_claimant_or_partner: true}
+      daughter:
+        age: 22
+        is_claimant_or_partner: false
+        is_parent: true
+        current_education: NOT_IN_EDUCATION
+        income_support_reported: 5_000
+      baby: {age: 0, healthy_start_mother_location: IN_BENEFIT_UNIT}
+    benunits:
+      benunit:
+        members: [parent, daughter, baby]
+        universal_credit: 0
+        child_tax_credit: 0
+        working_tax_credit: 500
+    households:
+      household: {members: [parent, daughter, baby], region: LONDON}
+  output:
+    healthy_start_eligible_for_children: false
+    # 52 x 4.25.
+    healthy_start_vouchers: [0, 0, 221]
+
+- name: A first-year multiplier below one never makes a family's amount negative
+  # The first baby brings only the mother's amount, the second one both.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.dhsc.healthy_start.higher_rate_multiplier: 0.5
+    people:
+      mother_1: {age: 30}
+      baby_1: {age: 0, is_looked_after_by_local_authority: true, healthy_start_mother_location: IN_BENEFIT_UNIT}
+      mother_2: {age: 30}
+      baby_2: {age: 0}
+    benunits:
+      unit_1: {members: [mother_1, baby_1], universal_credit: 1_000}
+      unit_2: {members: [mother_2, baby_2], universal_credit: 1_000}
+    households:
+      household_1: {members: [mother_1, baby_1], region: LONDON}
+      household_2: {members: [mother_2, baby_2], region: LONDON}
+  output:
+    # 52 x 4.65 x 0.5 for the second baby.
+    healthy_start_vouchers: [0, 0, 0, 120.90]

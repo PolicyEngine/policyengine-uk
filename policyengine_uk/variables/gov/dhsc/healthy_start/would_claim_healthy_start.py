@@ -8,7 +8,9 @@ class would_claim_healthy_start(Variable):
     label = "Would claim Healthy Start"
     documentation = (
         "Whether this family would claim Healthy Start if eligible. A "
-        "hand-entered family claims by default. In a simulation built from "
+        "hand-entered family claims by default. If one family in a situation "
+        "is given this flag, give it to every family: one left out counts as "
+        "not claiming. In a simulation built from "
         "data the survey's own record of receipt is healthy_start_vouchers, "
         "so by default the model adds no other claims. A data build that "
         "leaves that amount out can set this flag at the take-up rate in "
