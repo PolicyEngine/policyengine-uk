@@ -267,3 +267,40 @@ def test_a_reform_does_not_bring_back_the_order():
     people["carer"]["care_hours"] = 35
     for result in in_every_order(people, [CARED_FOR], families=FAMILIES, reform=reform):
         assert chosen(result, CARED_FOR) == ["first"]
+
+
+@pytest.mark.parametrize(
+    "variable, people, options",
+    [
+        (CARED_FOR, disabled_couple(60, 60), {"families": FAMILIES}),
+        ("winter_fuel_payment", pensioners(73, 73), {"region": "WALES"}),
+        ("childcare_grant", student_parents(30, "TERTIARY", 4), {}),
+        ("care_to_learn", student_parents(18, "UPPER_SECONDARY", 1), {}),
+        (
+            "makes_marriage_allowance_election",
+            {
+                name: {
+                    "age": 73,
+                    "is_claimant_or_partner": True,
+                    "private_pension_income": 8_000,
+                    "dividend_income": 12_000,
+                }
+                for name in ("first", "second")
+            },
+            {},
+        ),
+    ],
+    ids=["cared for", "winter fuel", "childcare grant", "care to learn", "election"],
+)
+def test_a_household_head_counts_where_no_family_head_is_named(
+    variable, people, options
+):
+    people = {
+        name: {
+            **{key: value for key, value in facts.items() if key != "is_benunit_head"},
+            "is_household_head": name == "second",
+        }
+        for name, facts in people.items()
+    }
+    for result in in_every_order(people, [variable], **options):
+        assert chosen(result, variable) == ["second"]

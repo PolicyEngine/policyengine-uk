@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 
 
 class care_to_learn(Variable):
@@ -43,6 +44,13 @@ class care_to_learn(Variable):
 
         eligible = person("care_to_learn_eligible", period)
         claims_for_benunit = (
-            rank_members(person, period, eligible, -person("age", period)) == 0
+            rank_members(
+                person,
+                period,
+                eligible,
+                -person("age", period),
+                *stated_heads(person, period),
+            )
+            == 0
         )
         return where(claims_for_benunit, benunit_amount, 0)

@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 
 
 class childcare_grant(Variable):
@@ -52,7 +53,12 @@ class childcare_grant(Variable):
         eligible_parent = person("childcare_grant_eligible", period)
         receives_family_award = (
             rank_members(
-                person, period, eligible_parent, -person("age", period), -family_award
+                person,
+                period,
+                eligible_parent,
+                -person("age", period),
+                -family_award,
+                *stated_heads(person, period),
             )
             == 0
         )

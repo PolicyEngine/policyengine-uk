@@ -45,6 +45,7 @@ long hospital stays and custody are not modelled.
 from policyengine_core.model_api import add, select, where
 
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 
 # The reported award behind each relevant-benefit receipt variable: the
 # member who reports it is the one the benefit is paid to.
@@ -151,7 +152,15 @@ def is_excluded_relevant_benefit_partner(
         default=3,
     )
     payee = couple_member & (
-        rank_members(person, period, couple_member, precedence, -age) == 0
+        rank_members(
+            person,
+            period,
+            couple_member,
+            precedence,
+            -age,
+            *stated_heads(person, period),
+        )
+        == 0
     )
     return couple_member & ~payee
 

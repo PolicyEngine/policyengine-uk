@@ -9,6 +9,7 @@ from policyengine_uk.utils.income_tax import (
     statutory_marriage_allowance_value,
 )
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.supplied_inputs import is_supplied_input, set_model_value
 
 # The election is weighed on income tax before the winter fuel payment charge.
@@ -424,7 +425,16 @@ class makes_marriage_allowance_election(Variable):
         # the elder, then the head of the family.
         income = person("adjusted_net_income", period)
         other_income = partner(income)
-        elder = rank_members(person, period, spouse, -person("age", period)) == 0
+        elder = (
+            rank_members(
+                person,
+                period,
+                spouse,
+                -person("age", period),
+                *stated_heads(person, period),
+            )
+            == 0
+        )
         first_on_tie = (income < other_income) | ((income == other_income) & elder)
         return (saving_if_allowed > 0) & (
             (saving_if_allowed > other_saving)

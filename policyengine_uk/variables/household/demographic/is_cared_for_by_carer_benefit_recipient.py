@@ -1,5 +1,6 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
 
 
 class is_cared_for_by_carer_benefit_recipient(Variable):
@@ -108,7 +109,7 @@ class is_cared_for_by_carer_benefit_recipient(Variable):
         age = person("age", period)
         # Who takes a carer when not everyone can: someone who is not a carer
         # themselves, then the eldest, then the head of the family.
-        priority = (carer, -age)
+        priority = (carer, -age, *stated_heads(person, period))
 
         # Within the benefit unit: claimants and partners, then other members.
         cp_target = claimant_or_partner & could_be_cared_for
