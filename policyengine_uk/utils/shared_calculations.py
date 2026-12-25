@@ -14,7 +14,8 @@ are dropped or its people replaced (see the callers of
 ``forget_shared_calculations``). As with calculated values, an edit to its
 parameters in place, or a value written over an input with core's
 ``Holder.put_in_cache``, counts only once ``drop_computed_arrays`` or
-``reset_calculations`` is called.
+``reset_calculations`` is called. Core's own simulation, which its YAML test
+runner builds, does not tell when its inputs change, so it keeps no branch.
 
 Core's ``get_memory_usage`` and ``count_calculations`` look at a simulation's
 branches, and so leave out those it keeps here between uses.
@@ -70,9 +71,15 @@ def shared_calculation(simulation, period, inputs, recalculate=()):
                 branch.delete_arrays(variable, period)
             for variable, values in inputs.items():
                 branch.set_input(variable, period, values)
-        record, changes = branch._user_input_keys, branch._user_input_keys.changes
+        record = branch._user_input_keys
+        # None on core's own simulation, whose record is a plain set.
+        changes = getattr(record, "changes", None)
         yield branch
-        reusable = branch._user_input_keys is record and record.changes == changes
+        reusable = (
+            changes is not None
+            and branch._user_input_keys is record
+            and record.changes == changes
+        )
     finally:
         simulation.branches.pop(branch.branch_name, None)
         # The simulation keeps others in a new dictionary, or none, if it forgot
