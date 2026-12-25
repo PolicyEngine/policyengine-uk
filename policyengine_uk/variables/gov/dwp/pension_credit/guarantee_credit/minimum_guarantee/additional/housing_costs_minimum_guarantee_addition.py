@@ -80,10 +80,9 @@ def _deductions(person, period, partners, scale):
         | person("in_HE", period)
         | ((person("age", period) < 25) & exempt_under_25)
     )
-    # Paragraphs 2 and 14(1)-(4), (8). Exclude payments in kind.
+    # Paragraphs 2 and 14(1)-(4), (8). Statutory pay is cash income.
     gross = (
         person("housing_benefit_non_dep_gross_income", period)
-        - person("employment_benefits", period)
         + support
         + jsa
         + esa
