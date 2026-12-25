@@ -3540,6 +3540,20 @@ def test_a_fallback_to_last_year_reads_last_years_amount(last_year, contribution
     assert_unchanged(sim, before)
 
 
+def test_neutralized_fallback():
+    sim = core_toy_simulation(core_input, core_falls_back_a_year)
+    sim.set_input("core_input", 2025, [4.0])
+    sim.tax_benefit_system.neutralize_variable("core_input")
+    target = "core_falls_back_a_year"
+    assert sim.calculate(target, 2026) == 10
+    before = snapshot(sim)
+    # The 2025 default is still 10, even with a hidden input of 4.
+    assert calculate_dependency_contributions(sim, target, 2026).to_dict() == {
+        "core_input": 0
+    }
+    assert_unchanged(sim, before)
+
+
 class core_falls_back_to_double(CoreVariable):
     label = "Core falls back to double"
     value_type = float

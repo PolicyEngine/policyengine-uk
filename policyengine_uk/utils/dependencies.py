@@ -558,7 +558,7 @@ def held(sim, name, period, since, guessed):
     )
 
 
-def note_simulations(branch, keys, since, guessed):
+def note_simulations(branch, keys, since, guessed, overrides):
     # Core rebinds these methods to clones, including branches later removed.
     made = [branch]
 
@@ -574,6 +574,19 @@ def note_simulations(branch, keys, since, guessed):
             # A later deletion can erase evidence of a temporary write.
             node = self.tracer._current_node
             node.read_status = held(self, variable_name, period, since, guessed).status
+        # Core returns the default before looking in a neutralized holder.
+        # Override only reads neutralized in the original simulation.
+        if (
+            overrides
+            and self.tax_benefit_system.variables[variable_name].is_neutralized
+            and all(
+                (on, variable_name, slot) in overrides
+                for slot in definition_periods(
+                    self.tax_benefit_system.variables[variable_name], [period]
+                )
+            )
+        ):
+            return np.zeros_like(value)
         return value
 
     branch._calculate = MethodType(calculate, branch)
@@ -649,10 +662,6 @@ def run_again(
 
     guessed = {}
     with branch_without(sim, variable_name, period, trace=True) as branch:
-        if dependency is not None:
-            variable = branch.tax_benefit_system.variables[dependency]
-            if variable.is_neutralized:
-                variable.default_value = 0
         for name, on, deleted in deletions:
             if on is None:
                 delete_and_hold_the_rest(branch, name, deleted)
@@ -676,7 +685,9 @@ def run_again(
             if key[0] is None
         }
         inputs_set = branch._inputs_set
-        made = note_simulations(branch, set(keys), since, guessed)
+        variable = sim.tax_benefit_system.variables.get(dependency)
+        overrides = zeroed if variable and variable.is_neutralized else ()
+        made = note_simulations(branch, set(keys), since, guessed, overrides)
         note_attempts(branch.tracer)
         try:
             values = branch.calculate(variable_name, period, map_to=map_to)
@@ -756,7 +767,7 @@ def check_run(sim, variable_name, dependency, zeroed, reads, run, unchanged):
                 now[1:] == then[1:]
                 and (
                     is_zero(now.value)
-                    if key in zeroed
+                    if key in zeroed and not now.neutralized
                     else same_values(now.value, then.value)
                 )
                 for then in expected
@@ -834,18 +845,10 @@ def calculate_with_dependency_zeroed(
 ):
     """Recalculate variable_name over year with dependency zero.
 
-    What is zero: dependency, over each period and on each branch that
-    variable_name read it in the calculation that gave its value, and nowhere
-    else. What is held: everything else that calculation read, over the same
-    periods and on the same branches, each with the amount it had and the
-    status it had (supplied, set by the model with set_model_value, or
-    calculated). A zero keeps the status of the value it replaces. If the
-    formula, given the zero, reads something that calculation did not (last
-    year's amount, say), it gets the value sim gives, as if nothing were zero.
-    The function raises ValueError rather than return a result for which any of
-    this fails: see below. So the difference from variable_name's value is the
-    change from dependency alone. The function returns the recalculated values,
-    not that difference.
+    Zero only the branches and definition periods where the target read
+    dependency. Hold the amounts of its other direct reads and preserve the
+    status of each value, including zeros. A new read, such as last year's
+    amount, gets its original value. Return the recalculated target.
 
     reads (by default get_direct_reads(variable_name, sim, year)) gives what
     variable_name read directly, and unchanged a run of variable_name with
@@ -856,18 +859,11 @@ def calculate_with_dependency_zeroed(
     and subtracts lists but can still share nested metadata. Formulas must
     not mutate system definitions.
 
-    The function stores the zeros, and a value read the branch does not hold,
-    as inputs straight into the branch's holders. Simulation.set_input would
-    also drop the values calculated from the value it replaces, and the branch
-    would then work those out again with dependency zero. As inputs, they stay
-    in a branch a formula creates from it and then sets an input on. A read on
-    another branch is stored under that branch's name, so the branch of that
-    name the formula creates from the new branch reads it. A neutralized
-    dependency reads as its default, whatever a branch stores, so the function
-    makes that default zero in the branch's tax-benefit system. A value that sim
-    calculated is recorded as a model value that stands for a calculation, so
-    supplied_input, is_supplied_input, stored_as_input and
-    reads_nonderived_value (utils/supplied_inputs.py) answer as they did in sim.
+    Store held values directly under the branch names that read them.
+    Simulation.set_input would invalidate other calculations. For a
+    neutralized dependency, override the selected reads because Core
+    returns the default before consulting storage. Mark calculated values
+    with record_model_value so provenance checks still see calculations.
 
     Raises ValueError if:
 
