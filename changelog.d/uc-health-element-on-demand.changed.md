@@ -1,0 +1,1 @@
+Calculate Universal Credit's health element for 2026 to 2032 when a year is read, instead of calculating all seven years whenever a simulation is built. A reform or input applied to a simulation after it is built now changes the element.

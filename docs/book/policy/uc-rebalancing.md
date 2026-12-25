@@ -70,7 +70,7 @@ The reforms are implemented through parameters, scenario modifiers, and scenario
 ```
 
 - **Parameters**: YAML files define the reform's activation status, the health element amounts for new claimants and for protected (pre-2026) claimants, the health element freeze, and the standard allowance uplift rates. The uplift reaches the standard allowance through its uprating index.
-- **Scenario modifier**: The `add_universal_credit_reform` function sets the protected and new-claimant health-element amounts for 2026-27 to 2032-33.
+- **Scenario modifier**: The `add_universal_credit_reform` function gives the health element's formula the protected and new-claimant amounts for 2026-27 to 2032-33, and stores which benefit units are new claimants. A year's element is calculated when it is read, so a reform or input applied to a built simulation changes it.
 - **Scenario**: The `universal_credit_july_2025_reform` scenario wraps this function. Every `Simulation` runs it when it is built, so the reforms are on by default.
 
 ## Examples
