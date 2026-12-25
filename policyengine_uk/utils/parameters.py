@@ -282,15 +282,39 @@ def check_parameter_not_removed(path: str) -> None:
         )
 
 
+class RemovedParameterAtInstant:
+    """A leaf that defers migration help until a formula uses its value."""
+
+    def __init__(self, name):
+        self._name = name
+        self._children = {}
+
+    def __repr__(self):
+        return ""
+
+    def _removed(self, *args, **kwargs):
+        check_parameter_not_removed(self._name)
+
+    __iter__ = __bool__ = __int__ = __float__ = __index__ = __complex__ = _removed
+    __eq__ = __ne__ = __lt__ = __le__ = __gt__ = __ge__ = _removed
+    __neg__ = __pos__ = __abs__ = __round__ = _removed
+    __add__ = __radd__ = __sub__ = __rsub__ = __mul__ = __rmul__ = _removed
+    __truediv__ = __rtruediv__ = __floordiv__ = __rfloordiv__ = _removed
+    __mod__ = __rmod__ = __divmod__ = __rdivmod__ = __pow__ = __rpow__ = _removed
+
+
 class RemovedParameterNode(ParameterNode):
     """Keep a removed path discoverable without accepting scalar reforms.
 
     Male State Pension age still has valid children, so the compatibility
     node must support normal tree traversal and cloning. API reform code
     reads values_list before updating; both operations give migration help.
-    Read at an instant, the node is an empty node rather than an error, so
-    that its parent can still be read at an instant.
     """
+
+    def _get_at_instant(self, instant):
+        if self.children:
+            return super()._get_at_instant(instant)
+        return RemovedParameterAtInstant(self.name)
 
     @property
     def values_list(self):
