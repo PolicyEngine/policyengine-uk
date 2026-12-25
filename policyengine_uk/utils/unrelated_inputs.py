@@ -108,18 +108,17 @@ def omissions_by_id(simulation, year) -> dict:
     identifiers of the people or groups in the others: what a simulation
     built from the situation's snapshot (``Simulation.dataset``) needs to
     work their rows out, as this one does."""
-    when = period_(year)
+    slot = "default", period_(year)
     result = {}
     for population in simulation.populations.values():
-        name = f"{population.entity.key}_id"
-        ids = None
-        for holder in population._holders.values():
-            rows = (getattr(holder, ATTRIBUTE, None) or {}).get(("default", when))
-            if rows is None:
-                continue
-            if ids is None:
-                ids = np.asarray(simulation.calculate(name, year))
-            result[holder.variable.name] = ids[rows]
+        rows = {
+            name: getattr(holder, ATTRIBUTE)[slot]
+            for name, holder in population._holders.items()
+            if slot in (getattr(holder, ATTRIBUTE, None) or {})
+        }
+        if rows:
+            ids = simulation.calculate(f"{population.entity.key}_id", year)
+            result.update({name: np.asarray(ids)[rows[name]] for name in rows})
     return result
 
 

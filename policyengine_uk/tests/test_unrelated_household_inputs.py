@@ -548,35 +548,42 @@ def test_a_simulation_built_from_the_snapshot_works_the_same_rows_out():
     def dated(inputs):
         return {name: {2025: value} for name, value in inputs.items()}
 
-    home = dict(region="WALES", council_tax=1_500, rent=0, household_weight=1)
-    situation = {
-        "people": {
+    homes = [
+        {
             "parent": dict(age=40, employment_income=24_000, person_id=1),
             "teenager": dict(age=17, person_id=2),
+        },
+        {
             "neighbour": dict(
-                age=40, personal_allowance=1_000, current_education="TERTIARY"
+                age=40,
+                personal_allowance=1_000,
+                current_education="TERTIARY",
+                person_id=3,
             )
-            | dict(person_id=3),
         },
-        "benunits": {"family": dict(benunit_id=1), "other": dict(benunit_id=2)},
-        "households": {
-            "home": dict(home, household_id=1),
-            "other_home": dict(home, household_id=2),
-        },
-    }
-    members = [["parent", "teenager"], ["neighbour"]]
-    for number, names in enumerate(members, start=1):
-        for name in names:
-            situation["people"][name].update(
-                person_benunit_id=number, person_household_id=number
-            )
-    for plural, instances in situation.items():
-        for (name, inputs), names in zip(instances.items(), members):
-            instances[name] = dated(inputs)
-            if plural != "people":
-                instances[name]["members"] = names
-        if plural == "people":
-            instances["neighbour"] = dated(instances["neighbour"])
+    ]
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for number, people in enumerate(homes, start=1):
+        for name, inputs in people.items():
+            ids = dict(person_benunit_id=number, person_household_id=number)
+            situation["people"][name] = dated({**inputs, **ids})
+        situation["benunits"][f"family_{number}"] = {
+            "members": list(people),
+            **dated(dict(benunit_id=number)),
+        }
+        situation["households"][f"home_{number}"] = {
+            "members": list(people),
+            **dated(
+                dict(
+                    household_id=number,
+                    household_weight=1,
+                    region="WALES",
+                    tenure_type="OWNED_OUTRIGHT",
+                    council_tax=1_500,
+                    rent=0,
+                )
+            ),
+        }
     simulation = Simulation(situation=situation)
     rebuilt = Simulation(dataset=simulation.dataset)
     for each in (simulation, rebuilt):
