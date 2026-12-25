@@ -24,7 +24,8 @@ def taxable_part_2_income(person, period, counted):
     The counted receipts take the allowances first, as in
     part_2_legacy_income_tax, so receipts the council leaves out cannot use up
     the property allowance. The choice of that allowance goes with them, because
-    nobody gets both the allowance and the relief for finance costs.
+    nobody gets both the allowance and the relief for finance costs. Someone
+    with no counted rent keeps the choice they made on all their rent.
     """
     if not any((amount > 0).any() for amount in counted.values()):
         return {}
@@ -47,9 +48,22 @@ def taxable_part_2_income(person, period, counted):
         for name, amount in counted.items()
         if name != "miscellaneous_income"
     }
-    return calculated_tax(
+    changes = calculated_tax(
         person, period, retained_receipts(person, period, receipts), taxable
     )
+    # Person by person: someone else's counted rent must not move this choice.
+    has_counted_rent = counted.get("property_income", 0) > 0
+    return {
+        **changes,
+        "taxable_property_income": where(
+            has_counted_rent, changes["taxable_property_income"], 0
+        ),
+        "uses_property_allowance": where(
+            has_counted_rent,
+            changes["uses_property_allowance"],
+            person("uses_property_allowance", period),
+        ),
+    }
 
 
 def hb_income_before_deductions(benunit, period, parameters):
@@ -303,11 +317,14 @@ class housing_benefit_applicable_income(Variable):
         "deduction. Their other counted income then bears the rest of the "
         "tax due on both, but no less than its tax without the pay and no "
         "more than the tax it adds on top of the pay. The regulations do not "
-        "prescribe this split. Each of those taxes is worked out in full on "
-        "the income it covers, but keeps the couple's Marriage Allowance "
-        "election and the person's choice about the property allowance. A "
-        "personal pension contribution counts as the taxpayer's own relief "
-        "does, by raising the rate limits. For a person with a report the "
+        "prescribe this split. Each of those taxes is worked out again on "
+        "the income it covers. The couple's Marriage Allowance election stays "
+        "as it is, and so does the person's choice about the property "
+        "allowance, unless the council counts rent from Part 2 capital: the "
+        "choice then follows that rent. A personal pension contribution "
+        "counts as the taxpayer's own relief does: it lowers adjusted net "
+        "income, and raises the rate limits of someone taxed above the basic "
+        "rate. For a person with a report the "
         "model leaves out tax on uncounted income, and charges such as the "
         "High Income Child Benefit Charge. If the pay moves that charge from "
         "one partner to the other, the estimate for a partner without a "

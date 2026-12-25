@@ -630,6 +630,140 @@ def test_rent_left_out_does_not_use_up_the_property_allowance(
     assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.04)
 
 
+def beside_a_pensioner(tenant, pensioner):
+    """A council tenant, and a pensioner in a household of their own."""
+    family = {"people": {}, "benunits": {}, "households": {}}
+    for name, inputs in (("tenant", tenant), ("pensioner", pensioner)):
+        if inputs is None:
+            continue
+        family["people"][name] = {k: {YEAR: v} for k, v in inputs.items()}
+        family["benunits"][f"{name}_family"] = {
+            "members": [name],
+            "would_claim_uc": {YEAR: False},
+            "would_claim_pc": {YEAR: False},
+        }
+        family["households"][f"{name}_home"] = {
+            "members": [name],
+            "region": {YEAR: "LONDON"},
+            "tenure_type": {YEAR: "RENT_FROM_COUNCIL"},
+            "rent": {YEAR: 10_400},
+        }
+    return Simulation(situation=family)
+
+
+TENANT = {"age": 60, "weekly_hours": 25, "housing_benefit_reported": 3_000}
+TRUST_PENSIONER = {
+    "age": 70,
+    "employment_income": PAY,
+    INPUT: REPORT,
+    "savings_interest_income": 2_000,
+    "part_2_capital_value": 12_000,
+}
+
+
+@pytest.mark.parametrize(
+    "tenant,income,award",
+    [
+        # £8,500 of a sub-tenant's rent is taxed on £1,000, £200, and the
+        # £800 of other rent is within the property allowance. The allowance
+        # rules out relief for the £500 of mortgage interest. £13,570 less £150
+        # and £80 of Class 1, plus £8,500 less £20 a week and £200, less £260.
+        (
+            {
+                "employment_income": 13_570,
+                INPUT: 150,
+                "sublet_income": 8_500,
+                "property_income": 800,
+                "property_rental_income": 800,
+                "property_finance_costs": 500,
+            },
+            20_340,
+            237.90,
+        ),
+        # Interest on gilts isn't counted at working age, nor the tax on it.
+        (
+            {
+                "employment_income": PAY,
+                INPUT: REPORT,
+                "other_investment_income": 3_000,
+            },
+            16_110,
+            2_987.40,
+        ),
+    ],
+    ids=["property_allowance", "gilt_interest"],
+)
+@pytest.mark.parametrize(
+    "counted", [None, 0, 2_000], ids=["alone", "untagged", "trust"]
+)
+def test_an_unrelated_pensioners_trust_income_changes_nothing(
+    tenant, income, award, counted
+):
+    pensioner = None
+    if counted is not None:
+        pensioner = {**TRUST_PENSIONER, "part_2_capital_income": counted}
+    sim = beside_a_pensioner({**TENANT, **tenant}, pensioner)
+    assert amount(sim, HOUSING_BENEFIT) == pytest.approx(income, abs=0.04)
+    assert amount(sim, "housing_benefit") == pytest.approx(award, abs=0.04)
+
+
+def test_trust_interest_brings_no_tax_on_other_interest():
+    # The council counts £2,000 of interest from the trust and not £3,000 from
+    # gilts. £1,000 is above the savings allowance, taxed £200.
+    # 17,570 + 2,000 - 800 - 400 of Class 1 (none at 70) - 200 - 260.
+    incomes = [
+        amount(
+            beside_a_pensioner(
+                {
+                    **TRUST_PENSIONER,
+                    "part_2_capital_income": 2_000,
+                    "other_investment_income": gilts,
+                },
+                None,
+            ),
+            HOUSING_BENEFIT,
+        )
+        for gilts in (0, 3_000)
+    ]
+    assert incomes == pytest.approx([18_310, 18_310], abs=0.04)
+
+
+@pytest.mark.parametrize(
+    "contribution,dividends,income",
+    [
+        # Net income of £110,000 less the £10,000 contribution leaves the whole
+        # personal allowance (ITA 2007 s. 58 Step 3), though no limit rises, as
+        # nothing is taxed at the higher rate itself (FA 2004 s. 192(4)).
+        # Dividends: £500 at nil, £19,770 at 8.75% and £59,730 at 33.75%.
+        # 110,000 - 3,486 - 1,729.875 - 20,158.875 - 5,000 - 260.
+        (10_000, 80_000, 79_365.25),
+        # £2,250 more tax without it: the allowance is £5,000 lower.
+        (0, 80_000, 110_000 - 3_486 - 24_138.75 - 260),
+        # At £100,000 of net income the contribution changes no allowance.
+        # £500 at nil, £19,770 at 8.75% and £49,730 at 33.75%.
+        (10_000, 70_000, 100_000 - 3_486 - 1_729.875 - 16_783.875 - 5_000 - 260),
+        # £3,600 leaves £106,400 and an allowance of £9,370. £500 at nil,
+        # £16,570 at 8.75% and £62,930 at 33.75%, and £640 more tax on the pay
+        # than was reported.
+        (3_600, 80_000, 110_000 - 3_486 - 640 - 22_688.75 - 1_800 - 260),
+    ],
+)
+def test_a_contribution_lowers_adjusted_net_income_without_raising_a_limit(
+    contribution, dividends, income
+):
+    sim = council_tenant(
+        benunit={"would_claim_pc": False},
+        age=70,
+        employment_income=30_000,
+        dividend_income=dividends,
+        personal_pension_contributions=contribution,
+        part_2_capital_income=dividends,
+        part_2_capital_value=12_000,
+        **{INPUT: 3_486},
+    )
+    assert amount(sim, HOUSING_BENEFIT) == pytest.approx(income, abs=0.04)
+
+
 def test_mortgage_relief_is_worked_out_again_without_the_pay():
     # Income is 8,000 + 10,000 of rent + 5,070 of dividends, all counted. The
     # rent and dividends alone use the £12,570 allowance on the rent and £2,570
@@ -954,6 +1088,30 @@ def test_a_report_changes_nothing_for_other_families(variable):
         np.asarray(beside.calculate(variable, YEAR))[unreported],
         np.asarray(without.calculate(variable, YEAR))[unreported],
     )
+
+
+def test_counted_trust_income_changes_nothing_for_other_families():
+    # Every fourth home has a report beside other income, and none has a trust.
+    rng = np.random.default_rng(YEAR + 1)
+    homes = [drawn_people(rng, YEAR, n % 3 == 0, n % 2) for n in range(40)]
+    homes = [
+        [{**home[0], INPUT: 500 * (n % 4)}, *home[1:]] for n, home in enumerate(homes)
+    ]
+    trust = {
+        **drawn_people(rng, YEAR, True, False)[0],
+        INPUT: 800,
+        "property_income": 3_000,
+        "property_rental_income": 4_000,
+        "savings_interest_income": 2_000,
+        "part_2_capital_value": 12_000,
+    }
+    results = []
+    for counted in (0, 5_000):
+        beside = [*homes, [{**trust, "part_2_capital_income": counted}]]
+        sim = drawn_simulation(beside, YEAR, lambda n: "LONDON")
+        results.append(np.asarray(sim.calculate(HOUSING_BENEFIT, YEAR)))
+    assert results[0][-1] != results[1][-1]
+    np.testing.assert_array_equal(results[0][:-1], results[1][:-1])
 
 
 @pytest.mark.parametrize("pension_age", [False, True], ids=["working", "pension"])
