@@ -47,7 +47,12 @@ to both members of a couple. The model tests each person who is awarded
 Universal Credit: both members of a couple who claim together, and only the
 claimant where the partner can't be part of the claim
 (`uc_is_ineligible_partner`). It measures a child's age
-on 15 January, the middle of the winter.
+on 15 January, the middle of the winter. The child must count as part of the
+family under the benefit being claimed. A foster child does not count under
+either test. A child placed for adoption who is no longer looked after by a
+local authority counts for Universal Credit. Income Support, income-based
+Jobseeker's Allowance and income-related Employment and Support Allowance
+exclude adoption placements too.
 
 A couple's income-related Employment and Support Allowance counts the group of
 the member whose award it is. The model takes that to be the member who reports

@@ -558,3 +558,51 @@
     esa_includes_support_component: [false, true]
     is_uc_benefit_cap_exempt_specified_benefit: false
     is_housing_benefit_benefit_cap_exempt_specified_benefit: true
+
+- name: Case 34, UC counts own and adoption children under five but excludes foster children.
+  period: 2025
+  input:
+    people:
+      a: {age: 35}
+      own: {age: 3}
+      b: {age: 35}
+      foster: {age: 3, is_looked_after_by_local_authority: true}
+      c: {age: 35}
+      adoption: {age: 3, is_placed_for_adoption: true}
+      d: {age: 35}
+      disabled_foster: {age: 8, is_looked_after_by_local_authority: true, is_disabled_for_benefits: true, meets_uc_higher_disabled_child_condition: true}
+    benunits:
+      first: {members: [a, own], would_claim_uc: true}
+      second: {members: [b, foster], would_claim_uc: true}
+      third: {members: [c, adoption], would_claim_uc: true}
+      fourth: {members: [d, disabled_foster], would_claim_uc: true}
+    households:
+      h1: {members: [a, own], region: NORTH_EAST}
+      h2: {members: [b, foster], region: NORTH_EAST}
+      h3: {members: [c, adoption], region: NORTH_EAST}
+      h4: {members: [d, disabled_foster], region: NORTH_EAST}
+  output:
+    # 12 x £400.14, plus 12 x £292.81 for a qualifying child.
+    universal_credit: [8315.40, 4801.68, 8315.40, 4801.68]
+    cold_weather_payment: [25, 0, 25, 0]
+
+- name: Case 35, income-based JSA excludes both foster and adoption placements.
+  period: 2025
+  input:
+    people:
+      a: {age: 35}
+      own: {age: 3}
+      b: {age: 35}
+      foster: {age: 3, is_looked_after_by_local_authority: true}
+      c: {age: 35}
+      adoption: {age: 3, is_placed_for_adoption: true}
+    benunits:
+      first: {members: [a, own], jsa_income: 4000, universal_credit: 0}
+      second: {members: [b, foster], jsa_income: 4000, universal_credit: 0}
+      third: {members: [c, adoption], jsa_income: 4000, universal_credit: 0}
+    households:
+      h1: {members: [a, own], region: NORTH_EAST}
+      h2: {members: [b, foster], region: NORTH_EAST}
+      h3: {members: [c, adoption], region: NORTH_EAST}
+  output:
+    cold_weather_payment: [25, 0, 0]

@@ -48,12 +48,15 @@ class cold_weather_payment(Variable):
         person = benunit.members
         birth = birth_instant(person, period)
         mid_winter = yyyymmdd_to_grid_months((period.start.year + 1) * 10_000 + 115)
-        young_child = benunit.any(
-            (birth > mid_winter - p.young_child_age_limit * MONTHS_IN_YEAR)
-            & (birth <= mid_winter)
-        )
+        young_child = (
+            birth > mid_winter - p.young_child_age_limit * MONTHS_IN_YEAR
+        ) & (birth <= mid_winter)
 
         # Universal Credit: regulation 1A(3)(a) and (f), (6) and (7).
+        uc_young_child = benunit.any(
+            young_child
+            & person("is_child_or_qualifying_young_person_for_universal_credit", period)
+        )
         uc_claimant = person("is_uc_single_or_joint_claimant", period)
         employment_status = person("employment_status", period)
         employment = employment_status.possible_values
@@ -73,7 +76,7 @@ class cold_weather_payment(Variable):
         )
         uc_qualifies = (benunit("universal_credit", period) > 0) & (
             disabled_child_amount
-            | (no_claimant_in_work & (young_child | limited_capability))
+            | (no_claimant_in_work & (uc_young_child | limited_capability))
         )
 
         # The legacy benefits: regulation 1A(3)(a) to (e).
@@ -94,7 +97,10 @@ class cold_weather_payment(Variable):
             )
             > 0
         )
-        family_or_premium = young_child | premium | disabled_child_tax_credit
+        legacy_young_child = benunit.any(
+            young_child & person("is_child_or_young_person_for_legacy_benefits", period)
+        )
+        family_or_premium = legacy_young_child | premium | disabled_child_tax_credit
         is_or_jsa_qualifies = (
             (benunit("income_support", period) > 0)
             | (benunit("claimant_or_partner_jsa_income", period) > 0)
