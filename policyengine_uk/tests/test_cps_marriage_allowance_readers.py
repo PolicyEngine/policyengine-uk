@@ -520,6 +520,8 @@ REVIEWED_READERS = {
         "marriage_allowance_tax_reduction.py": 1,
     },
     "allowances": {
+        # Reads the aggregate through income_tax_base.
+        "gift_aid_charge.py": 1,
         # Route the raw aggregate, check its provenance for comparisons,
         # and read it through the effective or pooled allowance amount.
         "income_tax.py": 4,
