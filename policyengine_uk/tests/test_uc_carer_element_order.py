@@ -1,0 +1,478 @@
+"""Which partner holds the carer element: by the facts, then listing order.
+
+Partners who care for the same person get one Universal Credit carer element
+between them. The model gives it to the elder; for partners of the same age the
+order they were entered used to decide, and with it extended childcare (#3339).
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+
+COUPLE = {"is_claimant_or_partner": True, "is_parent": True}
+CHILD = {"is_claimant_or_partner": False}
+
+
+def in_every_order(people, variables, year=2026, region="NORTH_WEST", **options):
+    """Each variable's results with ``people`` as entered, reversed, and with
+    the children first: one household each, in one simulation. A person's
+    variable gives a dictionary by name, and a family's the first family's
+    number."""
+    families = options.pop("families", {"family": list(people)})
+    family = options.pop("family", {})
+    names = list(people)
+    orders = [names, names[::-1], names[2:] + names[1::-1]]
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for i, order in enumerate(orders):
+        for name in order:
+            situation["people"][f"{name} {i}"] = {
+                key: {year: value} for key, value in people[name].items()
+            }
+        for unit, members in families.items():
+            situation["benunits"][f"{unit} {i}"] = {
+                "members": [f"{name} {i}" for name in order if name in members],
+                **{key: {year: value} for key, value in family.items()},
+            }
+        situation["households"][f"home {i}"] = {
+            "members": [f"{name} {i}" for name in order],
+            "region": {year: region},
+        }
+    simulation = Simulation(situation=situation, **options)
+    results = [{} for _ in orders]
+    for variable in variables:
+        entity = simulation.tax_benefit_system.variables[variable].entity.key
+        values = np.asarray(simulation.calculate(variable, year)).reshape(3, -1)
+        for order, row, result in zip(orders, values.tolist(), results):
+            result[variable] = (
+                dict(zip(order, row)) if entity == "person" else float(row[0])
+            )
+    return results
+
+
+HOLDER = "uc_carer_element_included_for_claimant"
+HOURS = "extended_childcare_entitlement"
+# 30 hours a week for 38 weeks at 2026-27's £9.9467 an hour for a child of 2,
+# and the 15 extended hours at £10.34 for a child of 3.
+AGED_2 = 30 * 38 * 9.946667
+AGED_3 = 15 * 38 * 10.34
+SAME_PERSON = {"partners_care_for_same_severely_disabled_person": True}
+WORKER = {"employment_income_before_lsr": 30_000, "hours_worked": 1_900}
+
+
+def family(first, second, child_age=2, **both):
+    carer = {"care_hours": 35, "would_claim_carers_allowance": False}
+    return {
+        "first": {"age": 35, **COUPLE, **carer, **both, **first},
+        "second": {"age": 35, **COUPLE, **carer, **both, **second},
+        "disabled": {"age": 8, **CHILD, "dla_sc_category": "HIGHER"},
+        "toddler": {"age": child_age, **CHILD},
+    }
+
+
+def holders(result):
+    return [name for name, holds in result[HOLDER].items() if holds]
+
+
+@pytest.mark.parametrize("child_age, amount", [(2, AGED_2), (3, AGED_3)])
+def test_partner_out_of_work_holds_it_so_the_family_gets_childcare(child_age, amount):
+    people = family(WORKER, {}, child_age)
+    for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(amount, abs=0.5)
+
+
+@pytest.mark.parametrize(
+    "first, second",
+    [
+        ({"hours_worked": 1_820}, {"hours_worked": 1_819}),
+        ({"self_employment_income": 1}, {}),
+        (
+            {"employment_income_before_lsr": 9_001},
+            {"employment_income_before_lsr": 9_000},
+        ),
+        ({}, {"self_employment_income": -500}),
+        ({"is_benunit_head": False}, {"is_benunit_head": True}),
+    ],
+    ids=["hours", "any earnings", "earnings", "loss", "head"],
+)
+def test_whoever_works_less_holds_it_and_then_the_head(first, second):
+    people = family(first, second)
+    for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+
+
+@pytest.mark.parametrize(
+    "region, child_age, childcare, amount",
+    [
+        ("NORTH_WEST", 2, HOURS, AGED_2),
+        ("WALES", 3, "wales_childcare_offer", 7_003.50),
+    ],
+)
+def test_the_partner_who_earns_too_little_holds_it_even_with_longer_hours(
+    region, child_age, childcare, amount
+):
+    # Each partner must earn 16 x 12.71 x 52 = 10,574.72 or hold a benefit such
+    # as this element. The employee does on fewer hours; the trader does not.
+    people = family(
+        {"employment_income_before_lsr": 11_000, "hours_worked": 860},
+        {"self_employment_income": 9_000, "hours_worked": 1_500},
+        child_age,
+    )
+    results = in_every_order(
+        people, [HOLDER, childcare], region=region, family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[childcare] == pytest.approx(amount, abs=0.5)
+
+
+def test_a_marginal_rise_in_pay_does_not_move_the_element():
+    # The apprentice's lower minimum wage lets them meet the childcare work
+    # condition on 10,000, so the family has the childcare while the other
+    # holds the element. £1,000 more for the other must not take it away.
+    people = family(
+        {
+            "employment_income_before_lsr": 10_000,
+            "qualifies_for_apprentice_minimum_wage": True,
+        },
+        {"employment_income_before_lsr": 9_500},
+    )
+    results = in_every_order(
+        people, [HOLDER, HOURS, "marginal_tax_rate"], family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+        # Only the Universal Credit taper.
+        assert result["marginal_tax_rate"]["second"] == pytest.approx(0.55, abs=0.01)
+
+
+def test_the_elder_still_comes_first():
+    people = family({**WORKER, "age": 36}, {})
+    for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(result) == ["first"]
+        assert result[HOURS] == 0
+
+
+def test_partners_caring_for_different_people_both_keep_it():
+    people = family(WORKER, {})
+    apart = {"partners_care_for_same_severely_disabled_person": False}
+    for result in in_every_order(people, [HOLDER], family=apart):
+        assert sorted(holders(result)) == ["first", "second"]
+
+
+def test_one_limited_capability_element_leaves_the_worker_the_carer_element():
+    # Both have limited capability and care for different people. The LCWRA
+    # element goes to the one out of work, so the worker keeps the other.
+    limited = {"uc_limited_capability_for_WRA": True}
+    people = family(WORKER, {}, **limited)
+    apart = {"partners_care_for_same_severely_disabled_person": False}
+    for result in in_every_order(people, [HOLDER], family=apart):
+        assert holders(result) == ["first"]
+
+
+@pytest.mark.parametrize(
+    "year, region",
+    [
+        (2015, "NORTH_EAST"),
+        (2018, "LONDON"),
+        (2021, "NORTHERN_IRELAND"),
+        (2024, "WALES"),
+        (2029, "SCOTLAND"),
+    ],
+)
+def test_holder_and_award_are_the_same_across_years_and_nations(year, region):
+    award = "universal_credit"
+    results = in_every_order(
+        family(WORKER, {}), [HOLDER, award], year, region, family=SAME_PERSON
+    )
+    assert all(holders(result) == ["second"] for result in results)
+    assert [r[award] for r in results] == pytest.approx([results[0][award]] * 3)
+
+
+def test_a_second_family_does_not_change_the_holder():
+    people = {
+        **family(WORKER, {}),
+        "lodger": {"age": 35, "is_claimant_or_partner": True},
+    }
+    families = {
+        "family": ["first", "second", "disabled", "toddler"],
+        "lodgers": ["lodger"],
+    }
+    results = in_every_order(
+        people, [HOLDER, HOURS], families=families, family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+
+
+def test_a_reform_to_the_element_leaves_the_holder_alone():
+    reform = {
+        "gov.dwp.universal_credit.elements.carer.amount": {"2026-01-01.2026-12-31": 0}
+    }
+    results = in_every_order(
+        family(WORKER, {}), [HOLDER], family=SAME_PERSON, reform=reform
+    )
+    assert all(holders(result) == ["second"] for result in results)
+
+
+def test_only_the_apprentice_meets_the_threshold_on_equal_pay():
+    # Both earn £9,000. Only the apprentice earns enough independently,
+    # so the other needs the element for childcare.
+    pay = {"employment_income_before_lsr": 9_000}
+    people = family(
+        {
+            **pay,
+            "qualifies_for_apprentice_minimum_wage": True,
+            "is_household_head": False,
+        },
+        {**pay, "is_household_head": True},
+    )
+    for name in ("disabled", "toddler"):
+        people[name]["is_household_head"] = False
+    for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
+        assert holders(result) == ["second"]
+        assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+
+
+@pytest.mark.parametrize("region", ["NORTH_WEST", "WALES", "SCOTLAND"])
+@pytest.mark.parametrize("limited", [False, True])
+def test_the_element_follows_the_carer_benefit_for_the_same_person(region, limited):
+    # SSCBA 1992 s. 70(7ZA) and (7ZC): one of the two may have the allowance or
+    # the element for one disabled person, not each of them one. The apprentice
+    # claims the benefit, so their partner can't hold the element, though that
+    # would bring the childcare.
+    people = family(
+        {
+            "employment_income_before_lsr": 8_000,
+            "hours_worked": 900,
+            "qualifies_for_apprentice_minimum_wage": True,
+            "would_claim_carers_allowance": True,
+            # With this they have the LCWRA element, and only that (reg. 29(4)).
+            "uc_limited_capability_for_WRA": limited,
+        },
+        {},
+    )
+    entitled = "is_entitled_to_carer_benefit"
+    results = in_every_order(
+        people, [entitled, HOLDER, HOURS], region=region, family=SAME_PERSON
+    )
+    for result in results:
+        assert result[entitled]["first"] and not result[entitled]["second"]
+        assert holders(result) == ([] if limited else ["first"])
+        assert result[HOURS] == 0
+
+
+@pytest.mark.parametrize("year, holder", [(2015, ["second"]), (2016, [])])
+def test_the_allowance_keeps_the_element_from_a_partner_from_2016(year, holder):
+    # The rule began on 3 November 2015 (SI 2015/1754). The first has the
+    # allowance and the LCWRA element. £150.39 x 12 = £1,804.68 in 2015-16.
+    allowance = {
+        "carers_allowance_reported": 3_229.20,
+        "would_claim_carers_allowance": True,
+        "uc_limited_capability_for_WRA": True,
+    }
+    people = family(allowance, {})
+    names = [HOLDER, "uc_carer_element"]
+    for result in in_every_order(people, names, year, family=SAME_PERSON):
+        assert holders(result) == holder
+        expected = 1_804.68 if holder else 0
+        assert result["uc_carer_element"] == pytest.approx(expected, abs=0.02)
+
+
+def test_the_limited_capability_element_leaves_the_carer_benefit_its_own():
+    # Both have limited capability and care for one person. The LCWRA element
+    # goes to the one without the allowance, so the other keeps the carer's.
+    limited = {"uc_limited_capability_for_WRA": True}
+    people = family({"would_claim_carers_allowance": True}, WORKER, **limited)
+    for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
+        assert holders(result) == ["first"]
+
+
+def test_two_who_would_claim_the_benefit_are_told_apart_by_their_work():
+    # Both could have Carer's Allowance: pay of £9,000 is under the limit of
+    # £204 a week. The one who earns nothing has it and the element.
+    people = family(
+        {"employment_income_before_lsr": 9_000, "hours_worked": 700},
+        {},
+        would_claim_carers_allowance=True,
+    )
+    entitled = "is_entitled_to_carer_benefit"
+    for result in in_every_order(people, [entitled, HOLDER], family=SAME_PERSON):
+        assert [name for name, has in result[entitled].items() if has] == ["second"]
+        assert holders(result) == ["second"]
+
+
+@pytest.mark.parametrize("other_pay", [9_000, 8_000, 7_999])
+@pytest.mark.parametrize(
+    "region, child_age, childcare, amount",
+    [
+        ("NORTH_WEST", 2, HOURS, AGED_2),
+        ("WALES", 3, "wales_childcare_offer", 7_003.50),
+    ],
+)
+def test_whoever_earns_enough_alone_leaves_the_element_to_the_other(
+    other_pay, region, child_age, childcare, amount
+):
+    # The apprentice's £8,000 passes 16 x £8 x 52 = £6,656, their own minimum.
+    # The other needs 16 x £12.71 x 52 = £10,574.72 or a benefit for caring.
+    people = family(
+        {
+            "employment_income_before_lsr": 8_000,
+            "qualifies_for_apprentice_minimum_wage": True,
+        },
+        {"employment_income_before_lsr": other_pay},
+        child_age,
+    )
+    results = in_every_order(
+        people, [HOLDER, childcare], region=region, family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[childcare] == pytest.approx(amount, abs=0.5)
+
+
+@pytest.mark.parametrize("worker", [0, 1])
+def test_pay_set_after_the_simulation_was_built_counts(worker):
+    people = family({}, {})
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for name, facts in people.items():
+        situation["people"][name] = {key: {2026: v} for key, v in facts.items()}
+    situation["benunits"]["family"] = {
+        "members": list(people),
+        **{key: {2026: v} for key, v in SAME_PERSON.items()},
+    }
+    situation["households"]["home"] = {
+        "members": list(people),
+        "region": {2026: "NORTH_WEST"},
+    }
+    simulation = Simulation(situation=situation)
+    pay = np.zeros(4)
+    pay[worker] = 30_000
+    simulation.set_input("employment_income", 2026, pay)
+    assert np.flatnonzero(simulation.calculate(HOLDER, 2026)).tolist() == [1 - worker]
+    childcare = simulation.calculate(HOURS, 2026)
+    assert childcare[0] == pytest.approx(AGED_2, abs=0.5)
+    # The worker's marginal rate is measured on higher pay, in a branch: tax,
+    # National Insurance and none of the childcare.
+    assert 0 <= simulation.calculate("marginal_tax_rate", 2026)[worker] < 1
+
+
+def test_the_model_gives_the_allowance_to_the_one_who_can_have_the_element_too():
+    # Either could have Carer's Allowance. The one with limited capability has
+    # that element, and only that, so the allowance and the carer element are
+    # for the other: £2,512.08, 12 x £209.34.
+    people = family(
+        {"uc_limited_capability_for_WRA": True}, {}, would_claim_carers_allowance=True
+    )
+    entitled, element = "is_entitled_to_carer_benefit", "uc_carer_element"
+    results = in_every_order(people, [entitled, HOLDER, element], family=SAME_PERSON)
+    for result in results:
+        assert [name for name, has in result[entitled].items() if has] == ["second"]
+        assert holders(result) == ["second"]
+        assert result[element] == pytest.approx(2_512.08, abs=0.01)
+
+
+@pytest.mark.parametrize("entered", [False, True])
+def test_allowance_outside_single_claim_blocks_element(entered):
+    partner = {"uc_is_ineligible_partner": True}
+    worker = {"employment_income_before_lsr": 5_000}
+    if entered:
+        partner["carers_allowance"] = 86.45 * 52
+        worker["carers_allowance"] = 0
+    people = family(worker, partner, would_claim_carers_allowance=not entered)
+    variables = ["carers_allowance", HOLDER, "uc_carer_element", "universal_credit"]
+    for result in in_every_order(people, variables, family=SAME_PERSON):
+        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
+        assert holders(result) == []
+        assert result["uc_carer_element"] == 0
+        assert result["universal_credit"] == pytest.approx(14_074.48, abs=0.02)
+
+
+@pytest.mark.parametrize("hours", [0, 10])
+def test_esa_history_preserves_both_elements(hours):
+    people = family(
+        {},
+        {
+            "esa_income_reported": 2_000,
+            "esa_includes_support_component": False,
+            "hours_worked": hours,
+        },
+        would_claim_carers_allowance=True,
+        is_disabled_for_benefits=True,
+    )
+    limited = "uc_limited_capability_for_WRA"
+    variables = [
+        "carers_allowance",
+        limited,
+        HOLDER,
+        "uc_LCWRA_element",
+        "uc_carer_element",
+        "universal_credit",
+    ]
+    for result in in_every_order(people, variables, family=SAME_PERSON):
+        assert result[limited]["first"] and not result[limited]["second"]
+        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
+        assert holders(result) == ["second"]
+        assert result["uc_LCWRA_element"] == pytest.approx(429.80 * 12)
+        assert result["uc_carer_element"] == pytest.approx(209.34 * 12)
+        assert result["universal_credit"] == pytest.approx(24_649, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    "age, region, income, expected",
+    [
+        (
+            70,
+            "NORTH_WEST",
+            {"state_pension": 9_000, "private_pension_income": 20_000},
+            30_581.40,
+        ),
+        (70, "NORTH_WEST", {"state_pension": 9_000}, 13_615.40),
+        (70, "SCOTLAND", {"state_pension": 9_000}, 14_234.95),
+        (58, "NORTH_WEST", {"esa_contrib": 7_000}, 11_415.40),
+        (58, "NORTH_WEST", {"private_pension_income": 30_000}, 31_181.40),
+    ],
+)
+def test_younger_family_head_keeps_carer_benefit(age, region, income, expected):
+    # Review's main benchmarks include £86.45 x 52 before any overlap.
+    carer = {"care_hours": 35, "would_claim_carers_allowance": True}
+    people = {
+        "head": {**carer, "age": 60 if age == 70 else 50, "is_benunit_head": True},
+        "elder": {**carer, "age": age, "is_benunit_head": False, **income},
+    }
+    for result in in_every_order(people, ["household_net_income"], region=region):
+        assert round(result["household_net_income"], 2) == expected
+
+
+def test_apprentice_family_head_earns_enough_without_allowance():
+    people = family(
+        {
+            "employment_income_before_lsr": 8_000,
+            "hours_worked": 900,
+            "qualifies_for_apprentice_minimum_wage": True,
+            "is_benunit_head": True,
+        },
+        {"is_benunit_head": False},
+        child_age=3,
+        would_claim_carers_allowance=True,
+    )
+    variables = ["carers_allowance", HOLDER, HOURS, "universal_credit"]
+    for result in in_every_order(people, variables, family=SAME_PERSON):
+        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
+        assert holders(result) == ["second"]
+        # Targeted hours in the first term, universal hours in the next two.
+        extra = 15 * 38 * (8.90 + 2 * 6.61) / 3
+        assert result[HOURS] == pytest.approx(extra, abs=0.02)
+        assert result["universal_credit"] == pytest.approx(19_491.40, abs=0.02)
+
+
+@pytest.mark.parametrize("head", ["first", "second"])
+def test_household_head_breaks_an_otherwise_exact_tie(head):
+    people = family({}, {})
+    for name, member in people.items():
+        member["is_household_head"] = name == head
+    for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
+        assert holders(result) == [head]

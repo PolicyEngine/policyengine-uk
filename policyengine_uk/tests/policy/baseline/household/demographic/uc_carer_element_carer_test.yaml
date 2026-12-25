@@ -153,10 +153,10 @@
 
 - name: A partner's carer element adds no second carer where the other partner receives the allowance for the same person
   # Both partners care 35 hours; the younger claims Carer's Allowance and the
-  # joint award includes the carer element for the elder (UC Regs 2013 reg
-  # 29(3); the model takes the elder). Partners caring for the same severely
+  # joint award includes the carer element for them too. Partners caring for the same severely
   # disabled person have one relevant entitlement between them (SSCBA 1992
-  # s.70(7ZA) and (7A)), so they care for one person, the disabled child, and
+  # s.70(7ZA) and (7A)), so the elder has neither, and they care for one
+  # person, the disabled child, and
   # not also the grandmother in another benefit unit.
   period: 2026
   input:
@@ -187,7 +187,7 @@
   output:
     partners_care_for_same_severely_disabled_person: [true, true]
     receives_carer_benefit: [false, true, false, false]
-    has_uc_award_with_carer_element: [true, false, false, false]
+    has_uc_award_with_carer_element: [false, true, false, false]
     is_cared_for_by_carer_benefit_recipient: [false, false, true, false]
 
 - name: A carer whose income tapers the award to nil has no award and does not bar the premium
