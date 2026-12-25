@@ -32,6 +32,9 @@ def _values(value):
 def _one_family(people, family, households):
     # Core defaults to one home when households are omitted. A partial
     # members list, however, creates separate homes for omitted people.
+    if households == {}:
+        # Core creates one home per person for an empty mapping.
+        return len(people) == 1
     if households is not None:
         if not isinstance(households, dict) or len(households) != 1:
             return False
@@ -41,6 +44,9 @@ def _one_family(people, family, households):
         members = transform_to_strict_syntax(home.get("members", []))
         if members and set(members) != set(map(str, people)):
             return False
+
+    if len(people) == 1:
+        return True
 
     adults = 0
     for person in people.values():

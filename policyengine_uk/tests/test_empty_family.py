@@ -20,6 +20,31 @@ def test_named_benefit_unit_without_members():
     assert "members" not in family
 
 
+@pytest.mark.parametrize(
+    "person, homes",
+    [
+        ({}, {}),
+        ({"age": {2025: 17}}, {}),
+        ({"age": {2025: 17, 2026: 18}}, {}),
+        (adult(), {"households": {}}),
+    ],
+)
+def test_only_person_keeps_named_family_inputs(person, homes):
+    simulation = Simulation(
+        situation={
+            "people": {"a": person},
+            "benunits": {"family": {"would_claim_uc": {2025: False}}},
+            **homes,
+        }
+    )
+    family = simulation.populations["benunit"]
+    assert list(family.ids) == ["family"]
+    assert family.nb_persons().tolist() == [1]
+    assert simulation.calculate("would_claim_uc", 2025).tolist() == [False]
+    assert simulation.calculate("esa_income", 2025).tolist() == [0]
+    assert simulation.calculate("benunit_weight", 2025).tolist() == [1]
+
+
 def test_singular_benefit_unit_without_members():
     simulation = Simulation(
         situation={
