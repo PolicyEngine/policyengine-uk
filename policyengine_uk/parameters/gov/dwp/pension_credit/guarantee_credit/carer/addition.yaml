@@ -1,5 +1,9 @@
 description: Addition to the Minimum Guarantee for each claimant who is a carer.
 values:
+  # 2015-16 to 2017-18: SI 2002/1792 reg. 6(8) as in force on 15 April of each
+  # year; the rate did not change in April 2016.
+  2015-04-01: 34.6
+  2017-04-01: 34.95
   # 2018-19: the previous-year column of DWP Benefit and pension rates 2019 to
   # 2020. 2019-20 to 2026-27: DWP Benefit and pension rates (gov.uk), each
   # year's rate as listed in that year's publication.
@@ -18,6 +22,10 @@ metadata:
   label: Pension Credit carer addition
   uprating: gov.benefit_uprating_cpi
   reference:
+    - title: State Pension Credit Regulations 2002 (SI 2002/1792) reg. 6(8), in force on 15 April 2015
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/6/2015-04-15
+    - title: State Pension Credit Regulations 2002 (SI 2002/1792) reg. 6(8), in force on 15 April 2017
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/6/2017-04-15
     - title: The Social Security Benefits Up-rating Order 2022
       href: https://www.legislation.gov.uk/uksi/2022/292/article/30/made#article-30-2-c
     - title: Benefit and pension rates 2019 to 2020 (DWP, gov.uk)
