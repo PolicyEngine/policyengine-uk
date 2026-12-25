@@ -15,6 +15,7 @@ import json
 import os
 import pickle
 import shutil
+import threading
 import types
 import warnings
 from tempfile import TemporaryDirectory
@@ -1312,3 +1313,49 @@ def test_a_token_stays_in_its_process_and_serves_one_consumer_at_a_time(tmp_path
     assert_same_snapshot(
         snapshot(elsewhere, years=(2026,)), snapshot(consume(), years=(2026,))
     )
+
+
+class SystemInASlot(Microsimulation):
+    """Its slots are named by a generator, and one refers to its own system."""
+
+    __slots__ = (name for name in ("system", "people", "note"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.system = self.tax_benefit_system
+        self.people = self.populations["person"]
+        self.note = "outer"
+
+
+class NoteTwice(SystemInASlot):
+    """The same name as its base's slot, for another value."""
+
+    __slots__ = ("note",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        SystemInASlot.note.__set__(self, "inner")
+
+
+def test_a_slot_that_refers_to_the_simulation_itself_still_does(tmp_path):
+    path = local_data(tmp_path / "families.h5")
+    prepared = NoteTwice.prepare_baseline(dataset=path)
+    baseline = NoteTwice(
+        dataset=path, scenario=LOWER_ALLOWANCE, prepared_baseline=prepared
+    ).baseline
+    assert baseline.system is baseline.tax_benefit_system
+    assert baseline.people is baseline.populations["person"]
+    assert baseline.note == "outer"
+    assert SystemInASlot.note.__get__(baseline) == "inner"
+
+
+class LockHolder(Microsimulation):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.lock = threading.Lock()
+
+
+def test_a_simulation_that_cannot_be_copied_is_refused(tmp_path):
+    path = local_data(tmp_path / "families.h5")
+    with pytest.raises(ValueError, match="cannot be copied"):
+        LockHolder.prepare_baseline(dataset=path)

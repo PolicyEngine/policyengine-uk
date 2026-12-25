@@ -10,6 +10,7 @@ from importlib import metadata, util
 import os
 from pathlib import Path
 import threading
+import types
 from typing import TYPE_CHECKING
 
 import h5py
@@ -334,7 +335,12 @@ def prepare_current_law_baseline(
     _require_canonical_pair(simulation, baseline_class)
     # Own what the loaded system shares with the process, such as parameter
     # values that are lists, before anyone can change it.
-    simulation = _independent_copy(simulation)
+    try:
+        simulation = _independent_copy(simulation)
+    except (TypeError, copy.Error) as error:
+        raise _invalid(
+            f"the simulation holds something that cannot be copied ({error})"
+        ) from error
     names = tuple(
         sorted(
             {
@@ -373,6 +379,7 @@ def _shared_code(simulation) -> dict:
                 start,
                 getattr(formula, "__code__", formula),
                 repr(getattr(formula, "__defaults__", None)),
+                repr(getattr(formula, "__kwdefaults__", None)),
             )
             for start, formula in variable.formulas.items()
         )
@@ -460,24 +467,36 @@ def _own_system(source, clone, memo) -> None:
 
 
 def _slots(cls):
-    """The attributes a class and its bases keep outside ``__dict__``."""
+    """The descriptors of what a class and its bases keep outside ``__dict__``.
+
+    Two classes can use one name for two values, so names aren't enough."""
     for owner in cls.__mro__:
-        slots = vars(owner).get("__slots__", ())
-        for slot in (slots,) if isinstance(slots, str) else slots:
-            if slot in ("__dict__", "__weakref__"):
-                continue
-            private = slot.startswith("__") and not slot.endswith("__")
-            yield f"_{owner.__name__.lstrip('_')}{slot}" if private else slot
+        for value in vars(owner).values():
+            if isinstance(value, types.MemberDescriptorType):
+                yield value
 
 
 def _detached_clone(source, memo):
     clone = source.clone(clone_tax_benefit_system=True, trace=source.trace)
     memo[id(source)] = clone
+    # What an attribute of the caller's own refers to must stay a part of the
+    # copy, not become a second copy of that part.
+    for name, population in clone.populations.items():
+        original = source.populations[name]
+        memo[id(original)] = population
+        for variable_name, holder in population._holders.items():
+            if variable_name in original._holders:
+                memo[id(original._holders[variable_name])] = holder
+    _own_system(source.tax_benefit_system, clone.tax_benefit_system, memo)
+    for name, variable in source.tax_benefit_system.variables.items():
+        memo[id(variable)] = clone.tax_benefit_system.variables[name]
     # Core's clone copies the instance dictionary only.
     for slot in _slots(type(source)):
-        if hasattr(source, slot):
-            setattr(clone, slot, copy.deepcopy(getattr(source, slot), memo))
-    _own_system(source.tax_benefit_system, clone.tax_benefit_system, memo)
+        try:
+            value = slot.__get__(source, type(source))
+        except AttributeError:
+            continue
+        slot.__set__(clone, copy.deepcopy(value, memo))
     # Core owns holder-array, input-key, invalidation and store-history
     # copying; UK clone additionally preserves its model-input and CGT/ISA
     # provenance records. Detach whatever else native clone shares, such as

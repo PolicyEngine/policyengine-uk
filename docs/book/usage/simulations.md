@@ -334,15 +334,17 @@ preparation or another consumer. With `trace=True` its trace starts empty,
 while a baseline built on the spot also holds the calculations made while it
 was built.
 
-The model's code is shared, as it cannot be copied: if a formula or an Enum was
-changed in memory since the preparation, the token is refused. Other changes to
+The model's code is shared, as it cannot be copied: if a formula, or an Enum
+that a variable names, was changed in memory since the preparation, the token is
+refused. Other changes to
 Python objects in memory, such as a patched helper function, are not detected,
 so prepare a new token after one.
 
 Use a token serially: while one thread builds a simulation with it, a second
-thread that tries to gets a `ValueError`. A token cannot be copied, pickled or sent to another process, so
-each worker of a spawn-based process pool must prepare its own. Holding a token
-keeps the full preparation simulation and its inner current-law copy alive, so
+thread that tries to gets a `ValueError`. A token cannot be copied, pickled or
+sent to another process, so each worker of a spawn-based process pool must
+prepare its own. A subclass that holds something Python can't copy, such as a
+lock, can't be prepared. Holding a token keeps the full preparation simulation and its inner current-law copy alive, so
 include both in memory planning.
 
 This first API supports explicit local `.h5` paths. It does not accept a raw
