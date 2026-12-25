@@ -6,7 +6,6 @@ from policyengine_uk.utils.capital_valuation import (
 )
 from policyengine_uk.utils.exact_amounts import ExactAmounts, is_abolished
 from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.supplied_inputs import supplied_by
 
 SURCHARGE = "high_value_council_tax_surcharge"
 
@@ -115,11 +114,10 @@ class high_value_council_tax_surcharge_deferral_eligible(Variable):
         category = people("council_tax_liability_disregard_category", period)
         impaired = category == category.possible_values.SEVERELY_MENTALLY_IMPAIRED
         band = "has_council_tax_disabled_band_reduction"
-        if not supplied_by(household, band, period):
-            unknown = category == category.possible_values.UNKNOWN
-            impaired = impaired | (
-                unknown & people("is_severely_disabled_for_benefits", period)
-            )
+        unknown = category == category.possible_values.UNKNOWN
+        impaired = impaired | (
+            unknown & people("is_severely_disabled_for_benefits", period)
+        )
         meets_disability_criteria = p.disability_route & (
             household(band, period) | household.any(impaired)
         )
