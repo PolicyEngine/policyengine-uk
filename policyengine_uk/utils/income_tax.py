@@ -434,12 +434,11 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
 
     loss_relief = base("trade_loss_relief_against_general_income")
     allowances = base("allowances")
+    savings = np.maximum(0, base("taxable_savings_interest_income"))
+    dividends = np.maximum(0, base("taxable_dividend_income"))
     non_savings = np.maximum(
         0,
-        base("net_income")
-        + loss_relief
-        - np.maximum(0, base("taxable_savings_interest_income"))
-        - np.maximum(0, base("taxable_dividend_income")),
+        base("net_income") + loss_relief - savings - dividends,
     )
     # As the allocation holds pension relief on non-savings income.
     held = np.clip(relief, 0, np.minimum(np.maximum(0, allowances), non_savings))
@@ -448,15 +447,24 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     in_law = np.maximum(0, left + held_at_source)
     hidden = in_law - np.maximum(0, left)
 
-    # Keep to the cases where the rest of the model's bill is the law's or less.
-    # A contribution above the taxable non-savings income comes off savings and
-    # then dividends, whose rates are below the relief of FA 2004 s. 192(1), and
-    # in Scotland one that reaches the starter rate saves less than the basic
-    # rate (#3346). Lowering the limit there would charge more than the law.
-    no_dividends = base("taxable_dividend_income") <= 0
-    rates = person.simulation.tax_benefit_system.parameters(
+    income_tax = person.simulation.tax_benefit_system.parameters(
         str(period)
-    ).gov.hmrc.income_tax.rates
+    ).gov.hmrc.income_tax
+    rates = income_tax.rates
+    # Only the excess over taxable wages, pension, rent and taxed interest
+    # risks giving relief at a lower dividend rate (#3346). The savings
+    # allowance sits above the unused starting band (ITA 2007 ss. 12–12B).
+    if period.start.year < 2016:
+        # The model lacks the historical dividend tax credit.
+        dividend_shortfall = dividends > 0
+    else:
+        starter = rates.savings_starter_rate
+        unused = np.maximum(0, starter.allowance - in_law * starter.phase_out)
+        taxed_interest = np.maximum(0, savings - unused - base("savings_allowance"))
+        dividend_shortfall = (dividends > income_tax.allowances.dividend_allowance) & (
+            at_source > in_law + taxed_interest
+        )
+
     scale = rates.scotland.rates
     basic_rate = rates.uk.rates[0]
     first_full_rate = next(
@@ -468,12 +476,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         np.inf,
     )
     scottish = np.asarray(person("pays_scottish_income_tax", period))
-    exact = ((at_source <= in_law) | no_dividends) & (
-        ~scottish | (in_law - at_source >= first_full_rate)
-    )
-    # The model lacks the historical dividend tax credit.
-    if period.start.year < 2016:
-        exact &= no_dividends
+    exact = ~dividend_shortfall & (~scottish | (in_law - at_source >= first_full_rate))
     return np.where(exact, hidden, 0)
 
 

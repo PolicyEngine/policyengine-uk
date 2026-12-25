@@ -148,11 +148,18 @@ def test_a_partners_contribution_does_not_move_a_savers_band():
     assert alone == with_partner == pytest.approx(2_000, abs=0.01)
 
 
+def test_interest_absorbs_relief_above_taxable_wages():
+    # £1,000 each on wages and interest. Only the £501 case adds
+    # dividend tax, at 10.75% on £1 (ITA 2007 s. 13A).
+    pairs = [(p, d) for p in (4_999, 5_000, 5_001) for d in (0, 1, 500, 501)]
+    households = [[{**SAVER, AT_SOURCE: p, DIVIDENDS: d}] for p, d in pairs]
+    expected = [2_000 - 0.2 * p + 0.1075 * max(0, d - 500) for p, d in pairs]
+    assert tax(2026, households) == pytest.approx(expected, abs=0.01)
+
+
 def test_dividends_still_move_the_allowance_for_the_least_tax():
-    """The search shares out the allowance with the same limit: more dividends
-    or interest never lower the bill. A contribution up to the wages above the
-    allowance never saves a basic rate taxpayer more than 20% of itself. Above
-    them, someone with dividends keeps the limit as it was (#3346)."""
+    """Compare fixed incomes before and after a £3,600 contribution.
+    Check the 20% cap where taxable wages cover the contribution."""
     rng = np.random.default_rng(12)
     people = [
         {
