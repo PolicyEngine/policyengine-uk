@@ -84,17 +84,15 @@ class sdlt_on_residential_property_transactions(Variable):
             additional_residential_purchase_tax = ordinary_residential_sdlt(
                 second_home_price, residential
             )
-        # Each purchase is a transaction of its own, with its own minimum price.
-        non_resident = residential.purchase.non_resident
-        surcharge = where(
-            household("residential_property_purchased_by_non_uk_resident", period),
-            non_resident_surcharge(main_home_price, non_resident)
-            + non_resident_surcharge(second_home_price, non_resident),
-            0,
-        )
+        tax = main_residential_purchase_tax + additional_residential_purchase_tax
 
-        return (
-            main_residential_purchase_tax
-            + additional_residential_purchase_tax
-            + surcharge
+        non_resident = residential.purchase.non_resident
+        if non_resident.surcharge == 0:
+            return tax
+        # Each purchase is a transaction of its own, with its own minimum price.
+        surcharge = non_resident_surcharge(
+            main_home_price, non_resident
+        ) + non_resident_surcharge(second_home_price, non_resident)
+        return tax + surcharge * household(
+            "residential_property_purchased_by_non_uk_resident", period
         )
