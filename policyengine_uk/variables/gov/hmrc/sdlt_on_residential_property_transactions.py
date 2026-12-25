@@ -27,9 +27,10 @@ def main_residence_sdlt(price, first_home, residential):
     # that the model carries them back to 2015.
     if not first.relief_applies or first.max <= 0 or len(first.rate.thresholds) == 0:
         return ordinary_tax
+    # "Relief may be claimed" (Sch. 6ZA para. 1), so nobody pays more for it.
     return where(
         first_home & (price <= first.max),
-        first.rate.calc(price),
+        min_(first.rate.calc(price), ordinary_tax),
         ordinary_tax,
     )
 
