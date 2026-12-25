@@ -486,6 +486,7 @@ carries:
     - main_residential_property_purchased_is_first_home
     - main_residential_property_purchased_is_in_uk
     - main_residential_property_purchased_with_mortgage
+    - residential_property_purchased_by_non_uk_resident
 
 # Wrong in later years, and not yet stopped, by the issue that covers it.
 known_faults:
