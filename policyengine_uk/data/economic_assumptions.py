@@ -330,6 +330,8 @@ RESIDENTIAL_PROPERTY_INPUTS = (
     # The let part of other_residential_property_value. One ratio for the
     # part and its total keeps the part within the total in every year.
     "buy_to_let_property_value",
+    # The surcharge compares it with the same 2026 bands as the main home.
+    "additional_home_value",
 )
 
 
@@ -929,6 +931,10 @@ def uprate_residential_property(
             dtype=system.variables[asset].dtype
         )
         current_year.household[asset] = observed * ratio
+    # The surcharge must project its thresholds from the same observation.
+    current_year.household.attrs["residential_property_source_year"] = int(
+        previous_year.time_period
+    )
     return current_year
 
 

@@ -182,6 +182,7 @@ RESIDENTIAL_STOCKS = (
     "main_residence_land_value",
     "other_residential_property_value",
     "buy_to_let_property_value",
+    "additional_home_value",
 )
 
 
