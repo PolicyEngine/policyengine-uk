@@ -17,7 +17,28 @@ def model_paydays(year):
     return [10_000 * y + 100 * m + calendar.monthrange(y, m)[1] for y, m in months]
 
 
-def secondary_class_1_bands(person, period, class_1):
+def _payday_weights(system, year, rate, dates):
+    """Weight payments relative to the annual rate used by the cost solver."""
+    # Levy (Repeal) Act 2022 s.2. Other years have one statutory rate.
+    if year != 2022 or not rate:
+        return [1] * len(dates)
+
+    from policyengine_uk.tax_benefit_system import projected_timelines
+
+    timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
+    dated = timelines["gov.hmrc.national_insurance.class_1.employer_scale[1].rate"]
+
+    def on(payday):
+        day = f"{payday // 10000}-{payday // 100 % 100:02}-{payday % 100:02}"
+        return next(entry.value for entry in dated if entry.instant_str <= day)
+
+    # An override applied after annualisation covers the whole year.
+    if rate != on(dates[0]):
+        return [1] * len(dates)
+    return [on(day) / rate for day in dates]
+
+
+def secondary_class_1_bands(person, period, class_1, *, current_law=False):
     """The year's secondary Class 1 as (share of the year, threshold) pairs.
 
     Each payment of earnings takes the earner's age when it is paid: Class 1
@@ -30,7 +51,7 @@ def secondary_class_1_bands(person, period, class_1):
     the secondary percentage (s.9A(9)-(10), s.9B(7)).
 
     There is one pair for each combination of the two zero rates: the share
-    of the year's paydays on which it applies, and the annual earnings above
+    of the year's paydays (weighted by rate in split years), and the annual earnings above
     which the secondary percentage is then due. Paydays before the sixteenth
     birthday are in none, so the shares can sum to less than one.
 
@@ -55,14 +76,40 @@ def secondary_class_1_bands(person, period, class_1):
     supplied = over_16 != (person("age", period) >= 16)
 
     paydays = {(young, trainee): 0 for young in (0, 1) for trainee in (0, 1)}
-    for payday in model_paydays(period.start.year):
+    dates = model_paydays(period.start.year)
+    system = (
+        person.simulation.current_law_system
+        if current_law
+        else person.simulation.tax_benefit_system
+    )
+    weights = _payday_weights(
+        system, period.start.year, class_1.employer_scale.components[1].rate, dates
+    )
+    first_band = {}
+    for payday, weight in zip(dates, weights):
         due = where(supplied, over_16, turns_16 <= payday)
         under_21 = payday < turns_21
         relevant_apprentice = apprentice & (payday < turns_25)
+        # Turning 21 leaves the apprentice band unchanged when it is
+        # at least as generous. Keep one full-year band in that case.
+        if (
+            thresholds.apprentice_upper_secondary_threshold
+            >= thresholds.upper_secondary_threshold
+        ):
+            under_21 = under_21 & ~relevant_apprentice
         for young, trainee in paydays:
-            paydays[young, trainee] = paydays[young, trainee] + (
-                due & (under_21 == young) & (relevant_apprentice == trainee)
-            )
+            applies = due & (under_21 == young) & (relevant_apprentice == trainee)
+            if payday == dates[0]:
+                first_band[young, trainee] = applies
+            paydays[young, trainee] = paydays[young, trainee] + weight * applies
+            # Age limits are crossed only once. A band that covers both
+            # endpoints keeps April's rate exactly until #1807.
+            if payday == dates[-1]:
+                paydays[young, trainee] = where(
+                    first_band[young, trainee] & applies,
+                    MONTHS_IN_YEAR,
+                    paydays[young, trainee],
+                )
 
     bands = []
     for (young, trainee), count in paydays.items():

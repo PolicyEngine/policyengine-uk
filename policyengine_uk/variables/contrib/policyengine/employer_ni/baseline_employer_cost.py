@@ -51,7 +51,9 @@ class baseline_employer_cost(Variable):
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
         # The secondary threshold, or the UST/AUST while a zero rate applies.
-        bands_b = secondary_class_1_bands(person, period, baseline_class_1)
+        bands_b = secondary_class_1_bands(
+            person, period, baseline_class_1, current_law=True
+        )
         p_b = baseline_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
         pen_con_subtracted_b = employer_pension_contributions
         if p_b:

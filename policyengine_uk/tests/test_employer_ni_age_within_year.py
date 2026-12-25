@@ -134,6 +134,33 @@ def test_employer_ni_follows_each_payday():
     np.testing.assert_allclose(result, [case[-1] for case in CASES], atol=0.01)
 
 
+def test_levy_repeal_during_apprentice_birthday_year():
+    # Seven apprentice payments before repeal, four after, then March at 25.
+    cases = [(D(1980, 3, 27), 95_376, False), (D(1998, 3, 27), 95_376, True)]
+    expected = (
+        (7 * 0.1505 + 4 * 0.138) * (95_376 - 50_270) + 0.138 * (95_376 - 9_100)
+    ) / 12
+    simulation = simulate(2022, cases)
+    charge = values(simulation, "ni_class_1_employer", 2022)
+    # A full-year adult still uses April's rate (#1807).
+    assert charge[0] == np.float32(0.1505) * np.float32(95_376 - 9_100)
+    assert charge[1] == pytest.approx(expected, abs=0.01)
+
+
+def test_levy_repeal_in_employer_costs():
+    cases = [(D(1998, 3, 27), 95_376, True)]
+    simulation = simulate(2022, cases, reform={RATE: {"2022": 0.16}})
+    # £7,026.98 using annual limits, as worked above.
+    for variable in (
+        "baseline_employer_cost",
+        "adjusted_employer_cost",
+        "employer_cost",
+    ):
+        assert values(simulation, variable, 2022)[0] == pytest.approx(
+            102_402.98, abs=0.02
+        )
+
+
 def test_couple_members_keep_their_own_birthdays():
     situation = {
         "people": {
