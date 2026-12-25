@@ -1,0 +1,580 @@
+# Tax credit rounding by the day and the week (SI 2002/2008 regs 7 to 9 and
+# SI 2002/2005 reg. 15). Each element's annual rate is divided by the days in
+# the tax year, rounded up to the penny and multiplied by the days. The income
+# reduction is rounded down to the penny.
+#
+# 2024-25 has 365 days:
+#   individual  3,455 / 365 =  9.4658 ->  9.47 x 365 = 3,456.55
+#   family        545 / 365 =  1.4932 ->  1.50 x 365 =   547.50
+#   disabled    4,170 / 365 = 11.4247 -> 11.43 x 365 = 4,171.95
+#   severe      5,850 / 365 = 16.0274 -> 16.03 x 365 = 5,850.95
+#   basic       2,435 / 365 =  6.6712 ->  6.68 x 365 = 2,438.20
+#   lone parent or couple 2,500 / 365 = 6.8493 -> 6.85 x 365 = 2,500.25
+#   30 hours    1,015 / 365 =  2.7808 ->  2.79 x 365 = 1,018.35
+#   disability  3,935 / 365 = 10.7808 -> 10.79 x 365 = 3,938.35
+#   severe disability 1,705 / 365 = 4.6712 -> 4.68 x 365 = 1,708.20
+
+- name: One child of 5, income of £28,360, just over the £26 minimum
+  # 3,456.55 - 41% x (28,360 - 19,995) = 3,456.55 - 3,429.65 = 26.90. Without
+  # daily rounding the award is 25.35, under the minimum, and nothing is paid.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        child_tax_credit_reported: 1_000
+      child:
+        age: 5
+    benunits:
+      benunit:
+        would_claim_uc: false
+        tax_credits_applicable_income: 28_360
+        members: [parent, child]
+  output:
+    CTC_maximum_rate: 3_456.55
+    tax_credits_reduction: 3_429.65
+    child_tax_credit: 26.90
+    tax_credits: 26.90
+
+- name: Child Tax Credit a penny over the minimum, on it and a penny under it
+  # Income over 19,995: 8,367.19, 8,367.20 and 8,367.22. 41% is 3,430.5479,
+  # 3,430.5520 and 3,430.5602, down to 3,430.54, 3,430.55 and 3,430.56.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a:
+        age: 35
+        child_tax_credit_reported: 1_000
+      child_a:
+        age: 5
+      parent_b:
+        age: 35
+        child_tax_credit_reported: 1_000
+      child_b:
+        age: 5
+      parent_c:
+        age: 35
+        child_tax_credit_reported: 1_000
+      child_c:
+        age: 5
+    benunits:
+      family_a:
+        would_claim_uc: false
+        tax_credits_applicable_income: 28_362.19
+        members: [parent_a, child_a]
+      family_b:
+        would_claim_uc: false
+        tax_credits_applicable_income: 28_362.20
+        members: [parent_b, child_b]
+      family_c:
+        would_claim_uc: false
+        tax_credits_applicable_income: 28_362.22
+        members: [parent_c, child_c]
+    households:
+      england:
+        country: ENGLAND
+        members: [parent_a, child_a]
+      northern_ireland:
+        country: NORTHERN_IRELAND
+        members: [parent_b, child_b]
+      scotland:
+        country: SCOTLAND
+        members: [parent_c, child_c]
+  output:
+    child_tax_credit_pre_minimum: [26.01, 26.00, 25.99]
+    child_tax_credit: [26.01, 26.00, 0]
+    tax_credits: [26.01, 26.00, 0]
+
+- name: Working Tax Credit alone, on the minimum and a penny under it
+  # 2,438.20 + 1,018.35 = 3,456.55, over the lower threshold of 7,955.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker_a:
+        age: 30
+        weekly_hours: 30
+        working_tax_credit_reported: 1_000
+      worker_b:
+        age: 30
+        weekly_hours: 30
+        working_tax_credit_reported: 1_000
+    benunits:
+      family_a:
+        would_claim_uc: false
+        tax_credits_applicable_income: 16_322.20
+        members: [worker_a]
+      family_b:
+        would_claim_uc: false
+        tax_credits_applicable_income: 16_322.22
+        members: [worker_b]
+    households:
+      household_a:
+        members: [worker_a]
+      household_b:
+        members: [worker_b]
+  output:
+    WTC_maximum_rate: [3_456.55, 3_456.55]
+    working_tax_credit: [26.00, 0]
+
+- name: A lone parent on both credits, before and after Working Tax Credit runs out
+  # Maximum 2,438.20 + 2,500.25 = 4,938.45, and 3,456.55. 4,938.45 / 41% is
+  # exactly 12,045, so Working Tax Credit ends at 7,955 + 12,045 = 20,000 and
+  # Child Tax Credit falls from there (reg. 8(3) Step 4(b)(ii)).
+  # 19,000: 41% x 11,045 = 4,528.45, leaving 410.00 and all of the other.
+  # 20,000: nil and all of the other. 25,000: 3,456.55 - 2,050 = 1,406.55.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a:
+        age: 35
+        weekly_hours: 20
+        child_tax_credit_reported: 1_000
+        working_tax_credit_reported: 1_000
+      child_a:
+        age: 5
+      parent_b:
+        age: 35
+        weekly_hours: 20
+        child_tax_credit_reported: 1_000
+        working_tax_credit_reported: 1_000
+      child_b:
+        age: 5
+      parent_c:
+        age: 35
+        weekly_hours: 20
+        child_tax_credit_reported: 1_000
+        working_tax_credit_reported: 1_000
+      child_c:
+        age: 5
+    benunits:
+      family_a:
+        would_claim_uc: false
+        tax_credits_applicable_income: 19_000
+        members: [parent_a, child_a]
+      family_b:
+        would_claim_uc: false
+        tax_credits_applicable_income: 20_000
+        members: [parent_b, child_b]
+      family_c:
+        would_claim_uc: false
+        tax_credits_applicable_income: 25_000
+        members: [parent_c, child_c]
+    households:
+      household_a:
+        members: [parent_a, child_a]
+      household_b:
+        members: [parent_b, child_b]
+      household_c:
+        members: [parent_c, child_c]
+  output:
+    WTC_maximum_rate: [4_938.45, 4_938.45, 4_938.45]
+    working_tax_credit: [410.00, 0, 0]
+    child_tax_credit: [3_456.55, 3_456.55, 1_406.55]
+    tax_credits: [3_866.55, 3_456.55, 1_406.55]
+
+- name: A couple's Child Tax Credit starts to fall at the first penny with no Working Tax Credit
+  # Working Tax Credit 2,438.20 + 2,500.25 + 1,018.35 = 5,956.80. / 41% =
+  # 14,528.7805, so the lowest income without it is 7,955 + 14,528.79 =
+  # 22,483.79. 41% x (30,000 - 22,483.79) = 3,081.6461, down to 3,081.64.
+  # 3,456.55 - 3,081.64 = 374.91.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1:
+        age: 35
+        is_parent: true
+        weekly_hours: 30
+        child_tax_credit_reported: 1_000
+        working_tax_credit_reported: 1_000
+      parent_2:
+        age: 33
+        is_parent: true
+      child:
+        age: 5
+    benunits:
+      benunit:
+        would_claim_uc: false
+        tax_credits_applicable_income: 30_000
+        members: [parent_1, parent_2, child]
+  output:
+    WTC_maximum_rate: 5_956.80
+    working_tax_credit: 0
+    child_tax_credit: 374.91
+
+- name: Child Tax Credit's own threshold applies when it is above the end of Working Tax Credit
+  # 2,438.20 / 41% = 5,946.83, so Working Tax Credit ends at 13,901.83, below
+  # 19,995. 41% x (20,000 - 19,995) = 2.05. 3,456.55 - 2.05 = 3,454.50.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        child_tax_credit_reported: 1_000
+        working_tax_credit_reported: 1_000
+      child:
+        age: 5
+    benunits:
+      benunit:
+        would_claim_uc: false
+        tax_credits_applicable_income: 20_000
+        WTC_maximum_rate: 2_438.20
+        members: [parent, child]
+  output:
+    child_tax_credit_pre_minimum: 3_454.50
+    working_tax_credit_pre_minimum: 0
+
+- name: A few pounds more Working Tax Credit can end the Pension Credit that lifts the income test
+  # Working Tax Credit 2,438.20 + 2,500.25 + 1,018.35 = 5,956.80. The minimum
+  # guarantee is 332.95 x 52 = 17,313.40. Couple a: 17,313.40 - 11,350 -
+  # 5,956.80 = 6.60 of Pension Credit, so no income test. Couple b: 11,360 +
+  # 5,956.80 is over the guarantee, so the test applies: 41% x (11,360 - 300 -
+  # 7,955) = 1,273.05, leaving 4,683.75, and Pension Credit is 17,313.40 -
+  # 11,360 - 4,683.75 = 1,269.65. At the annual rate of 5,950 couple b had 3.40
+  # of Pension Credit and no income test. The two add up to the same.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker_a:
+        age: 72
+        is_claimant_or_partner: true
+        weekly_hours: 30
+        state_pension: 8_000
+        private_pension_income: 3_350
+        working_tax_credit_reported: 1_000
+      partner_a:
+        age: 70
+        is_claimant_or_partner: true
+      worker_b:
+        age: 72
+        is_claimant_or_partner: true
+        weekly_hours: 30
+        state_pension: 8_000
+        private_pension_income: 3_360
+        working_tax_credit_reported: 1_000
+      partner_b:
+        age: 70
+        is_claimant_or_partner: true
+    benunits:
+      couple_a:
+        would_claim_uc: false
+        would_claim_pc: true
+        members: [worker_a, partner_a]
+      couple_b:
+        would_claim_uc: false
+        would_claim_pc: true
+        members: [worker_b, partner_b]
+    households:
+      household_a:
+        members: [worker_a, partner_a]
+      household_b:
+        members: [worker_b, partner_b]
+  output:
+    working_tax_credit: [5_956.80, 4_683.75]
+    pension_credit: [6.60, 1_269.65]
+
+- name: Disability elements in 2024-25, for two children and two workers
+  # Children: 547.50 + 2 x 3,456.55 + 2 x 4,171.95 + 1,679.00 = 17,483.50. The
+  # severely disabled child's rate is 5,850.95, 1,679.00 more than 4,171.95.
+  # Workers: 2,438.20 + 2,500.25 + 1,018.35 + 2 x 3,938.35 + 1,708.20 =
+  # 15,541.70.
+  period: 2024
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent_1:
+        age: 35
+        is_parent: true
+        weekly_hours: 30
+        is_disabled_for_benefits: true
+        is_severely_disabled_for_benefits: true
+        child_tax_credit_reported: 1_000
+        working_tax_credit_reported: 1_000
+      parent_2:
+        age: 33
+        is_parent: true
+        weekly_hours: 16
+        is_disabled_for_benefits: true
+      child_1:
+        age: 10
+        is_disabled_for_benefits: true
+      child_2:
+        age: 9
+        is_disabled_for_benefits: true
+        is_severely_disabled_for_benefits: true
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent_1, parent_2, child_1, child_2]
+  output:
+    CTC_family_element: 547.50
+    CTC_child_element: 6_913.10
+    CTC_disabled_child_element: 8_343.90
+    CTC_severely_disabled_child_element: 1_679.00
+    CTC_maximum_rate: 17_483.50
+    WTC_basic_element: 2_438.20
+    WTC_couple_element: 2_500.25
+    WTC_worker_element: 1_018.35
+    WTC_disabled_element: 7_876.70
+    WTC_severely_disabled_element: 1_708.20
+    WTC_maximum_rate: 15_541.70
+
+- name: Until 2016-17 a disabled child has one individual element, rounded once
+  # 5,920 / 365 = 16.2192 -> 16.22 x 365 = 5,920.30, and severely disabled
+  # 7,195 / 365 = 19.7123 -> 19.72 x 365 = 7,197.80. With the family element,
+  # 547.50 + 5,920.30 + 7,197.80 = 13,665.60. Rounding the disability as an
+  # element of its own would give 3.65 more for the disabled child.
+  period: 2016
+  absolute_error_margin: 0.002
+  input:
+    people:
+      parent:
+        age: 35
+        child_tax_credit_reported: 1_000
+      child_1:
+        age: 10
+        is_disabled_for_benefits: true
+      child_2:
+        age: 9
+        is_disabled_for_benefits: true
+        is_severely_disabled_for_benefits: true
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child_1, child_2]
+  output:
+    CTC_maximum_rate: 13_665.60
+
+- name: 2023-24 has 366 days
+  # Individual 3,235 / 366 = 8.8388 -> 8.84 x 366 = 3,235.44. Family 545 / 366
+  # = 1.4891 -> 1.49 x 366 = 545.34.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        child_tax_credit_reported: 1_000
+      child:
+        age: 10
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child]
+  output:
+    CTC_child_element: 3_235.44
+    CTC_family_element: 545.34
+    child_tax_credit: 3_780.78
+
+- name: 2015-16 has 366 days
+  # Individual 2,780 / 366 = 7.5956 -> 7.60 x 366 = 2,781.60, and 545.34.
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        child_tax_credit_reported: 1_000
+      child:
+        age: 10
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child]
+  output:
+    child_tax_credit: 3_326.94
+
+- name: Childcare, the average weekly charge is rounded up to a whole pound
+  # 5,200 / 52 = 100, x 52 x 70% = 3,640. 5,200.01 and 5,201 are over 100 a
+  # week, so 101 x 52 x 70% = 3,676.40.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_a:
+        age: 5
+        childcare_expenses: 5_200
+      parent_b:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_b:
+        age: 5
+        childcare_expenses: 5_200.01
+      parent_c:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_c:
+        age: 5
+        childcare_expenses: 5_201
+    benunits:
+      family_a:
+        would_claim_uc: false
+        members: [parent_a, child_a]
+      family_b:
+        would_claim_uc: false
+        members: [parent_b, child_b]
+      family_c:
+        would_claim_uc: false
+        members: [parent_c, child_c]
+    households:
+      household_a:
+        members: [parent_a, child_a]
+      household_b:
+        members: [parent_b, child_b]
+      household_c:
+        members: [parent_c, child_c]
+  output:
+    WTC_childcare_element: [3_640.00, 3_676.40, 3_676.40]
+
+- name: Childcare for two children, the total is rounded and not each charge
+  # 2,600.10 + 2,599.90 = 5,200, or 100 a week: 3,640. Rounding each child's
+  # charge would give 51 + 50 = 101.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_1:
+        age: 6
+        childcare_expenses: 2_600.10
+      child_2:
+        age: 5
+        childcare_expenses: 2_599.90
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child_1, child_2]
+  output:
+    WTC_childcare_element: 3_640.00
+
+- name: Childcare for one child, below and above the daily limit
+  # 175 / 7 = 25 a day, x 365 = 9,125. 175 a week is 9,100, under it: 6,370.
+  # A penny more a year is 176 a week, or 9,152, over it: 9,125 x 70% =
+  # 6,387.50, the same as for 10,400.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_a:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_a:
+        age: 5
+        childcare_expenses: 9_100
+      parent_b:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_b:
+        age: 5
+        childcare_expenses: 9_100.01
+      parent_c:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_c:
+        age: 5
+        childcare_expenses: 10_400
+    benunits:
+      family_a:
+        would_claim_uc: false
+        members: [parent_a, child_a]
+      family_b:
+        would_claim_uc: false
+        members: [parent_b, child_b]
+      family_c:
+        would_claim_uc: false
+        members: [parent_c, child_c]
+    households:
+      household_a:
+        members: [parent_a, child_a]
+      household_b:
+        members: [parent_b, child_b]
+      household_c:
+        members: [parent_c, child_c]
+  output:
+    WTC_childcare_element: [6_370.00, 6_387.50, 6_387.50]
+
+- name: Childcare for two children at the limit, in 365 days
+  # 300 / 7 = 42.8571 -> 42.86 x 365 = 15,643.90, x 70% = 10,950.73.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_1:
+        age: 6
+        childcare_expenses: 10_400
+      child_2:
+        age: 5
+        childcare_expenses: 10_400
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child_1, child_2]
+  output:
+    WTC_childcare_element: 10_950.73
+
+- name: Childcare for two children at the limit, in 366 days
+  # 42.86 x 366 = 15,686.76, x 70% = 10,980.732, up to 10,980.74.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_1:
+        age: 6
+        childcare_expenses: 10_400
+      child_2:
+        age: 5
+        childcare_expenses: 10_400
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child_1, child_2]
+  output:
+    WTC_childcare_element: 10_980.74
+
+- name: No charge, or a negative one, gives no childcare element
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 35
+        weekly_hours: 16
+        working_tax_credit_reported: 1_000
+      child_1:
+        age: 6
+        childcare_expenses: 0
+      child_2:
+        age: 5
+        childcare_expenses: -100
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child_1, child_2]
+  output:
+    WTC_childcare_element: 0
