@@ -68,9 +68,13 @@ def test_carer_who_pays_a_neighbour_in_each_nation():
         for nation in ("ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
     ]
     simulation = simulate(2025, homes)
-    assert allowance(simulation, 2025) == pytest.approx([83.30 * 52] * 4, abs=0.01)
+    # The Northern Ireland regulations have not been read, so nothing comes off
+    # there and £220 is over the limit.
+    assert allowance(simulation, 2025) == pytest.approx(
+        [83.30 * 52] * 3 + [0], abs=0.01
+    )
     assert simulation.calculate("carers_allowance_earnings", 2025).tolist() == (
-        pytest.approx([180 * 52] * 4, abs=0.01)
+        pytest.approx([180 * 52] * 3 + [220 * 52], abs=0.01)
     )
 
 

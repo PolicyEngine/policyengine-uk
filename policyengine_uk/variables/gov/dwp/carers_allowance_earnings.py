@@ -41,7 +41,8 @@ class carers_allowance_earnings(Variable):
         "carer pays for care while at work, entered as "
         "carers_allowance_care_charges, comes off last, up to half of net "
         "earnings. Carer Support Payment has the same rule (SSI 2023/302 "
-        "Schedule 2). Not modelled: the Schedule 1 disregards."
+        "Schedule 2). They don't come off in Northern Ireland, whose own "
+        "regulations (SR 1996/520) have not been read on this point. Not modelled: the Schedule 1 disregards."
     )
     definition_period = YEAR
     unit = GBP
@@ -153,8 +154,12 @@ class carers_allowance_earnings(Variable):
         )
         # Regs. 10(3)(b) and 13(3)(b) and Schedule 3: charges for care while
         # the carer works, up to half of net earnings.
-        care_charges = max_(
-            0, exact_amount(person("carers_allowance_care_charges", period))
+        # SI 1996/2745 and SSI 2023/302 cover Great Britain only.
+        country = person.household("country", period).decode_to_str()
+        care_charges = where(
+            country == "NORTHERN_IRELAND",
+            0,
+            max_(0, exact_amount(person("carers_allowance_care_charges", period))),
         )
         maximum_share = parameters(
             period
