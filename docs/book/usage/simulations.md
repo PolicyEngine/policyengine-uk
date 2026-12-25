@@ -992,6 +992,102 @@ retain the supplied facts. This change does not infer `RELHRP`, classify agreeme
 survey records, migrate existing releases, or measure population effects. Producers must
 supply verified relationship and agreement classifications for those uses.
 
+## Site and mooring payments, and declaring rent liability
+
+Housing Benefit and Universal Credit can cover the site payments of someone who owns
+their caravan or mobile home, and the mooring charges of someone who owns their
+houseboat. Three annual benefit unit inputs describe the payment:
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `has_qualifying_site_or_mooring_liability` | `False` | The family is liable for a site payment or mooring charge that qualifies under the housing-payment rules. Enter the amount in `benunit_rent`. |
+| `qualifying_site_or_mooring_provider_is_social` | `False` | The family owes that amount to a provider of social housing, so Universal Credit does not apply the Local Housing Allowance cap. |
+| `benunit_is_rent_liable` | Whether the family has a rent amount | Whether the family is liable for its rent or qualifying payment. Supply `False` for a family that is not. |
+
+If you supply `benunit_is_rent_liable` for one family, supply it for every family in
+the simulation. Once one family has a value, a family left out reads as `False`. The
+model cannot tell that from a `False` you supplied, so it treats the family as not
+liable, which can remove its Housing Benefit and its Universal Credit housing costs
+element. For example, when a tenant householder lets a room to a family with its own rent:
+
+```python
+"benunits": {
+    "householder": {
+        "members": ["alex"],
+        "benunit_is_rent_liable": {2026: True},  # needed because the lodgers have one
+    },
+    "lodgers": {
+        "members": ["pat", "dev"],
+        "benunit_rent": {2026: 11000},
+        "benunit_is_rent_liable": {2026: True},
+    },
+}
+```
+
+The same applies to simulations that hold many households. If you leave the input out
+for every family, the model works out liability from the tenancy and rent inputs.
+
+A supplied `False` has one exception. If the family rents, as a tenant, boarder or lodger, a
+supplied `is_liable_for_household_rent` of `True` for the claimant or their partner still
+counts, so a council tenant with that input keeps their support. Universal Credit also counts
+the claimant's child or qualifying young person. The exception does not cover an owner's
+site or mooring payment. A supplied `False` also doesn't count for a family with a share of a
+rented home's rent, usually the household head's, if you supply `True` for another family
+there. The model doesn't pass the share to the other family, and nobody would get support for
+it, so the first family keeps it. Earlier versions of the model paid a renter who was supplied
+with `False`, so a simulation that supplies it can now give a lower award.
+
+An owner need not be a tenant, or the household head. A supplied
+`is_liable_for_household_rent` of `False` does not remove a site payment or mooring
+charge, and the owner's non-dependants count as they do for a renter. If the input is
+`True` for somebody else in the owner's family, such as a grown-up child, the model takes
+that person as the one liable.
+
+Set `has_qualifying_site_or_mooring_liability` for every family that owes the payment. In
+an owned home, a family without it doesn't owe the payment, even if it contains the
+household head, unless you supply `is_liable_for_household_rent` as `True` for one of its
+members or a family in the home has `liable_for_share_of_household_rent`.
+
+When more than one family in a home is liable for site or mooring payments, put the total
+for the home in the household's `rent` and each family's part in its `benunit_rent`. The
+amounts decide how the payment is divided between the families:
+
+- **Separate bills, or known parts of one bill.** If the amounts fit within `rent`, each
+  family keeps its own, whichever families `is_liable_for_household_rent` names. Enter
+  £5,200 and £2,600 with `rent` of £7,800.
+- **One shared bill.** If the amounts add up to more than `rent`, they report the same bill
+  more than once and can't show who pays what. The model divides the bill by the number of
+  people liable. Universal Credit has that formula. Housing Benefit looks at the number of
+  people and what each pays, and the model uses the number, so that a home with a claim for
+  each benefit can't get more than its bill. Two single owners who each enter £5,200 in a
+  home with `rent` of £5,200 get £2,600 each. A couple and a single owner get two thirds and
+  one third.
+- **No amounts for families.** If you leave out `benunit_rent` for every family, each
+  family's amount is its people's part of `rent`.
+- **A family that pays nothing.** If a family has the payment and its `benunit_rent` is 0,
+  it gets no support. It is still liable, so its adults aren't non-dependants of the family
+  that pays.
+- **Non-dependants.** For Housing Benefit, the owners share the deduction for an adult who
+  lives with all of them in the proportions of their amounts, so an owner who pays nothing
+  bears nothing. If there are no amounts, they share it by the number of people liable.
+- **Lodging as well.** If a family with the payment also pays the householder as a boarder
+  or lodger, enter both payments together in `benunit_rent`. The model takes the part that
+  isn't paid to the householder as the site or mooring payment. Without `benunit_rent`, it
+  takes the payment to the householder as all that the family owes.
+  Like any lodger who pays on a commercial basis, the family bears no deduction for the
+  householder or for other adults who live there.
+- **No household amount.** If `rent` is left out, the model cannot tell a shared bill from
+  separate ones, and each family keeps its own amount.
+
+If you enter `benunit_rent` for one family, enter it for every family in the simulation: a
+family left out reads as 0, and gets no support for the payment. Enter it for each year you
+calculate. A later year without it divides that year's `rent` by the number of people
+liable.
+
+These rules are for a home that isn't rented. If `tenure_type` is a rented one, a payment for
+the site is part of the rent. The model then ignores the first two inputs and follows its
+rules for rent.
+
 ## Comparing Council Tax Reduction sources
 
 The final `council_tax_benefit` award can use the simulated scheme, a reported

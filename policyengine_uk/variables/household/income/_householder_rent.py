@@ -1,5 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    has_owner_site_payment,
+    liable_for_rent_or_site,
+    owes_site_payment,
+)
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
     shares_rent_with_head,
 )
@@ -8,6 +13,70 @@ from policyengine_uk.variables.household.income.pays_rent_to_householder import 
     household_total_over_families,
     personal_rent_amounts,
 )
+
+
+def site_payment_owed(benunit, period, direct):
+    """In a home with a site or mooring payment, how much each family owes.
+
+    ``direct`` is the amount each family reports beyond lodging. Return the
+    families in such homes and their amounts. Amounts that fit within the
+    household's rent are separate payments, or the part of one payment that
+    each family bears. Each family keeps its own (UC Sch 4 paras 24(5) and
+    35(5), HB reg 12B(4)). Amounts that add up to more than the rent report the
+    same bill more than once, so they don't show who pays what. Divide the bill
+    by the number of people liable, as UC Sch 4 paras 24(4) and 35(4) do. HB
+    reg 12B(4) looks to that number too, and one division for both benefits
+    can't pay a bill twice.
+    """
+    site = has_owner_site_payment(benunit, period)
+    if not site.any():
+        return site, direct
+    person = benunit.members
+    people = benunit.sum(liable_for_rent_or_site(person, period))
+    # Nobody rents an owned home, so its families never share the rent as joint
+    # tenants. Their own amounts decide, including amounts of zero.
+    amounts = exact_pence(max_(0, direct))
+    rent_liable = benunit("benunit_is_rent_liable", period)
+    owes = (amounts > 0) & rent_liable & (site | (people > 0))
+    in_home = household_total_over_families(benunit, 1, site) > 0
+    people = where(
+        people > 0, people, benunit.sum(person("is_claimant_or_partner", period))
+    )
+    total = household_total_over_families(benunit, amounts, owes)
+    bill = benunit.household("rent", period)
+    one_bill = (bill > 0) & (np.rint(total) > np.rint(exact_pence(bill)))
+    all_people = household_total_over_families(benunit, people, owes)
+    share = bill * people / max_(1, all_people)
+    return in_home, where(owes & one_bill, share, direct)
+
+
+def _direct_rent(benunit, period, uc_listed=None):
+    """Each family's rent beyond what its members pay the householder, and the
+    part of that lodging that the claim covers."""
+    gross = benunit("benunit_rent", period)
+    lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
+    # The head's family cannot add a member's payment to the head to
+    # its own rent. Other families' independent bills stay separate.
+    internal = benunit.sum(
+        add(benunit.members, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
+    )
+    head_family = benunit("benunit_contains_household_head", period)
+    direct = gross - lodging - head_family * min_(max_(0, gross), max_(0, internal))
+    return direct, covered
+
+
+def site_payment_pence(benunit, period):
+    """In a home with an owner's site or mooring payment, how many pence of it
+    each liable family owes, for dividing a non-dependant deduction in the
+    proportions of the payment (HB reg 74(5)). The second value marks the
+    families in homes where some family owes an amount."""
+    if not has_owner_site_payment(benunit, period).any():
+        return np.zeros(benunit.count), np.zeros(benunit.count, dtype=bool)
+    direct, _ = _direct_rent(benunit, period)
+    in_home, amount = site_payment_owed(benunit, period, direct)
+    liable = benunit.any(liable_for_rent_or_site(benunit.members, period))
+    pence = np.rint(exact_pence(max_(0, amount))) * (in_home & liable)
+    return pence, household_total_over_families(benunit, pence, in_home) > 0
 
 
 def householder_rent_facts_known(person, period):
@@ -73,9 +142,9 @@ def commercial_payer_to_householder(person, period):
 
 def uc_commercial_payer(person, period):
     """UC Sch 4 para 9(2)(d) covers both tenants and commercial lodgers."""
-    return person(
-        "is_liable_for_household_rent", period
-    ) | commercial_payer_to_householder(person, period)
+    return liable_for_rent_or_site(person, period) | commercial_payer_to_householder(
+        person, period
+    )
 
 
 def ctr_commercial_payer(person, period):
@@ -99,13 +168,27 @@ def hb_commercial_payer(person, period):
     )
 
 
+def owner_lodges_with_householder(benunit, period):
+    """Families that owe a site or mooring payment and also pay the householder
+    as boarders or lodgers on a commercial basis. The person they pay, and that
+    person's household, are not their non-dependants (HB reg 3(2)(e)(ii)-(iii),
+    UC Sch 4 para 9(2)(e)), so, like any lodger, they bear no deduction. Rent
+    owed to a close relative or on other terms is no liability under HB reg 9
+    or UC Sch 2 para 5, so it leaves nobody out."""
+    owes = owes_site_payment(benunit, period)
+    if not owes.any():
+        return owes
+    pays = benunit.any(hb_commercial_payer(benunit.members, period))
+    return owes & pays & ~benunit("benunit_contains_household_head", period)
+
+
 def joint_tenant_outside_hb_family(person, period):
     """HB reg 13D(12) leaves out a joint tenant only if they are "not a member
     of the claimant's household". The claimant's child or young person is a
     member, even with their name on the tenancy.
     """
     return (
-        person("is_liable_for_household_rent", period)
+        liable_for_rent_or_site(person, period)
         & ~person("is_claimant_or_partner", period)
         & ~person("is_child_or_young_person_for_housing_benefit", period)
     )
@@ -116,7 +199,7 @@ def hb_tenant_other_than_householder(person, period, *, claimants_only=True):
     claimant = person("is_claimant_or_partner", period)
     head = person("is_resolved_household_head", period)
     host = head | (claimant & person.benunit.any(head & claimant))
-    other = person("is_liable_for_household_rent", period) & ~host
+    other = liable_for_rent_or_site(person, period) & ~host
     return other & claimant if claimants_only else other
 
 
@@ -130,13 +213,14 @@ def commercial_payer_to_head_only(person, period, *, housing_benefit=False):
         return known
     commercial = hb_commercial_payer if housing_benefit else ctr_commercial_payer
     residence = person.benunit("non_dependant_normally_resides_with", period)
-    liable = person("is_liable_for_household_rent", period)
     if housing_benefit:
+        liable = liable_for_rent_or_site(person, period)
         sharer = hb_tenant_other_than_householder(person, period)
         # HB reg 3(2)(a). A tenant's own partner belongs to their claim.
         claimant = person("is_claimant_or_partner", period)
         liable = liable | (claimant & person.benunit.any(claimant & liable))
     else:
+        liable = person("is_liable_for_household_rent", period)
         sharer = shares_rent_with_head(person.benunit, period)
     return (
         commercial(person, period)
@@ -160,7 +244,7 @@ def separate_lodger_liability(person, period):
     return (
         is_joint_tenant(person.benunit, period)
         & ~person("is_claimant_or_partner", period)
-        & ~person("is_liable_for_household_rent", period)
+        & ~liable_for_rent_or_site(person, period)
         & householder_rent_facts_known(person, period)
         & person("pays_rent_to_householder", period)
     )
@@ -221,7 +305,7 @@ def direct_rent_weights(benunit, period, *, uc_listed=None):
     stand for an unsplit bill.
     """
     person = benunit.members
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     if uc_listed is not None:
         claimant = person("is_uc_assessed_claimant", period)
         listed = uc_listed
@@ -278,7 +362,7 @@ def _lodging_rent(benunit, period, gross, uc_listed):
     # landlord rent and treat the whole balance as lodging, including arrears.
     # A family outside the tenancy can owe its own bill alongside another
     # adult's lodging payment.
-    tenant = benunit.any(person("is_liable_for_household_rent", period)) | (
+    tenant = benunit.any(liable_for_rent_or_site(person, period)) | (
         benunit("share_of_household_rent", period) > 0
     )
     balance_due = tenant | benunit.any(payer & person("is_claimant_or_partner", period))
@@ -307,21 +391,15 @@ def _lodging_rent(benunit, period, gross, uc_listed):
 
 def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
     """Apply the claim's share to direct rent and add its eligible lodging."""
-    gross = benunit("benunit_rent", period)
-    lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
+    direct, covered = _direct_rent(benunit, period, uc_listed)
     person = benunit.members
-    liable = person("is_liable_for_household_rent", period)
+    liable = liable_for_rent_or_site(person, period)
     bill = benunit.household("rent", period)
     tenant_family = benunit.any(liable) | (
         benunit("share_of_household_rent", period) > 0
     )
-    # The head's family cannot add a member's payment to the head to
-    # its own rent. Other families' independent bills stay separate.
-    internal = benunit.sum(
-        add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
-    )
     head_family = benunit("benunit_contains_household_head", period)
-    direct = gross - lodging - head_family * min_(max_(0, gross), max_(0, internal))
+    pays_for_site, site_payment = site_payment_owed(benunit, period, direct)
     # HB reg 12B(4). Even if families report overlapping amounts,
     # their direct shares cannot exceed the bill between them.
     total = household_total_over_families(benunit, max_(0, direct), tenant_family)
@@ -351,6 +429,7 @@ def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
             bill * tenants / max_(1, all_tenants),
             direct,
         )
+    direct = where(pays_for_site, site_payment, direct)
     share = claim_share_of_direct_rent(benunit, period, uc_listed=uc_listed)
     return direct * share + covered
 
