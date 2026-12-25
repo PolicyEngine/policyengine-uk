@@ -101,6 +101,9 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     # https://questions-statements.parliament.uk/written-questions/detail/2025-06-30/63965
     "armed_forces_independence_payment",
     "northern_ireland_benefit_cap_payment",
+    # HBAI leaves capital gains out. Carried interest is trading income for
+    # tax from 2026-27, and the tax on it is deducted below, so count it.
+    "carried_interest_taxed_as_income",
 ]
 
 HBAI_HOUSEHOLD_NET_INCOME_SUBTRACTS = [

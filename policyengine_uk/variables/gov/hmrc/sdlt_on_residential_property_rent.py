@@ -3,7 +3,12 @@ from policyengine_uk.model_api import *
 
 class sdlt_on_residential_property_rent(Variable):
     label = "Stamp Duty on residential property"
-    documentation = "Tax charge from rental of residential property"
+    documentation = (
+        "Stamp Duty Land Tax on the rent of a residential lease granted this "
+        "year: the bands apply once, to the net present value of the rent over "
+        "the term. The model "
+        "charges nothing more in later years."
+    )
     entity = Household
     definition_period = YEAR
     value_type = float
@@ -12,8 +17,5 @@ class sdlt_on_residential_property_rent(Variable):
 
     def formula(household, period, parameters):
         stamp_duty = parameters(period).gov.hmrc.stamp_duty
-        cumulative_rent = household("cumulative_residential_rent", period)
-        rent = household("rent", period)
-        return stamp_duty.residential.rent.calc(
-            cumulative_rent + rent
-        ) - stamp_duty.residential.rent.calc(cumulative_rent)
+        rent_value = household("new_residential_lease_rent_net_present_value", period)
+        return stamp_duty.residential.rent.calc(rent_value)

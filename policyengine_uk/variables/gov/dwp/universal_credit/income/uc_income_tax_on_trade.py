@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.utils.uc_income_tax import uc_income_tax_on_earnings_slice
 
 
@@ -29,6 +30,11 @@ class uc_income_tax_on_trade(Variable):
     ]
 
     def formula(person, period, parameters):
+        without = assessed_without_carried_interest(
+            person, period, "uc_income_tax_on_trade"
+        )
+        if without is not None:
+            return without
         with_trade = uc_income_tax_on_earnings_slice(person, period, parameters)
         without_trade = uc_income_tax_on_earnings_slice(
             person, period, parameters, include_trade=False

@@ -4,17 +4,20 @@ from policyengine_uk.model_api import *
 class ltt_on_non_residential_property_rent(Variable):
     label = "LTT on non-residential property rent"
     documentation = (
-        "Land Transaction Tax charge on non-residential property rental agreements"
+        "Land Transaction Tax on the rent of a non-residential lease granted "
+        "this year: the bands apply once, to the net present value of the rent "
+        "over the term. The model "
+        "charges nothing more in later years."
     )
     entity = Household
     definition_period = YEAR
     value_type = float
     unit = GBP
+    reference = "https://www.legislation.gov.uk/anaw/2017/1/schedule/6/paragraph/29"
 
     def formula(household, period, parameters):
         ltt = parameters(period).gov.wra.land_transaction_tax
-        cumulative_rent = household("cumulative_non_residential_rent", period)
-        rent = household("non_residential_rent", period)
-        ltt_on_cumulative_rent = ltt.rent.calc(cumulative_rent)
-        ltt_on_total_rent = ltt.rent.calc(cumulative_rent + rent)
-        return ltt_on_total_rent - ltt_on_cumulative_rent
+        rent_value = household(
+            "new_non_residential_lease_rent_net_present_value", period
+        )
+        return ltt.rent.calc(rent_value)

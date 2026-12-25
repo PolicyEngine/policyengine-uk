@@ -8,13 +8,16 @@
 # table) and 2025 is 2025-26 (current table).
 # Residential leases are exempt transactions: LBTT (Scotland) Act 2013
 # schedule 1 paragraph 3(1)(a).
+# The bands apply to the net present value of the rent over the term of a lease
+# granted in the year (schedule 19 paragraphs 4 and 6), which most cases enter
+# directly.
 
 - name: Case 1, non-residential lease rent above £2 million in 2025-26.
   period: 2025
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    non_residential_rent: 2_100_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     # 1% x (2,000,000 - 150,000) + 2% x (2,100,000 - 2,000,000)
     # = 18,500 + 2,000 = 20,500
@@ -27,7 +30,7 @@
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    non_residential_rent: 2_000_100
+    new_non_residential_lease_rent_net_present_value: 2_000_100
   output:
     # 1% x (2,000,000 - 150,000) + 2% x 100 = 18,500 + 2 = 18,502
     lbtt_on_non_residential_property_rent: 18_502
@@ -37,7 +40,7 @@
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    non_residential_rent: 2_000_000
+    new_non_residential_lease_rent_net_present_value: 2_000_000
   output:
     # 1% x (2,000,000 - 150,000) = 18,500
     lbtt_on_non_residential_property_rent: 18_500
@@ -47,7 +50,7 @@
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    non_residential_rent: 150_000
+    new_non_residential_lease_rent_net_present_value: 150_000
   output:
     lbtt_on_non_residential_property_rent: 0
 
@@ -56,7 +59,7 @@
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    non_residential_rent: 2_100_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     # 1% x (2,100,000 - 150,000) = 19,500
     lbtt_on_non_residential_property_rent: 19_500
@@ -66,33 +69,47 @@
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    non_residential_rent: 2_100_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     # 18,500 + 2% x 100,000 = 20,500
     lbtt_on_non_residential_property_rent: 20_500
 
-- name: Case 7, rent crossing £2 million on top of earlier cumulative rent.
+- name: Case 7, a 10-year lease at £250,000 a year pays once, in the year of its grant.
+  # Net present value (schedule 19 paragraph 6, 3.5% a year under paragraph 7):
+  # £250,000 x (1/1.035 + 1/1.035^2 + ... + 1/1.035^10) = £2,079,151.33.
+  # 1% x 1,850,000 + 2% x 79,151.33 = 18,500 + 1,583.03 = 20,083.03.
   period: 2025
   absolute_error_margin: 0.01
   input:
-    country: SCOTLAND
-    cumulative_non_residential_rent: 1_900_000
-    non_residential_rent: 200_000
+    region:
+      2025: SCOTLAND
+      2026: SCOTLAND
+      2027: SCOTLAND
+    new_non_residential_lease_term:
+      2025: 10
+    non_residential_rent:
+      2025: 250_000
+      2026: 250_000
+      2027: 250_000
   output:
-    # 1% x (2,000,000 - 1,900,000) + 2% x (2,100,000 - 2,000,000)
-    # = 1,000 + 2,000 = 3,000
-    lbtt_on_non_residential_property_rent: 3_000
+    lbtt_on_non_residential_property_rent:
+      2025: 20_083.03
+      2026: 0
+      2027: 0
+    land_and_buildings_transaction_tax:
+      2025: 20_083.03
+      2026: 0
+      2027: 0
 
 - name: Case 8, residential lease rent is exempt.
   period: 2025
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    cumulative_residential_rent: 2_000_000
-    rent: 200_000
+    new_residential_lease_rent_net_present_value: 2_200_000
   output:
     # Exempt: schedule 1 paragraph 3(1)(a). Charged, the rent bands would
-    # give 2% x 200,000 = 4,000.
+    # give 18,500 + 2% x 200,000 = 22,500.
     lbtt_on_residential_property_rent: 0
     lbtt_on_rent: 0
     land_and_buildings_transaction_tax: 0
@@ -102,8 +119,8 @@
   absolute_error_margin: 0.01
   input:
     country: SCOTLAND
-    rent: 300_000
-    non_residential_rent: 2_100_000
+    new_residential_lease_rent_net_present_value: 300_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     lbtt_on_residential_property_rent: 0
     lbtt_on_rent: 20_500
@@ -113,6 +130,6 @@
   absolute_error_margin: 0.01
   input:
     country: ENGLAND
-    non_residential_rent: 2_100_000
+    new_non_residential_lease_rent_net_present_value: 2_100_000
   output:
     land_and_buildings_transaction_tax: 0
