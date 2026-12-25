@@ -1474,7 +1474,7 @@ uncertain_tax_treatment_accounting:
       unit: currency-GBP
       label: "Uncertain tax treatment not notified penalty, accounting provision"
 excise_civil_penalty:
-  description: "The excise civil penalty for conduct that does not involve an amount of duty, such as breaching an excise rule: £250 (FA 1994 s.9(2)(b)). Where duty is involved the penalty is the greater of 5% of the duty and £250 (s.9(2)(a)), which is not coded. Vaping duty uses this section too. In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
+  description: "The excise civil penalty for conduct that does not involve an amount of duty, such as breaching an excise rule: £250 (FA 1994 s.9(2)(b)). Where duty is involved the penalty is the greater of 5% of the duty and £250 (s.9(2)(a)), in excise_civil_penalty_duty and excise_civil_penalty_duty_minimum. Vaping duty uses this section too. In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
   metadata:
     label: "Excise civil penalty"
     fee:
@@ -1506,6 +1506,72 @@ excise_civil_penalty:
     metadata:
       unit: currency-GBP
       label: "Excise civil penalty"
+excise_civil_penalty_duty:
+  description: "The excise civil penalty where the law calculates it from an amount of duty, such as duty not paid on time (FA 1994 s.9(2)(a) and (4)): 5% of the duty, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in excise_civil_penalty_duty_minimum, and each case goes in one of the two rows. A reasonable excuse removes it (s.10), and the Treasury may change the sum for inflation (s.9(7)). In force from 1 January 1995 (S.I. 1994/2679 art 3); the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Excise civil penalty where duty is involved"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Excise duty in civil penalties calculated from the duty, in cases where 5% is more than £250 (over £5,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1900-01-01: false
+      1995-01-01: true
+    metadata:
+      unit: bool
+      label: "Excise civil penalty where duty is involved in force"
+  rate:
+    description: "Excise civil penalty where duty is involved."
+    values:
+      1995-01-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 1994 s.9(2)(a), in force 1 January 1995 (S.I. 1994/2679 art 3)"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
+    metadata:
+      unit: /1
+      label: "Excise civil penalty where duty is involved"
+excise_civil_penalty_duty_minimum:
+  description: "The excise civil penalty where the law calculates it from an amount of duty, such as duty not paid on time (FA 1994 s.9(2)(a) and (4)), where 5% of the duty is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in excise_civil_penalty_duty, and each case goes in one of the two rows. A reasonable excuse removes it (s.10), and the Treasury may change the sum for inflation (s.9(7)). In force from 1 January 1995 (S.I. 1994/2679 art 3); the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Excise civil penalty where duty is involved, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Excise civil penalties calculated from an amount of duty, where 5% of the duty is £250 or less (£5,000 or less)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1995-01-01: true
+    metadata:
+      unit: bool
+      label: "Excise civil penalty where duty is involved, minimum in force"
+  amount:
+    description: "Excise civil penalty where duty is involved, minimum."
+    values:
+      1995-01-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 s.9(2)(a), in force 1 January 1995 (S.I. 1994/2679 art 3)"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/section/9
+    metadata:
+      unit: currency-GBP
+      label: "Excise civil penalty where duty is involved, minimum"
 excise_civil_penalty_daily:
   description: "The daily excise civil penalty for each day after the first on which the conduct continues: £20 (FA 1994 s.9(3)(a)). In force from 1 January 1995 (S.I. 1994/2679 art 3); the sum is unchanged since enactment."
   metadata:
@@ -1605,8 +1671,140 @@ ipt_tax_representative:
     metadata:
       unit: currency-GBP
       label: "Insurance Premium Tax tax representative penalty"
+ipt_late_initial:
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)): 5% of the tax due, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_late_initial_minimum, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax late return or payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Insurance Premium Tax due for late returns or payments, in cases where 5% is more than £250 (over £5,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax late return or payment penalty in force"
+  rate:
+    description: "Insurance Premium Tax late return or payment penalty."
+    values:
+      1994-10-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 15(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/15
+    metadata:
+      unit: /1
+      label: "Insurance Premium Tax late return or payment penalty"
+ipt_late_initial_minimum:
+  description: "The first penalty for paying Insurance Premium Tax or making the return late (FA 1994 Sch 7 para 15(2)), where 5% of the tax due is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_late_initial, and each case goes in one of the two rows. The tax due is the tax the return shows or, with no return, the tax assessed (para 15(4)). A reasonable excuse removes it (para 15(5)), and the Treasury may change the sum for inflation (para 15(7)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax late return or payment penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late Insurance Premium Tax returns or payments, where 5% of the tax due is £250 or less (£5,000 or less)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax late return or payment penalty, minimum in force"
+  amount:
+    description: "Insurance Premium Tax late return or payment penalty, minimum."
+    values:
+      1994-10-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 15(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/15
+    metadata:
+      unit: currency-GBP
+      label: "Insurance Premium Tax late return or payment penalty, minimum"
+ipt_liability_notice_late:
+  description: "The first penalty on an insured person who does not pay on time Insurance Premium Tax assessed under a liability notice (FA 1994 Sch 7 para 16(2)): 5% of the tax assessed, where that is more than £250 (over £5,000). The law sets the greater of 5% and £250; the £250 cases are in ipt_liability_notice_late_minimum, and each case goes in one of the two rows. Taking all reasonable steps to pay on time removes it (para 16(4)), and the Treasury may change the sum for inflation (para 16(6)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax liability notice late payment penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Insurance Premium Tax assessed under liability notices and paid late, in cases where 5% is more than £250 (over £5,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax liability notice late payment penalty in force"
+  rate:
+    description: "Insurance Premium Tax liability notice late payment penalty."
+    values:
+      1994-10-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 16(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/16
+    metadata:
+      unit: /1
+      label: "Insurance Premium Tax liability notice late payment penalty"
+ipt_liability_notice_late_minimum:
+  description: "The first penalty on an insured person who does not pay on time Insurance Premium Tax assessed under a liability notice (FA 1994 Sch 7 para 16(2)), where 5% of the tax assessed is £250 or less (£5,000 or less): £250. The law sets the greater of 5% and £250; the 5% cases are in ipt_liability_notice_late, and each case goes in one of the two rows. Taking all reasonable steps to pay on time removes it (para 16(4)), and the Treasury may change the sum for inflation (para 16(6)). Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for this paragraph; the share and the sum are unchanged since enactment."
+  metadata:
+    label: "Insurance Premium Tax liability notice late payment penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Liability notice amounts of Insurance Premium Tax paid late, where 5% of the tax assessed is £250 or less (£5,000 or less)"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-10-01: true
+    metadata:
+      unit: bool
+      label: "Insurance Premium Tax liability notice late payment penalty, minimum in force"
+  amount:
+    description: "Insurance Premium Tax liability notice late payment penalty, minimum."
+    values:
+      1994-10-01:
+        value: 250
+        metadata:
+          reference:
+            - title: "Finance Act 1994 Schedule 7 para 16(2); FA 1994 s.49, premiums received from 1 October 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/9/schedule/7/paragraph/16
+    metadata:
+      unit: currency-GBP
+      label: "Insurance Premium Tax liability notice late payment penalty, minimum"
 ipt_late_daily:
-  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is not coded. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
+  description: "The daily Insurance Premium Tax penalty for each relevant day a return or payment stays late (para 15(3)(a)) or tax under a liability notice stays unpaid (para 16(3)(a)): £20 (FA 1994 Sch 7). The first penalty, the greater of 5% of the tax and £250 (paras 15(2) and 16(2)), is in separate rows. Insurance Premium Tax is charged on premiums received on or after 1 October 1994 (FA 1994 s.49), and no separate start is shown for these paragraphs."
   metadata:
     label: "Insurance Premium Tax late return or payment penalty, each day"
     fee:

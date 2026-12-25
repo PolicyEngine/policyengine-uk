@@ -981,3 +981,51 @@
     firm_fee_units__hmrc_penalties__mgd_late_payment_12_months: [10000]
   output:
     firm_fee__hmrc_penalties__mgd_late_payment_12_months: [500]
+
+- name: hmrc_penalties.excise_civil_penalty_duty, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__excise_civil_penalty_duty: [10000]
+  output:
+    firm_fee__hmrc_penalties__excise_civil_penalty_duty: [500]
+
+- name: hmrc_penalties.excise_civil_penalty_duty_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__excise_civil_penalty_duty_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__excise_civil_penalty_duty_minimum: [750]
+
+- name: hmrc_penalties.ipt_late_initial, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ipt_late_initial: [10000]
+  output:
+    firm_fee__hmrc_penalties__ipt_late_initial: [500]
+
+- name: hmrc_penalties.ipt_late_initial_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ipt_late_initial_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ipt_late_initial_minimum: [750]
+
+- name: hmrc_penalties.ipt_liability_notice_late, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ipt_liability_notice_late: [10000]
+  output:
+    firm_fee__hmrc_penalties__ipt_liability_notice_late: [500]
+
+- name: hmrc_penalties.ipt_liability_notice_late_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ipt_liability_notice_late_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ipt_liability_notice_late_minimum: [750]
