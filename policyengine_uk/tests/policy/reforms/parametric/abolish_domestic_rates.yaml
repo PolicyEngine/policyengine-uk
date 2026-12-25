@@ -20,10 +20,10 @@
 # 600. So net income rises by the whole 960, but HBAI income by only 600.
 #
 # The next two give the 30,000 earner a bill of 960, a reported rate rebate of
-# 360 and a reported Council Tax Benefit of 240. The model pays the 240 and not
-# the 360. The switch removes the 240:
-#   net income          25,119.60 - 960 + 240 = 24,399.60, then 25,119.60
-#   government balance   8,630.40 + 960 - 240 =  9,350.40, then  8,630.40
+# 360 and a reported Council Tax Benefit of 240. The model pays the 240 and deducts
+# the 360 from the bill. The switch removes the remaining bill and the 240:
+#   net income          25,119.60 - 600 + 240 = 24,759.60, then 25,119.60
+#   government balance   8,630.40 + 600 - 240 =  8,990.40, then  8,630.40
 #
 # The last two hold a 75-year-old living alone who earns 30,000 and has a bill
 # of 1,200. Lone Pensioner Allowance takes off 20%, so 960 is left, and the
@@ -242,7 +242,7 @@
     hbai_household_net_income: 600
     hbai_household_net_income_ahc: 500
 
-- name: Only the reported Council Tax Benefit is paid beside the bill
+- name: The reported rate rebate reduces the bill alongside Council Tax Benefit
   period: 2025
   absolute_error_margin: 0.02
   input:
@@ -267,8 +267,9 @@
   output:
     housing_benefit: 0
     council_tax_benefit: 240
-    household_net_income: 24_399.60
-    gov_balance: 9_350.40
+    domestic_rates_less_reliefs: 600
+    household_net_income: 24_759.60
+    gov_balance: 8_990.40
 
 - name: Abolishing domestic rates removes reported support towards rates
   period: 2025

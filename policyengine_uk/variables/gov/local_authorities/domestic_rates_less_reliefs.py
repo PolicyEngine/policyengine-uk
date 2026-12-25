@@ -13,9 +13,9 @@ class domestic_rates_less_reliefs(Variable):
         "be this same Rate Relief (policyengine-uk#2681), and "
         "household_benefits already counts it, so only the part of the relief "
         "above each family's own report comes off "
-        "(universal_credit_rate_relief_above_report). Not taken off, because the model doesn't "
-        "calculate them: the Housing Benefit rate rebate (SR 2006/405 and "
-        "2006/406) and the older low-income rate relief (SR 2007/203 and "
+        "(universal_credit_rate_relief_above_report). Explicit Housing Benefit "
+        "rate rebates also reduce the bill. Unreported rebates and the older "
+        "low-income rate relief are not calculated (SR 2007/203 and "
         "2007/204). The cap on a home's capital value (£400,000 from 1 April "
         "2009, SR 2009/77) isn't applied either: the model holds the bill, "
         "not the capital value, so a supplied bill should already reflect "
@@ -37,6 +37,7 @@ class domestic_rates_less_reliefs(Variable):
         reliefs = (
             household("domestic_rates_disabled_persons_allowance", period)
             + rate_relief
+            + household("housing_benefit_rate_rebate", period)
             + household("lone_pensioner_allowance", period)
         )
         # Reliefs and reported support together never exceed the bill. A bill

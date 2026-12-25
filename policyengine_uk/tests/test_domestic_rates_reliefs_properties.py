@@ -400,3 +400,13 @@ def check_abolition(inputs, gain, support):
 def test_abolition_removes_only_rates_support(ages, report, gain, removed):
     inputs = on_universal_credit(2025, [dict(ages=ages, reported=report)])
     check_abolition(inputs, gain, removed)
+
+
+def test_rate_rebate_before_pensioner_allowance():
+    inputs = on_universal_credit(2025, [dict(ages=[75])])
+    person = inputs["people"]["p0_0"]
+    person["housing_benefit_reported"] = {2025: 360}
+    person["housing_benefit_report_is_rate_rebate_only"] = {2025: True}
+    # 20% of (1,200 - 360) = 168.
+    off = check_abolition(inputs, 672, 0)
+    assert off.calculate("lone_pensioner_allowance", 2025)[0] == 168
