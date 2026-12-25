@@ -1,4 +1,4 @@
-"""Annual awards for one person, using 2026-27 weekly rates."""
+"""Annual awards for one person, using weekly rates for each test year."""
 
 import pytest
 
@@ -10,15 +10,15 @@ PIP = dict(pip_dl_category="ENHANCED", pip_m_category="ENHANCED")
 DLA = dict(dla_sc_category="HIGHER", dla_m_category="HIGHER")
 
 
-def payments(region="LONDON", age=40, **inputs):
+def payments(region="LONDON", age=40, year=2026, **inputs):
     sim = Simulation(
         situation={
-            "people": {"p": {k: {2026: v} for k, v in dict(age=age, **inputs).items()}},
+            "people": {"p": {k: {year: v} for k, v in dict(age=age, **inputs).items()}},
             "benunits": {"b": {"members": ["p"]}},
-            "households": {"h": {"members": ["p"], "region": {2026: region}}},
+            "households": {"h": {"members": ["p"], "region": {year: region}}},
         }
     )
-    return lambda name: sim.calculate(name, 2026)[0]
+    return lambda name: sim.calculate(name, year)[0]
 
 
 def test_afip_and_pip_entered():
@@ -95,3 +95,32 @@ def test_overlap_applies_only_to_the_recipient():
     assert sim.calculate("dla", 2026) == pytest.approx([0, 76.70 * 52])
     assert sim.calculate("pip", 2026) == pytest.approx([0, 0])
     assert list(sim.calculate("dla_sc_middle_plus", 2026)) == [False, True]
+
+
+@pytest.mark.parametrize("region", ["LONDON", "SCOTLAND"])
+@pytest.mark.parametrize("age", [10, 15, 16])
+def test_pip_transfer_minimum_age(region, age):
+    get = payments(region, age, **DLA, pip_m_points=8)
+    assert get("dla") + get("child_disability_payment") == pytest.approx(
+        FULL if age < 16 else 0
+    )
+    assert get("pip") + get("adult_disability_payment") == pytest.approx(30.30 * 52)
+
+
+@pytest.mark.parametrize("year", [2015, 2016])
+def test_northern_ireland_pip_commencement(year):
+    get = payments(
+        "NORTHERN_IRELAND",
+        41,
+        year,
+        **{AFIP: 100},
+        **PIP,
+        dla_sc_category="MIDDLE",
+        dla_m_category="LOWER",
+    )
+    assert get("pip") == pytest.approx(
+        (82.30 + 57.45) * 52 - (100 if year == 2016 else 0)
+    )
+    assert get("dla") == pytest.approx(
+        (55.10 + 21.80) * 52 - 100 if year == 2015 else 0
+    )

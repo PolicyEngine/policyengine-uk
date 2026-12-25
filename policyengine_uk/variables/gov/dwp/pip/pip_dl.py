@@ -12,7 +12,9 @@ class pip_dl(Variable):
 
     def formula(person, period, parameters):
         annual = pip_dl_before_overlap(person, period, parameters)
-        return where(person("uses_adp", period), 0, after_afip(person, period, annual))
+        return where(
+            person("uses_adp", period), 0, after_afip(person, period, annual, pip=True)
+        )
 
 
 def pip_dl_before_overlap(person, period, parameters):

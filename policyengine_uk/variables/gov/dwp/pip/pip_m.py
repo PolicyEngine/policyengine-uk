@@ -31,5 +31,7 @@ class pip_m(Variable):
         )
         care = pip_dl_before_overlap(person, period, parameters)
         return where(
-            person("uses_adp", period), 0, after_afip(person, period, annual, care)
+            person("uses_adp", period),
+            0,
+            after_afip(person, period, annual, care, pip=True),
         )

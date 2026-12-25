@@ -16,10 +16,23 @@ def afip(person, period):
     return max_(person("armed_forces_independence_payment", period), 0)
 
 
-def after_afip(person, period, annual, care=0):
+def after_afip(person, period, annual, care=0, *, pip=False):
     deduction = max_(afip(person, period) - care, 0)
+    if pip:
+        deduction = where(can_claim_pip(person, period), deduction, 0)
     balance = annual - deduction
     return where((deduction > 0) & (balance < HALF_PENNY), 0, balance)
+
+
+def can_claim_pip(person, period):
+    # SI 2013/387 reg 5. SR 2016/227 commenced on 20 June 2016,
+    # so 2016 is the first annual period with NI transfers.
+    eligible = person("age", period) >= 16
+    if period.start.year < 2016:
+        eligible = eligible & (
+            person.household("country", period) != Country.NORTHERN_IRELAND
+        )
+    return eligible
 
 
 def replaced_by_pip(person, period):
@@ -32,11 +45,7 @@ def replaced_by_pip(person, period):
         | (person("pip_m_category", period) != PIPCategory.NONE)
     )
     replacement = pip | offset | (person("adult_disability_payment", period) > 0)
-    if period.start.year < 2016:
-        return replacement & (
-            person.household("country", period) != Country.NORTHERN_IRELAND
-        )
-    return replacement
+    return replacement & can_claim_pip(person, period)
 
 
 def pays_adp(person, period):
