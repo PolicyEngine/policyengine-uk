@@ -1,0 +1,11 @@
+description: Weekly pension above which contributory Employment and Support Allowance is reduced.
+metadata:
+  label: Contributory ESA pension disregard
+  unit: currency-GBP
+  period: week
+  economy: false
+  reference:
+    - title: Employment and Support Allowance Regulations 2013 (SI 2013/379) reg. 67
+      href: https://www.legislation.gov.uk/uksi/2013/379/regulation/67
+values:
+  2013-04-29: 85
