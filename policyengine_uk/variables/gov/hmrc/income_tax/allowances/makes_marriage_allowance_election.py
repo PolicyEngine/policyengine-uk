@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.entries_for_one_year import entered_for
 from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
@@ -293,8 +294,8 @@ class makes_marriage_allowance_election(Variable):
 
         # A claim for Married Couple's Allowance rules the transfer out, even if
         # it gives nothing (s. 55B(2)(d)). An entered amount stands for a claim.
-        married_couples_allowance_claimed = person.benunit(
-            "claims_married_couples_allowance", period
+        married_couples_allowance_claimed = entered_for(
+            person.benunit, "claims_married_couples_allowance", period
         ) | person.benunit.any(
             spouse & (person("married_couples_allowance", period) > 0)
         )
