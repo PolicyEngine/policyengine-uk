@@ -8,7 +8,11 @@ class has_own_esa_award(Variable):
     documentation = (
         "Whether this person has held an employment and support allowance "
         "of their own: they report contributory ESA or an income-related "
-        "award. The report records the award's history, so it counts after "
+        "award. An award worked out from entered facts counts even where a "
+        "pension reduces the payment to nil (has_assessed_esa_contrib_award): "
+        "the person is still entitled to it and still has limited capability "
+        "for work. "
+        "The report records the award's history, so it counts after "
         "the abolition of income-related ESA or a Universal Credit claim has "
         "ended the award (esa_income_report_closed): the work capability "
         "assessment behind it still stands. "
@@ -27,7 +31,11 @@ class has_own_esa_award(Variable):
 
     def formula(person, period, parameters):
         income_related = person("esa_income_reported", period)
-        own_report = (person("esa_contrib", period) > 0) | (income_related > 0)
+        own_report = (
+            (person("esa_contrib", period) > 0)
+            | person("has_assessed_esa_contrib_award", period)
+            | (income_related > 0)
+        )
         claimant = person("is_claimant_or_partner", period)
         # An income-related award with no member's report behind it was
         # entered for the family (esa_income).
