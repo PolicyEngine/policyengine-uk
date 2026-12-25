@@ -5,6 +5,9 @@ figures, so a parameter should cite them. The files listed here still cite the
 report. Most of them hold a figure that the regulations do not give, so each
 needs a decision on the figure before its citation can change. Do not add to
 the list.
+
+The test is for a citation that someone adds in good faith. It does not try to
+stop a link that is hidden on purpose.
 """
 
 import re
@@ -30,6 +33,9 @@ MARKS_OF_THE_REPORT = (
 # PolicyEngine Core loads both extensions as parameters.
 PARAMETER_EXTENSIONS = (".yaml", ".yml")
 
+# Leaves every value as text. The C version is faster, where it is installed.
+YAML_LOADER = getattr(yaml, "CBaseLoader", yaml.BaseLoader)
+
 STILL_CITE_THE_REPORT = {
     "gov/dwp/ESA/income/earn_disregard.yaml",
     "gov/dwp/ESA/income/income_disregard_lone_parent.yaml",
@@ -46,27 +52,25 @@ STILL_CITE_THE_REPORT = {
 def files_citing_the_report(root):
     """The parameter files under root that mention the report.
 
-    Reads the whole text, comments included. A file with a backslash or a block
-    of text is also read as YAML, string by string: a quoted string can spell a
-    letter as an escape, and both can break a link across lines. A browser
-    drops tabs and line ends inside a link, so they are dropped here too. All
-    of it is then read again with percent escapes decoded: %69ser is iser. A
-    shortened link, or one that redirects to the report from another address,
-    is not found, because nothing in the file shows it.
+    Reads each file twice: as plain text, for its comments, and as YAML, string
+    by string, for text that YAML escapes or breaks across lines. A browser
+    drops tabs and line ends inside a link, so they are dropped from each
+    string. All of it is then read again with percent escapes decoded: %69ser
+    is iser. A shortened link, or one that redirects to the report from another
+    address, is not found, because nothing in the file shows it.
     """
     citing = set()
     for path in sorted(root.rglob("*")):
         if path.suffix not in PARAMETER_EXTENSIONS:
             continue
         text = path.read_text(encoding="utf-8")
-        if "\\" in text or "|" in text:
-            strings = [
-                re.sub(r"[\t\r\n]", "", event.value)
-                for event in yaml.parse(text, Loader=yaml.BaseLoader)
-                if isinstance(event, yaml.ScalarEvent)
-            ]
-            text = "\n".join([text, *strings])
-        text += unquote(text)
+        strings = [
+            re.sub(r"[\t\r\n]", "", event.value)
+            for event in yaml.parse(text, Loader=YAML_LOADER)
+            if isinstance(event, yaml.ScalarEvent)
+        ]
+        text = "\n".join([text, *strings])
+        text = f"{text}\n{unquote(text)}"
         if any(mark in text.lower() for mark in MARKS_OF_THE_REPORT):
             citing.add(path.relative_to(root).as_posix())
     return citing
@@ -110,6 +114,21 @@ def test_no_other_parameter_cites_the_ukmod_country_report():
         (
             "line_end_in_a_block.yaml",
             "|\n    https://www.is\n    er.essex.ac.uk/files/projects/report.pdf",
+        ),
+        (
+            "blank_lines_in_a_folded_block.yaml",
+            ">-\n    https://www.is\n\n    er.essex.ac.uk/files/projects/UK\n\n"
+            "    MOD/EURO\n\n    MOD_country_report.pdf#page=38",
+        ),
+        (
+            "tabs_in_a_quoted_link.yaml",
+            '"https://www.is\ter.essex.ac.uk/files/projects/UK\tMOD/EURO\t'
+            'MOD_country_report.pdf#page=38"',
+        ),
+        (
+            "blank_lines_in_a_plain_link.yaml",
+            "https://www.is\n\n    er.essex.ac.uk/files/projects/UK\n\n"
+            "    MOD/EURO\n\n    MOD_country_report.pdf#page=38",
         ),
     ],
 )
