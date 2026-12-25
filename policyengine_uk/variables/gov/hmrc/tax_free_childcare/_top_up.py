@@ -35,6 +35,22 @@ def meets_tax_free_childcare_family_conditions(benunit, period):
     )
 
 
+def tax_free_childcare_declaration_periods(benunit, period, parameters):
+    """The three-month declaration periods in the year open to an eligible
+    family: fewer where the applicant or a partner needs the critical worker
+    income limit, which began on 21 July 2020 (SI 2020/656 reg 1)."""
+    p = parameters(period).gov.hmrc.tax_free_childcare
+    needs_critical_worker_limit = benunit.any(
+        benunit.members("is_claimant_or_partner", period)
+        & benunit.members("tax_free_childcare_critical_worker_income_exception", period)
+    )
+    return where(
+        needs_critical_worker_limit,
+        p.income.critical_worker_declaration_periods,
+        p.declaration_periods_per_year,
+    )
+
+
 def tax_free_childcare_top_up(person, period, parameters, eligible_periods):
     """Each child's top-up when the family holds an eligible account for
     ``eligible_periods`` declaration periods of the year."""
