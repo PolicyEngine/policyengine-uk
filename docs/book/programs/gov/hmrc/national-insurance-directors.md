@@ -1,11 +1,10 @@
 # Company-director National Insurance
 
-## Which years differ
+## Which years have special director rates
 
-A director's National Insurance is worked out on the year's pay, not on each
-pay period. That matters to an annual model only where a Class 1 rate or
-threshold changed during the tax year. From 2015–16 to 2026–27 that happened
-twice:
+A director in post at the start of the tax year has an annual earnings period.
+From 2015–16 to 2026–27, only two tax years had midyear Class 1 changes
+that called for special annual rates for directors:
 
 | Tax year | Employee NI for directors | Employer NI for directors |
 | --- | --- | --- |
@@ -27,6 +26,13 @@ not say when a person left. For a person whose only pay in the year came from
 that company, in category A, `True` gives the right rates all the same. A
 person appointed during the year has a shorter earnings period (regulation
 8(2)), which the model does not work out: leave the input `False`.
+
+Annual assessment can also matter when rates stay the same. Outside the two
+special-rate years the model uses ordinary monthly calculations even if a
+director turns 16 or reaches State Pension age during the year. For example,
+a director paid £30,000 evenly who turns 66 on 6 October 2024 has six liable
+paydays. The model charges £697.20 in 2024–25. Applying the full annual
+threshold gives 8% × (£15,000 − £12,570) = £194.40, a difference of £502.80.
 
 In the other years the model multiplies the weekly thresholds by 52, for
 directors as for every employee. In years up to 2020–21 the annual thresholds in
