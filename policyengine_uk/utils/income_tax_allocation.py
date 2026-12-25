@@ -313,6 +313,7 @@ import numpy as np
 from policyengine_core import periods
 from policyengine_core.parameters import get_parameter
 
+from policyengine_uk.utils.gift_aid import grossed_up_gift
 from policyengine_uk.utils.income_tax import (
     CPS_FULL_TRANSFER,
     STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
@@ -920,7 +921,7 @@ def _can_hide_an_excess(person, period, income_tax, limits, earned_exclusions):
         bound = bound + _entry_error(held_gross)
     else:
         gift = np.asarray(person("gift_aid", period), dtype=np.float64)
-        gross = _whole_pence(gift) / (1 - income_tax.rates.uk.rates[0])
+        gross = grossed_up_gift(_whole_pence(gift), income_tax.rates.uk.rates[0])
         bound = bound + np.where(
             np.abs(gift) < INDISTINCT, np.abs(held_gross - gross), np.inf
         )
