@@ -471,6 +471,9 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     exact = ((at_source <= in_law) | no_dividends) & (
         ~scottish | (in_law - at_source >= first_full_rate)
     )
+    # The model lacks the historical dividend tax credit.
+    if period.start.year < 2016:
+        exact &= no_dividends
     return np.where(exact, hidden, 0)
 
 

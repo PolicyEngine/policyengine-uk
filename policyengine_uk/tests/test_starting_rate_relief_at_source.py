@@ -103,6 +103,14 @@ def test_basic_rate_savers_get_twenty_per_cent(year, allowance, region):
     assert model == pytest.approx(np.maximum(0, law - 0.2 * paid), abs=0.02)
 
 
+def test_2015_dividend_credit_regime_keeps_the_unadjusted_limit():
+    # Preserve (£5,000 - £500) × 20% on wages, (£6,000 - £500) × 20%
+    # on interest and (£9,000 - £5,000) × 7.5% on dividends. The historical
+    # credit would instead give £1,000 + £1,200 + £0 - £100 = £2,100.
+    person = {WAGES: 15_600, INTEREST: 6_000, DIVIDENDS: 9_000, AT_SOURCE: 500}
+    assert tax(2015, [[person]])[0] == pytest.approx(2_300, abs=0.01)
+
+
 def test_scotland_keeps_the_same_limit():
     """Wages of £21,570 use up the band for Scottish taxpayers too. They leave
     £9,000, and a £5,000 contribution comes off the 20% slice of it alone, above
