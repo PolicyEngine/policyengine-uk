@@ -471,6 +471,14 @@ def test_household_child_benefit_charge_adds_the_incomes_entered_in_2015():
     charge = families_2015(rows, scenario).calculate("CB_HITC", 2015)
     assert charge.tolist() == [0, 0, 0, 11, 0, 0]
 
+    # The reform combines the two partners only. Even £60,000 of gross
+    # dividends belonging to each child leaves both charges unchanged.
+    sim = families_2015(rows, scenario)
+    sim.set_input(
+        "dividend_income", 2015, [8_999.99, 0, 54_000, 8_999.99, 0.01, 54_000]
+    )
+    assert sim.calculate("CB_HITC", 2015).tolist() == [0, 0, 0, 11, 0, 0]
+
 
 def test_an_entry_is_recovered_only_where_one_whole_pence_amount_fits():
     rng = np.random.default_rng(1)

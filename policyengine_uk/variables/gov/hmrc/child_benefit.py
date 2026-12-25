@@ -24,10 +24,13 @@ class child_benefit(Variable):
         entitlement = benunit("child_benefit_entitlement", period)
         opts_out = benunit("child_benefit_opts_out", period)
         hitc = parameters(period).gov.hmrc.income_tax.charges.CB_HITC
+        members = benunit.members
+        income = adjusted_net_income_for_thresholds(
+            members, period, parameters(period).gov.hmrc.income_tax
+        )
+        # Only the claimant and partner can incur the charge (ITEPA s. 681B).
         income = benunit.max(
-            adjusted_net_income_for_thresholds(
-                benunit.members, period, parameters(period).gov.hmrc.income_tax
-            )
+            where(members("is_claimant_or_partner", period), income, 0)
         )
         # Compute the fraction independently of payment to avoid the cycle
         # child_benefit -> CB_HITC -> child_benefit.

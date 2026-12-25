@@ -22,7 +22,8 @@ class CB_HITC(Variable):
         income_tax = parameters(period).gov.hmrc.income_tax
         hitc = income_tax.charges.CB_HITC
         personal_income = adjusted_net_income_for_thresholds(person, period, income_tax)
-        income = person.benunit.sum(personal_income)
+        eligible = person("is_claimant_or_partner", period)
+        income = person.benunit.sum(where(eligible, personal_income, 0))
         if income_tax.rates.dividend_tax_credit:
             # Ninths of a penny can add up to a whole one.
             income = np.round(income, 5)

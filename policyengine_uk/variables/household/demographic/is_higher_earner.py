@@ -8,9 +8,9 @@ from policyengine_uk.utils.rank_members import rank_members
 class is_higher_earner(Variable):
     value_type = bool
     entity = Person
-    label = "Whether this person is the highest earner in a family"
+    label = "Whether this person is the higher earner among the claimant and partner"
     documentation = (
-        "The member of the benefit unit with the highest adjusted net income. "
+        "The claimant or partner with the highest adjusted net income. "
         "It decides who pays the High Income Child Benefit Charge. Between "
         "equal incomes the person entitled to Child Benefit is charged, "
         "because their partner is charged only for an income that exceeds "
@@ -38,8 +38,8 @@ class is_higher_earner(Variable):
         # ITEPA 2003 s. 681B(3)(b) and (4)(c): neither of two equal incomes
         # exceeds the other, so only the person entitled is liable.
         no_award = person("child_benefit_reported", period) <= 0
-        everyone = np.ones(person.count, dtype=bool)
+        eligible = person("is_claimant_or_partner", period)
         rank = rank_members(
-            person, period, everyone, -income, no_award, -person("age", period)
+            person, period, eligible, -income, no_award, -person("age", period)
         )
         return rank == 0

@@ -1,0 +1,78 @@
+# ITEPA 2003 s.681B(3)-(4) compares only the claimant and partner.
+- name: A child's qualifying dividends cannot attract the family's charge
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 20_000}
+      partner: {age: 38}
+      child: {age: 7, dividend_income: 54_000}
+    benunit:
+      members: [parent, partner, child]
+      is_married: false  # No £212 Marriage Allowance against the parent’s £1,880.
+      child_benefit: 1_100
+    household:
+      members: [parent, partner, child]
+      country: ENGLAND
+  output:
+    adjusted_net_income: [20_000, 0, 60_000]
+    CB_HITC: [0, 0, 0]
+    # (60,000 - 10,600 - 31,785) x 22.5% after credit.
+    income_tax: [1_880, 0, 3_963.375]
+
+- name: A child over the charge threshold does not displace either family's payer
+  period: 2015
+  input:
+    people:
+      parent: {age: 40, employment_income: 20_000}
+      partner: {age: 38}
+      child: {age: 7, dividend_income: 49_500}
+      lone: {age: 35, employment_income: 55_000}
+      younger: {age: 4, dividend_income: 54_000}
+    benunits:
+      couple:
+        members: [parent, partner, child]
+        child_benefit: 1_100
+      single:
+        members: [lone, younger]
+        child_benefit: 1_100
+    household:
+      members: [parent, partner, child, lone, younger]
+      country: ENGLAND
+  output:
+    is_higher_earner: [true, false, false, true, false]
+    CB_HITC: [0, 0, 0, 550, 0]
+
+- name: Parents can resume payment despite a child's full charge level of income
+  period: 2015
+  input:
+    people:
+      parent: {age: 40, employment_income: 20_000}
+      partner: {age: 38}
+      child: {age: 7, dividend_income: 54_000}
+    benunit:
+      members: [parent, partner, child]
+      would_claim_child_benefit: true
+      child_benefit_opts_out: true
+      child_benefit_entitlement: 1_100
+    household:
+      members: [parent, partner, child]
+      country: ENGLAND
+  output:
+    child_benefit: 1_100
+    CB_HITC: [0, 0, 0]
+
+- name: A lone parent's payment also resumes in later years
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 20_000}
+      child: {age: 7, dividend_income: 80_000}
+    benunit:
+      members: [parent, child]
+      would_claim_child_benefit: true
+      child_benefit_opts_out: true
+      child_benefit_entitlement: 1_100
+  output:
+    child_benefit: 1_100
+    CB_HITC: [0, 0]
