@@ -31,10 +31,13 @@ class is_responsible_for_child_or_young_person_for_uc_or_housing_benefit(Variabl
     The UC test includes reg 5(1)(a), which makes a 16-year-old a qualifying
     young person until the 1 September after their 16th birthday, whatever
     their education. Housing Benefit's young person follows Child Benefit,
-    whose school-leaver rules (Child Benefit (General) Regulations 2006 regs 4,
-    5 and 7) are not modelled, so a 16-year-old in the benefit unit who is not
-    a claimant or partner also counts here for the year, unless they no longer
-    live in the home and are not a UC qualifying young person.
+    including its rules for school leavers (Child Benefit (General) Regulations
+    2006 regs 4, 5 and 7; is_qualifying_young_person_for_child_benefit). So
+    someone of 18 who has just left school can count for Housing Benefit and
+    not for UC. Apart from those tests, a 16-year-old in the benefit unit who
+    is not a claimant or partner counts here for the whole year, whatever the
+    dates, unless they no longer live in the home and are not a UC qualifying
+    young person.
     """
 
     value_type = bool
