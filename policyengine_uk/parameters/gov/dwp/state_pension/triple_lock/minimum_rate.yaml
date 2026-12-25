@@ -1,4 +1,4 @@
-description: The triple lock is set to the highest of earnings growth, CPI inflation, or this rate.
+description: The lowest rise in the State Pension each April under the triple lock.
 values:
   2010-01-01:
     value: 0.025
@@ -10,7 +10,13 @@ metadata:
   label: Triple lock minimum rate
   documentation: |
     The triple lock is a policy commitment introduced by the Coalition Government
-    in 2010, not enshrined in primary legislation. The 2.5% minimum is one of three
-    components ensuring pensions increase by the highest of earnings, inflation, or 2.5%.
-    Changes take effect through Scenario(parameter_changes=...), which rebuilds the
-    uprating rates; a reform dictionary changes this parameter but not the rates.
+    in 2010, not enshrined in primary legislation. Each April to 2029 the pension
+    rises by the highest of the year's earnings growth, CPI inflation and this rate,
+    except in April 2011 (outturn) and April 2022 (include_earnings).
+    From April 2030, under the adjusted triple lock announced at Budget 2026, it
+    rises by the highest of CPI inflation, this rate and the rise needed to keep its
+    April 2029 value relative to earnings (earnings_path_guarantee).
+    This rate has no effect while active is false, or in a year with a rate in
+    outturn.
+    A change rebuilds the uprating rates, whether it comes through
+    Scenario(parameter_changes=...) or a reform dictionary.
