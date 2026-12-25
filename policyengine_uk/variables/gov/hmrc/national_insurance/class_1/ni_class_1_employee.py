@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class ni_class_1_employee(Variable):
@@ -18,7 +19,11 @@ class ni_class_1_employee(Variable):
         primary = person("ni_class_1_employee_primary", period)
         additional = person("ni_class_1_employee_additional", period)
         rebate = parameters(period).gov.hmrc.national_insurance.class_1.contracted_out
-        if not rebate.employee_rate:
+        # An entered main contribution is already paid, including any
+        # reduced-rate election under section 41(3).
+        if not rebate.employee_rate or is_supplied_input(
+            person, "ni_class_1_employee_primary", period, primary
+        ):
             return primary + additional
         band = person("ni_class_1_contracted_out_earnings", period)
         return primary - min_(primary, band * rebate.employee_rate) + additional

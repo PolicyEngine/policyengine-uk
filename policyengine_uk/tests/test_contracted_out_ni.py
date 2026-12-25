@@ -96,3 +96,13 @@ def test_class_4_maximum_uses_unreduced_primary():
     assert float(sim.calculate("ni_class_4", 2015)[0]) == pytest.approx(
         maximum, abs=0.005
     )
+
+
+@pytest.mark.parametrize("paid", [1_283.49, 2_632.80])
+def test_entered_primary(paid):
+    # Reduced election (5.85% of £21,940) or ordinary contribution.
+    sim = simulation(30_000, age=59)
+    sim.set_input("ni_class_1_employee_primary", 2015, [paid])
+    assert sim.calculate("ni_class_1_employee", 2015)[0] == pytest.approx(
+        paid, abs=0.005
+    )
