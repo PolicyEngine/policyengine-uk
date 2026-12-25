@@ -2,10 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.student_loan_interest import (
     apply_market_rate_cap,
     average_over_tax_year,
+    plan_2_interest_income,
     standard_interest_rate,
 )
-from policyengine_uk.utils.single_precision import whole_pence
-from policyengine_uk.utils.student_loans import student_loan_income
 import numpy as np
 
 
@@ -35,9 +34,7 @@ class plan_2_interest_rate(Variable):
     def formula(person, period, parameters):
         # Interest income is the repayment income (SI 2009/470 reg. 21A(11)),
         # which leaves out benefits in kind (regs. 29(4)(e) and 41).
-        # A penny of income can decide whether a cap applies. Adding several
-        # incomes in 32 bits can miss the penny, so take the nearest, in 64 bits.
-        income = whole_pence(student_loan_income(person, period)) / 100
+        income = plan_2_interest_income(person, period, parameters)
         p = parameters(period).gov.hmrc.student_loans
         gov = person.simulation.tax_benefit_system.parameters.gov
         caps = gov.hmrc.student_loans.interest_rates

@@ -327,3 +327,117 @@ def test_march_rpi_ends_with_a_null_after_the_last_published_figure():
     assert figures.pop(last) is None
     assert None not in figures.values()
     assert last == f"{int(max(figures)[:4]) + 1}-09-01"
+
+
+TAXABLE_PARTS = (
+    "taxable_employment_income",
+    "taxable_pension_income",
+    "taxable_self_employment_income",
+    "taxable_property_income",
+    "taxable_savings_interest_income",
+    "taxable_dividend_income",
+    "taxable_miscellaneous_income",
+)
+
+
+def plan_2_borrowers(year, rpi, incomes):
+    people = {
+        str(i): {
+            "age": {year: 30},
+            "student_loan_plan": {year: "PLAN_2"},
+            **{name: {year: amount} for name, amount in income.items()},
+        }
+        for i, income in enumerate(incomes)
+    }
+    groups = {name: {"members": [name]} for name in people}
+    return Simulation(
+        situation={"people": people, "benunits": groups, "households": groups},
+        reform={"gov.hmrc.student_loans.interest_rates.rpi_to_march": {str(year): rpi}},
+    )
+
+
+@pytest.mark.parametrize(
+    "year,rpi,split,single,expected",
+    [
+        (
+            2024,
+            0.064,
+            dict(
+                employment_income=34426.71,
+                private_pension_income=1592.10,
+                savings_interest_income=1172.67,
+                dividend_income=1021.01,
+            ),
+            dict(employment_income=38212.49),
+            # One penny below the April and May trigger.
+            0.064 + 0.03 * (38212.49 - 27295) / 21835,
+        ),
+        (
+            2026,
+            0.07,
+            dict(
+                zip(
+                    TAXABLE_PARTS,
+                    [24108.54, 1193.29, 959.53, 1315.46, 256.62, 1276.46, 275.11],
+                )
+            ),
+            dict(taxable_employment_income=29385.01),
+            # One penny above the threshold, capped from September.
+            (5 * (0.07 + 0.03 * 0.01 / 21860) + 7 * 0.06) / 12,
+        ),
+    ],
+)
+def test_split_income_and_single_income_at_caps(year, rpi, split, single, expected):
+    sim = plan_2_borrowers(year, rpi, [split, single])
+    rates = [
+        sim.calculate(name, year)
+        for name in ("plan_2_interest_rate", "student_loan_interest_rate")
+    ]
+    np.testing.assert_allclose(rates, expected, rtol=0, atol=5e-9)
+    np.testing.assert_array_equal(np.asarray(rates)[:, 0], np.asarray(rates)[:, 1])
+
+
+@pytest.mark.parametrize(
+    "year,rpi,limit", [(2024, 0.064, 3821250), (2026, 0.07, 2938500)]
+)
+def test_drawn_income_splits_match_single_income(year, rpi, limit):
+    rng = np.random.default_rng(3247)
+    incomes = []
+    for total in range(limit - 2, limit + 3):
+        for count in range(1, 8):
+            for _ in range(20):
+                cuts = sorted(rng.choice(total - 1, count - 1, replace=False) + 1)
+                parts = np.diff([0, *cuts, total])
+                incomes.append(dict(zip(TAXABLE_PARTS, parts / 100)))
+    sim = plan_2_borrowers(year, rpi, incomes)
+    rates = sim.calculate("plan_2_interest_rate", year).reshape(5, -1)
+    np.testing.assert_array_equal(rates, np.broadcast_to(rates[:, :1], rates.shape))
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"net_income": 29_385.01, "employment_income": 10_000},
+        {
+            "adjusted_net_income": 29_085.01,
+            "gift_aid_grossed_up": 100,
+            "pension_contributions_relief": 200,
+        },
+        {
+            "net_income_before_trade_loss_relief": 30_385.01,
+            "trade_loss_relief_against_general_income": 1_000,
+        },
+        {
+            "taxable_employment_income": 29_485.01,
+            "benefits_in_kind": 200,
+            "payroll_giving": 100,
+        },
+    ],
+)
+def test_plan_2_interest_preserves_income_adjustments(inputs):
+    # Each route gives £29,385.01 after adjustments, so September's cap applies.
+    sim = plan_2_borrowers(2026, 0.07, [inputs])
+    expected = (5 * (0.07 + 0.03 * 0.01 / 21_860) + 7 * 0.06) / 12
+    assert sim.calculate("plan_2_interest_rate", 2026)[0] == pytest.approx(
+        expected, abs=5e-9
+    )
