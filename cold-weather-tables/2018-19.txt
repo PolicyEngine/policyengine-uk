@@ -1,0 +1,132 @@
+Winter 2018-19 (1 November 2018 to 31 March 2019)
+Page: https://www.gov.uk/government/statistics/cold-weather-payment-estimates-2018-to-2019 (page updated 2019-04-10)
+File: https://assets.publishing.service.gov.uk/media/5ca7584be5274a0b15e661c2/cold-weather-payment-estimates-1-nov-2018-to-31-mar-2019.ods
+Read 2026-12-25. Columns separated by tabs, values as published; (blank) marks an empty first cell. England and Wales only from 2022-23.
+
+--- sheet T1_Year-to-Date_Summary
+Table 1: Cold Weather Payment estimates in Great Britain, 1 November 2018 to 31 March 2019
+(blank)	Great Britain	England	Scotland	Wales
+Number of triggers	43	20	25	2
+Estimate of all eligible recipients and payments made
+Total eligible recipients	3830000	3206000	385000	240000
+Number of payments made	1084000	634000	385000	64000
+Estimate of eligible recipients receiving Pension Credit and payments made
+Total eligible recipients	1580000	1335000	148000	96000
+Number of payments made	438000	266000	147000	24000
+Notes
+1) Recipient figures are estimated based on the number of individuals eligible at the start of the season. See
+the methodology document for further details, and guidance on how to estimate the number of payments and expenditure, here:
+https://www.gov.uk/government/publications/cold-weather-payment-estimates-2018-to-2019/background-and-methodology-cold-weather-payment-estimates
+2) A trigger means that a cold weather payment has been triggered in the area covered by one of the 94 weather stations used in the scheme.
+See the methodology document for further details.
+3) The number of triggers in each country does not sum to the total for Great Britain, as the coverage areas of some triggers cross the national borders.
+4) All volumes are rounded to the nearest 1,000.
+5) Eligible recipients are those who will receive payments under the Cold Weather Payments scheme when the weather station their postcode
+is linked to is triggered.
+6) The figures include claimants meeting the legacy benefit and Universal Credit eligibility criteria for Cold Weather Payments.
+
+--- sheet T3_Weather_Station_Breakdown
+Table 3: Cold Weather Payment estimates by Weather Station, 1 November 2018 to 31 March 2019
+Weather station	Triggers	Estimated eligible recipients		Estimated eligible recipients in receipt of Pension Credit
+Great Britain	43	3830000		1580000
+Aberporth	0	5000		2000
+Aboyne	2	7000		3000
+Achnagart	1	1000		1000
+Albemarle	2	129000		55000
+Almondsbury	0	55000		21000
+Andrewsfield	0	40000		17000
+Auchincruive	0	33000		14000
+Aultbea	0	< 500		< 500
+Aviemore	2	1000		< 500
+Bainbridge	2	4000		2000
+Bedford	0	62000		25000
+Bingley	1	78000		31000
+Bishopton	1	137000		51000
+Boscombe Down	0	12000		6000
+Braemar	3	1000		1000
+Brize Norton	0	16000		7000
+Capel Curig	0	1000		< 500
+Cardinham (Bodmin)	0	13000		6000
+Carlisle	0	9000		4000
+Cassley	1	< 500		< 500
+Charlwood	0	43000		18000
+Charterhall	1	5000		2000
+Chivenor	0	8000		4000
+Coleshill	0	279000		117000
+Crosby	0	176000		70000
+Culdrose	0	21000		10000
+Dunkeswell Aerodrome	0	5000		3000
+Dunstaffnage	0	1000		1000
+Dyce	1	17000		6000
+Edinburgh Gogarbank	1	72000		25000
+Eskdalemuir	2	4000		2000
+Exeter Airport	0	32000		15000
+Fylingdales	2	3000		2000
+Hawarden Airport	0	24000		11000
+Heathrow	0	479000		199000
+Hereford-Credenhill	0	51000		23000
+Herstmonceux West End	0	26000		11000
+High Wycombe	0	15000		6000
+Hurn	0	34000		17000
+Isle of Portland	0	5000		2000
+Keele	1	45000		18000
+Kinloss	0	12000		5000
+Kirkwall	0	1000		1000
+Lake Vyrnwy	1	5000		2000
+Langdon Bay	0	48000		21000
+Leconfield	0	50000		21000
+Leek	1	10000		5000
+Lerwick	0	1000		< 500
+Leuchars	1	32000		12000
+Linton on Ouse	1	78000		31000
+Liscombe	0	4000		2000
+Little Rissington	1	6000		3000
+Llysdinam	0	5000		2000
+Loch Glascarnoch	3	1000		< 500
+Loftus	0	53000		20000
+Machrihanish	0	1000		1000
+Marham	0	23000		11000
+Mona	0	12000		6000
+Morpeth, Cockle Park	0	13000		5000
+North Wyke	0	8000		4000
+Nottingham Watnall	0	166000		66000
+Pembrey Sands	0	42000		17000
+Plymouth	0	22000		9000
+Redesdale	2	4000		2000
+Rhyl	0	16000		7000
+Rochdale	1	73000		28000
+Rostherne	0	192000		75000
+Rothamsted	0	52000		21000
+St. Athan	0	70000		26000
+St. Bees Head	0	8000		3000
+Salsburgh	2	32000		13000
+Scilly St. Marys	0	< 100		< 100
+Shap	1	4000		2000
+Shawbury	0	24000		10000
+Sheffield	0	168000		65000
+Shoeburyness	0	103000		42000
+South Farnborough	1	59000		26000
+Stonyhurst	0	23000		9000
+Stornoway	0	2000		1000
+Strathallan	2	13000		5000
+Thorney Island	0	110000		47000
+Threave	0	6000		3000
+Tibenham	0	47000		21000
+Tiree	0	< 100		< 100
+Trawsgoed	0	3000		1000
+Tredegar	1	60000		22000
+Tulloch Bridge	2	2000		1000
+Waddington	0	63000		28000
+Walney Island	0	15000		6000
+Wattisham	0	50000		23000
+Westonbirt	0	33000		15000
+Wick	0	2000		1000
+Wittering	0	28000		11000
+Yeovilton	0	25000		12000
+Notes
+1) Figures are estimated based on the number of individuals eligible at the start of the season. See the methodology document for further details,
+and guidance on how to estimate the number of payments and expenditure, here:
+https://www.gov.uk/government/publications/cold-weather-payment-estimates-2018-to-2019/background-and-methodology-cold-weather-payment-estimates
+2) All volumes are rounded to the nearest 1,000.
+3) The figures include claimants meeting the legacy benefit and Universal Credit eligibility criteria for Cold Weather Payments.
+4) Estimates of the number of payments made in Table 1 may differ from any estimates made using Table 3 due to rounding.

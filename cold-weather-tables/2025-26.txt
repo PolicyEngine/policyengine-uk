@@ -1,0 +1,102 @@
+Winter 2025-26 (1 November 2025 to 31 March 2026)
+Page: https://www.gov.uk/government/statistics/cold-weather-payment-estimates-2025-to-2026 (page updated 2026-04-08)
+File: https://assets.publishing.service.gov.uk/media/69d4f7205e0e8088a545b3b8/cold-weather-payment-estimates-2025-to-2026.ods
+Read 2026-12-25. Columns separated by tabs, values as published; (blank) marks an empty first cell. England and Wales only from 2022-23.
+
+--- sheet 1
+Data tables: Cold Weather Payment estimates, 1 November 2025 to 31 March 2026
+This worksheet contains 1 table.
+Relevant notes can be found on the notes worksheet. See notes 1, 2, 3, 4 and 8.
+Back to Contents	See Notes
+Source: DWP Benefits Administration data and Met Office postcode to weather station mappings and trigger notifications
+Table 1: Cold Weather Payment estimates in England and Wales
+(blank)	Total	England	Wales
+Number of triggers	34	33	4
+Estimate of all eligible recipients and payments made
+Total eligible recipients	4416000	4126000	290000
+Number of payments made	1447000	1368000	79000
+Estimate of eligible recipients receiving Pension Credit and payments made
+Total eligible recipients	1236000	1157000	80000
+Number of payments made	397000	376000	21000
+
+--- sheet 3
+Data tables: Cold Weather Payment estimates by Weather Station, 1 November 2025 to 31 March 2026
+This worksheet contains 1 table.
+Relevant notes can be found on the notes worksheet. See notes 1, 3, 4, 8 and 9.
+Back to Contents	See Notes
+Source: DWP Benefits Administration data and Met Office postcode to weather station mappings and trigger notifications
+Table 3: Cold Weather Payment estimates by Weather Station
+(blank)	Triggers	Estimated Eligible Recipients All Qualifiers	Estimated Eligible Recipients Pension Credit Recipients
+Total	34	4416000	1236000
+Weather Station
+Aberporth	0	5000	2000
+Albemarle	1	40000	11000
+Almondsbury	0	83000	21000
+Andrewsfield	1	54000	15000
+Bainbridge	1	4000	2000
+Benson	1	22000	6000
+Bingley	1	105000	25000
+Boscombe Down	0	17000	5000
+Bramham	0	145000	36000
+Brize Norton	0	21000	6000
+Capel Curig	0	1000	[low]
+Cardinham (Bodmin)	0	17000	5000
+Carlisle	1	10000	3000
+Charlwood	1	59000	17000
+Charterhall	1	2000	1000
+Chivenor	0	10000	3000
+Coleshill	0	353000	95000
+Crosby	0	184000	51000
+Culdrose	0	24000	8000
+Dunkeswell Aerodrome	0	7000	2000
+Eskdalemuir	2	[low]	[low]
+Exeter Airport	0	39000	12000
+Hawarden Airport	0	31000	9000
+Heathrow	0	644000	197000
+Hereford-Credenhill	0	64000	19000
+Herstmonceux West End	0	32000	10000
+Hurn	1	41000	14000
+Isle of Portland	0	6000	2000
+Keele	1	58000	15000
+Lake Vyrnwy	1	6000	2000
+Langdon Bay	0	48000	14000
+Leconfield	0	58000	17000
+Leek	1	15000	5000
+Leeming	1	16000	5000
+Libanus	1	70000	18000
+Liscombe	0	5000	2000
+Little Rissington	1	8000	3000
+Llysdinam	1	4000	2000
+Loftus	1	75000	20000
+Marham	1	28000	9000
+Mona	0	14000	5000
+Morpeth, Cockle Park	1	136000	39000
+North Wyke	0	10000	3000
+Nottingham Watnall	0	215000	57000
+Odiham	0	80000	24000
+Pembrey Sands	0	53000	15000
+Plymouth	0	28000	7000
+Redesdale	2	1000	[low]
+Rhyl	0	19000	6000
+Rochdale	1	95000	23000
+Rostherne	1	241000	61000
+Rothamsted	1	73000	19000
+Scilly St. Marys	0	[low]	[low]
+Shap	2	5000	2000
+Shawbury	1	30000	9000
+Sheffield	0	149000	37000
+Shoeburyness	0	156000	42000
+St. Athan	0	72000	18000
+St. Bees Head	0	10000	3000
+Stonyhurst	0	59000	15000
+Stowe	1	24000	7000
+Thorney Island	0	136000	40000
+Tibenham	1	57000	17000
+Trawsgoed	0	4000	1000
+Waddington	0	80000	24000
+Walney Island	0	18000	5000
+Wattisham	1	64000	19000
+Westonbirt	0	45000	13000
+Wittering	1	45000	12000
+Woburn	1	53000	14000
+Yeovilton	0	33000	10000
