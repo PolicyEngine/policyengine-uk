@@ -1,0 +1,333 @@
+"""Schedule 3 components and Schedule 7 earnings disregards, 52 weeks."""
+
+import pytest
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def family(area, people, year=2026, **benefits):
+    return Simulation(
+        situation={
+            "people": {
+                name: {key: {year: value} for key, value in inputs.items()}
+                for name, inputs in people.items()
+            },
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "would_claim_uc": {year: False},
+                    "would_claim_council_tax_reduction": {year: True},
+                    **{key: {year: value} for key, value in benefits.items()},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": list(people),
+                    "region": {year: "LONDON"},
+                    "local_authority": {year: area},
+                    "council_tax": {year: 1500},
+                }
+            },
+        }
+    )
+
+
+def test_merton_couple_with_credits_only():
+    sim = family(
+        "MERTON",
+        {
+            "worker": dict(age=40, employment_income=12000, weekly_hours=16),
+            "partner": dict(
+                age=42,
+                private_pension_income=6000,
+                receives_limited_capability_for_work_credits=True,
+                had_main_phase_esa_claim=True,
+                uc_limited_capability_for_work=True,
+            ),
+            "child": dict(age=12),
+        },
+    )
+    disregard = 52 * 20
+    income = 18000 - disregard
+    amount = 52 * (150.15 + 87.88 + 37.95)
+    award = 1500 - 0.2 * (income - amount)
+    assert [
+        sim.calculate(name, 2026)[0]
+        for name in (
+            "council_tax_reduction_working_age_earnings_disregard",
+            "council_tax_reduction_applicable_income",
+            "council_tax_reduction_applicable_amount",
+            "simulated_council_tax_reduction_benunit",
+        )
+    ] == pytest.approx([disregard, income, amount, award], abs=0.01)
+
+
+@pytest.mark.parametrize("support", [False, True])
+@pytest.mark.parametrize(
+    "area,year,personal,work_rate,support_rate",
+    [
+        ("MERTON", 2025, 92.05, 36.55, 48.50),
+        ("MERTON", 2026, 95.55, 37.95, 50.35),
+        ("NEWHAM", 2023, 84.80, 33.70, 44.70),
+        ("NEWHAM", 2024, 90.50, 35.95, 47.70),
+        ("NEWHAM", 2025, 92.05, 36.55, 48.50),
+        ("NEWHAM", 2026, 95.55, 37.95, 50.35),
+        ("KINGSTON_UPON_THAMES", 2025, None, 29.55, 39.20),
+        ("KINGSTON_UPON_THAMES", 2026, None, 29.55, 39.20),
+    ],
+)
+def test_single_contributory_esa(
+    area, year, personal, work_rate, support_rate, support
+):
+    # Schedule 3 paras 23-24. Newham incorporates HB Schedule 3 paras 25-26.
+    sim = family(
+        area,
+        {
+            "adult": dict(
+                age=40,
+                esa_contrib=4000,
+                esa_includes_support_component=support,
+                uc_limited_capability_for_work=not support,
+            )
+        },
+        year,
+    )
+    component = support_rate if support else work_rate
+    assert sim.calculate("council_tax_reduction_esa_component", year)[
+        0
+    ] == pytest.approx(52 * component, abs=0.01)
+    if area == "KINGSTON_UPON_THAMES":
+        # Local personal allowances are tracked separately in #3513.
+        return
+    enhanced = {2023: 19.55, 2024: 20.85, 2025: 21.20, 2026: 22}
+    weekly = personal + component + (enhanced[year] if support else 0)
+    assert sim.calculate("council_tax_reduction_applicable_amount", year)[
+        0
+    ] == pytest.approx(52 * weekly, abs=0.01)
+
+
+def test_applicants_component_takes_priority():
+    sim = family(
+        "MERTON",
+        {
+            "partner": dict(
+                age=45, esa_contrib=4000, esa_includes_support_component=True
+            ),
+            "applicant": dict(
+                age=40,
+                is_council_tax_reduction_applicant=True,
+                esa_contrib=4000,
+                esa_includes_support_component=False,
+                uc_limited_capability_for_work=True,
+            ),
+        },
+    )
+    assert sim.calculate("council_tax_reduction_applicable_amount", 2026)[
+        0
+    ] == pytest.approx(52 * (150.15 + 37.95), abs=0.01)
+
+
+def test_disability_premium_excludes_component():
+    sim = family(
+        "MERTON",
+        {
+            "worker": dict(age=40, is_council_tax_reduction_applicant=True),
+            "partner": dict(
+                age=42, esa_contrib=4000, esa_includes_support_component=True
+            ),
+        },
+        disability_premium=3000,
+    )
+    assert sim.calculate("council_tax_reduction_applicable_amount", 2026)[
+        0
+    ] == pytest.approx(52 * 150.15 + 3000, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "area,age,benefits",
+    [
+        ("WANDSWORTH", 40, {}),
+        ("MERTON", 80, {}),
+        ("NEWHAM", 40, {"universal_credit": 1000}),
+    ],
+)
+def test_outside_scheme(area, age, benefits):
+    sim = family(
+        area,
+        {"adult": dict(age=age, esa_contrib=4000, esa_includes_support_component=True)},
+        **benefits,
+    )
+    assert sim.calculate("council_tax_reduction_esa_component", 2026)[0] == 0
+    assert sim.calculate("council_tax_reduction_applicable_amount", 2026)[
+        0
+    ] == pytest.approx(52 * (256 if age == 80 else 95.55), abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "past,credits,decision,weekly",
+    [
+        (True, True, True, 37.10),
+        (False, True, True, 5),
+        (True, False, False, 5),
+        (True, True, False, 5),
+    ],
+)
+def test_newham_worker_at_16_hours(past, credits, decision, weekly):
+    sim = family(
+        "NEWHAM",
+        {
+            "worker": dict(
+                age=40,
+                employment_income=8000,
+                weekly_hours=16,
+                had_main_phase_esa_claim=past,
+                uc_limited_capability_for_work=decision,
+                receives_limited_capability_for_work_credits=credits,
+            )
+        },
+    )
+    assert sim.calculate("council_tax_reduction_working_age_earnings_disregard", 2026)[
+        0
+    ] == pytest.approx(52 * weekly, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "expenses,weekly",
+    [(9000, 37.10), (9070.79, 37.10), (9070.80, 37.10), (9070.81, 20), (9100, 20)],
+)
+def test_kingston_incapacitated_partner(expenses, weekly):
+    # Schedule 7 para 18(3). After both disregards £9,070.80 remains.
+    sim = family(
+        "KINGSTON_UPON_THAMES",
+        {
+            "worker": dict(age=40, employment_income=11000, weekly_hours=30),
+            "partner": dict(
+                age=42,
+                had_main_phase_esa_claim=True,
+                uc_limited_capability_for_work=True,
+                receives_limited_capability_for_work_credits=True,
+            ),
+            "child": dict(age=5, childcare_expenses=expenses),
+        },
+    )
+    assert sim.calculate("council_tax_reduction_working_age_earnings_disregard", 2026)[
+        0
+    ] == pytest.approx(52 * weekly, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "age,esa,inputs,weekly",
+    [
+        (
+            40,
+            1000,
+            dict(
+                uc_limited_capability_for_work=False,
+                uc_limited_capability_for_WRA=False,
+            ),
+            95.55,
+        ),
+        (40, 1000, {}, 95.55),
+        (
+            42,
+            0,
+            dict(
+                had_main_phase_esa_claim=True,
+                uc_limited_capability_for_work=True,
+                receives_limited_capability_for_work_credits=True,
+                esa_includes_support_component=True,
+                uc_limited_capability_for_WRA=False,
+            ),
+            95.55 + 37.95,
+        ),
+        (
+            22,
+            4000,
+            dict(
+                is_disabled_for_benefits=True,
+                uc_limited_capability_for_work=True,
+                uc_limited_capability_for_WRA=False,
+                esa_includes_support_component=False,
+            ),
+            95.55 + 37.95,
+        ),
+        *[
+            (
+                age,
+                4000,
+                dict(
+                    uc_limited_capability_for_work=True,
+                    esa_includes_support_component=False,
+                ),
+                95.55 + 37.95,
+            )
+            for age in (22, 24, 25)
+        ],
+        (40, 4000, dict(esa_includes_support_component=True), 95.55 + 50.35 + 22),
+    ],
+)
+def test_merton_decision(age, esa, inputs, weekly):
+    income = 8000 if esa == 1000 else 10000
+    sim = family(
+        "MERTON",
+        {
+            "adult": dict(
+                age=age, esa_contrib=esa, private_pension_income=income - esa, **inputs
+            )
+        },
+    )
+    assert [
+        sim.calculate(name, 2026)[0]
+        for name in (
+            "council_tax_reduction_applicable_amount",
+            "simulated_council_tax_reduction_benunit",
+        )
+    ] == pytest.approx([52 * weekly, 1500 - 0.2 * (income - 52 * weekly)], abs=0.01)
+
+
+@pytest.mark.parametrize("applicant", [True, False])
+def test_lcw_disability_premium(applicant):
+    sim = family(
+        "MERTON",
+        {
+            "adult": dict(
+                age=40,
+                is_council_tax_reduction_applicant=applicant,
+                is_disabled_for_benefits=True,
+                esa_contrib=4000,
+                uc_limited_capability_for_work=True,
+                uc_limited_capability_for_WRA=False,
+            ),
+            "other": dict(age=42, is_council_tax_reduction_applicant=not applicant),
+        },
+    )
+    assert sim.calculate("council_tax_reduction_applicable_amount", 2026)[
+        0
+    ] == pytest.approx(52 * (150.15 + (37.95 if applicant else 64)), abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "inputs,weekly",
+    [
+        (
+            dict(
+                had_main_phase_esa_claim=True,
+                receives_limited_capability_for_work_credits=True,
+            ),
+            0,
+        ),
+        (dict(esa_contrib=4000, is_disabled_for_benefits=True), 0),
+        (dict(has_converted_esa_award=True), 37.95),
+        (
+            dict(has_converted_esa_award=True, esa_includes_support_component=True),
+            50.35,
+        ),
+    ],
+)
+def test_decision_evidence(inputs, weekly):
+    sim = family("MERTON", {"adult": dict(age=40, **inputs)})
+    assert sim.calculate("council_tax_reduction_esa_component", 2026)[
+        0
+    ] == pytest.approx(52 * weekly, abs=0.01)
