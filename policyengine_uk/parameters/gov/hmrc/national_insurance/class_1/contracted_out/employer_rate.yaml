@@ -1,0 +1,11 @@
+description: The employer Class 1 rebate rate on earnings in salary-related contracted-out employment in 2015–16.
+values:
+  0000-01-01: 0
+  2015-04-06: 0.034
+  2016-04-06: 0
+metadata:
+  label: Contracted-out employer rebate rate
+  unit: /1
+  reference:
+    - title: Pension Schemes Act 1993 s.41(1B)
+      href: https://www.legislation.gov.uk/ukpga/1993/48/section/41/2015-04-06

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 
 
 class ni_class_1_employee(Variable):
@@ -8,8 +9,21 @@ class ni_class_1_employee(Variable):
     value_type = float
     unit = GBP
     defined_for = "ni_class_1_primary_liable"
-    adds = [
-        "ni_class_1_employee_primary",
-        "ni_class_1_employee_additional",
+    reference = [
+        "https://www.legislation.gov.uk/ukpga/1992/4/section/8",
+        "https://www.legislation.gov.uk/ukpga/1993/48/section/41/2015-04-06",
     ]
-    reference = "https://www.legislation.gov.uk/ukpga/1992/4/section/8"
+
+    def formula(person, period, parameters):
+        # Regulation 100(4) needs the unreduced primary amount for Class 4.
+        primary = person("ni_class_1_employee_primary", period)
+        additional = person("ni_class_1_employee_additional", period)
+        rebate = parameters(period).gov.hmrc.national_insurance.class_1.contracted_out
+        # An entered main contribution is already paid, including any
+        # reduced-rate election under section 41(3).
+        if not rebate.employee_rate or is_supplied_input(
+            person, "ni_class_1_employee_primary", period, primary
+        ):
+            return primary + additional
+        band = person("ni_class_1_contracted_out_earnings", period)
+        return primary - min_(primary, band * rebate.employee_rate) + additional

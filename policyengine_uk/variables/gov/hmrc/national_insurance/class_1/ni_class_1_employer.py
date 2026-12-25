@@ -11,12 +11,16 @@ class ni_class_1_employer(Variable):
         "earnings above the secondary threshold (SSCBA 1992 s.9). For an "
         "earner under 21 (s.9A) or a relevant apprentice under 25 (s.9B), "
         "earnings up to the upper secondary threshold, or the apprentice upper "
-        "secondary threshold, are zero-rated."
+        "secondary threshold, are zero-rated. In 2015–16 the net amount "
+        "includes any refundable contracted-out credit and can be negative."
     )
     definition_period = YEAR
     unit = GBP
-    defined_for = "ni_class_1_secondary_liable"
     reference = [
+        dict(
+            title="Pension Schemes Act 1993 s.41(1B)–(1D)",
+            href="https://www.legislation.gov.uk/ukpga/1993/48/section/41/2015-04-06",
+        ),
         dict(
             title="Social Security Contributions and Benefits Act 1992 s.9",
             href="https://www.legislation.gov.uk/ukpga/1992/4/section/9",
@@ -47,6 +51,22 @@ class ni_class_1_employer(Variable):
         # earner under 21 or a relevant apprentice, bear the secondary
         # percentage (s.9A, s.9B).
         threshold = secondary_class_1_threshold(person, period, class_1)
-        return class_1.employer_scale.components[1].rate * max_(
+        ordinary = class_1.employer_scale.components[1].rate * max_(
             taxed_earnings - threshold, 0
         )
+        # The annual age test governs only the ordinary charge. A worker
+        # turning 16 can already qualify for credit on individual paydays.
+        ordinary = where(person("ni_class_1_secondary_liable", period), ordinary, 0)
+        rebate = class_1.contracted_out
+        if not rebate.upper_accrual_point:
+            return ordinary
+
+        # Section 41(1C)–(1D): the employer can set off or reclaim both
+        # its own rebate and any part of R1 the employee could not use.
+        credit = 0
+        for month in period.get_subperiods(MONTH):
+            band = person("ni_class_1_contracted_out_earnings", month)
+            primary = person("ni_class_1_employee_primary", month)
+            unused = max_(band * rebate.employee_rate - primary, 0)
+            credit += band * rebate.employer_rate + unused
+        return ordinary - credit
