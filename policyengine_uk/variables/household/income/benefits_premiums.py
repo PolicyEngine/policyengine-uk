@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.partly_entered_inputs import switched_off
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
+    _premium_counting_lodgers,
     _working_age_hospital_scope,
 )
 
@@ -63,6 +66,19 @@ class pension_age_benefits_premiums(Variable):
     adds = PENSION_AGE_PREMIUMS
 
 
+def hb_premium_for(benunit, period, parameters, name, total):
+    # The rent rules add nothing to a total that was entered, or that a
+    # reform switches off.
+    hb_name = "housing_benefit_severe_disability_premium"
+    premium = benunit(hb_name, period)
+    fixed = is_supplied_input(benunit, name, period, total) or switched_off(
+        benunit, name, period
+    )
+    if fixed and not is_supplied_input(benunit, hb_name, period, premium):
+        _, premium = _premium_counting_lodgers(benunit, period, parameters)
+    return premium
+
+
 class benefits_premiums(Variable):
     value_type = float
     entity = BenUnit
@@ -73,7 +89,8 @@ class benefits_premiums(Variable):
         "(housing_benefit_pension_age_regulations_apply), the pension-age "
         "schedule: the severe disability premium and the carer premium. "
         "Housing Benefit replaces the shared severe disability baseline with "
-        "housing_benefit_severe_disability_premium, which applies the Great "
+        "housing_benefit_severe_disability_premium, which leaves out "
+        "commercial lodgers and resident landlords and applies the Great "
         "Britain pension-age couple hospital rules and the covered GB/NI "
         "working-age couple rules. Otherwise it retains the appropriate "
         "shared schedule. This is the switch the personal allowance uses. Council "
@@ -94,7 +111,13 @@ class benefits_premiums(Variable):
     def formula(benunit, period, parameters):
         shared_working_age = benunit("working_age_benefits_premiums", period)
         shared_sdp = benunit("severe_disability_premium", period)
-        hb_sdp = benunit("housing_benefit_severe_disability_premium", period)
+        hb_sdp = hb_premium_for(
+            benunit,
+            period,
+            parameters,
+            "working_age_benefits_premiums",
+            shared_working_age,
+        )
         # Keep the original total exactly when HB changes no component.
         working_age_hb = where(
             _working_age_hospital_scope(benunit, period, parameters)
@@ -102,10 +125,17 @@ class benefits_premiums(Variable):
             shared_working_age - shared_sdp + hb_sdp,
             shared_working_age,
         )
+        shared_pension_age = benunit("pension_age_benefits_premiums", period)
         pension_age_premiums = (
-            benunit("pension_age_benefits_premiums", period)
+            shared_pension_age
             - benunit("pension_age_severe_disability_premium", period)
-            + benunit("housing_benefit_severe_disability_premium", period)
+            + hb_premium_for(
+                benunit,
+                period,
+                parameters,
+                "pension_age_benefits_premiums",
+                shared_pension_age,
+            )
         )
         return where(
             benunit("housing_benefit_pension_age_regulations_apply", period),
