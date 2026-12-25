@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 from policyengine_core.model_api import *
 from policyengine_core import periods
+from policyengine_core.parameters import ParameterNodeAtInstant
 
 from policyengine_uk.utils.ni_parameter_scales import (
     add_ni_scale_compatibility,
@@ -344,6 +345,21 @@ def check_parameter_not_removed(path: str) -> None:
         )
 
 
+class RemovedParameterAtInstant(ParameterNodeAtInstant):
+    """An empty node that gives migration help when used as a value."""
+
+    def _removed(self, *args, **kwargs):
+        check_parameter_not_removed(self._name)
+
+    __getitem__ = __invert__ = _removed
+    __bool__ = __int__ = __float__ = __index__ = __complex__ = _removed
+    __eq__ = __ne__ = __lt__ = __le__ = __gt__ = __ge__ = _removed
+    __neg__ = __pos__ = __abs__ = __round__ = _removed
+    __add__ = __radd__ = __sub__ = __rsub__ = __mul__ = __rmul__ = _removed
+    __truediv__ = __rtruediv__ = __floordiv__ = __rfloordiv__ = _removed
+    __mod__ = __rmod__ = __divmod__ = __rdivmod__ = __pow__ = __rpow__ = _removed
+
+
 def _paths_changed_by_core_reform(reform) -> tuple:
     """The paths a ``Reform.from_dict`` or ``set_parameter`` class changes.
 
@@ -391,9 +407,12 @@ class RemovedParameterNode(ParameterNode):
     Male State Pension age still has valid children, so the compatibility
     node must support normal tree traversal and cloning. API reform code
     reads values_list before updating; both operations give migration help.
-    Read at an instant, the node is an empty node rather than an error, so
-    that its parent can still be read at an instant.
     """
+
+    def _get_at_instant(self, instant):
+        if self.children:
+            return super()._get_at_instant(instant)
+        return RemovedParameterAtInstant(self.name, self, instant)
 
     @property
     def values_list(self):
