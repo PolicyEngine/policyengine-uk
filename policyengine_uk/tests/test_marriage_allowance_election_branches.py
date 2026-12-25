@@ -25,14 +25,14 @@ generated population of couples and singles:
    proposes a receipt to anyone but a spouse. None of the inputs they hold
    is worked out from the election, what its branches set, or the tax it is
    weighed on. Each branch represents an election the couple could make: none,
-   or one spouse's, with their partner's receipt. A branch fixes that election
-   as an input. It holds every value as the simulation does: a copy
-   of a value the simulation calculated, mask included, stored under the
-   branch's own name as one the branch calculated, or the input the
-   simulation was given. So a counterfactual made from the branch works out
-   the calculated ones again, the route included, as one made from the
-   simulation does. Where
-   Core keeps no calculated value, the branch works it out.
+   or one spouse's, with their partner's receipt. A branch holds that election,
+   the amount given up and the receipt as values it calculated. It holds every
+   other value as the simulation does: a copy of a value the simulation
+   calculated, mask included, stored under the branch's own name as one the
+   branch calculated, or the input the simulation was given. So a
+   counterfactual made from the branch works out the calculated ones again,
+   the election and the route included, as one made from the simulation does.
+   Where Core keeps no calculated value, the branch works it out.
 6. Branches are made only where a couple could elect: with no spouse whose
    partner would claim and no married couple's allowance, the election makes
    no branch. Each family's election, reduction, allowances and income tax
