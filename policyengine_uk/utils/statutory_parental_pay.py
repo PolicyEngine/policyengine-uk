@@ -77,3 +77,24 @@ def received(person, payment, period):
         weeks = sum(np.abs(person(name, period)) for name in WEEKS[payment])
         entered = np.where(weeks > 0, 0, entered)
     return np.where(entered != 0, entered, calculated)
+
+
+def weeks_worked_out(person, payment, period, parameters):
+    """The weeks behind the pay in ``received``: those entered with the facts,
+    up to the most the law pays, or -1 for someone whose pay was entered as an
+    amount or who has none."""
+    p = parameters(period).gov.hmrc
+    if payment == "statutory_maternity_pay":
+        most = p.statutory_maternity_pay.maximum_weeks
+        limits = (most.earnings_related, most.later)
+    else:
+        limits = (p.statutory_paternity_pay.maximum_weeks,)
+    weeks = sum(
+        np.clip(person(name, period), 0, limit)
+        for name, limit in zip(WEEKS[payment], limits)
+    )
+    calculated = person(f"{payment}_calculated", period)
+    from_facts = (calculated > 0) & (
+        person(f"{payment}_received", period) == calculated
+    )
+    return np.where(from_facts, weeks, -1)

@@ -330,3 +330,25 @@ def test_a_reform_to_the_rates():
         2026, alone([mother(500)]), scenario=Scenario(parameter_changes=changes)
     )
     assert values(simulation, f"{SMP}_received", 2026) == near([11_250])
+
+
+def test_tax_credits_count_the_pay_worked_out():
+    """2024-25, a lone parent on £15,000. At £500 a week the pay is 6 x £450 +
+    33 x £184.03 = £8,772.99. Tax credits leave out £100 for each of the 39
+    weeks: £15,000 + £8,772.99 - £3,900 = £19,872.99, as with the amount entered.
+    Six weeks alone are £2,700, less £600."""
+    child = {"age": 0}
+    pay = {"employment_income": 15_000}
+    parents = [
+        mother(500, **pay),
+        {"age": 32, SMP: 8_772.99, **pay},
+        mother(500, later=0, **pay),
+        father(500, **pay),
+        {"age": 34, **pay},
+    ]
+    simulation = simulate(2024, [("LONDON", [[parent, child]]) for parent in parents])
+    income = simulation.calculate("tax_credits_current_year_income", 2024)
+    # Two weeks of paternity pay: 2 x (£184.03 - £100) = £168.06.
+    assert np.asarray(income, dtype=float) == pytest.approx(
+        [19_872.99, 19_872.99, 17_100, 15_168.06, 15_000], abs=0.01
+    )
