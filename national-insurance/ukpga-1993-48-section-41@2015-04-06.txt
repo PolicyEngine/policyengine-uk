@@ -1,0 +1,68 @@
+https://www.legislation.gov.uk/ukpga/1993/48/section/41/2015-04-06
+Part III
+Certification of Pension Schemes and Effects on Members’ State Scheme Rights and Duties
+Chapter II
+Reduction in state scheme contributions and Social Security benefits for members of certified schemes
+Reduced rates of contributions for members of salary related contracted-out schemes
+Reduced rates of Class 1 contributions
+41)
+1)
+Subsections (1A) to (1E) apply where—
+a)
+the earnings paid to or for the benefit of an earner in any tax week are in respect of an employment which is contracted-out employment at the time of the payment, and
+b)
+the earner’s service in the employment is service which qualifies him for a pension provided by a salary related contracted-out scheme;
+and in subsections (1A) and (1B) “the relevant part”, in relation to those earnings, means so much of those earnings as exceeds the current lower earnings limit but not the upper accrual point (or the prescribed equivalents if the earner is paid otherwise than weekly).
+1ZA)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1A)
+The amount of any primary Class 1 contribution attributable to section 8(1)(a) of the Social Security Contributions and Benefits Act 1992 (c. 4) in respect of the earnings shall be reduced by an amount equal to 1.4 per cent of the relevant part of the earnings (“Amount R1”).
+1B)
+The amount of any secondary Class 1 contribution in respect of the earnings shall be reduced by an amount equal to 3.4 per cent of the relevant part of the earnings (“Amount R2”).
+1C)
+The aggregate of Amounts R1 and R2 shall be set off—
+a)
+first against the aggregate amount which the secondary contributor is liable to pay in respect of the contributions mentioned in subsections (1A) and (1B); and
+b)
+then (as to any balance) against any amount which the secondary contributor is liable to pay in respect of any primary or secondary Class 1 contribution in respect of earnings—
+i)
+paid to or for the benefit of any other employed earner (whether in contracted-out employment or not), and
+ii)
+in relation to which the secondary contributor is such a contributor;
+and in this subsection any reference to a liability to pay an amount in respect of a primary Class 1 contribution is a reference to such a liability under paragraph 3 of Schedule 1 to the Social Security Contributions and Benefits Act 1992.
+1D)
+If—
+a)
+any balance remains, and
+b)
+the secondary contributor makes an application for the purpose to the Inland Revenue,
+the Inland Revenue shall, in such manner and at such time (or within such period) as may be prescribed, pay to the secondary contributor an amount equal to the remaining balance.
+But regulations may make provision for the adjustment of an amount that would otherwise be payable under this subsection so as to avoid the payment of trivial or fractional amounts.
+1E)
+If the Inland Revenue pay any amount under subsection (1D) which they are not required to pay, they may recover that amount from the secondary contributor in such manner and at such time (or within such period) as may be prescribed.
+(2)
+Where—
+(a)
+an earner has ceased to be employed in an employment; and
+(b)
+earnings are paid to him or for his benefit within the period of 6 weeks, or such other period as may be prescribed, from the day on which he so ceased,
+that employment shall be treated for the purposes of subsection (1) as contracted-out employment at the time when the earnings are paid if it was contracted-out employment in relation to the earner when he was last employed in it.
+(3)
+This section shall not affect the amount of any primary Class 1 contribution which is payable at a reduced rate by virtue of regulations under section 19(4) of the Social Security Contributions and Benefits Act 1992 (reduced rates for married women and widows).
+1992 c. 4.
+S. 41(1ZA) repealed (21.9.2008 with effect in relation to 2009-10 and subsequent tax years) by National Insurance Contributions Act 2008 (c. 16), s. 6(1), Sch. 1 para. 10(3), Sch. 2 (with Sch. 1 para. 10(4))
+Words in s. 41(1A) substituted (6.4.2011) by The Social Security (Reduced Rates of Class 1 Contributions, Rebates and Minimum Contributions) Order 2011 (S.I. 2011/1036), arts. 1(1), 2(2)
+Ss. 1-187 in force at 7.2.1994 by S.I. 1994/86, art. 2
+Word in s. 41(1) substituted (22.12.1999 for specified purposes, 6.4.2000 in so far as not already in force) by Welfare Reform and Pensions Act 1999 (c. 30), s. 89(3)(a), Sch. 9 para. 6(2); S.I. 1999/3420, art. 2
+Words in s. 41(1B) substituted (6.4.2011) by The Social Security (Reduced Rates of Class 1 Contributions, Rebates and Minimum Contributions) Order 2011 (S.I. 2011/1036), arts. 1(1), 2(3)
+S. 41(1)-(1C) substituted for s. 41(1)(1A) (6.4.1999) by Social Security Act 1998 (c. 14), s. 87(2), Sch. 7 para. 127; S.I. 1999/418, art. 2(3)(a)
+Pt. III applied (with modifications) (6.4.1997) by The Occupational Pension Schemes (Mixed Benefit Contracted-out Schemes) Regulations 1996 (S.I. 1996/1977), regs. 1(1), 2(4)(a)-(f)
+Pt. III modified (24.7.2014) by The Pensions Act 2011 (Transitional, Consequential and Supplementary Provisions) Regulations 2014 (S.I. 2014/1711), regs. 1(1), 7(2); S.I. 2014/1683, art. 2
+Words in s. 41(1) substituted (21.9.2008 with effect in relation to 2009-10 and subsequent tax years) by National Insurance Contributions Act 2008 (c. 16), s. 6(1), Sch. 1 para. 10(2) (with Sch. 1 para. 10(4))
+S. 41(1A)-(1E) substituted for s. 41(1A)-(1C) (22.12.1999 for specified purposes, 6.4.2000 in so far as not already in force) by Welfare Reform and Pensions Act 1999 (c. 30), s. 89(3)(a), Sch. 9 para. 6(3); S.I. 1999/3420, art. 2
+Pt. III: power to modify conferred (1.6.1996 for specified purposes, 6.4.1997 in so far as not already in force) by Pensions Act 1995 (c. 26), ss. 149(1), 180(1); S.I. 1996/778, art. 2(6); S.I. 1997/664, art. 2(3), Sch. Pt. 2
+Words in s. 41(1A) inserted (with effect in accordance with s. 8(2) of the amending Act) by National Insurance Contributions Act 2002 (c. 19), Sch. 1 para. 36
+Pt. III: power to transfer functions conferred (1.4.1999) by Social Security Contributions (Transfer of Functions, etc.) Act 1999 (c. 2), ss. 23, 28(3); S.I. 1999/527, art. 2(b), Sch. 2 (with arts. 3-6)
+Pt. III power to modify conferred by Social Security Administration Act 1992 (c. 5), s. 148 (as read with Pensions Act 1995 (c. 26), ss. 128(3)(4), 180(2) (with s. 128(5)(6)); Child Support, Pensions and Social Security Act 2000 (c. 19), ss. 33(2)-(4), 86(1)(b)(2))
+S. 41 cross-heading substituted (13.3.1996 for specified purposes, 6.4.1996 for specified purposes, 6.4.1997 in so far as not already in force) by Pensions Act 1995 (c. 26), ss. 137(2), 180(1); S.I. 1996/778, art. 2(1)(5)(a), Sch. Pts. I, V; S.I. 1997/664, art. 2(3), Sch. Pt. II
+S. 41 heading substituted (13.3.1996 for specified purposes, 6.4.1996 for specified purposes, 6.4.1997 in so far as not already in force) by Pensions Act 1995 (c. 26), ss. 137(2), 180(1); S.I. 1996/778, art. 2(1)(5)(a), Sch. Pts. I, V; S.I. 1997/664, art. 2(3), Sch. Pt. II
