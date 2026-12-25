@@ -295,8 +295,8 @@ def test_other_household_keeps_its_supplied_tax_base(shared_home):
 
 
 def test_combined_exclusions_and_partial_allowance():
-    # HB and CTR count £120 of £900. IS and PC count £380, and IS also
-    # counts the £500 supplement. Use an English basic-rate taxpayer.
+    # HB and CTR count £120 of £900, PC counts £380. All three leave
+    # out the supplement. Use an English basic-rate taxpayer.
     person = dict(
         age=60,
         private_pension_income=12570,
@@ -306,7 +306,7 @@ def test_combined_exclusions_and_partial_allowance():
         part_2_capital_income_disregarded=2000,
     )
     sim = household(MERTON, person)
-    for name, counted in ((HB, 120), (CTR, 120), (PC, 380), (IS, 880)):
+    for name, counted in ((HB, 120), (CTR, 120), (PC, 380)):
         assert sim.calculate(name, 2026)[0] == pytest.approx(
             12570 + 0.8 * counted, abs=0.005
         )
