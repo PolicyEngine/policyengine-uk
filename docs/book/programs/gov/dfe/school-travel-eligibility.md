@@ -23,7 +23,9 @@ All inputs and outputs use Person YEAR/STOCK storage. The label 2026 is a
 container for the assessment, not an annual average or an inferred fiscal date.
 Monthly requests preserve native values without division by twelve. Unsupplied
 facts reset to missing in a later year, and a projected dataset drops them from
-the years it adds; eligibility is not projected.
+the years it adds. The storage year takes precedence over missing facts.
+For example, a 2026 assessment queried in 2027 gives `UNSUPPORTED_DATE`.
+A missing assessment in 2026 gives `MISSING_FACTS`.
 
 Read school_travel_eligibility_status first:
 
