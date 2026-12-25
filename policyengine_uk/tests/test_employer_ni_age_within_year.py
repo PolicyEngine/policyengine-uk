@@ -162,6 +162,14 @@ def test_employer_ni_follows_each_payday():
     np.testing.assert_allclose(result, [case[-1] for case in CASES], atol=0.01)
 
 
+def test_apprentice_before_relief_keeps_full_year_precision():
+    # s.9B began in 2016. Splitting April-October from November-March
+    # introduces a float32 difference even though both use £8,112.
+    simulation = simulate(2015, [(D(1990, 11, 6), 40_000, True)])
+    charge = values(simulation, "ni_class_1_employer", 2015)
+    assert charge[0] == np.float32(0.138) * np.float32(40_000 - 8_112)
+
+
 def test_levy_repeal_during_apprentice_birthday_year():
     # Seven apprentice payments before repeal, four after, then March at 25.
     cases = [(D(1980, 3, 27), 95_376, False), (D(1998, 3, 27), 95_376, True)]

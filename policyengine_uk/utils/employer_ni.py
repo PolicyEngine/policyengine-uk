@@ -57,8 +57,8 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
     the secondary percentage (s.9A(9)-(10), s.9B(7)).
 
     There is one pair for each combination of the two zero rates: the share
-    of the year's paydays (weighted by rate in split years), and the annual earnings above
-    which the secondary percentage is then due. Paydays before the sixteenth
+    of paydays (weighted by rate in split years), and the annual earnings
+    above which the secondary percentage is then due. Paydays before the sixteenth
     birthday are in none, so the shares can sum to less than one.
 
     `class_1` is a Class 1 parameter node, so a variable can apply the
@@ -76,7 +76,10 @@ def secondary_class_1_bands(person, period, class_1, *, current_law=False):
     turns_16 = turns(16)
     turns_21 = turns(age_limits.under_21_group)
     turns_25 = turns(age_limits.relevant_apprentice)
-    apprentice = person("is_apprentice", period)
+    # Before s.9B took effect, turning 25 did not split the year.
+    apprentice = person("is_apprentice", period) & (
+        thresholds.apprentice_upper_secondary_threshold > secondary_threshold
+    )
     # A supplied age status that the age does not give holds all year.
     over_16 = person("ni_class_1_secondary_liable", period)
     supplied = over_16 != (person("age", period) >= 16)
@@ -157,8 +160,8 @@ def secondary_class_1(earnings, schedule, rate):
 def cost_before_employer_ni(cost, schedule, rate, offset):
     """The x at which x + secondary_class_1(x - offset) equals ``cost``.
 
-    Above the annual exemption the left side is continuous and increasing in x, with a kink where
-    x - offset reaches each band's threshold. At a positive rate it is convex:
+    Above the annual exemption the left side is continuous and increasing
+    in x, with a kink at each threshold plus the offset. At a positive rate it is convex:
     the highest of the straight lines that charge the bands below each kink,
     so x is the lowest of those lines' solutions. At a negative rate (a
     subsidy above -100%) it is concave, and x is the highest.
