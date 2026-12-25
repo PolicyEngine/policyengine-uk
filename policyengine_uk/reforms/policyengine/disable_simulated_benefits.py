@@ -127,26 +127,20 @@ def disable_simulated_benefits(parameters, period):
             partner (see award_of_couple), it still reads esa_income and
             jsa_income by value.
 
-            Whose income-related ESA it is follows the dataset year too. In a
-            family with an award held here, whoever reported it that year
-            still reports it in every year, and nobody else does
-            (esa_income_reported). A later year's own report changes neither
-            the award nor the person. The other awards' reports are not held.
-
             No family is moved off its legacy benefits (NOT_MOVED): the
             reform pays them as reported in every year, after the dates
             from which the model closes them included. Only the closure is
             held; the model's other eligibility rules still apply.
 
             The reform reads what it uses when it is applied: the dataset
-            year's reports and, for each year, the income-related ESA reports,
-            who is the claimant or partner and where each household lives.
-            When the parameter switches it on, that is in the constructor,
-            after the data is built and before a scenario's modifier applied
-            after data load runs. What it sets does not follow a change made
-            after that (by such a modifier, or set_input): to have it read
-            one, make the change in the situation or dataset, or apply the
-            reform after the change (Simulation.apply_reform).
+            year's reports, and who is the claimant or partner and where each
+            household lives in each year. When the parameter switches it on,
+            that is in the constructor, after the data is built and before a
+            scenario's modifier applied after data load runs. The amounts it
+            sets do not follow a change made after that (by such a modifier,
+            or set_input): to have it read one, make the change in the
+            situation or dataset, or apply the reform after the change
+            (Simulation.apply_reform).
 
             As the amounts are inputs, a reform that changes a benefit's
             parameters does not change them. A reform that neutralizes a
@@ -173,26 +167,6 @@ def disable_simulated_benefits(parameters, period):
                     if population.entity.is_person:
                         return amounts
                     return population.sum(amounts)
-
-                # The person whose income-related ESA it is, and what the
-                # model takes from their report (is_on_income_related_esa,
-                # has_own_esa_award, esa_income_appointee_saving), are read
-                # from each year's reports. The award held below is the
-                # dataset year's, so in a family that has one, a report that
-                # appears or disappears in a later year gives way to the
-                # dataset year's. The other reports stay as the data has them.
-                esa_reports = simulation.calculate("esa_income_reported", time_period)
-                benunits = simulation.populations["benunit"]
-                holds_esa = benunits.project(benunits.sum(esa_reports) > 0)
-                for year in years:
-                    esa_reports_now = simulation.calculate("esa_income_reported", year)
-                    differs = holds_esa & ((esa_reports_now > 0) != (esa_reports > 0))
-                    if differs.any():
-                        simulation.set_input(
-                            "esa_income_reported",
-                            year,
-                            np.where(differs, esa_reports, esa_reports_now),
-                        )
 
                 for year in years:
                     claimant_or_partner = simulation.calculate(
