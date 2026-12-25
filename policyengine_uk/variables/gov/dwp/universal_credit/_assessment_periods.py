@@ -1,0 +1,140 @@
+"""Universal Credit in each assessment period, for families with student
+income.
+
+Student income counts in some assessment periods and not in others (Universal
+Credit Regulations 2013 reg. 68(1)). The benefit cap, deductions for debts and
+Scotland's Council Tax Reduction each compare an amount with the award of one
+period, so for these families the model works them out period by period and
+adds them up. It takes everything else to be the same in every period. A
+family with no student income keeps the yearly calculation.
+"""
+
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    person_variable_with_inputs,
+)
+
+STUDENT_INCOME = "uc_student_income"
+
+
+def supplied(benunit, period, variables):
+    """Whether a caller supplies any of these totals."""
+    return any(
+        is_supplied_input(benunit, variable, period, benunit(variable, period))
+        for variable in variables
+    )
+
+
+def unearned_income(benunit, period, parameters, leave_out=()):
+    """What the uc_unearned_income formula gives, less the sources left out."""
+    p = parameters(period).gov.dwp.universal_credit.means_test
+    return add_for_members(
+        benunit,
+        period,
+        [name for name in p.income_definitions.unearned if name not in leave_out],
+        benunit.members("is_uc_assessed_claimant", period),
+    )
+
+
+def counted_student_income(benunit, period, parameters):
+    """The student income that uc_unearned_income includes, per person.
+
+    A total that a caller supplies, or that a reform works out another way,
+    stands as it is. Nothing says that it includes student income, so none
+    comes off it.
+    """
+    p = parameters(period).gov.dwp.universal_credit.means_test
+    person = benunit.members
+    counted = (
+        (STUDENT_INCOME in p.income_definitions.unearned)
+        * max_(0, person(STUDENT_INCOME, period))
+        * person("is_uc_assessed_claimant", period)
+    )
+    if not (counted > 0).any():
+        return counted
+    if supplied(benunit, period, ["uc_unearned_income"]):
+        return np.zeros_like(counted)
+    modelled = np.asarray(unearned_income(benunit, period, parameters), np.float32)
+    return counted * benunit.project(benunit("uc_unearned_income", period) == modelled)
+
+
+def income_reduction_without_student_income(benunit, period, parameters):
+    p = parameters(period).gov.dwp.universal_credit.means_test
+    return p.reduction_rate * benunit("uc_earned_income", period) + unearned_income(
+        benunit, period, parameters, leave_out=[STUDENT_INCOME]
+    )
+
+
+def award_and_student_income(benunit, period, parameters):
+    """The award in an assessment period without student income, and the
+    student income in each of the twelve."""
+    person = benunit.members
+    periods = np.clip(
+        person("uc_student_income_assessment_periods", period), 1, MONTHS_IN_YEAR
+    )
+    income = (
+        counted_student_income(benunit, period, parameters).astype(np.float64) / periods
+    )
+    award = max_(
+        0,
+        benunit("uc_maximum_amount", period)
+        - income_reduction_without_student_income(benunit, period, parameters),
+    )
+    return award.astype(np.float64) / MONTHS_IN_YEAR, np.stack(
+        [benunit.sum(income * (periods > number)) for number in range(MONTHS_IN_YEAR)]
+    )
+
+
+def adds_up(amounts, total):
+    """Whether the amounts for the periods add up to the year's total, but for
+    32-bit storage. They need not where a reform works out the total."""
+    return np.isclose(amounts.sum(axis=0), total, rtol=1e-6, atol=0.01)
+
+
+def awards_by_period(benunit, period, parameters):
+    """The award before the benefit cap in each assessment period, and the
+    families to use it for: those with student income whose periods add up to
+    their award for the year. None if nobody has student income, or if a caller
+    supplies the award or the income reduction: that total stands for the year."""
+    student_income = counted_student_income(benunit, period, parameters)
+    if not (student_income > 0).any() or supplied(
+        benunit, period, ["uc_income_reduction", "universal_credit_pre_benefit_cap"]
+    ):
+        return None
+    award, income = award_and_student_income(benunit, period, parameters)
+    awards = max_(0, award - income)
+    known = (benunit.sum(student_income) > 0) & adds_up(
+        awards, benunit("universal_credit_pre_benefit_cap", period)
+    )
+    return known, awards
+
+
+def benefit_cap_reductions_by_period(benunit, period, awards):
+    """uc_benefit_cap_reduction in each assessment period with an award. The
+    other welfare benefits, the cap and the childcare costs element are the
+    same in each. In a year in which the cap is in operation for a part only,
+    each period has that share of its reduction, as the year does."""
+    other_benefits = benunit("uc_benefit_cap_welfare_benefits", period).astype(
+        np.float64
+    ) - benunit("universal_credit_pre_benefit_cap", period)
+    excess = (
+        other_benefits - benunit("uc_benefit_cap", period)
+    ) / MONTHS_IN_YEAR + awards
+    childcare = benunit("uc_childcare_element", period) / MONTHS_IN_YEAR
+    reductions = where(awards > 0, max_(excess - childcare, 0), 0)
+    share = benunit("benefit_cap_share_of_year_in_operation", period)
+    return where(share < 1, min_(reductions, awards) * share, reductions)
+
+
+def without_student_income(benunit, period, variable):
+    """A benefit-unit variable worked out with no student income for anyone.
+    Amounts that a caller supplies stay as supplied."""
+    return person_variable_with_inputs(
+        benunit.simulation,
+        period,
+        {STUDENT_INCOME: np.zeros(benunit.members.count)},
+        lambda people, period: people.simulation.populations["benunit"](
+            variable, period
+        ),
+    )
