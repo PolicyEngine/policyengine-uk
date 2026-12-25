@@ -28,6 +28,12 @@ class is_housing_benefit_benefit_cap_single_claimant_rate(Variable):
     )
 
     def formula(benunit, period, parameters):
-        return benunit("is_single_person", period) & ~has_sixteen_year_old_dependant(
-            benunit, period
+        return benunit(
+            "is_housing_benefit_single_claimant", period
+        ) & ~has_sixteen_year_old_dependant(
+            benunit,
+            period,
+            excluded=benunit.members(
+                "is_care_leaver_outside_housing_benefit_family", period
+            ),
         )
