@@ -69,8 +69,12 @@ title = "Documentation"
 # Every job of this workflow enforces a rule or is listed below with the reason
 # it doesn't.
 workflows = [".github/workflows/pr_code_changes.yaml"]
-# Every test here needs a rule.
-guard_test_globs = ["policyengine_uk/tests/code_health/test_*.py"]
+# Every test here needs a rule. The two patterns are the file names that pytest
+# collects, in this folder and below it.
+guard_test_globs = [
+  "policyengine_uk/tests/code_health/**/test_*.py",
+  "policyengine_uk/tests/code_health/**/*_test.py",
+]
 
 [[discovery.ignore_jobs]]
 job = "Changes"
