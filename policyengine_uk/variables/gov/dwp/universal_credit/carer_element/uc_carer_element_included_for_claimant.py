@@ -28,7 +28,9 @@ class uc_carer_element_included_for_claimant(Variable):
         "(`uc_LCWRA_element` positive) and more than one claimant has limited "
         "capability for work and work-related activity, the model takes it "
         "to be included in respect of one who is not a carer if there is "
-        "one, and otherwise the elder, so the other keeps the carer element. "
+        "one. Between two carers of the same person it first leaves the "
+        "carer benefit holder free to receive the carer element, then "
+        "uses the usual age and work preferences for LCWRA. "
         "Where it is not included (an award of nil, as in the reg. 28 "
         "waiting period), a carer's limited capability does not displace the "
         "carer element. Joint claimants who both qualify have an element "
@@ -38,10 +40,11 @@ class uc_carer_element_included_for_claimant(Variable):
         "and the model takes the elder. Between two of the same age, here and "
         "for the LCWRA element, it takes one who earns too little for the "
         "extended childcare hours, then the one who earns less, then the one "
-        "who works fewer hours, then the head of the family. But where one of "
-        "them is entitled to Carer's Allowance or Carer Support Payment for "
-        "that person, the element can only be for them (from 2016-17: the rule "
-        "began on 3 November 2015)."
+        "who works fewer hours, then a stated family or household head. "
+        "From 2016-17, if either partner is entitled to Carer's Allowance "
+        "or Carer Support Payment for that person, only that partner can "
+        "have the element. If they are outside the claim or have the sole "
+        "LCWRA element, neither partner gets the carer element."
     )
     definition_period = YEAR
     reference = [
@@ -90,8 +93,8 @@ class uc_carer_element_included_for_claimant(Variable):
         # SSCBA 1992 s. 70(7ZA) and (7A): for one severely disabled person, only
         # one of two people may have either Carer's Allowance or this element.
         # Include a partner outside a reg. 3(3) single claim in this check.
-        # Only a claimant can qualify for the element above. The
-        # rule began on 3 November 2015, so it applies from 2016-17 here.
+        # Only a claimant can qualify for the element. The rule began on
+        # 3 November 2015, so it applies from 2016-17 here.
         one_person = parameters(
             period
         ).gov.dwp.universal_credit.elements.carer.excludes_partner_with_carer_benefit
