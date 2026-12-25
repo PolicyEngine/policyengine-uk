@@ -2431,7 +2431,7 @@ information_notice_failure:
       unit: currency-GBP
       label: "Information notice failure penalty"
 vat_records_not_preserved:
-  description: "The VAT penalty for failing to preserve records as required by VATA 1994 Sch 11 para 6(3): £500 (VATA 1994 s.69(2)). Only a reasonable excuse (s.69(8)) removes it, and the Treasury may change the sum for inflation (s.69(7)). The daily breach-of-regulations penalty (s.69(1) and (3), £5 to £15 a day with a £50 minimum) is not coded. In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since."
+  description: "The VAT penalty for failing to preserve records as required by VATA 1994 Sch 11 para 6(3): £500 (VATA 1994 s.69(2)). Only a reasonable excuse (s.69(8)) removes it, and the Treasury may change the sum for inflation (s.69(7)). The daily penalty for other regulatory breaches (s.69(1) and (3), £5 to £15 a day with a £50 minimum) is in separate rows. In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since."
   metadata:
     label: "VAT records not preserved penalty"
     fee:
@@ -2463,6 +2463,138 @@ vat_records_not_preserved:
     metadata:
       unit: currency-GBP
       label: "VAT records not preserved penalty"
+vat_regulatory_breach_daily_first:
+  description: "The daily VAT penalty for failing to comply with a regulatory requirement, with no earlier failure to comply with it in the 2 years before: £5 a day, up to 100 days (VATA 1994 s.69(1) and (3)(a)). The penalty is at least £50, so enter here only failures of 10 days or more; shorter ones are in vat_regulatory_breach_minimum. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement daily penalty, first failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of VAT regulatory failures lasting 10 days or more, no earlier failure in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement daily penalty, first failure in force"
+  amount:
+    description: "VAT breach of regulatory requirement daily penalty, first failure."
+    values:
+      1994-09-01:
+        value: 5
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1) and (3)(a); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement daily penalty, first failure"
+vat_regulatory_breach_daily_second:
+  description: "The daily VAT penalty for failing to comply with a regulatory requirement, with one earlier failure to comply with it in the 2 years before: £10 a day, up to 100 days (VATA 1994 s.69(1) and (3)(b)). The penalty is at least £50, so enter here only failures of 5 days or more; shorter ones are in vat_regulatory_breach_minimum. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement daily penalty, second failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of VAT regulatory failures lasting 5 days or more, one earlier failure in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement daily penalty, second failure in force"
+  amount:
+    description: "VAT breach of regulatory requirement daily penalty, second failure."
+    values:
+      1994-09-01:
+        value: 10
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1) and (3)(b); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement daily penalty, second failure"
+vat_regulatory_breach_daily_third_or_later:
+  description: "The daily VAT penalty for failing to comply with a regulatory requirement, with two or more earlier failures to comply with it in the 2 years before: £15 a day, up to 100 days (VATA 1994 s.69(1) and (3)(c)). The penalty is at least £50, so enter here only failures of 4 days or more; shorter ones are in vat_regulatory_breach_minimum. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement daily penalty, third or later failure"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a failure) of VAT regulatory failures lasting 4 days or more, two or more earlier failures in 2 years"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement daily penalty, third or later failure in force"
+  amount:
+    description: "VAT breach of regulatory requirement daily penalty, third or later failure."
+    values:
+      1994-09-01:
+        value: 15
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1) and (3)(c); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement daily penalty, third or later failure"
+vat_regulatory_breach_minimum:
+  description: "The minimum VAT penalty for failing to comply with a regulatory requirement: £50, where the daily rate times the days is less than that (VATA 1994 s.69(1)). That is under 10 days at £5, under 5 days at £10 and under 4 days at £15; longer failures are in the daily rows. It does not cover late VAT returns and payments, whose daily rate can be a share of the VAT due (s.69(5)) and which are not coded. For breaches under s.69(1)(c) to (f), which include VAT regulations, HMRC can assess it only after a written warning in the 2 years before (s.76(2)). A reasonable excuse removes it (s.69(8)), and the Treasury may change the sum for inflation (s.69(7)). In force from 1 September 1994 (VATA 1994 s.101(1)); the sum is unchanged since enactment."
+  metadata:
+    label: "VAT breach of regulatory requirement penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "VAT regulatory failures whose daily sum is less than £50"
+          unit: penalty
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      1900-01-01: false
+      1994-09-01: true
+    metadata:
+      unit: bool
+      label: "VAT breach of regulatory requirement penalty, minimum in force"
+  amount:
+    description: "VAT breach of regulatory requirement penalty, minimum."
+    values:
+      1994-09-01:
+        value: 50
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.69(1); s.101(1), in force 1 September 1994"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/69
+    metadata:
+      unit: currency-GBP
+      label: "VAT breach of regulatory requirement penalty, minimum"
 dst_return_late_within_3_months:
   description: "The penalty on a person who fails to file a Digital Services Tax return by the filing date, delivered within 3 months after the filing date: £100 (FA 2020 Sch 8 para 52(2)(a)). Only a reasonable excuse (para 54) removes it; HMRC may reduce it only for special circumstances (para 57). The tax-geared penalties (para 53) are not coded. The first DST accounting period begins with 1 April 2020 (FA 2020 s.61(2)(a))."
   metadata:

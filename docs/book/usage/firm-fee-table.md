@@ -240,6 +240,10 @@ from model year 2026.
 | `hmrc_penalties.ecl_information_request` | The appropriate collection authority (FCA, Gambling Commission or HMRC) | flat | input: economic Crime Levy penalties: not complying with an Economic Crime Levy information request | UK | 2022-04-01 | Economic Crime (Anti-Money Laundering) Levy Regulations 2022 (SI 2022/269) reg 20(1)(f) and Schedule, inserted by S.I. 2023/369 with effect for the financial year beginning April 2022 and later years |
 | `hmrc_penalties.information_notice_failure` | HM Revenue and Customs | flat | input: hMRC information notice failures penalised | UK | 2009-04-01 | Finance Act 2008 Schedule 36 paragraph 39(2), in force 1 April 2009 (S.I. 2009/404 art 2) |
 | `hmrc_penalties.vat_records_not_preserved` | HM Revenue and Customs | flat | input: vAT record-keeping failures penalised | UK | 1994-09-01 | Value Added Tax Act 1994 s.69(2); s.101(1), in force 1 September 1994 |
+| `hmrc_penalties.vat_regulatory_breach_daily_first` | HM Revenue and Customs | flat | input: days (up to 100 a failure) of VAT regulatory failures lasting 10 days or more, no earlier failure in 2 years | UK | 1994-09-01 | Value Added Tax Act 1994 s.69(1) and (3)(a); s.101(1), in force 1 September 1994 |
+| `hmrc_penalties.vat_regulatory_breach_daily_second` | HM Revenue and Customs | flat | input: days (up to 100 a failure) of VAT regulatory failures lasting 5 days or more, one earlier failure in 2 years | UK | 1994-09-01 | Value Added Tax Act 1994 s.69(1) and (3)(b); s.101(1), in force 1 September 1994 |
+| `hmrc_penalties.vat_regulatory_breach_daily_third_or_later` | HM Revenue and Customs | flat | input: days (up to 100 a failure) of VAT regulatory failures lasting 4 days or more, two or more earlier failures in 2 years | UK | 1994-09-01 | Value Added Tax Act 1994 s.69(1) and (3)(c); s.101(1), in force 1 September 1994 |
+| `hmrc_penalties.vat_regulatory_breach_minimum` | HM Revenue and Customs | flat | input: VAT regulatory failures whose daily sum is less than £50 | UK | 1994-09-01 | Value Added Tax Act 1994 s.69(1); s.101(1), in force 1 September 1994 |
 | `hmrc_penalties.dst_return_late_within_3_months` | HM Revenue and Customs | flat | input: late Digital Services Tax returns filed within 3 months of the filing date | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 52(2)(a); FA 2020 s.61(2)(a), first accounting periods from 1 April 2020 |
 | `hmrc_penalties.dst_return_late_later` | HM Revenue and Customs | flat | input: late Digital Services Tax returns filed more than 3 months after the filing date | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 52(2)(b); FA 2020 s.61(2)(a), first accounting periods from 1 April 2020 |
 | `hmrc_penalties.dst_return_late_third_within_3_months` | HM Revenue and Customs | flat | input: third successive late Digital Services Tax returns filed within 3 months | UK | 2020-04-01 | Finance Act 2020 Schedule 8 paragraph 52(3); FA 2020 s.61(2)(a), first accounting periods from 1 April 2020 |
@@ -3220,6 +3224,7 @@ two rows: a rate row for the cases where the share is more, and a flat row endin
 - The excise civil penalty where duty is involved, and the first Insurance Premium Tax penalties for a late return or payment and for tax unpaid under a liability notice: the greater of 5% and £250.
 - Community Infrastructure Levy late payment surcharges after 30 days, 6 months and 12 months: the greater of 5% and £200.
 - Nature restoration levy surcharges in England from 11 September 2026: nobody assumed liability (the greater of 2% of the levy and £300) and late payment (the greater of 5% of the outstanding amount and £300).
+- The VAT daily penalty for breaching a regulatory requirement: £5, £10 or £15 a day by earlier failures, up to 100 days, with a £50 minimum in its own row.
 
 **Scottish and Northern Ireland penalties and charges:**
 
@@ -3245,7 +3250,8 @@ two rows: a rate row for the cases where the share is more, and a flat row endin
 - The Landfill Tax, Aggregates Levy and plastic packaging tax administrative penalties: HMRC may reduce each to any amount, including nil.
 - Dealing in unstamped vaping products: no start date was found for Finance Act 2026 s.125.
 - Fulfilment house penalties: the Act sets only maxima, and the regulations were not identified.
-- Penalties that are the greater of a sum and a share of the tax, among them the later return penalties for these taxes where information is deliberately withheld (higher shares that depend on behaviour); and the VAT daily penalty with its £50 minimum.
+- The 12-month return penalties for these taxes where information is deliberately withheld, which are higher shares that depend on behaviour.
+- The VAT daily penalty for late returns and payments (Value Added Tax Act 1994 s.69(5)), whose daily rate can be a share of the VAT due; the penalty for other breaches is built.
 - SDLT late payment and alcohol duty under Finance Act 2009 Schedules 55 and 56: no source read shows them in force for that tax. Machine games duty is built for periods of more than 2 and less than 6 months; its penalties for shorter periods are not.
 - Interest on late Scottish devolved taxes (Bank Rate plus 2.5 points): no series in the model follows Revenue Scotland's timing. The visitor levy's interest formula was not read.
 - Northern Ireland Farm Sustainability Payment reductions, which cut a support payment, and the four-week floor on the Northern Ireland basic award, which applies employee by employee.

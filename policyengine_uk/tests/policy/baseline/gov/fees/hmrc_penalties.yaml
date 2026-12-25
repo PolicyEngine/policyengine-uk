@@ -1029,3 +1029,35 @@
     firm_fee_units__hmrc_penalties__ipt_liability_notice_late_minimum: [3]
   output:
     firm_fee__hmrc_penalties__ipt_liability_notice_late_minimum: [750]
+
+- name: hmrc_penalties.vat_regulatory_breach_daily_first, 40 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vat_regulatory_breach_daily_first: [40]
+  output:
+    firm_fee__hmrc_penalties__vat_regulatory_breach_daily_first: [200]
+
+- name: hmrc_penalties.vat_regulatory_breach_daily_second, 40 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vat_regulatory_breach_daily_second: [40]
+  output:
+    firm_fee__hmrc_penalties__vat_regulatory_breach_daily_second: [400]
+
+- name: hmrc_penalties.vat_regulatory_breach_daily_third_or_later, 40 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vat_regulatory_breach_daily_third_or_later: [40]
+  output:
+    firm_fee__hmrc_penalties__vat_regulatory_breach_daily_third_or_later: [600]
+
+- name: hmrc_penalties.vat_regulatory_breach_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__vat_regulatory_breach_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__vat_regulatory_breach_minimum: [150]
