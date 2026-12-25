@@ -368,6 +368,19 @@ def test_populations_that_their_simulation_has_replaced_are_refused():
     assert recipient.dataset[DATA_YEAR].person.person_id.tolist() == [2]
 
 
+def test_a_simulation_cannot_restore_its_own_replaced_populations():
+    recipient = pensioner(2, GDP_PER_HEAD, state_pension_reported=5_200.0)
+    saved = recipient.populations
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, state_pension_reported=5_967.0)
+    recipient.build_from_populations(donor.populations)
+    current = recipient.populations
+    with pytest.raises(ValueError, match="since replaced"):
+        recipient.build_from_populations(saved)
+    assert recipient.populations is current
+    assert recipient.dataset[DATA_YEAR].person.person_id.tolist() == [1]
+    assert value(recipient, REPORT, DATA_YEAR) == 5_967
+
+
 def test_a_branch_opened_before_reads_the_people_taken():
     donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, **{REPORT: 5_967.0})
     recipient = pensioner(2, GDP_PER_HEAD, **{REPORT: 5_200.0})

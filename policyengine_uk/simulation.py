@@ -1065,7 +1065,7 @@ class Simulation(CoreSimulation):
                 "describes the people of its own."
             )
         donor = next(iter(makers.values()), None)
-        if donor is None or donor is self:
+        if donor is None:
             return None
         current = getattr(donor, "populations", {})
         if any(
@@ -1077,6 +1077,8 @@ class Simulation(CoreSimulation):
                 "since replaced: its dataset now describes other people. Take "
                 "them before it is built again, or take its current ones."
             )
+        if donor is self:
+            return None
         if not isinstance(donor, Simulation):
             raise ValueError(
                 "Cannot take the populations of a policyengine-core simulation: "
