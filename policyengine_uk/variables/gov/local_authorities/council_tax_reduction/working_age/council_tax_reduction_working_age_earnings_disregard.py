@@ -46,8 +46,14 @@ def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit)
     esa_earnings, _ = working_age_earnings(
         person, period, parameters, statutory_pay_counts=False
     )
-    tested = where(under_esa_rules, esa_earnings / WEEKS_IN_YEAR, earnings)
-    exempt = worker & (earnings > 0) & (tested <= limit)
+    # Someone with statutory pay and no earnings from work has no exempt work to
+    # test this way, so their statutory pay still counts against the limit.
+    tested = where(
+        under_esa_rules & (esa_earnings > 0), esa_earnings / WEEKS_IN_YEAR, earnings
+    )
+    # Earnings may equal the limit ("do not exceed", reg 45(4)). Half a penny a
+    # year allows for the rounding of single-precision amounts.
+    exempt = worker & (earnings > 0) & (tested <= limit + 0.005 / WEEKS_IN_YEAR)
     # The family earnings cap limits this to the partner's actual earnings.
     worker_pay = benunit.sum(exempt * earnings)
     return min_(benunit.max(exempt * limit), worker_pay + partner_limit)

@@ -1370,3 +1370,40 @@
   output:
     council_tax_reduction_tax_deduction: 10_956
     council_tax_reduction_applicable_income: 40_054
+
+- name: Merton allows exempt work at exactly the ESA limit beside statutory pay, and not a penny above
+  # 203.50 x 52 = 10,582. A penny more fails, and leaves the ordinary 52 x 20 = 1,040.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: {age: 40, employment_income: 10_581.99, employment_income_tax_paid: 0, statutory_paternity_pay: 300, weekly_hours: 12, esa_contrib_reported: 7_586.80, esa_includes_support_component: true}
+      exact: {age: 40, employment_income: 10_582, employment_income_tax_paid: 0, statutory_paternity_pay: 300, weekly_hours: 12, esa_contrib_reported: 7_586.80, esa_includes_support_component: true}
+      above: {age: 40, employment_income: 10_582.01, employment_income_tax_paid: 0, statutory_paternity_pay: 300, weekly_hours: 12, esa_contrib_reported: 7_586.80, esa_includes_support_component: true}
+    benunits:
+      f0: {members: [below], would_claim_uc: false}
+      f1: {members: [exact], would_claim_uc: false}
+      f2: {members: [above], would_claim_uc: false}
+    households:
+      h0: {members: [below], region: LONDON, local_authority: MERTON}
+      h1: {members: [exact], region: LONDON, local_authority: MERTON}
+      h2: {members: [above], region: LONDON, local_authority: MERTON}
+  output:
+    council_tax_reduction_working_age_earnings_disregard: [10_582, 10_582, 1_040]
+
+- name: Statutory pay without earnings from work is not exempt work at any amount
+  # Nobody here has work to exempt. The 15,000 is above 10,582, so only the
+  # ordinary 52 x 20 = 1,040 comes off, as on main.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    statutory_maternity_pay: 15_000
+    weekly_hours: 12
+    esa_contrib_reported: 7_586.80
+    esa_includes_support_component: true
+    would_claim_uc: false
+    region: LONDON
+    local_authority: NEWHAM
+  output:
+    council_tax_reduction_working_age_earnings_disregard: 1_040
