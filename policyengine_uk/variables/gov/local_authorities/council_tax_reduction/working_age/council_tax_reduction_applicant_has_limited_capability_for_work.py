@@ -13,12 +13,15 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
         "Whether the working-age Council Tax Reduction applicant has, or is "
         "treated as having, limited capability for work, as Employment and "
         "Support Allowance decides it. Such an applicant gets no disability "
-        "premium in Scotland or Wales. A partner's limited capability for work "
+        "premium in Scotland, Wales, Merton, Kingston upon Thames, Newham or "
+        "Westminster. A partner's limited capability for work "
         "does not count here. In Scotland it does in law where the partner has "
         "Universal Credit or shares a joint award, and the model applies that "
         "without this input. The model reads this only for the disability "
         "premium of someone whose disability benefit stopped in hospital "
-        "(council_tax_reduction_working_age_adult_premiums). "
+        "(council_tax_reduction_working_age_adult_premiums and "
+        "council_tax_reduction_premiums). It does not take away a disability "
+        "premium that is due on other grounds. "
         "Enter it where it is known. Otherwise the model takes it from the "
         "applicant's own award of Employment and Support Allowance "
         "(has_own_esa_award). Only a person liable for the council tax can "
@@ -37,10 +40,12 @@ class council_tax_reduction_applicant_has_limited_capability_for_work(Variable):
         "https://www.legislation.gov.uk/ssi/2012/303/schedule/1/paragraph/10/2022-03-31",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/7/paragraph/10",
         "https://www.legislation.gov.uk/wsi/2013/3029/schedule/13/paragraph/1",
+        "https://www.legislation.gov.uk/uksi/2012/2885/schedule/8/paragraph/4",
+        "https://www.legislation.gov.uk/uksi/2012/2886/appendix/3/regulation/10/made",
         "https://www.legislation.gov.uk/ukpga/2007/5/section/1",
     )
 
-    def formula(benunit, period, parameters):
+    def formula(benunit, period):
         with_premium = applicants_with_hospital_premium(benunit, period)
         applicant = where(
             benunit.project(benunit.any(with_premium)),

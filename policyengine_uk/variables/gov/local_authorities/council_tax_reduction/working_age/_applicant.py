@@ -11,8 +11,16 @@ Universal Credit follows its single or joint claimants.
 """
 
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction._hospital_stay import (
+    stopped_benefit_counts,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_kingston_upon_thames_working_age,
+    is_merton_area,
+    is_merton_working_age,
+    is_newham_working_age,
     is_scotland_scheme,
+    is_westminster_working_age,
     uses_pre_2022_scottish_ctr,
 )
 
@@ -84,6 +92,92 @@ def working_age_lone_parent(benunit, period):
     )
 
 
+def hospital_premium_rules_apply(benunit, period):
+    """Whether a working-age scheme covers the family whose disability and
+    severe disability premiums go on during a hospital stay.
+
+    Scotland, Wales, Merton, Kingston upon Thames, Newham and Westminster.
+    Westminster bases its scheme on the Default Scheme (SI 2012/2886), whose
+    Sch 3 paras 10 and 11 the other three councils' schemes follow.
+    """
+    area = benunit.household("local_authority", period)
+    country = benunit.household("country", period)
+    pensioner = benunit("council_tax_reduction_pensioner", period)
+    return (
+        benunit("council_tax_reduction_devolved_working_age", period)
+        | is_merton_working_age(area, country, pensioner)
+        | is_kingston_upon_thames_working_age(area, country, pensioner)
+        | is_newham_working_age(area, country, pensioner)
+        | is_westminster_working_age(area, country, pensioner)
+    )
+
+
+def patients_with_hospital_premium(benunit, period):
+    """Whose stopped benefit the disability premium counts: first the patients
+    who bring it whichever partner applies, then those who must apply themselves.
+
+    Which benefit: every scheme lists Attendance Allowance, Disability Living
+    Allowance and Personal Independence Payment. Only Scotland and Merton list
+    Scotland's own payments (disability_benefit_stopped_by_hospital_stay says
+    which payment stopped). Scotland's scheme listed the first of them, Adult
+    Disability Payment, from 20 June 2022 (SSI 2022/161 reg 3(4)(h)). The model
+    reads 30 April, so they count there from 2023-24.
+
+    Whose stay: the applicant's or their partner's. Outside Scotland, Personal
+    Independence Payment is different: it must have stopped "as a consequence of
+    the applicant becoming a patient" (WSI 2013/3029 Sch 7 para 10(1)(a)(iv);
+    Sch 3 para 10(1)(a)(iv) of the London schemes), and only a person's own stay
+    stops it (Welfare Reform Act 2012 s.86). So the patient must be the
+    applicant.
+
+    Earlier receipt: the person "was in receipt of" the benefit, so one first
+    awarded during the stay, and never paid, doesn't count. Scotland's own
+    payments need no earlier receipt in Scotland: the applicant or partner "would
+    be in receipt of" them but for the hospital rule (SSI 2021/249 Sch 1 para
+    12(1)(a)(iiia) to (iiic)). A payment that isn't stated is taken to be one of
+    these there from 2023-24, and Personal Independence Payment before that.
+
+    SSI 2021/249 Sch 1 para 12(1)(a)(iii) to (iiic); before April 2022, SSI
+    2012/303 Sch 1 para 10(1)(a)(iii); WSI 2013/3029 Sch 7 para 10(1)(a)(iii) and
+    (iv); Sch 3 para 10(1)(a)(iii) and (iv) of the London schemes, and (iva) to
+    (ivc) of Merton's for 2026-27.
+    """
+    person = benunit.members
+    country = person.household("country", period)
+    scotland = is_scotland_scheme(country)
+    scotland_lists_its_payments = scotland & (period.start.year >= 2023)
+    lists_scottish_payments = scotland_lists_its_payments | is_merton_area(
+        person.household("local_authority", period), country
+    )
+    aa_or_dla = person("would_receive_aa_or_dla_care_but_for_hospital_stay", period)
+    pip_or_scottish = person(
+        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
+        period,
+    ) & stopped_benefit_counts(
+        person,
+        period,
+        adult_payment_counts=lists_scottish_payments,
+        pension_age_payment_counts=lists_scottish_payments,
+        scottish_adult_dla_counts=lists_scottish_payments,
+    )
+    stated = person("disability_benefit_stopped_by_hospital_stay", period)
+    benefits = stated.possible_values
+    could_be_scottish = stated != benefits.PERSONAL_INDEPENDENCE_PAYMENT
+    is_scottish = could_be_scottish & (stated != benefits.NOT_STATED)
+
+    paid_before = ~person(
+        "disability_benefit_first_awarded_during_hospital_stay", period
+    )
+    needs_no_earlier_receipt = scotland_lists_its_payments & could_be_scottish
+    aa_or_dla = aa_or_dla & paid_before
+    pip_or_scottish = pip_or_scottish & (paid_before | needs_no_earlier_receipt)
+    either_may_apply = scotland | is_scottish
+    return (
+        aa_or_dla | (pip_or_scottish & either_may_apply),
+        pip_or_scottish & ~either_may_apply,
+    )
+
+
 def _applicant_with_universal_credit_keeps_premium(
     benunit, period, parameters, patient, under_age
 ):
@@ -112,7 +206,10 @@ def _applicant_with_universal_credit_keeps_premium(
         | person("uc_limited_capability_for_WRA", period)
         | person("has_own_esa_award", period)
     )
-    partner_is_patient = patient & ~has_award
+    # A patient has limited capability for work whether or not their benefit was
+    # ever paid, but only a benefit that counts brings the premium.
+    counts, _ = patients_with_hospital_premium(benunit, period)
+    partner_is_patient = patient & counts & ~has_award
     # Since 20 June 2022 only one of the couple need be under pension age (para
     # 11(b)), and the one with the award is. The model reads 30 April.
     if period.start.year < 2023:
@@ -127,51 +224,38 @@ def _applicant_with_universal_credit_keeps_premium(
 
 def applicants_with_hospital_premium(benunit, period):
     """Which possible applicants meet the disability premium's hospital
-    condition, before their limited capability for work is looked at.
-
-    A stay that stopped the applicant's or their partner's benefit counts,
-    whichever of them applies: SSI 2021/249 Sch 1 para 12(1)(a)(iii) to (iiic);
-    before April 2022, SSI 2012/303 Sch 1 para 10(1)(a)(iii); WSI 2013/3029
-    Sch 7 para 10(1)(a)(iii). Outside Scotland, Personal Independence Payment
-    is different: it must have stopped "as a consequence of the applicant
-    becoming a patient" (WSI 2013/3029 Sch 7 para 10(1)(a)(iv)), and only a
-    person's own stay stops it (Welfare Reform Act 2012 s.86). So the patient
-    must be the applicant.
+    condition (patients_with_hospital_premium), before their limited capability
+    for work is looked at.
     """
     person = benunit.members
     # The patient must be under pension age (WSI 2013/3029 Sch 7 para 9; SSI
-    # 2021/249 Sch 1 para 11). Since 20 June 2022 Scotland asks this of only
-    # one member of a couple. Without Universal Credit the model keeps the
-    # stricter test because it cannot change an award: a couple with one member
-    # over pension age is then in the working-age scheme only with a benefit
-    # that already gives the full reduction.
+    # 2021/249 Sch 1 para 11; Sch 3 para 9 of the London schemes). Since 20
+    # June 2022 Scotland asks this of only one member of a couple. Without
+    # Universal Credit the model keeps the stricter test because it cannot
+    # change an award: a couple with one member over pension age is then in the
+    # working-age scheme only with a benefit that already gives the full
+    # reduction.
     could_be_patient = working_age_applicant_or_partner(person, period) & ~person(
         "has_attained_state_pension_credit_qualifying_age", period
     )
-    aa_or_dla = could_be_patient & person(
-        "would_receive_aa_or_dla_care_but_for_hospital_stay", period
-    )
-    pip_or_scottish = could_be_patient & person(
-        "would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay",
-        period,
-    )
-    scotland = is_scotland_scheme(person.household("country", period))
-    either_partner = benunit.any(aa_or_dla | (pip_or_scottish & scotland))
+    either_may_apply, must_apply = patients_with_hospital_premium(benunit, period)
     return possible_applicants(benunit, period) & (
-        benunit.project(either_partner) | pip_or_scottish
+        benunit.project(benunit.any(could_be_patient & either_may_apply))
+        | (could_be_patient & must_apply)
     )
 
 
-def _disability_benefit_stopped_in_hospital(benunit, period, parameters):
+def disability_benefit_stopped_in_hospital(benunit, period, parameters):
     """Whether the disability premium is due because a hospital stay stopped
-    the applicant's or partner's disability benefit, in Scotland or Wales.
+    the applicant's or partner's disability benefit.
 
     One person must meet every condition on the applicant. A couple may choose
-    who applies (SSI 2021/249 reg 22; WSI 2013/3029 Sch 13 para 1(1)), so where
-    nobody is named the premium is due if it would be with either liable partner
-    as the applicant. Students need no test here: one whose applicable amount
-    would include the premium isn't excluded (SSI 2021/249 reg 20(3)(c); WSI
-    2013/3029 Sch 11 para 3(2)(c)).
+    who applies (SSI 2021/249 reg 22; WSI 2013/3029 Sch 13 para 1(1); SI
+    2012/2885 Sch 8 para 4(1) for London), so where nobody is named the premium
+    is due if it would be with either liable partner as the applicant. Students
+    need no test here in Scotland or Wales: one whose applicable amount would
+    include the premium isn't excluded (SSI 2021/249 reg 20(3)(c); WSI 2013/3029
+    Sch 11 para 3(2)(c)).
     """
     person = benunit.members
     patient = working_age_applicant_or_partner(person, period) & (
@@ -185,8 +269,9 @@ def _disability_benefit_stopped_in_hospital(benunit, period, parameters):
         return benunit.any(patient)
     under_age = ~person("has_attained_state_pension_credit_qualifying_age", period)
     # Limited capability for work rules the premium out (SSI 2021/249 Sch 1
-    # para 12(8); WSI 2013/3029 Sch 7 para 10(8)). Welsh applicants on
-    # Universal Credit have no premiums at all.
+    # para 12(8); WSI 2013/3029 Sch 7 para 10(8); Sch 3 para 10(8) of the
+    # London schemes). Welsh and London applicants on Universal Credit have no
+    # premiums at all.
     patient_counts = where(
         benunit("council_tax_reduction_working_age_has_universal_credit", period),
         _applicant_with_universal_credit_keeps_premium(
@@ -196,7 +281,7 @@ def _disability_benefit_stopped_in_hospital(benunit, period, parameters):
     )
     return (
         patient_counts
-        & benunit("council_tax_reduction_devolved_working_age", period)
+        & hospital_premium_rules_apply(benunit, period)
         & ~benunit(
             "council_tax_reduction_applicant_has_limited_capability_for_work", period
         )
@@ -213,9 +298,9 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     (council_tax_reduction_enhanced_disability_premium) and severe disability
     premium family test (council_tax_reduction_severe_disability_premium).
     Where the household head applies alone, the conditions are the head's own
-    as a single person, as in council_tax_reduction_premiums. In Scotland and
-    Wales the disability premium also counts a benefit that stopped in
-    hospital.
+    as a single person, as in council_tax_reduction_premiums. The disability
+    premium also counts a benefit that stopped in hospital
+    (disability_benefit_stopped_in_hospital).
     """
     dwp = parameters(period).gov.dwp.disability_premia
     disability = benunit("disability_premium", period) > 0
@@ -261,7 +346,7 @@ def working_age_adult_premium_conditions(benunit, period, parameters):
     )
     return (
         where(head_applies_alone, head_disabled, disability)
-        | _disability_benefit_stopped_in_hospital(benunit, period, parameters),
+        | disability_benefit_stopped_in_hospital(benunit, period, parameters),
         where(
             head_applies_alone,
             head_has(
