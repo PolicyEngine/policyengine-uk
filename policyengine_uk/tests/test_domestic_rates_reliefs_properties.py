@@ -496,3 +496,29 @@ def test_omitted_rates_share_in_a_mixed_simulation():
     np.testing.assert_allclose(
         sim.calculate("universal_credit_rate_relief", 2025), [1200, 0, 600]
     )
+
+
+def test_rate_only_housing_benefit_excludes_uc_rate_relief():
+    """SR 2017/184 reg. 10(1)(c): only the £360 rebate comes off."""
+    inputs = on_universal_credit(2025, [dict(ages=[35, 10], earnings=14_000)])
+    parent = inputs["people"]["p0_0"]
+    parent["housing_benefit_reported"] = {2025: 360}
+    parent["housing_benefit_report_is_rate_rebate_only"] = {2025: True}
+    sim = Simulation(situation=inputs)
+    assert sim.calculate("domestic_rates_less_reliefs", 2025)[0] == 840
+    assert sim.calculate("universal_credit_rate_relief", 2025)[0] == 0
+
+
+def test_rate_rebate_only_excludes_its_own_family():
+    inputs = on_universal_credit(2025, [dict(ages=[35]), dict(ages=[40])])
+    home = inputs["households"]["h0"]
+    home["members"] = home["members"] + (inputs["households"].pop("h1")["members"])
+    for family in inputs["benunits"].values():
+        family["share_of_domestic_rates"] = {2025: 0.5}
+    person = inputs["people"]["p0_0"]
+    person["housing_benefit_reported"] = {2025: 360}
+    person["housing_benefit_report_is_rate_rebate_only"] = {2025: True}
+    sim = Simulation(situation=inputs)
+    np.testing.assert_array_equal(
+        sim.calculate("universal_credit_rate_relief", 2025), [0, 600]
+    )

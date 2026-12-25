@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.housing_benefit_rate_rebate import (
+    reported_rate_rebate,
+)
 
 
 class universal_credit_rate_relief(Variable):
@@ -38,7 +41,9 @@ class universal_credit_rate_relief(Variable):
         # Regulation 2: an award the benefit cap or deductions reduce to nil
         # still counts as entitlement.
         entitled = benunit("is_uc_entitled", period)
-        on_housing_benefit = benunit("housing_benefit", period) > 0
+        on_housing_benefit = (benunit("housing_benefit", period) > 0) | (
+            reported_rate_rebate(benunit, period) > 0
+        )
         eligible = (
             (country == country.possible_values.NORTHERN_IRELAND)
             & entitled

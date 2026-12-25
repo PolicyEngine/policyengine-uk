@@ -1,6 +1,14 @@
 from policyengine_uk.model_api import *
 
 
+def reported_rate_rebate(group, period):
+    person = group.members
+    return group.sum(
+        person("housing_benefit_report_is_rate_rebate_only", period)
+        * max_(person("housing_benefit_reported", period), 0)
+    )
+
+
 class housing_benefit_rate_rebate(Variable):
     value_type = float
     entity = Household
@@ -8,7 +16,9 @@ class housing_benefit_rate_rebate(Variable):
     definition_period = YEAR
     unit = GBP
     documentation = (
-        "Only explicitly rate-only reports reduce the Northern Ireland bill. "
+        "Setting housing_benefit_report_is_rate_rebate_only makes a positive "
+        "report reduce the Northern Ireland bill and excludes that family "
+        "from Rate Relief with Universal Credit for the year. "
         "The separate simulated Housing Benefit award covers rent."
     )
     reference = (
@@ -18,10 +28,6 @@ class housing_benefit_rate_rebate(Variable):
     )
 
     def formula(household, period, parameters):
-        person = household.members
         country = household("country", period)
-        rebate = household.sum(
-            person("housing_benefit_report_is_rate_rebate_only", period)
-            * max_(person("housing_benefit_reported", period), 0)
-        )
+        rebate = reported_rate_rebate(household, period)
         return where(country == country.possible_values.NORTHERN_IRELAND, rebate, 0)
