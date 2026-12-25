@@ -21,9 +21,10 @@ class child_maintenance_service_assessed_route(Variable):
     label = "Child Maintenance Service assessed route to a rate"
     documentation = (
         "What decides this paying parent's rate in an assessed GB 2012-scheme "
-        "case. Any value but UNREPORTED confirms that there is such a case, "
-        "with no variation and no other maintenance arrangement under "
-        "paragraph 5A. INCOME: none of the values below applies, so gross "
+        "case. Each of the four values below confirms that there is such a "
+        "case, with no variation and no other maintenance arrangement under "
+        "paragraph 5A. A stored code that is none of the five values gives no "
+        "rate. INCOME: none of the values below applies, so gross "
         "weekly income sets the nil, flat, reduced or basic rate. "
         "FLAT_RATE_BENEFIT: the paying parent receives a benefit, pension or "
         "allowance in regulation 44(1), or they or their partner receive one "

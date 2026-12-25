@@ -17,9 +17,9 @@ class child_maintenance_service_shared_care_nights(Variable):
         "nights, rounded down to a whole night. If it assumed one night a week "
         "(regulation 47), enter 52. The default -1 means unreported; an explicit "
         "zero means no shared care. A number that is not whole, is below zero or "
-        "is over 366 gives no rate after shared care. The model checks the number "
-        "as stored, to about seven significant digits, so 51.999999 counts as "
-        "52 and 366.00001 as 366. The input applies only in the supplied year."
+        "is over 366 gives no rate after shared care. The model checks the 32-bit "
+        "number it stores, and a value close enough to a whole number is stored "
+        "as that number: 51.999999 as 52 and 366.00001 as 366. The input applies only in the supplied year."
     )
     reference = (
         "https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/7",
