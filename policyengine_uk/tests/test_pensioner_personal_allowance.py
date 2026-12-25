@@ -126,3 +126,20 @@ def test_default_returns_ordinary_amount_unchanged():
         ordinary = gov.hmrc.income_tax.allowances.personal_allowance.amount
         # Both calculations keep the exact original scalar, with no age lookup.
         assert personal_allowance_amount(None, year, gov) is ordinary
+
+
+@pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+@pytest.mark.parametrize("amount, tax", [(12_800, 77.28), (13_000, 37.28)])
+@pytest.mark.parametrize("state_pension", [0, 13_036.40])
+def test_pension_tax_allowance_uses_untapered_amount(amount, tax, state_pension):
+    # At £150 above the full new State Pension the £50 withdrawal
+    # exhausts both maxima (£48 and £8). Only basic-rate tax remains.
+    adult = dict(
+        age=70,
+        state_pension=state_pension,
+        private_pension_income=13_186.40 - state_pension,
+    )
+    for parameter in (ORDINARY, PENSIONER):
+        sim = household(adult, year=2027, reform={parameter: {DATES: amount}})
+        assert sim.calculate("income_tax", 2027)[0] == pytest.approx(tax, abs=0.005)
+        assert sim.calculate("pension_tax_allowance", 2027)[0] == 0
