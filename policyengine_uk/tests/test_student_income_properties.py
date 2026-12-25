@@ -404,7 +404,7 @@ def test_a_negative_loan_or_grant_is_not_set_against_the_other():
     np.testing.assert_allclose(got, [1_280.04, 1_280.04, 1_280.04, 0], atol=0.01)
 
 
-def lone_parent(grant, periods):
+def lone_parent(grant, periods, housing=0):
     """A Scottish lone parent of 35 with a child of 5 and no other income. The
     maximum amount is 424.90 + 303.94 = 728.84 a month in 2026-27."""
     return Simulation(
@@ -423,7 +423,7 @@ def lone_parent(grant, periods):
                     "members": ["parent", "child"],
                     "would_claim_uc": {2026: True},
                     "claims_all_entitled_benefits": {2026: True},
-                    "uc_housing_costs_element": {2026: 0},
+                    "uc_housing_costs_element": {2026: housing},
                     "uc_deduction_rate": {2026: 0},
                 }
             },
@@ -525,3 +525,23 @@ def test_child_grant_preserves_parents_pensioner_scheme(grant):
     assert sim.calculate("universal_credit", 2026)[0] == 1_200
     assert sim.calculate("council_tax_reduction_pensioner", 2026)[0]
     assert sim.calculate("council_tax_reduction", 2026).sum() == 1_800
+
+
+@pytest.mark.parametrize(
+    "grant, income, award, child_payment",
+    [
+        (16_384.61, 15_064.56, 0.12, 1_466.40),
+        (16_384.62, 15_064.68, 0, 0),
+        (16_384.63, 15_064.68, 0, 0),
+    ],
+)
+def test_half_penny_ends_scottish_award(grant, income, award, child_payment):
+    # 728.84 + 526.55 = 1,255.39. At the tie, 1,255.385 rounds up.
+    sim = lone_parent(grant, 12, housing=6_318.60)
+    assert sim.calculate("uc_student_income", 2026)[0] == pytest.approx(
+        income, abs=0.002
+    )
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(award, abs=0.002)
+    assert sim.calculate("scottish_child_payment", 2026).sum() == pytest.approx(
+        child_payment, abs=0.002
+    )
