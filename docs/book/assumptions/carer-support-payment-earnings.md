@@ -94,8 +94,15 @@ The existing caring-hours, reported-receipt and take-up conditions remain.
 A [minimum age of 16](benefit-minimum-ages.md) also applies. The model takes the
 cared-for person to get a qualifying benefit unless
 `cares_for_severely_disabled_person` is false; a reported award still counts.
-Education and the full
-claim-status rules are separate gaps. Earnings above the limit remove
+The full claim-status rules remain a gap.
+[Regulation 13](https://www.legislation.gov.uk/ssi/2023/302/regulation/13) bars
+people under 20 in full-time education that is not advanced, or in approved
+training. The model applies the bar where
+`is_barred_from_carer_support_payment_by_education` is supplied; it does not work
+out from other inputs whether a course or an exception counts.
+`ema_course_learning_hours` holds the hours that count for the Education
+Maintenance Allowance, not the ones that regulation 13 counts. Earnings above
+the limit remove
 underlying CSP entitlement before the overlapping-benefit calculation. This
 differs from an overlapping benefit reducing an otherwise entitled person's
 payment to zero. The Scottish Carer Supplement is paid only when CSP is
@@ -185,13 +192,25 @@ overlapping benefit equals the award, as nil, and pays a penny.
 The election compares awards before overlapping benefits, so it doesn't always
 maximise what the couple receive: it can choose a partner whose overlapping
 benefits reduce CA or CSP to zero, where choosing the other partner would pay
-something.
+something. If education transfers that award to a partner without an
+overlapping benefit, both CSP paid and Scottish Carer Supplement can rise.
+For example, in 2026-27, £4,500 of contributory ESA wipes out the first
+partner's £4,495.40 CSP. The other partner gets £4,495.40 plus £608.40
+supplement after transfer. The couple's pre-overlap amount stays the same.
 
 The existing same-person default remains: two qualifying reported awards, or
 awards that caring hours and take-up cannot explain, indicate different care
 targets. Directly supplied payment, pre-overlap or entitlement inputs remain
 authoritative. The default reads candidate amounts and supplied inputs before
 the couple restriction, so it does not depend on the final awards it limits.
+The education bar on Carer Support Payment does not change the default, because
+it does not show who is cared for. A reported award that only the bar ends still
+counts as an award here. One that earnings, age or a supplied input ends does
+not, whatever the education input says.
+Where the partners care for the same person and the bar applies to one of them,
+the couple's one award can go to the other. It does not where an input gives the
+barred partner a carer benefit: the model then picks between the partners as if
+there were no bar.
 A cached calculation is not treated as a supplied award. Where relationships
 are known, supply the same-person flag and claimant/partner flags explicitly.
 
@@ -200,8 +219,15 @@ does not identify care targets across benefit units, allocate awards to other
 members, or settle malformed units with more than two partners. The model
 still uses caring hours or reported receipt as a proxy for the cared-for
 person's qualifying conditions, unless `cares_for_severely_disabled_person` is
-false, which stops caring hours from qualifying. The statutory coordination with another
-person's UC carer element is a separate limitation: the existing UC allocation
-can choose a different person from the allowance convention. The couple fix
-does not certify that cross-programme allocation. Scottish Carer Supplement
+false, which stops caring hours from qualifying.
+
+When education transfers the same-person award, the model assumes the couple
+choose to keep the new partner's CSP entitlement before overlap. Only that
+partner can then have the UC carer element for that person. If that partner
+gets the LCWRA element, neither gets the carer element (UC Regulations 2013
+[regulation 29](https://www.legislation.gov.uk/uksi/2013/376/regulation/29)
+and [SSCBA 1992 section 70](https://www.legislation.gov.uk/ukpga/1992/4/section/70)).
+Outside these transfers the statutory coordination with another person's UC
+carer element is a separate limitation: the UC election can still select a
+different partner from the allowance election. Scottish Carer Supplement
 remains separate from the CSP component and follows CSP actually payable.
