@@ -368,3 +368,37 @@ def test_minimum_income_floor_class_1_follows_each_payday():
     )
     result = values(simulation, "uc_minimum_income_floor_national_insurance", 2025)
     np.testing.assert_allclose(result, [450.44, 772.18], atol=0.01)
+
+
+@pytest.mark.parametrize(
+    "year, threshold, main_rate, extra_rate",
+    [(2022, 11_908, 0.1273, 0.0273), (2023, 12_570, 0.115, 0.02)],
+)
+@pytest.mark.parametrize("pay", [30_000, 120_000])
+def test_director_components_only_cover_liable_paydays(
+    year, threshold, main_rate, extra_rate, pay
+):
+    # Six paydays each, on opposite sides of 6 October, then none.
+    births = [D(year - age, 10, 6) for age in (16, 66, 70)]
+    simulation = simulate(year, [(birth, director(pay)) for birth in births])
+    liable_pay = pay / 2
+    primary = main_rate * (min(liable_pay, 50_270) - threshold)
+    additional = extra_rate * max(liable_pay - 50_270, 0)
+    total = np.zeros(len(births))
+    for component, charge in (("primary", primary), ("additional", additional)):
+        name = f"ni_class_1_employee_{component}"
+        annual = values(simulation, name, year)
+        monthly = np.zeros(len(births))
+        for payday in paydays(year):
+            amount = values(simulation, name, f"{year}-{payday.month:02}")
+            expected = [
+                charge / 6 if 16 <= age_on(birth, payday) < 66 else 0
+                for birth in births
+            ]
+            np.testing.assert_allclose(amount, expected, rtol=1e-6)
+            monthly += amount
+        np.testing.assert_allclose(monthly, annual, rtol=1e-6)
+        total += annual
+    np.testing.assert_allclose(
+        total, values(simulation, "ni_class_1_employee", year), rtol=1e-6
+    )

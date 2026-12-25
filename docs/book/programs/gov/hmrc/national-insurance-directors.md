@@ -79,7 +79,8 @@ output:
 ```
 
 The primary and additional component variables allocate their respective
-annual liabilities equally over twelve model months. Adding the months
+annual liabilities equally over liable paydays in both special-rate years.
+Each component is zero in every other month. Adding the months
 recovers the annual liability. These allocations are **not** statutory
 interim payroll deductions, observed monthly cash, cumulative year-to-date
 charges or a model of bonus timing. The annual earnings interface does not

@@ -14,7 +14,7 @@ class ni_class_1_employee_additional(Variable):
         "and applies that day's additional rate above the monthly equivalent "
         "of the upper earnings limit. For full-year category A directors in "
         "2022–23 and 2023–24 it allocates the annual contribution evenly "
-        "across months."
+        "across liable paydays."
     )
     entity = Person
     definition_period = MONTH
@@ -52,6 +52,10 @@ class ni_class_1_employee_additional(Variable):
         )
         return where(
             person("is_full_year_category_a_director", period.this_year),
-            annual_additional / paydays,
+            where(
+                person("ni_class_1_primary_liable", period),
+                annual_additional / paydays,
+                0,
+            ),
             ordinary,
         )

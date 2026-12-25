@@ -41,7 +41,7 @@ class ni_class_1_employee_primary(Variable):
         if directors is None:
             return ordinary
 
-        # These are annual earnings-period amounts, allocated evenly to model months.
+        # These are annual earnings-period amounts, allocated to liable paydays.
         scale = directors.employee_scale
         # ni_class_1_employee charges only the liable paydays, so spread the
         # charge on their earnings over them.
@@ -56,6 +56,8 @@ class ni_class_1_employee_primary(Variable):
         )
         return where(
             person("is_full_year_category_a_director", period.this_year),
-            annual_primary / paydays,
+            where(
+                person("ni_class_1_primary_liable", period), annual_primary / paydays, 0
+            ),
             ordinary,
         )
