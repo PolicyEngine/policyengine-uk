@@ -39,7 +39,10 @@ from April to March. It uses the [monthly thresholds](https://www.legislation.go
 and rates in force on that payday, including the July and November 2022
 changes and the January 2024 rate cut. The [rounding rule](https://www.legislation.gov.uk/uksi/2001/1004/regulation/12)
 drops exact halfpennies when rounding to the nearest penny. Full-year
-category A directors in 2022–23 use annual bands, each rounded once.
+category A directors in 2022–23 round the combined annual contribution once.
+If a reform changes the employee scale's main rate or either threshold, or
+replaces the Class 1 calculation, the test deducts modelled employee NI.
+The same applies to an override of NI income or liability status.
 Before 2015–16 and from 2027–28 onwards the model uses employee NI as
 calculated for the year because the monthly amounts are unverified. These
 earnings tests do not change the NI charged.
