@@ -654,6 +654,8 @@
     employment_income: 42_385
     personal_pension_contributions: 20_000
     employer_pension_contributions: 40_000
+    # All paid from 9 July 2015: FA 2004 s. 228C splits the year there.
+    pension_input_share_before_9_july_2015: 0
   output:
     # £42,385 - £10,600 = £31,785, exactly the limit. No extension.
     # £20,000 x 40% = £8,000. Add (£31,785 - £20,000) x 20%.
@@ -671,6 +673,8 @@
     savings_interest_income: 15_000
     personal_pension_contributions: 20_000
     employer_pension_contributions: 40_000
+    # All paid from 9 July 2015: FA 2004 s. 228C splits the year there.
+    pension_input_share_before_9_july_2015: 0
   output:
     # £55,000 - £10,600 = £44,400. Higher-rate interest extends
     # the limit to £51,785. £7,385 x 20% + £12,615 x 40% = £6,523.
