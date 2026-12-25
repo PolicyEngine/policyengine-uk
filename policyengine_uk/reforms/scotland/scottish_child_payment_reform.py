@@ -7,11 +7,13 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
     """
     Reform that implements SCP baby bonus for children under 1.
 
-    Policy: Children under 1 receive a total of £40/week (the policy parameter).
-    The "bonus" is implicitly the difference between this total and the base rate.
+    Policy: Children under 1 receive a total weekly amount, the under_one
+    parameter: £40 in 2027-28. The "bonus" is implicitly the difference between
+    this total and the base rate. In a year with no under_one amount (before
+    2027-28, unless a reform sets one), they keep the base rate.
 
     Source: Scottish Budget 2026-27
-    https://www.gov.scot/publications/scottish-budget-2026-2027/pages/6/
+    https://www.gov.scot/publications/scottish-budget-2026-2027/pages/7/
     "This will bring the total Scottish Child Payment amount to £40 a week
     for children under 1."
     """
@@ -21,7 +23,9 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
         documentation = (
             "Scottish Child Payment amount for this child. "
             "Paid to eligible children in families receiving qualifying benefits. "
-            "When baby bonus reform is active, children under 1 receive £40/week total."
+            "While the baby bonus reform is in effect, a child under 1 receives "
+            "the reform's total weekly amount for the year instead, or the "
+            "ordinary amount in a year when the reform has none."
         )
         entity = Person
         definition_period = YEAR
@@ -50,10 +54,11 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
                 p.amount > 0
             ) + later.weeks * (later.amount > 0)
 
-            # For under-1s when reform in effect: use under_one total
-            # Otherwise: use base rate
+            # For under-1s when reform in effect: use under_one total. It is
+            # zero until the first amount announced, for 2027-28, and a child
+            # is then paid the base rate, as everyone else is.
             annual_amount = where(
-                (age < 1) & in_effect,
+                (age < 1) & in_effect & (under_one > 0),
                 under_one * weeks_payable,
                 base_annual,
             )
@@ -93,3 +98,28 @@ def create_scottish_child_payment_reform(parameters, period, bypass: bool = Fals
 
 
 scottish_child_payment_reform = create_scottish_child_payment_baby_bonus_reform()
+
+
+def create_period_aware_scottish_child_payment_reform(parameters, period):
+    from policyengine_uk.reforms.reforms import (
+        parameter_ever_true,
+        apply_period_aware_reform,
+    )
+
+    path = "gov.contrib.scotland.scottish_child_payment.in_effect"
+    if not parameter_ever_true(parameters, path):
+        return None
+
+    def active(root, year):
+        return root(year).gov.contrib.scotland.scottish_child_payment.in_effect
+
+    class reform(Reform):
+        def apply(self):
+            apply_period_aware_reform(
+                self,
+                create_scottish_child_payment_baby_bonus_reform(),
+                ("scottish_child_payment",),
+                active,
+            )
+
+    return reform

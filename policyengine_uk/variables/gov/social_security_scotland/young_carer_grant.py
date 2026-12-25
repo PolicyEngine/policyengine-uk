@@ -1,0 +1,48 @@
+from policyengine_uk.model_api import *
+
+
+class young_carer_grant(Variable):
+    label = "Young Carer Grant"
+    documentation = (
+        "One payment a year to each young carer in Scotland. The model takes "
+        "the age at the middle of the year as the age when applying, which "
+        "gives one grant at each age and so never more than the regulations' "
+        "total. It takes care_hours as the average over the 13-week "
+        "qualifying period and assumes that everyone entitled applies. It "
+        "doesn't check whether someone else has had the grant for the same "
+        "cared-for person in the past year."
+    )
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/ssi/2019/324/regulation/4",
+        "https://www.legislation.gov.uk/ssi/2019/324/regulation/5",
+        "https://www.legislation.gov.uk/ssi/2019/324/regulation/6",
+        "https://www.legislation.gov.uk/ssi/2019/324/regulation/7",
+        "https://www.legislation.gov.uk/ssi/2019/324/regulation/12",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.social_security_scotland.young_carer_grant
+        if p.amount == 0:
+            return 0
+        country = person.household("country", period)
+        age = person("age", period)
+        # Regulation 6: each cared-for person gets a disability benefit that
+        # would qualify their carer for Carer's Allowance or carer's assistance.
+        cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
+            "cares_for_severely_disabled_person", period
+        )
+        # Regulation 7(1): not while getting either benefit for that care. 7(2):
+        # nor after claiming it, unless found ineligible, so an award that an
+        # overlapping benefit takes to nothing rules out the grant too.
+        has_carer_benefit = person("is_entitled_to_carer_benefit", period)
+        return (
+            (country == country.possible_values.SCOTLAND)
+            & (age >= p.minimum_age)
+            & (age < p.maximum_age)
+            & cares
+            & ~has_carer_benefit
+        ) * p.amount

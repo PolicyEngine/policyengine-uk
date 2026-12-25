@@ -1,0 +1,9 @@
+description: Social Security Scotland pays the Young Carer Grant to carers who are at least this age.
+values:
+  2019-04-06: 16
+metadata:
+  unit: year
+  label: Young Carer Grant minimum age
+  reference:
+    - title: "The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 4(1)"
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/4
