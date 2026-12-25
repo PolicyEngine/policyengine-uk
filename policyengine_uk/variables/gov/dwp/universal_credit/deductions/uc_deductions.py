@@ -36,10 +36,11 @@ class uc_deductions(Variable):
         # the cap reduces the award first and deductions leave a penny of
         # what is left. Where a protected minimum floor binds, deductions are met
         # first, up to the floor allowance, and the cap reduction absorbs the
-        # rest. The floor then also binds on the above-cap excess that
-        # current law exempts from the deductions cap (last resort and child
-        # maintenance deductions); JRF's briefing does not say whether their
-        # floor exempts those categories, so that is a modeling choice.
+        # rest. The floor then also binds on the above-cap excess, which stands
+        # for last resort deductions for rent, service charge and fuel
+        # arrears and sits outside the deductions cap. JRF's briefing does not say
+        # whether their floor exempts such deductions, so that is a modeling
+        # choice.
         deductions, _ = allocate_uc_reductions(
             benunit("universal_credit_pre_benefit_cap", period),
             benunit("uc_benefit_cap_reduction", period),
