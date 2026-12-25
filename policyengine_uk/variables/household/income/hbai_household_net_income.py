@@ -72,6 +72,7 @@ HBAI_HOUSEHOLD_NET_INCOME_ADDS = [
     "healthy_start_vouchers_in_income",
     "best_start_grant",
     "best_start_foods",
+    "young_carer_grant",
     "scottish_child_payment",
     "carer_support_payment",
     "scottish_carer_supplement",

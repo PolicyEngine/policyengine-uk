@@ -35,10 +35,10 @@ class young_carer_grant(Variable):
         cares = (person("care_hours", period) >= p.minimum_weekly_hours) & person(
             "cares_for_severely_disabled_person", period
         )
-        # Regulation 7(1): not while getting either benefit for that care.
-        has_carer_benefit = (
-            add(person, period, ["carers_allowance", "carer_support_payment"]) > 0
-        )
+        # Regulation 7(1): not while getting either benefit for that care. 7(2):
+        # nor after claiming it, unless found ineligible, so an award that an
+        # overlapping benefit takes to nothing rules out the grant too.
+        has_carer_benefit = person("is_entitled_to_carer_benefit", period)
         return (
             (country == country.possible_values.SCOTLAND)
             & (age >= p.minimum_age)

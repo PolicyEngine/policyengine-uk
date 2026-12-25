@@ -83,6 +83,17 @@ def test_not_with_a_carer_benefit(year):
     np.testing.assert_allclose(result, [0, AMOUNT[year], AMOUNT[year]], atol=0.01)
 
 
+@pytest.mark.parametrize("year", [2023, 2026])
+def test_not_with_a_carer_benefit_that_another_benefit_overlaps(year):
+    # Regulation 7(2). Maternity Allowance above the carer benefit takes that
+    # benefit to £0, but the carer has claimed it and is entitled to it.
+    people = [
+        carer(18, 35, maternity_allowance=9_000, would_claim_carers_allowance=claims)
+        for claims in (True, False)
+    ]
+    np.testing.assert_allclose(grants(year, people), [0, AMOUNT[year]], atol=0.01)
+
+
 def test_the_cared_for_person_needs_a_disability_benefit():
     people = [
         carer(cares_for_severely_disabled_person=True),
@@ -111,7 +122,13 @@ def test_the_household_gains_exactly_the_grant(year):
         for qualifies in (True, False)
     ]
     simulation = simulate(year, families)
-    for total in ("household_net_income", "household_benefits", "gov_spending"):
+    for total in (
+        "household_net_income",
+        "household_benefits",
+        "gov_spending",
+        "hbai_benefits",
+        "hbai_household_net_income",
+    ):
         with_grant, without = simulation.calculate(total, year)
         assert with_grant - without == pytest.approx(AMOUNT[year], abs=0.02), total
 
