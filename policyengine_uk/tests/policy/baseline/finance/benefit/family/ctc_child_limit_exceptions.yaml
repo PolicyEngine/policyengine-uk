@@ -1,5 +1,6 @@
 # Child Tax Credit Regulations 2002 regs 7(2A) and 9 to 14, as in force on 6
-# April 2025. In 2024-25 the individual element is 3,455 a child (reg 7(4)).
+# April 2025. In 2024-25 the individual element is 3,455 a child (reg 7(4)),
+# which is 9.47 a day or 3,456.55 for the year (SI 2002/2008 reg 8(3)).
 # Every child here is born after 6 April 2017. Reg 9(1)(b) includes the
 # element for the first and second children in the reg 9(5) order; reg
 # 9(1)(a) includes it for a third or later child if any of regs 10 to 14
@@ -39,8 +40,8 @@
   output:
     ctc_child_limit_position: [-1, 1, 2, 3, 4]
     is_CTC_child_element_included: [false, true, true, false, false]
-    # 2 x 3,455.
-    CTC_child_element: 6_910
+    # 2 x 3,456.55.
+    CTC_child_element: 6_913.10
 
 - name: Multiple births (reg 10) - twins second and third in the order and a younger child get three elements
   period: 2024
@@ -73,8 +74,8 @@
   output:
     ctc_child_limit_position: [-1, 1, 3, 2, 4]
     is_CTC_child_element_included: [false, true, true, true, false]
-    # 3 x 3,455.
-    CTC_child_element: 10_365
+    # 3 x 3,456.55.
+    CTC_child_element: 10_369.65
 
 - name: Adoption (reg 11) - an adopted third child gets the element
   period: 2024
@@ -100,7 +101,7 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
-    CTC_child_element: 10_365
+    CTC_child_element: 10_369.65
 
 - name: Adoption (reg 9(1)(a)(ii)) - with two adopted children, each birth child also gets the element
   period: 2024
@@ -131,10 +132,10 @@
         claims_all_entitled_benefits: true
   output:
     # For child_3 and for child_4, all but one of the other three children
-    # are adopted. 4 x 3,455 = 13,820.
+    # are adopted. 4 x 3,456.55 = 13,826.20.
     # The adopted children are first and second, so reg 9(1)(b) covers them.
     is_CTC_child_limit_exception: [false, false, false, true, true]
-    CTC_child_element: 13_820
+    CTC_child_element: 13_826.20
 
 - name: Adoption (reg 9(1)(a)(ii)) - with one adopted child among four, the third birth child gets no element
   period: 2024
@@ -164,9 +165,9 @@
         claims_all_entitled_benefits: true
   output:
     # Two of child_3's other children are not adopted. The adopted child has
-    # its own reg 11 exception. 3 x 3,455 = 10,365.
+    # its own reg 11 exception. 3 x 3,456.55 = 10,369.65.
     is_CTC_child_element_included: [false, true, true, false, true]
-    CTC_child_element: 10_365
+    CTC_child_element: 10_369.65
 
 - name: Non-parental caring arrangements (reg 12) - a third child in kinship care gets the element
   period: 2024
@@ -192,7 +193,7 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
-    CTC_child_element: 10_365
+    CTC_child_element: 10_369.65
 
 - name: Non-consensual conception (reg 13) - the third child gets the element, the fourth does not
   period: 2024
@@ -222,7 +223,7 @@
         claims_all_entitled_benefits: true
   output:
     is_CTC_child_element_included: [false, true, true, true, false]
-    CTC_child_element: 10_365
+    CTC_child_element: 10_369.65
 
 - name: Continuation of an exception (reg 14) - a step-parent's third child gets the element
   period: 2024
@@ -248,12 +249,13 @@
         would_claim_uc: false
         claims_all_entitled_benefits: true
   output:
-    CTC_child_element: 10_365
+    CTC_child_element: 10_369.65
 
 # Reg 9(1)(a)(ii) came into force on 28 November 2018 (SI 2018/1130 regs 1
 # and 3(a)). Before then a third or later child got the element only through
 # their own exception under regs 10 to 14. In 2017-18 the individual element
-# is 2,780 a child.
+# is 2,780 a child: 7.62 a day or 2,781.30, and 2,781.60 in 2019-20, which has
+# 366 days.
 
 - name: Before 28 November 2018 - with two adopted children, a third birth child gets no element
   period: 2017
@@ -282,8 +284,8 @@
   output:
     is_CTC_child_limit_exception: [false, false, false, false]
     is_CTC_child_element_included: [false, true, true, false]
-    # 2 x 2,780.
-    CTC_child_element: 5_560
+    # 2 x 2,781.30.
+    CTC_child_element: 5_562.60
 
 - name: From 2019-20 - with two adopted children, the third birth child gets the element (reg 9(1)(a)(ii))
   period: 2019
@@ -312,8 +314,8 @@
   output:
     is_CTC_child_limit_exception: [false, false, false, true]
     is_CTC_child_element_included: [false, true, true, true]
-    # 3 x 2,780.
-    CTC_child_element: 8_340
+    # 3 x 2,781.60.
+    CTC_child_element: 8_344.80
 
 # Reg 9(6): children with the same date are ordered so that the element is
 # included for as many as possible, whatever the exception and whatever the
@@ -344,8 +346,8 @@
         claims_all_entitled_benefits: true
   output:
     ctc_child_limit_position: [-1, 1, 3, 2]
-    # 3 x 3,455.
-    CTC_child_element: 10_365
+    # 3 x 3,456.55.
+    CTC_child_element: 10_369.65
 
 - name: Same-day children from different pregnancies, the one with the non-consensual conception exception listed second
   period: 2024
@@ -372,4 +374,4 @@
         claims_all_entitled_benefits: true
   output:
     ctc_child_limit_position: [-1, 1, 2, 3]
-    CTC_child_element: 10_365
+    CTC_child_element: 10_369.65
