@@ -222,11 +222,21 @@ def test_kingston_incapacitated_partner(expenses, weekly):
             1000,
             dict(
                 uc_limited_capability_for_work=False,
+                esa_includes_support_component=False,
                 uc_limited_capability_for_WRA=False,
             ),
             95.55,
         ),
-        (40, 1000, {}, 95.55),
+        (40, 1000, {}, 95.55 + 50.35 + 22),
+        (
+            40,
+            1000,
+            dict(
+                uc_limited_capability_for_work=False,
+                uc_limited_capability_for_WRA=False,
+            ),
+            95.55 + 50.35 + 22,
+        ),
         (
             42,
             0,
@@ -281,7 +291,9 @@ def test_merton_decision(age, esa, inputs, weekly):
             "council_tax_reduction_applicable_amount",
             "simulated_council_tax_reduction_benunit",
         )
-    ] == pytest.approx([52 * weekly, 1500 - 0.2 * (income - 52 * weekly)], abs=0.01)
+    ] == pytest.approx(
+        [52 * weekly, 1500 - 0.2 * max(0, income - 52 * weekly)], abs=0.01
+    )
 
 
 @pytest.mark.parametrize("applicant", [True, False])
@@ -315,7 +327,7 @@ def test_lcw_disability_premium(applicant):
             ),
             0,
         ),
-        (dict(esa_contrib=4000, is_disabled_for_benefits=True), 0),
+        (dict(esa_contrib=4000, is_disabled_for_benefits=True), 50.35),
         (dict(has_converted_esa_award=True), 37.95),
         (
             dict(has_converted_esa_award=True, esa_includes_support_component=True),
@@ -330,13 +342,12 @@ def test_decision_evidence(inputs, weekly):
     ] == pytest.approx(52 * weekly, abs=0.01)
 
 
-def test_kingston_couple_with_support():
+@pytest.mark.parametrize("inputs", [{}, dict(esa_includes_support_component=True)])
+def test_kingston_couple_with_support(inputs):
     sim = family(
         "KINGSTON_UPON_THAMES",
         {
-            "applicant": dict(
-                age=40, esa_contrib=4000, esa_includes_support_component=True
-            ),
+            "applicant": dict(age=40, esa_contrib=4000, **inputs),
             "worker": dict(age=40, employment_income=12000, weekly_hours=20),
         },
     )
@@ -345,3 +356,25 @@ def test_kingston_couple_with_support():
     assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
         0
     ] == pytest.approx(1500 - 0.2 * (income - amount), abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "area,maximum,taper", [("MERTON", 1500, 0.2), ("NEWHAM", 1500 * 0.70, 0.25)]
+)
+def test_worker_with_current_esa(area, maximum, taper):
+    sim = family(
+        area,
+        {
+            "adult": dict(
+                age=40, employment_income=5200, weekly_hours=16, esa_contrib=4000
+            )
+        },
+    )
+    income = 9200 - 52 * (20 + 17.10)
+    amount = 52 * (95.55 + 50.35 + 22)
+    assert sim.calculate("council_tax_reduction_working_age_earnings_disregard", 2026)[
+        0
+    ] == pytest.approx(52 * 37.10, abs=0.01)
+    assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
+        0
+    ] == pytest.approx(maximum - taper * max(0, income - amount), abs=0.01)

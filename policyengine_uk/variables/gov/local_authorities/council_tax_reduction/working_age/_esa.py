@@ -9,9 +9,9 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.worki
 def esa_decisions(person, period):
     """A supplied decision stands for assessment completed or an exception.
 
-    Neither the default support assumption nor disability-based UC defaults
-    establish a decision. A current award explicitly including support is
-    evidence unless superseded by a work-only decision.
+    Use the modelled support group only for current awards, unless a
+    work-only decision was supplied. Disability-based UC defaults do not
+    establish a decision.
     """
 
     def supplied(name):
@@ -24,7 +24,9 @@ def esa_decisions(person, period):
     support = supplied("uc_limited_capability_for_WRA")
     converted = person("has_converted_esa_award", period)
     current = (person("esa_contrib", period) > 0) | converted
-    support = support | (current & supplied("esa_includes_support_component") & ~work)
+    support = support | (
+        current & person("esa_includes_support_component", period) & ~work
+    )
     return work | support | converted, support
 
 

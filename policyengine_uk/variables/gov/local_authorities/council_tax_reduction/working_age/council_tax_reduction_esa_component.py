@@ -22,7 +22,9 @@ class council_tax_reduction_esa_component(Variable):
         "Thames. Both partners may meet the conditions for the earnings "
         "disregard, but only the applicant's component counts if both qualify. "
         "Supply a capability decision after assessment or an exception, a "
-        "current support component or a converted award. Credits alone do "
+        "current support component or a converted award. For current awards, "
+        "the model assumes support unless overridden by an explicit group "
+        "or a work-only decision. Credits alone do "
         "not establish a decision."
     )
 
