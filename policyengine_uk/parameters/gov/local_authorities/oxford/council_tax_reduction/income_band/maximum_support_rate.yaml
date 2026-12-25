@@ -1,25 +1,37 @@
 description: Maximum Council Tax Reduction rate by weekly income band under the Oxford working-age scheme.
+# Years before 2025-26 take the 2025-26 values, which backdate_parameters
+# carries back. No Oxford scheme supports that. The council set much lower
+# bands in the earlier years we found: 100% up to £184 a week in 2024-25, £167
+# in 2023-24, £152 in 2022-23 and £142.99 in 2021-22. In those years it also
+# ignored part of earnings, and in 2024-25 it used another income rule for
+# applicants with Universal Credit. The model holds neither, so it does not
+# hold those bands on their own, and Oxford results before 2025 do not follow
+# the council's scheme.
 brackets:
   - threshold:
-      2026-04-01: 0
+      2025-04-01: 0
     amount:
-      2026-04-01: 1
+      2025-04-01: 1
   - threshold:
+      2025-04-01: 500.01
       2026-04-01: 480.01
     amount:
-      2026-04-01: 0.75
+      2025-04-01: 0.75
   - threshold:
+      2025-04-01: 575.01
       2026-04-01: 530.01
     amount:
-      2026-04-01: 0.5
+      2025-04-01: 0.5
   - threshold:
+      2025-04-01: 650.01
       2026-04-01: 580.01
     amount:
-      2026-04-01: 0.25
+      2025-04-01: 0.25
   - threshold:
+      2025-04-01: 700.01
       2026-04-01: 660.01
     amount:
-      2026-04-01: 0
+      2025-04-01: 0
 metadata:
   amount_unit: /1
   period: week
@@ -27,5 +39,15 @@ metadata:
   type: single_amount
   label: Oxford Council Tax Reduction weekly income-band maximum support rate
   reference:
+    - title: Oxford City Council Council Tax Reduction Scheme 2025 to 2026, Part 1 para. 9 (income bands)
+      href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2025-26
     - title: Oxford City Council Council Tax Reduction Scheme 2026 to 2027
       href: https://www.oxford.gov.uk/council-tax-reduction/council-tax-reduction-scheme-2026-27
+    - title: Oxford City Council Council Tax Reduction Scheme 2024-2025, Part 1 para. 9 (lower bands, which the model does not hold) (archived copy)
+      href: https://web.archive.org/web/20250709161634/https://www.oxford.gov.uk/downloads/file/2330/council-tax-reduction-scheme-april-2024
+    - title: Oxford City Council, Council Tax Reduction Scheme page for 2021-22 (archived copy)
+      href: https://web.archive.org/web/20211127052706/https://www.oxford.gov.uk/info/20026/housing_benefit_and_council_tax_reduction/438/council_tax_reduction_scheme
+    - title: Oxford City Council, Council Tax Reduction Scheme page for 2022-23 (archived copy)
+      href: https://web.archive.org/web/20220704024426/https://www.oxford.gov.uk/info/20026/housing_benefit_and_council_tax_reduction/438/council_tax_reduction_scheme
+    - title: Oxford City Council, Council Tax Reduction Scheme page for 2023-24 (archived copy)
+      href: https://web.archive.org/web/20231209045821/https://www.oxford.gov.uk/info/20026/housing_benefit_and_council_tax_reduction/438/council_tax_reduction_scheme
