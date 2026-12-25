@@ -6,7 +6,9 @@ def uc_work_allowance_by_assessment_period(benunit, period, parameters):
     """The monthly work allowance in each of the year's assessment periods."""
     p = parameters(period).gov.dwp.universal_credit.means_test.work_allowance
     with_housing, without_housing = [
-        assessment_period_values(benunit, period, p[name], f"work_allowance.{name}")
+        assessment_period_values(
+            benunit, period, p[name], f"means_test.work_allowance.{name}"
+        )
         for name in ("with_housing", "without_housing")
     ]
     housing = benunit("uc_housing_costs_element", period) > 0

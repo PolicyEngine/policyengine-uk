@@ -13,7 +13,9 @@ def uc_taper_rate(benunit, period, parameters):
     with the year's earnings spread evenly.
     """
     annual = parameters(period).gov.dwp.universal_credit.means_test.reduction_rate
-    rates = assessment_period_values(benunit, period, annual, "reduction_rate")
+    rates = assessment_period_values(
+        benunit, period, annual, "means_test.reduction_rate"
+    )
     if len(set(rates)) == 1:
         return rates[0]
     excesses = uc_earned_income_by_assessment_period(benunit, period, parameters)

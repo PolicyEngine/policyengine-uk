@@ -1,11 +1,10 @@
 """Universal Credit amounts that changed part way through a year.
 
-A parameter holds one value for each year, taken on 30 April. The taper and
-the work allowances also changed on 24 November 2021. This reads each of the
-year's twelve assessment periods from the dates the values were set for.
+A parameter holds one value for each year, taken on 30 April. Some changed on
+another day, such as the taper and the work allowances on 24 November 2021.
+This reads each of the year's twelve assessment periods from the dates the
+values were set for.
 """
-
-MEANS_TEST = "gov.dwp.universal_credit.means_test"
 
 
 def assessment_period_values(benunit, period, annual, path):
@@ -21,7 +20,7 @@ def assessment_period_values(benunit, period, annual, path):
 
     system = benunit.simulation.tax_benefit_system
     timelines = getattr(system, "_projected_timelines", None) or projected_timelines()
-    dated = timelines[f"{MEANS_TEST}.{path}"]
+    dated = timelines[f"gov.dwp.universal_credit.{path}"]
 
     def on(day):
         return next(entry.value for entry in dated if entry.instant_str <= day)
