@@ -160,7 +160,7 @@ def on_counted_income(
     adjusted = _assess_tax(benunit, period, inputs, output)
     # A branch rebuilds supplied tax bases for the whole array. Keep the
     # original assessment in every unaffected household, including overrides.
-    changed = person.household.any(
+    changed = person.benunit.any(
         np.logical_or.reduce([(amount > 0) & members for amount in excluded.values()])
     )
     if changed.all():
@@ -217,7 +217,11 @@ def _assess_tax(benunit, period, inputs, output):
                 person.simulation, period, inputs, baseline, recalculate=recalculate
             )
             inputs.update(
-                {name: reduced[name] + delta for name, delta in differences.items()}
+                {
+                    # Never carry a supplied shortfall below nil.
+                    name: max_(reduced[name] + delta, min_(0, min_(reduced[name], supplied[name])))
+                    for name, delta in differences.items()
+                }
             )
 
     def assess(people, period):
