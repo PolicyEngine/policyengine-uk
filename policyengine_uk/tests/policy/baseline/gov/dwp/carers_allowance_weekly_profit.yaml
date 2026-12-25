@@ -336,3 +336,35 @@
     carers_allowance: 0
     income_tax: 0
     universal_credit: 7776.19
+
+- name: Care charges bring a trader to the last included penny
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 45
+    country: ENGLAND
+    care_hours: 40
+    self_employment_income: 8874.09
+    carers_allowance_care_charges: 1000
+  output:
+    # £7,874.09 x 7 / 365 = £151.00994...
+    carers_allowance_earnings: 7874.09
+    carers_allowance_weekly_earnings_above_limit: 0
+    carers_allowance: 4258.80
+
+- name: Care charges use half of pay before reducing profit at the limit
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: [45, 45]
+    country: [ENGLAND, ENGLAND]
+    care_hours: [40, 40]
+    employment_income: [8000, 8000]
+    self_employment_income: [4863.10, 4863.11]
+    carers_allowance_care_charges: [5000, 5000]
+  output:
+    # £4,000 comes off pay and £1,000 off profit. £4,000 / 52 plus
+    # £3,863.10 or £3,863.11 x 7 / 365 gives £151.00992... or £151.01011...
+    carers_allowance_earnings: [7863.10, 7863.11]
+    carers_allowance_weekly_earnings_above_limit: [0, 0.01]
+    carers_allowance_pre_overlap: [4258.80, 0]

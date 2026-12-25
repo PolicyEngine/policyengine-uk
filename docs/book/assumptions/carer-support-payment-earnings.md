@@ -43,6 +43,13 @@ standard code, rather than actual withholding. It does not represent all
 statutory care-charge deductions and disregards. Reusing it does not certify
 that every schedule 2 calculation is implemented.
 
+In Great Britain the model deducts qualifying care charges once, after tax,
+National Insurance and pension deductions. It uses up to half of net pay
+first, then up to half of net profit. Regulations [10(3)(b)](https://www.legislation.gov.uk/uksi/1996/2745/regulation/10)
+and [13(3)(b)](https://www.legislation.gov.uk/uksi/1996/2745/regulation/13)
+set separate caps. The input gives one total, so using pay first is a model
+assumption. The model excludes Northern Ireland from this deduction.
+
 ## How Carer's Allowance differs
 
 The Carer's Allowance earnings test and its Budget 2026 taper spread net
