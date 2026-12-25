@@ -119,3 +119,26 @@ def test_2026_alternative_supplements(allowance, support, weekly, expected):
     assert sim.calculate("carers_allowance_supplement", 2026)[0] == pytest.approx(
         expected
     )
+
+
+@pytest.mark.parametrize(
+    "age, variable",
+    [
+        (40, "council_tax_reduction_working_age_unearned_income"),
+        (70, "council_tax_reduction_applicable_income"),
+    ],
+)
+def test_scottish_ctr_disregards_supplement(age, variable):
+    # SSI 2012/319 reg 27(1)(j)(xxi) excludes the payment at pension age.
+    paid = carer(2024, age=age, carers_allowance=3500, private_pension_income=15000)
+    unpaid = carer(
+        2024,
+        age=age,
+        carers_allowance=3500,
+        private_pension_income=15000,
+        carers_allowance_supplement=0,
+    )
+    assert paid.calculate(variable, 2024)[0] == unpaid.calculate(variable, 2024)[0] > 0
+    # SSI 2021/249 Sch 4 para 24(c) disregards recent payments as capital.
+    capital = "council_tax_reduction_assessable_capital"
+    assert paid.calculate(capital, 2024)[0] == unpaid.calculate(capital, 2024)[0]
