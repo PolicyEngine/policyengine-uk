@@ -23,11 +23,15 @@ YEAR = 2026
 # The most branches of each name that building the simulation below and
 # calculating OUTPUT_VARIABLES may make. A name not listed may make none.
 #
-# Branches are made inside branches: the election is weighed again on each
-# property allowance route, and both choices are made again in each
-# calculation for a means test. A branch of some households
-# (``household_subset``) is counted twice once the simulation is built,
-# because its current-law copy gets one too.
+# Branches are made inside branches. The Marriage Allowance election is
+# weighed again on each property allowance route and in each calculation for
+# a means test. The property allowance choice is made again only in the two
+# of those calculations that keep property income: a pensioner's Council Tax
+# Reduction leaves it out.
+#
+# Both choices are also made once for Universal Credit's health element. For
+# the outputs, a branch of some households (``household_subset``) counts
+# twice, because the simulation's current-law copy gets one too.
 #
 # If this test fails, first look for a way to calculate less: share one
 # calculation between the formulas that need it, or keep the new one out of
@@ -127,8 +131,8 @@ SOCIAL_RENT = {"rent": 9_000, "tenure_type": "RENT_FROM_COUNCIL"}
 # Each household's families and its own inputs. Between them they need every
 # comparison in RECALCULATION_LIMITS.
 HOUSEHOLDS = {
-    # Rent from a lodger above the Rent a Room limit is taxed, and Council Tax
-    # Reduction takes off the tax on it as if the worker had no earnings.
+    # Rent from a lodger above the Rent a Room limit is taxed, so the Council
+    # Tax Reduction formula also works out the tax on it without earnings.
     "worker_with_lodger": {
         "families": [
             {
@@ -215,7 +219,7 @@ HOUSEHOLDS = {
         ],
         "inputs": {},
     },
-    # Wages and a trade, so tax is worked out without each and without both.
+    # Wages and a trade, so tax is worked out without wages, and without either.
     "working_pensioner_couple": {
         "families": [
             {
