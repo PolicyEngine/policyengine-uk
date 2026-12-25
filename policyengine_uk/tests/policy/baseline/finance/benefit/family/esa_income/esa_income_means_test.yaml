@@ -567,11 +567,11 @@
     # income test even though £8,872.88 exceeds the £6,420 threshold.
     tax_credits_current_year_income: 8_872.88
     tax_credits_applicable_income: 0
-    working_tax_credit: 3_970
-    child_tax_credit: 3_325
+    working_tax_credit: 3_971.20
+    child_tax_credit: 3_328.80
     # ESA reg 94(1)(b)(iii), Sch 7 para 7 and Sch 8 para 7.
-    # £12,937.60 - £1,892.88 - (£7,280 - £1,040) - £3,970 × 364 / 365.
-    esa_income: 845.60
+    # £12,937.60 - £1,892.88 - (£7,280 - £1,040) - £3,971.20 × 364 / 365.
+    esa_income: 844.40
 
 - name: The Scottish Carer Supplement stays out of ESA income
   period: 2026
