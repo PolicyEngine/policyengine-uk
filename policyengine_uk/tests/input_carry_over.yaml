@@ -108,6 +108,7 @@ carries:
     - council_tax_resident_interest
     - defined_benefit_pension_share
     - directly_held_shares
+    - disability_benefit_first_awarded_during_hospital_stay
     - disabled_students_allowance_receives_equivalent_support
     - dla_m_category
     - dla_sc_category
@@ -142,8 +143,10 @@ carries:
     - full_rate_vat_expenditure_rate
     - gender
     - gross_financial_wealth
+    - has_continuous_savings_credit_award_since_before_april_2016
     - has_council_tax_disabled_band_reduction
     - has_education_maintenance_funding
+    - has_flexibly_accessed_pension
     - has_non_resident_overnight_carer
     - has_other_council_tax_discount_disregard
     - has_transferred_to_adp
@@ -191,6 +194,7 @@ carries:
     - max_free_entitlement_hours_used
     - maximum_extended_childcare_hours_usage
     - meals_included_in_rent
+    - meets_northern_ireland_benefit_cap_payment_continuing_claimant_condition
     - mortgage_debt
     - net_financial_wealth
     - ni_epg_full_rate_applies
@@ -200,6 +204,7 @@ carries:
     - num_bedrooms
     - num_vehicles
     - other_fermented_draught_share
+    - other_fermented_sparkling_share
     - other_property_value
     - other_residential_property_secured_debt
     - other_residential_property_value
@@ -259,6 +264,7 @@ carries:
     - war_disablement_pension_assessed_rank_group
     - war_disablement_pension_certified_disablement_percent
     - wine_draught_share
+    - wine_sparkling_share
     - winter_heating_payment_esa_work_related_activity_group
     - winter_heating_payment_mortgage_interest_eligible
     - would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay
@@ -307,6 +313,7 @@ carries:
     - bus_in_london_trips
     - bus_subsidy_spending
     - capital_allowances
+    - carers_allowance_care_charges
     - carers_allowance_reported
     - cash_isa_subscriptions
     - category_d_state_pension_assessed_additional
@@ -440,6 +447,7 @@ carries:
     - student_loans
     - sublet_income
     - transport_consumption
+    - unclaimed_state_pension
     - universal_credit_reported
     - war_widows_pension_reported
     - water_and_sewerage_charges
@@ -506,6 +514,7 @@ carries:
     - main_residential_property_purchased_is_first_home
     - main_residential_property_purchased_is_in_uk
     - main_residential_property_purchased_with_mortgage
+    - residential_property_purchased_by_non_uk_resident
     - travel_grant_abroad_placement
     - travel_grant_clinical_placement
 

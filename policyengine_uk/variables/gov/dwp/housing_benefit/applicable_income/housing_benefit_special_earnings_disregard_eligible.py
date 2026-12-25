@@ -65,9 +65,13 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
 
     def formula(benunit, period, parameters):
         # Working-age para. 3(2) asks whether the applicable amount includes
-        # the disability premium or the severe disability premium.
-        working = (benunit("disability_premium", period) > 0) | (
-            benunit("severe_disability_premium", period) > 0
+        # the disability premium or the severe disability premium. The
+        # disability premium can come from a hospital stay
+        # (Sch. 3 para. 13(1)(a)(iii) to (iiid)).
+        working = (
+            (benunit("disability_premium", period) > 0)
+            | (benunit("housing_benefit_hospital_disability_premium", period) > 0)
+            | (benunit("severe_disability_premium", period) > 0)
         )
         # Housing Benefit's own severe disability premium also covers a couple
         # who qualify through a hospital stay (Sch. 3 para. 14(5)). Count it

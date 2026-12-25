@@ -7,8 +7,9 @@ class best_start_pregnancy_weeks(Variable):
         "Completed weeks of pregnancy at the time represented by the "
         "household situation. Use zero when the person is not pregnant. "
         "Survey data does not presently supply this input. "
-        "It applies only to the year it is entered for. Enter it again for "
-        "any later year it is true of."
+        "For the Pregnancy and Baby Payment, enter the weeks only in the "
+        "year of the claim, even if the pregnancy spans two tax years. "
+        "The model does not track earlier awards for the same child."
     )
     value_type = int
     entity = Person

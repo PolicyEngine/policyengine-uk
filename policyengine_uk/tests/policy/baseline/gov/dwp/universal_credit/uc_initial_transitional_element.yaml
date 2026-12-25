@@ -82,7 +82,7 @@
     uc_initial_transitional_element:
       2025-05: 0
 
-- name: Case 7, Northern Ireland falls outside the GB calculation.
+- name: Case 7, Northern Ireland has the same element (SR 2016/226 regs 53 and 56).
   period: 2025
   input:
     region: NORTHERN_IRELAND
@@ -92,7 +92,7 @@
     uc_migration_indicative_amount: 400
   output:
     uc_initial_transitional_element:
-      2025-05: 0
+      2025-05: 200
 
 - name: Case 8, the claimant must supply the first assessment date.
   period: 2025
@@ -216,11 +216,11 @@
       2025-09: 215
       2025: 215
 
-- name: Case 14, a Northern Ireland region rules out GB, and a known GB country counts with an unknown region.
+- name: Case 14, a Northern Ireland region or a known country is enough.
   # home1 supplies no country. Because the others do, Core fills it with
-  # England, and its Northern Ireland region still rules out GB. home2 is in
-  # England with its finer region unknown, which regs 52(1) and 55(1)(a) do
-  # not ask about: £600 - £400 = £200.
+  # England. The rules are the same in Northern Ireland. home2 is in England
+  # with its finer region unknown, which regs 52(1) and 55(1)(a) do not ask
+  # about: £600 - £400 = £200.
   period: 2025
   input:
     people:
@@ -246,4 +246,4 @@
         members: [adult3]
   output:
     uc_initial_transitional_element:
-      2025-07: [0, 200, 200]
+      2025-07: [200, 200, 200]
