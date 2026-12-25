@@ -69,11 +69,14 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     in full in the five English council schemes it holds and in Wales:
     Wales, Merton, Kingston upon Thames, Newham and Westminster count it
     through the Universal Credit income figure, and Oxford, from April
-    2026, as other unearned income under its Appendix 3. For working-age
-    applicants without Universal Credit in those five schemes, and for
-    Oxford's working-age applicants with Universal Credit before April 2026,
-    the model disregards up to £15 a week of spousal maintenance where the
-    family includes a child or young person. For working-age applicants in
+    2025, as other unearned income under its Appendix 3. For working-age
+    applicants without Universal Credit in Wales, Merton, Kingston upon
+    Thames, Newham and Westminster, and for Oxford's working-age applicants
+    with Universal Credit before April 2025, the model disregards up to £15 a
+    week of spousal maintenance where the family includes a child or young
+    person. For Oxford's working-age applicants without Universal Credit it
+    disregards up to £15 a week whether or not there is a child, as the
+    council's Appendix 5 does. For working-age applicants in
     other English councils, the model uses the reported reduction in place
     of a local income assessment. It caps the report at the claimant's share
     of the bill only when that share is below the full bill, another claim
@@ -81,7 +84,7 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     flags no one counted in the share as a possible excluded student.
 - `maintenance_income` counts in none of those, except on Oxford City
   Council's working-age Council Tax Reduction route for Universal Credit
-  applicants from April 2026.
+  applicants from April 2025.
 - Both count towards the Childcare Offer for Wales income limit
   ([Welsh Government, Assessing parents' income, question 9](https://www.gov.wales/sites/default/files/publications/2023-04/atisn17333doc1.pdf#page=7);
   [guidance for local authorities, para. 69](https://www.gov.wales/sites/default/files/publications/2026-04/childcare-offer-for-wales-guidance-for-local-authorities-april-2026-english_0.pdf#page=18)).
@@ -93,11 +96,16 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
   covers maintenance
   ([HB Regulations 2006 reg. 74(9)](https://www.legislation.gov.uk/uksi/2006/213/regulation/74);
   [SI 2012/2885 Sch. 1 para. 8(9)](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)).
+- `child_maintenance_service_basic_rate_weekly_component` gives the basic-rate
+  weekly amount for 2026, before shared care, from assessed facts the caller
+  supplies. It is not a CMS award and does not enter household income; see
+  [the basic-rate component](../dwp/child-maintenance-service-basic-rate.md).
 - UC earned income does not net off maintenance paid.
 - `uc_deductions` does cover child maintenance collected from a paying
-  parent's UC award, but only in aggregate: it sits in the above-cap excess
-  of `uc_deduction_rate` with last resort deductions, estimated from DWP
-  deduction data rather than from `maintenance_expenses`.
+  parent's UC award, but only in aggregate: it is part of the DWP deduction
+  data the model draws from, not taken from `maintenance_expenses`. That data
+  comes from the months under the 25% cap, when child maintenance counted
+  towards the cap.
 
 For **child** maintenance that is the right answer for UC:
 
@@ -170,6 +178,9 @@ allows reforms to the CMS rates or bands to be scored.
 ## Implementation outline
 
 ### Parameters under `gov/cms/`
+
+The £200, £800 and £3,000 limits, the basic rates and the reductions for other
+children are already under `gov/dwp/child_maintenance_service/basic_rate/`.
 
 - `income_bands/`: the £7, £100, £200, £800 and £3,000 limits.
 - `rate/flat.yaml`, `rate/default/` and `rate/basic/` (12/16/19% and

@@ -13,10 +13,11 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Alcohol, tobacco and car duty calculations cover 2024/25 to 2026/27. The alcohol
+Alcohol and car duty calculations cover 2024/25 to 2026/27, and tobacco duty
+2015/16 to 2026/27. The alcohol
 parameter history starts on 1 August 2023; the preceding alcohol regime and a
-complete 2023/24 calculation are outside this implementation. Tobacco rates
-start on 22 November 2023. The new alcohol, tobacco and car formulas return their
+complete 2023/24 calculation are outside this implementation. The alcohol and
+car formulas return their
 default zero before 2024; that is an unmodelled period, not a statutory exemption.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
 that Budget 2025 announced and moved the December 2026 step to 1 January 2027.
@@ -81,11 +82,20 @@ boundary, and the temporary wine-strength easement ending on 1 February 2025.
 Small producer relief and demand responses are excluded.
 
 The result `alcohol_duty` sums the six product-duty outputs. In 2026/27,
-100 litres of 5% beer gives £112.90 with no draught relief, or £97.25 when all of
+100 litres of 5% beer gives £113.80 with no draught relief, or £98.03 when all of
 it qualifies for draught relief.
 
 Sources: [HMRC Alcohol Duty rates](https://www.gov.uk/guidance/alcohol-duty-rates)
 and [historic rates](https://www.gov.uk/government/statistics/alcohol-bulletin/alcohol-bulletin-historic-duty-rates).
+
+The rates from 1 February 2027 are those HMRC announced at Budget 2026, up 4.55%
+with RPI. Annex A of that Budget gives them "until 1 February 2028", and the
+government's policy is that the duty keeps pace with RPI, so later rates are a
+projection: each 1 February applies that calendar year's RPI growth from the OBR
+forecast, rounded to the nearest penny. The rates announced for February 2025,
+2026 and 2027 rose by 3.7%, 3.7% and 4.55%, closer on average to the same
+calendar year's growth (4.13%, 3.59%, 4.32%) than to the year before's (3.59%,
+4.13%, 3.59%).
 
 ## Tobacco inputs
 
@@ -94,11 +104,14 @@ Supply household `cigarettes_per_week`, `cigarette_price_per_pack`, and any of
 `other_tobacco_grams_per_week`, and `heated_tobacco_grams_per_week`.
 Weekly quantities are annualised with the model's 52-week convention. Prices
 refer to twenty cigarettes. The default price uses the ONS 2024 calendar-year
-average of £15.85 and stays constant thereafter; supply the actual price when
+average of £15.85 and stays constant thereafter. Before 2023 it is the 2023 average
+of £14.25, which is above the prices of those years, so supply the actual price when
 available. The default is a data assumption, not a tax parameter.
 
 `tobacco_duty` applies the higher of specific-plus-ad-valorem duty and minimum
-duty to cigarettes, plus weight-based duty on other products. Specific and
+duty to cigarettes, plus weight-based duty on other products. The minimum began on
+20 May 2017. Tobacco for heating has a rate from 1 July 2019; the Schedule lists none
+before, so the model charges nothing on it. Specific and
 minimum cigarette parameters are stored in pounds **per cigarette**; other
 specific rates are pounds per kilogram. Vaping products duty is outside this
 implementation.
@@ -145,6 +158,9 @@ and the proposed electric-vehicle mileage charge are outside this implementation
 Sources: [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
 [Budget 2025 rate tables](https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances),
 and [zero-emission vehicle guidance](https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles).
+
+The 2027/28 rates are those announced at Budget 2026 (Annex A). The model holds
+them after that, as no later rates were announced.
 
 ## Road fuel gas inputs
 
@@ -257,7 +273,7 @@ sticks in 2024-25 (March 2026 EFO) to 12,224.6 million in 2025-26 (October
 
 | Model year | Series | Source |
 | --- | --- | --- |
-| 2024 (2024-25) | Base year: 0, index 1 | The alcohol and tobacco duties start in model year 2024 |
+| 2024 (2024-25) | Base year: 0, index 1 | The indices start in model year 2024. Quantities for an earlier year must be entered for that year |
 | 2025 | Outturn | October 2026 Tables 4.11 and 4.12 (2025-26) over March 2026 Tables 3.11 and 3.12 (2024-25) |
 | 2026 to 2031 | Forecast | October 2026 Tables 4.11 and 4.12 |
 | 2032 on | Clearances held flat: 1 / (1 + p(t)) - 1 | As `road_fuel_volume` after the OBR's forecast |

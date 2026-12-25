@@ -173,7 +173,7 @@ programs:
     variable: tobacco_duty
     budget: tax
     parameter_prefix: gov.hmrc.tobacco_duty
-    verified_start_year: 2024
+    verified_start_year: 2015
     verified_end_year: 2026
     notes: Household quantities and retail cigarette prices. Population quantities are not imputed.
 
@@ -776,12 +776,12 @@ programs:
       Credit, income-based JSA, income-related ESA or Income Support, or on
       Child Tax Credit or Working Tax Credit and none of those (in 2022-23,
       at least £26 of either credit for the year), the disability payment to
-      each person on PIP, DLA, Attendance Allowance or Armed Forces
-      Independence Payment, and the pensioner payment to each household with
-      a Winter Fuel Payment. It tests receipt over the year, not in the month
-      ending with each qualifying day, and has no variables for constant
-      attendance allowance, Adult Disability Payment, Child Disability
-      Payment or the mobility supplement.
+      each person on PIP, DLA, Attendance Allowance, Armed Forces
+      Independence Payment, Adult Disability Payment or Child Disability
+      Payment, and the pensioner payment to each household with a Winter Fuel
+      Payment. It tests receipt over the year, not in the month ending with
+      each qualifying day, and has no variables for constant attendance
+      allowance or the mobility supplement.
 
   - id: energy_bills_rebate
     name: Energy Bills Rebate
@@ -800,11 +800,11 @@ programs:
       in bands A to D in Great Britain and to Council Tax Reduction recipients
       in any band in Scotland and Wales (none in Northern Ireland, which has
       domestic rates), the £400 Energy Bills Support Scheme, and Northern
-      Ireland's £200 Alternative Fuel Payment. It has no input for the
-      disabled band reduction, so it pays band E homes that councils charged
-      at band D only when they also receive Council Tax Reduction in Scotland
-      and Wales, and never in England. It leaves out Scotland's Council Tax
-      Reduction for bands E to H, Scotland's rules for exempt dwellings,
+      Ireland's £200 Alternative Fuel Payment. It pays band E
+      homes that councils charged at band D under the disabled band reduction
+      in England when that reduction is supplied, but in Scotland and Wales
+      only when they also receive Council Tax Reduction. It leaves out
+      Scotland's Council Tax Reduction for bands E to H, Scotland's rules for exempt dwellings,
       England's discretionary fund, Great Britain's Alternative Fuel Payment
       and the alternative funding schemes.
 
@@ -826,8 +826,9 @@ programs:
       bands A to D or receiving Council Tax Reduction in any band in Wales
       (Welsh Government Household Energy Payment Scheme) and Scotland
       (Scottish Government Local government finance circular 11/2026). The
-      model has no input for disabled band reduction (Wales Condition C, and
-      Scottish homes it brings down to band D) or council tax
+      model reads a supplied disabled band reduction in England only (not
+      Wales Condition C, or Scottish homes it brings down to band D). It has
+      no input for council tax
       exemptions (England covers most exempt households, Scotland covers some
       exempt groups, and Wales excludes exempt dwellings from its main scheme,
       so the model overstates recipients slightly in bands A to D and misses
@@ -1066,6 +1067,7 @@ budget_terms:
     name: Domestic rates
     budget: tax
     kind: programme
+    budget_dropped_when: gov.contrib.abolish_domestic_rates
     notes: Northern Ireland's domestic rates. Not yet in the coverage list.
 
   - variable: isa_cash_interest_flat_rate_charge
@@ -1272,6 +1274,12 @@ budget_terms:
     kind: programme_measure
     program: cost_of_living_support
 
+  - variable: northern_ireland_energy_payment
+    name: Northern Ireland Energy Payment
+    budget: benefit
+    kind: programme
+    notes: One payment of £200 in March 2022. Not yet in the coverage list.
+
   - variable: winter_fuel_allowance
     name: Winter Fuel Payment
     budget: benefit
@@ -1463,3 +1471,4 @@ budget_order:
     - tax_credit_covid_support_payment
     - education_maintenance_allowance
     - armed_forces_independence_payment
+    - northern_ireland_energy_payment

@@ -18,8 +18,8 @@ that future analyses don't need to reinvent it.
 Every parameter is a `values:` map from effective date to value. When
 the tax-benefit system is built, `convert_to_fiscal_year_parameters`
 (`policyengine_uk/utils/parameters.py`) turns each parameter under `gov`
-into one value per model year from 2015 to 2040, where model year 2026 is
-the fiscal year 6 April 2026 to 5 April 2027:
+into one value per model year from 2015 to at least 2040, where model year
+2026 is the fiscal year 6 April 2026 to 5 April 2027:
 
 - by default, the value in force on 30 April of that year;
 - for parameters with `fiscal_year_blend: true` in their metadata (fuel
@@ -100,8 +100,10 @@ separate levy due from April 2023), back to 12% for earnings paid from
 then the cuts to 10% in January 2024 and 8% in April 2024. The rate has
 no `fiscal_year_blend`, so each model year takes the 30 April rate:
 13.25% for 2022, 12% for 2023 and 8% from 2024. The November 2022 and
-January 2024 changes do not show in annual results
-([#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807)).
+January 2024 changes to this rate do not show in annual results
+([#1807](https://github.com/PolicyEngine/policyengine-uk/issues/1807)),
+except that people marked as full-year category A directors pay HMRC's
+annual director rates for 2022-23.
 
 ### Announced abolitions
 
