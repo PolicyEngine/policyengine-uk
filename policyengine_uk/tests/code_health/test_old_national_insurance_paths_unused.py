@@ -68,9 +68,11 @@ def test_the_search_finds_an_old_path_in_each_form(old_path):
         f"rate = ni.{old_path} * 2\n"
         f"gov.hmrc.national_insurance.{old_path}: 0.1\n"
         f"value = (\n    ni.{broken_over_rows}\n)\n"
+        f"baseline_rate = baseline_{old_path}\n"
     )
 
-    assert find_old_paths(source_text) == [(1, old_path), (2, old_path), (4, old_path)]
+    rows = [1, 2, 4, 6 + old_path.count(".")]
+    assert find_old_paths(source_text) == [(row, old_path) for row in rows]
 
 
 def test_no_code_names_an_old_national_insurance_path():
