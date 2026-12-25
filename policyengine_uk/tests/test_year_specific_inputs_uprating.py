@@ -577,14 +577,20 @@ def test_a_fact_entered_for_everyone_in_a_situation_reaches_each_person():
 
 @pytest.mark.parametrize("saved", [None, "before uprating", "after uprating"])
 @pytest.mark.parametrize(
-    "report, award",
+    "report, supplied, award",
     # CPI takes 600 to 639.82 and 700 to 746.45 in two years.
-    [(600.0, 639.82), (700.0, 746.45), (0.0, 0.0)],
+    [
+        (600.0, None, 639.82),
+        (700.0, None, 746.45),
+        (0.0, None, 0.0),
+        (600.0, 0.0, 0.0),
+        (0.0, 955.5, 955.5),
+    ],
 )
 def test_a_saved_dataset_projects_reports_as_one_in_memory(
-    tmp_path, saved, report, award
+    tmp_path, saved, report, supplied, award
 ):
-    # Reports are projected from the first year, as before, so a file needs no
+    # Only missing reports project from the first year. A file needs no
     # mark. The switch is on in 2026, with no weeks, and off in 2027.
     switch, reported = "jsa_contrib_use_assessed_award", "jsa_contrib_reported"
 
@@ -601,7 +607,7 @@ def test_a_saved_dataset_projects_reports_as_one_in_memory(
                 {**JSA_FACTS, switch: False, reported: 600.0},
             ),
             _with_person_facts(_observation(2026, JSA_WEEKS), {switch: True}),
-            _with_person_facts(_observation(2027, JSA_WEEKS), {switch: False}),
+            _with_person_facts(_observation(2027, reported, supplied), {switch: False}),
         ]
     )
     dataset.reset_uprating()
@@ -702,3 +708,17 @@ def test_award_ages_and_reports_follow_person_ids(route):
     assert sim.calculate("jsa_contrib", 2026).tolist() == pytest.approx(
         [955.50, 123.0], abs=0.01
     )
+
+
+def test_supplied_report_after_a_gap_with_the_switch_still_off():
+    report = "jsa_contrib_reported"
+    years = UKMultiYearDataset(
+        datasets=[
+            _with_person_facts(_observation(2025, JSA_WEEKS, 10), JSA_FACTS),
+            _observation(2026, "jsa_contrib_use_assessed_award", False),
+            _observation(2027, report),
+            _observation(2028, report, 123.0),
+        ]
+    )
+    years.reset_uprating()
+    assert apply_uprating(years, parameters)[2028].person[report].tolist() == [123.0]

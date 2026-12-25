@@ -610,6 +610,10 @@ def _check_year_labels(
         )
 
 
+def _has_jsa_switch(dataset):
+    return any(JSA_SWITCH in year.person for year in dataset.datasets.values())
+
+
 def apply_uprating(
     dataset: UKMultiYearDataset,
     tax_benefit_system_parameters: ParameterNode = None,
@@ -640,6 +644,7 @@ def apply_uprating(
     # Weights that the first year stores grow in every later year. Where a
     # later year stores none, Core carries them forward by population.
     weights_grow = "household_weight" in dataset.datasets[first_year].household
+    preserve_jsa_reports = _has_jsa_switch(dataset)
     for year in dataset.datasets.keys():
         if year == first_year:
             continue  # Don't uprate the first year
@@ -651,6 +656,7 @@ def apply_uprating(
             tax_benefit_system_parameters,
             base_year=first_year,
             weights_grow=weights_grow,
+            preserve_jsa_reports=preserve_jsa_reports,
         )
         # Core projects from the supplied observation in one multiplication.
         # Chaining annual stock projections can lose an exact band boundary
@@ -671,6 +677,7 @@ def apply_single_year_uprating(
     parameters: ParameterNode,
     base_year: int | None = None,
     weights_grow: bool | None = None,
+    preserve_jsa_reports: bool | None = None,
 ):
     # Apply uprating to a single year dataset. base_year is the year the
     # projected data describe (apply_uprating passes the dataset's first
@@ -711,6 +718,10 @@ def apply_single_year_uprating(
             current_year.savings_income_projection,
         ]
     )
+    if preserve_jsa_reports is None:
+        preserve_jsa_reports = (
+            JSA_SWITCH in current_year.person or JSA_SWITCH in previous_year.person
+        )
     if weights_grow is None:
         weights_grow = "household_weight" in previous_year.household
     uprating = _uprating_index_map()
@@ -724,9 +735,7 @@ def apply_single_year_uprating(
                 parameters, index_name, current_year.time_period, savings_rule
             )
         for variable in variables:
-            if variable == JSA_REPORT and (
-                JSA_SWITCH in current_year.person or JSA_SWITCH in previous_year.person
-            ):
+            if variable == JSA_REPORT and preserve_jsa_reports:
                 continue
             if variable in YEAR_SPECIFIC_INPUTS:
                 continue
@@ -1328,7 +1337,7 @@ def reset_uprating(
     rest of that year's records.
     """
     kept = YEAR_SPECIFIC_INPUTS | ASSESSED_AWARD_FACTS
-    if any(JSA_SWITCH in current.person for current in dataset.datasets.values()):
+    if _has_jsa_switch(dataset):
         kept = kept | {JSA_REPORT}
     for year, current in dataset.datasets.items():
         for name, table in zip(current.table_names, current.tables):
@@ -1416,6 +1425,8 @@ def reset_growthfactor_uprating(
     growthfactor_uprated_variables.update(COUNTRY_UPRATED_INPUTS)
     growthfactor_uprated_variables.update(_unmapped_uprating_indices(uprating))
     growthfactor_uprated_variables.difference_update(DATASET_UPRATING_EXCLUSIONS)
+    if _has_jsa_switch(dataset):
+        growthfactor_uprated_variables.discard(JSA_REPORT)
 
     first_year = min(dataset.datasets.keys())
     base_year_dataset = dataset.datasets[first_year]
@@ -1448,11 +1459,6 @@ def reset_growthfactor_uprating(
             for variable in growthfactor_uprated_variables:
                 # Split BSP amounts do not reflect economic growth. In a
                 # schema transition, the base amount can include other benefits.
-                if variable == JSA_REPORT and (
-                    JSA_SWITCH in base_year_dataset.person
-                    or JSA_SWITCH in current_year_dataset.person
-                ):
-                    continue
                 if variable == "bsp_reported" and preserve_bsp:
                     continue
                 if variable in current_table.columns and variable in base_table.columns:
