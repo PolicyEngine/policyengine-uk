@@ -32,15 +32,18 @@ RULES = {
 
 def reduction(year, net, eligible, housing, maximum):
     """The yearly reduction for net earnings of ``net`` a month, at most the
-    monthly ``maximum`` in each assessment period."""
+    maximum amount of each assessment period, on average ``maximum`` a month. In
+    2021-22 the first six periods have £86.67 more (SI 2021/313 reg. 2)."""
 
-    def month(rules):
+    def month(rules, maximum=maximum):
         lower, higher, taper = rules
         allowance = (lower if housing else higher) if eligible else 0
         return min(max(net - allowance, 0) * taper, maximum)
 
     if year == 2021:
-        return 7 * month((293, 515, 0.63)) + 5 * month((335, 557, 0.55))
+        plain = maximum - 6 * 86.67 / 12
+        old, new = (293, 515, 0.63), (335, 557, 0.55)
+        return 6 * month(old, plain + 86.67) + month(old, plain) + 5 * month(new, plain)
     return 12 * month(RULES[year])
 
 
@@ -141,11 +144,13 @@ def test_drawn_families(families, year):
 
 
 def test_an_award_that_starts_with_the_lower_taper():
-    """A single person of 40 with net earnings of 700 a month: 63% is 441,
-    over the maximum of 411.51, and 55% is 385. So five periods pay 26.51."""
-    simulation = simulate([(700, 1, 0, 0, region) for region in REGIONS], 2021)
+    """A single person of 40 with net earnings of 580 a month. The first six
+    periods have the uplift: 411.51 - 63% x 580 = 46.11. The seventh has a
+    maximum of 324.84, less than 365.40. The last five take off 55%, or 319,
+    and pay 5.84. In all 6 x 46.11 + 5 x 5.84 = 305.86."""
+    simulation = simulate([(580, 1, 0, 0, region) for region in REGIONS], 2021)
     award = simulation.calculate("universal_credit", 2021)[::2]
-    np.testing.assert_allclose(award, 132.55, atol=0.01)
+    np.testing.assert_allclose(award, 305.86, atol=0.01)
 
 
 def test_a_reform_of_the_year_applies_all_year():
@@ -160,6 +165,31 @@ def test_a_reform_of_the_year_applies_all_year():
     kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
     held = reductions(simulate(families, 2021, kept), 2021)
     assert held[0] == pytest.approx(0.63 * (7 * 907 + 5 * 865), abs=0.02)
+
+
+def test_one_taper_all_year_still_meets_two_maximum_amounts():
+    """With 63% kept all year, a single person of 40 with net earnings of 580 a
+    month has 46.11 in each of the six periods with the uplift, or 276.66, and
+    nothing after it. The taper changes nothing without earnings: 4,600 a year
+    of Maternity Allowance leaves 6 x (411.51 - 383.33) = 169.06 either way."""
+    kept = {MEANS_TEST + "reduction_rate": {"2021": 0.63}}
+    families = [(580, 1, 0, 0, region) for region in REGIONS]
+    award = simulate(families, 2021, kept).calculate("universal_credit", 2021)[::2]
+    np.testing.assert_allclose(award, 276.66, atol=0.01)
+    for reform in (None, kept):
+        simulation = Simulation(
+            situation={
+                "people": {
+                    "claimant": {
+                        "age": {2021: 40},
+                        "maternity_allowance": {2021: 4_600},
+                    }
+                }
+            },
+            reform=reform,
+        )
+        award = simulation.calculate("universal_credit", 2021)
+        np.testing.assert_allclose(award, 169.06, atol=0.01)
 
 
 def test_earnings_entered_for_people():

@@ -25,6 +25,22 @@ def reductions_by_assessment_period(benunit, period, parameters, rates):
     ]
 
 
+def maximum_by_assessment_period(benunit, period, parameters):
+    """The year's maximum amount in each assessment period. A temporary
+    increase of the standard allowance is in the first periods only, as in
+    uc_standard_allowance; the rest is the same in each."""
+    maximum = benunit("uc_maximum_amount", period)
+    increase = parameters(
+        period
+    ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+    temporary = min_(maximum, increase.amount * increase.months)
+    return [
+        (maximum - temporary) / MONTHS_IN_YEAR
+        + (temporary / increase.months if number < increase.months else 0)
+        for number in range(MONTHS_IN_YEAR)
+    ]
+
+
 class uc_income_reduction(Variable):
     value_type = float
     entity = BenUnit
@@ -34,7 +50,8 @@ class uc_income_reduction(Variable):
         "unearned income, up to the maximum amount (regulation 22). In "
         "2021-22 the taper is 63% for seven assessment periods and 55% for "
         "the five that end on or after 24 November 2021, with the year's "
-        "income and maximum amount spread evenly, and each period is tested "
+        "income spread evenly and the £20 uplift in the maximum amount of the "
+        "first six periods only, and each period is tested "
         "on its own. In other years the whole year's income is tested "
         "against the whole year's maximum amount."
     )
@@ -54,17 +71,23 @@ class uc_income_reduction(Variable):
         )
         unearned_income = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
-        if len(set(rates)) == 1:
+        increase = parameters(
+            period
+        ).gov.dwp.universal_credit.standard_allowance.temporary_increase
+        same_maximum = increase.months in (0, MONTHS_IN_YEAR)
+        if len(set(rates)) == 1 and same_maximum:
             earned_income = benunit("uc_earned_income", period)
             return min_(maximum_credit, rates[0] * earned_income + unearned_income)
         # Regulation 22 tests each assessment period, so earnings that leave
-        # nothing before the change can leave an award after it.
+        # nothing before the change can leave an award after it, and a reform
+        # that keeps one taper all year still meets two maximum amounts.
         return sum(
             min_(
-                maximum_credit / MONTHS_IN_YEAR,
+                maximum,
                 reduction + unearned_income / MONTHS_IN_YEAR,
             )
-            for reduction in reductions_by_assessment_period(
-                benunit, period, parameters, rates
+            for maximum, reduction in zip(
+                maximum_by_assessment_period(benunit, period, parameters),
+                reductions_by_assessment_period(benunit, period, parameters, rates),
             )
         )
