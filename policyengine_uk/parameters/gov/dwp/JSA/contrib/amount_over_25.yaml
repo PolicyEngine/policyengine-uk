@@ -3,7 +3,20 @@ metadata:
   economy: false
   period: week
   label: Contributory JSA (25 and over)
+  # Each April the amount rises by the previous September's CPI and is rounded
+  # to the nearest 5p. For April 2027 that gives the amount DWP proposes.
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+    rounding:
+      type: nearest
+      interval: 0.05
   reference:
+    - title: Proposed benefit and pension rates 2027 to 2028 (DWP, gov.uk)
+      href: https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028
     - title: UKMOD country report (EUROMOD), page 24
       href: https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=24
     - title: Benefit and pension rates 2023 to 2024 (DWP, gov.uk)
