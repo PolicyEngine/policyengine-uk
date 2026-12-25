@@ -73,8 +73,8 @@ def foster_term_fraction(person, period, parameters):
 
 
 def apply_foster_start(value, person, period, parameters):
-    agreed = person("foster_parent_work_agreed_for_free_hours", period)
-    if not np.any(agreed):
+    foster_child = person("is_looked_after_by_local_authority", period)
+    if not np.any(foster_child):
         return value
     fraction = foster_term_fraction(person, period, parameters)
-    return where(agreed, value * fraction, value)
+    return where(foster_child, value * fraction, value)

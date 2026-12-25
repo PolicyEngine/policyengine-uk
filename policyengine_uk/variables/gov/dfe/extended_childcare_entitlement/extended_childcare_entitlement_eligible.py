@@ -35,10 +35,12 @@ class extended_childcare_entitlement_eligible(Variable):
             | ~claimant_or_partner
         )
 
-        qualifying_foster_child = benunit.any(
-            person("extended_childcare_entitlement_qualifying_child", period)
+        # In fostering families the qualifying-child formula checks work
+        # for each child, as the minimum can differ between siblings.
+        has_foster_parent = benunit.any(
+            claimant_or_partner
             & person("foster_parent_work_agreed_for_free_hours", period)
         )
-        return qualifying_foster_child | (
-            has_qualifying_child & meets_parent_and_partner_conditions
+        return has_qualifying_child & (
+            has_foster_parent | meets_parent_and_partner_conditions
         )

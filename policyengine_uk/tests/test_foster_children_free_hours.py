@@ -14,9 +14,11 @@ def family(
     agreed=True,
     born=None,
     limited_capability=False,
+    carer_age=38,
+    partner_agreed=False,
 ):
     people = {
-        "carer": {"age": 38, "employment_income": income, "is_parent": True},
+        "carer": {"age": carer_age, "employment_income": income, "is_parent": True},
         "child": {
             "age": 3,
             "date_of_birth": (year - 3) * 10000 + 115,
@@ -26,13 +28,18 @@ def family(
     if born is not None:
         people["child"].update(age=year - born // 10000, date_of_birth=born)
     if agreed is not None:
-        people["child"]["foster_parent_work_agreed_for_free_hours"] = agreed
+        people["carer"]["foster_parent_work_agreed_for_free_hours"] = agreed
     if partner is not None:
-        people["partner"] = {"age": 35, "employment_income": partner, "is_parent": True}
+        people["partner"] = {
+            "age": 35 if carer_age == 38 else 38,
+            "employment_income": partner,
+            "is_parent": True,
+            "foster_parent_work_agreed_for_free_hours": partner_agreed,
+        }
         if limited_capability:
             people["partner"]["uc_limited_capability_for_WRA"] = True
     if sibling:
-        people["own"] = {"age": 3, "date_of_birth": 20230120}
+        people["own"] = {"age": 3, "date_of_birth": (year - 3) * 10000 + 120}
     members = list(people)
     sim = Simulation(
         situation={
@@ -97,6 +104,28 @@ def test_own_child_keeps_ordinary_test(income, own):
     assert calculate("extended_childcare_entitlement_per_child") == pytest.approx(
         [0, 3767.70, own]
     )
+
+
+@pytest.mark.parametrize("carer_age", [35, 38])
+@pytest.mark.parametrize(
+    "income, partner, partner_agreed, expected",
+    [
+        (1_000, 30_000, False, 3767.70),
+        (30_000, 1_000, False, 0),
+        (1_000, 30_000, True, 3767.70),
+        (30_000, 1_000, True, 3767.70),
+        (1_000, 100_001, True, 0),
+        (100_001, 1_000, True, 0),
+    ],
+)
+def test_foster_couples(carer_age, income, partner, partner_agreed, expected):
+    calculate = family(
+        income=income,
+        partner=partner,
+        carer_age=carer_age,
+        partner_agreed=partner_agreed,
+    )
+    assert calculate("extended_childcare_entitlement")[0] == pytest.approx(expected)
 
 
 @pytest.mark.parametrize("region", ["SCOTLAND", "WALES"])

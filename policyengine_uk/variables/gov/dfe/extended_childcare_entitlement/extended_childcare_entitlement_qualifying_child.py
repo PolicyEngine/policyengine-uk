@@ -116,23 +116,25 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         ) & person.benunit.any(relies_on_leave)
 
         placement_qualifies = not_looked_after
-        agreed = person("foster_parent_work_agreed_for_free_hours", period)
-        if np.any(agreed):
-            # Family eligibility can now come from just one child. Keep the
-            # ordinary work test for every other child in that family.
+        carer = claimant_or_partner & person(
+            "foster_parent_work_agreed_for_free_hours", period
+        )
+        if np.any(carer):
             ordinary = ~person.benunit.any(
                 claimant_or_partner
                 & ~person("extended_childcare_entitlement_work_condition", period)
             )
-            foster = (
-                foster_term_fraction(person, period, parameters) > 0
-            ) & foster_work_conditions(
-                person, period, p.extended_childcare_entitlement, claimant_or_partner
+            foster_work = foster_work_conditions(
+                person,
+                period,
+                p.extended_childcare_entitlement,
+                claimant_or_partner,
+                carer,
             )
             placement_qualifies = where(
-                agreed,
-                foster,
-                not_looked_after & (~person.benunit.any(agreed) | ordinary),
+                not_looked_after,
+                ~person.benunit.any(carer) | ordinary,
+                (foster_term_fraction(person, period, parameters) > 0) & foster_work,
             )
 
         return (
@@ -145,10 +147,9 @@ class extended_childcare_entitlement_qualifying_child(Variable):
         )
 
 
-def foster_work_conditions(person, period, p, adults):
-    # The child's agreement confirms outside work for the head only.
-    # Reg 16(3)(a)(i) waives the minimum, but reg 14(3)(c) keeps the cap.
-    carer = adults & person("is_benunit_head", period)
+def foster_work_conditions(person, period, p, adults, carer):
+    # Each confirmed foster parent needs outside work but no minimum.
+    # Regs 14 and 15 keep the cap for each of them.
     within_limit = person("adjusted_net_income", period) <= p.income.limit
     partner = adults & ~carer
     # A non-fostering partner needs qualifying work or the existing
@@ -170,6 +171,6 @@ def foster_work_conditions(person, period, p, adults):
     partner_meets = (
         person("extended_childcare_entitlement_work_condition", period) | exempt
     )
-    return person.benunit.any(carer & within_limit) & ~person.benunit.any(
-        partner & ~partner_meets
+    return person.benunit.any(carer) & ~person.benunit.any(
+        (carer & ~within_limit) | (partner & ~partner_meets)
     )
