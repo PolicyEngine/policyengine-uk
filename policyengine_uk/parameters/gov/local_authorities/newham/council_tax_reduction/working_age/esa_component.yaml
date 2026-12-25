@@ -1,0 +1,37 @@
+description: Weekly ESA components in the working-age Council Tax Reduction applicable amount in Newham.
+metadata:
+  label: Newham Council Tax Reduction ESA components
+work_related_activity:
+  description: Weekly work-related activity component for a qualifying applicant or partner in Newham.
+  values:
+    0001-01-01: 0
+    2023-04-01: 33.70
+    2024-04-01: 35.95
+    2025-04-01: 36.55
+    2026-04-01: 37.95
+  metadata:
+    label: Newham Council Tax Reduction work-related activity component
+    unit: currency-GBP
+    period: week
+    reference: &sources
+      - title: Newham Council Tax Reduction Scheme 2023-24, Schedule 3 paragraphs 18 to 24
+        href: https://www.newham.gov.uk/downloads/file/5876/council-tax-reduction-scheme-2023
+      - title: Newham Council Tax Reduction Scheme 2025-26, Schedule 3 paragraphs 18 to 24
+        href: https://www.newham.gov.uk/downloads/file/8575/council-tax-reduction-scheme-202526
+      - title: Newham Council Tax Reduction Scheme 2026-27, Schedule 3 paragraphs 18 to 24
+        href: https://www.newham.gov.uk/downloads/file/10753/council-tax-reduction-scheme-2026
+      - title: Housing Benefit Regulations 2006, Schedule 3 Part 6
+        href: https://www.legislation.gov.uk/uksi/2006/213/schedule/3/part/6
+support:
+  description: Weekly support component for a qualifying applicant or partner in Newham.
+  values:
+    0001-01-01: 0
+    2023-04-01: 44.70
+    2024-04-01: 47.70
+    2025-04-01: 48.50
+    2026-04-01: 50.35
+  metadata:
+    label: Newham Council Tax Reduction support component
+    unit: currency-GBP
+    period: week
+    reference: *sources

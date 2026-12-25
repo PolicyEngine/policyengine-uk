@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
+    selected_esa_component,
+)
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
 )
@@ -76,7 +79,7 @@ def _london_childcare_child(benunit, period, london_rate):
 
 
 def _london_childcare_charges(
-    benunit, period, remunerative, main_phase_esa, premium_member, london_rate
+    benunit, period, remunerative, esa_member, premium_member, london_rate
 ):
     """Charges in Schedule 7 para 18(3)(b), before the earnings limit.
 
@@ -98,7 +101,7 @@ def _london_childcare_charges(
         "adult_disability_payment",
     ]
     incapacitated = (
-        main_phase_esa
+        esa_member
         | premium_member
         | (add(person, period, incapacity_benefits) > 0)
         | _disability_payment_suspended_in_hospital(person, period)
@@ -132,16 +135,8 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "A lone parent gets £25 a week. Other families get £20 where the "
         "applicable amount includes a disability or severe disability "
         "premium. In the three London schemes either the ESA work-related "
-        "activity component or the support component also qualifies. The "
-        "model uses a contributory ESA award with a limited capability "
-        "decision or a support component to identify main-phase ESA. "
-        "When a partner's contributory ESA ends and only National Insurance "
-        "credits for limited capability for work remain, the model can give "
-        "the couple £10 a week instead of £20 under Schedule 3 paragraphs "
-        "18 and 21 and Schedule 7 paragraph 4(2). Such a partner also "
-        "doesn't count as incapacitated for the childcare charges under "
-        "Merton paragraph 58(10)(g), Newham 58B(11)(g) and Kingston "
-        "58(11)(g). "
+        "activity component or the support component also qualifies. See "
+        "council_tax_reduction_esa_component for past claims and credits. "
         "In Scotland the £20 also applies to an applicant on Universal "
         "Credit with a limited capability for work or work-related activity "
         "assessment under the rules in force from 20 June 2022. Model year "
@@ -272,15 +267,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         has_disability_premium, _, has_severe_disability_premium, _ = (
             working_age_adult_premium_conditions(benunit, period, parameters)
         )
-        # Schedule 3 paras 18 to 22. A limited capability decision identifies
-        # the work-related activity group when there is no support component.
-        main_phase_esa = (
-            benunit.project(london)
-            & claimant_or_partner
-            & (person("esa_contrib", period) > 0)
-            & (person("esa_includes_support_component", period) | assessed)
-        )
-        esa_component = main_phase_esa & ~benunit.project(has_disability_premium)
+        esa_component = person("council_tax_reduction_esa_component", period) > 0
         disability = (
             has_disability_premium
             | has_severe_disability_premium
@@ -386,7 +373,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
                 benunit,
                 period,
                 remunerative,
-                main_phase_esa,
+                selected_esa_component(benunit, period) > 0,
                 benunit.project(has_disability_premium) & disabled,
                 london_rate,
             ),

@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_esa_component import (
+    selected_esa_component,
+)
 from policyengine_uk.variables.household.demographic.country import Country
 
 
@@ -8,7 +11,10 @@ class council_tax_reduction_applicable_amount(Variable):
     label = "applicable Council Tax Reduction amount"
     documentation = (
         "We add the personal allowance for the applicant, or for the "
-        "applicant and partner, and council_tax_reduction_premiums. We take "
+        "applicant and partner, and council_tax_reduction_premiums. "
+        "For working-age claims without Universal Credit in Merton, Newham and "
+        "Kingston upon Thames we also include one qualifying ESA component. "
+        "We take "
         "their ages, couple status and lone-parent status from "
         "is_council_tax_reduction_applicant_or_partner. When the household "
         "head applies alone (council_tax_reduction_head_applies_alone), we "
@@ -120,4 +126,5 @@ class council_tax_reduction_applicable_amount(Variable):
                 "council_tax_reduction_pensioner_family_premium",
             ],
         )
-        return personal_allowance + premiums + child_amounts
+        esa = benunit.sum(selected_esa_component(benunit, period))
+        return personal_allowance + premiums + child_amounts + esa

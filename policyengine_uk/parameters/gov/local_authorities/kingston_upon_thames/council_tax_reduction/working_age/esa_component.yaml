@@ -1,0 +1,29 @@
+description: Weekly ESA components in the working-age Council Tax Reduction applicable amount in Kingston upon Thames.
+metadata:
+  label: Kingston upon Thames Council Tax Reduction ESA components
+work_related_activity:
+  description: Weekly work-related activity component for a qualifying applicant or partner in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 29.55
+    2026-04-01: 29.55
+  metadata:
+    label: Kingston upon Thames Council Tax Reduction work-related activity component
+    unit: currency-GBP
+    period: week
+    reference: &sources
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2025-26, Schedule 3 paragraphs 18 to 24
+        href: https://www.kingston.gov.uk/sites/default/files/2025-04/Council_Tax_Reduction_Scheme_2025_26.pdf
+      - title: Kingston upon Thames Council Tax Reduction Scheme 2026-27, Schedule 3 paragraphs 18 to 24
+        href: https://www.kingston.gov.uk/sites/default/files/2026-03/Council%20Tax%20Reduction%20Scheme%202026%20-%202027.pdf
+support:
+  description: Weekly support component for a qualifying applicant or partner in Kingston upon Thames.
+  values:
+    0001-01-01: 0
+    2025-04-01: 39.20
+    2026-04-01: 39.20
+  metadata:
+    label: Kingston upon Thames Council Tax Reduction support component
+    unit: currency-GBP
+    period: week
+    reference: *sources
