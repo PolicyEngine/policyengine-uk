@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import supplied_tax_input
+from policyengine_uk.utils.compared_choices import keep_compared_choice
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
-from policyengine_uk.utils.property_allowance_route import keep_compared_route
 
 DECISION = (
     "PolicyEngine does not model PAYE codes, so which part of a person's "
@@ -157,7 +157,7 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
         # Credit can read while pricing a property allowance election.
         if PRE_CHARGE_TAX in recalculate:
             recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
-            keep_compared_route(branch)
+            keep_compared_choice(branch, "uses_property_allowance")
         for variable in recalculate:
             branch.delete_arrays(variable, period)
         people = branch.populations["person"]
