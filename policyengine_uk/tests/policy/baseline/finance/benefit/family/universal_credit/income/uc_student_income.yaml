@@ -1,8 +1,8 @@
 # Student income for Universal Credit (Universal Credit Regulations 2013 regs.
 # 66(1)(e) and 68 to 71). Reg. 71 divides the countable loan and grant for the
 # course year by the assessment periods in which the student has student
-# income, and deducts £110 from each. Over n periods that comes to the yearly
-# amount less n x £110, never below nil.
+# income, and deducts £110 from each. Round each non-negative monthly amount
+# to the nearest penny, half up, before multiplying by the number of periods.
 #
 # Award amounts are DWP's monthly rates for 2026 to 2027: standard allowance
 # £424.90 for a single claimant aged 25 or over, and £303.94 for a child born
@@ -315,11 +315,11 @@
 
 - name: The benefit cap can take the same award with or without student income
   # Maximum amount £12,393.36 + £21,000 of housing costs = £33,393.36, less
-  # £1,610 of student income = £31,783.36. With Child Benefit of £2,337.40 the
+  # 9 x £178.89 = £31,783.35. With Child Benefit of £2,337.40 the
   # family is over the £25,323 cap in London either way, so the payment is
   # £25,323 - £2,337.40 = £22,985.60 either way.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       student:
@@ -344,7 +344,7 @@
         savings: 0
         region: LONDON
   output:
-    universal_credit_pre_benefit_cap: 31_783.36
+    universal_credit_pre_benefit_cap: 31_783.35
     universal_credit: 22_985.60
 
 - name: Student income that equals the award leaves none, to the penny
