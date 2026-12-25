@@ -1,0 +1,144 @@
+- name: PROBE Wales stated=False order=0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+    households:
+      h: {members: [a, b, c, d], country: WALES, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
+- name: PROBE Wales stated=False order=1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+    households:
+      h: {members: [a, b, d, c], country: WALES, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
+- name: PROBE Wales stated=True order=0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true, carer_benefit_for_caring_for_this_person: CARERS_ALLOWANCE}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+    households:
+      h: {members: [a, b, c, d], country: WALES, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
+- name: PROBE Wales stated=True order=1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true, carer_benefit_for_caring_for_this_person: CARERS_ALLOWANCE}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+    households:
+      h: {members: [a, b, d, c], country: WALES, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
+- name: PROBE Merton stated=False order=0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+    households:
+      h: {members: [a, b, c, d], country: ENGLAND, region: LONDON, local_authority: MERTON, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
+- name: PROBE Merton stated=False order=1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+    households:
+      h: {members: [a, b, d, c], country: ENGLAND, region: LONDON, local_authority: MERTON, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
+- name: PROBE Merton stated=True order=0
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true, carer_benefit_for_caring_for_this_person: CARERS_ALLOWANCE}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+    households:
+      h: {members: [a, b, c, d], country: ENGLAND, region: LONDON, local_authority: MERTON, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
+- name: PROBE Merton stated=True order=1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 60, private_pension_income: 11_000, pip_dl_category: STANDARD, is_disabled_for_benefits: true, would_be_cared_for_by_carer_benefit_recipient_but_for_hospital_stay: true, is_cared_for_by_carer_benefit_recipient: false}
+      b: {age: 58, private_pension_income: 6_000, pip_dl_category: STANDARD, is_cared_for_by_carer_benefit_recipient: true}
+      d: {age: 42, pip_dl_category: STANDARD, receives_carers_allowance: true, is_cared_for_by_carer_benefit_recipient: false}
+      c: {age: 40, pip_dl_category: STANDARD, receives_carer_support_payment: true, receives_carers_allowance: false, is_cared_for_by_carer_benefit_recipient: true, carer_benefit_for_caring_for_this_person: CARERS_ALLOWANCE}
+    benunits:
+      couple: {members: [a, b], would_claim_uc: false}
+      rd: {members: [d], would_claim_uc: false}
+      rc: {members: [c], would_claim_uc: false}
+    households:
+      h: {members: [a, b, d, c], country: ENGLAND, region: LONDON, local_authority: MERTON, council_tax: 2_000, savings: 0}
+  output:
+    council_tax_reduction_severe_disability_premium: [4474.60, 1, 1]
+    council_tax_reduction: 1
