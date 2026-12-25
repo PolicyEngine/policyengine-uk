@@ -1,0 +1,16 @@
+description: HMRC accepts this many three-month declarations in the year from a family that needs the critical worker income limit for Tax-Free Childcare.
+metadata:
+  unit: declaration_period
+  period: year
+  label: Tax-Free Childcare declaration periods under the critical worker income limit
+  reference:
+    - title: The Childcare Payments (Coronavirus and Miscellaneous Amendments) Regulations 2020 - Regulation 1
+      href: https://www.legislation.gov.uk/uksi/2020/656/regulation/1/made
+    - title: Childcare Payments Act 2014 - Sections 5(1) and 10(1)
+      href: https://www.legislation.gov.uk/ukpga/2014/28/section/10
+values:
+  2015-01-01: 0
+  # In force from 21 July 2020. Three-month periods declared from then begin on
+  # 21 July, 21 October and 21 January.
+  2020-04-06: 3
+  2021-04-06: 0

@@ -72,7 +72,11 @@ class extended_childcare_entitlement_work_condition(Variable):
         ) > 0
         # SI 2016/1257 reg 4(5) and (7), before 1 December 2022: the £100,000
         # limit still applies to the person using this route.
-        within_income_limit = person("adjusted_net_income", period) <= p.income.limit
+        within_income_limit = (
+            person("adjusted_net_income", period) <= p.income.limit
+        ) | person(
+            "extended_childcare_entitlement_critical_worker_income_exception", period
+        )
         meets_income_limit_if_applies = within_income_limit | (
             not p.exemption.income_limit_applies
         )
