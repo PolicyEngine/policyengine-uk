@@ -24,6 +24,9 @@ through the formulas that read beyond their own households
    has been reviewed, and a subset works out none of the listed formulas but
    those it takes from the whole population, under current law or with
    labour supply responses.
+5. A subset can hold its households several times over (``copies``). Each
+   copy gives the values its own inputs give a whole simulation, whatever the
+   other copies hold, and uses no current-law value supplied for other people.
 """
 
 import ast
@@ -36,10 +39,24 @@ import pandas as pd
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from policyengine_core.simulations.current_law_values import (
+    export_current_law_values,
+)
 
 import policyengine_uk
 from policyengine_uk import CountryTaxBenefitSystem, Microsimulation, Simulation
 from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
+from policyengine_uk.tests.test_uc_tax_free_childcare_choice import (
+    DEDUCTION,
+    TAPER_CUT,
+    couple_with_childcare,
+)
+from policyengine_uk.tests.test_uc_tax_free_childcare_choice import (
+    YEAR as CHILDCARE_YEAR,
+)
+from policyengine_uk.tests.test_uc_tax_free_childcare_choice import (
+    situation as childcare_situation,
+)
 from policyengine_uk.utils.household_subset import (
     TAKEN_FROM_WHOLE_POPULATION,
     WHOLE_POPULATION,
@@ -235,7 +252,8 @@ def test_a_subset_gives_its_people_the_whole_simulations_values():
     assert "test" not in simulation.baseline.branches
 
 
-def test_a_subset_keeps_birthdays_placed_in_the_whole_population():
+@pytest.mark.parametrize("copies", [1, 3])
+def test_a_subset_keeps_birthdays_placed_in_the_whole_population(copies):
     n = 60
     ids = np.arange(n)
     rng = np.random.default_rng(0)
@@ -256,12 +274,12 @@ def test_a_subset_keeps_birthdays_placed_in_the_whole_population():
     )
     simulation = Microsimulation(dataset=UKMultiYearDataset(datasets=[year]))
     people = ids % 3 == 0
-    with household_subset(simulation, "test", people) as subset:
+    with household_subset(simulation, "test", people, copies=copies) as subset:
         in_subset = np.asarray(
             subset.simulation.calculate("months_since_last_birthday", 2026)
         )
     whole = np.asarray(simulation.calculate("months_since_last_birthday", 2026))
-    assert np.array_equal(in_subset, whole[people])
+    assert np.array_equal(in_subset, np.tile(whole[people], copies))
 
 
 # Two people at work: a Scottish couple, one past State Pension age, who
@@ -298,6 +316,118 @@ LABOUR_SUPPLY_RESPONSES = {
     },
     "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21},
 }
+
+
+# Amounts worked out from a person, their benefit unit and their household.
+COPIED = [
+    "income_tax",
+    "national_insurance",
+    "universal_credit",
+    "pension_credit",
+    "winter_fuel_payment",
+    "council_tax_benefit",
+    "household_net_income",
+]
+BASIC_RATE_OF_21_PERCENT = {
+    "gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2100-12-31": 0.21}
+}
+
+
+def for_each_person(simulation, name):
+    return np.asarray(simulation.calculate(name, 2026, map_to="person"))
+
+
+def test_households_held_three_times_give_each_copy_its_own_values():
+    households = [NO_CHOICE, COUPLE, EMPLOYED]
+    kept = np.array([False, True, True, True])
+    pay = np.array([0, 20_000, 6_000, 30_000], dtype=np.float32)
+    pay_in_each_copy = [pay, pay * 0, pay * 3]
+    simulation = Simulation(situation=situation(households, 2026))
+    # Worked out before the copies are made, so each copy starts from it.
+    simulation.calculate("household_net_income", 2026)
+    with household_subset(simulation, "test", kept, copies=3) as subset:
+        branch = subset.simulation
+        assert subset.copies == 3
+        assert subset.person.tolist() == [1, 2, 3] * 3
+        assert branch.populations["household"].count == 6
+        assert branch.populations["household"].members_entity_id.tolist() == [
+            *[0, 0, 1],
+            *[2, 2, 3],
+            *[4, 4, 5],
+        ]
+        assert subset.take(pay).tolist() == [20_000, 6_000, 30_000] * 3
+        branch.set_input("employment_income", 2026, subset.take_each(pay_in_each_copy))
+        held = {name: for_each_person(branch, name) for name in COPIED}
+        by_copy = [
+            {name: subset.expand(values, copy) for name, values in held.items()}
+            for copy in range(3)
+        ]
+    for values, own_pay in zip(by_copy, pay_in_each_copy):
+        alone = Simulation(situation=situation(households, 2026))
+        alone.set_input("employment_income", 2026, own_pay)
+        for name in COPIED:
+            expected = np.where(kept, for_each_person(alone, name), 0)
+            assert np.array_equal(values[name], expected), (name, own_pay)
+    taxes = [values["income_tax"][3] for values in by_copy]
+    assert len(set(taxes)) == 3, taxes
+
+
+@pytest.mark.parametrize("left_out", [[NO_CHOICE], []], ids=["some", "every"])
+def test_copies_of_a_household_do_not_affect_each_other(left_out):
+    # Copies are made where every household is kept too, and in the baseline.
+    simulation = Simulation(
+        situation=situation([COUPLE, EMPLOYED] + left_out, 2026),
+        reform=BASIC_RATE_OF_21_PERCENT,
+    )
+    kept = np.array([True, True, True] + [False] * len(left_out))
+    whole = {name: for_each_person(simulation, name)[kept] for name in COPIED}
+    baseline_tax = np.asarray(simulation.baseline.calculate("income_tax", 2026))[kept]
+    pay = np.asarray(simulation.calculate("employment_income", 2026))
+    with household_subset(simulation, "test", kept, copies=3) as subset:
+        branch = subset.simulation
+        assert branch is not simulation
+        # Everyone in the second copy earns £200,000 more.
+        branch.set_input(
+            "employment_income", 2026, subset.take_each([pay, pay + 200_000, pay])
+        )
+        for name, expected in whole.items():
+            first, second, third = for_each_person(branch, name).reshape(3, -1)
+            assert np.array_equal(first, expected), name
+            assert np.array_equal(third, expected), name
+            if name in ("income_tax", "household_net_income"):
+                assert (second > expected).all(), name
+        assert np.array_equal(
+            np.asarray(branch.baseline.calculate("income_tax", 2026)),
+            np.tile(baseline_tax, 3),
+        )
+    assert "test" not in simulation.branches
+    assert "test" not in simulation.baseline.branches
+
+
+def test_copies_use_no_current_law_value_supplied_for_other_people():
+    # Three copies of one couple are as many people as the three couples, so
+    # the values supplied for the three would fit the copies' arrays. Of the
+    # three, only the first couple's award carries no deductions.
+    couples = childcare_situation(
+        couple_with_childcare(58_000.0, name="new", **DEDUCTION),
+        couple_with_childcare(40_000.0, name="existing", **DEDUCTION),
+        couple_with_childcare(100_000.0, name="none", **DEDUCTION),
+    )
+    current_law = Simulation(situation=couples).current_law_simulation()
+    simulation = Simulation(situation=couples, reform=TAPER_CUT)
+    simulation.supply_current_law_values(
+        export_current_law_values(current_law, CHILDCARE_YEAR)
+    )
+    people = simulation.populations["person"].count
+    for position, carries in enumerate([False, True, True]):
+        kept = np.repeat(np.arange(3) == position, people // 3)
+        with household_subset(simulation, "test", kept, copies=3) as subset:
+            branch = subset.simulation
+            assert branch.populations["person"].count == people
+            assert (
+                branch.calculate("uc_award_carries_deductions", CHILDCARE_YEAR).tolist()
+                == [carries] * 3
+            )
 
 
 def test_labour_supply_responses_give_each_household_its_tax_alone():
@@ -399,19 +529,27 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
     # The pensioner landlord's choice turns on the winter fuel payment charge,
     # so the subset works out the charge and the relevant benefits it reads;
     # the couple claim them, and with labour supply responses earnings
-    # respond to the reform.
-    worked_out = set()
+    # respond to the reform. The couple are married, so their Marriage
+    # Allowance election is weighed on copies of their household.
+    worked_out, worked_out_on_copies = set(), set()
     run_formula = Simulation._run_formula
 
     def recording(simulation, variable, population, period):
-        if getattr(simulation, WHOLE_POPULATION, None) is not None:
+        whole = getattr(simulation, WHOLE_POPULATION, None)
+        if whole is not None:
             worked_out.add(variable.name)
+            _, positions = whole
+            if len(np.unique(positions["person"])) < len(positions["person"]):
+                worked_out_on_copies.add(variable.name)
         return run_formula(simulation, variable, population, period)
 
     monkeypatch.setattr(Simulation, "_run_formula", recording)
     households = [NO_CHOICE, COUPLE, EMPLOYED] + ELECTING
-    simulation = Simulation(situation=situation(households, 2026), reform=reform)
+    inputs = situation(households, 2026)
+    inputs["benunits"]["b1_0"]["is_married"] = {2026: True}
+    simulation = Simulation(situation=inputs, reform=reform)
     simulation.calculate("income_tax", 2026)
+    assert "income_tax_before_winter_fuel_payment_charge" in worked_out_on_copies
     charge = {
         "winter_fuel_payment_charge",
         "is_on_pension_credit",
