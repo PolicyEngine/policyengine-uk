@@ -1,10 +1,13 @@
-# Child maintenance (planned)
+# Child maintenance (partly modelled)
 
 ```{warning}
-**Not yet modelled in detail.** The model does not calculate a Child
-Maintenance Service (CMS) award. This page sets out the scope for doing that,
-tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
-(still open, October 2026).
+**Not a full award.** The model works out weekly Child Maintenance Service
+(CMS) rates for 2026, with shared care, from assessed facts that the caller
+supplies: see [Child Maintenance Service weekly
+rates](../dwp/child-maintenance-service-basic-rate.md). It does not work out
+an award from a household's own income, and the facts are unreported unless
+someone enters them. This page sets out the wider scope, tracked in
+[#669](https://github.com/PolicyEngine/policyengine-uk/issues/669).
 ```
 
 ## What the model does today
@@ -135,6 +138,12 @@ not supply it keep today's results.
 
 ### Phase 3: model the CMS calculation
 
+The rates and shared care below are in the engine for assessed cases in 2026,
+under `gov/dwp/child_maintenance_service`. The default rate, variations, other
+maintenance arrangements, nights in different bands for different children, the
+split between carers and the step from a household's income to an assessment are
+not.
+
 Derive the CMS weekly amount when the inputs are available, from the paying
 parent's gross weekly income
 ([GOV.UK](https://www.gov.uk/how-child-maintenance-is-worked-out);
@@ -142,12 +151,18 @@ parent's gross weekly income
 
 | Paying parent's gross weekly income | Rate | Weekly amount |
 |---|---|---|
-| Below £7 | Nil | £0 |
-| £7 to £100, or receiving a prescribed benefit, pension or allowance | Flat | £7 |
+| Below £7 even with prescribed benefits added, or any income for a parent in a prescribed group such as children and prisoners ([reg. 45](https://www.legislation.gov.uk/uksi/2012/2677/regulation/45)). This comes before every other row | Nil | £0 |
+| Any, if the parent's partner also has a maintenance calculation in force as a paying parent and either of them receives a prescribed income-related benefit ([Sch. 1 para. 4(2)](https://www.legislation.gov.uk/ukpga/1991/48/schedule/1/paragraph/4) and reg. 44(3)). This comes before the row below, but after the nil rate | Half the flat rate | £3.50 |
+| £7 to £100, or receiving a prescribed benefit, pension or allowance, where neither row above applies | Flat | £7 |
 | £100.01 to £199.99 | Reduced | Formula |
 | £200 to £3,000 | Basic | 12% / 16% / 19% of income up to £800 for 1 / 2 / 3+ children, then 9% / 12% / 15% of income from £800 to £3,000 |
 | Above £3,000 | Basic, capped | Income above £3,000 is ignored; the receiving parent can apply to the courts |
 | Not enough information | Default | £39 / £51 / £64 ([SI 2012/2677 reg. 49](https://www.legislation.gov.uk/uksi/2012/2677/regulation/49); GOV.UK's guide shows £38 for one child) |
+
+In the engine, the route `FLAT_RATE_BENEFIT` (£7) applies only where neither
+the nil rate nor the half rate for a partner who also pays applies. A paying
+parent with two qualifying children who gets a benefit in regulation 44(2),
+and whose partner also has a calculation in force, pays £3.50, not £7.
 
 The prescribed benefits, pensions and allowances, including the cases where
 receipt by the paying parent's partner qualifies, are listed in
@@ -176,6 +191,9 @@ Phase 3 is optional for UC analysis, which needs only Phases 1 and 2. It
 allows reforms to the CMS rates or bands to be scored.
 
 ## Implementation outline
+
+This outline came before the engine work. The parameters and variables in use
+are under `gov/dwp/child_maintenance_service`, not `gov/cms`.
 
 ### Parameters under `gov/cms/`
 
