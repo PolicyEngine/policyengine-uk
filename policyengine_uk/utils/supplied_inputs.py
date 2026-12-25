@@ -127,6 +127,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "lifetime_isa_countable_capital",
         "local_bus_trips",
         "local_bus_uncapped_single_fare",
+        "loss_relief",
         "miscellaneous_income_trading_allowance_deduction",
         "monthly_domestic_energy_consumption",
         "net_income",

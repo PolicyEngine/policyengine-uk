@@ -22,7 +22,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from policyengine_uk import Microsimulation, parameters
-from policyengine_uk.data import UKSingleYearDataset
+from policyengine_uk.data import UKMultiYearDataset, UKSingleYearDataset
 from policyengine_uk.data import economic_assumptions
 from policyengine_uk.data.economic_assumptions import (
     COUNTRY_UPRATED_INPUTS,
@@ -462,3 +462,172 @@ def test_tax_free_savings_formula_takes_over_after_the_horizon():
     assert simulation.calculate(
         "tax_free_savings_income", PROJECTION_END_YEAR + 1
     ).values == pytest.approx(np.zeros(len(HOUSEHOLDS)))
+
+
+def test_positive_effective_losses_preserve_the_projection_horizon(record_property):
+    """The horizon constructor also works when allowance election leaves a loss.
+
+    Change only the loss column of the public fixture. Qualify the 2024
+    election explicitly: later years retain their actual policy, including
+    the allowance increase from 2027.
+    """
+    import json
+
+    from policyengine_core.periods import period
+    from policyengine_uk.utils.supplied_inputs import supplied_input
+
+    dataset = _dataset()
+    dataset.person["trading_loss"] = 2_000.0
+    simulation = Microsimulation(dataset=dataset)
+    years = list(range(BASE_YEAR, PROJECTION_END_YEAR + 1))
+    assert [int(year) for year in simulation.dataset.years] == years
+
+    uses_allowance = np.asarray(
+        simulation.calculate("uses_trading_allowance", BASE_YEAR), dtype=bool
+    )
+    supplied_loss = supplied_input(
+        simulation.populations["person"], "trading_loss", period(BASE_YEAR)
+    )
+    assert supplied_loss is not None
+    supplied_loss = np.asarray(supplied_loss, dtype=float)
+    effective_loss = np.where(uses_allowance, 0, np.maximum(0, supplied_loss))
+    record_property(
+        "positive_effective_loss_premise",
+        json.dumps(
+            {
+                "base_year": BASE_YEAR,
+                "uses_trading_allowance": uses_allowance.tolist(),
+                "supplied_trading_loss": supplied_loss.tolist(),
+                "effective_current_loss": effective_loss.tolist(),
+            },
+            sort_keys=True,
+        ),
+    )
+    np.testing.assert_array_equal(uses_allowance, np.zeros(len(HOUSEHOLDS), dtype=bool))
+    np.testing.assert_array_equal(supplied_loss, np.full(len(HOUSEHOLDS), 2_000))
+    np.testing.assert_array_equal(effective_loss, np.full(len(HOUSEHOLDS), 2_000))
+    general_relief = np.asarray(
+        simulation.calculate("trade_loss_relief_against_general_income", BASE_YEAR),
+        dtype=float,
+    )
+    record_property("actual_general_income_relief", json.dumps(general_relief.tolist()))
+    assert np.isfinite(general_relief).all()
+    assert ((general_relief >= 0) & (general_relief <= effective_loss)).all()
+    assert (general_relief > 0).all()
+    horizon_stock = np.asarray(
+        simulation.calculate("loss_relief", PROJECTION_END_YEAR), dtype=float
+    )
+    record_property(
+        "positive_effective_loss_qualification",
+        json.dumps(
+            {
+                "base_year": BASE_YEAR,
+                "uses_trading_allowance": uses_allowance.tolist(),
+                "supplied_trading_loss": supplied_loss.tolist(),
+                "effective_current_loss": effective_loss.tolist(),
+                "actual_general_income_relief": general_relief.tolist(),
+                "horizon_year": PROJECTION_END_YEAR,
+                "horizon_opening_stock": horizon_stock.tolist(),
+            },
+            sort_keys=True,
+        ),
+    )
+    # The projection repeats the observed year, so its losses don't pile up.
+    np.testing.assert_array_equal(horizon_stock, np.zeros(len(HOUSEHOLDS)))
+
+
+def _traders(**person):
+    """People with nothing but the given amounts, one in each household."""
+    n = len(next(iter(person.values())))
+    ids = np.arange(1, n + 1)
+    return UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": ids,
+                "person_benunit_id": ids,
+                "person_household_id": ids,
+                "age": 40,
+                **person,
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=pd.DataFrame(
+            {
+                "household_id": ids,
+                "household_weight": 1.0,
+                "region": "LONDON",
+                "tenure_type": "OWNED_OUTRIGHT",
+                "rent": 0.0,
+                "council_tax": 0.0,
+            }
+        ),
+        fiscal_year=BASE_YEAR,
+    )
+
+
+def test_projected_losses_are_each_years_own_and_do_not_pile_up():
+    """A projected year stands for the observed one, with its loss grown."""
+    simulation = Microsimulation(
+        dataset=_traders(trading_loss=[5_000.0, 5_000.0], employment_income=[0, 40_000])
+    )
+    for year in range(BASE_YEAR, PROJECTION_END_YEAR + 1):
+        loss = np.asarray(simulation.calculate("trading_loss", year))
+        relief = simulation.calculate("trade_loss_relief_against_general_income", year)
+        # The second person's pay covers the whole loss. The first has no
+        # income to set theirs against.
+        np.testing.assert_allclose(relief, [0, loss[1]], rtol=1e-6)
+        np.testing.assert_array_equal(simulation.calculate("loss_relief", year), 0)
+    assert loss[1] > 5_000
+
+
+def test_projected_losses_come_after_net_pay_pension_contributions():
+    """The pension ordering applies to projected people as to any others."""
+    simulation = Microsimulation(
+        dataset=_traders(
+            trading_loss=[10_000.0],
+            employment_income=[2_000.0],
+            employee_pension_contributions=[1_000.0],
+        )
+    )
+    relief = "trade_loss_relief_against_general_income"
+    # 2,000 of pay less the 1,000 contribution leaves 1,000 to relieve.
+    assert simulation.calculate(relief, BASE_YEAR).tolist() == [1_000]
+    for year in range(BASE_YEAR, PROJECTION_END_YEAR + 1):
+        pay = simulation.calculate("employment_income", year)
+        contribution = simulation.calculate("employee_pension_contributions", year)
+        np.testing.assert_allclose(
+            simulation.calculate(relief, year), pay - contribution, rtol=1e-6
+        )
+        assert simulation.calculate("loss_relief", year).tolist() == [0]
+
+
+def test_a_projected_opening_balance_stays_as_observed():
+    simulation = Microsimulation(
+        dataset=_traders(
+            loss_relief=[7_000.0, 0.0],
+            trading_loss=[0.0, 5_000.0],
+            self_employment_income=[3_000.0, 0.0],
+        )
+    )
+    for year in (BASE_YEAR, BASE_YEAR + 1, PROJECTION_END_YEAR):
+        np.testing.assert_array_equal(
+            simulation.calculate("loss_relief", year), [7_000, 0]
+        )
+
+
+def test_losses_in_a_dataset_that_holds_each_year_carry_forward():
+    """Years the data give themselves are real years, not projected copies."""
+    first = _traders(trading_loss=[5_000.0], self_employment_income=[0.0])
+    second = _traders(trading_loss=[0.0], self_employment_income=[3_000.0])
+    second.time_period = str(BASE_YEAR + 1)
+    third = second.copy()
+    third.time_period = str(BASE_YEAR + 2)
+    simulation = Microsimulation(
+        dataset=UKMultiYearDataset(datasets=[first, second, third])
+    )
+    openings = [
+        float(simulation.calculate("loss_relief", BASE_YEAR + n).iloc[0])
+        for n in range(3)
+    ]
+    # 5,000 less the 3,000 profit of the second year.
+    assert openings == [0, 5_000, 2_000]
