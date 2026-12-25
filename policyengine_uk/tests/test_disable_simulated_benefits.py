@@ -210,16 +210,45 @@ def test_the_reform_sets_the_awards_for_ten_years(reformed):
         assert sorted(int(str(p)[:4]) for p in periods) == expected, variable
 
 
-@pytest.mark.parametrize("key,on", [("2025", True), ("2026-04-06.2030-04-05", False)])
-def test_a_dated_switch_must_cover_the_dataset_year(key, on):
+@pytest.mark.parametrize("dataset_year", (2024, 2026))
+@pytest.mark.parametrize("key", ("2024", "2025", "2026-04-06.2030-04-05"))
+def test_the_awards_are_set_if_the_switch_is_on_in_2025(dataset_year, key):
     # The awards are set once, as the simulation is built, if the switch is on
-    # in 2025. A key for 2025 pays the reports for all ten years, and one that
-    # starts later pays none.
+    # in 2025, whichever year the data is for. They are then the data year's
+    # reports, in that year and the nine after it. A switch on in other years
+    # only, the data year included, sets none.
+    dataset = UKSingleYearDataset(
+        person=pd.DataFrame(
+            {
+                "person_id": [1],
+                "person_benunit_id": [1],
+                "person_household_id": [1],
+                "age": [40],
+                "esa_income_reported": [3_000.0],
+            }
+        ),
+        benunit=pd.DataFrame({"benunit_id": [1]}),
+        household=pd.DataFrame(
+            {
+                "household_id": [1],
+                "region": ["LONDON"],
+                "tenure_type": ["OWNED_OUTRIGHT"],
+                "council_tax": [0.0],
+                "rent": [0.0],
+                "household_weight": [1.0],
+            }
+        ),
+        fiscal_year=dataset_year,
+    )
     switch = "gov.contrib.policyengine.disable_simulated_benefits"
-    simulation = Simulation(situation=situation(), reform={switch: {key: True}})
+    simulation = Simulation(dataset=dataset, reform={switch: {key: True}})
     periods = simulation.get_holder("esa_income").get_known_periods()
-    expected = range(DATASET_YEAR, DATASET_YEAR + YEARS_IN_FUTURE) if on else []
+    expected = (
+        range(dataset_year, dataset_year + YEARS_IN_FUTURE) if key == "2025" else []
+    )
     assert sorted(int(str(p)[:4]) for p in periods) == list(expected)
+    for year in list(expected)[:2]:
+        assert simulation.calculate("esa_income", year).tolist() == [3_000]
 
 
 @pytest.mark.parametrize("year", YEARS)
