@@ -76,3 +76,11 @@ def test_joint_owners_do_not_count_each_other():
 def test_commercial_lodger():
     sim = home({"age": 45, "pays_rent_to_householder": True})
     assert addition(sim)[0] == pytest.approx(150)
+
+
+def test_projected_scale():
+    dwp = home({"age": 45}).tax_benefit_system.parameters(2030).gov.dwp
+    pc = dwp.pension_credit.guarantee_credit.non_dependant_deduction
+    hb = dwp.housing_benefit.non_dep_deduction.amount
+    assert pc.amounts == pytest.approx(hb.amounts)
+    assert pc.thresholds == pytest.approx(hb.thresholds)

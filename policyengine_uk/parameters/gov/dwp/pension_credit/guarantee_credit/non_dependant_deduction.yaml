@@ -12,9 +12,13 @@ metadata:
 # Annual model rates from the 15 April version in each tax year.
 brackets:
 - threshold:
+    metadata:
+      uprating: gov.economic_assumptions.indices.obr.lagged_cpi
     values:
       2015-04-01: 0
   amount:
+    metadata:
+      uprating: gov.benefit_uprating_cpi
     values:
       2015-04-01: 14.55
       2016-04-01: 14.65
@@ -29,6 +33,8 @@ brackets:
       2025-04-01: 19.65
       2026-04-01: 20.40
 - threshold:
+    metadata:
+      uprating: gov.economic_assumptions.indices.obr.lagged_cpi
     values:
       2015-04-01: 129.00
       2016-04-01: 133.00
@@ -42,6 +48,8 @@ brackets:
       2025-04-01: 183.00
       2026-04-01: 192.00
   amount:
+    metadata:
+      uprating: gov.benefit_uprating_cpi
     values:
       2015-04-01: 33.40
       2016-04-01: 33.65
@@ -56,6 +64,8 @@ brackets:
       2025-04-01: 45.15
       2026-04-01: 46.85
 - threshold:
+    metadata:
+      uprating: gov.economic_assumptions.indices.obr.lagged_cpi
     values:
       2015-04-01: 189.00
       2016-04-01: 195.00
@@ -69,6 +79,8 @@ brackets:
       2025-04-01: 266.00
       2026-04-01: 279.00
   amount:
+    metadata:
+      uprating: gov.benefit_uprating_cpi
     values:
       2015-04-01: 45.85
       2016-04-01: 46.20
@@ -83,6 +95,8 @@ brackets:
       2025-04-01: 62.00
       2026-04-01: 64.35
 - threshold:
+    metadata:
+      uprating: gov.economic_assumptions.indices.obr.lagged_cpi
     values:
       2015-04-01: 246.00
       2016-04-01: 253.00
@@ -96,6 +110,8 @@ brackets:
       2025-04-01: 348.00
       2026-04-01: 365.00
   amount:
+    metadata:
+      uprating: gov.benefit_uprating_cpi
     values:
       2015-04-01: 75.05
       2016-04-01: 75.60
@@ -110,6 +126,8 @@ brackets:
       2025-04-01: 101.35
       2026-04-01: 105.20
 - threshold:
+    metadata:
+      uprating: gov.economic_assumptions.indices.obr.lagged_cpi
     values:
       2015-04-01: 328.00
       2016-04-01: 338.00
@@ -123,6 +141,8 @@ brackets:
       2025-04-01: 463.00
       2026-04-01: 485.00
   amount:
+    metadata:
+      uprating: gov.benefit_uprating_cpi
     values:
       2015-04-01: 85.45
       2016-04-01: 86.10
@@ -137,6 +157,8 @@ brackets:
       2025-04-01: 115.45
       2026-04-01: 119.85
 - threshold:
+    metadata:
+      uprating: gov.economic_assumptions.indices.obr.lagged_cpi
     values:
       2015-04-01: 408.00
       2016-04-01: 420.00
@@ -150,6 +172,8 @@ brackets:
       2025-04-01: 577.00
       2026-04-01: 605.00
   amount:
+    metadata:
+      uprating: gov.benefit_uprating_cpi
     values:
       2015-04-01: 93.80
       2016-04-01: 94.50
