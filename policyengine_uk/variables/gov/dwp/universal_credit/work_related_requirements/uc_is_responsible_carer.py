@@ -4,6 +4,16 @@ from policyengine_uk.utils.stated_heads import stated_heads
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.utils.uc_work_related_requirements import claimants
 
+# Each marks the member the couple must already have nominated, or can lawfully
+# nominate: an adopter or a new friend or family carer is by definition "the
+# responsible carer" (regs. 89(3)(a) and 91(2)(e)), and a fostering couple's
+# responsible foster parent is the one they nominated under reg. 86 (reg. 85).
+NOMINATED = [
+    "uc_is_adopter_in_first_year",
+    "uc_is_responsible_foster_parent_of_child_under_one",
+    "uc_is_foster_parent_or_new_friend_or_family_carer",
+]
+
 NO_FLOOR = [
     "uc_is_in_startup_period",
     "uc_limited_capability_for_WRA",
@@ -11,10 +21,7 @@ NO_FLOOR = [
     "is_carer_for_benefits",
     "has_attained_state_pension_credit_qualifying_age",
     "uc_is_in_pregnancy_or_post_confinement_period",
-    "uc_is_adopter_in_first_year",
     "uc_is_student_with_no_work_related_requirements",
-    "uc_is_responsible_foster_parent_of_child_under_one",
-    "uc_is_foster_parent_or_new_friend_or_family_carer",
 ]
 
 
@@ -29,7 +36,10 @@ class uc_is_responsible_carer(Variable):
         "nominated. Only one joint claimant can be nominated, and the "
         "nomination covers all their children. The nomination is the "
         "couple's choice: datasets and households should supply it where "
-        "they know it. Without one, the model takes the claimant who works "
+        "they know it. Without one, the model takes the claimant entered as "
+        "an adopter, a foster parent or a new friend or family carer, since "
+        "those facts say who the couple nominated. Otherwise it takes the "
+        "claimant who works "
         "fewer hours as the main carer, and the elder where their hours are "
         "the same. Where their ages are the same too, it takes the one who is "
         "not in gainful self-employment, then the one with the smaller profit "
@@ -59,7 +69,10 @@ class uc_is_responsible_carer(Variable):
         # s. 19(6): a single person who is responsible for the child, or the
         # nominated member of a couple either of whom is responsible for it.
         has_child = person.benunit("uc_youngest_child_age", period) < np.inf
-        # Reg. 86(2): "Only one of joint claimants may be nominated". The
+        # Reg. 86(2): "Only one of joint claimants may be nominated as a
+        # responsible carer or a responsible foster parent", for all the
+        # children (reg. 86(3)), so an adopter's partner, for example, cannot
+        # be nominated too. Where no such fact names the nominee, the
         # default nomination is the claimant with fewer hours of paid work,
         # then the elder. A single claimant is the only candidate. For two of
         # the same age, self-employment comes next because the nomination
@@ -74,11 +87,13 @@ class uc_is_responsible_carer(Variable):
         expected_hours = supplied_input(person, "uc_expected_hours", period)
         if expected_hours is None:
             expected_hours = np.zeros(person.count)
+        nominated = np.any([person(name, period) for name in NOMINATED], axis=0)
         no_floor = np.any([person(name, period) for name in NO_FLOOR], axis=0)
         rank = rank_members(
             person,
             period,
             claimant,
+            ~nominated,
             person("hours_worked", period),
             -person("age", period),
             person("uc_is_in_gainful_self_employment", period),
