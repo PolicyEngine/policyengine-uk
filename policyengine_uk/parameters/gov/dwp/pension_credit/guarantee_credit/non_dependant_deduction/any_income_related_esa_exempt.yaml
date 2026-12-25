@@ -1,0 +1,15 @@
+description: Whether Pension Credit makes no deduction from housing costs for a non-dependant under the age limit on income-related Employment and Support Allowance whatever their group. If not, one whose award includes the support component brings a deduction.
+values:
+  2002-01-01: false
+  # Until 2 April 2017 the award must not include either component. SI 2017/204
+  # then changed the words to an award without the support component "or" a person
+  # outside the work-related activity group. The model reads this as everyone.
+  2017-04-03: true
+metadata:
+  unit: bool
+  label: Pension Credit non-dependant any income-related ESA exempt
+  reference:
+    - title: State Pension Credit Regulations 2002, Schedule II, paragraph 14(7)(g)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14
+    - title: The Employment and Support Allowance and Universal Credit (Miscellaneous Amendments and Transitional and Savings Provisions) Regulations 2017, Schedule 1, paragraph 5(3)(b)
+      href: https://www.legislation.gov.uk/uksi/2017/204/schedule/1
