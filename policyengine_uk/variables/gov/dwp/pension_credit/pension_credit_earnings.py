@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 
 
 class pension_credit_earnings(Variable):
@@ -29,5 +30,9 @@ class pension_credit_earnings(Variable):
         # A loss in one employment is not set against earnings in another
         # (Computation of Earnings Regs 1996 reg. 13(12), applied by SPC
         # Regs 2002 reg. 17B(5)(b)), so a negative source counts as nil.
-        earnings = sum(max_(0, person(source, period)) for source in sources)
+        # Add the pennies that the stored amounts stand for, so that whole
+        # pennies stay whole.
+        earnings = sum(
+            max_(0, exact_amount(person(source, period))) for source in sources
+        )
         return benunit.sum(earnings * person("is_claimant_or_partner", period))
