@@ -28,7 +28,7 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_BENEFIT_VARIABLES = [
     "state_pension",
     "maternity_allowance",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
+    "statutory_maternity_pay_received",
     "ssmg",
     "basic_income",
     "epg_subsidy",

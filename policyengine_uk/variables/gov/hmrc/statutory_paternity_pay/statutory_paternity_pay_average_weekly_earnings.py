@@ -1,0 +1,21 @@
+from policyengine_uk.model_api import *
+
+
+class statutory_paternity_pay_average_weekly_earnings(Variable):
+    value_type = float
+    entity = Person
+    label = "Average weekly earnings for Statutory Paternity Pay"
+    documentation = (
+        "Average gross weekly earnings in the eight weeks or so up to the 15th "
+        "week before the week the baby is due. Entering this, "
+        "statutory_paternity_pay_continuous_employment and the weeks paid in "
+        "the year makes the model work out Statutory Paternity Pay. It stays "
+        "the same for all of one birth's pay, so it is not uprated."
+    )
+    definition_period = YEAR
+    unit = GBP
+    quantity_type = STOCK
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1992/4/section/171ZA",
+        "https://www.legislation.gov.uk/ukpga/1992/7/section/167ZA",
+    )

@@ -1,0 +1,11 @@
+description: Employers pay this share of average weekly earnings under Statutory Maternity Pay.
+values:
+  2015-04-06: 0.9
+metadata:
+  label: Statutory Maternity Pay share of earnings
+  unit: /1
+  reference:
+  - title: Social Security Contributions and Benefits Act 1992, section 166(2)
+    href: https://www.legislation.gov.uk/ukpga/1992/4/section/166
+  - title: Social Security Contributions and Benefits (Northern Ireland) Act 1992, section 162
+    href: https://www.legislation.gov.uk/ukpga/1992/7/section/162

@@ -1,0 +1,241 @@
+"""Statutory maternity and paternity pay worked out from entered facts.
+
+Social Security Contributions and Benefits Act 1992 ss. 164 to 166 and Part 12ZA,
+and Parts XII and XIIZA of the Northern Ireland Act: 90% of average weekly
+earnings for six weeks, then the lower of that and the flat rate, for people
+with 26 weeks in the job and earnings not less than the lower earnings limit.
+Each weekly payment is rounded up to a penny (SI 1986/1960 reg. 28, SI 2002/2818
+reg. 4).
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+from policyengine_uk.utils.scenario import Scenario
+
+# Flat weekly rate and lower earnings limit: SI 1986/1960 reg. 6, SI 2002/2818
+# reg. 2 and SI 2001/1004 reg. 10 as in force in each tax year.
+RATES = {
+    2015: (139.58, 112),
+    2016: (139.58, 112),
+    2017: (140.98, 113),
+    2018: (145.18, 116),
+    2019: (148.68, 118),
+    2020: (151.20, 120),
+    2021: (151.97, 120),
+    2022: (156.66, 123),
+    2023: (172.48, 123),
+    2024: (184.03, 123),
+    2025: (187.18, 125),
+    2026: (194.32, 129),
+}
+NATIONS = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
+SMP = "statutory_maternity_pay"
+SPP = "statutory_paternity_pay"
+
+
+def mother(earnings, first=6, later=33, **inputs):
+    return {
+        "age": 32,
+        f"{SMP}_average_weekly_earnings": earnings,
+        f"{SMP}_continuous_employment": True,
+        f"{SMP}_earnings_related_weeks": first,
+        f"{SMP}_later_weeks": later,
+        **inputs,
+    }
+
+
+def father(earnings, weeks=2, **inputs):
+    return {
+        "age": 34,
+        f"{SPP}_average_weekly_earnings": earnings,
+        f"{SPP}_continuous_employment": True,
+        f"{SPP}_paid_weeks": weeks,
+        **inputs,
+    }
+
+
+def simulate(year, homes, **options):
+    """Separate homes in one simulation: (region, [families of people])."""
+    people, benunits, households = {}, {}, {}
+    for h, (region, families) in enumerate(homes):
+        home = []
+        for b, family in enumerate(families):
+            names = [f"person {h} {b} {i}" for i in range(len(family))]
+            for name, inputs in zip(names, family):
+                people[name] = {
+                    key: value if isinstance(value, dict) else {year: value}
+                    for key, value in inputs.items()
+                }
+            benunits[f"family {h} {b}"] = {"members": names}
+            home += names
+        households[f"home {h}"] = {"members": home, "region": {year: region}}
+    situation = {"people": people, "benunits": benunits, "households": households}
+    return Simulation(situation=situation, **options)
+
+
+def values(simulation, variable, year):
+    return np.asarray(simulation.calculate(variable, year), dtype=float).tolist()
+
+
+def near(expected):
+    # Yearly amounts are stored as 32-bit numbers.
+    return pytest.approx(expected, abs=0.002)
+
+
+def alone(people, region="LONDON"):
+    return [(region, [[person]]) for person in people]
+
+
+def test_a_full_maternity_pay_period():
+    """2026-27 on £500 a week: 6 x £450 + 33 x £194.32 = £9,112.56. On £150:
+    90% is £135, under the flat rate, for all 39 weeks: £5,265."""
+    simulation = simulate(2026, alone([mother(500), mother(150)]))
+    assert values(simulation, f"{SMP}_received", 2026) == near([9_112.56, 5_265])
+
+
+@pytest.mark.parametrize("year", RATES)
+def test_the_flat_rate_and_the_earnings_limit_of_each_year(year):
+    flat, limit = RATES[year]
+    homes = []
+    for region in NATIONS:
+        for earnings in (limit, limit - 0.01):
+            homes.append((region, [[mother(earnings, 0, 1), father(1_000, 1)]]))
+    simulation = simulate(year, homes)
+    # 90% of the limit is a whole number of tenths of a pound: no rounding.
+    exact = pytest.approx([limit * 0.9, 0, 0, 0] * 4, abs=0.002)
+    assert values(simulation, f"{SMP}_received", year) == exact
+    assert values(simulation, f"{SPP}_received", year) == near([0, flat] * 8)
+
+
+def test_exact_edges_and_inputs_that_pay_nothing():
+    """2026-27. 90% of £215.91 is £194.319, rounded up to £194.32, the flat
+    rate. 90% of £200.01 is £180.009: £180.01 a week."""
+    people = [
+        father(215.91, 1),
+        father(200.01, 2),
+        father(500, 7),  # Two weeks at most.
+        father(500, 3 / 7),  # £194.32 x 3 / 7 = £83.28.
+        father(500, 0),
+        father(500, -1),
+        father(0),
+        father(-500),
+        father(500, **{f"{SPP}_continuous_employment": False}),
+    ]
+    simulation = simulate(2026, alone(people))
+    assert values(simulation, f"{SPP}_received", 2026) == near(
+        [194.32, 360.02, 388.64, 83.28, 0, 0, 0, 0, 0]
+    )
+    # Only six weeks are paid at 90%, and 33 after them.
+    simulation = simulate(2026, alone([mother(500, 9, 0), mother(500, 0, 50)]))
+    assert values(simulation, f"{SMP}_received", 2026) == near([2_700, 6_412.56])
+
+
+def test_the_limit_of_the_year_the_person_qualified_in():
+    """£125 a week was enough in 2025-26 and isn't in 2026-27, when the limit
+    is £129. A year after the pay counts as the pay's own year."""
+    key = f"{SMP}_qualifying_year"
+    people = [mother(125, 1, 0, **{key: y}) for y in (2025, 0, 2026, 2030)]
+    simulation = simulate(2026, alone(people))
+    assert values(simulation, f"{SMP}_received", 2026) == near([112.5, 0, 0, 0])
+
+
+def test_an_entered_amount_wins_for_that_person_only():
+    entered = mother(500, **{SMP: 1_000})
+    homes = [("LONDON", [[entered, mother(500)], [mother(500)]])]
+    homes += [("WALES", [[mother(500)]]), ("WALES", [[{"age": 40, SMP: 700}]])]
+    simulation = simulate(2026, homes)
+    assert values(simulation, f"{SMP}_received", 2026) == near(
+        [1_000, 9_112.56, 9_112.56, 9_112.56, 700]
+    )
+
+
+RESULTS = (
+    "household_net_income",
+    "income_tax",
+    "national_insurance",
+    "universal_credit",
+    "child_benefit",
+    "housing_benefit",
+    "gov_balance",
+    "hbai_household_net_income",
+)
+
+
+@pytest.mark.parametrize("year", (2015, 2021, 2026))
+def test_the_calculated_amount_counts_like_the_same_amount_entered(year):
+    """Tax, National Insurance and Universal Credit read it, and read it once."""
+    flat = RATES[year][0]
+    maternity = 6 * 450 + 33 * flat
+    baby = {"age": 0}
+    calculated, entered = [], []
+    for region in NATIONS:
+        for wage in (0, 9_000, 45_000):
+            pay = {"employment_income": wage}
+            calculated.append((region, [[mother(500, **pay), father(900), baby]]))
+            entered.append(
+                (
+                    region,
+                    [
+                        [
+                            {"age": 32, SMP: maternity, **pay},
+                            {"age": 34, SPP: 2 * flat},
+                            baby,
+                        ]
+                    ],
+                )
+            )
+    left, right = simulate(year, calculated), simulate(year, entered)
+    for variable in RESULTS:
+        assert values(left, variable, year) == pytest.approx(
+            values(right, variable, year), abs=0.02
+        ), variable
+
+
+def test_a_mothers_tax_and_net_income():
+    """2026-27, London, £12,000 of pay and £9,112.56 of maternity pay. Tax is
+    20% of £21,112.56 less £12,570, and National Insurance 8% of the same."""
+    simulation = simulate(
+        2026, alone([mother(500, employment_income=12_000), mother(500, 0, 0)])
+    )
+    tax = 0.2 * (21_112.56 - 12_570)
+    assert values(simulation, "income_tax", 2026)[0] == pytest.approx(tax, abs=0.5)
+    assert values(simulation, "ni_class_1_employee", 2026)[0] == pytest.approx(
+        0.08 * (21_112.56 - 12_570), abs=1
+    )
+    assert values(simulation, "employment_benefits", 2026) == near([9_112.56, 0])
+
+
+def test_other_households_keep_their_results():
+    neighbour = ("SCOTLAND", [[{"age": 40, "employment_income": 21_000}, {"age": 3}]])
+    reporter = ("WALES", [[{"age": 30, SMP: 4_000}, {"age": 0}]])
+    expected = simulate(2026, [neighbour, reporter])
+    beside = simulate(2026, [neighbour, reporter, ("LONDON", [[mother(500)]])])
+    for variable in RESULTS:
+        assert values(beside, variable, 2026)[:2] == near(
+            values(expected, variable, 2026)[:2]
+        ), variable
+
+
+def test_the_weeks_are_paid_once():
+    """The facts stay for the next year, and the weeks don't. The rest of the
+    same leave is entered as next year's weeks."""
+    person = mother(500, 6, 10)
+    person[f"{SMP}_later_weeks"] = {2025: 10, 2026: 23}
+    person[f"{SMP}_earnings_related_weeks"] = {2025: 6}
+    simulation = simulate(2025, alone([person]))
+    paid = [values(simulation, f"{SMP}_received", y)[0] for y in (2025, 2026, 2027)]
+    assert paid == near([2_700 + 1_871.80, 23 * 194.32, 0])
+
+
+def test_a_reform_to_the_rates():
+    """A flat rate of £250 and 100% of earnings: 6 x £500 + 33 x £250."""
+    changes = {
+        "gov.hmrc.statutory_maternity_pay.flat_rate": {"2026": 250},
+        "gov.hmrc.statutory_maternity_pay.earnings_share": {"2026": 1},
+    }
+    simulation = simulate(
+        2026, alone([mother(500)]), scenario=Scenario(parameter_changes=changes)
+    )
+    assert values(simulation, f"{SMP}_received", 2026) == near([11_250])

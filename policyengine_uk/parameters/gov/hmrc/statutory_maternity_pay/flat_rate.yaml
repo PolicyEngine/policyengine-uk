@@ -1,0 +1,23 @@
+description: Employers pay at most this amount a week under Statutory Maternity Pay after the first six weeks.
+# The rate starts on a Sunday near 6 April (7 April in 2019 and 2024). A tax year
+# takes the rate that starts in it.
+values:
+  2015-04-06: 139.58
+  2017-04-06: 140.98
+  2018-04-06: 145.18
+  2019-04-06: 148.68
+  2020-04-06: 151.20
+  2021-04-06: 151.97
+  2022-04-06: 156.66
+  2023-04-06: 172.48
+  2024-04-06: 184.03
+  2025-04-06: 187.18
+  2026-04-06: 194.32
+metadata:
+  label: Statutory Maternity Pay flat rate
+  unit: currency-GBP
+  period: week
+  uprating: gov.benefit_uprating_cpi
+  reference:
+  - title: The Statutory Maternity Pay (General) Regulations 1986, regulation 6
+    href: https://www.legislation.gov.uk/uksi/1986/1960/regulation/6

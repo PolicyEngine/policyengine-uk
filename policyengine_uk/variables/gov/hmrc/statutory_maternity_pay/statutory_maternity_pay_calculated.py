@@ -1,0 +1,41 @@
+from policyengine_uk.model_api import *
+from policyengine_uk.utils.statutory_parental_pay import (
+    average_weekly_earnings,
+    payments,
+)
+
+
+class statutory_maternity_pay_calculated(Variable):
+    value_type = float
+    entity = Person
+    label = "Statutory Maternity Pay worked out from entered facts"
+    documentation = (
+        "The year's Statutory Maternity Pay for one birth, from the entered "
+        "average weekly earnings, continuous employment and weeks. It is nil "
+        "unless all are entered. The rules are the same in Great Britain and "
+        "Northern Ireland. Weeks paid before the flat rate rises in April "
+        "belong to the year before."
+    )
+    definition_period = YEAR
+    unit = GBP
+    reference = (
+        "https://www.legislation.gov.uk/ukpga/1992/4/section/166",
+        "https://www.legislation.gov.uk/ukpga/1992/7/section/162",
+        "https://www.legislation.gov.uk/uksi/1986/1960/regulation/28",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.hmrc.statutory_maternity_pay
+        earnings = average_weekly_earnings(
+            person, "statutory_maternity_pay", period, parameters
+        )
+        earnings_related = earnings * p.earnings_share
+        return payments(
+            earnings_related,
+            person("statutory_maternity_pay_earnings_related_weeks", period),
+            p.maximum_weeks.earnings_related,
+        ) + payments(
+            min_(earnings_related, p.flat_rate),
+            person("statutory_maternity_pay_later_weeks", period),
+            p.maximum_weeks.later,
+        )
