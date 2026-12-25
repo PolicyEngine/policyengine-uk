@@ -250,6 +250,7 @@
       parent:
         age: 40
         dividend_income: 54_000
+        other_tax_credits: 5_500
       child:
         age: 5
     benunits:
@@ -264,7 +265,9 @@
     # 54,000 x 10/9 = 60,000, so the charge is the whole 1,100.
     adjusted_net_income: [60_000, 0]
     CB_HITC: [1_100, 0]
-    # 60,000 - 10,600 = 49,400: 31,785 x 10% + 17,615 x 32.5% = 8,903.375, less
-    # 49,400 x 10% of credit = 3,963.375, plus the charge.
+    # 60,000 - 10,600 = 49,400: 31,785 x 10% + 17,615 x 32.5%.
     income_tax_pre_charges: [8_903.375, 0]
-    income_tax: [5_063.375, 0]
+    # The reductions leave 3,403.375, and the credit of 49,400 x 10% = 4,940
+    # covers it. The other 1,536.625 of credit does not touch the charge.
+    income_tax_reductions: [5_500, 0]
+    income_tax: [1_100, 0]
