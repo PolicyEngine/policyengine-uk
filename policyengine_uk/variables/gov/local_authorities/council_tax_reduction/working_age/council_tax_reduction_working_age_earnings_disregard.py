@@ -356,9 +356,9 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
             & (benunit("WTC_worker_element", period) > 0)
         )
         # Paragraph 18(2)(b)(iv)(bb) identifies the worker only for a couple.
-        disability_work = has_disability_premium & (
-            disabled_worker | (london & ~couple & in_work)
-        )
+        disability_work = (
+            has_disability_premium | (london & benunit.any(esa_component))
+        ) & (disabled_worker | (london & ~couple & in_work))
         work_condition = (
             wtc_worker
             | full_time_25_or_over

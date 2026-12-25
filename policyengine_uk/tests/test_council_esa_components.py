@@ -398,3 +398,35 @@ def test_merton_lcw_without_current_esa(past):
     assert sim.calculate("simulated_council_tax_reduction_benunit", 2026)[
         0
     ] == pytest.approx(1500 - 0.2 * (9000 - amount), abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "area,year,hours,award",
+    [
+        ("MERTON", 2026, 20, 727.28),
+        ("NEWHAM", 2026, 20, 84.10),
+        ("NEWHAM", 2023, 20, 318.32),
+        ("MERTON", 2026, 30, 727.28),
+    ],
+)
+def test_disabled_worker_with_esa_applicant(area, year, hours, award):
+    # Schedule 7 para 18(2)(b)(iv). The partners meet different conditions.
+    sim = family(
+        area,
+        {
+            "applicant": dict(
+                age=45, is_council_tax_reduction_applicant=True, esa_contrib=4000
+            ),
+            "worker": dict(
+                age=45,
+                is_disabled_for_benefits=True,
+                pip_dl_category="STANDARD",
+                employment_income=14000,
+                weekly_hours=hours,
+            ),
+        },
+        year,
+    )
+    assert sim.calculate("simulated_council_tax_reduction_benunit", year)[
+        0
+    ] == pytest.approx(award, abs=0.01)
