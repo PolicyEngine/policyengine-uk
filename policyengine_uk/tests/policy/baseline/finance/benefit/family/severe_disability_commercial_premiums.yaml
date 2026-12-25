@@ -696,3 +696,77 @@
       family:
         income_support_severe_disability_premium: 1000
         housing_benefit_severe_disability_premium_before_hospital_rules: 1000
+
+# Regulation 8(1)(b) treats the partner of a person who is liable as liable too.
+- name: A lodger whose liability is entered is left out together with a partner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, is_disabled_for_benefits: true, pip_dl_category: STANDARD}
+      lodger: {age: 30, pays_rent_to_householder: true}
+      partner: {age: 29}
+    benunits:
+      family: {members: [host], housing_benefit_eligible: true}
+      room: {members: [lodger, partner]}
+    households:
+      home: {members: [host, lodger, partner]}
+  output:
+    benunits:
+      family:
+        income_support_applicable_amount: 11343.80
+        housing_benefit_severe_disability_premium: 4310.80
+        housing_benefit_applicable_amount: 11343.80
+
+- name: A pensioner's entered premium is not lowered by a commercial lodger
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 72, aa_category: LOWER}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host], pension_age_severe_disability_premium: 5000}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, lodger]}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium: 5000
+        benefits_premiums: 5000
+
+- name: A hospital stay that matters only through the lodger does not lower an entered premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      partner: {age: 39, would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true}
+      lodger: {age: 30, rent_paid_as_lodger: 1040}
+    benunits:
+      family: {members: [host, partner], severe_disability_premium: 5000}
+      room: {members: [lodger]}
+    households:
+      home: {members: [host, partner, lodger]}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium: 5000
+
+# Paragraph 20(6)(b)(i) gives one rate to a couple who qualify through the stay.
+- name: Without a lodger the hospital rules replace an entered premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      host: {age: 40, pip_dl_category: STANDARD}
+      partner: {age: 39, would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay: true}
+    benunits:
+      family: {members: [host, partner], severe_disability_premium: 5000}
+    households:
+      home: {members: [host, partner]}
+  output:
+    benunits:
+      family:
+        housing_benefit_severe_disability_premium: 4310.8
