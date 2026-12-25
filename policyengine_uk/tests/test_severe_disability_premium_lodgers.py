@@ -464,3 +464,22 @@ def test_leaving_people_out_never_lowers_a_premium(seed):
         assert (after >= before - 0.01).all(), name
         raised += (after > before + 0.01).sum()
     assert raised > 0
+
+
+@pytest.mark.parametrize("country", ["ENGLAND", "NORTHERN_IRELAND"])
+@pytest.mark.parametrize("host", [HOST, PENSIONER])
+def test_former_partner_paying_for_their_previous_shared_home(country, host):
+    # HB reg 9(1)(c)(i) applies even on commercial terms.
+    payer = dict(
+        LODGER,
+        householder_rent_agreement_type="COMMERCIAL",
+        householder_relationship="NOT_CLOSE_RELATIVE",
+        housing_benefit_regulation_9_exclusion=True,
+    )
+    families, _ = host_home(payer, host=host)
+    simulation = simulate((families, {"country": country}))
+    assert first(simulation, HB_BEFORE) == 0
+    assert first(simulation, HB_PREMIUM) == 0
+    if host == HOST:
+        assert first(simulation, HB_AMOUNT) == pytest.approx(WITHOUT, abs=0.01)
+        assert first(simulation, IS_AMOUNT) == pytest.approx(WITH, abs=0.01)

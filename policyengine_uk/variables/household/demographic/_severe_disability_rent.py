@@ -49,6 +49,7 @@ def commercial_rent_payers(person, period, *, housing_benefit):
     )
     if housing_benefit:
         payer = payer & ~householder_is_childs_parent(person, period)
+        payer = payer & ~person("housing_benefit_regulation_9_exclusion", period)
     return payer
 
 
