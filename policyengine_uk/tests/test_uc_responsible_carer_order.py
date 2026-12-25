@@ -119,10 +119,7 @@ def test_the_smaller_business_is_nominated_when_both_trade(smaller, larger):
         {"uc_is_in_startup_period": True},
         {"is_carer_for_benefits": True},
         {"uc_is_in_pregnancy_or_post_confinement_period": True},
-        {"uc_is_adopter_in_first_year": True},
         {"uc_is_student_with_no_work_related_requirements": True},
-        {"uc_is_responsible_foster_parent_of_child_under_one": True},
-        {"uc_is_foster_parent_or_new_friend_or_family_carer": True},
     ],
     ids=lambda fact: next(iter(fact)),
 )
@@ -220,3 +217,86 @@ def test_the_one_with_more_expected_hours_is_nominated():
         assert result[EARNED]["first"] == 6_000
         # 11,650.92 - 55% x (12,000 - 8,520)
         assert result[AWARD] == pytest.approx(9_736.92, abs=0.02)
+
+
+ADOPTER = "uc_is_adopter_in_first_year"
+FOSTER_PARENT_OF_BABY = "uc_is_responsible_foster_parent_of_child_under_one"
+FOSTER_PARENT_OR_NEW_CARER = "uc_is_foster_parent_or_new_friend_or_family_carer"
+
+
+@pytest.mark.parametrize(
+    "fact, award",
+    [
+        # Reg. 89(1)(d) or (f): no requirements, so no threshold. The couple
+        # count as earning the partner's 20,386.03 between them (reg. 62(3)):
+        # 11,650.92 - 55% x (20,386.03 - 8,520).
+        (ADOPTER, 5_124.60),
+        (FOSTER_PARENT_OF_BABY, 5_124.60),
+        # Reg. 91(2): interviews only, a threshold of 16 hours (10,574.72), so
+        # the couple's 6,000 + 20,386.03 is below their joint threshold:
+        # 11,650.92 - 55% x (26,386.03 - 8,520).
+        (FOSTER_PARENT_OR_NEW_CARER, 1_824.60),
+    ],
+)
+def test_the_partner_of_an_adopter_or_foster_parent_is_not_nominated_too(fact, award):
+    # Only one of joint claimants may be nominated (reg. 86(2)), so the other
+    # trader has the floor for 35 hours, not the relief of a child aged 1.
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, fact: True}, trader, child_age=1)
+    for result in in_every_order(people, [NOMINEE, "uc_mif_applies", AWARD]):
+        assert nominee(result) == ["first"]
+        assert result["uc_mif_applies"] == {"first": 0, "second": 1, "child": 0}
+        assert result[AWARD] == pytest.approx(award, abs=0.02)
+
+
+@pytest.mark.parametrize("fact", [ADOPTER, FOSTER_PARENT_OF_BABY])
+@pytest.mark.parametrize(
+    "difference",
+    [
+        {"self_employment_income": 9_000},
+        {"hours_worked": 1_820},
+        {"age": 30},
+        {"employment_income_before_lsr": 5_000},
+    ],
+    ids=lambda difference: next(iter(difference)),
+)
+def test_an_adopter_or_foster_parent_is_nominated_whatever_their_work(fact, difference):
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, **difference, fact: True}, trader)
+    for result in in_every_order(people, [NOMINEE, "uc_expected_hours"]):
+        assert nominee(result) == ["first"]
+        assert result["uc_expected_hours"]["second"] == 35
+
+
+@pytest.mark.parametrize(
+    "year, region",
+    [
+        (2015, "WALES"),
+        (2018, "SCOTLAND"),
+        (2021, "NORTHERN_IRELAND"),
+        (2024, "LONDON"),
+        (2029, "SOUTH_EAST"),
+    ],
+)
+def test_an_adopter_is_nominated_across_years_and_nations(year, region):
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, ADOPTER: True}, trader, child_age=1)
+    results = in_every_order(people, [NOMINEE, "uc_mif_applies"], year, region)
+    for result in results:
+        assert nominee(result) == ["first"]
+        assert result["uc_mif_applies"]["second"]
+
+
+def test_two_foster_parents_are_told_apart_by_their_hours():
+    trader = {"self_employment_income": 6_000, FOSTER_PARENT_OR_NEW_CARER: True}
+    people = family({**trader, "hours_worked": 1_820}, {**trader, "hours_worked": 520})
+    for result in in_every_order(people, [NOMINEE]):
+        assert nominee(result) == ["second"]
+
+
+def test_an_adopter_who_cannot_claim_is_not_nominated():
+    # Reg. 3(3): the partner claims as a single person.
+    trader = {"self_employment_income": 6_000}
+    people = family({**trader, ADOPTER: True, "uc_is_ineligible_partner": True}, trader)
+    for result in in_every_order(people, [NOMINEE]):
+        assert nominee(result) == ["second"]
