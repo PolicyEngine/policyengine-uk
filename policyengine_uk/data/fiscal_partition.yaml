@@ -1325,6 +1325,14 @@ spending_heads:
     totals: [gov_spending, household_benefits]
     sign: nonnegative
     zero_at_baseline: expected
+  - id: northern_ireland_energy_payment
+    label: Northern Ireland Energy Payment
+    variable: northern_ireland_energy_payment
+    entity: benunit
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
   - id: energy_bills_rebate
     label: Energy Bills Rebate
     variable: energy_bills_rebate
