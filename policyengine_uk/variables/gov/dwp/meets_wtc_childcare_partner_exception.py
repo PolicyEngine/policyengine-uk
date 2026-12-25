@@ -1,36 +1,51 @@
 from policyengine_uk.model_api import *
 
 
+# Reg. 13(6). The model does not separate the lower rate of short-term
+# Incapacity Benefit, which does not count.
+INCAPACITY_BENEFITS = [
+    "dla",
+    "pip",
+    "attendance_allowance",
+    "armed_forces_independence_payment",
+    "sda",
+    "incapacity_benefit",
+]
+
+
 class meets_wtc_childcare_partner_exception(Variable):
     value_type = bool
     entity = Person
-    label = "Meets a Working Tax Credit childcare partner exception"
+    label = "Meets a Working Tax Credit partner exception"
     documentation = (
         "Whether a member of a couple meets the incapacity, hospital inpatient, "
-        "prison or carer exception to the childcare work requirement. The "
-        "formula uses disability and carer awards available in the model. "
-        "Supply the condition directly for a qualifying case those inputs "
-        "cannot identify, such as a hospital stay or custody."
+        "prison or carer exception. Beside a partner who works 16 hours, it "
+        "takes the place of the couple's 24 hours for Working Tax Credit and "
+        "of the member's own 16 hours for the childcare element. The "
+        "formula uses disability, incapacity and carer awards available in "
+        "the model. Supply the condition directly for a qualifying case those "
+        "inputs cannot identify: a hospital stay, custody, a disability "
+        "premium in Housing Benefit, or contributory Employment and Support "
+        "Allowance after 28 weeks of entitlement. Before 2015, for which the "
+        "model has no rates of these benefits, it is the generic disability "
+        "input."
     )
     definition_period = YEAR
-    reference = "https://www.legislation.gov.uk/uksi/2002/2005/regulation/13"
+    reference = (
+        "https://www.legislation.gov.uk/uksi/2002/2005/regulation/4",
+        "https://www.legislation.gov.uk/uksi/2002/2005/regulation/13",
+    )
 
     def formula(person, period, parameters):
-        meets_exception = person("is_disabled_for_benefits", period) | (
-            add(
-                person,
-                period,
-                [
-                    "dla",
-                    "pip",
-                    "attendance_allowance",
-                    "armed_forces_independence_payment",
-                    "carers_allowance_pre_overlap",
-                    "carer_support_payment_pre_overlap",
-                ],
-            )
-            > 0
+        # The model has no carer or disability benefit rates before 2015.
+        return person("is_disabled_for_benefits", period)
+
+    def formula_2015(person, period, parameters):
+        meets_exception = person("is_disabled_for_benefits", period) | person(
+            "is_entitled_to_carer_benefit", period
         )
+        for benefit in INCAPACITY_BENEFITS:
+            meets_exception = meets_exception | (person(benefit, period) > 0)
 
         wtc = parameters(period).gov.dwp.tax_credits.working_tax_credit
         if wtc.scottish_disability_childcare_exception:

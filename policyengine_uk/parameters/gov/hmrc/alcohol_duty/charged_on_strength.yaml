@@ -1,0 +1,14 @@
+description: Alcohol duty is charged on every drink by its strength (Finance (No. 2) Act 2023) if this is true, and under the Alcoholic Liquor Duties Act 1979 if it is false.
+values:
+  '2015-03-23': false
+  '2023-08-01': true
+metadata:
+  unit: bool
+  period: year
+  label: Alcohol duty charged on strength
+  reference:
+  - title: Finance (No. 2) Act 2023, section 48
+    href: https://www.legislation.gov.uk/ukpga/2023/30/section/48
+  - title: HMRC historic Alcohol Duty rates
+    href: https://www.gov.uk/government/statistics/alcohol-bulletin/alcohol-bulletin-historic-duty-rates
+  preserve_calendar_dates: true
