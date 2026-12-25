@@ -160,3 +160,139 @@
     firm_fee_units__charging_authorities__cil_surcharge_late_payment_12_months_minimum: [3]
   output:
     firm_fee__charging_authorities__cil_surcharge_late_payment_12_months_minimum: [0]
+
+- name: charging_authorities.cil_surcharge_no_notice_of_chargeable_development, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_no_notice_of_chargeable_development: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_notice_of_chargeable_development: [2000]
+
+- name: charging_authorities.cil_surcharge_no_notice_of_chargeable_development, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_no_notice_of_chargeable_development: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_notice_of_chargeable_development: [0]
+
+- name: charging_authorities.cil_surcharge_no_notice_of_chargeable_development_maximum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_no_notice_of_chargeable_development_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_notice_of_chargeable_development_maximum: [7500]
+
+- name: charging_authorities.cil_surcharge_no_notice_of_chargeable_development_maximum, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_no_notice_of_chargeable_development_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_notice_of_chargeable_development_maximum: [0]
+
+- name: charging_authorities.cil_surcharge_no_commencement_notice, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_no_commencement_notice: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_commencement_notice: [2000]
+
+- name: charging_authorities.cil_surcharge_no_commencement_notice, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_no_commencement_notice: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_commencement_notice: [0]
+
+- name: charging_authorities.cil_surcharge_no_commencement_notice_maximum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_no_commencement_notice_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_commencement_notice_maximum: [7500]
+
+- name: charging_authorities.cil_surcharge_no_commencement_notice_maximum, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_no_commencement_notice_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_no_commencement_notice_maximum: [0]
+
+- name: charging_authorities.cil_surcharge_disqualifying_event, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_disqualifying_event: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_disqualifying_event: [2000]
+
+- name: charging_authorities.cil_surcharge_disqualifying_event, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_disqualifying_event: [10000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_disqualifying_event: [0]
+
+- name: charging_authorities.cil_surcharge_disqualifying_event_maximum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_disqualifying_event_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_disqualifying_event_maximum: [7500]
+
+- name: charging_authorities.cil_surcharge_disqualifying_event_maximum, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_disqualifying_event_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_disqualifying_event_maximum: [0]
+
+- name: charging_authorities.cil_surcharge_information_notice, 4000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_information_notice: [4000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_information_notice: [800]
+
+- name: charging_authorities.cil_surcharge_information_notice, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_information_notice: [4000]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_information_notice: [0]
+
+- name: charging_authorities.cil_surcharge_information_notice_maximum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__charging_authorities__cil_surcharge_information_notice_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_information_notice_maximum: [3000]
+
+- name: charging_authorities.cil_surcharge_information_notice_maximum, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__charging_authorities__cil_surcharge_information_notice_maximum: [3]
+  output:
+    firm_fee__charging_authorities__cil_surcharge_information_notice_maximum: [0]

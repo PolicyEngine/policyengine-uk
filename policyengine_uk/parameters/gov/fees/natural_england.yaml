@@ -1114,3 +1114,69 @@ nature_levy_surcharge_late_payment_minimum:
     metadata:
       unit: currency-GBP
       label: "Nature restoration levy surcharge, late payment, minimum"
+nature_levy_surcharge_change_not_notified:
+  description: "Nature restoration levy surcharge when Natural England was not told of a material change in the development and the recalculated levy is more than £300 above the earlier amount (SI 2026/1020 reg 37): 30% of the recalculated levy amount, where that is less than £300 (under £1,000). The law sets the lower of 30% and £300; the £300 cases are in nature_levy_surcharge_change_not_notified_maximum, and each case goes in one of the two rows. Natural England may impose it. The regulations let Natural England waive a surcharge only where the liable person has died (reg 49(3)); an appeal can confirm, recalculate or reverse it (reg 55(8)). In force from 11 September 2026, the day after the regulations were made (reg 1(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Nature restoration levy surcharge, material change not notified"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Recalculated nature restoration levy after a material change not notified, in cases where 30% is less than £300 (under £1,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2026-09-11: true
+    metadata:
+      unit: bool
+      label: "Nature restoration levy surcharge, material change not notified in force"
+  rate:
+    description: "Nature restoration levy surcharge, material change not notified."
+    values:
+      2026-09-11:
+        value: 0.3
+        metadata:
+          reference:
+            - title: "Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 37, made 10 September 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/1020/regulation/37
+    metadata:
+      unit: /1
+      label: "Nature restoration levy surcharge, material change not notified"
+nature_levy_surcharge_change_not_notified_maximum:
+  description: "Nature restoration levy surcharge when Natural England was not told of a material change in the development and the recalculated levy is more than £300 above the earlier amount (SI 2026/1020 reg 37), where 30% of the recalculated levy amount is £300 or more (£1,000 or more): £300. The law sets the lower of 30% and £300; the 30% cases are in nature_levy_surcharge_change_not_notified, and each case goes in one of the two rows. Natural England may impose it. The regulations let Natural England waive a surcharge only where the liable person has died (reg 49(3)); an appeal can confirm, recalculate or reverse it (reg 55(8)). In force from 11 September 2026, the day after the regulations were made (reg 1(2)). Carried forward, not a forecast."
+  metadata:
+    label: "Nature restoration levy surcharge, material change not notified, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Natural England"
+      nations: ENGLAND
+      units:
+        input:
+          label: "Nature restoration levy surcharges for a material change not notified, where 30% of the recalculated levy amount is £300 or more (£1,000 or more)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2026-09-11: true
+    metadata:
+      unit: bool
+      label: "Nature restoration levy surcharge, material change not notified, maximum in force"
+  amount:
+    description: "Nature restoration levy surcharge, material change not notified, maximum."
+    values:
+      2026-09-11:
+        value: 300
+        metadata:
+          reference:
+            - title: "Nature Restoration Levy Regulations 2026 (SI 2026/1020) regs 1(2) and 37, made 10 September 2026"
+              href: https://www.legislation.gov.uk/uksi/2026/1020/regulation/37
+    metadata:
+      unit: currency-GBP
+      label: "Nature restoration levy surcharge, material change not notified, maximum"
