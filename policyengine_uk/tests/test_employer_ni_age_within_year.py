@@ -366,3 +366,14 @@ def test_upper_threshold_reform_in_mixed_households():
     # Six months on £4,000 more taxable pay, with both bands now marginal.
     assert change[0] == pytest.approx(-300 / 1.15, abs=0.01)
     np.testing.assert_array_equal(change[1:], 0)
+
+
+def test_full_year_salary_sacrifice_preserves_incremental_charge():
+    simulation = simulate(
+        2029, [(D(1980, 5, 1), pay, False) for pay in (500_000, 10_000_000)]
+    )
+    simulation.set_input(
+        "pension_contributions_via_salary_sacrifice", 2029, np.array([5_001.0, 5_001.0])
+    )
+    result = values(simulation, "salary_sacrifice_pension_ni_employer", 2029)
+    np.testing.assert_array_equal(result, np.float32(0.15) * np.float32(5_001 - 2_000))

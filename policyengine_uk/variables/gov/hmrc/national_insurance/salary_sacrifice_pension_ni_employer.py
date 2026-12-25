@@ -1,6 +1,5 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.employer_ni import (
-    secondary_class_1,
     secondary_class_1_bands,
 )
 
@@ -46,6 +45,10 @@ class salary_sacrifice_pension_ni_employer(Variable):
             earnings = earnings + person("employer_pension_contributions", period)
         bands = secondary_class_1_bands(person, period, class_1)
         rate = class_1.employer_scale.components[1].rate
-        return secondary_class_1(earnings, bands, rate) - secondary_class_1(
-            earnings - excess, bands, rate
+        # Subtract taxable earnings before applying the rate, preserving the
+        # full-year calculation even when earnings dwarf the excess.
+        return rate * sum(
+            share
+            * (max_(earnings - threshold, 0) - max_(earnings - excess - threshold, 0))
+            for share, threshold in bands.bands
         )
