@@ -1,5 +1,6 @@
 description: Vehicle excise duty zero emission exempt.
 values:
+  '2015-04-01': true
   '2024-04-01': true
   '2025-04-01': false
   '2026-04-01': false
