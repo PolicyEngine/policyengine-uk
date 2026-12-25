@@ -227,7 +227,14 @@ def legacy_council_tax_reduction(
     )
     would_claim = benunit("would_claim_council_tax_reduction", period)
     applicable_amount = benunit("council_tax_reduction_applicable_amount", period)
-    applicable_income = benunit("council_tax_reduction_applicable_income", period)
+    # The Secretary of State's figure includes student income. Without an award
+    # of Universal Credit the councils work it out themselves (Default Scheme
+    # paras 76 and 81).
+    applicable_income = benunit(
+        "council_tax_reduction_applicable_income", period
+    ) + add(
+        benunit, period, ["council_tax_reduction_working_age_student_income"]
+    ).astype(np.float32)
     has_uc_award = applicant_has_universal_credit(benunit, period)
     uc_applicable_amount = benunit("uc_maximum_amount", period)
     # The councils use "the calculation or estimate of the amount of the
