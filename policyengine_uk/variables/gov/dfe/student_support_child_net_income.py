@@ -5,30 +5,57 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     person_variable_with_inputs,
 )
 
-# The income the model holds for a person before tax. Every income that Income
-# Tax charges is in it, so no tax comes off for income left out.
-INCOME = [
-    "market_income",
-    "rent_from_boarders_and_lodgers",
-    "lump_sum_income",
+# Regulation 42(2) counts "income from all sources". Each entry is one source,
+# before tax. Money paid out, such as maintenance_expenses, and a loss from
+# another source, such as trading_loss, are not income, and the regulation
+# takes only tax and contributions off.
+COUNTED_INCOME = [
+    "employment_income",
     "benefits_in_kind",
-    "statutory_sick_pay",
     "statutory_maternity_pay",
     "statutory_paternity_pay",
-    "social_security_income",
+    "self_employment_income",
+    "savings_interest_income",
+    "other_investment_income",
+    "tax_free_savings_income",
+    "individual_savings_account_dividend_income",
+    "dividend_income",
+    "miscellaneous_income",
+    "property_income_after_finance_costs",
+    "sublet_income",
+    "rent_from_boarders_and_lodgers",
+    "private_pension_income",
+    "private_transfer_income",
+    "maintenance_income",
+    "spousal_maintenance_income",
+    "lump_sum_income",
     # Nil unless a reform pays it.
     "basic_income",
 ]
 
-# Regulation 42(2)(a): benefits paid because of a disability or incapacity.
+# Regulation 42(2)(a) leaves out benefits paid because of a disability or
+# incapacity: these two, which social_security_income includes, and statutory
+# sick pay.
 INCAPACITY_BENEFITS = ["incapacity_benefit", "esa_contrib_reported"]
-DISREGARDED = INCAPACITY_BENEFITS + ["statutory_sick_pay"]
+
+# Class 3 contributions are voluntary, so they are not payable on any income.
+CONTRIBUTIONS = ["ni_class_1_employee", "ni_class_2", "ni_class_4"]
+
+# Step 7 charges are not tax on the person's income: they recover Child Benefit
+# or a winter fuel payment, or tax pension saving above the annual allowance.
+CHARGES = ["income_tax_charges", "winter_fuel_payment_charge"]
 
 
-def tax_and_national_insurance(person, period):
-    return exact_amount(person(PRE_CHARGE_TAX, period)) + exact_amount(
-        person("national_insurance", period)
+def exact_total(person, period, variables):
+    return sum(exact_amount(person(name, period)) for name in variables)
+
+
+def tax_and_contributions(person, period):
+    """Income Tax without the charges, and National Insurance without Class 3."""
+    tax = exact_amount(person("income_tax_pre_charges", period)) - exact_amount(
+        person("income_tax_reductions", period)
     )
+    return np.array([tax, exact_total(person, period, CONTRIBUTIONS)])
 
 
 class student_support_child_net_income(Variable):
@@ -37,11 +64,21 @@ class student_support_child_net_income(Variable):
     label = "Dependent child's net income for student support"
     documentation = (
         "A dependent child's income from all sources less the Income Tax and "
-        "National Insurance on it, as the grants for a student's dependants "
-        "count it. Income that a tax allowance or exemption covers counts. "
-        "Incapacity Benefit, contributory Employment and Support Allowance "
-        "and statutory sick pay do not count, and nor does the tax they add: "
-        "the tax taken off is what the child would pay without them. "
+        "National Insurance payable on it, as the grants for a student's "
+        "dependants count it. Income that a tax allowance or exemption covers "
+        "counts. Incapacity Benefit, contributory Employment and Support "
+        "Allowance and statutory sick pay do not count, and nor does the tax "
+        "they add: the tax taken off is what the child would pay without "
+        "them. Voluntary Class 3 contributions, maintenance the child pays "
+        "and trading losses do not come off, and nor do the Income Tax "
+        "charges that recover Child Benefit or tax pension savings above the "
+        "annual allowance. Where income_tax or "
+        "national_insurance is entered, the entered amount comes off, less "
+        "the part of it that the model works out for those charges or "
+        "contributions, or for income that does not "
+        "count. If either is entered for one person, enter it for every "
+        "child, because a missing entry counts as zero. An entered "
+        "national_insurance includes any ni_class_3. "
         "lump_sum_income counts, so enter there only what is income, not "
         "capital such as an inheritance. Maintenance paid to the student for "
         "the child is not included. The model leaves out benefits that it "
@@ -54,40 +91,84 @@ class student_support_child_net_income(Variable):
 
     def formula(person, period, parameters):
         is_child = person("is_dependent_child_for_student_support", period)
-
-        def total(variables):
-            return sum(exact_amount(person(name, period)) for name in variables)
-
-        tax = exact_amount(person("income_tax", period)) + exact_amount(
-            person("national_insurance", period)
+        taxed_benefits = person("social_security_income", period)
+        counted_benefits = max_(
+            0,
+            exact_amount(taxed_benefits)
+            - exact_total(person, period, INCAPACITY_BENEFITS),
         )
-        # Regulation 42(2) takes off the tax payable on the income that
-        # counts. Work out the tax again without the disregarded benefits. A
-        # child who pays no tax needs no second calculation.
-        receives_disregarded = np.logical_or.reduce(
-            [person(name, period) != 0 for name in DISREGARDED]
+        income = counted_benefits + sum(
+            max_(0, exact_amount(person(name, period))) for name in COUNTED_INCOME
         )
-        recalculate = is_child & receives_disregarded & (tax > 0)
+
+        # The liabilities, worked out or entered, and the part of each that is
+        # not payable on counted income.
+        liable = np.array(
+            [
+                exact_amount(person("income_tax", period)),
+                exact_amount(person("national_insurance", period)),
+            ]
+        )
+        not_on_counted_income = np.array(
+            [
+                exact_total(person, period, CHARGES),
+                exact_amount(person("ni_class_3", period)),
+            ]
+        )
+        # What the child is taxed on, or pays National Insurance on, that does
+        # not count. From 2029-30 National Insurance is due on some pay given
+        # up for pension contributions, which the child does not receive.
+        uncounted = {
+            "social_security_income": counted_benefits,
+            "statutory_sick_pay": 0,
+            "salary_sacrifice_pension_ni_excess": 0,
+        }
+        recalculate = (
+            is_child
+            & np.logical_or.reduce(
+                [
+                    person(name, period) != 0
+                    for name in INCAPACITY_BENEFITS
+                    + ["statutory_sick_pay", "salary_sacrifice_pension_ni_excess"]
+                ]
+            )
+            & (liable > 0).any(axis=0)
+        )
         if recalculate.any():
-            # Take the benefits out of the taxed total, not out of the
-            # simulation: a benefit they overlap with, such as Carer's
-            # Allowance, would otherwise be paid and taxed in their place.
-            taxed_benefits = person("social_security_income", period)
-            sick_pay = person("statutory_sick_pay", period)
-            without = person_variable_with_inputs(
+            # Work both liabilities out with and without that income, whatever
+            # is entered for them. Take the benefits out of the taxed total,
+            # not out of the simulation: a benefit they overlap with, such as
+            # Carer's Allowance, would otherwise be paid and taxed instead.
+            results = (
+                "income_tax",
+                PRE_CHARGE_TAX,
+                "income_tax_pre_charges",
+                "income_tax_reductions",
+                *parameters(period).gov.hmrc.income_tax.step_5_tax_components,
+                "national_insurance",
+                "ni_class_1_employee_primary",
+                "ni_class_1_employee_additional",
+                *CONTRIBUTIONS,
+            )
+            without = {
+                name: where(recalculate, amount, person(name, period))
+                for name, amount in uncounted.items()
+            }
+            added = person_variable_with_inputs(
                 person.simulation,
                 period,
-                {
-                    "social_security_income": where(
-                        recalculate,
-                        exact_amount(taxed_benefits) - total(INCAPACITY_BENEFITS),
-                        taxed_benefits,
-                    ),
-                    "statutory_sick_pay": where(recalculate, 0, sick_pay),
-                },
-                tax_and_national_insurance,
+                {},
+                tax_and_contributions,
+                recalculate=results,
+            ) - person_variable_with_inputs(
+                person.simulation,
+                period,
+                without,
+                tax_and_contributions,
+                recalculate=results,
             )
-            added = tax_and_national_insurance(person, period) - without
-            tax = where(recalculate, tax - added, tax)
-        net_income = total(INCOME) - total(DISREGARDED) - tax
-        return where(is_child, max_(0, net_income), 0)
+            not_on_counted_income = not_on_counted_income + recalculate * added
+        # Never below nil, nor more than is worked out or entered.
+        liable = max_(0, liable)
+        payable = min_(liable, max_(0, liable - not_on_counted_income))
+        return where(is_child, max_(0, income - payable.sum(axis=0)), 0)
