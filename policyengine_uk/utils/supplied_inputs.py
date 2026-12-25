@@ -162,6 +162,7 @@ SUPPLIED_INPUT_VARIABLES = frozenset(
         "uc_carer_element",
         "uc_childcare_element",
         "uc_LCWRA_element",
+        "uc_limited_capability_for_WRA",
         "uc_maximum_childcare_element_amount",
         "universal_childcare_entitlement",
         "universal_credit",

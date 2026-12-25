@@ -2,7 +2,13 @@
 
 import numpy as np
 
-from policyengine_uk.utils.supplied_inputs import supplied_input
+from policyengine_uk.utils.rank_members import rank_members
+from policyengine_uk.utils.stated_heads import stated_heads
+from policyengine_uk.utils.supplied_inputs import (
+    is_supplied_input,
+    stored_supplied_value,
+    supplied_input,
+)
 
 
 def _supplied_receipt(person, period, receipt_name, amount_name):
@@ -39,6 +45,41 @@ def unlimited_carer_benefit_entitlement(person, period):
     return (amounts[0] + amounts[1] > 0) | receives
 
 
+def _pay_before_response(person, period):
+    """Pay before any labour supply response or marginal rise, neither of
+    which may move a choice between partners. Pay set as an input after the
+    simulation was built stands in the simulation itself, and the rises that a
+    marginal rate is measured at only in branches of it."""
+    simulation = person.simulation
+    own_branch = simulation._get_visible_branch_names()[-1]
+    entered = stored_supplied_value(
+        person.get_holder("employment_income"), period, own_branch
+    )
+    if entered is not None:
+        return entered
+    return person("employment_income_before_lsr", period)
+
+
+def elder_then_less_work(person, period):
+    """Keys for ``rank_members`` between partners who may choose which of them
+    counts as the carer: the elder, then whoever doesn't earn enough for the
+    extended childcare hours without a benefit for caring, then whoever earns
+    less, whoever works fewer hours, and a stated head. A modelling choice."""
+    earnings = _pay_before_response(person, period) + person(
+        "self_employment_income", period
+    )
+    system = person.simulation.tax_benefit_system
+    hours = system.parameters(period).gov.dfe.extended_childcare_entitlement
+    enough = person("minimum_wage", period) * hours.minimum_weekly_hours * 13
+    return (
+        -person("age", period),
+        earnings / 4 >= enough,
+        earnings,
+        person("hours_worked", period),
+        *stated_heads(person, period),
+    )
+
+
 def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     """One candidate award for a same-target couple, before overlap reductions.
 
@@ -51,8 +92,11 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
     each person's award over the whole year, decides between equal awards in
     a part, so a partner with the award all year keeps it in weeks where the
     other's award equals theirs. Where the awards are still equal, prefer an
-    eligible reported recipient, then an eligible benefit-unit head, then the
-    eldest eligible partner (stable member order breaks age ties). Other
+    eligible reported recipient, then one without limited capability for work
+    and work-related activity: Universal Credit's element for that would take the
+    place of the carer element, which only the one with the entitlement can have
+    (s.70(7ZA) and (7A)). Then prefer a stated head of the family, then the
+    order of ``elder_then_less_work``. Other
     members and units with other than two claimant/partner flags are outside
     this couple-only restriction.
     """
@@ -65,9 +109,19 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         eligible = eligible & (annual >= largest_annual)
     reported = eligible & (person("carers_allowance_reported", period) > 0)
     preferred = np.where(benunit.any(reported), reported, eligible)
-    head = preferred & person("is_benunit_head", period)
-    preferred = np.where(benunit.any(head), head, preferred)
-    rank = person.get_rank(benunit, -person("age", period), condition=preferred)
+    # The model's own test also reads contributory ESA, which waits on this
+    # choice, so read what is entered or the disability it starts from.
+    limited = supplied_input(person, "uc_limited_capability_for_WRA", period)
+    if limited is None:
+        limited = person("is_disabled_for_benefits", period)
+    able = preferred & ~np.asarray(limited, dtype=bool)
+    preferred = np.where(benunit.any(able), able, preferred)
+    head = person("is_benunit_head", period)
+    if is_supplied_input(person, "is_benunit_head", period, head):
+        preferred = np.where(benunit.any(preferred & head), preferred & head, preferred)
+    rank = rank_members(
+        person, period, preferred, *elder_then_less_work(person, period)
+    )
     selected = preferred & (rank == 0)
     restricted = (
         partner

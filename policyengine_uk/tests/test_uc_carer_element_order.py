@@ -1,4 +1,4 @@
-"""Which partner holds the carer element does not depend on listing order.
+"""Which partner holds the carer element: by the facts, then listing order.
 
 Partners who care for the same person get one Universal Credit carer element
 between them. The model gives it to the elder; for partners of the same age the
@@ -235,3 +235,124 @@ def test_a_household_head_counts_where_no_family_head_is_named():
     for result in in_every_order(people, [HOLDER, HOURS], family=SAME_PERSON):
         assert holders(result) == ["second"]
         assert result[HOURS] == pytest.approx(AGED_2, abs=0.5)
+
+
+@pytest.mark.parametrize("region", ["NORTH_WEST", "WALES", "SCOTLAND"])
+@pytest.mark.parametrize("limited", [False, True])
+def test_the_element_follows_the_carer_benefit_for_the_same_person(region, limited):
+    # SSCBA 1992 s. 70(7ZA) and (7ZC): one of the two may have the allowance or
+    # the element for one disabled person, not each of them one. The apprentice
+    # claims the benefit, so their partner can't hold the element, though that
+    # would bring the childcare.
+    people = family(
+        {
+            "employment_income_before_lsr": 8_000,
+            "hours_worked": 900,
+            "qualifies_for_apprentice_minimum_wage": True,
+            "would_claim_carers_allowance": True,
+            # With this they have the LCWRA element, and only that (reg. 29(4)).
+            "uc_limited_capability_for_WRA": limited,
+        },
+        {},
+    )
+    entitled = "is_entitled_to_carer_benefit"
+    results = in_every_order(
+        people, [entitled, HOLDER, HOURS], region=region, family=SAME_PERSON
+    )
+    for result in results:
+        assert result[entitled]["first"] and not result[entitled]["second"]
+        assert holders(result) == ([] if limited else ["first"])
+        assert result[HOURS] == 0
+
+
+def test_the_limited_capability_element_leaves_the_carer_benefit_its_own():
+    # Both have limited capability and care for one person. The LCWRA element
+    # goes to the one without the allowance, so the other keeps the carer's.
+    limited = {"uc_limited_capability_for_WRA": True}
+    people = family({"would_claim_carers_allowance": True}, WORKER, **limited)
+    for result in in_every_order(people, [HOLDER], family=SAME_PERSON):
+        assert holders(result) == ["first"]
+
+
+def test_two_who_would_claim_the_benefit_are_told_apart_by_their_work():
+    # Both could have Carer's Allowance: pay of £9,000 is under the limit of
+    # £204 a week. The one who earns nothing has it and the element.
+    people = family(
+        {"employment_income_before_lsr": 9_000, "hours_worked": 700},
+        {},
+        would_claim_carers_allowance=True,
+    )
+    entitled = "is_entitled_to_carer_benefit"
+    for result in in_every_order(people, [entitled, HOLDER], family=SAME_PERSON):
+        assert [name for name, has in result[entitled].items() if has] == ["second"]
+        assert holders(result) == ["second"]
+
+
+@pytest.mark.parametrize("other_pay", [9_000, 8_000, 7_999])
+@pytest.mark.parametrize(
+    "region, child_age, childcare, amount",
+    [
+        ("NORTH_WEST", 2, HOURS, AGED_2),
+        ("WALES", 3, "wales_childcare_offer", 7_003.50),
+    ],
+)
+def test_whoever_earns_enough_alone_leaves_the_element_to_the_other(
+    other_pay, region, child_age, childcare, amount
+):
+    # The apprentice's £8,000 passes 16 x £8 x 52 = £6,656, their own minimum.
+    # The other needs 16 x £12.71 x 52 = £10,574.72 or a benefit for caring.
+    people = family(
+        {
+            "employment_income_before_lsr": 8_000,
+            "qualifies_for_apprentice_minimum_wage": True,
+        },
+        {"employment_income_before_lsr": other_pay},
+        child_age,
+    )
+    results = in_every_order(
+        people, [HOLDER, childcare], region=region, family=SAME_PERSON
+    )
+    for result in results:
+        assert holders(result) == ["second"]
+        assert result[childcare] == pytest.approx(amount, abs=0.5)
+
+
+@pytest.mark.parametrize("worker", [0, 1])
+def test_pay_set_after_the_simulation_was_built_counts(worker):
+    people = family({}, {})
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for name, facts in people.items():
+        situation["people"][name] = {key: {2026: v} for key, v in facts.items()}
+    situation["benunits"]["family"] = {
+        "members": list(people),
+        **{key: {2026: v} for key, v in SAME_PERSON.items()},
+    }
+    situation["households"]["home"] = {
+        "members": list(people),
+        "region": {2026: "NORTH_WEST"},
+    }
+    simulation = Simulation(situation=situation)
+    pay = np.zeros(4)
+    pay[worker] = 30_000
+    simulation.set_input("employment_income", 2026, pay)
+    assert np.flatnonzero(simulation.calculate(HOLDER, 2026)).tolist() == [1 - worker]
+    childcare = simulation.calculate(HOURS, 2026)
+    assert childcare[0] == pytest.approx(AGED_2, abs=0.5)
+    # The worker's marginal rate is measured on higher pay, in a branch: tax,
+    # National Insurance and none of the childcare.
+    assert 0 <= simulation.calculate("marginal_tax_rate", 2026)[worker] < 1
+
+
+def test_the_model_gives_the_allowance_to_the_one_who_can_have_the_element_too():
+    # Either could have Carer's Allowance. The one with limited capability has
+    # that element, and only that, so the allowance and the carer element are
+    # for the other: £2,512.08, 12 x £209.34.
+    people = family(
+        {"uc_limited_capability_for_WRA": True}, {}, would_claim_carers_allowance=True
+    )
+    entitled, element = "is_entitled_to_carer_benefit", "uc_carer_element"
+    results = in_every_order(people, [entitled, HOLDER, element], family=SAME_PERSON)
+    for result in results:
+        assert [name for name, has in result[entitled].items() if has] == ["second"]
+        assert holders(result) == ["second"]
+        assert result[element] == pytest.approx(2_512.08, abs=0.01)

@@ -1,1 +1,1 @@
-Between partners of the same age who care for the same person, the one who earns less, or works fewer hours on equal earnings, now holds the Universal Credit carer element, not the one entered first, which can decide extended childcare.
+The Universal Credit carer element of partners who care for the same person now goes to the one entitled to Carer's Allowance or Carer Support Payment; otherwise, between partners of the same age, to one who earns too little for the extended childcare hours, then the one who earns less or works fewer hours, before the one entered first.
