@@ -26,6 +26,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.counc
     pensioner_assessments,
     pensioner_income_tax_inputs,
     tax_and_reliefs,
+    tax_less_charges_left_out,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
@@ -107,8 +108,9 @@ class council_tax_reduction_tax_deduction(Variable):
         "but no trade, or T(E, S, U) otherwise. Setting U, or a disregarded "
         "pension, to nil keeps the income-tested reliefs of T(E) or T(E, S), "
         "so it cannot create a relief. The tax on earnings and on other "
-        "income together cannot exceed T, which a supplied amount can set "
-        "below the calculated tax. T(E, U) or T(E, S, U) is the tax on other income "
+        "income together cannot exceed T less the Step 7 charges that the "
+        "wages do not bring in; a supplied T can be below the calculated tax. "
+        "T(E, U) or T(E, S, U) is the tax on other income "
         "with the uncounted income above it and without the Step 7 charges in "
         "income_tax_charges (through the High Income Child Benefit Charge, "
         "HMRC recovers Child Benefit, which these schemes do not count, and "
@@ -371,9 +373,15 @@ class council_tax_reduction_tax_deduction(Variable):
                         earnings_sources(parameters, period, assessment),
                         np.zeros(person.count),
                     )
-                    _, _, reliefs = calculated_tax(
+                    _, available, reliefs = calculated_tax(
                         person, period, earnings, tax_and_reliefs
                     )
+
+                    def tax_payable(people, period, available=available):
+                        # The tax on other counted income stops at the tax
+                        # available, so compare the pension on the same basis.
+                        return min_(people(PRE_CHARGE_TAX, period), available)
+
                     inputs = pensioner_income_tax_inputs(
                         person, period, parameters, counted, assessment, reliefs
                     )
@@ -383,6 +391,7 @@ class council_tax_reduction_tax_deduction(Variable):
                         inputs,
                         {"private_pension_income": disregarded},
                         deductible,
+                        tax_payable,
                     )
                     tax_on_other_counted_income -= min_(
                         tax_on_other_counted_income,
@@ -396,15 +405,24 @@ class council_tax_reduction_tax_deduction(Variable):
             england_and_wales_notional = total(
                 person("pension_credit_self_employment_deductions", period)
             )
+            # A supplied assessment can disagree with the calculated one. The
+            # schemes disregard tax payable, so never deduct more than that.
+            income_tax_payable = tax_on_employed_earnings + tax_on_other_counted_income
+            income_tax_payable = min_(
+                income_tax_payable,
+                tax_less_charges_left_out(
+                    benunit,
+                    period,
+                    parameters,
+                    members,
+                    tax,
+                    income_tax_payable * pensioner_scheme,
+                ),
+            )
         else:
-            tax_on_other_counted_income = zeros
+            income_tax_payable = zeros
             england_and_wales_notional = zeros
         notional = where(scotland, scottish_notional, england_and_wales_notional)
-        # A supplied assessment can disagree with the calculated one. The
-        # schemes disregard tax payable, so never deduct more than that.
-        income_tax_payable = min_(
-            tax_on_employed_earnings + tax_on_other_counted_income, max_(0, tax)
-        )
         pensioner_deduction = income_tax_payable + notional + class_1
 
         return select(
