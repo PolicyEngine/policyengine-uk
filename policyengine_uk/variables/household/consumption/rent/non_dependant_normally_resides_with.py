@@ -12,6 +12,7 @@ from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_ho
 from policyengine_uk.variables.household.income._householder_rent import (
     direct_rent_weights,
     hb_tenant_other_than_householder,
+    site_payment_pence,
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
@@ -287,14 +288,22 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # the denominator. Keep the rents in pence until the weekly charge
     # has been multiplied by the claimant's payment.
     claim, family, complete, weights = direct_rent_weights(benunit, period)
+    # Families in a home with an owner's site or mooring payment report what
+    # each owes, including nothing. Keep the claim's part within a family.
+    site_pence, pays_for_site = site_payment_pence(benunit, period)
+    claim_pence = site_pence * claim / where(family > 0, family, 1)
 
     def payment_share(amounts, fraction, occupiers):
         total = household_total_over_families(benunit, family, occupiers)
         known = complete & (total > 0)
+        numerator = where(known, claim * occupiers, fraction * claim)
+        denominator = where(known, total, max_(family, 1))
+        site_total = household_total_over_families(benunit, site_pence, occupiers)
+        by_payment = pays_for_site & (site_total > 0)
         return (
             amounts,
-            where(known, claim * occupiers, fraction * claim),
-            where(known, total, max_(family, 1)),
+            where(by_payment, claim_pence * occupiers, numerator),
+            where(by_payment, site_total, denominator),
         )
 
     parts = [payment_share(*part) for part in parts]
@@ -310,9 +319,13 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
             bill > 0, np.rint(share.astype(np.float64) * exact_pence(bill)), share
         )
 
+        rent = where(pays_for_site, site_pence, rent)
+
         def payment(tenants):
             weight = benunit.sum(weights * tenants)
-            return where(complete, weight, rent * weight / max_(family, 1))
+            return where(
+                complete & ~pays_for_site, weight, rent * weight / max_(family, 1)
+            )
 
         total = household_total_over_families(benunit, payment(other), tenant_family)
         part = payment(other & claimant)

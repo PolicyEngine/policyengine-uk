@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    declared_not_rent_liable,
+    has_owner_site_payment,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
     householder_housing_claim_allowed,
@@ -154,7 +158,7 @@ class housing_benefit_eligible(Variable):
         # fact opens that route, subject to the same liability and other
         # award conditions. LHA_eligible only selects eligible rent.
         renting = benunit("benunit_is_renting", period)
-        site_or_mooring = benunit("has_qualifying_site_or_mooring_liability", period)
+        site_or_mooring = has_owner_site_payment(benunit, period)
         payment_liable = benunit("benunit_is_rent_liable", period)
         pension_age_regulations = benunit(
             "housing_benefit_pension_age_regulations_apply", period
@@ -189,6 +193,10 @@ class housing_benefit_eligible(Variable):
         )
         personal_tenancy = benunit.any(
             person("is_claimant_or_partner", period) & personal_liability
+        )
+        # See declared_not_rent_liable for a false that doesn't count.
+        declared = declared & (
+            payment_liable | declared_not_rent_liable(benunit, period)
         )
         liable = where(declared, payment_liable, inferred_liability) | (
             (social | renting) & personal_declared & personal_tenancy

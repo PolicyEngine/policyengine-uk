@@ -1,5 +1,9 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.supplied_inputs import is_supplied_input
+from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    declared_not_rent_liable,
+    has_owner_site_payment,
+)
 from policyengine_uk.variables.household.income._householder_rent import (
     only_landlord_rent_remains,
     uc_disallowed_householder_rent,
@@ -81,7 +85,7 @@ class uc_housing_costs_element(Variable):
         # whatever the household's tenure (UC Regs 2013 Sch 4 para 20).
         tenure_type = benunit("benunit_tenure_type", period)
         tenure_types = tenure_type.possible_values
-        site_or_mooring = benunit("has_qualifying_site_or_mooring_liability", period)
+        site_or_mooring = has_owner_site_payment(benunit, period)
         social_provider = benunit(
             "qualifying_site_or_mooring_provider_is_social", period
         )
@@ -126,10 +130,7 @@ class uc_housing_costs_element(Variable):
         # owes a share of the bill (Sch 4 paras 24(4) and 35(4)), which
         # uc_eligible_rent includes. So only a supplied false denies the
         # element (reg 25).
-        payment_liable = benunit("benunit_is_rent_liable", period)
-        declared_not_liable = ~payment_liable & is_supplied_input(
-            benunit, "benunit_is_rent_liable", period, payment_liable
-        )
+        declared_not_liable = declared_not_rent_liable(benunit, period)
         # A supplied tenancy still counts in a rented home, as in
         # housing_benefit_eligible. For Universal Credit, the claimant is also
         # treated as liable where their child or qualifying young person is

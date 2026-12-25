@@ -20,6 +20,37 @@ def _is_supplied(population, variable, period):
     )
 
 
+def has_owner_site_payment(benunit, period):
+    """has_qualifying_site_or_mooring_liability in a home that isn't rented.
+
+    A renter's payment for a site or mooring is part of their rent, so a
+    rented home follows the rules for rent whatever the input says."""
+    site = benunit("has_qualifying_site_or_mooring_liability", period)
+    if not site.any():
+        return site
+    tenure = benunit.members.household("tenure_type", period)
+    return site & ~is_renting_tenure(benunit.value_from_first_person(tenure))
+
+
+def declared_not_rent_liable(benunit, period):
+    """Families supplied as not liable (benunit_is_rent_liable of false).
+
+    In a rented home, the declaration doesn't count for a family with a share
+    of the household's rent if another family there is supplied as liable: the
+    model doesn't pass that share to the other family, so nobody would get
+    support for it."""
+    if not _is_supplied(benunit, "benunit_is_rent_liable", period):
+        return np.zeros(benunit.count, dtype=bool)
+    liable = benunit("benunit_is_rent_liable", period)
+    person = benunit.members
+    another_liable = benunit.any(person.household.any(benunit.project(liable)))
+    has_share = benunit("share_of_household_rent", period) > 0
+    renting = is_renting_tenure(
+        benunit.value_from_first_person(person.household("tenure_type", period))
+    )
+    return ~liable & ~(renting & has_share & another_liable)
+
+
 def _amounts_supplied(benunit, period):
     return _is_supplied(benunit, "benunit_rent", period) or _is_supplied(
         benunit.members, "personal_rent", period
@@ -27,7 +58,8 @@ def _amounts_supplied(benunit, period):
 
 
 def owes_site_payment(benunit, period):
-    """Families that owe a qualifying site or mooring payment.
+    """Families that owe a qualifying site or mooring payment for a home that
+    isn't rented.
 
     has_qualifying_site_or_mooring_liability says so, unless the family is
     supplied as not liable. A family that enters no amount of its own gets no
@@ -35,7 +67,7 @@ def owes_site_payment(benunit, period):
     non-dependants (HB reg 3(2)(d), UC Sch 4 para 9(2)(d)). The default amounts
     follow from who owes the payment, so only supplied amounts are read here.
     """
-    site = benunit("has_qualifying_site_or_mooring_liability", period)
+    site = has_owner_site_payment(benunit, period)
     if not site.any():
         return site
     person = benunit.members
@@ -86,9 +118,4 @@ def liable_for_rent_or_site(person, period):
     if _is_supplied(benunit, "benunit_is_rent_liable", period):
         # A family supplied as not liable owes nothing for an owned home.
         recorded = recorded & benunit.project(benunit("benunit_is_rent_liable", period))
-    others = (
-        recorded
-        | is_renting_tenure(person.household("tenure_type", period))
-        | ~person.household.any(owes)
-    )
-    return where(owes, payers, liable & others)
+    return where(owes, payers, liable & (recorded | ~person.household.any(owes)))

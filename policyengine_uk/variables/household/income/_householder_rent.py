@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence
-from policyengine_uk.utils.tenure import is_renting_tenure
 from policyengine_uk.variables.household.consumption.rent._site_payment import (
+    has_owner_site_payment,
     liable_for_rent_or_site,
 )
 from policyengine_uk.variables.household.consumption.rent.liable_for_share_of_household_rent import (
@@ -27,28 +27,17 @@ def site_payment_owed(benunit, period, direct):
     reg 12B(4) looks to that number too, and one division for both benefits
     can't pay a bill twice.
     """
-    site = benunit("has_qualifying_site_or_mooring_liability", period)
+    site = has_owner_site_payment(benunit, period)
     if not site.any():
         return site, direct
     person = benunit.members
     people = benunit.sum(liable_for_rent_or_site(person, period))
-    renting = is_renting_tenure(
-        benunit.value_from_first_person(person.household("tenure_type", period))
-    )
-    # In a rented home a family other than the head's can owe a rent of its
-    # own without being recorded as liable for the household's.
-    own_rent = renting & ~benunit("benunit_contains_household_head", period)
-    amounts = exact_pence(max_(0, direct))
-    rent_liable = benunit("benunit_is_rent_liable", period)
-    # A recorded tenancy counts in a rented home even where the family is
-    # supplied as not liable (see uc_housing_costs_element).
-    owes = (amounts > 0) & (
-        (rent_liable & (site | own_rent | (people > 0))) | (renting & (people > 0))
-    )
     # Nobody rents an owned home, so its families never share the rent as joint
     # tenants. Their own amounts decide, including amounts of zero.
-    paid = site & (~renting | (owes & rent_liable))
-    in_home = household_total_over_families(benunit, 1, paid) > 0
+    amounts = exact_pence(max_(0, direct))
+    rent_liable = benunit("benunit_is_rent_liable", period)
+    owes = (amounts > 0) & rent_liable & (site | (people > 0))
+    in_home = household_total_over_families(benunit, 1, site) > 0
     people = where(
         people > 0, people, benunit.sum(person("is_claimant_or_partner", period))
     )
@@ -58,6 +47,35 @@ def site_payment_owed(benunit, period, direct):
     all_people = household_total_over_families(benunit, people, owes)
     share = bill * people / max_(1, all_people)
     return in_home, where(owes & one_bill, share, direct)
+
+
+def _direct_rent(benunit, period, uc_listed=None):
+    """Each family's rent beyond what its members pay the householder, and the
+    part of that lodging that the claim covers."""
+    gross = benunit("benunit_rent", period)
+    lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
+    # The head's family cannot add a member's payment to the head to
+    # its own rent. Other families' independent bills stay separate.
+    internal = benunit.sum(
+        add(benunit.members, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
+    )
+    head_family = benunit("benunit_contains_household_head", period)
+    direct = gross - lodging - head_family * min_(max_(0, gross), max_(0, internal))
+    return direct, covered
+
+
+def site_payment_pence(benunit, period):
+    """In a home with an owner's site or mooring payment, how many pence of it
+    each liable family owes, for dividing a non-dependant deduction in the
+    proportions of the payment (HB reg 74(5)). The second value marks the
+    families in homes where some family owes an amount."""
+    if not has_owner_site_payment(benunit, period).any():
+        return np.zeros(benunit.count), np.zeros(benunit.count, dtype=bool)
+    direct, _ = _direct_rent(benunit, period)
+    in_home, amount = site_payment_owed(benunit, period, direct)
+    liable = benunit.any(liable_for_rent_or_site(benunit.members, period))
+    pence = np.rint(exact_pence(max_(0, amount))) * (in_home & liable)
+    return pence, household_total_over_families(benunit, pence, in_home) > 0
 
 
 def householder_rent_facts_known(person, period):
@@ -358,21 +376,14 @@ def _lodging_rent(benunit, period, gross, uc_listed):
 
 def rent_after_householder_liability_test(benunit, period, *, uc_listed=None):
     """Apply the claim's share to direct rent and add its eligible lodging."""
-    gross = benunit("benunit_rent", period)
-    lodging, covered = _lodging_rent(benunit, period, gross, uc_listed)
+    direct, covered = _direct_rent(benunit, period, uc_listed)
     person = benunit.members
     liable = liable_for_rent_or_site(person, period)
     bill = benunit.household("rent", period)
     tenant_family = benunit.any(liable) | (
         benunit("share_of_household_rent", period) > 0
     )
-    # The head's family cannot add a member's payment to the head to
-    # its own rent. Other families' independent bills stay separate.
-    internal = benunit.sum(
-        add(person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"])
-    )
     head_family = benunit("benunit_contains_household_head", period)
-    direct = gross - lodging - head_family * min_(max_(0, gross), max_(0, internal))
     pays_for_site, site_payment = site_payment_owed(benunit, period, direct)
     # HB reg 12B(4). Even if families report overlapping amounts,
     # their direct shares cannot exceed the bill between them.

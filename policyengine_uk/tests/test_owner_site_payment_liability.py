@@ -342,15 +342,260 @@ def test_the_head_and_the_order_of_the_families_change_nothing(supplied):
         assert first == pytest.approx(second, abs=0.01), home
 
 
+RESULTS = (
+    "share_of_household_rent",
+    "benunit_rent",
+    "uc_eligible_rent",
+    "uc_non_dep_deductions",
+    "uc_housing_costs_element",
+    "universal_credit",
+    "housing_benefit_eligible",
+    "housing_benefit_eligible_rent",
+    "housing_benefit_non_dep_deductions",
+    "housing_benefit",
+)
+
+
+@pytest.mark.parametrize(
+    "tenure", ["RENT_PRIVATELY", "RENT_FROM_COUNCIL", "RENT_FROM_HA"]
+)
 @pytest.mark.parametrize(
     "supplied", SUPPLIED, ids=lambda names: "+".join(sorted(names))
 )
-def test_a_rented_home_with_a_site_payment_never_gets_more_than_its_rent(supplied):
-    homes = drawn_homes(random.Random(12), 120, supplied, tenure="RENT_FROM_COUNCIL")
+def test_the_site_input_changes_nothing_in_a_rented_home(supplied, tenure):
+    # A renter's payment for a site is rent, so the rules for rent decide.
+    homes = drawn_homes(random.Random(12), 60, supplied, tenure=tenure)
+    with_input = build(homes)
+    for home in homes:
+        for _, family in home["families"]:
+            family["facts"]["has_qualifying_site_or_mooring_liability"] = False
+    without = build(homes)
+    for variable in RESULTS:
+        np.testing.assert_array_equal(
+            with_input.calculate(variable, YEAR),
+            without.calculate(variable, YEAR),
+            err_msg=variable,
+        )
+
+
+def two_families(ages, tenure="RENT_PRIVATELY", rent=5_200, place=LONDON, **facts):
+    """Two single people, the first the head. Each fact is one value a family."""
+    return dict(
+        place=place,
+        tenure=tenure,
+        rent=rent,
+        head=0,
+        families=[
+            (
+                f,
+                {
+                    "ages": [age],
+                    "facts": {
+                        "would_claim_pc": False,
+                        **{name: values[f] for name, values in facts.items()},
+                    },
+                },
+            )
+            for f, age in enumerate(ages)
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    "tenure, declared, paid",
+    [
+        ("OWNED_OUTRIGHT", False, 5_200),
+        ("OWNED_OUTRIGHT", True, 5_200),
+        ("RENT_PRIVATELY", True, 5_200),
+        ("RENT_FROM_COUNCIL", True, 5_200),
+        # The input isn't read in a rented home. Without a declaration, the
+        # adult who pays no rent is the tenant's non-dependant: £20.40 x 52.
+        ("RENT_PRIVATELY", False, 4_139.20),
+        ("RENT_FROM_COUNCIL", False, 4_139.20),
+    ],
+)
+def test_a_family_that_pays_nothing_adds_nothing_to_the_heads_bill(
+    tenure, declared, paid
+):
+    # The head of 72 pays the whole £5,200. main gives the same to renters and
+    # nothing to owners.
+    facts = {"benunit_is_rent_liable": (True, True)} if declared else {}
+    homes = [
+        two_families(
+            (72, 42),
+            tenure=tenure,
+            place=place,
+            benunit_rent=(5_200, 0),
+            has_qualifying_site_or_mooring_liability=(tenure == "OWNED_OUTRIGHT", True),
+            **facts,
+        )
+        for place in NATIONS
+    ]
+    for awards in support(homes):
+        assert awards == pytest.approx({0: paid, 1: 0}, abs=0.01)
+
+
+@pytest.mark.parametrize("site", [False, True])
+def test_an_owned_home_follows_which_family_is_declared_liable(site):
+    # The second owner alone owes £5,200, and the head is their non-dependant:
+    # 96.55 x 12 for Universal Credit, 20.40 x 52 for Housing Benefit. main
+    # gives nothing.
+    homes = [
+        two_families(
+            (42, age),
+            tenure="OWNED_OUTRIGHT",
+            place=place,
+            benunit_is_rent_liable=(False, True),
+            has_qualifying_site_or_mooring_liability=(site, True),
+        )
+        for place in NATIONS
+        for age in (42, 72)
+    ]
     for home, awards in zip(homes, support(homes)):
-        owes_site = expected_support(home)
-        if any(owes_site.values()):
-            assert sum(awards.values()) <= home["rent"] + 0.01, home
+        pensioner = home["families"][1][1]["ages"] == [72]
+        expected = 4_139.20 if pensioner else 4_041.40
+        assert awards == pytest.approx({0: 0, 1: expected}, abs=0.01)
+
+
+@pytest.mark.parametrize("tenure", ["RENT_PRIVATELY", "RENT_FROM_COUNCIL"])
+@pytest.mark.parametrize("age", [42, 72])
+def test_rent_is_not_lost_where_only_another_family_is_declared_liable(tenure, age):
+    # In law the second family owes the £5,200. The model doesn't pass the
+    # head's share to them, so the declaration is left out and the head keeps
+    # the £5,200 that main gives. The rent still isn't paid twice.
+    homes = [
+        two_families(
+            (age, age),
+            tenure=tenure,
+            place=place,
+            benunit_is_rent_liable=(False, True),
+            would_claim_uc=(age < 70, False),
+            would_claim_housing_benefit=(age >= 70, False),
+            uc_non_dep_deductions_renter_exempt=(True, True),
+            housing_benefit_non_dep_deductions_claimant_exempt=(True, True),
+        )
+        for place in NATIONS
+    ]
+    for awards in support(homes):
+        assert awards == pytest.approx({0: 5_200, 1: 0}, abs=0.01)
+    # Where nobody is declared liable, nobody gets support. main gives £5,200.
+    for home in homes:
+        home["families"][1][1]["facts"]["benunit_is_rent_liable"] = False
+    for awards in support(homes):
+        assert awards == {0: 0, 1: 0}
+
+
+def with_friends(home, ages=(42,)):
+    """Add single adults who owe nothing and claim nothing."""
+    for age in ages:
+        f = len(home["families"])
+        facts = dict(would_claim_uc=False, would_claim_housing_benefit=False)
+        for name, values in (
+            ("benunit_rent", 0),
+            ("benunit_is_rent_liable", False),
+        ):
+            if any(name in family["facts"] for _, family in home["families"]):
+                facts[name] = values
+        home["families"].append((f, {"ages": [age], "facts": facts}))
+    return home
+
+
+# The weekly deduction is £20.40, £1,060.80 a year.
+@pytest.mark.parametrize(
+    "amounts, rent, awards",
+    [
+        # £13.60 and £6.80 a week.
+        ((5_200, 2_600), 7_800, (4_492.80, 2_246.40)),
+        ((2_600, 2_600), 5_200, (2_069.60, 2_069.60)),
+        # An owner who pays nothing bears nothing.
+        ((5_200, 0), 5_200, (4_139.20, 0)),
+        ((0, 5_200), 5_200, (0, 4_139.20)),
+        # One bill reported twice is divided equally, and so is the deduction.
+        ((5_200, 5_200), 5_200, (2_069.60, 2_069.60)),
+        # Without amounts, or without the bill.
+        (None, 5_200, (2_069.60, 2_069.60)),
+        ((5_200, 2_600), 0, (4_492.80, 2_246.40)),
+        ((0, 0), 5_200, (0, 0)),
+    ],
+)
+def test_owners_share_a_deduction_as_they_share_the_payment(amounts, rent, awards):
+    # HB (SPC) Regs 2006 reg 55(5), HB Regs 2006 reg 74(5). main gives nothing.
+    facts = {} if amounts is None else {"benunit_rent": amounts}
+    homes = [
+        with_friends(
+            two_families(
+                (72, 72),
+                tenure="OWNED_OUTRIGHT",
+                rent=rent,
+                place=place,
+                has_qualifying_site_or_mooring_liability=(True, True),
+                **facts,
+            )
+        )
+        for place in NATIONS
+    ]
+    for paid in support(homes):
+        assert list(paid.values()) == pytest.approx([*awards, 0], abs=0.01)
+
+
+def test_drawn_owners_and_non_dependants_never_get_more_than_the_bill():
+    """Owners on either benefit, with zero, unequal and repeated amounts, and
+    one or two adults who owe nothing. Housing Benefit owners bear their part
+    of each deduction in proportion to the payment. One Universal Credit claim
+    bears a whole contribution for each adult: the head's, or else the first."""
+    draw = random.Random(74)
+    homes = []
+    for number in range(240):
+        size = draw.choice([1, 2, 3])
+        rent = draw.choice([5_200, 7_800, 9_100])
+        home = dict(
+            place=NATIONS[number % 4],
+            tenure="OWNED_OUTRIGHT",
+            rent=rent,
+            head=draw.randrange(size),
+            families=[
+                (
+                    f,
+                    {
+                        "ages": [draw.choice([42, 72])],
+                        "facts": {
+                            "would_claim_pc": False,
+                            "has_qualifying_site_or_mooring_liability": True,
+                            # So no Local Housing Allowance cap applies.
+                            "qualifying_site_or_mooring_provider_is_social": True,
+                            "benunit_rent": draw.choice([0, 1_300, rent / 2, rent]),
+                        },
+                    },
+                )
+                for f in range(size)
+            ],
+        )
+        homes.append(with_friends(home, ages=[42] * draw.choice([1, 2])))
+    for home, paid in zip(homes, support(homes)):
+        owners = [
+            f
+            for f, family in home["families"]
+            if "has_qualifying_site_or_mooring_liability" in family["facts"]
+        ]
+        friends = len(home["families"]) - len(owners)
+        amounts = {f: home["families"][f][1]["facts"]["benunit_rent"] for f in owners}
+        payers = [f for f in owners if amounts[f] > 0]
+        if sum(amounts.values()) > home["rent"]:
+            amounts = {
+                f: home["rent"] / len(payers) if f in payers else 0 for f in owners
+            }
+        working = [f for f in owners if home["families"][f][1]["ages"] == [42]]
+        first = home["head"] if home["head"] in working else (working or [None])[0]
+        total = sum(amounts.values())
+        for f in owners:
+            if f in working:
+                deduction = 1_158.60 * friends * (f == first)
+            else:
+                weekly = 20.40 * amounts[f] / total if total else 0
+                deduction = int(weekly * 100 + 0.5) / 100 * 52 * friends
+            expected = max(0, amounts[f] - deduction)
+            assert paid[f] == pytest.approx(expected, abs=0.02), (home, paid)
+        assert sum(paid.values()) <= home["rent"] + 0.01
 
 
 # A year's contribution for one adult: 96.55 x 12 for Universal Credit (UC Regs
@@ -453,16 +698,7 @@ def test_a_site_payment_changes_nothing_in_other_homes():
         ],
     )
     alone, beside = build(homes), build([*homes, owner])
-    for variable in (
-        "share_of_household_rent",
-        "benunit_rent",
-        "uc_eligible_rent",
-        "uc_non_dep_deductions",
-        "universal_credit",
-        "housing_benefit_eligible_rent",
-        "housing_benefit_non_dep_deductions",
-        "housing_benefit",
-    ):
+    for variable in RESULTS:
         expected = alone.calculate(variable, YEAR)
         np.testing.assert_array_equal(
             beside.calculate(variable, YEAR)[: len(expected)],
