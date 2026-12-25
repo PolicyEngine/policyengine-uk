@@ -25,9 +25,10 @@ YEAR = 2026
 #
 # Branches are made inside branches. The Marriage Allowance election is
 # weighed again on each property allowance route and in each calculation for
-# a means test. The property allowance choice is made again only in the two
-# of those calculations that keep property income: a pensioner's Council Tax
-# Reduction leaves it out.
+# a means test. On a route it needs no ``electing_households`` branch, because
+# the route already holds only the landlord couple's household. The property
+# allowance choice is made again only in the two means-test calculations that
+# keep property income: a pensioner's Council Tax Reduction leaves it out.
 #
 # Both choices are also made once for Universal Credit's health element. For
 # the outputs, a branch of some households (``household_subset``) counts

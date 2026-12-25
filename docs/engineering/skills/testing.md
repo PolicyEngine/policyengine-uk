@@ -38,8 +38,9 @@ same on every machine.
 Each limit is for one branch name. The test also fails when a branch has a name
 with no limit, and when a name with a limit is never made.
 
-- **Raise a limit** only when a rule cannot be worked out without the extra
-  calculation, after looking for one it could share. Say why in the pull request.
+- **Raise a limit, or add one for a new name,** only when a rule cannot be worked
+  out without the extra calculation, after looking for one it could share. Say
+  why in the pull request.
 - **Lower a limit** when a change makes fewer branches of that name.
 - **Remove a limit** when the model no longer makes branches of that name.
 
