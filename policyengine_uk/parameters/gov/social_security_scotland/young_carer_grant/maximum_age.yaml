@@ -1,0 +1,15 @@
+description: Social Security Scotland pays the Young Carer Grant to carers who are below this age.
+values:
+  2019-04-06: 19
+  # SSI 2025/340 raised the limit on 16 November 2025. The model reads each tax
+  # year's value on 30 April, and a 19-year-old could still apply for the full
+  # grant in 2025-26.
+  2025-04-06: 20
+metadata:
+  unit: year
+  label: Young Carer Grant maximum age
+  reference:
+    - title: "The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 4(1)"
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/4
+    - title: "The Carer's Assistance (Miscellaneous and Consequential Amendments, Revocation, Transitional and Saving Provisions) (Scotland) Regulations 2025, regulation 2(2)"
+      href: https://www.legislation.gov.uk/ssi/2025/340/regulation/2/made

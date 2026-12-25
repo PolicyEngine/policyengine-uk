@@ -155,6 +155,11 @@ from policyengine_uk.utils.stored_draws import (
     input_source,
 )
 from policyengine_uk.reforms import create_structural_reforms_from_parameters
+from policyengine_uk.reforms.reforms import (
+    on_new_definition,
+    switched_on_reforms,
+    use_restated_sums,
+)
 from policyengine_uk.parameters.gov.simulation.labour_supply_responses.aliases import (
     canonicalize_parameter_changes,
 )
@@ -163,6 +168,7 @@ from .tax_benefit_system import (
     CountryTaxBenefitSystem,
     DEFAULT_DATASET_ENV_VAR,
     parameter_reads_calendar_years,
+    reform_parameter_defines,
 )
 
 
@@ -190,6 +196,19 @@ def _scenario_assignments(scenario) -> list:
         )
     assignments += scenario.dated_assignments(order_start=len(assignments))
     return assignments
+
+
+def _pending_overrides(dated_reforms) -> list:
+    """The changes a scenario's reform dicts leave to its modifier, such as a
+    ``"2027-01-01"`` key (see ``policyengine_uk.utils.dated_reforms``)."""
+    pending = []
+    for dated in dated_reforms or ():
+        _, overrides = dated.read(
+            reform_parameter_defines(),
+            calendar_years=parameter_reads_calendar_years(),
+        )
+        pending += overrides
+    return pending
 
 
 def _canonical_parameter_paths(changes: dict) -> dict:
@@ -488,6 +507,9 @@ class Simulation(CoreSimulation):
         # overrides from a user modifier's separate from_reform call.
         self._building_dated_reforms = scenario.dated_reforms if scenario else None
         self._construction_reform_state = None
+        # The variables as they were before the scenario's modifier, while it
+        # runs (_install_switched_on_reforms).
+        self._variables_before_modifier = None
 
         self.branch_name = "default"
         self.invalidated_caches = set()
@@ -579,9 +601,10 @@ class Simulation(CoreSimulation):
         structural_reform = create_structural_reforms_from_parameters(
             self.tax_benefit_system.parameters,
             period_(self.default_input_period),
+            _pending_overrides(self._building_dated_reforms),
         )
-        if structural_reform is not None:
-            self.apply_reform(structural_reform)
+        self.apply_reform(structural_reform)
+        self._installed_reforms = structural_reform.installed
 
         self.move_values("capital_gains", "capital_gains_before_response")
         self.move_values("employment_income", "employment_income_before_lsr")
@@ -631,8 +654,14 @@ class Simulation(CoreSimulation):
             if self._construction_reform_state is not None:
                 self._construction_reform_state.refresh_framework(self)
             if after_data_load.simulation_modifier is not None:
+                self._variables_before_modifier = (
+                    self.tax_benefit_system.variables.copy()
+                )
                 with self._preserve_stored_inputs():
                     after_data_load.simulation_modifier(self)
+                    self._install_switched_on_reforms()
+                    use_restated_sums(self.tax_benefit_system.variables)
+                self._variables_before_modifier = None
                 self._refresh_calculated_values()
         self._refresh_capital_gains_projection()
         self._capture_cgt_supplied_inputs()
@@ -716,10 +745,64 @@ class Simulation(CoreSimulation):
         finally:
             if linked is not None:
                 system.simulation = linked
+        self._install_switched_on_reforms()
+        use_restated_sums(self.tax_benefit_system.variables)
         self._update_split_exports()
         # A reform applied to a built simulation changes it from its baseline.
         if self.compares_with_current_law:
             self.changed_from_baseline = True
+
+    def _install_switched_on_reforms(self) -> None:
+        """Install the reforms that the scenario's modifier has switched on.
+
+        The constructor installs the reforms its parameters switch on before
+        it runs a scenario's modifier. A reform class, or a function that
+        edits the parameters, can switch on one of ``PERIOD_AWARE_REFORMS``
+        only when the modifier runs. It is installed here on the variables as
+        they were before the modifier, and then each variable the modifier
+        has added, replaced or removed is put back. One that the modifier
+        updated without a formula of its own takes the reform's
+        (``on_new_definition``). So the result is as if the reform had been
+        switched on first, as a dictionary switches it on. Reforms that set
+        inputs run once, in the constructor, and nothing is installed on a
+        simulation that is already built.
+        """
+        before = getattr(self, "_variables_before_modifier", None)
+        if before is None:
+            return
+        system = self.tax_benefit_system
+        switched_on = switched_on_reforms(
+            system.parameters, period_(self.default_input_period)
+        )
+        new = {
+            switch: reform
+            for switch, reform in switched_on.items()
+            if switch not in self._installed_reforms
+        }
+        if not new:
+            return
+        variables = system.variables
+        modified = variables.copy()
+        variables.clear()
+        variables.update(before)
+        for reform in new.values():
+            reform.apply(system)
+        self._variables_before_modifier = variables.copy()
+        self._installed_reforms = self._installed_reforms.union(new)
+        for name in before.keys() - modified.keys():
+            del variables[name]
+        variables.update(
+            {
+                name: (
+                    on_new_definition(variable, before[name], variables[name])
+                    if name in before
+                    else variable
+                )
+                for name, variable in modified.items()
+                if before.get(name) is not variable
+            }
+        )
+        self._invalidate_all_caches()
 
     def _update_split_exports(self):
         """Keep a reform's export exclusions local to this simulation."""
@@ -1014,6 +1097,7 @@ class Simulation(CoreSimulation):
         clone._construction_reform_state = copy.deepcopy(
             getattr(self, "_construction_reform_state", None)
         )
+        clone._variables_before_modifier = None
         copy_model_values(self, clone)
         clone.__dict__.pop("_state_pension_split_ignored_warned", None)
         clone._cgt_input_provenance = copy.deepcopy(

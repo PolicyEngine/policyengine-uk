@@ -1,0 +1,11 @@
+description: The Department for Education qualifies Universal Credit recipients for targeted childcare entitlement if their earned income in the three assessment periods before the request together does not exceed this amount.
+metadata:
+  unit: currency-GBP
+  label: Targeted childcare Universal Credit earned income limit for the latest three assessment periods
+  reference:
+    - title: The Local Authority (Duty to Secure Early Years Provision Free of Charge) Regulations 2014 - Regulation 1(6)
+      href: https://www.legislation.gov.uk/uksi/2014/2147/regulation/1
+values:
+  # Not in force before 1 April 2018 (SI 2018/146 reg. 1).
+  2015-01-01: 0
+  2018-04-01: 3_850
