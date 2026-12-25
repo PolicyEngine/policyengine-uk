@@ -248,6 +248,31 @@ def test_relief_at_source_does_not_use_up_net_pay_relief():
     np.testing.assert_allclose(payment, [0, 0, 34, 120], atol=0.02)
 
 
+def test_an_election_the_relief_makes_possible_is_not_kept_without_it():
+    """A higher rate taxpayer can't give up allowance (ITA 2007 s. 55C(1)(c)).
+    The spouse on £30,000 receives the allowance only because of the relief."""
+    contributors = [
+        # £11,946 with Step 3, less £11,432 saved.
+        worker(60_000, 50_000),
+        # £45,000 x 20% less £37,700 x 20%.
+        worker(50_270, 45_000),
+        # £10,054 is less than the £13,404.62 of tax on wages and dividends.
+        worker(50_270, 50_270, dividend_income=20_000),
+        # Able to elect with or without the relief: £120 - £86 for wages of
+        # £13,000, whose cut allowance of £11,310 leaves all £600 saving 20%.
+        worker(13_000),
+        worker(11_000),
+    ]
+    people = [p for one in contributors for p in (one, worker(30_000, 0))]
+    couples = [[f"person_{i}", f"person_{i + 1}"] for i in range(0, 10, 2)]
+    simulation = simulate(2025, people, benunits=couples, households=couples)
+    elects = simulation.calculate("makes_marriage_allowance_election", 2025)
+    payment = simulation.calculate(PAYMENT, 2025)
+    assert elects[:6:2].all()
+    np.testing.assert_allclose(payment[::2], [514, 1_460, 0, 0, 120], atol=0.02)
+    np.testing.assert_allclose(payment[1::2], 0)
+
+
 def test_a_marriage_allowance_the_contributions_bring_counts_as_tax_saved():
     # s. 193A(2)(a). The £2,000 takes the second spouse out of the dividend
     # upper rate, so they gain a £252 reduction on top of the tax saved on

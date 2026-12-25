@@ -25,7 +25,8 @@ from policyengine_uk.variables.gov.hmrc.income_tax.charges.winter_fuel_payment_c
 EXCLUDED_REDUCTIONS = ("capped_mcad",)
 MARRIAGE_ALLOWANCE = "marriage_allowance_tax_reduction"
 # Choices the model makes from the tax position. They stay as made when tax is
-# worked out again without the contributions.
+# worked out again without the contributions, except an election the person
+# could not then have made (see ``payment_to``).
 CHOICES = (
     "makes_marriage_allowance_election",
     "marriage_allowance_relinquished",
@@ -72,6 +73,12 @@ def tax_measures(person, period):
         person("adjusted_net_income", period),
         person("total_income", period),
     )
+
+
+def may_elect(person, period):
+    """Whether the person, with their allowance cut as it stands, may give part
+    of it to a spouse (ITA 2007 s. 55C(1)(c) and (ca))."""
+    return (person("meets_marriage_allowance_income_conditions", period),)
 
 
 def income_charges(person, period, parameters):
@@ -157,16 +164,22 @@ def payment_to(
     # someone taxed above the basic rate (s. 192(4) to (4B)), as Gift Aid does.
     at_source = where(contributor, max_(0, relief - contributions), 0)
     gift = person("gift_aid_grossed_up", period)
+    nil = np.zeros(person.count)
     held = {name: person(name, period) for name in CHOICES}
+    # What the contributor would have chosen without the relief.
+    held_without_relief = dict(held)
     with household_subset(
         person.simulation, "low_earners_pension_payment", contributor
     ) as homes:
+
+        def where_no_relief(net_pay):
+            return held_without_relief if net_pay is nil else held
 
         def outcomes(net_pay, output, raised=0, **changes):
             """``output`` with ``net_pay`` as the contributor's only deduction
             for pension contributions, and rate limits raised by ``raised``."""
             inputs = {
-                **held,
+                **where_no_relief(net_pay),
                 "pension_contributions_relief": where(contributor, net_pay, relief),
                 "employee_pension_contributions": where(
                     contributor & (net_pay == 0),
@@ -199,7 +212,18 @@ def payment_to(
             income, _, _ = outcomes(net_pay, rate_position)
             return at_source * (income > basic_rate_limit + gift)
 
-        nil = np.zeros(person.count)
+        elects = contributor & (held["marriage_allowance_relinquished"] > 0)
+        if elects.any():
+            # The relief can keep someone out of the higher rate. Without it
+            # they could not elect, and would keep their whole allowance.
+            (allowed,) = outcomes(nil, may_elect, raised_by_relief_at_source(nil))
+            barred = elects & ~(allowed > 0)
+            held_without_relief["makes_marriage_allowance_election"] = where(
+                barred, False, held["makes_marriage_allowance_election"]
+            )
+            held_without_relief["marriage_allowance_relinquished"] = where(
+                barred, 0, held["marriage_allowance_relinquished"]
+            )
         raised = raised_by_relief_at_source(nil)
         before = outcomes(nil, tax_measures, raised)
         after = (
@@ -251,8 +275,9 @@ class low_earners_pension_payment(Variable):
         "s. 192(4) names neither the savings higher rate nor the dividend "
         "upper rate, and Step 3 does not "
         "name the rules for Scottish and Welsh taxpayers). Marriage "
-        "Allowance elections stay as made. The payment is not taxable and does not count "
-        "for benefits. HMRC pays it after the tax year; the model counts it "
+        "Allowance elections stay as made, unless the person could not have "
+        "elected without the relief (ITA 2007 s. 55C(1)(c)). The payment is "
+        "not taxable and does not count for benefits. HMRC pays it after the tax year; the model counts it "
         "in the year of the contributions, and assumes that everyone claims "
         "it. Community investment tax relief, which s. 193A(2)(b)(ii) also "
         "leaves out, is not separate from other_tax_credits."
