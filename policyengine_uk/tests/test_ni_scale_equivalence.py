@@ -68,14 +68,6 @@ REFORMS = [
         PREFIX + "class_1.thresholds.upper_earnings_limit": {"2026": 200},
     },
     {
-        PREFIX + "class_1.thresholds.primary_threshold": {"2026": 300},
-        PREFIX + "class_1.thresholds.upper_earnings_limit": {"2026": 200},
-    },
-    {
-        PREFIX + "class_4.thresholds.lower_profits_limit": {"2026": 20000},
-        PREFIX + "class_4.thresholds.upper_profits_limit": {"2026": 10000},
-    },
-    {
         "gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions": {
             "2026": False
         }
@@ -111,6 +103,43 @@ def test_component_and_final_cash_equal_frozen_original_formulas(changes):
         current.calculate("household_net_income", 2026),
         original.calculate("household_net_income", 2026),
     )
+
+
+def test_an_upper_earnings_limit_below_the_threshold_leaves_no_main_band():
+    """The frozen formulas charged a negative main contribution here."""
+    sim = Simulation(
+        situation=situation(),
+        scenario=Scenario.from_reform(
+            {
+                PREFIX + "class_1.thresholds.primary_threshold": {"2026": 300},
+                PREFIX + "class_1.thresholds.upper_earnings_limit": {"2026": 200},
+            }
+        ),
+    )
+    np.testing.assert_array_equal(sim.calculate("ni_class_1_employee_primary", 2026), 0)
+    # 2% of 30,000 - 200 x 52 and of 60,000 - 200 x 52. The third person earns
+    # less than the threshold of 300 x 52 = 15,600, so nothing is payable.
+    np.testing.assert_allclose(
+        sim.calculate("ni_class_1_employee", 2026), [392, 992, 0, 0], atol=0.01, rtol=0
+    )
+
+
+def test_an_upper_profits_limit_below_the_lower_one_leaves_no_main_band():
+    """The frozen formulas charged a negative main contribution here."""
+    sim = Simulation(
+        situation=situation(),
+        scenario=Scenario.from_reform(
+            {
+                PREFIX + "class_4.thresholds.lower_profits_limit": {"2026": 20000},
+                PREFIX + "class_4.thresholds.upper_profits_limit": {"2026": 10000},
+            }
+        ),
+    )
+    np.testing.assert_array_equal(sim.calculate("ni_class_4_main", 2026), 0)
+    ni_class_4 = sim.calculate("ni_class_4", 2026)
+    assert (ni_class_4 >= 0).all()
+    # The fourth person has no Class 1: 2% of 20,000 - 10,000.
+    assert float(ni_class_4[3]) == pytest.approx(200, abs=0.01)
 
 
 def test_natural_2026_independent_ni_cash_examples():
