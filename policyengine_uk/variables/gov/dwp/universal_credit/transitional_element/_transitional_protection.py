@@ -68,15 +68,17 @@ class _Carers:
         return where(count >= 1, rate, 0), where(count >= 2, rate, 0)
 
     def changes(self, count, total, counts_returns):
-        """Rise in continuing elements, rise from added ones, amount removed."""
-        continuing = added = removed = 0
+        """Rise in continuing elements, from added ones and from the larger
+        added one, and the larger amount removed."""
+        continuing = added = largest_added = removed = 0
         for element, amount in zip(self.elements, self._amounts(count, total)):
             rise = element.increase(amount, counts_returns)
             starts = element.starts(amount)
             continuing = continuing + where(starts, 0, rise)
             added = added + where(starts, rise, 0)
-            removed = removed + where(element.stops(amount), element.amount, 0)
-        return continuing, added, removed
+            largest_added = max_(largest_added, where(starts, rise, 0))
+            removed = max_(removed, where(element.stops(amount), element.amount, 0))
+        return continuing, added, largest_added, removed
 
     def record(self, count, total, in_award):
         for element, amount in zip(self.elements, self._amounts(count, total)):
@@ -89,11 +91,15 @@ def _health_and_carer_increase(
     """Rises in the health and carer elements (reg 55(4), (5) and (5B)).
 
     One element replaces another when it starts in the period the other stops.
+    Reg 55(5B) takes "the element which is being removed" off "the element
+    replacing it", so one element offsets one, even when both partners' carer
+    elements start or stop. A higher health element that replaces the lower one
+    is netted against that alone (reg 55(5)).
     """
     lcw, lcwra = health
     lcw_increase = lcw.increase(new["lcw"], counts_returns)
     lcwra_increase = lcwra.increase(new["lcwra"], counts_returns)
-    continuing, added, removed = carers.changes(
+    continuing, added, largest_added, removed = carers.changes(
         new["carer_count"], new["carer"], counts_returns
     )
     lcwra_starts = lcwra.starts(new["lcwra"])
@@ -102,7 +108,7 @@ def _health_and_carer_increase(
     upgrade = nets_lcw & lcw.stops(new["lcw"]) & lcwra_starts
     lcwra_increase = where(upgrade, max_(new["lcwra"] - lcw.amount, 0), lcwra_increase)
     # Reg 55(5B): the carer element and a health element replace each other.
-    offset = where(nets_swap, removed, 0)
+    offset = where(nets_swap & ~upgrade, removed, 0)
     lcw_increase = where(lcw_starts, max_(lcw_increase - offset, 0), lcw_increase)
     lcwra_increase = where(
         lcwra_starts, max_(lcwra_increase - offset, 0), lcwra_increase
@@ -112,7 +118,7 @@ def _health_and_carer_increase(
         lcw.stops(new["lcw"]) & ~lcwra_starts, lcw.amount, 0
     )
     offset = where(nets_swap, ends, 0)
-    added = max_(added - offset, 0)
+    added = added - min_(largest_added, offset)
     return lcw_increase + lcwra_increase + continuing + added
 
 

@@ -232,6 +232,26 @@ def test_carer_and_health_elements_replacing_each_other(
     assert follow(spec) == [600, left]
 
 
+@pytest.mark.parametrize(
+    "left, facts",
+    [
+        # Two carer elements stop and a health element starts. It replaces one
+        # of them: 600 - (429.80 - 209.34).
+        (379.54, dict(carer_element=[209.34, 0], carer_element_2=[209.34, 0])),
+        # The other way round, the second carer element is new:
+        # 600 - 209.34.
+        (390.66, dict(carer_element=[0, 209.34], carer_element_2=[0, 209.34])),
+        # The lower health element gives way to the higher one in the period
+        # that a carer element stops: 600 - (429.80 - 163.73).
+        (333.93, dict(carer_element=[209.34, 0], lcw_element=[163.73, 0])),
+    ],
+)
+def test_one_element_replaces_one_other(left, facts):
+    lcwra = [429.80, 0] if facts["carer_element"][0] == 0 else [0, 429.80]
+    spec = family("2026-09-30", 2, adults=2, legacy=1000, lcwra_element=lcwra, **facts)
+    assert follow(spec) == [600, left]
+
+
 def test_a_couples_two_carer_elements():
     # The element passing between partners is no rise. A second one is £201.68.
     passing = family(
