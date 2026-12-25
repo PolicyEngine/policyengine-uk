@@ -1146,3 +1146,199 @@
     firm_fee_units__hmrc_penalties__tax_adviser_clients_not_notified: [3]
   output:
     firm_fee__hmrc_penalties__tax_adviser_clients_not_notified: [0]
+
+- name: hmrc_penalties.direct_recovery_deposit_taker, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hmrc_penalties__direct_recovery_deposit_taker: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__hmrc_penalties__direct_recovery_deposit_taker: [900]
+
+- name: hmrc_penalties.direct_recovery_deposit_taker, nothing in 2015, before it starts on 2015-11-18.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hmrc_penalties__direct_recovery_deposit_taker: [3]
+  output:
+    firm_fee__hmrc_penalties__direct_recovery_deposit_taker: [0]
+
+- name: hmrc_penalties.direct_recovery_deposit_taker, 3 units in 2016, the first model year.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [WALES]
+    firm_fee_units__hmrc_penalties__direct_recovery_deposit_taker: [3]
+  output:
+    firm_fee__hmrc_penalties__direct_recovery_deposit_taker: [900]
+
+- name: hmrc_penalties.direct_recovery_deposit_taker, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__hmrc_penalties__direct_recovery_deposit_taker: [3]
+  output:
+    firm_fee__hmrc_penalties__direct_recovery_deposit_taker: [0]
+
+- name: hmrc_penalties.tax_certificate_not_sent, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__tax_certificate_not_sent: [3]
+  output:
+    # 3 x 60 = 180.
+    firm_fee__hmrc_penalties__tax_certificate_not_sent: [180]
+
+- name: hmrc_penalties.software_supplier_fraud_prevention_data, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__software_supplier_fraud_prevention_data: [3]
+  output:
+    # 3 x 3,000 = 9,000.
+    firm_fee__hmrc_penalties__software_supplier_fraud_prevention_data: [9000]
+
+- name: hmrc_penalties.software_supplier_fraud_prevention_data, nothing in 2018, before it starts on 2019-03-19.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__software_supplier_fraud_prevention_data: [3]
+  output:
+    firm_fee__hmrc_penalties__software_supplier_fraud_prevention_data: [0]
+
+- name: hmrc_penalties.software_supplier_fraud_prevention_data, 3 units in 2019, the first model year.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__software_supplier_fraud_prevention_data: [3]
+  output:
+    firm_fee__hmrc_penalties__software_supplier_fraud_prevention_data: [9000]
+
+- name: hmrc_penalties.ni_eu_sales_statement_inaccurate, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_inaccurate: [3]
+  output:
+    # 3 x 100 = 300.
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_inaccurate: [300]
+
+- name: hmrc_penalties.ni_eu_sales_statement_inaccurate, nothing in 2020, before it starts on 2020-12-31.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_inaccurate: [3]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_inaccurate: [0]
+
+- name: hmrc_penalties.ni_eu_sales_statement_inaccurate, 3 units in 2021, the first model year.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_inaccurate: [3]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_inaccurate: [300]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_first, 12 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_first: [12]
+  output:
+    # 12 x 5 = 60.
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_first: [60]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_first, nothing in 2020, before it starts on 2020-12-31.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_first: [12]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_first: [0]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_first, 12 units in 2021, the first model year.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_first: [12]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_first: [60]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_second, 12 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_second: [12]
+  output:
+    # 12 x 10 = 120.
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_second: [120]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_second, nothing in 2020, before it starts on 2020-12-31.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_second: [12]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_second: [0]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_second, 12 units in 2021, the first model year.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_second: [12]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_second: [120]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_later, 12 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_later: [12]
+  output:
+    # 12 x 15 = 180.
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_later: [180]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_later, nothing in 2020, before it starts on 2020-12-31.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_later: [12]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_later: [0]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_daily_later, 12 units in 2021, the first model year.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_daily_later: [12]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_daily_later: [180]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_minimum: [3]
+  output:
+    # 3 x 50 = 150.
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_minimum: [150]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_minimum, nothing in 2020, before it starts on 2020-12-31.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_minimum: [0]
+
+- name: hmrc_penalties.ni_eu_sales_statement_late_minimum, 3 units in 2021, the first model year.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ni_eu_sales_statement_late_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ni_eu_sales_statement_late_minimum: [150]

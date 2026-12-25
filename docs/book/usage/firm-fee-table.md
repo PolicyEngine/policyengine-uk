@@ -3097,6 +3097,15 @@ phrases penalties are written in, and each sum below was then read in the law.
 | `hmrc_penalties.tax_adviser_clients_not_notified` | HM Revenue and Customs | flat | input: clients not notified of a tax adviser suspension or ineligibility order | UK | 2026-08-18 | Finance Act 2026 s.238(5) and (6); SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers |
 | `sepa.reservoir_non_compliance_high_risk` | Scottish Environment Protection Agency | flat | input: non-compliance penalties for high risk reservoirs | Scotland | 2016-04-01 | Reservoirs (Enforcement etc.) (Scotland) Order 2016 (SSI 2016/161) Sch 2 para 9(3)(a); in force 1 April 2016 (art 1) |
 | `sepa.reservoir_non_compliance_other` | Scottish Environment Protection Agency | flat | input: non-compliance penalties for reservoirs that are not high risk | Scotland | 2016-04-01 | Reservoirs (Enforcement etc.) (Scotland) Order 2016 (SSI 2016/161) Sch 2 para 9(3)(b); in force 1 April 2016 (art 1) |
+| `companies_house.constitution_notice_not_complied` | Companies House | flat | input: registrar's notices about amended articles not complied with in time | UK | 2009-10-01 | Companies Act 2006 s.27(4); in force 1 October 2009 (SI 2008/2860 art 3(c)) |
+| `hmrc_penalties.direct_recovery_deposit_taker` | HM Revenue and Customs | flat | input: direct recovery of debts failures or disclosures by a deposit-taker | England, Wales, Northern Ireland | 2015-11-18 | Finance (No. 2) Act 2015 Schedule 8 paragraph 14(3), Royal Assent 18 November 2015 |
+| `hmrc_penalties.tax_certificate_not_sent` | HM Revenue and Customs | flat | input: tax certificates not sent, counting at most 10 for each distribution | UK | 2010-04-01 | Corporation Tax Act 2010 s.1107(1) and (2); in force 1 April 2010 (s.1184(1)) |
+| `hmrc_penalties.software_supplier_fraud_prevention_data` | HM Revenue and Customs | flat | input: programs penalised for missing fraud prevention data, at most one penalty a program in 12 months | UK | 2019-03-19 | SI 2019/360 reg 4(1) and (2); in force 19 March 2019 (reg 1(1)) |
+| `hmrc_penalties.ni_eu_sales_statement_inaccurate` | HM Revenue and Customs | flat | input: materially inaccurate Northern Ireland EU sales statements after a notice | UK | 2020-12-31 | Value Added Tax Act 1994 s.65(1); Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020 |
+| `hmrc_penalties.ni_eu_sales_statement_late_daily_first` | HM Revenue and Customs | flat | input: days (up to 100 a statement) of default lasting 10 days or more, first late statement | UK | 2020-12-31 | Value Added Tax Act 1994 s.66(5) and (6); Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020 |
+| `hmrc_penalties.ni_eu_sales_statement_late_daily_second` | HM Revenue and Customs | flat | input: days (up to 100 a statement) of default lasting 5 days or more, second late statement | UK | 2020-12-31 | Value Added Tax Act 1994 s.66(5) and (6); Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020 |
+| `hmrc_penalties.ni_eu_sales_statement_late_daily_later` | HM Revenue and Customs | flat | input: days (up to 100 a statement) of default lasting 4 days or more, later late statement | UK | 2020-12-31 | Value Added Tax Act 1994 s.66(5) and (6); Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020 |
+| `hmrc_penalties.ni_eu_sales_statement_late_minimum` | HM Revenue and Customs | flat | input: late Northern Ireland EU sales statements whose daily sum is less than £50 | UK | 2020-12-31 | Value Added Tax Act 1994 s.66(5); Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020 |
 
 **What the search read.** Seven phrases, such as "fixed monetary penalty", "liable to a
 penalty of £" and "a charge of £", in UK Acts and UK statutory instruments, and the first
@@ -3110,6 +3119,13 @@ named them; the other five phrases in Scottish law; results for "a charge of £"
 orders, NHS charges, land registration, aviation navigation charges and court rules, which
 were left out by title; and most instruments already on the list, which were not searched
 again for other sums. It will have missed rules.
+
+**Limits to note.** For tax certificates, enter at most 10 offences for each distribution,
+because the law caps the total at £600. The software supplier penalty applies only to data
+HMRC has defined by direction: GOV.UK shows one from 29 March 2019, and its text was not
+read. The Northern Ireland sales statement rows apply to any firm that is identified for
+VAT in Northern Ireland and sells goods to VAT-registered customers in the EU, wherever the
+firm is based, so they are not limited by the firm's nation.
 
 **When a penalty counts as fixed.** A penalty is a row where the law sets the sum, so that
 whoever decides the penalty, and the tribunal on appeal, must keep to that sum once the

@@ -193,3 +193,12 @@
     firm_fee_units__companies_house__roe_trust_information: [3]
   output:
     firm_fee__companies_house__roe_trust_information: [0]
+
+- name: companies_house.constitution_notice_not_complied, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__companies_house__constitution_notice_not_complied: [3]
+  output:
+    # 3 x 200 = 600.
+    firm_fee__companies_house__constitution_notice_not_complied: [600]

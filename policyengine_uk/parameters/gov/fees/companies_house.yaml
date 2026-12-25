@@ -782,3 +782,36 @@ roe_trust_information:
           href: https://www.legislation.gov.uk/uksi/2024/153/schedule
         - title: "GOV.UK, Companies House fees"
           href: https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees
+constitution_notice_not_complied:
+  description: "The civil penalty on a company that does not comply, within 28 days, with a registrar's notice to send its amended articles or the document altering them: £200 (Companies Act 2006 s.27(2) and (4)). It is in addition to any criminal liability for the same failure. The Unregistered Companies Regulations 2009 (SI 2009/2436) apply s.27, with modifications, to unregistered companies. In force from 1 October 2009 (SI 2008/2860 art 3(c))."
+  metadata:
+    label: "Registrar notice on amended articles penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Companies House"
+      nations: UK
+      units:
+        input:
+          label: "Registrar's notices about amended articles not complied with in time"
+          unit: notice
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2009-10-01: true
+    metadata:
+      unit: bool
+      label: "Registrar notice on amended articles penalty in force"
+  amount:
+    description: "Registrar notice on amended articles penalty."
+    values:
+      2009-10-01:
+        value: 200
+        metadata:
+          reference:
+            - title: "Companies Act 2006 s.27(4); in force 1 October 2009 (SI 2008/2860 art 3(c))"
+              href: https://www.legislation.gov.uk/ukpga/2006/46/section/27
+    metadata:
+      unit: currency-GBP
+      label: "Registrar notice on amended articles penalty"

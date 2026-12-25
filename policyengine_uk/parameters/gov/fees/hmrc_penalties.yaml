@@ -4306,3 +4306,277 @@ tax_adviser_clients_not_notified:
     metadata:
       unit: currency-GBP
       label: "Tax adviser not notifying clients of a suspension or ineligibility order penalty"
+direct_recovery_deposit_taker:
+  description: "The penalty on a deposit-taker in HMRC's direct recovery of debts: £300 (F(No.2)A 2015 Sch 8 para 14(3)). It covers failing to comply with a notice or a related duty, and a disclosure likely to prejudice the recovery (para 14(1)). HMRC must assess it (para 15(1)). The further daily penalties are maxima and are not coded. The legislation page shows Part 1 of the Schedule extending to England, Wales and Northern Ireland only. The Schedule states no start date, so the row starts at Royal Assent, 18 November 2015."
+  metadata:
+    label: "Direct recovery of debts, deposit-taker penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: [ENGLAND, WALES, NORTHERN_IRELAND]
+      units:
+        input:
+          label: "Direct recovery of debts failures or disclosures by a deposit-taker"
+          unit: failure
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2015-11-18: true
+    metadata:
+      unit: bool
+      label: "Direct recovery of debts, deposit-taker penalty in force"
+  amount:
+    description: "Direct recovery of debts, deposit-taker penalty."
+    values:
+      2015-11-18:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance (No. 2) Act 2015 Schedule 8 paragraph 14(3), Royal Assent 18 November 2015"
+              href: https://www.legislation.gov.uk/ukpga/2015/33/schedule/8/paragraph/14
+    metadata:
+      unit: currency-GBP
+      label: "Direct recovery of debts, deposit-taker penalty"
+tax_certificate_not_sent:
+  description: "The penalty on a company, or a nominee passing the money on, that does not send a tax certificate within a reasonable period with a payment of dividend or interest that is a distribution: £60 for each offence (CTA 2010 ss.1104, 1105 and 1107(1)). The penalties on a person for offences connected with any one distribution may not be more than £600 in total (s.1107(2)). The model does not apply that limit: enter at most 10 offences for each distribution. HMRC may mitigate it under TMA 1970 s.102; the tribunal may not lower it below the amount the law sets (s.100B(2)(a)). In force from 1 April 2010 (s.1184(1))."
+  metadata:
+    label: "Dividend or interest tax certificate not sent penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Tax certificates not sent, counting at most 10 for each distribution"
+          unit: certificate
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2010-04-01: true
+    metadata:
+      unit: bool
+      label: "Dividend or interest tax certificate not sent penalty in force"
+  amount:
+    description: "Dividend or interest tax certificate not sent penalty."
+    values:
+      2010-04-01:
+        value: 60
+        metadata:
+          reference:
+            - title: "Corporation Tax Act 2010 s.1107(1) and (2); in force 1 April 2010 (s.1184(1))"
+              href: https://www.legislation.gov.uk/ukpga/2010/4/section/1107
+    metadata:
+      unit: currency-GBP
+      label: "Dividend or interest tax certificate not sent penalty"
+software_supplier_fraud_prevention_data:
+  description: "The penalty on a software supplier whose program does not collect and deliver to HMRC, with the tax information sent through it, the data HMRC has specified to show the delivery is authentic and secure: £3,000 (SI 2019/360 regs 3(2) and 4(1)). A supplier is liable to at most one penalty for each program in any 12 months (reg 4(2)). It applies only to data HMRC has defined by direction (reg 2(2)). GOV.UK shows a direction first published on 29 March 2019, for Making Tax Digital for VAT and Income Tax Self Assessment; its text was not read. In force from 19 March 2019 (reg 1(1))."
+  metadata:
+    label: "Software supplier fraud prevention data penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Programs penalised for missing fraud prevention data, at most one penalty a program in 12 months"
+          unit: program
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-03-19: true
+    metadata:
+      unit: bool
+      label: "Software supplier fraud prevention data penalty in force"
+  amount:
+    description: "Software supplier fraud prevention data penalty."
+    values:
+      2019-03-19:
+        value: 3000
+        metadata:
+          reference:
+            - title: "SI 2019/360 reg 4(1) and (2); in force 19 March 2019 (reg 1(1))"
+              href: https://www.legislation.gov.uk/uksi/2019/360/regulation/4
+    metadata:
+      unit: currency-GBP
+      label: "Software supplier fraud prevention data penalty"
+ni_eu_sales_statement_inaccurate:
+  description: "The VAT penalty for a materially inaccurate statement of goods supplied from Northern Ireland to EU customers, after a written warning and then a notice about earlier inaccurate statements: £100 a statement (VATA 1994 s.65(1)). A reasonable excuse removes it (s.65(3)(a)). It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22), to which ss.65 and 66 apply through VATA 1994 Sch 9ZA para 73(3). Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement, material inaccuracy penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Materially inaccurate Northern Ireland EU sales statements after a notice"
+          unit: statement
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement, material inaccuracy penalty in force"
+  amount:
+    description: "Northern Ireland EU sales statement, material inaccuracy penalty."
+    values:
+      2020-12-31:
+        value: 100
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.65(1)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/65
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement, material inaccuracy penalty"
+ni_eu_sales_statement_late_daily_first:
+  description: "The daily VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £5 a day, up to 100 days, for the statement named in the default notice, from 14 days after the notice (s.66(5)(a)), or the first later statement in default while the notice is in force where the named one was not penalised (s.66(6)(a)). The penalty is at least £50 (s.66(5)), so enter here only defaults of 10 days or more; shorter ones are in ni_eu_sales_statement_late_minimum. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22), to which ss.65 and 66 apply through VATA 1994 Sch 9ZA para 73(3). Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, daily penalty, first late statement"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a statement) of default lasting 10 days or more, first late statement"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, daily penalty, first late statement in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, daily penalty, first late statement."
+    values:
+      2020-12-31:
+        value: 5
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5) and (6)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, daily penalty, first late statement"
+ni_eu_sales_statement_late_daily_second:
+  description: "The daily VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £10 a day, up to 100 days, for the second statement penalised while a default notice is in force, counting the one the notice names if it was penalised (s.66(5)(b) and (6)(b)). The penalty is at least £50 (s.66(5)), so enter here only defaults of 5 days or more; shorter ones are in ni_eu_sales_statement_late_minimum. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22), to which ss.65 and 66 apply through VATA 1994 Sch 9ZA para 73(3). Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, daily penalty, second late statement"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a statement) of default lasting 5 days or more, second late statement"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, daily penalty, second late statement in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, daily penalty, second late statement."
+    values:
+      2020-12-31:
+        value: 10
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5) and (6)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, daily penalty, second late statement"
+ni_eu_sales_statement_late_daily_later:
+  description: "The daily VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £15 a day, up to 100 days, for any later statement penalised while a default notice is in force (s.66(5)(b) and (6)(c)). The penalty is at least £50 (s.66(5)), so enter here only defaults of 4 days or more; shorter ones are in ni_eu_sales_statement_late_minimum. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22), to which ss.65 and 66 apply through VATA 1994 Sch 9ZA para 73(3). Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, daily penalty, later late statement"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Days (up to 100 a statement) of default lasting 4 days or more, later late statement"
+          unit: day
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, daily penalty, later late statement in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, daily penalty, later late statement."
+    values:
+      2020-12-31:
+        value: 15
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5) and (6)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, daily penalty, later late statement"
+ni_eu_sales_statement_late_minimum:
+  description: "The minimum VAT penalty for not submitting a statement of goods supplied from Northern Ireland to EU customers: £50 (VATA 1994 s.66(5)), where the daily rate times the penalised days is less than that. That is under 10 days at £5, under 5 days at £10 and under 4 days at £15; longer defaults are in the daily rows. It covers the statements required of a taxable person identified for VAT in Northern Ireland who supplies goods to VAT-registered customers in EU member states (SI 1995/2518 reg 22), to which ss.65 and 66 apply through VATA 1994 Sch 9ZA para 73(3). Section 55A statements themselves (reverse charge sales) ended on 1 July 2022 (SI 2022/548) and are not covered. The row starts with this wording on 31 December 2020; the earlier form of the penalty was not read, so earlier years read 0."
+  metadata:
+    label: "Northern Ireland EU sales statement late, minimum penalty"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Late Northern Ireland EU sales statements whose daily sum is less than £50"
+          unit: statement
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2020-12-31: true
+    metadata:
+      unit: bool
+      label: "Northern Ireland EU sales statement late, minimum penalty in force"
+  amount:
+    description: "Northern Ireland EU sales statement late, minimum penalty."
+    values:
+      2020-12-31:
+        value: 50
+        metadata:
+          reference:
+            - title: "Value Added Tax Act 1994 s.66(5)"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/section/66
+            - title: "Value Added Tax Act 1994 Schedule 9ZA paragraph 73, in force 31 December 2020"
+              href: https://www.legislation.gov.uk/ukpga/1994/23/schedule/9ZA
+    metadata:
+      unit: currency-GBP
+      label: "Northern Ireland EU sales statement late, minimum penalty"
