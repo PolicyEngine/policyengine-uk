@@ -17,8 +17,9 @@ class ni_class_1_primary_liable(Variable):
         "that day. Where ni_liable or is_SP_age is supplied and differs from "
         "what the date of birth gives, the supplied status holds all year. A "
         "reform that changes the ages of liability has to change this variable "
-        "as well as ni_liable. A full-year category A director has one annual earnings period, so "
-        "also keeps the annual status."
+        "as well as ni_liable. The paydays count for a full-year category A "
+        "director too, whose annual thresholds then apply to the earnings paid "
+        "on them (director_paydays)."
     )
     entity = Person
     definition_period = MONTH
@@ -36,13 +37,8 @@ class ni_class_1_primary_liable(Variable):
         pension_age_day = day_attaining(months_since_pension_age, year.start.year)
         liable = (sixteenth_birthday <= payday) & (payday < pension_age_day)
 
-        # A supplied status that the date of birth does not give, and a
-        # director's annual earnings period, apply to the whole year.
+        # A supplied status that the date of birth does not give applies to the
+        # whole year.
         status_from_birth = (person("age", year) >= 16) & (months_since_pension_age < 0)
         whole_year = annual_status != status_from_birth
-        directors = parameters(
-            period
-        ).gov.hmrc.national_insurance.class_1.directors.full_year_category_a_2022_23
-        if directors.in_effect:
-            whole_year |= person("is_full_year_category_a_director", year)
         return where(whole_year, annual_status, liable)

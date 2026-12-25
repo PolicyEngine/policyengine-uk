@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.employee_ni import (
+    director_paydays,
+    full_year_director_schedule,
+)
 
 
 class ni_class_1_employee_primary(Variable):
@@ -33,19 +37,27 @@ class ni_class_1_employee_primary(Variable):
         ordinary = (
             parameters.employee_scale.components[1].rate * primary_threshold_income
         )
-        directors = parameters.directors.full_year_category_a_2022_23
-        if not directors.in_effect:
+        directors = full_year_director_schedule(parameters)
+        if directors is None:
             return ordinary
 
-        # These are annual earnings-period amounts, allocated evenly to model months.
+        # These are annual earnings-period amounts, allocated to liable paydays.
         scale = directors.employee_scale
-        annual_income = person("ni_class_1_income", period.this_year)
+        # ni_class_1_employee charges only the liable paydays, so spread the
+        # charge on their earnings over them.
+        paydays = director_paydays(person, period.this_year)
+        paydays = where(paydays > 0, paydays, MONTHS_IN_YEAR)
+        annual_income = person("ni_class_1_income", period.this_year) * (
+            paydays / MONTHS_IN_YEAR
+        )
         annual_primary = scale.rates[1] * min_(
             max_(annual_income - scale.thresholds[1], 0),
             scale.thresholds[2] - scale.thresholds[1],
         )
         return where(
             person("is_full_year_category_a_director", period.this_year),
-            annual_primary / MONTHS_IN_YEAR,
+            where(
+                person("ni_class_1_primary_liable", period), annual_primary / paydays, 0
+            ),
             ordinary,
         )
