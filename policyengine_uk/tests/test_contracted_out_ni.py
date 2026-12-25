@@ -142,3 +142,16 @@ def test_monthly_limits(monthly, band):
         primary + secondary - 12 * band * 0.048, abs=0.005
     )
     assert employee == pytest.approx(max(0, primary - 12 * band * 0.014), abs=0.005)
+
+
+@pytest.mark.parametrize("sick_pay", [0, 1_000])
+def test_esa_permitted_work(sick_pay):
+    sim = simulation(9_000)
+    sim.set_input("employee_pension_contributions", 2015, [6_960])
+    sim.set_input("statutory_sick_pay", 2015, [sick_pay])
+    sim.set_input("weekly_hours", 2015, [15])
+    # NI = £112.80 less 1.4% of £3,168.
+    assert sim.calculate("esa_exempt_work_earnings", 2015)[0] == pytest.approx(
+        (9_000 - 68.448 - 3_480) / 52, abs=0.0001
+    )
+    assert sim.calculate("esa_income_claimant_remunerative_work", 2015)[0]
