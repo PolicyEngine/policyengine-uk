@@ -43,12 +43,14 @@ class tax_free_childcare_eligible_without_universal_credit(Variable):
         reports = [TAX_CREDIT_REPORTS[x] for x in programs if x in TAX_CREDIT_REPORTS]
         others = [x for x in programs if x not in TAX_CREDIT_REPORTS]
         none = np.zeros(benunit.count, dtype=bool)
-        on_tax_credits = (
-            (add(benunit, period, reports) > 0)
-            & ~benunit("legacy_benefits_closed", period)
-            if reports
-            else none
+        # Only the claimant's or partner's own report continues the family's
+        # award.
+        person = benunit.members
+        claimant = person("is_claimant_or_partner", period)
+        reported = np.logical_or.reduce(
+            [none, *(benunit.any(claimant & (person(x, period) > 0)) for x in reports)]
         )
+        on_tax_credits = reported & ~benunit("legacy_benefits_closed", period)
         on_other_program = add(benunit, period, others) > 0 if others else none
         return np.logical_and.reduce(
             [
