@@ -390,12 +390,6 @@ SUMS = {
         True,
         (),
     ),
-    "taxable_social_security_income": (
-        ("social_security_income",),
-        (),
-        False,
-        (),
-    ),
     "taxable_property_income": (
         ("property_income",),
         ("deductible_property_finance_costs", "property_allowance_deduction"),

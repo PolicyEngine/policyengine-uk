@@ -257,6 +257,16 @@ def listed_statutory_marriage_allowance_value(person, period, name, list_name):
         ) from error
 
 
+def _adds_up_for_person(variable, period):
+    """Whether a person's variable is only the sum of the ones it lists."""
+    return (
+        bool(variable.adds)
+        and not variable.subtracts
+        and variable.entity.key == "person"
+        and variable.get_formula(period) is None
+    )
+
+
 def exact_total(person, period, name):
     """The stored total ``name``, as the pennies its parts add up to.
 
@@ -276,7 +286,15 @@ def exact_total(person, period, name):
         or is_supplied_input(person, name, period, stored)
     ):
         return stored
-    total = sum(exact_amount_if_unique(add(person, period, [part])) for part in parts)
+    # A part can be a total of its own.
+    total = sum(
+        exact_amount_if_unique(
+            exact_total(person, period, part)
+            if _adds_up_for_person(system.variables[part], period)
+            else add(person, period, [part])
+        )
+        for part in parts
+    )
     # The step at zero is subnormal, which numpy reports as an underflow, and an
     # infinite amount has none.
     with np.errstate(invalid="ignore", under="ignore"):
@@ -289,8 +307,13 @@ def add_exact_with_statutory_marriage_allowance(person, period, names, list_name
     numbers stand for, so that whole pennies add up to whole pennies. A reform
     can list a yes-or-no variable, which Core's sum treats in its own way, so
     a list with one keeps that sum."""
+    variables = person.simulation.tax_benefit_system.variables
     amounts = [
-        add_with_statutory_marriage_allowance(person, period, [name], list_name)
+        exact_total(person, period, name)
+        if name not in STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES
+        and name in variables
+        and _adds_up_for_person(variables[name], period)
+        else add_with_statutory_marriage_allowance(person, period, [name], list_name)
         for name in names
     ]
     if any(np.asarray(amount).dtype == bool for amount in amounts):

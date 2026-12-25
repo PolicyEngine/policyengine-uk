@@ -331,6 +331,79 @@ def test_allowances_and_rent_a_room_leave_the_exact_limit():
     np.testing.assert_array_equal(income, [100_000, 100_000])
 
 
+def test_a_gift_or_capped_pension_leaves_income_at_the_exact_limit():
+    """2025-26. Each person's income after the gross gift, or after pension
+    relief up to their earnings, is exactly £50,270 (£1,000 of savings
+    allowance, or £500 a penny over) or £60,200 (1% of Child Benefit)."""
+
+    def person(gift=0, pension=0, workplace=0, **incomes):
+        return {
+            **incomes,
+            "gift_aid": gift,
+            "personal_pension_contributions": pension,
+            "employee_pension_contributions": workplace,
+        }
+
+    # £66,976.70 less £13,365.36 / 0.8.
+    gift = person(
+        13_365.36,
+        employment_income=51_184.99,
+        private_pension_income=14_791.71,
+        savings_interest_income=1_000,
+    )
+    # £67,987.02 less £9,196.07 and £8,520.95.
+    pensions = person(
+        0,
+        8_520.95,
+        9_196.07,
+        employment_income=39_548.54,
+        dividend_income=27_438.48,
+        savings_interest_income=1_000,
+    )
+    # Relief stops at £12,164.18 + £60,204.70 of earnings.
+    capped = person(
+        0,
+        72_868.88,
+        employment_income=12_164.18,
+        self_employment_income=60_204.70,
+        private_pension_income=49_270,
+        savings_interest_income=1_000,
+    )
+    people = [gift, pensions, capped]
+    people += [
+        {**p, "savings_interest_income": 1_000.01} for p in (gift, pensions, capped)
+    ]
+    families = [([member], {}) for member in people]
+    simulation = simulate(2025, families)
+    allowance = simulation.calculate("savings_allowance", 2025)
+    assert allowance.tolist() == [1_000] * 3 + [500] * 3
+    # Relief stops at £12,294.89 + £44,526.85, which leaves the £60,200 pension.
+    charged = person(
+        0,
+        57_321.74,
+        employment_income=12_294.89,
+        self_employment_income=44_526.85,
+        private_pension_income=60_200,
+    )
+    families = [([charged, CHILD], {})]
+    simulation = simulate(2025, families)
+    # 1% of £26.05 x 52, in whole pounds.
+    assert of_first_members(simulation, "CB_HITC", 2025, families).tolist() == [13]
+
+
+def test_a_reform_to_the_taxable_benefits_listed_is_followed():
+    class only_jobseekers_allowance(Reform):
+        def apply(self):
+            self.get_variable("taxable_social_security_income").adds = [
+                "jsa_contrib_reported"
+            ]
+
+    member = {"jsa_contrib_reported": 100.10, "widowed_parents_allowance": 500.50}
+    simulation = simulate(2025, [([member], {})], only_jobseekers_allowance)
+    taxable = simulation.calculate("taxable_social_security_income", 2025)
+    np.testing.assert_allclose(taxable, [100.10], atol=0.001)
+
+
 def test_a_reformed_limit_holds_at_the_exact_amount():
     reform = Reform.from_dict(
         {
