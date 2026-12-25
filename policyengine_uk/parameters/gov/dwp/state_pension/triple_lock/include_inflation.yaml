@@ -5,3 +5,8 @@ metadata:
   documentation: Changes take effect through Scenario(parameter_changes=...), which rebuilds the uprating rates; a reform dictionary changes this parameter but not the rates.
   unit: bool
   label: Include inflation in triple lock
+  reference:
+    - title: June Budget 2010, paragraph 1.107 (the triple guarantee from April 2011, with CPI as its measure of prices)
+      href: https://assets.publishing.service.gov.uk/media/5a7b7f37ed915d1a79023a82/0061.pdf#page=39
+    - title: Budget 2026, paragraph 5.23 (inflation stays in the triple lock, and in its adjusted form from April 2030)
+      href: https://assets.publishing.service.gov.uk/media/6ae1ec57bdb574cf1c9b3f12/E03668986_HMT_Budget_2026_ELAY__2_.pdf#page=99
