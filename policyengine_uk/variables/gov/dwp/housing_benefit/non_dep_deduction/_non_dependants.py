@@ -104,7 +104,9 @@ def lives_elsewhere(person, period):
     rules on the claimant's, partner's or their child's own absence (HB Regs
     2006 reg 7(16)-(17); UC Regs 2013 reg 4(7) and Sch 4 para 11(2)-(3)) are
     not modelled."""
-    return person("is_hospital_patient_for_over_52_weeks", period)
+    return person("is_hospital_patient_for_over_52_weeks", period) | person(
+        "has_normal_home_elsewhere", period
+    )
 
 
 def deduction_per_family(benunit, period, deductions, both_members_of_couple):
