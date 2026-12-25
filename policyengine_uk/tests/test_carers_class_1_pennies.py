@@ -53,6 +53,19 @@ def test_employee_ni_reform(reform, paid, deduction):
     )
 
 
+def test_director_rounds_combined_bands():
+    # £38,362 × 12.73% + £0.10 × 2.73% = £4,883.48533.
+    sim = carer(
+        "2022",
+        employment_income=50270.10,
+        employee_pension_contributions=40000,
+        is_full_year_category_a_director=True,
+    )
+    assert sim.calculate("carers_allowance_earnings", 2022)[0] == pytest.approx(
+        50270.10 - 20000 - 4883.49, abs=0.002
+    )
+
+
 def test_carer_at_the_limit():
     # Annual director band: (12,258 - 11,908) x 12.73% = 44.555 -> 44.55.
     sim = carer(

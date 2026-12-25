@@ -82,15 +82,14 @@ def carers_class_1(person, period, parameters):
     directors = class_1.directors.full_year_category_a_2022_23
     if directors.in_effect:
         # The model spreads an annual director charge over twelve months.
-        # Round each annual band once, before any monthly allocation.
+        # Combine both bands before rounding the annual contribution.
         annual = directors.employee_scale
         director_above = np.maximum(0, income - annual.thresholds[2])
         director_main = np.maximum(0, income - annual.thresholds[1]) - director_above
-        director_primary = (
-            _payroll_round(director_main * annual.rates[1]) / MONTHS_IN_YEAR
-        )
-        director_additional = (
-            _payroll_round(director_above * annual.rates[2]) / MONTHS_IN_YEAR
+        director_primary = director_main * annual.rates[1]
+        director_additional = director_above * annual.rates[2]
+        director_monthly = (
+            _payroll_round(director_primary + director_additional) / MONTHS_IN_YEAR
         )
         director = person("is_full_year_category_a_director", period)
 
@@ -118,20 +117,26 @@ def carers_class_1(person, period, parameters):
         if entered_primary is None and entered_additional is None:
             monthly = _payroll_round(primary + additional)
             if directors.in_effect:
-                monthly = np.where(
-                    director, director_primary + director_additional, monthly
-                )
+                monthly = np.where(director, director_monthly, monthly)
             total += liable * monthly
         else:
             if entered_primary is None:
                 estimate = _payroll_round(primary)
                 if directors.in_effect:
-                    estimate = np.where(director, director_primary, estimate)
+                    estimate = np.where(
+                        director,
+                        _payroll_round(director_primary) / MONTHS_IN_YEAR,
+                        estimate,
+                    )
                 entered_primary = liable * estimate
             if entered_additional is None:
                 estimate = _payroll_round(additional)
                 if directors.in_effect:
-                    estimate = np.where(director, director_additional, estimate)
+                    estimate = np.where(
+                        director,
+                        _payroll_round(director_additional) / MONTHS_IN_YEAR,
+                        estimate,
+                    )
                 entered_additional = liable * estimate
             total += entered_primary + entered_additional
     return total
