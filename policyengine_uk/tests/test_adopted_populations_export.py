@@ -816,3 +816,87 @@ def test_the_simulation_answers_as_one_built_from_the_donors_facts(
     expected = results(with_facts())
     for key, amounts in results(recipient).items():
         np.testing.assert_array_equal(amounts, expected[key], err_msg=str(key))
+
+
+def couple(pay):
+    """A married couple in London in 2026-27: one has the pay, £9,000 of
+    savings interest and £1,570 of dividends, the other has nothing."""
+    people = {
+        "earner": {
+            "age": {2026: 40},
+            "employment_income": {2026: pay},
+            "savings_interest_income": {2026: 9_000},
+            "dividend_income": {2026: 1_570},
+        },
+        "spouse": {"age": {2026: 40}},
+    }
+    return Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "couple": {"members": list(people), "is_married": {2026: True}}
+            },
+            "households": {
+                "home": {"members": list(people), "region": {2026: "LONDON"}}
+            },
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "own, taken, tax", [(40_200, 40_200.001, 7_440), (40_200.001, 40_200, 7_288)]
+)
+def test_an_entry_a_tenth_of_a_penny_over_a_limit_comes_with_its_people(
+    own, taken, tax
+):
+    """Pay of £40,200.001 is held as £40,200, and a mark says that it is over
+    the Marriage Allowance rate limit. The mark belongs to the people taken."""
+    donor = couple(taken)
+    simulation = couple(own)
+    simulation.build_from_populations(donor.populations)
+    for each in (donor, simulation):
+        assert each.calculate("income_tax", 2026).sum() == pytest.approx(tax, abs=0.01)
+
+
+def couples(number):
+    """That couple in a dataset, as many times as asked."""
+    homes = np.arange(1, number + 1)
+    both = np.repeat(homes, 2)
+    first = np.tile([True, False], number)
+    return Simulation(
+        dataset=UKSingleYearDataset(
+            person=pd.DataFrame(
+                {
+                    "person_id": np.arange(1, 2 * number + 1),
+                    "person_benunit_id": both,
+                    "person_household_id": both,
+                    "age": 40,
+                    "gender": np.where(first, "MALE", "FEMALE"),
+                    "employment_income": np.where(first, 40_200.001, 0.0),
+                    "savings_interest_income": np.where(first, 9_000.0, 0.0),
+                    "dividend_income": np.where(first, 1_570.0, 0.0),
+                }
+            ),
+            benunit=pd.DataFrame({"benunit_id": homes, "is_married": True}),
+            household=pd.DataFrame(
+                {
+                    "household_id": homes,
+                    "household_weight": 1.0,
+                    "region": "LONDON",
+                    "tenure_type": "OWNED_OUTRIGHT",
+                    "rent": 0.0,
+                    "council_tax": 0.0,
+                }
+            ),
+            fiscal_year=2025,
+        )
+    )
+
+
+@pytest.mark.parametrize("own, taken", [(3, 12), (4, 8), (12, 3)])
+def test_income_tax_of_a_population_of_another_size(own, taken):
+    donor, simulation = couples(taken), couples(own)
+    simulation.build_from_populations(donor.populations)
+    np.testing.assert_array_equal(
+        simulation.calculate("income_tax", 2025), donor.calculate("income_tax", 2025)
+    )
