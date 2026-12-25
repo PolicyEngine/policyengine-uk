@@ -115,3 +115,41 @@ def test_employee_relief_uses_income_before_gift(household):
         5_000, 60_000, adjusted_net_income=0, employee_pension_contributions=500
     )
     assert value("net_income") == 5_000
+
+
+@pytest.mark.parametrize(
+    "gift, child_income, opt_out, charge",
+    [(20_000, 79_000, False, 0), (0, 90_000, False, 1_200), (20_000, 90_000, True, 0)],
+)
+def test_child_income_excluded_from_charge_and_opt_out(
+    gift, child_income, opt_out, charge
+):
+    people = {
+        "parent": {
+            "age": {2026: 40},
+            "employment_income": {2026: 80_000},
+            "charitable_investment_gifts": {2026: gift},
+        },
+        "partner": {"age": {2026: 39}},
+        "child": {"age": {2026: 10}, "employment_income": {2026: child_income}},
+    }
+    family = {"members": list(people)}
+    if opt_out:
+        family.update(
+            child_benefit_entitlement={2026: 1_200},
+            would_claim_child_benefit={2026: True},
+            child_benefit_opts_out={2026: True},
+        )
+    else:
+        family["child_benefit"] = {2026: 1_200}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": family},
+            "households": {
+                "home": {"members": list(people), "region": {2026: "LONDON"}}
+            },
+        }
+    )
+    assert simulation.calculate("child_benefit", 2026)[0] == 1_200
+    assert simulation.calculate("CB_HITC", 2026).tolist() == [charge, 0, 0]
