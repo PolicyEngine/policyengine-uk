@@ -9,8 +9,15 @@ class jsa_contrib_assessed_payable_weeks(Variable):
         "Complete payable benefit weeks in the model year for one assessed "
         "National Insurance entitlement pair, after waiting periods, linked "
         "spells, sanctions and entitlement already used elsewhere. This "
-        "supplied count does not infer or reset an entitlement clock."
+        "supplied count does not infer or reset an entitlement clock. It pays "
+        "only in the year it is supplied for: supply a new count for each "
+        "later year with payable weeks. A year without its own count has zero "
+        "weeks."
     )
     definition_period = YEAR
     unit = "week"
     default_value = 0
+
+    def formula(person, period, parameters):
+        # Weeks assessed for one year are not payable again in the next.
+        return person.empty_array()
