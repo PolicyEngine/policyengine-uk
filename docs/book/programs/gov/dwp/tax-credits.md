@@ -104,7 +104,7 @@ looked-after-child and own-right-benefit approximations.
 `CTC_family_element` applies this condition separately from the individual
 child element's two-child limit. Its activation and cutoff parameters live
 under `child_tax_credit/eligibility/`; reforming them does not change the
-individual-element cutoff. The existing flat £545 amount is unchanged.
+individual-element cutoff. The annual rate stays £545.
 In 2015-16 and 2016-17, before the condition applies, the family element is
 the flat amount. The activation parameter is false from 6 April 2003, when
 CTC began; its 2015-01-01 entry anchors model coverage. Annual parameters
@@ -118,7 +118,7 @@ replacement. Those conventions are not exact birth-date observations.
 Explicit family-element and final-amount inputs retain the ordinary model
 override contract and are not evidence of legal entitlement. Continuing
 claims, income tests, minimum awards, other elements and 2025 closure are
-unchanged; this update does not audit daily statutory award rounding.
+unchanged.
 
 For 2003 to 2014 the family element is averaged over the fiscal year from
 the first qualifying birth, with the baby rate to 5 April 2011. The other
@@ -145,6 +145,24 @@ approved education or training and meet the qualifying-young-person
 conditions. These tests are exposed as a family of `*_for_child_tax_credit`
 variables (`is_child_for_child_tax_credit`,
 `meets_qualifying_young_person_*_for_child_tax_credit`).
+
+## Rounding by the day, the week and the penny
+
+The parameters hold the annual rates in the regulations. From 2015-16 the
+model works out a whole year's award as
+[SI 2002/2008 regulations 7 to 9](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7)
+do:
+
+- Each element's annual rate is divided by the 365 or 366 days in the tax
+  year, rounded up to the penny and multiplied by the days. In 2024-25 the
+  £3,455 child element is £9.47 a day, or £3,456.55.
+- The average weekly childcare charge is rounded up to a whole pound. The
+  year's costs are limited to a seventh of the weekly limit, rounded up to the
+  penny, for each day. 70% of the lower is rounded up to the penny.
+- Income and the income reduction are rounded down to the penny.
+
+The model treats the whole tax year as one period, so an award that starts or
+changes during the year is not rounded period by period.
 
 ## Shared means test
 
