@@ -1,1 +1,0 @@
-Contributory Jobseeker's Allowance and the Housing Benefit deductions for meals now rise with September CPI after 2026-27, rounded to 5p, which gives the amounts DWP proposes for April 2027, instead of stopping.

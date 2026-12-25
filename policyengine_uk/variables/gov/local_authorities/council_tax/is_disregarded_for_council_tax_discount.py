@@ -15,11 +15,12 @@ class is_disregarded_for_council_tax_discount(Variable):
         "Wales from April 2026), and someone whose severe mental impairment "
         "(paragraph 2) or student, apprentice, student nurse or youth trainee "
         "status (paragraph 4) has been verified in "
-        "council_tax_liability_disregard_category. It doesn't infer that "
+        "council_tax_liability_disregard_category. It also covers anyone in "
+        "is_relevant_person_for_council_tax_exemption, which lists students "
+        "and people treated like them, because each is disregarded too. It doesn't infer that "
         "status from education stage, apprenticeship or a disability benefit, "
         "since each has further conditions. The other categories, such as "
-        "resident carers, hospital and care home residents, and recent school "
-        "leavers, count once has_other_council_tax_discount_disregard is "
+        "resident carers and hospital and care home residents, count once has_other_council_tax_discount_disregard is "
         "supplied. No one is entitled to Child Benefit without a claim (Social "
         "Security Administration Act 1992 section 13(1)), so paragraph 3 "
         "needs would_claim_child_benefit. A claimant who elects not to be "
@@ -58,5 +59,8 @@ class is_disregarded_for_council_tax_discount(Variable):
             & person("is_child_benefit_payable_for_person", period)
             & person.benunit("would_claim_child_benefit", period)
         )
+        # Everyone whom the exemption treats as a student or similar is also
+        # disregarded for the discount.
+        relevant = person("is_relevant_person_for_council_tax_exemption", period)
         other = person("has_other_council_tax_discount_disregard", period)
-        return verified | child_benefit_adult | other
+        return verified | child_benefit_adult | relevant | other
