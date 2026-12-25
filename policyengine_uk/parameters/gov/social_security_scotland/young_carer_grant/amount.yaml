@@ -1,0 +1,28 @@
+description: Social Security Scotland pays this one-off Young Carer Grant once a year to each eligible young carer.
+values:
+  0001-01-01: 0
+  # The grant began on 21 October 2019. The model reads each tax year's value on
+  # 30 April, and a carer could still apply for the full grant in 2019-20.
+  2019-04-06: 300
+  2020-04-01: 305.1
+  2021-04-01: 308.15
+  2022-04-01: 326.65
+  2023-04-01: 359.65
+  2024-04-01: 383.75
+  2025-04-01: 390.25
+  2026-04-01: 405.1
+metadata:
+  unit: currency-GBP
+  label: Young Carer Grant
+  uprating:
+    parameter: gov.benefit_uprating_cpi
+    at_defined_interval:
+      start: "0001-01-01"
+      end: "0002-01-01"
+      enactment: "0002-04-01"
+    rounding:
+      type: nearest
+      interval: 0.05
+  reference:
+    - title: "The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 12"
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/12

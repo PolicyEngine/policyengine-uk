@@ -1,0 +1,10 @@
+description: Social Security Scotland pays the Young Carer Grant to carers who give at least this many hours of care a week on average over 13 weeks.
+values:
+  2019-04-06: 16
+metadata:
+  unit: hour
+  period: week
+  label: Young Carer Grant minimum weekly hours
+  reference:
+    - title: "The Carer's Assistance (Young Carer Grants) (Scotland) Regulations 2019, regulation 5(2) (208 hours over 13 weeks)"
+      href: https://www.legislation.gov.uk/ssi/2019/324/regulation/5
