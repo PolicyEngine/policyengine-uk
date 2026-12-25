@@ -1,0 +1,75 @@
+"""The contributed change to rents (gov.contrib.policyengine.economy.rent).
+
+A household's rent and what its members pay the householder are inputs, and
+stay as recorded. So do a person's or a family's own rent (personal_rent,
+benunit_rent) where they are supplied, or a reform redefines them. The change
+raises each of them once.
+
+Who owes which rent is worked out from the recorded amounts, which add up to
+the penny, so the change can't alter it. The rents that come out are then
+raised.
+"""
+
+import numpy as np
+from policyengine_core.model_api import add, where
+
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
+
+
+def rent_multiplier(population, period):
+    """What the change multiplies rents by: 1.1 for an increase of 10%, and
+    nothing below zero."""
+    parameters = population.simulation.tax_benefit_system.parameters(period)
+    return np.float64(max(0, 1 + parameters.gov.contrib.policyengine.economy.rent))
+
+
+def raised_rent(population, name, period):
+    """A rent input after the change."""
+    return population(name, period) * rent_multiplier(population, period)
+
+
+def rent_owed_as_recorded(person, period):
+    """Each person's rent before the change, worked out from the inputs."""
+    rent = person.household("rent", period)
+    share = person.benunit("share_of_household_rent", period)
+    household_head = person("is_resolved_household_head", period)
+    head_family = person.benunit("benunit_contains_household_head", period)
+    holder = where(head_family, household_head, person("is_benunit_head", period))
+    # A licence or other permission to occupy is a rent payment (UC Regs
+    # 2013 Sch 1 para 2(b); HB Regs 2006 reg 12(1)): boarders and lodgers
+    # are liable for what they pay the householder.
+    paid_to_householder = add(
+        person, period, ["rent_paid_as_boarder", "rent_paid_as_lodger"]
+    )
+    return rent * share * holder + paid_to_householder
+
+
+def _before_change(population, name, period, worked_out):
+    """The rent variable ``name`` before the change: ``worked_out()`` where the
+    model works it out, or its own value where it is supplied or a reform
+    redefines or neutralizes it."""
+    value = population(name, period)
+    multiplier = rent_multiplier(population, period)
+    if multiplier == 1 or is_supplied_input(population, name, period, value):
+        return value
+    recorded = worked_out()
+    if not np.array_equal(value, (recorded * multiplier).astype(np.float32)):
+        return value
+    return recorded.astype(np.float32)
+
+
+def recorded_personal_rent(person, period):
+    """personal_rent before the change."""
+    return _before_change(
+        person, "personal_rent", period, lambda: rent_owed_as_recorded(person, period)
+    )
+
+
+def recorded_family_rent(benunit, period):
+    """benunit_rent before the change."""
+    return _before_change(
+        benunit,
+        "benunit_rent",
+        period,
+        lambda: benunit.sum(recorded_personal_rent(benunit.members, period)),
+    )
