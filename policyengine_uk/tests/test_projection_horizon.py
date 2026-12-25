@@ -580,6 +580,27 @@ def test_projected_losses_are_each_years_own_and_do_not_pile_up():
     assert loss[1] > 5_000
 
 
+def test_projected_losses_come_after_net_pay_pension_contributions():
+    """The pension ordering applies to projected people as to any others."""
+    simulation = Microsimulation(
+        dataset=_traders(
+            trading_loss=[10_000.0],
+            employment_income=[2_000.0],
+            employee_pension_contributions=[1_000.0],
+        )
+    )
+    relief = "trade_loss_relief_against_general_income"
+    # 2,000 of pay less the 1,000 contribution leaves 1,000 to relieve.
+    assert simulation.calculate(relief, BASE_YEAR).tolist() == [1_000]
+    for year in range(BASE_YEAR, PROJECTION_END_YEAR + 1):
+        pay = simulation.calculate("employment_income", year)
+        contribution = simulation.calculate("employee_pension_contributions", year)
+        np.testing.assert_allclose(
+            simulation.calculate(relief, year), pay - contribution, rtol=1e-6
+        )
+        assert simulation.calculate("loss_relief", year).tolist() == [0]
+
+
 def test_a_projected_opening_balance_stays_as_observed():
     simulation = Microsimulation(
         dataset=_traders(
