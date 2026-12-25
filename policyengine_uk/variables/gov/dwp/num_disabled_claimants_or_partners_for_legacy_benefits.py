@@ -18,8 +18,10 @@ def has_limited_capability_for_work(person, period):
     premium by itself. The credits are also given for incapacity for work, which
     doesn't bar the premium: a recipient of Incapacity Benefit or Severe
     Disablement Allowance has them for that."""
-    incapacity = (person("incapacity_benefit", period) > 0) | (
-        person("sda_reported", period) > 0
+    incapacity = (
+        (person("incapacity_benefit", period) > 0)
+        | (person("sda", period) > 0)
+        | (person("sda_reported", period) > 0)
     )
     return (
         person("has_own_esa_award", period)
