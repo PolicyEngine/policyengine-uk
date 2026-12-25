@@ -454,8 +454,8 @@ class council_tax_reduction_applicable_income(Variable):
             0,
         )
 
-        if not bi.interactions.include_in_means_tests:
-            increased_income -= add_for_members(
+        if bi.interactions.include_in_means_tests:
+            increased_income += add_for_members(
                 benunit, period, ["basic_income"], members
             )
 

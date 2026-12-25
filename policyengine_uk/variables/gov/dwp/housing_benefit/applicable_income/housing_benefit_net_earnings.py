@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
+    without_excluded_basic_income,
 )
 
 
@@ -54,13 +55,16 @@ class housing_benefit_net_earnings(Variable):
         "https://www.legislation.gov.uk/uksi/2006/214/regulation/40",
     )
 
+    @without_excluded_basic_income()
     def formula(benunit, period, parameters):
         p = parameters(period).gov.dwp.housing_benefit.means_test
         person = benunit.members
+        bi = parameters(period).gov.contrib.ubi_center.basic_income
         net_earnings = person_net_earnings(
             person,
             period,
             p.pension_contribution_deduction_rate,
+            include_taxable_basic_income=bi.interactions.include_in_taxable_income,
             use_reported_employment_tax=True,
             parameters=parameters,
         )
