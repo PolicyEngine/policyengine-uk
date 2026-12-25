@@ -61,10 +61,10 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
     and [Sch. 9 para. 49](https://www.legislation.gov.uk/wsi/2013/3029/schedule/9/paragraph/49)).
     In the Scottish and Welsh schemes the model treats the whole input as
     qualifying maintenance and uses its Council Tax Reduction child flag as
-    a proxy for statutory family membership, a flag that leaves out some
-    looked-after children whom Scotland's working-age scheme has counted
-    since April 2022
-    ([#2935](https://github.com/PolicyEngine/policyengine-uk/issues/2935)).
+    a proxy for statutory family membership. Since April 2022 Scotland's
+    working-age scheme has counted some looked-after children, and the flag
+    counts them where `scottish_council_tax_reduction_child_placement` gives
+    their placement.
     For working-age applicants with Universal Credit, the model counts it
     in full in the five English council schemes it holds and in Wales:
     Wales, Merton, Kingston upon Thames, Newham and Westminster count it
@@ -96,6 +96,10 @@ tracked in [#669](https://github.com/PolicyEngine/policyengine-uk/issues/669)
   covers maintenance
   ([HB Regulations 2006 reg. 74(9)](https://www.legislation.gov.uk/uksi/2006/213/regulation/74);
   [SI 2012/2885 Sch. 1 para. 8(9)](https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/8)).
+- `child_maintenance_service_basic_rate_weekly_component` gives the basic-rate
+  weekly amount for 2026, before shared care, from assessed facts the caller
+  supplies. It is not a CMS award and does not enter household income; see
+  [the basic-rate component](../dwp/child-maintenance-service-basic-rate.md).
 - UC earned income does not net off maintenance paid.
 - `uc_deductions` does cover child maintenance collected from a paying
   parent's UC award, but only in aggregate: it sits in the above-cap excess
@@ -173,6 +177,9 @@ allows reforms to the CMS rates or bands to be scored.
 ## Implementation outline
 
 ### Parameters under `gov/cms/`
+
+The £200, £800 and £3,000 limits, the basic rates and the reductions for other
+children are already under `gov/dwp/child_maintenance_service/basic_rate/`.
 
 - `income_bands/`: the £7, £100, £200, £800 and £3,000 limits.
 - `rate/flat.yaml`, `rate/default/` and `rate/basic/` (12/16/19% and
