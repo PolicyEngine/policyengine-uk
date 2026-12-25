@@ -578,3 +578,107 @@
         brma: MAIDSTONE
   output:
     housing_benefit_LHA_allowed_bedrooms: [2, 2]
+
+- name: Without a patient, a supplied answer on responsibility for a child still counts
+  # The family says that it is responsible for a child or young person, and
+  # lists none. The renter of 30 is then not limited to the shared rate (UC Regs
+  # 2013 Sch 4 para 28(3)): 750.00 * 12 = 9,000. The award is 424.90 * 12 +
+  # 9,000 = 14,098.80.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: *young_renter
+    benunits:
+      family: &says_responsible
+        members: [renter]
+        is_responsible_for_child_or_young_person_for_legacy_benefits: true
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+    households:
+      home: &one_bedroom_home
+        members: [renter]
+        rent: 13_000
+        tenure_type: RENT_PRIVATELY
+        region: SOUTH_EAST
+        brma: MAIDSTONE
+  output:
+    is_responsible_for_child_or_young_person_for_uc_or_housing_benefit: true
+    LHA_allowed_bedrooms: 1
+    LHA_category: B
+    uc_housing_costs_element: 9_000
+    universal_credit: 14_098.80
+
+- name: Without a patient, a supplied answer of no responsibility still counts
+  # The young person of 18 lives at home, and the family says that it is not
+  # responsible for a child or young person.
+  period: 2026
+  input:
+    people:
+      renter: *young_renter
+      teenager: &young_person_for_housing_benefit
+        age: 18
+        is_claimant_or_partner: false
+        current_education: NOT_IN_EDUCATION
+        is_child_or_qualifying_young_person_for_child_benefit: true
+        is_qualifying_young_person_for_universal_credit: false
+    benunits:
+      family:
+        members: [renter, teenager]
+        is_responsible_for_child_or_young_person_for_legacy_benefits: false
+        would_claim_uc: true
+        claims_all_entitled_benefits: false
+    households: *teenagers_home
+  output:
+    is_responsible_for_child_or_young_person_for_uc_or_housing_benefit: false
+
+- name: A supplied answer on responsibility still counts when the patient is an adult
+  # The son of 40 is no one's young person, so his absence does not contradict
+  # the answer.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: *young_renter
+      son:
+        age: 40
+        is_claimant_or_partner: true
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family: *says_responsible
+      son_family:
+        members: [son]
+        would_claim_uc: false
+        claims_all_entitled_benefits: false
+    households:
+      home:
+        <<: *one_bedroom_home
+        members: [renter, son]
+  output:
+    benunits:
+      family:
+        is_responsible_for_child_or_young_person_for_uc_or_housing_benefit: true
+        LHA_category: B
+        uc_housing_costs_element: 9_000
+
+- name: The absence of the only young person outweighs a supplied answer on responsibility
+  # The only young person whom the family lists is the patient of 18, who is a
+  # non-dependant for Universal Credit and is away, so the renter has the shared
+  # rate whether the answer is supplied or worked out: 444.83 * 12 = 5,337.96.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: *young_renter
+      teenager:
+        <<: *young_person_for_housing_benefit
+        is_hospital_patient_for_over_52_weeks: true
+    benunits:
+      family:
+        <<: *says_responsible
+        members: [renter, teenager]
+    households: *teenagers_home
+  output:
+    is_responsible_for_child_or_young_person_for_uc_or_housing_benefit: false
+    LHA_category: A
+    uc_housing_costs_element: 5_337.96
