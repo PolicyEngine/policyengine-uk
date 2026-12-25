@@ -211,6 +211,10 @@ raises no limit for it, so the model lowers the person's £5,000 limit
 by as much of the contribution as it takes off income above their allowance.
 Someone with £17,570 of wages and £6,000 of interest who pays £5,000 gross
 into a personal pension saves £1,000 in 2026-27, not £2,000.
+The model leaves the limit alone in two cases, because it gives too little
+relief there and lowering the limit would charge more than the law: where the
+contribution is more than that income and the person has dividends, and where it
+reaches a Scottish rate below 20%. Those people can still pay too little.
 
 Otherwise this matches HMRC's published
 statistics on the *fiscal cost of pension tax relief*, which also report the

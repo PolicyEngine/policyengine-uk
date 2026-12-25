@@ -104,18 +104,26 @@ def test_basic_rate_savers_get_twenty_per_cent(year, allowance, region):
 
 
 def test_scotland_keeps_the_same_limit():
-    """The starting rate limit is £5,000 for Scottish taxpayers too. Wages of
-    £17,570 with and without £5,000 of interest differ by £4,000 at 20%, the
-    interest above the £1,000 allowance. After a contribution the model reads the
-    wages left at the 19% starter rate (#3346), so setting £3,967 of the allowance
-    against interest saves 1% of that, £39.67."""
-    people = [
-        {WAGES: 17_570, INTEREST: interest, AT_SOURCE: paid}
-        for paid in (0, 5_000)
-        for interest in (0, 5_000)
-    ]
-    bills = tax(2026, [[person] for person in people], region="SCOTLAND")
-    assert np.diff(bills)[[0, 2]] == pytest.approx([800, 760.33], abs=0.01)
+    """Wages of £21,570 use up the band for Scottish taxpayers too. They leave
+    £9,000, and a £5,000 contribution comes off the 20% slice of it alone, above
+    the £3,967 starter band. So £6,000 of interest bears £1,000 either way, and
+    the contribution saves £1,000."""
+    person = {WAGES: 21_570, INTEREST: 6_000}
+    bills = tax(2026, [[person], [{**person, AT_SOURCE: 5_000}]], region="SCOTLAND")
+    # £3,967 x 19% + £5,033 x 20% + £5,000 x 20%.
+    assert bills == pytest.approx([2_760.33, 1_760.33], abs=0.01)
+
+
+def test_nobody_is_charged_more_than_the_law_asks():
+    """The limit stays put where the model gives too little relief (#3346): for a
+    contribution that comes off dividends too, and for one that reaches the
+    Scottish starter rate. The first person's bill in law is £77.25: £1,486 on
+    wages, £1,000 on interest and £591.25 on dividends, less £3,000."""
+    dividends = {WAGES: 20_000, INTEREST: 6_000, DIVIDENDS: 6_000, AT_SOURCE: 15_000}
+    assert tax(2026, [[dividends]])[0] <= 77.25
+    # In law £3,967 x 19% + £1,033 x 20% + £5,000 x 20% - £1,000 = £960.33.
+    scot = {**SAVER, AT_SOURCE: 5_000}
+    assert tax(2026, [[scot]], region="SCOTLAND")[0] <= 960.33
 
 
 def test_from_2027_interest_bears_24_per_cent():

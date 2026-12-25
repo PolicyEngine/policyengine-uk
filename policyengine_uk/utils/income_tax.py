@@ -445,7 +445,33 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     held = np.clip(relief, 0, np.minimum(np.maximum(0, allowances), non_savings))
     held_at_source = np.maximum(0, held - (relief - at_source))
     left = non_savings - (loss_relief + allowances)
-    return np.maximum(0, left + held_at_source) - np.maximum(0, left)
+    in_law = np.maximum(0, left + held_at_source)
+    hidden = in_law - np.maximum(0, left)
+
+    # Keep to the cases where the rest of the model's bill is the law's or less.
+    # A contribution above the taxable non-savings income comes off savings and
+    # then dividends, whose rates are below the relief of FA 2004 s. 192(1), and
+    # in Scotland one that reaches the starter rate saves less than the basic
+    # rate (#3346). Lowering the limit there would charge more than the law.
+    no_dividends = base("taxable_dividend_income") <= 0
+    rates = person.simulation.tax_benefit_system.parameters(
+        str(period)
+    ).gov.hmrc.income_tax.rates
+    scale = rates.scotland.rates
+    basic_rate = rates.uk.rates[0]
+    first_full_rate = next(
+        (
+            limit
+            for rate, limit in zip(scale.rates, scale.thresholds)
+            if rate >= basic_rate
+        ),
+        np.inf,
+    )
+    scottish = np.asarray(person("pays_scottish_income_tax", period))
+    exact = ((at_source <= in_law) | no_dividends) & (
+        ~scottish | (in_law - at_source >= first_full_rate)
+    )
+    return np.where(exact, hidden, 0)
 
 
 def starting_rate_limit(person, period, income_tax):
