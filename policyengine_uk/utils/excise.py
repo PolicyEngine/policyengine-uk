@@ -4,6 +4,7 @@ from collections.abc import Iterator, Mapping
 from datetime import datetime
 from types import SimpleNamespace
 
+from policyengine_core.model_api import max_, min_, where
 from policyengine_core.parameters import Parameter, ParameterNode
 from policyengine_core.tracers import TracingParameterNode
 
@@ -55,3 +56,12 @@ def fiscal_year_segments(
         for name, schedule in schedules.items():
             rates[name] = next(value for instant, value in schedule if instant <= first)
         yield SimpleNamespace(**rates), (last - first) / (end - start)
+
+
+def petrol_and_diesel_rate(duty, relief, in_relief_area):
+    """Duty per litre after Rural Fuel Duty Relief.
+
+    The relief repays 5p a litre of duty that has been charged and paid (SI
+    2011/2935 regs 2 and 5), so it cannot exceed the duty.
+    """
+    return where(in_relief_area, duty - min_(relief, max_(duty, 0)), duty)
