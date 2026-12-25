@@ -389,3 +389,33 @@ def test_allowance_outside_single_claim_blocks_element(entered):
         assert holders(result) == []
         assert result["uc_carer_element"] == 0
         assert result["universal_credit"] == pytest.approx(14_074.48, abs=0.02)
+
+
+@pytest.mark.parametrize("hours", [0, 10])
+def test_esa_history_preserves_both_elements(hours):
+    people = family(
+        {},
+        {
+            "esa_income_reported": 2_000,
+            "esa_includes_support_component": False,
+            "hours_worked": hours,
+        },
+        would_claim_carers_allowance=True,
+        is_disabled_for_benefits=True,
+    )
+    limited = "uc_limited_capability_for_WRA"
+    variables = [
+        "carers_allowance",
+        limited,
+        HOLDER,
+        "uc_LCWRA_element",
+        "uc_carer_element",
+        "universal_credit",
+    ]
+    for result in in_every_order(people, variables, family=SAME_PERSON):
+        assert result[limited]["first"] and not result[limited]["second"]
+        assert result["carers_allowance"]["second"] == pytest.approx(86.45 * 52)
+        assert holders(result) == ["second"]
+        assert result["uc_LCWRA_element"] == pytest.approx(429.80 * 12)
+        assert result["uc_carer_element"] == pytest.approx(209.34 * 12)
+        assert result["universal_credit"] == pytest.approx(24_649, abs=0.02)

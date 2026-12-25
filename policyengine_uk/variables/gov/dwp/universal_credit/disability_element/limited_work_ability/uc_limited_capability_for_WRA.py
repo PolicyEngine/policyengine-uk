@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.uc_lcwra import assessed_lcwra
 
 
 class uc_limited_capability_for_WRA(Variable):
@@ -27,9 +28,4 @@ class uc_limited_capability_for_WRA(Variable):
     )
 
     def formula(person, period, parameters):
-        esa_without_support_component = person("has_own_esa_award", period) & ~person(
-            "esa_includes_support_component", period
-        )
-        return (
-            person("is_disabled_for_benefits", period) & ~esa_without_support_component
-        )
+        return assessed_lcwra(person, period)

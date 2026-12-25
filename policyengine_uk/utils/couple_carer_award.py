@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.stated_heads import stated_heads
+from policyengine_uk.utils.uc_lcwra import assessed_lcwra
 from policyengine_uk.utils.supplied_inputs import (
     is_supplied_input,
     stored_supplied_value,
@@ -117,11 +118,9 @@ def limit_carer_benefit_to_one_partner(person, period, candidate, annual=None):
         eligible = eligible & (annual >= largest_annual)
     reported = eligible & (person("carers_allowance_reported", period) > 0)
     preferred = np.where(benunit.any(reported), reported, eligible)
-    # The model's own test also reads contributory ESA, which waits on this
-    # choice, so read what is entered or the disability it starts from.
     limited = supplied_input(person, "uc_limited_capability_for_WRA", period)
     if limited is None:
-        limited = person("is_disabled_for_benefits", period)
+        limited = assessed_lcwra(person, period)
     able = preferred & ~np.asarray(limited, dtype=bool)
     preferred = np.where(benunit.any(able), able, preferred)
     head = person("is_benunit_head", period)
