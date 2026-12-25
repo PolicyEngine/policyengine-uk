@@ -8,7 +8,7 @@ PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES = [
     "corporate_sdlt",
     "business_rates",
     "council_tax",
-    "domestic_rates_less_reliefs",
+    "domestic_rates_payable",
     "fuel_duty",
     "tv_licence",
     "wealth_tax",
@@ -35,6 +35,4 @@ class pre_budget_change_household_tax(Variable):
         taxes = PRE_BUDGET_CHANGE_HOUSEHOLD_TAX_VARIABLES
         if contrib.abolish_council_tax:
             taxes = [tax for tax in taxes if tax != "council_tax"]
-        if contrib.abolish_domestic_rates:
-            taxes = [tax for tax in taxes if tax != "domestic_rates_less_reliefs"]
         return add(household, period, taxes)

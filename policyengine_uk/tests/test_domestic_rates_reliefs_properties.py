@@ -410,3 +410,11 @@ def test_rate_rebate_before_pensioner_allowance():
     # 20% of (1,200 - 360) = 168.
     off = check_abolition(inputs, 672, 0)
     assert off.calculate("lone_pensioner_allowance", 2025)[0] == 168
+
+
+@pytest.mark.parametrize("bill,region", [(-100, "NORTHERN_IRELAND"), (1200, "WALES")])
+def test_abolition_only_changes_positive_ni_bills(bill, region):
+    inputs = on_universal_credit(
+        2025, [dict(ages=[40], earnings=30000, bill=bill, region=region)]
+    )
+    check_abolition(inputs, 0, 0)

@@ -10,7 +10,7 @@ class domestic_rates(Variable):
         "Order 1977, arts 6 and 9). Supplied by the dataset rather than "
         "computed; projected years grow it by "
         "gov.economic_assumptions.yoy_growth.finance_ni.domestic_rates. "
-        "The bill is before reliefs; domestic_rates_less_reliefs is what the "
+        "The bill is before reliefs; domestic_rates_payable is what the "
         "tax totals and net income use."
     )
     entity = Household

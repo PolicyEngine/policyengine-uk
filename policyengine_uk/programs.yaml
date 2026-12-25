@@ -1063,12 +1063,11 @@ budget_terms:
     budget_dropped_when: gov.contrib.abolish_council_tax
     notes: Not yet in the coverage list.
 
-  - variable: domestic_rates_less_reliefs
+  - variable: domestic_rates_payable
     name: Domestic rates
     budget: tax
     kind: programme
-    budget_dropped_when: gov.contrib.abolish_domestic_rates
-    notes: Northern Ireland's domestic rates after Disabled Person's Allowance, Rate Relief with Universal Credit and Lone Pensioner Allowance. Not yet in the coverage list.
+    notes: Northern Ireland's domestic rates after Disabled Person's Allowance, Rate Relief with Universal Credit, reported Housing Benefit rate rebates and Lone Pensioner Allowance. Abolition applies only in Northern Ireland. Not yet in the coverage list.
 
   - variable: isa_cash_interest_flat_rate_charge
     name: Final charge on cash interest in non-cash ISAs
@@ -1380,7 +1379,7 @@ budget_order:
     - business_rates
     - council_tax
     - high_value_council_tax_surcharge
-    - domestic_rates_less_reliefs
+    - domestic_rates_payable
     - fuel_duty
     - alcohol_duty
     - tobacco_duty

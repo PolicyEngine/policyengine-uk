@@ -62,7 +62,6 @@ from policyengine_uk.variables.household.income.household_benefits import (
 SYSTEM = CountryTaxBenefitSystem()
 RAW = yaml.safe_load(REGISTRY_PATH.read_text())
 ABOLISH_COUNCIL_TAX = "gov.contrib.abolish_council_tax"
-ABOLISH_DOMESTIC_RATES = "gov.contrib.abolish_domestic_rates"
 LISTS = {"tax": HOUSEHOLD_TAX_VARIABLES, "benefit": HOUSEHOLD_BENEFIT_VARIABLES}
 TOTALS = {"tax": "household_tax", "benefit": "household_benefits"}
 
@@ -78,7 +77,7 @@ MAIN_HOUSEHOLD_TAX_VARIABLES = [
     "council_tax",
     "high_value_council_tax_surcharge",
     # domestic_rates until #3297: the total now charges the bill after reliefs.
-    "domestic_rates_less_reliefs",
+    "domestic_rates_payable",
     "fuel_duty",
     "alcohol_duty",
     "tobacco_duty",
@@ -310,7 +309,6 @@ def test_council_tax_and_uprating_rules_equal_main():
     dropped = {p.variable: p.dropped_when for p in budget_programs() if p.dropped_when}
     assert dropped == {
         **dict.fromkeys(MAIN_DROPPED_WHEN_ABOLISHING_COUNCIL_TAX, ABOLISH_COUNCIL_TAX),
-        "domestic_rates_less_reliefs": ABOLISH_DOMESTIC_RATES,
     }
     for program in budget_programs():
         if program.is_tax:

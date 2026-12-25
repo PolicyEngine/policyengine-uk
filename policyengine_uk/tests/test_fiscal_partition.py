@@ -628,13 +628,19 @@ def test_each_total_is_the_sum_of_its_heads(drawn, year):
                 baseline_totals[total] = value
                 baseline_bills = values["domestic_rates"]
             if scenario == "domestic_rates_abolished":
-                # The switch leaves the bill and its reliefs alone, so each
-                # total falls by exactly the bill after reliefs, and by
-                # nothing where there is no bill.
-                bills = values["domestic_rates"]
-                np.testing.assert_allclose(bills, baseline_bills, rtol=1e-6)
+                # Only NI bills fall, even with inconsistent GB inputs.
+                ni = np.array([h["region"] == "NORTHERN_IRELAND" for h in drawn])
                 gross = np.array([h["domestic_rates"] for h in drawn])
-                assert (bills <= gross * (1 + 1e-6)).all()
+                np.testing.assert_allclose(
+                    sim.calculate("domestic_rates_less_reliefs", year),
+                    baseline_bills,
+                    rtol=1e-6,
+                )
+                assert (baseline_bills <= gross * (1 + 1e-6)).all()
+                np.testing.assert_allclose(
+                    values["domestic_rates"], np.where(ni, 0, gross), rtol=1e-6
+                )
+                bills = np.where(ni, baseline_bills, 0)
                 np.testing.assert_array_less(
                     np.abs(baseline_totals[total] - value - bills),
                     tolerance(value, np.sum(np.abs(parts), axis=0), bills) + 1e-9,

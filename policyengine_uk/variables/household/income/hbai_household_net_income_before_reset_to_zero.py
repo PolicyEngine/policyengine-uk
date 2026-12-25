@@ -34,6 +34,4 @@ class hbai_household_net_income_before_reset_to_zero(Variable):
                 for s in subtracts
                 if s not in ("council_tax", "scottish_high_value_council_tax")
             ]
-        if contrib.abolish_domestic_rates:
-            subtracts = [s for s in subtracts if s != "domestic_rates_less_reliefs"]
         return add(household, period, adds) - add(household, period, subtracts)
