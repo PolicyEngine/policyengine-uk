@@ -6,6 +6,50 @@ calibrate the input dataset. The source of the default economic series is
 generated from it by
 [`create_economic_assumption_indices.py`](./create_economic_assumption_indices.py).
 
+An index is 1 in its series' first listed year by default, so that year's
+growth is not in it. A series that sets `index_base_year` to the year before
+is 1 there instead, and its first step is the first listed growth (#2692).
+`obr.per_capita.gdp`, `obr.per_capita.mixed_income`, `obr.house_prices`,
+`obr.mortgage_interest`, `obr.petrol_spending_litre_proxy`,
+`obr.diesel_spending_litre_proxy`, `orr.per_capita.rail_passenger_journeys`,
+`ons.population` and `uk_totals.per_capita_gdp` set it to 2020,
+`obr.private_pension_index` to 2019 and `obr.lagged_average_earnings` to
+2021. Only an input dated before the first growth year reads that step. A
+reform that states growth in or before the base year (2020, say) moves the
+start: the index is 1 in the reform's first year, as for a series without the
+setting. A reform that starts later, in the first growth year, doesn't.
+
+The two `uk_totals` series combine a column's growth with population growth,
+each as its own index has it: no growth up to the year in which that index
+is 1. `uk_totals.consumer_price_index` therefore starts with CPI, in 2009, and
+population joins it from 2021. An input carried forward by the indices then
+keeps step with the household amounts and weights it sums, from any year and
+under any reform of the growth rates. Setting the level of an index itself,
+such as `indices.ons.population`, moves the column or the weights but not the
+combined index. Dataset projection grows a total by the growth rates it grows
+the column and the weights by, so there too the total keeps step from any year.
+It does not read the two `uk_totals` series: to change a total's growth, change
+the growth of its column or of population.
+
+Population growth belongs in a total because household weights grow with it. In
+data with no `household_weight` column each household counts as one in every
+year, so there a total grows with its column alone, in dataset projection and
+in the years after it. A household situation is not the whole UK, so a total
+entered in one grows with population whether or not it gives the household a
+weight. A part of the UK taken from weighted data, with its UK totals, must keep
+its weights: without them its totals would leave out population growth. Give the
+weights in the data: weights set in a simulation do not change the totals of the
+projected years, which are stored when the data are loaded.
+
+Index levels are rounded to five decimals, so the ratio of two later levels
+can differ from the listed growth: from 2022 to 2032, by up to about 3 parts
+in 100,000, and over longer spans by more. An input supplied for one year and
+read in a later one grows by that ratio. A property value that close to a
+price limit can land on the other side of it, and the tax bill then moves by
+the whole step at that limit. Dataset projection multiplies by the growth
+rates themselves. The exception is residential property, which reads the
+`obr.house_prices` index.
+
 The dedicated `capital_gains` growth/index paths copy GDP per capita by
 default. A simulation can instead supply a versioned aggregate gains
 projection, converted to per-record factors using population growth after
@@ -22,7 +66,7 @@ GDP and population assumptions remain supported.
 |-------------------------|----------------------------------------------------------|-------------------------|
 | `consumer_price_index`  | CPI year-on-year growth                                  | EFO Table 1.7           |
 | `cpih`                  | CPI including owner-occupiers' housing costs             | EFO Table 1.7           |
-| `consumer_price_index_ahc` | CPI excluding rents/maintenance/water (AHC measure)   | ONS ad hoc 3582; forecast derived by `utils/create_ahc_deflator.py` |
+| `consumer_price_index_ahc` | CPI excluding rents/maintenance/water (AHC measure)   | ONS ad hoc 2863 to April 2025, then 3582; forecast derived by `utils/create_ahc_deflator.py` |
 | `rpi`                   | Retail Price Index year-on-year growth                   | EFO Table 1.7           |
 | `average_earnings`      | Average weekly earnings growth                           | EFO Table 1.6           |
 | `national_living_wage`  | National living wage growth, for April of each year      | EFO economy Table 1.13  |
@@ -208,16 +252,18 @@ final scalar; for a raw growth series that repeats the growth rate, but for a
 cumulative index it freezes the level.
 
 From 2031 onward, dataset projection also grows stored columns whose variables
-have a class-level `uprating` index but are absent from `uprating_indices.yaml`.
-It multiplies the previous year's value by the target-year index divided by
-the previous-year index, preserving the growth Core applied after the former
-2030 dataset horizon. `_unmapped_uprating_indices` discovers these variables
-from the variable registry rather than maintaining another projection list.
-The current registry has twelve eligible variables; the legacy enhanced FRS
-2024-25 stores four of them: salary-sacrifice pension contributions, water and
-sewerage charges, housing service charges and rail usage. Their historical
-projection through 2030 retains its previous handling; correcting those
-earlier mapping omissions is a separate change.
+have a class-level `uprating` index but which nothing else in it grows: they are
+absent from `uprating_indices.yaml`, have no projector by country
+(`COUNTRY_UPRATED_INPUTS`) and are not the energy inputs below. It multiplies
+the previous year's value by the target-year index divided by the previous-year
+index, preserving the growth Core applied after the former 2030 dataset horizon.
+`_unmapped_uprating_indices` discovers these variables from the variable
+registry rather than maintaining another projection list.
+The registry holds one such variable, `employee_pension_contributions_reported`:
+it stays flat through 2030 and then grows with `indices.obr.average_earnings`.
+Salary-sacrifice pension contributions, housing service charges and rail usage
+are listed in `uprating_indices.yaml`, and water and sewerage charges grow by
+country (held flat in Northern Ireland), so this step leaves those four alone.
 
 `domestic_energy_consumption`, `electricity_consumption` and `gas_consumption`
 use a separate declaration-aware projector, `uprate_energy`. Unlabelled
@@ -254,14 +300,15 @@ for the declaration and migration contract. Existing metadata-free private
 Microcosm files stay flat until a producer or caller supplies a verified
 declaration; this consumer change does not label released artifacts.
 
-The additional indices have their own source limits:
+Past `PROJECTION_END_YEAR`, Core carries the four inputs in this table with the
+index that each variable declares. These indices have their own source limits:
 
 | Stored input | Variable index | Source coverage and terminal behavior |
 |---|---|---|
 | Salary-sacrifice pension contributions | `indices.obr.average_earnings` | Earnings growth has source values through 2073; its cumulative index compounds through 2074. |
 | Water and sewerage charges | `indices.ofwat.water_bills` | Raw growth ends in 2029 at 5.0%; that rate carries into later years when the cumulative index is generated, through 2074. |
 | Housing service charges | `indices.obr.lagged_average_earnings` | Lagged growth is generated through 2074 from the preceding year's earnings; its cumulative index compounds through 2074. |
-| Rail usage | `gov.dft.rail.ridership_index` | The source cumulative index ends in 2029 at 1.044. Its terminal level stays flat, so the projection ratio is one in 2031 and 2032. |
+| Rail usage | `indices.orr.per_capita.rail_passenger_journeys` | Growth in journeys per person. Total journeys are held flat from 2026-27, so a household's usage falls as the population grows: 100 in 2030 is 99.76 in 2031. |
 
 The `indices.*` paths in this table are relative to
 `gov.economic_assumptions`. Source dates remain distinct from the later dates
