@@ -1032,9 +1032,18 @@ the final award directly. Ordinary `council_tax_benefit_reported` person inputs
 remain supported; dataset loaders preserve that column name. A dataset that
 instead supplies `council_tax_benefit` supplies an override and is rejected.
 
-The diagnostic identifies a computational source switch. It does not change
-the award, anchor a reform to reported cash, or establish that a cash difference
-is a policy effect.
+The diagnostic identifies a computational source switch, not a policy effect.
+
+A reform can move a claim between a scheme the model simulates and one it does
+not. A small Universal Credit award, for example, takes a mixed-age couple in
+England out of the pension-age scheme. The gap between the simulated and the
+reported reduction is not an effect of the reform, and the model cannot work out
+what the other scheme would pay. So `council_tax_benefit` keeps the family's
+current-law reduction, up to the bill after the reform. `reform_source` and
+`source_changed` still show the scheme the reform puts the family under. This
+needs a simulation that holds its own current law, as one built with a reform
+does. It can miss a real gain or loss, where the two schemes would pay different
+amounts.
 
 ## English council tax joint liability
 

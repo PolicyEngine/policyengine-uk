@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.config import (
+    is_supported_scheme,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     is_full_time_ctr_student,
     is_student_excluded_from_council_tax_reduction,
@@ -10,6 +14,73 @@ def _select_council_tax_benefit(
 ):
     """Select the same final branch for awards and source diagnostics."""
     return where(claimant, where(supported, simulated, reported_claim), not_claiming)
+
+
+def _current_law_amounts_held(benunit, period, claimant, supported):
+    """Whose reduction a reform leaves at its current-law amount, and what
+    that amount is; None where no reform moves a claim between a scheme the
+    model simulates and one it does not.
+
+    The simulated and the reported reduction are two measurements. Where a
+    reform moves a claim from one to the other, their difference is not its
+    effect, and the model cannot work out what the other scheme would pay.
+    The households that could move are the only ones current law is worked
+    out for, in a branch holding only them.
+    """
+    simulation = benunit.simulation
+    if (
+        not getattr(simulation, "changed_from_baseline", False)
+        or not simulation.compares_with_current_law
+    ):
+        return None
+    baseline = simulation.current_law_simulation()
+    if baseline.populations["person"].count != benunit.members.count:
+        return None
+    country = benunit.household("country", period)
+    local_authority = benunit.household("local_authority", period)
+    pensioners, others = (
+        is_supported_scheme(country, np.full(benunit.count, pensioner), local_authority)
+        for pensioner in (True, False)
+    )
+    # A family with nobody old enough is never in the pension-age scheme.
+    name = "has_attained_state_pension_credit_qualifying_age"
+    old_enough = benunit.members(name, period) | np.asarray(
+        baseline.populations["person"](name, period)
+    )
+    may_move = claimant & (pensioners != others) & benunit.any(old_enough)
+    if not may_move.any():
+        return None
+    with household_subset(
+        baseline, "council_tax_benefit_in_baseline", benunit.project(may_move)
+    ) as households:
+        family = households.simulation.populations["person"].benunit
+
+        def in_baseline(values):
+            return benunit.max(households.expand(values))
+
+        claimed = in_baseline(family("council_tax_reduction_claimant_benunit", period))
+        simulated = in_baseline(
+            family("council_tax_reduction_scheme_supported", period)
+        )
+        amount = in_baseline(family("council_tax_benefit", period))
+        bill = in_baseline(
+            family.household("council_tax_reduction_maximum_eligible_liability", period)
+        )
+    claimed, simulated = claimed > 0, simulated > 0
+    moved = may_move & claimed & (simulated != supported)
+    if not moved.any():
+        return None
+    # What another family in the household keeps of its report depends on
+    # whether a claim beside it is simulated, so it stays as it was too. An
+    # award simulated on both sides follows the reform.
+    person = benunit.members
+    beside = benunit.any(person.household.any(benunit.project(moved)))
+    held = moved | (beside & (claimant == claimed) & ~(claimant & supported))
+    # A reform that cuts the bill cuts what can be taken off it.
+    new_bill = benunit.household(
+        "council_tax_reduction_maximum_eligible_liability", period
+    )
+    return held, where(new_bill < bill, min_(amount, new_bill), amount)
 
 
 class council_tax_benefit(Variable):
@@ -24,7 +95,11 @@ class council_tax_benefit(Variable):
         "student who should be excluded, the report stands only if the "
         "combined awards fit within the bill. A family that cannot claim "
         "keeps a reported reduction only where no claim in its household "
-        "is simulated."
+        "is simulated. Where a reform moves a claim between a scheme the "
+        "model simulates and one it does not, the family keeps its "
+        "current-law reduction, up to the bill: the gap between a simulated "
+        "and a reported amount is not an effect of the reform, and the model "
+        "cannot work out what the other scheme would pay."
     )
     definition_period = YEAR
     unit = GBP
@@ -75,6 +150,11 @@ class council_tax_benefit(Variable):
             reported,
         )
         not_claiming = where(household_simulates, 0, reported)
-        return _select_council_tax_benefit(
+        award = _select_council_tax_benefit(
             claimant, supported, simulated, reported_claim, not_claiming
         )
+        current_law = _current_law_amounts_held(benunit, period, claimant, supported)
+        if current_law is None:
+            return award
+        held, amount = current_law
+        return where(held, amount, award)

@@ -1,0 +1,218 @@
+"""A reform that moves a family out of a simulated Council Tax Reduction scheme
+does not swap its simulated reduction for the one it reported (#2943).
+
+The couple are 70 and 55 in a council whose working-age scheme the model does
+not simulate, with £5,200 of State Pension, £5,500 of pay, a £3,000 bill and a
+reported reduction of £300. Without Universal Credit they are in the
+pension-age scheme, which takes off the whole bill.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Scenario, Simulation
+
+ALLOWANCE = "gov.dwp.universal_credit.standard_allowance.amount"
+AWARD = "council_tax_benefit"
+SUPPORTED = "council_tax_reduction_scheme_supported"
+OUTPUTS = (AWARD, SUPPORTED, "universal_credit", "household_net_income")
+
+
+def couple(pay=5_500, partner_age=55, bill=3_000, **place):
+    return {
+        "people": [
+            {
+                "age": 70,
+                "is_household_head": True,
+                "basic_state_pension": 5_200,
+                "council_tax_benefit_reported": 300,
+            },
+            {"age": partner_age, "employment_income": pay},
+        ],
+        "lodger": None,
+        "home": {
+            "region": "SOUTH_EAST",
+            "local_authority": "MAIDSTONE",
+            "tenure_type": "OWNED_OUTRIGHT",
+            "council_tax": bill,
+            "rent": 0,
+            **place,
+        },
+    }
+
+
+def built(homes, year):
+    def dated(inputs):
+        return {name: {year: value} for name, value in inputs.items()}
+
+    situation = {"people": {}, "benunits": {}, "households": {}}
+    for i, home in enumerate(homes):
+        members = []
+        for j, person in enumerate(home["people"]):
+            members.append(f"person {i} {j}")
+            situation["people"][members[-1]] = dated(person)
+        situation["benunits"][f"family {i}"] = {
+            "members": list(members),
+            **dated({"would_claim_uc": True}),
+        }
+        if home["lodger"]:
+            members.append(f"lodger {i}")
+            situation["people"][members[-1]] = dated(home["lodger"])
+            situation["benunits"][f"lodger family {i}"] = {"members": members[-1:]}
+        situation["households"][f"home {i}"] = {
+            "members": members,
+            **dated(home["home"]),
+        }
+    return situation
+
+
+def before_and_after(*homes, year=2026, monthly=30, extra=None):
+    """Every output on current law, and with ``monthly`` pounds more in each
+    standard allowance of Universal Credit."""
+    situation = built(homes, year)
+    baseline = Simulation(situation=situation)
+    amounts = baseline.tax_benefit_system.parameters(year)
+    for name in ALLOWANCE.split("."):
+        amounts = getattr(amounts, name)
+    changes = {
+        f"{ALLOWANCE}.{name}": {
+            f"{year}-01-01.{year}-12-31": float(getattr(amounts, name)) + monthly
+        }
+        for name in ("SINGLE_YOUNG", "SINGLE_OLD", "COUPLE_YOUNG", "COUPLE_OLD")
+    }
+    reform = Simulation(
+        situation=situation,
+        scenario=Scenario(parameter_changes={**changes, **(extra or {})}),
+    )
+    return [
+        {name: np.asarray(each.calculate(name, year)) for name in OUTPUTS}
+        for each in (baseline, reform)
+    ]
+
+
+def test_a_small_universal_credit_award_does_not_cost_the_simulated_reduction():
+    before, after = before_and_after(couple())
+    # 12 x £666.97 - £5,200 - 55% x £5,500 is below nothing; £30 more a month
+    # makes it £138.64. That ends the claim under the pension-age scheme.
+    assert before["universal_credit"] == [0]
+    assert after["universal_credit"] == pytest.approx([138.64], abs=0.01)
+    assert before[SUPPORTED].tolist() == [True]
+    assert after[SUPPORTED].tolist() == [False]
+    assert before[AWARD] == after[AWARD] == [3_000]
+    change = after["household_net_income"] - before["household_net_income"]
+    assert change == pytest.approx([138.64], abs=0.01)
+
+
+def test_losing_universal_credit_does_not_add_a_simulated_reduction():
+    # On £4,500 of pay the award is £328.64, and £30 a month less ends it.
+    before, after = before_and_after(couple(pay=4_500), monthly=-30)
+    assert before["universal_credit"] == pytest.approx([328.64], abs=0.01)
+    assert after["universal_credit"] == [0]
+    assert after[SUPPORTED].tolist() == [True]
+    assert before[AWARD] == after[AWARD] == [300]
+
+
+def test_the_award_moves_at_the_exact_end_of_universal_credit():
+    # £8,003.64 + £360 - £5,200 = £3,163.64, which 55% of £5,752.07 uses up.
+    before, after = before_and_after(couple(pay=5_752), couple(pay=5_753))
+    assert after[SUPPORTED].tolist() == [False, True]
+    assert before[AWARD].tolist() == after[AWARD].tolist() == [3_000, 3_000]
+
+
+@pytest.mark.parametrize("year", [2015, 2018, 2020, 2023, 2026, 2029])
+def test_only_universal_credit_changes_in_every_year_and_nation(year):
+    homes = [
+        couple(),
+        couple(region="LONDON", local_authority="CAMDEN"),
+        couple(region="WALES", local_authority="CARDIFF"),
+        couple(region="SCOTLAND", local_authority="GLASGOW_CITY"),
+        couple(region="NORTHERN_IRELAND", local_authority="BELFAST", bill=0),
+        couple(pay=0),
+        couple(bill=0),
+        couple(partner_age=69),
+    ]
+    before, after = before_and_after(*homes, year=year)
+    moved = before[SUPPORTED] != after[SUPPORTED]
+    # Wales and Scotland are simulated at every age, and Northern Ireland never.
+    assert not moved[[2, 3, 4]].any()
+    np.testing.assert_array_equal(before[AWARD][moved], after[AWARD][moved])
+
+
+def test_a_lodgers_report_stays_out_of_the_award():
+    # Beside a simulated claim the lodger's reported £100 is not counted. It
+    # must not appear because the couple's claim stopped being simulated.
+    home = couple()
+    home["lodger"] = {"age": 30, "council_tax_benefit_reported": 100}
+    before, after = before_and_after(home, couple())
+    assert after[SUPPORTED].tolist()[0] is False
+    assert before[AWARD].tolist() == after[AWARD].tolist() == [3_000, 0, 3_000]
+
+
+def test_a_business_loss_and_a_family_that_does_not_move():
+    loss = couple(pay=5_500)
+    loss["people"][1]["self_employment_income"] = -1_000
+    young = couple()
+    young["people"][0].update(age=40, basic_state_pension=0)
+    before, after = before_and_after(loss, young)
+    assert before[AWARD].tolist() == after[AWARD].tolist() == [3_000, 300]
+
+
+def test_a_reduction_simulated_on_both_sides_still_follows_the_reform():
+    # Two pensioners of 70 are in the pension-age scheme either way. Their
+    # income of £19,446 is £557 over the applicable £18,889, and 20% of that
+    # comes off the £3,000. A reform to that rate still counts.
+    rate = "gov.local_authorities.england.council_tax_reduction.pensioners"
+    before, after = before_and_after(
+        couple(partner_age=70, pay=15_000),
+        extra={f"{rate}.means_test.withdrawal_rate": {"2026-01-01.2026-12-31": 0.0}},
+    )
+    assert before[SUPPORTED].tolist() == after[SUPPORTED].tolist() == [True]
+    assert before[AWARD] == pytest.approx([3_000 - 0.2 * 557], abs=0.01)
+    assert after[AWARD] == [3_000]
+
+
+def test_the_held_reduction_is_no_more_than_a_lower_bill():
+    situation = built([couple(), couple()], 2026)
+    changes = {
+        f"{ALLOWANCE}.COUPLE_OLD": {"2026-01-01.2026-12-31": 696.97},
+    }
+
+    def halve_the_first_bill(simulation):
+        simulation.set_input("council_tax", 2026, [1_500, 3_000])
+
+    reform = Simulation(
+        situation=situation,
+        scenario=Scenario(
+            parameter_changes=changes, simulation_modifier=halve_the_first_bill
+        ),
+    )
+    assert reform.calculate(SUPPORTED, 2026).tolist() == [False, False]
+    assert reform.calculate(AWARD, 2026).tolist() == [1_500, 3_000]
+
+
+def test_a_simulation_built_from_a_dataset_keeps_it_too():
+    # 2025-26: 12 x £628.10 - £5,200 - 55% x £4,500 is below nothing, and £30
+    # more a month makes it £222.20.
+    situation = built([couple(pay=4_500), couple(pay=0)], 2025)
+    for table, name in (
+        ("people", "person_id"),
+        ("benunits", "benunit_id"),
+        ("households", "household_id"),
+    ):
+        for number, entry in enumerate(situation[table].values()):
+            entry[name] = {2025: number + 1}
+    for number, home in enumerate(situation["households"].values()):
+        home["household_weight"] = {2025: 1}
+        for member in home["members"]:
+            situation["people"][member]["person_household_id"] = {2025: number + 1}
+            situation["people"][member]["person_benunit_id"] = {2025: number + 1}
+    dataset = Simulation(situation=situation).dataset
+    changes = {f"{ALLOWANCE}.COUPLE_OLD": {"2025-01-01.2025-12-31": 658.10}}
+    before = Simulation(dataset=dataset)
+    after = Simulation(dataset=dataset, scenario=Scenario(parameter_changes=changes))
+    assert before.calculate(SUPPORTED, 2025).tolist() == [True, False]
+    assert after.calculate(SUPPORTED, 2025).tolist() == [False, False]
+    np.testing.assert_array_equal(
+        before.calculate(AWARD, 2025), after.calculate(AWARD, 2025)
+    )
+    assert after.calculate(AWARD, 2025).tolist() == [3_000, 300]
