@@ -22,8 +22,8 @@ class employer_cost(Variable):
             period,
             [
                 "statutory_sick_pay",
-                "statutory_maternity_pay",
-                "statutory_paternity_pay",
+                "statutory_maternity_pay_received",
+                "statutory_paternity_pay_received",
             ],
         )
         return (
