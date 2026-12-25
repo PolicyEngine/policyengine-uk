@@ -247,6 +247,59 @@ def test_a_january_key_leaves_the_other_ages_on_their_october_rate():
     assert [bool(m) for m in met] == [False, True, False, True]
 
 
+AGED_21_TO_22 = "gov.hmrc.minimum_wage.non_apprentice[2].amount"
+APPRENTICE = "gov.hmrc.minimum_wage.apprentice"
+
+
+@pytest.mark.parametrize(
+    "year,path,changes,rate",
+    [
+        # A key for a day or a month that is not in January and does not cover
+        # 6 October leaves the rate of 1 October.
+        (2016, AGED_21_TO_22, {"2016-02-01": 9.0}, "6.95"),
+        (2016, AGED_21_TO_22, {"2016-02": 9.0}, "6.95"),
+        (2016, AGED_21_TO_22, {"2016-01-02": 9.0}, "6.95"),
+        (2015, AGED_21_TO_22, {"2015-02": 9.0}, "6.70"),
+        (2016, APPRENTICE, {"2016-02-01": 4.5}, "3.40"),
+        (2016, APPRENTICE, {"2016-02": 4.5}, "3.40"),
+        # One that covers 1 January sets the yearly rate and the threshold.
+        (2016, AGED_21_TO_22, {"2016-01-01": 9.0}, "9"),
+        (2016, AGED_21_TO_22, {"2016-01": 9.0}, "9"),
+        (2015, AGED_21_TO_22, {"2015-01": 9.0}, "9"),
+        (2016, APPRENTICE, {"2016-01-01": 4.5}, "4.50"),
+        (2016, APPRENTICE, {"2016-01": 4.5}, "4.50"),
+        # January still counts when February has the same rate.
+        (2016, AGED_21_TO_22, {"2016-01": 9.0, "2016-02": 9.0}, "9"),
+        (2016, APPRENTICE, {"2016-01": 4.5, "2016-02": 4.5}, "4.50"),
+        # October's own key comes first.
+        (2016, AGED_21_TO_22, {"2016-01": 9.0, "2016-10": 10.0}, "10"),
+        (2016, AGED_21_TO_22, {"2016-10-06": 10.0}, "10"),
+        # The yearly rate already is 6.70, so this key changes nothing.
+        (2016, AGED_21_TO_22, {"2016-01-01": 6.7}, "6.95"),
+        # A change later than the yearly rates that the model makes.
+        (2080, AGED_21_TO_22, {"2080-07-01.2080-12-31": 100.0}, "100"),
+        (2080, APPRENTICE, {"2080-07-01.2080-12-31": 30.0}, "30"),
+    ],
+)
+@pytest.mark.filterwarnings("ignore")
+def test_which_reform_keys_move_the_threshold(year, path, changes, rate):
+    hours, person = "35", {"age": 22}
+    if path == APPRENTICE:
+        hours, person = "30", {"age": 22, "is_apprentice": True}
+    at = year_in_pence(rate, hours, year)
+    families = [
+        [{**person, "employment_income": pay}] for pay in ((at - 1) / 100, at / 100)
+    ]
+    simulation = simulate(families, year, {path: changes})
+    if year > 2028:
+        # The model takes a small share off all pay from 2029-30, so the
+        # earnings to compare are entered as they are after it.
+        earnings = [(at - 1) / 100, at / 100]
+        simulation.set_input("uc_gross_earned_income", year, earnings)
+    met = simulation.calculate("uc_meets_earnings_threshold", year)
+    assert [bool(m) for m in met] == [False, True]
+
+
 def test_hours_that_storage_moves_are_read_as_entered():
     """16.4 hours at 7.50 are 533 a month exactly, though 16.4 is stored as a
     little less. 16.3 at 10.42 are 735.9993, so 735."""
