@@ -40,16 +40,39 @@ Three things limit this. A simulation rebuilt with another number of people afte
 construction (`build_from_situation`) has no current-law copy of them, so its own
 values stand on both sides: a change in the rate or a threshold still gives a
 response, and a change in Class 1A, in who is liable or in who is an apprentice
-gives none. A value set after construction for a variable that the reform takes
-away is not stored, so the baseline side keeps the first value. And the labour
-supply response, where a reform sets its elasticities, compares with the
-baseline's own inputs, so an input set later changes that response.
+gives none. A value set for a variable after a reform has neutralized it is not
+stored (Core warns), so the baseline side keeps the last value entered before
+that. And the labour supply response, where a reform sets its elasticities, compares
+with the baseline's own inputs, so an input set later changes that response.
 
 Employer cost includes cash pay, statutory pay, employer pension contributions,
 secondary Class 1 and Class 1A. It excludes the tax valuation of the benefits
-themselves. Class 1A does not depend on cash pay, so the solver subtracts the
-reform Class 1A liability from the baseline total cost, then solves the existing
-piecewise Class 1 cost equation. The cash-pay floor prevents negative pay.
+themselves. The solver subtracts the reform's Class 1A liability from the baseline
+total cost, then solves the existing piecewise Class 1 cost equation. The cash-pay
+floor prevents negative pay.
+
+A reform written in Python can also redefine what the charges are worked out from:
+
+- **It removes secondary Class 1, Class 1A or their total** (`ni_class_1_employer`,
+  `ni_class_1a`, `ni_employer`), by neutralizing the variable or abolishing it
+  (`gov.abolitions`). The charge is then nil on the reform's side, and the saving goes
+  through the channels like any other.
+- **It gives secondary Class 1, its earnings (`ni_class_1_income`) or the total a
+  new formula.** Where that gives a person another charge than the rate on earnings
+  above the threshold, the solver subtracts that charge from the baseline cost, at
+  its value before this pay response. If the new charge moves with pay, the
+  employer's cost then ends off the baseline's.
+- **It makes a benefit in kind, liability or an apprenticeship depend on pay.** The
+  solver takes each at its value before this pay response, because otherwise the
+  response would depend on itself. Say a benefit is worth a tenth of pay, and pay is
+  £40,000 in 2026. The solver subtracts Class 1A of 15% × £4,000 = £600, and pay falls
+  to £39,478.26. The benefit and its Class 1A then follow the new pay, so the
+  employer's cost ends £7.83 below the baseline's £45,250.
+
+Under current law, and under any reform that changes parameters without abolishing
+one of these variables, none of the charges depends on pay in this way except
+secondary Class 1 itself, which the solver handles exactly.
+
 The formula returns zero without a baseline, at employee incidence zero, when the
 person's own Class 1 liability and schedule and their Class 1A are unchanged, or
 when prior cash pay is zero. A positive earner below a Class 1 threshold can still
