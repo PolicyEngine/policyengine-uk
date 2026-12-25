@@ -119,6 +119,14 @@ amount there too.
   benefit unit. So if a claimant has a newborn, and her daughter of 15 has a child
   who is already one, leave the daughter's `is_parent` off. If it is entered, the
   newborn gets no second amount.
+- With two people flagged with `is_parent`, the model can take the wrong one for a
+  looked-after baby. Say a daughter of 23 with no benefit has the baby, and her
+  sister of 17, whom the parents' Income Support covers, is flagged too.
+  `IN_BENEFIT_UNIT` then brings the sister's amount (£221 in 2024-25), where the
+  law pays nothing. Enter `ELSEWHERE` on the baby, although the mother lives
+  there, or enter 0 in the baby's `healthy_start_vouchers`. This and three other
+  cases where the model pays too much, with a way round each, are in issue
+  [#3522](https://github.com/PolicyEngine/policyengine-uk/issues/3522).
 - Her amount starts on her 16th birthday. Before that, a baby covered by the
   grandparents' benefit still gets the child's amount.
 - A benefit covers the claimant, their partner and a young person they are
