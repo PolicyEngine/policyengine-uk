@@ -1,0 +1,79 @@
+https://www.legislation.gov.uk/ssi/2021/249/regulation/90/made
+PART 8
+Special Rules
+Non-dependant deductions
+(90)
+(1)
+Subject to the following provisions of this regulation, the non-dependant deductions in respect of a day referred to in regulation 79 (maximum council tax reduction) are—
+(a)
+in respect of a non-dependant aged 18 or over in remunerative work, £12.90 x 1/7, and
+(b)
+in respect of a non-dependant aged 18 or over to whom sub-paragraph (a) does not apply, £4.30 x 1/7.
+(2)
+In the case of a non-dependant aged 18 or over to whom paragraph (1)(a) applies, where it is shown to the relevant authority that the person’s normal gross weekly income is—
+(a)
+less than £213.00, the deduction to be made is that specified in paragraph (1)(b),
+(b)
+not less than £213.00 but less than £370.00, the deduction to be made is £8.50 x 1/7, or
+(c)
+not less than £370.00 but less than £458.00, the deduction to be made is £10.80 x 1/7.
+(3)
+Only one deduction is to be made in respect of a couple and where, but for this paragraph, the amount that would fall to be deducted in respect of one member of a couple is higher than the amount (if any) that would fall to be deducted in respect of the other member, the higher amount is to be deducted.
+(4)
+In applying the provisions of paragraph (2) in the case of a couple regard must be had, for the purpose of that paragraph, to the couple’s joint weekly gross income.
+(5)
+Where in respect of a day—
+(a)
+a person is a resident in a dwelling but is not liable for council tax in respect of that dwelling on that day,
+(b)
+other residents in that dwelling (the liable persons) have joint and several liability for council tax in respect of that dwelling on that day otherwise than by virtue of section 77 or 77A of the Act (liability of spouses and civil partners), and
+(c)
+the person to whom sub-paragraph (a) refers is a non-dependant of two or more of the liable persons,
+the deduction in respect of that non-dependant is to be apportioned equally between those liable persons.
+(6)
+No deduction is to be made in respect of any non-dependants occupying an applicant’s dwelling if the applicant or the applicant’s partner is—
+(a)
+blind or treated as blind by virtue of paragraph 12(2) of schedule 1 (additional condition for the disability premium), or
+(b)
+receiving in respect of the applicant or the applicant’s partner as the case may be either—
+(i)
+attendance allowance,
+(ii)
+the care component of the disability living allowance,
+(iii)
+the care component of child disability payment,
+(iv)
+armed forces independence payment, or
+(v)
+the daily living component of personal independence payment.
+(7)
+No deduction is to be made in respect of a non-dependant if—
+(a)
+although residing with the applicant, it appears to the relevant authority that the non-dependant’s normal home is elsewhere, or
+(b)
+the non-dependant is in receipt of a training allowance paid in connection with youth training established under section 2 of the 1973 Act or section 2 of the Enterprise and New Towns (Scotland) Act 1990, or
+(c)
+the non-dependant is a full-time student, or
+(d)
+the non-dependant is not residing with the applicant because the non-dependant has been a patient for a period in excess of 52 weeks, and for these purposes where a person has been a patient for two or more distinct periods separated by one or more intervals, each not exceeding 28 days, the person is to be treated as having been a patient continuously for a period equal in duration to the total of those distinct periods, or
+(e)
+the non-dependant is not residing with the applicant because the non-dependant is a member of the regular forces or the reserve forces (within the meaning of section 374 of the Armed Forces Act 2006) who is absent, while on operations, from the dwelling usually occupied as that person’s home.
+(8)
+No deduction is to be made in respect of a non-dependant—
+(a)
+who is a qualifying income-related benefit claimant or on state pension credit,
+(b)
+to whom schedule 1 of the Act applies (persons disregarded for purposes of discount), but this sub-paragraph does not apply to a non-dependant who is a student to whom paragraph 4 of that schedule refers, or
+(c)
+who is entitled to an award of universal credit where the award is calculated on the basis that the non-dependant does not have any earned income, within the meaning given by regulation 52 of the 2013 Regulations.
+(9)
+In the application of paragraph (2) there is to be disregarded from the person’s weekly gross income—
+(a)
+any attendance allowance, disability living allowance, child disability payment, armed forces independence payment or personal independence payment received by the person,
+(b)
+any payment which, had the person’s income fallen to be calculated under Part 6 (assessment of household income and capital), would have been disregarded under regulation 75, and
+(c)
+any payment made under or by the Thalidomide Trust.
+Section 77 was amended by section 4 of the Education (Graduate Endowment and Student Support) (Scotland) Act 2001 (asp 6) and S.I. 2005/623. Section 77A was added by section 133 of the Civil Partnership Act 2004 (c.33).
+2006 c.52. Section 374 was relevantly amended by section 44 of the Defence Reform Act 2014 (c.20).
+Schedule 1 was amended by paragraph 152 of schedule 9 of the Powers of Criminal Courts (Sentencing) Act 2000 (c.6), paragraph 18 of schedule 3 of the Regulation of Care (Scotland) Act 2001 (asp 8), paragraph 152 of schedule 1 of the National Health Service (Consequential Provisions) Act 2006 (c.43), paragraph 123 of schedule 16, schedule 17 of the Armed Forces Act 2006 (c.52), paragraph 1 of schedule 4 of the Local Government Finance Act 2012 (c.17), section 156 of the Local Government and Elections (Wales) Act 2021 (asc. 1) and S.S.I.2005/465.

@@ -1,0 +1,163 @@
+https://www.legislation.gov.uk/ssi/2012/319/regulation/48/2026-04-06
+PART 7
+Amount of reduction
+Non-dependant deductions
+(48)
+(1)
+Subject to the following provisions of this regulation, the non-dependant deductions in respect of a day referred to in regulation 47 (maximum council tax reduction) are—
+(a)
+in respect of a non-dependant aged 18 or over in remunerative work, £16.55 x 1/7; and
+(b)
+in respect of a non-dependant aged 18 or over to whom sub-paragraph (a) does not apply £5.55 x 1/7.
+(2)
+In the case of a non-dependant aged 18 or over to whom paragraph (1)(a) applies, where it is shown to the relevant authority that the person’s normal gross weekly income is—
+(a)
+less than £286.00 the deduction to be made is that specified in paragraph (1)(b);
+b)
+not less than £286.00 but less than £497.00 the deduction to be made is £10.95 x 1/7; and
+c)
+not less than £497.00 but less than £614.00 the deduction to be made is £13.90 x 1/7.
+(3)
+Only one deduction is to be made under this regulation in respect of a couple or, as the case may be, members of a polygamous marriage and where, but for this paragraph, the amount that would fall to be deducted in respect of one member of a couple or polygamous marriage is higher than the amount (if any) that would fall to be deducted in respect of the other, or any other, member, the higher amount must be deducted.
+(4)
+In applying the provisions of paragraph (2) in the case of a couple or, as the case may be, a polygamous marriage, regard must be had for the purpose of that paragraph to the couple's or, as the case may be, all members of the polygamous marriage's joint weekly gross income.
+(5)
+Where in respect of a day—
+(a)
+a person is a resident in a dwelling but is not liable for council tax in respect of that dwelling on that day;
+(b)
+other residents in that dwelling (the liable persons) have joint and several liability for council tax in respect of that dwelling on that day otherwise than by virtue of section 77 or 77A of the Act (liability of spouses and civil partners); and
+(c)
+the person to whom sub-paragraph (a) refers is a non-dependant of two or more of the liable persons,
+the deduction in respect of that non-dependant must be apportioned equally between those liable persons.
+(6)
+No deduction is to be made in respect of any non-dependants occupying an applicant's dwelling if the applicant or the applicant's partner is—
+(a)
+blind or treated as blind by virtue of paragraph 7 of Schedule 1 (severe disability premium); or
+(b)
+receiving—
+(i)
+attendance allowance;
+ia)
+pension age disability payment,
+(ii)
+the care component of the disability living allowance; ...
+iiza)
+the care component of child disability payment,
+iizb)
+the daily living component of adult disability payment;
+iizc)
+the care component of Scottish adult disability living allowance;
+iia)
+armed forces independence payment; or
+(iii)
+the daily living component of personal independence payment.
+(7)
+No deduction is to be made in respect of a non-dependant if—
+(a)
+although the non-dependant resides with the applicant, it appears to the relevant authority that the non-dependant's normal home is elsewhere;
+(b)
+the non-dependant is in receipt of a training allowance paid in connection with youth training established under section 2 of the 1973 Act or section 2 of the Enterprise and New Towns (Scotland) Act 1990 ;
+(c)
+the non-dependant is a full-time student; ...
+(d)
+the non-dependant is not residing with the applicant because the non-dependant has been a patient for a period in excess of 52 weeks, and for these purposes where a person has been a patient for two or more distinct periods separated by one or more intervals, each not exceeding 28 days, the non-dependant is to be treated as having been a patient continuously for a period equal in duration to the total of those distinct periods ; or
+e)
+the non-dependant is not residing with the applicant because the non-dependant is a member of the regular forces or the reserve forces (within the meaning of section 374 of the Armed Forces Act 2006) who is absent, while on operations, from the dwelling usually occupied as that person’s home.
+(8)
+No deduction is to be made in respect of a non-dependant—
+(a)
+who is on income support, state pension credit, an income-based jobseeker's allowance or an income-related employment and support allowance; ...
+(b)
+to whom Schedule 1 to the Act applies (persons disregarded for purposes of discount) but this sub-paragraph does not apply to a non-dependant who is a student to whom paragraph 4 of that Schedule refers ; or
+c)
+who is entitled to an award of universal credit where the award is calculated on the basis that the non-dependant does not have any earned income, within the meaning given by regulation 52 of the Universal Credit Regulations 2013.
+(9)
+In the application of paragraph (2) there is to be disregarded from the person’s weekly gross income—
+(a)
+any attendance allowance, pension age disability payment, disability living allowance , Scottish adult disability living allowance , child disability payment , adult disability payment , armed forces independence payment or personal independence payment received by the person;
+(b)
+any payment made under or by ... ILF Scotland , the London Bombings Relief Charitable Fund, the London Emergencies Trust or the We Love Manchester Emergency Fund which, had the person’s income fallen to be calculated under regulation 39 of the Council Tax Reduction (Scotland) Regulations 2012 (calculation of income other than earnings), would have been disregarded under paragraph 27 of Schedule 4 to those Regulations (income in kind); ...
+(c)
+any payment which, had the person’s income fallen to be calculated under regulation 39 of the Council Tax Reduction (Scotland) Regulations 2012, would have been disregarded under paragraph 41 of Schedule 4 to those Regulations (payments made under certain trusts and certain other payments); ...
+d)
+any payment made under or by the Thalidomide Trust;
+e)
+any payment or interest on a payment made under the Windrush Compensation Scheme (Expenditure) Act 2020;
+f)
+any redress payment made under part 4 of the Redress for Survivors (Historical Child Abuse in Care) (Scotland) Act 2021;
+g)
+any ex gratia payment made at the discretion of the Scottish Ministers from the Advance Payment Scheme within the meaning of section 42(7) of the Redress for Survivors (Historical Child Abuse in Care) (Scotland) Act 2021;
+h)
+any Grenfell Tower payment;
+i)
+any Post Office compensation payment; ...
+j)
+any vaccine damage payment where the person—
+i)
+receives a vaccine damage payment or is a person for whose benefit a vaccine damage payment was made,
+ii)
+is the partner of a person referred to in head (i) and receives a payment by or on behalf of that person which is derived from a vaccine damage payment,
+iii)
+was the partner of a person referred to in head (i) immediately before the person’s death and receives a payment from their estate which is derived from a vaccine damage payment, or
+iv)
+in a case where a vaccine damage payment is made to the personal representative of a person who was severely disabled as a result of vaccination (“P”), was P’s partner immediately before P’s death and receives a payment from P’s estate which is derived from a vaccine damage payment; ...
+k)
+any payment made under the Victims of Overseas Terrorism Compensation Scheme;
+l)
+any payment made under or by an infected blood payment scheme; ...
+m)
+any payment made from the estate of a deceased person where—
+i)
+the payment derives from a payment made under or by an infected blood payment scheme, and
+ii)
+the payment it derives from was made to the estate of the deceased person as a result of that person having been infected through treatment with blood, blood products, or tissue, or through another person being so infected; and
+n)
+any payment made under or by the LGBT Financial Recognition Scheme
+Section 77 was amended by section 4 of the Education (Graduate Endowment and Student Support) (Scotland) Act 2001 (asp 6) and S.S.I. 2005/623. Section 77A was inserted by section 133 of the Civil Partnership Act 2004 (c.33).
+Section 2 was substituted by section 25 of the Employment Act 1988 (c.19) and amended by section 29 of and Schedule 7 to the Employment Act 1989 (c.38) and section 47 of the Trade Union Reform and Employment Rights Act 1993 (c.19).
+1990 c.35. Section 2 was amended by section 47 of and Schedule 10 to the Trade Union Reform and Employment Rights Act 1993 (c.19), paragraph 20 of Schedule 26 to the Equality Act 2010 (c.15) and S.I. 1999/1820.
+Schedule 1 was amended by paragraph 152 of Schedule 9 to the Powers of Criminal Courts (Sentencing) Act 2000 (c.6), paragraph 18 of schedule 3 to the Regulation of Care (Scotland) Act 2001 (asp 8), paragraph 152 of Schedule 1 to the National Health Service (Consequential Provisions) Act 2006 (c.43), paragraph 123 of Schedule 16, and Schedule 17, to the Armed Forces Act 2006 (c.52) and S.S.I. 2005/465.
+Word in reg. 48(2) substituted (18.3.2013) by The Council Tax Reduction (State Pension Credit) (Scotland) Amendment Regulations 2013 (S.S.I. 2013/49), regs. 1, 7(b)(i)
+Word in reg. 48(9) substituted (18.3.2013) by The Council Tax Reduction (State Pension Credit) (Scotland) Amendment Regulations 2013 (S.S.I. 2013/49), regs. 1, 7(c)(i)
+Word in reg. 48(9)(a) substituted (18.3.2013) by The Council Tax Reduction (State Pension Credit) (Scotland) Amendment Regulations 2013 (S.S.I. 2013/49), regs. 1, 7(c)(ii)
+Reg. 48(6)(b)(iia) inserted (11.6.2013) by The Welfare Reform (Consequential Amendments) (Scotland) (No. 3) Regulations 2013 (S.S.I. 2013/142), regs. 1, 12(5)(a)
+Words in reg. 48(9)(a) inserted (11.6.2013) by The Welfare Reform (Consequential Amendments) (Scotland) (No. 3) Regulations 2013 (S.S.I. 2013/142), regs. 1, 12(5)(b)
+Word in reg. 48(7) omitted (1.4.2015) by virtue of The Council Tax Reduction (Scotland) Amendment Regulations 2015 (S.S.I. 2015/46), regs. 1, 18(c)(i)
+Reg. 48(7)(e) and word inserted (1.4.2015) by The Council Tax Reduction (Scotland) Amendment Regulations 2015 (S.S.I. 2015/46), regs. 1, 18(c)(ii)
+Words in reg. 48(9)(b) substituted (1.4.2016) by The Council Tax Reduction (Scotland) Amendment Regulations 2016 (S.S.I. 2016/81), regs. 1(2), 17(2)(a)
+Word in reg. 48(8) omitted (1.4.2016) by virtue of The Council Tax Reduction (Scotland) Amendment Regulations 2016 (S.S.I. 2016/81), regs. 1(2), 23(c)(i)
+Reg. 48(8)(c) and word inserted (1.4.2016) by The Council Tax Reduction (Scotland) Amendment Regulations 2016 (S.S.I. 2016/81), regs. 1(2), 23(c)(ii)
+Reg. 48(2)(b)(c) substituted (1.4.2017) by The Council Tax Reduction (Scotland) Amendment Regulations 2017 (S.S.I. 2017/41), regs. 1, 16(b)(ii)
+Words in reg. 48(9)(b) substituted (20.11.2017) by The Council Tax Reduction (Scotland) Amendment (No. 2) Regulations 2017 (S.S.I. 2017/326), regs. 1, 11(a)
+Word in reg. 48(9) omitted (1.4.2018) by virtue of The Council Tax Reduction (Scotland) Amendment Regulations 2018 (S.S.I. 2018/69), regs. 1, 13(a)
+Reg. 48(9)(d) and word inserted (1.4.2018) by The Council Tax Reduction (Scotland) Amendment Regulations 2018 (S.S.I. 2018/69), regs. 1, 13(b)
+Words in reg. 48(9)(a) inserted (26.7.2021) by The Disability Assistance for Children and Young People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2021 (S.S.I. 2021/73), regs. 1, 14(5)(b) (with reg. 19)
+Reg. 48(6)(b)(iiza) inserted (26.7.2021) by The Disability Assistance for Children and Young People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2021 (S.S.I. 2021/73), regs. 1, 14(5)(a)(ii) (with reg. 19)
+Word in reg. 48(6)(b)(ii) omitted (26.7.2021) by virtue of The Disability Assistance for Children and Young People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2021 (S.S.I. 2021/73), regs. 1, 14(5)(a)(i) (with reg. 19)
+Word in reg. 48(6)(b)(iia) inserted (26.7.2021) by The Disability Assistance for Children and Young People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2021 (S.S.I. 2021/73), regs. 1, 14(5)(a)(iii) (with reg. 19)
+Words in reg. 48(9)(a) inserted (21.3.2022) by The Disability Assistance for Working Age People (Consequential and Miscellaneous Amendment and Transitional Provision) (Scotland) Regulations 2022 (S.S.I. 2022/31), regs. 1, 14(5)(b) (with reg. 20)
+Reg. 48(6)(b)(iizb) inserted (21.3.2022) by The Disability Assistance for Working Age People (Consequential and Miscellaneous Amendment and Transitional Provision) (Scotland) Regulations 2022 (S.S.I. 2022/31), regs. 1, 14(5)(a) (with reg. 20)
+Words in reg. 48(9)(b)(c) substituted (1.4.2022) by The Council Tax Reduction (Scotland) Regulations 2021 (S.S.I. 2021/249), reg. 1, sch. 5 para. 4(4) (with regs. 2, 3, 97-101)
+Word in reg. 48(9)(c) omitted (5.11.2023) by virtue of The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2023 (S.S.I. 2023/268), regs. 1, 2(4)(a)
+Reg. 48(9)(e)-(j) inserted (5.11.2023) by The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2023 (S.S.I. 2023/268), regs. 1, 2(4)(b)
+Reg. 48(9)(k) and word inserted (1.4.2024) by The Council Tax Reduction (Scotland) Amendment Regulations 2024 (S.S.I. 2024/35), regs. 1, 4(b)
+Word in reg. 48(9)(i) omitted (1.4.2024) by virtue of The Council Tax Reduction (Scotland) Amendment Regulations 2024 (S.S.I. 2024/35), regs. 1, 4(a)
+Reg. 48(6)(b)(ia) inserted (21.10.2024) by The Disability Assistance for Older People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2024 (S.S.I. 2024/141), regs. 1, 9(5)(a) (with reg. 14)
+Words in reg. 48(9)(a) inserted (21.10.2024) by The Disability Assistance for Older People (Consequential Amendment and Transitional Provision) (Scotland) Regulations 2024 (S.S.I. 2024/141), regs. 1, 9(5)(b) (with reg. 14)
+Words in reg. 48(9)(b) omitted (1.12.2024) by virtue of The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2024 (S.S.I. 2024/310), regs. 1, 2(3)(a)
+Word in reg. 48(9)(j) omitted (1.12.2024) by virtue of The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2024 (S.S.I. 2024/310), regs. 1, 2(3)(b)
+Reg. 48(9)(l)(m) inserted (1.12.2024) by The Council Tax Reduction (Scotland) Amendment (No. 3) Regulations 2024 (S.S.I. 2024/310), regs. 1, 2(3)(c)
+Reg. 48(6)(b)(iizc) inserted (21.3.2025) by The Disability Assistance (Scottish Adult Disability Living Allowance) (Consequential Amendment, Revocation and Saving Provision) Regulations 2024 (S.S.I. 2024/311), regs. 1, 14(5)(a)
+Words in reg. 48(9)(a) inserted (21.3.2025) by The Disability Assistance (Scottish Adult Disability Living Allowance) (Consequential Amendment, Revocation and Saving Provision) Regulations 2024 (S.S.I. 2024/311), regs. 1, 14(5)(b)
+Word in reg. 48(9)(l) omitted (3.6.2025) by virtue of The Council Tax Reduction (Miscellaneous Amendment) (Scotland) (No. 2) Regulations 2025 (S.S.I. 2025/112), regs. 1, 2(3)(a)
+Reg. 48(9)(n) and word inserted (3.6.2025) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) (No. 2) Regulations 2025 (S.S.I. 2025/112), regs. 1, 2(3)(b)
+Sum in reg. 48(1)(a) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(a)(i)
+Sum in reg. 48(1)(b) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(a)(ii)
+Sum in reg. 48(2)(a) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(b)(i)
+Sum in reg. 48(2)(b) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(b)(ii)(aa)
+Sum in reg. 48(2)(b) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(b)(ii)(bb)
+Sum in reg. 48(2)(b) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(b)(ii)(cc)
+Sum in reg. 48(2)(c) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(b)(iii)(aa)
+Sum in reg. 48(2)(c) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(b)(iii)(bb)
+Sum in reg. 48(2)(c) substituted (1.4.2026) by The Council Tax Reduction (Miscellaneous Amendment) (Scotland) Regulations 2026 (S.S.I. 2026/56), regs. 1, 5(b)(iii)(cc)

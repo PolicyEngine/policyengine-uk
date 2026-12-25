@@ -1,0 +1,376 @@
+https://www.legislation.gov.uk/uksi/2012/2885/schedule/2/2026-04-01
+SCHEDULE 2
+Applicable amounts
+regulation 14(2)
+PART 1
+Personal allowances
+Personal allowance
+1)
+The amount specified in column (2) below in respect of each person or couple specified in column (1) is the amount specified for the purposes of paragraph 6(1)(a) of Schedule 1.
+Column (1) | Column (2) |
+Person or couple | Amount |
+(1) Single applicant or lone parent who has attained pensionable age before 1st April 2021 | £256.00 |
+(2) Couple where one or both members have attained pensionable age before 1st April 2021 | £383.35 |
+(3) If the applicant is a member of a polygamous marriage and one or more members of the marriage have attained pensionable age before 1st April 2021 — | |
+(a) for the applicant and the other party to the marriage; | (a) £383.35 |
+(b) for each additional spouse who is a member of the same household as the applicant. | (b) £127.35 |
+(4) Single applicant or lone parent who has attained pensionable age on or after 1st April 2021 | £238.00 |
+(5) Couple where both members have attained pensionable age on or after 1st April 2021 | £363.25 |
+(6) If the applicant is a member of a polygamous marriage and all members of the marriage have attained pensionable age on or after 1st April 2021— | |
+(a) for the applicant and the other party to the marriage; | (a) £363.25 |
+(b) for each additional spouse who is a member of the same household as the applicant | (b) £125.25. |
+Child or young person amounts
+2)
+(1)
+The amounts specified in column (2) below in respect of each person specified in column (1) are the amounts, for the relevant period specified in column (1), specified for the purposes of paragraph 6(1)(b) of Schedule 1.
+Column (1)
+Child or young person
+|
+Column (2)
+Amount
+|
+Person in respect of the period—
+| |
+beginning on that person’s date of birth and ending on the day preceding the first Monday in September following that person’s sixteenth birthday;
+|
+£87.88;
+|
+beginning on the first Monday in September following that person’s sixteenth birthday and ending on the day preceding that person’s twentieth birthday.
+|
+£87.88.
+|
+(2)
+In column (1) of the table “the first Monday in September” means the Monday which first occurs in the month of September in any year.
+PART 2
+Family premium
+Family premium
+3)
+The amount for the purposes of paragraph 6(1)(c) of Schedule 1 in respect of a family of which at least one member is a child or young person—
+a)
+is £20.22 in respect of a reduction week which begins in the period beginning with 1st April 2016 and ending with 30th April 2016;
+b)
+is nil in respect of a reduction week which begins after 1st May 2016.
+PART 3
+Premiums
+4)
+The premiums specified in Part 4 are, for the purposes of paragraph 6(1)(d) of Schedule 1, applicable to an applicant who satisfies the condition specified in this Part in respect of that premium.
+5)
+(1)
+Subject to sub-paragraph (2), for the purposes of this Part, once a premium is applicable to an applicant under this Part, a person is to be treated as being in receipt of any benefit for—
+(a)
+in the case of a benefit to which the Social Security (Overlapping Benefits) Regulations 1979 applies, any period during which, apart from the provision of those Regulations, he would be in receipt of that benefit; ...
+(b)
+any period spent by a person in undertaking a course of training or instruction provided or approved by the Secretary of State under section 2 of the Employment and Training Act 1973, or by Skills Development Scotland, Scottish Enterprise or Highland and Islands Enterprise under section 2 of the Enterprise and New Towns (Scotland) Act 1990 or for any period during which he is in receipt of a training allowance and
+c)
+in the case of carer support payment, any period during which, apart from regulation 16 of the Carer's Assistance (Carer Support Payment) (Scotland) Regulations 2023, he would be in receipt of that payment.
+2)
+For the purposes of the carer premium under paragraph 9, a person is to be treated as being in receipt of a carer's allowance by virtue of sub-paragraph (1)(a) or carer support payment by virtue of sub-paragraph (1)(c) only if and for so long as the person in respect of whose care the allowance or payment has been claimed remains in receipt of—
+a)
+attendance allowance;
+aa)
+pension age disability payment;
+b)
+the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the SSCBA;
+c)
+the care component of child disability payment at the highest or middle rate in accordance with regulation 11(5) of the DACYP Regulations;
+ca)
+the care component of Scottish Adult Disability Living Allowance at the highest or middle rate in accordance with regulation 6(4) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+d)
+the daily living component of personal independence payment paid at either rate prescribed in accordance with Part 4 of the Welfare Reform Act 2012;
+e)
+the daily living component of adult disability payment at the standard or enhanced rate in accordance with regulation 5 of the DAWAP Regulations; or
+f)
+an AFIP.
+Severe disability premium
+6)
+(1)
+The condition is that the applicant is a severely disabled person.
+(2)
+For the purposes of sub-paragraph (1), an applicant is to be treated as being a severely disabled person if, and only if—
+(a)
+in the case of a single applicant, a lone parent or an applicant who is treated as having no partner in consequence of sub-paragraph (3)—
+i)
+he is in receipt of—
+aa)
+attendance allowance;
+aaa)
+pension age disability payment;
+bb)
+the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the SSCBA;
+bba)
+the care component of Scottish Adult Disability Living Allowance at the highest or middle rate in accordance with regulation 6(4) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+cc)
+the daily living component of personal independence payment paid at either rate prescribed in accordance with Part 4 of the Welfare Reform Act 2012;
+dd)
+the daily living component of adult disability payment at the standard or enhanced rate in accordance with regulation 5 of the DAWAP Regulations; or
+ee)
+an AFIP; and
+(ii)
+subject to sub-paragraph (6), he has no non-dependants aged 18 or over normally residing with him or with whom he is normally residing; and
+(iii)
+no person is entitled to, and in receipt of, a carer’s allowance under section 70 of the SSCBA or carer support payment or has an award of universal credit which includes the carer element under regulation 29 of the Universal Credit Regulations 2013 in respect of caring for him;
+(b)
+in the case of an applicant who has a partner—
+i)
+the applicant is in receipt of—
+aa)
+attendance allowance;
+aaa)
+pension age disability payment;
+bb)
+the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the SSCBA;
+bba)
+the care component of Scottish Adult Disability Living Allowance at the highest or middle rate in accordance with regulation 6(4) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+cc)
+the daily living component of personal independence payment paid at either rate prescribed in accordance with Part 4 of the Welfare Reform Act 2012;
+dd)
+the daily living component of adult disability payment at the standard or enhanced rate in accordance with regulation 5 of the DAWAP Regulations; or
+ee)
+an AFIP;
+(ii)
+his partner is also in receipt of such an allowance or payment or, if he is a member of a polygamous marriage, each other member of that marriage is in receipt of such an allowance or payment; and
+(iii)
+subject to sub-paragraph (6), the applicant has no non-dependants aged 18 or over normally residing with him or with whom he is normally residing,
+and either a person is entitled to and in receipt of a carer’s allowance or carer support payment or has an award of universal credit that includes the carer element in respect of caring for only one of the couple or, if he is a member of a polygamous marriage, for one or more but not all the members of the marriage, or as the case may be, no person is entitled to and in receipt of such an allowance or payment or has such an award of universal credit in respect of caring for either member of a couple or any of the members of the marriage.
+(3)
+Where an applicant has a partner who does not satisfy the condition in sub-paragraph (2)(b)(ii), and that partner is blind or severely sight-impaired or is treated as such within the meaning of sub-paragraph (4), that partner is to be treated for the purposes of sub-paragraph (2) as if he were not a partner of the applicant.
+(4)
+For the purposes of sub-paragraph (3), a person is blind or severely sight-impaired if he is registered ... as severely sight-impaired in a register kept by a local authority in England under section 77(1) of the Care Act 2014 (registers of sight-impaired adults) ..., in Scotland, has been certified as blind and in consequence he is registered in a register maintained by or on behalf of a council constituted under section 2 of the Local Government (Scotland) Act 1994 or is registered as severely sight-impaired in a register kept by a local authority in Wales under section 18(1) of the Social Services and Well-being (Wales) Act 2014.
+(5)
+For the purposes of sub-paragraph (4), a person who has ceased to be registered as blind or severely sight-impaired on regaining his eyesight is nevertheless to be treated as such and as satisfying the additional condition set out in that sub-paragraph for a period of 28 weeks following the date on which he ceased to be so registered.
+(6)
+For the purposes of sub-paragraph (2)(a)(ii) and (2)(b)(iii) no account is to be taken of—
+a)
+a person receiving—
+i)
+attendance allowance;
+ia)
+pension age disability payment;
+ii)
+the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the SSCBA;
+iia)
+the care component of Scottish Adult Disability Living Allowance at the highest or middle rate in accordance with regulation 6(4) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025;
+iii)
+the daily living component of personal independence payment paid at either rate prescribed in accordance with Part 4 of the Welfare Reform Act 2012;
+iv)
+the daily living component of adult disability payment at the standard or enhanced rate in accordance with regulation 5 of the DAWAP Regulations; or
+v)
+an AFIP; or
+(b)
+a person who is blind or is treated as blind within the meaning of sub-paragraphs (4) and (5).
+(7)
+For the purposes of sub-paragraph (2)(b) a person is to be treated—
+(a)
+as being in receipt of attendance allowance, or the care component of disability living allowance at the highest or middle rate prescribed in accordance with section 72(3) of the SSCBA, if he would, but for his being a patient for a period exceeding 28 days, be so in receipt;
+(b)
+as being in receipt of the daily living component of personal independence payment paid at the rate prescribed in accordance with Part 4 of the Welfare Reform Act 2012 if he would, but for his being a patient for a period exceeding 28 days, be so entitled and in receipt notwithstanding section 86 of that Act and regulations made thereunder;
+ba)
+as being in receipt of the daily living component of adult disability payment at the standard or enhanced rate in accordance with regulation 5 of the DAWAP Regulations, if they would, but for payment ceasing by virtue of regulation 28 (effect of admission to hospital on ongoing entitlement to Adult Disability Payment) of those Regulations, be so in receipt;
+(c)
+as being in receipt of an AFIP, if he would, but for any suspension of payment in accordance with any terms of the armed and reserve forces compensation scheme which allow for a suspension because a person is undergoing medical treatment in a hospital or similar institution;
+(d)
+as being entitled to and in receipt of a carer’s allowance or carer support payment or having an award of universal credit which includes the carer element if he would, but for the person for whom he was caring being a patient in hospital for a period exceeding 28 days, be so entitled and in receipt or have such an award of universal credit;
+e)
+as being in receipt of pension age disability payment if he would, but for payment ceasing by virtue of regulation 20 of the Disability Assistance for Older People (Scotland) Regulations 2024, be so in receipt;
+f)
+as being in receipt of the care component of Scottish Adult Disability Living Allowance at the highest or middle rate in accordance with regulation 6(4) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025, if that person would, but for regulation 23 (effect of admission to hospital on ongoing entitlement to Scottish Adult Disability Living Allowance) of those Regulations, be so in receipt.
+(8)
+For the purposes of sub-paragraph (2)(a)(iii) and (2)(b)—
+(a)
+no account is to be taken of an award of carer’s allowance or carer support payment to the extent that payment of such an award is back-dated for a period before the date on which the award is first paid; and
+(b)
+a reference to a person being in receipt of a carer’s allowance or as having an award of universal credit which includes the carer element is to include reference to a person who would have been in receipt of that allowance or had such an award of universal credit but for the application of a restriction under section 6B or 7 of the Social Security Fraud Act 2001 (loss of benefit).
+Enhanced disability premium
+7)
+(1)
+The condition is that—
+(a)
+the care component of disability living allowance is, or would, but for a suspension of benefit in accordance with regulations under section 113(2) of the SSCBA or but for an abatement as a consequence of hospitalisation, be payable at the highest rate prescribed under section 73(2) of that Act; ...
+aa)
+the care component of child disability payment is payable at the highest rate in accordance with regulation 11(5) of the DACYP Regulations; ...
+aza)
+the care component of Scottish Adult Disability Living Allowance is payable, or has ceased to be payable by virtue of regulation 23 (effect of admission to hospital on ongoing entitlement to Scottish Adult Disability Living Allowance) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025, at the highest rate in accordance with regulation 6(4) of those Regulations;
+ab)
+the daily living component of adult disability payment is payable, or has ceased to be payable by virtue of regulation 28 (effect of admission to hospital on ongoing entitlement to Adult Disability Payment) of the DAWAP Regulations, at the enhanced rate in accordance with regulation 5 of those Regulations;
+(b)
+(as the case may be) the daily living component of personal independence payment is, or would, but for a suspension of payment in accordance with regulations under section 86 of the Welfare Reform Act 2012, be payable at the enhanced rate under section 78(2) of that Act, or
+c)
+an AFIP is payable,
+in respect of a child or young person who is a member of the applicant’s family.
+(2)
+Where the condition in sub-paragraph (1) ceases to be satisfied because of the death of a child or young person, the condition is that the applicant or partner is entitled to child benefit in respect of that person under section 145A of the SSCBA (entitlement after death of child or qualifying young person).
+Disabled child premium
+8)
+The condition is that a child or young person for whom the applicant or a partner of his is responsible and who is a member of the applicant’s household—
+(a)
+is in receipt of disability living allowance or personal independence payment or is no longer in receipt of such allowance because he is a patient, provided that the child or young person continues to be a member of the family; or
+aa)
+is in receipt of child disability payment; or
+ab)
+is a young person who is in receipt of Scottish Adult Disability Living Allowance or who would, but for payment ceasing by virtue of regulation 23 (effect of admission to hospital on ongoing entitlement to Scottish Adult Disability Living Allowance) of the Disability Assistance (Scottish Adult Disability Living Allowance) Regulations 2025 be so in receipt, provided that the young person continues to be a member of the family; or
+(b)
+is blind within the meaning of paragraph 6(4) of this Schedule or treated as blind in accordance with paragraph 6(5); or
+(c)
+is a child or young person in respect of whom section 145A of the SSCBA (entitlement after death of child or qualifying young person) applies for the purposes of entitlement to child benefit but only for the period prescribed under that section, and in respect of whom a disabled child premium was included in the applicant’s applicable amount immediately before the death of that child or young person, or ceased to be included in the applicant’s applicable amount because of that child or young person’s death;
+d)
+is a young person who is in receipt of adult disability payment or who would, but for payment ceasing by virtue of regulation 28 (effect of admission to hospital on ongoing entitlement to Adult Disability Payment) of the DAWAP Regulations be so in receipt, provided that the young person continues to be a member of the family; or
+e)
+is a young person who is in receipt of an AFIP.
+Carer premium
+9)
+(1)
+The condition is that the applicant or his partner is, or both of them are, entitled to a carer’s allowance or carer support payment.
+(2)
+Where a carer premium has been awarded but—
+(a)
+the person in respect of whose care the carer’s allowance or carer support payment has been awarded dies; or
+(b)
+the person in respect of whom the premium was awarded ceases to be entitled, or ceases to be treated as entitled, to a carer’s allowance or carer support payment,
+this paragraph shall be treated as satisfied for a period of eight weeks from the relevant date specified in sub-paragraph (3).
+(3)
+The relevant date for the purposes of sub-paragraph (2) is—
+(a)
+in a case within sub-paragraph (2)(a) the Sunday following the death of the person in respect of whose care the carer’s allowance or carer support payment has been awarded (or beginning with the date of death if the date occurred on a Sunday);
+(b)
+in a case within sub-paragraph (2)(b), the date on which that person who was entitled to a carer’s allowance or carer support payment ceases to be entitled to it.
+(4)
+For the purposes of this paragraph, a person is to be treated as being entitled to and in receipt of a carer’s allowance or carer support payment for any period not covered by an award but in respect of which a payment is made in lieu of an award.
+Persons in receipt of concessionary payments
+10)
+For the purpose of determining whether a premium is applicable to a person under paragraphs 6 to 9 of this Schedule, any concessionary payment made to compensate that person for the non-payment of any benefit mentioned in those paragraphs is to be treated as if it were a payment of that benefit.
+Person in receipt of benefit
+11)
+For the purposes of this Part, a person is to be regarded as being in receipt of any benefit if, and only if, it is paid in respect of him and is to be so regarded only for any period in respect of which that benefit is paid.
+PART 4
+Amounts of premium specified in Part 3
+Provision | Amount |
+(1)
+Severe Disability Premium—
+| |
+where the applicant satisfies the condition in paragraph 6(2)(a);
+|
+£86.05;
+|
+where the applicant satisfies the condition in paragraph 6(2)(b)—
+| |
+in a case where there is someone in receipt of a carer’s allowance or carer support payment or who has an award of universal credit which includes the carer element under regulation 29 of the Universal Credit Regulations 2013, or if he or any partner satisfies that condition only by virtue of paragraph 6(7);
+|
+£86.05;
+|
+in a case where there is no-one in receipt of such an allowance or payment or such an award of universal credit.
+|
+£172.10.
+|
+(2)
+Enhanced disability premium.
+|
+(2)
+£33.99 in respect of each child or young person in respect of whom the conditions specified in paragraph 7 are satisfied.
+|
+(3)
+Disabled Child Premium.
+|
+(3)
+£84.46 in respect of each child or young person in respect of whom the condition specified in paragraph 8 is satisfied
+|
+(4)
+Carer Premium.
+|
+(4)
+£48.15 in respect of each person who satisfies the condition specified in paragraph 9.
+|
+And see also paragraph 6 of Schedule 1.
+S.I. 1979/597.
+1973 c. 50; section 2 was substituted by section 25 of the Employment Act 1988 (c. 19) and subsequently amended by section 29 of, and Part 1 of Schedule 7 to, the Employment Act 1989 (c. 38) and, in relation to Scotland only, section 47 of the Trade Union Reform and Employment Rights Act 1993 (c. 19).
+1990 c. 35; section 2 was amended by section 47 of the Trade Union Reform and Employment Rights Act 1993 (c. 19); article 4 of, and paragraph 100 of Schedule 2 to, S.I. 1999/1820; and paragraph 20 of Schedule 26 to the Equality Act 2010 (c. 15).
+1994 c. 39; section 2 was amended by paragraph 232 of Schedule 22 to the Environment Act 1995 (c. 39).
+2001 c. 11; section 6B was amended by sections 9, 24 and 58 of, and paragraphs 9 and 10 of Schedule 2 and Part 1 of Schedule 7 to, the Welfare Reform Act 2009 (c. 24); sections 31, 113, 118, 119, 121 and 147 of, and paragraphs 56 and 58 of Schedule 2, paragraphs 15 and 16 of Schedule 3, Parts 1 and 12 of Schedule 14, to the Welfare Reform Act 2012 (c. 5) – of which only those made by section 113 (to subsection (1)(b)) are in force. Section 7 was amended by section 14 of, and Part 3 of Schedule 3 to, the State Pension Credit Act 2002 (c. 16); sections 28 and 49 of, and paragraph 23 of Schedule 3 to, the Welfare Reform Act 2007 (c. 5); sections 9, 24 and 58 of, and paragraphs 9 and 11 of Schedule 2, Part 1 of Schedule 4 and Part 1 of Schedule 7 to, the Welfare Reform Act 2009 (c. 24) (of which those made by sections 9, 31 and Schedule 7 are not yet in force); article 3 of S.I. 2011/2298; sections 31, 118, 119 and 147 of, and paragraphs 56 and 59 of Schedule 2, paragraphs 15 and 17 of Schedule 3 and Part 1 of Schedule 14 to, the Welfare Reform Act 2012. (c. 5), none of which are yet in force.
+1992 (c. 4); section 145A was inserted by the Tax Credits Act 2002 (c. 21); subsections (1) and (4) were subsequently amended by section 1 of, and paragraphs 1 and 12 of Schedule 1 to, the Child Benefit Act 2005 (c. 6); subsections (2) and (5) were amended, and subsection (6) inserted, by section 254 of, and paragraph 48 of Schedule 24 to, the Civil Partnership Act 2004 (c. 33).
+Sch. 2 para. 1 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 2 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 4 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 5 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 6 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 7 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 8 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 9 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 10 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 para. 11 in force at 27.11.2012, see reg. 1(1)
+Sch. 2 Pt. 4 in force at 27.11.2012, see reg. 1(1)
+Words in Sch. 2 para. 6(3) inserted (1.4.2015) by The Care Act 2014 (Consequential Amendments) (Secondary Legislation) Order 2015 (S.I. 2015/643), art. 1(2), Sch. para. 36(6)(a)(i) (with art. 4)
+Word in Sch. 2 para. 6(3) substituted (1.4.2015) by The Care Act 2014 (Consequential Amendments) (Secondary Legislation) Order 2015 (S.I. 2015/643), art. 1(2), Sch. para. 36(6)(a)(ii) (with art. 4)
+Words in Sch. 2 para. 6(4) inserted (1.4.2015) by The Care Act 2014 (Consequential Amendments) (Secondary Legislation) Order 2015 (S.I. 2015/643), art. 1(2), Sch. para. 36(6)(b)(i) (with art. 4)
+Words in Sch. 2 para. 6(4) inserted (1.4.2015) by The Care Act 2014 (Consequential Amendments) (Secondary Legislation) Order 2015 (S.I. 2015/643), art. 1(2), Sch. para. 36(6)(b)(iii) (with art. 4)
+Words in Sch. 2 para. 6(5) inserted (1.4.2015) by The Care Act 2014 (Consequential Amendments) (Secondary Legislation) Order 2015 (S.I. 2015/643), art. 1(2), Sch. para. 36(6)(c)(i) (with art. 4)
+Word in Sch. 2 para. 6(5) substituted (1.4.2015) by The Care Act 2014 (Consequential Amendments) (Secondary Legislation) Order 2015 (S.I. 2015/643), art. 1(2), Sch. para. 36(6)(c)(ii) (with art. 4)
+Sch. 2 para. 3 substituted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(b) (with reg. 3)
+Words in Sch. 2 para. 6(2)(a)(iii) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(c)(i)
+Words in Sch. 2 para. 6(7)(d) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(aa)(c)(iii)
+Words in Sch. 2 para. 6(7)(d) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(bb)(c)(iii)
+Words in Sch. 2 para. 6(8)(b) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(aa)(c)(iv)
+Words in Sch. 2 para. 6(8)(b) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(bb)(c)(iv)
+Words in Sch. 2 para. 6(2)(b) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(c)(ii)(aa)
+Words in Sch. 2 para. 6(2)(b) inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(c)(ii)(bb)
+Words in Sch. 2 Pt. 4 Table inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by virtue of The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(d)(i)
+Words in Sch. 2 Pt. 4 Table inserted (with effect in accordance with reg. 1(2) of the amending S.I.) by virtue of The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2015 (S.I. 2015/2041), regs. 1(1), 2(4)(d)(ii)
+Words in Sch. 2 para. 6(4) omitted (6.4.2016) by virtue of The Social Services and Well-being (Wales) Act 2014 (Consequential Amendments) (Secondary Legislation) Regulations 2016 (S.I. 2016/211), reg. 1(2), Sch. 3 para. 136(a)
+Word in Sch. 2 para. 6(4) omitted (6.4.2016) by virtue of The Social Services and Well-being (Wales) Act 2014 (Consequential Amendments) (Secondary Legislation) Regulations 2016 (S.I. 2016/211), reg. 1(2), Sch. 3 para. 136(b)
+Words in Sch. 2 para. 6(4) inserted (6.4.2016) by The Social Services and Well-being (Wales) Act 2014 (Consequential Amendments) (Secondary Legislation) Regulations 2016 (S.I. 2016/211), reg. 1(2), Sch. 3 para. 136(c)
+Sch. 2 para. 1 substituted (14.1.2019) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2018 (S.I. 2018/1346), regs. 1(1), 4(a)
+Words in Sch. 2 para. 1 Table inserted (11.2.2021 with application in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2021 (S.I. 2021/29), regs. 1(1), 7(2)(a)(i)
+Words in Sch. 2 para. 1 Table inserted (11.2.2021 with application in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2021 (S.I. 2021/29), regs. 1(1), 7(2)(b)(i)
+Words in Sch. 2 para. 1 Table inserted (11.2.2021 with application in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2021 (S.I. 2021/29), regs. 1(1), 7(2)(c)(i)
+Words in Sch. 2 para. 1 Table inserted (11.2.2021 with application in accordance with reg. 1(2) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2021 (S.I. 2021/29), regs. 1(1), 7(2)(d)
+Word in Sch. 2 para. 7(1)(a) omitted (11.2.2022 with application in accordance with reg. 1(3) of the amending S.I.) by virtue of The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2022 (S.I. 2022/25), regs. 1(1), 6(6)(a)
+Sch. 2 para. 7(1)(aa) inserted (11.2.2022 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2022 (S.I. 2022/25), regs. 1(1), 6(6)(b)
+Sch. 2 para. 8(aa) inserted (11.2.2022 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2022 (S.I. 2022/25), regs. 1(1), 6(7)
+Sch. 2 para. 5(2) substituted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(5)
+Sch. 2 para. 6(2)(a)(i) substituted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(6)(a)
+Sch. 2 para. 6(2)(b)(i) substituted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(6)(b)
+Sch. 2 para. 6(6)(a) substituted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(6)(c)
+Sch. 2 para. 6(7)(ba) inserted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(6)(d)
+Word in Sch. 2 para. 7(1)(aa) omitted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by virtue of The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(7)(a)
+Sch. 2 para. 7(1)(ab) inserted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(7)(b)
+Sch. 2 para. 7(1)(c) and word inserted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(7)(c)
+Sch. 2 para. 8(d)(e) inserted (10.2.2023 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2023 (S.I. 2023/16), regs. 1(1), 7(8)
+Words in Sch. 2 Pt. 4 Table inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(8)(a)(i)
+Words in Sch. 2 Pt. 4 Table inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(8)(a)(ii)
+Word in Sch. 2 para. 5(1)(a) omitted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by virtue of The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(5)(a)(i)
+Word in Sch. 2 para. 5(1)(b) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(5)(a)(ii)
+Sch. 2 para. 5(1)(c) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(5)(a)(iii)
+Words in Sch. 2 para. 5(2) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(5)(b)(i)
+Words in Sch. 2 para. 5(2) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(5)(b)(ii)
+Sch. 2 para. 5(2)(aa) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(5)(b)(iii)
+Sch. 2 para. 6(2)(a)(i)(aaa) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(a)(i)
+Sch. 2 para. 6(2)(b)(i)(aaa) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(a)(i)
+Words in Sch. 2 para. 6(2)(a)(iii) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(a)(ii)
+Words in Sch. 2 para. 6(2)(b)(ii) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(a)(iii)
+Words in Sch. 2 para. 6(2) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(a)(iv)(aa)
+Words in Sch. 2 para. 6(2) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(a)(iv)(bb)
+Sch. 2 para. 6(6)(a)(ia) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(b)
+Words in Sch. 2 para. 6(7)(d) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(c)(i)
+Sch. 2 para. 6(7)(e) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(c)(ii)
+Words in Sch. 2 para. 6(8)(a) inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(6)(d)
+Words in Sch. 2 para. 9 inserted (11.2.2025 with application in accordance with reg. 1(3) of the amending S.I.) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2025 (S.I. 2025/39), regs. 1(1), 6(7)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(a)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(b)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(c)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(d)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(e)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(f)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(g)
+Sum in Sch. 2 para. 1 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(2)(h)
+Sum in Sch. 2 para. 2(1) Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(3)
+Sum in Sch. 2 para. 3(a) substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(4)
+Sch. 2 para. 5(2)(ca) inserted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(5)
+Sch. 2 para. 6(2)(a)(i)(bba) inserted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(6)(a)
+Sch. 2 para. 6(2)(b)(i)(bba) inserted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(6)(a)
+Sch. 2 para. 6(6)(a)(iia) inserted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(6)(b)
+Sch. 2 para. 6(7)(f) inserted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(6)(c)
+Sch. 2 para. 7(1)(aza) inserted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(7)
+Sch. 2 para. 8(ab) inserted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(8)
+Sum in Sch. 2 Pt. 4 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(9)(a)
+Sum in Sch. 2 Pt. 4 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(9)(b)
+Sum in Sch. 2 Pt. 4 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(9)(c)
+Sum in Sch. 2 Pt. 4 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(9)(d)
+Sum in Sch. 2 Pt. 4 Table substituted (13.2.2026 with application in relation to financial years beginning on or after 1.4.2026) by The Council Tax Reduction Schemes (Prescribed Requirements) (England) (Amendment) Regulations 2026 (S.I. 2026/27), regs. 1(1), 6(9)(e)

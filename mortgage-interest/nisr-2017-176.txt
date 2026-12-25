@@ -1,0 +1,2348 @@
+https://www.legislation.gov.uk/nisr/2017/176
+2017 No. 176
+Social Security
+The Loans for Mortgage Interest Regulations (Northern Ireland) 2017
+Made
+30th August 2017
+Laid
+5th September 2017
+Coming into operation
+in accordance with
+regulation 1(2)
+The Secretary of State in exercise of the powers conferred by sections 122(1)(a), 131(1), 133(1) and (2)(d) and 171(1), (3) and (4) of the Social Security Contributions and Benefits (Northern Ireland) Act 1992 , Articles 2(2), 6(5) and 36(2) of the Jobseekers (Northern Ireland) Order 1995 , sections 2(3)(b), 17(1) and 19(1) to (3) of the State Pension Credit Act (Northern Ireland) 2002 , sections 4(2)(a), 24(1) and 25(2)(a) of, the Welfare Reform Act (Northern Ireland) 2007 , Articles 16(3) and (4) and 48(2)(a) of, and paragraph 1(1) of Schedule 6 to the Welfare Reform (Northern Ireland) Order 2015 and Articles 13, 14, 16 and 22 of the Welfare Reform and Work (Northern Ireland) Order 2016 , makes the following Regulations.
+Those powers are exercisable by the Secretary of State by virtue of Article 4(1) of the Welfare Reform (Northern Ireland) Order 2015 .
+This rule contains only regulations made under, by virtue of, or consequential upon, Articles 13, 14 and 16 of the Welfare Reform and Work (Northern Ireland) Order 2016.
+Citation and commencement
+(1)
+(1)
+These Regulations may be cited as the Loans for Mortgage Interest Regulations (Northern Ireland) 2017.
+(2)
+These Regulations come into operation—
+(a)
+for the purposes of regulations 18 to 21, on 6th April 2018;
+(b)
+for all other purposes, on 20th October 2017.
+Interpretation
+(2)
+(1)
+In these Regulations—
+“the Order” means the Welfare Reform and Work (Northern Ireland) Order 2016;
+“alternative finance arrangements” has the meaning given in paragraph 5(4) of Schedule 1 to these Regulations;
+“alternative finance payments” has the meaning in paragraph 5(3) of Schedule 1 (meaning of owner occupier payments) to these Regulations;
+“applicable amount” means—
+in the case of employment and support allowance, the claimants weekly applicable amount under regulations 67 to 70 of the ESA Regulations (prescribed amounts);
+in the case of income support, the claimant's weekly applicable amount under regulations 17 to 21AA of the IS Regulations (applicable amounts);
+in the case of jobseeker's allowance, the claimant's weekly applicable amount under regulations 83 to 86C of the JSA Regulations (applicable amounts);
+in the case of a SPC claimant, the claimant's weekly appropriate minimum guarantee under section 2 of the State Pension Credit Act (Northern Ireland) 2002 (guarantee credit);
+in the case of a UC claimant, the maximum amount of a claimant's award of universal credit under Article 13(2) of the Welfare Reform (Northern Ireland) Order 2015 (calculation of awards);
+“assessment period” has the meaning given in regulation 22 of the UC Regulations (assessment periods);
+“benefit unit” means a single claimant and his or her partner (if any) or joint claimants;
+“benefit week” has the meaning given—
+in the case of employment and support allowance, in regulation 2(1) of the ESA Regulations (interpretation);
+in the case of income support, in paragraph 4 of Schedule 7 to the Claims and Payments Regulations (time of payment and commencement of entitlement in Income Support cases);
+in the case of jobseeker's allowance, in regulation 1(2) of the JSA Regulations (citation, commencement and interpretation);
+in the case of state pension credit, in regulation 1(2) of the SPC Regulations (citation, commencement and interpretation);
+“child” means a person under the age of 16;
+“claimant” means a single claimant or each of joint claimants;
+“ Claims and Payments Regulations ” means the Social Security (Claims and Payments) Regulations (Northern Ireland) 1987 ;
+“close relative” means a parent, parent-in-law, son, son-in-law, daughter, daughter-in-law, step-parent, step-son, step-daughter, brother, sister, or, if any of the preceding persons is one member of a couple, the other member of that couple;
+“couple” means—
+two people who are married to, or civil partners of, each other and are members of the same household;
+two people who are not married to, or civil partners of, each other but are living together as a married couple or civil partners;
+“Department” means the Department for Communities;
+“disabled person” has the meaning given—
+in the case of employment and support allowance, in paragraph 1(3) of Schedule 6 to the ESA Regulations (housing costs);
+in the case of income support, in paragraph 1(3) of Schedule 3 to the IS Regulations (housing costs);
+in the case of jobseeker's allowance, in paragraph 1(3) of Schedule 2 to the JSA Regulations (housing costs);
+in the case of state pension credit, in paragraph 1(2) of Schedule 2 to the SPC Regulations (housing costs); and
+in the case of universal credit , in paragraph 14(3) of Schedule 3 to these Regulations (moving homes: adaptations to new homes for disabled person);
+“dwelling” means a hereditament used wholly for the purposes of a private dwelling as determined in accordance with Schedule 5 to the Rates (Northern Ireland) Order 1977 together with any garage, garden and outbuildings normally occupied by the claimant as his or her home, including any part thereof not so occupied which it is impracticable or unreasonable to sell separately, together with—
+any agriculture land adjoining that dwelling, and
+any land not adjoining that dwelling which it is impracticable or unreasonable to sell separately;
+“earned income” has the meaning given in Chapter 2 of Part 6 of the UC Regulations (earned income);
+“ESA Regulations” means the Employment and Support Allowance Regulations (Northern Ireland) 2008 ;
+“existing claimant” means a claimant who is entitled to a qualifying benefit, including an amount for owner-occupier payments, on 5th April 2018;
+“financial year” has the meaning given in section 25(2) of the Budget Responsibility and National Audit Act 2011 ;
+“full-owner” has the meaning given in section 12(a) and (c) of the Land Registration Act (Northern Ireland) 1970 ;
+“income” means any income which is, or which is treated as, an individual's, including payments which are treated as earnings, and which is not disregarded, under—
+in the case of employment and support allowance, Part 10 of the ESA Regulations (income and capital);
+in the case of income support, Part V of the IS Regulations (income and capital);
+in the case of jobseeker's allowance, Part VIII of the JSA Regulations (income and capital);
+in the case of state pension credit, Part III of the SPC Regulations (income);
+“IS Regulations” means the Income Support (General) Regulations (Northern Ireland) 1987 ;
+“joint claimants”—
+in the case of jobseeker’s allowance means—
+members of a joint-claim couple who have jointly made a claim for, and are entitled to, income-based jobseeker’s allowance; or
+members of a joint-claim couple who have made a claim for, but are not entitled to, such a benefit by reason only that they have income —
+equal to or exceeding the applicable amount, but
+less than the sum of that applicable amount and the amount of a loan payment applicable to the joint-claim couple;
+in the case of universal credit means members of a couple who have jointly made a claim for, and are entitled to, universal credit;
+“joint-claim couple” has the meaning in Article 3(4) of the Jobseekers (Northern Ireland) Order 1995 (the jobseeker's allowance);
+“JSA Regulations” means the Jobseeker's Allowance Regulations (Northern Ireland) 1996 ;
+“leasehold estate” has the meaning given in section 94 of the Land Registration Act (Northern Ireland 1970;
+“legacy benefit” means income-related employment and support allowance, income support or income-based jobseeker's allowance;
+“legacy benefit claimant” means a claimant who is entitled to , or is treated as entitled to, a legacy benefit;
+“legal owner” means in the case of unregistered land, the owner of an estate in fee simple absolute, a fee farm grant or the owner of a leasehold estate and in the case of registered land, the person registered as full owner;
+“loan agreement” means an agreement entered into by a single claimant and his or her partner (if any), or each joint claimant, and the Department, which sets out the terms and conditions upon which the loan payments are made to the claimant;
+“loan payments” means one or more payments, calculated under regulation 10 (calculation of each loan payment), in respect of a claimant's liability to make owner-occupier payments in respect of the relevant accommodation;
+“loan payments offer date” means the day on which the Department sends the loan agreement to a claimant;
+“Modified Rules” means the Social Security (Housing Costs Special Arrangements) (Amendment and Modification) Regulations (Northern Ireland) 2008 ;
+“mortgage” has the same meaning as in the Conveyancing Acts 1881 to 1911;
+“new claimant partner” has the meaning given in regulation 5 of the Transitional Provisions Regulations;
+“non-dependant” has the meaning given—
+in the case of employment and support allowance, in regulation 71 of the ESA Regulations (definition of non-dependant);
+in the case of income support, in regulation 3 of the IS Regulations (definition of non-dependant);
+in the case of jobseeker's allowance, in regulation 2 of the JSA Regulations (definition of non-dependant);
+in the case of state pension credit, in paragraph 1(4) of Schedule 2 to the SPC Regulations (housing costs-definition of non-dependant);
+“owner-occupier payments” has the meaning in regulation 3(2)(a) (the offer of loan payments);
+“partner” means—
+where a claimant is a member of a couple, the other member of that couple;
+where a claimant is married polygamously to 2 or more members of the claimant's household, all such members;
+“polygamous marriage” means a marriage during which a party to it is married to more than one person and which took place under the laws of a country which permits polygamy;
+“qualifying benefit” means income-related employment and support allowance, income support, income-based jobseeker's allowance, state pension credit or universal credit;
+“qualifying lender” has the meaning given in Article 14(7) of the Order (Article 13: further provision);
+“qualifying loan” means—
+in the case of a legacy benefit or state pension credit, a loan which qualifies under paragraph 2(2) or (4) of Schedule 1 to these Regulations (meaning of owner-occupier payments);
+in the case of universal credit, a loan which qualifies under paragraph 5(2) of Schedule 1 to these Regulations;
+“qualifying period” means a period of—
+3 consecutive assessment periods in which a claimant has been entitled to universal credit;
+39 consecutive weeks in which a claimant—
+has been entitled to a legacy benefit, or
+is treated as having been entitled to such a benefit under—
+paragraph 14 of Schedule 3 to the IS Regulations (linking rule) ;
+paragraph 13 of Schedule 2 to the JSA Regulations (linking rule) ; or
+paragraph 15 of Schedule 6 to the ESA Regulations (linking rules) ;
+“qualifying young person” has the meaning given—
+in the case of a legacy benefit, in section 138 of the Social Security Contributions and Benefits (Northern Ireland) Act 1992 (“child” and “qualifying young person”);
+in the case of state pension credit, in regulation 4A of the SPC Regulations (meaning of “qualifying young person”);
+in the case of universal credit, in regulation 6 of the UC Regulations (meaning of “qualifying young person”);
+“relevant accommodation” means the accommodation which the claimant occupies, or is treated as occupying, as the claimant's home under Schedule 3 (circumstances in which a claimant is, or is to be, treated as occupying accommodation);
+“relevant date”, apart from in regulation 21 (transition from legacy benefit to universal credit), means the first date with respect to which a claimant's liability to make owner-occupier payments is met by a loan payment;
+“single claimant” means —
+an individual who has made a claim for, and is entitled to, a qualifying benefit;
+an individual who has made a claim for, but is not entitled to, a legacy benefit or state pension credit by reason only that the individual has, or, if the individual is a member of a couple, they have, income—
+equal to or exceeding the applicable amount, but
+less than the sum of that applicable amount and the amount of a loan payment applicable to the individual;
+“single person” means an individual who is not a member of a couple;
+“SPC claimant” means a claimant who is entitled to , or is treated as entitled to, state pension credit;
+“SPC Regulations” means the State Pension Credit Regulations (Northern Ireland) 2003 ;
+“transitional end day” has the meaning given in regulations 19(1) (transitional provision: loan offer made before 6th April 2018), 19A(1) and (5) (transitional provision: loan offer made on or after 6th April 2018) and 20(2) (transitional provision: persons who lack capacity or may lack capacity identified before 6th April 2018) ;
+“Transitional Provisions Regulations” means the Universal Credit (Transitional Provisions) Regulations (Northern Ireland) 2016 ;
+“UC claimant” means a claimant who is entitled to universal credit;
+“UC Regulations” means the Universal Credit Regulations (Northern Ireland) 2016;
+“unearned income” has the meaning given in Chapter 3 of Part 6 of the UC Regulations (unearned income).
+(2)
+For the purposes of these Regulations, a reference to—
+(a)
+entitlement to a qualifying benefit is to be read as a reference to entitlement as determined under the ESA Regulations, IS Regulations, JSA Regulations, SPC Regulations and UC Regulations;
+aa)
+a person being treated as entitled to a qualifying benefit is to be read as a reference to a person who satisfies paragraph (a)(ii) of the definition of “joint claimants” or paragraph (b) of the definition of “single claimant”, except in the definition of “qualifying period”, regulation 21(5)(b) and paragraph 3 of Schedule 1;
+(b)
+the claimant's family or to being a member of the claimant's family means a reference to the claimant's partner and any child or qualifying young person who is the responsibility of the claimant or the claimant's partner, where that child or qualifying young person is a member of the claimant's household;
+(c)
+a person being responsible for a child or qualifying young person is to be read as a reference to a person being treated as responsible for a child or qualifying young person in the circumstances specified in—
+(i)
+in the case of employment and support allowance, regulation 156(10) of the ESA Regulations (circumstances in which a person is to be treated as being or not being a member of the household),
+(ii)
+in the case of income support, regulation 15 of the IS Regulations (circumstances in which a person is to be treated as responsible or not responsible for another),
+(iii)
+in the case of jobseeker's allowance, regulation 77 of the JSA Regulations (circumstances in which a person is to be treated as responsible or not responsible for another),
+(iv)
+in the case of state pension credit and universal credit, regulation 4 of the UC Regulations (when a person is responsible for a child or a qualifying young person);
+(d)
+a person being a member of a household is to be read as a reference to a person being treated as a member of the household in the circumstances specified in—
+(i)
+in the case of employment and support allowance, in regulation 156 of the ESA Regulations (circumstances in which a person is to be treated as being or not being a member of the household),
+(ii)
+in the case of income support, in regulation 16 of the IS Regulations (circumstances in which a person is treated as being or not being a member of the household),
+(iii)
+in the case of jobseeker's allowance, in regulation 78 of the JSA Regulations (circumstances in which a person is treated as being or not being a member of the household),
+(iv)
+in the case of state pension credit and universal credit, in regulation 5 of the SPC Regulations (persons treated as being or not being members of the same household);
+(e)
+a person being engaged in remunerative work is to be read as a reference to a person being treated as engaged in remunerative work—
+(i)
+in the case of employment and support allowance, in regulations 41 to 43 of the ESA Regulations
+(ii)
+in the case of income support, in regulations 5 and 6 of the IS Regulations
+(iii)
+in the case of jobseeker's allowance, in regulations 51 to 53 of the JSA Regulations ;
+(iv)
+in the case of state pension credit, in paragraph 2 of Schedule 2 to the SPC Regulations .
+(3)
+Subject to paragraph (4), the Interpretation Act (Northern Ireland) 1954 shall apply to these Regulations as it applies to an Act of the Assembly.
+(4)
+For the purposes of these Regulations and notwithstanding section 39(2) of the Interpretation Act (Northern Ireland) 1954 where a period of time is expressed to begin on, or to be reckoned from, a particular day, that day shall be included in the period.
+The offer of loan payments
+(3)
+(1)
+The Department may make an offer of loan payments to a claimant in respect of any owner-occupier payments the claimant is, or is to be treated as, ... liable to make in respect of the accommodation which the claimant is, or is to be treated as, occupying as the claimant's home....
+(2)
+For the purposes of paragraph (1)—
+(a)
+owner-occupier payments are—
+(i)
+in the case of a legacy benefit claimant or SPC claimant, payments within the meaning of Part 1 (legacy benefit claimants and SPC claimants) of Schedule 1 (meaning of owner-occupier payments),
+(ii)
+in the case of a UC claimant, payments within the meaning of Part 2 (UC claimants) of Schedule 1;
+(b)
+the circumstances in which a claimant is, or is to be treated as, ... liable to make owner-occupier payments are—
+(i)
+in the case of a legacy benefit claimant or SPC claimant, the circumstances specified in Part 1 (legacy benefit claimants and SPC claimants) of Schedule 2 (circumstances in which claimant is, or is to be treated as, liable to make owner-occupier payments),
+(ii)
+in the case of a UC claimant, the circumstances specified in Part 2 (UC claimants) of Schedule 2;
+(c)
+the circumstances in which a claimant is, or is to be treated as, occupying accommodation as the claimant's home are—
+(i)
+in the case of a legacy benefit claimant or SPC claimant, the circumstances specified in Part 2 (legacy benefit claimants and SPC claimants) of Schedule 3 (circumstances in which a claimant is, or is to be, treated as occupying accommodation),
+(ii)
+in the case of a UC claimant, the circumstances specified in Part 3 (UC claimants) of Schedule 3 (circumstances in which a claimant is, or is to be, treated as occupying accommodation).
+(3)
+Where the liability for owner-occupier payments is shared with a person not in the benefit unit, the claimant shall be, or shall be treated as, liable to make owner-occupier payments by reference to the appropriate proportion of the payments for which the claimant is responsible.
+4)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Acceptance of loan payments offer
+(4)
+The offer of loan payments is accepted where the Department has received the loan agreement signed by, in the case of a single claimant, the claimant and his or her partner (if any), or, in the case of joint claimants, each member of the couple, and the documents referred to in regulation 5(2) (conditions to meet before the loan payments can be made).
+Conditions to meet before the loan payments can be made
+(5)
+(1)
+The Department may make the loan payments if—
+(a)
+the loan payments offer is accepted in accordance with regulation 4 (acceptance of loan payments offer); and
+(b)
+the conditions in paragraph (2) are met.
+(2)
+The conditions are—
+(a)
+where all of the legal owners are within the benefit unit, each legal owner has executed a mortgage in favour of the Department in respect of the relevant accommodation;
+(b)
+the Department has obtained the written consent referred to in paragraph (3); and
+(c)
+the information condition in regulation 6 (information condition) is met within the period of 6 months ending with the day on which the loan payments offer is accepted.
+(3)
+The consent required by paragraph (2)(b) is consent given in writing to the creation of the mortgage by any person in the benefit unit in occupation of the relevant accommodation, who is not a legal owner.
+Information condition
+(6)
+(1)
+The information condition is that the Department has provided relevant information about the loan payments to a single claimant and his or her partner (if any) or each joint claimant.
+(2)
+For the purposes of this regulation, “relevant information” is information about the loan payments which must include—
+(a)
+a summary of the terms and conditions included within the loan agreement;
+(b)
+where the circumstances in regulation 5(2)(a) (conditions to meet before the loan payments can be made) apply, an explanation that the Department will seek to obtain a mortgage in respect of the relevant accommodation;
+(c)
+an explanation of the consent referred to in regulation 5(3); and
+(d)
+information as to where a single claimant and his or her partner (if any) or each joint claimant can obtain further information and independent legal and financial advice regarding loan payments.
+Time of each loan payment
+(7)
+Each loan payment shall be made—
+(a)
+in the case of a UC claimant, at monthly intervals in arrears; and
+b)
+in the case of a legacy benefit claimant or SPC claimant, at 4 weekly intervals in arrears.
+Period covered by loan payments
+(8)
+(1)
+The period in respect of which the loan payments shall be made shall begin on the later of—
+(a)
+6th April 2018;
+(b)
+in the case of a UC claimant , except where sub-paragraph (ba) or (bb) applies, or legacy benefit claimant, the day after the day on which the qualifying period ends;
+ba)
+in the case of a couple where one member is an SPC claimant receiving loan payments, the first day of entitlement to universal credit as a couple;
+bb)
+in the case of a couple where one member was formerly an SPC claimant receiving loan payments, the first day of entitlement to universal credit as a couple, if the first day of that entitlement is within the period of one month beginning with the day on which the entitlement to state pension credit ended;
+c)
+in the case of an SPC claimant (who is not in a couple), the first day of entitlement to state pension credit;
+(d)
+the transitional end day.
+e)
+a date requested by the claimant.
+2)
+If the day referred to in sub-paragraphs (a), (b), (c) and (e) of paragraph (1) is not the first day of the claimant’s benefit week, in the case of a legacy benefit claimant or SPC claimant, or assessment period, in the case of a UC claimant, the day referred to shall be the first day of the first benefit week or first assessment period that begins after that date.
+3)
+In this regulation, “couple” means a couple entitled to universal credit as joint claimants under regulation 3(1)(a) of the UC Regulations.
+Duration of loan payments
+(9)
+(1)
+Subject to paragraph (2), loan payments shall continue to be made indefinitely at the intervals specified in regulation 7 (time of each loan payment).
+(2)
+If one of the circumstances in paragraph (3) occurs, the Department shall terminate the loan payments immediately but subject to paragraph (4).
+(3)
+The circumstances are that—
+(a)
+the claimant ceases to be entitled to , or treated as entitled to, a qualifying benefit;
+(b)
+the claimant ceases to be, or to be treated as, liable to make owner-occupier payments under Schedule 2 (circumstances in which a claimant is, or is to be treated as, liable to make owner-occupier payments);
+(c)
+the claimant ceases to be, or to be treated as, occupying the relevant accommodation under Schedule 3 (circumstances in which a claimant is, or is to be, treated as occupying accommodation);
+(d)
+the loan agreement is terminated in accordance with its terms;
+e)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+(4)
+The Department shall make the loan payments direct to the claimant for the period specified in paragraph (6) if—
+(a)
+a claimant ceases to be entitled to a legacy benefit by reason that, in the case of a single claimant, the claimant or his or her partner (if any), or, in the case of joint claimants, either member of the couple, is engaged in remunerative work; and
+(b)
+the conditions in paragraph (5) are met.
+(5)
+The conditions are that, in the case of a single claimant, the claimant or his or her partner (if any), or, in the case of joint claimants, either member of the couple—
+(a)
+is engaged in remunerative work which is expected to last for a period of no less than 5 weeks;
+(b)
+is still liable or treated as liable to make owner-occupier payments under Schedule 2;
+(c)
+has, for a continuous period of 26 weeks ending with the day on which he or she commences the work referred to in sub-paragraph (a), been entitled to a legacy benefit; and
+(d)
+was, on the day before the day on which he or she commenced the work referred to in sub-paragraph (a), receiving loan payments under these Regulations.
+(6)
+The period specified is the period of 4 weeks commencing with the day on which the relevant person is first engaged in remunerative work.
+7)
+If a legacy benefit claimant ceases to be entitled to, or treated as entitled to, a legacy benefit (“the old entitlement”) but becomes entitled, or treated as entitled, again to the benefit (“the new entitlement”) within the period of 52 weeks beginning with the day on which the claimant ceased to be entitled, or treated as entitled, to the old entitlement, and the claimant wishes to receive loan payments on the basis of the new entitlement, there is no requirement for the claimant to serve a new qualifying period.
+8)
+If a UC claimant ceases to be entitled to universal credit (“the old entitlement”) but becomes entitled again to universal credit (“the new entitlement”) within the period of 6 months beginning with the day on which the claimant ceased to be entitled to the old entitlement, and the claimant wishes to receive loan payments on the basis of the new entitlement, there is no requirement for the claimant to serve a new qualifying period.
+Calculation of each loan payment
+(10)
+Subject to any deduction under regulation 14 (non-dependant deductions) or 14A (insurance payment deduction) , each loan payment shall be the aggregate of the amounts resulting from regulations 11 (calculation in respect of qualifying loans) and 12 (calculation in respect of alternative finance payments).
+Calculation in respect of qualifying loans
+(11)
+(1)
+Subject to paragraphs (3) and (4), the amount to be included in each loan payment for owner-occupier payments which are payments of interest on qualifying loans is determined as follows.
+Step 1
+Determine the amount of capital for the time being owing in connection with each qualifying loan to which the owner-occupier payments relate.
+Step 2
+If there is more than one qualifying loan, add together the amounts determined in step 1.
+Step 3
+Determine the identified amount which is the lower of—
+(a)
+the amount resulting from step 1 or 2; and
+(b)
+the capital limit specified in paragraph (2)(a) or (b).
+If both amounts in (a) and (b) are the same, that is the identified amount.
+Step 4
+In respect of a legacy benefit claimant or SPC claimant, apply the following formula to achieve a weekly sum—
+In respect of a UC claimant, apply the following formula to achieve a monthly sum—
+A
+×
+S
+R
+52
+−
+I
+In respect of a UC claimant, apply the following formula to achieve a monthly sum—
+A
+×
+S
+R
+12
+−
+I
+In either case—
+“A” is the identified amount in step 3,
+“SR” is the standard rate that applies at the end of the calculation (see regulation 13 (standard rate to be applied under regulations 11 and 12)), and
+“I” is the amount of any income, in the case of a legacy benefit claimant or SPC claimant, or unearned income, in the case of a UC claimant, above the claimant's applicable amount.
+The result is the amount to be included in each loan payment for owner-occupier payments which are payments of interest on qualifying loans.
+(2)
+The capital limit is—
+(a)
+£200,000—
+(i)
+in the case of a legacy benefit claimant or SPC claimant where the Modified Rules apply;
+(ii)
+in the case of a UC claimant;
+(b)
+£100,000 in all other cases.
+(3)
+In the application of paragraph (2) to a qualifying loan (or any part of a qualifying loan) which was taken out for the purpose of making necessary adaptations to the accommodation to meet the needs of a disabled person—
+(a)
+the qualifying loan (or the part of the qualifying loan) is to be disregarded for the purposes of steps 2 and 3; and
+(b)
+“A” in step 4 is to be read as the amount resulting from step 1 in respect of the qualifying loan (or the sum of those amounts if there is more than one qualifying loan taken out for the purpose of making such adaptations) plus the amount (if any) resulting from step 3 in relation to any other qualifying loan or loans.
+(4)
+Subject to paragraph (5), any variation in the amount of capital for the time being owing in connection with a qualifying loan is not to be taken into account after the relevant date until such time as the Department recalculates the amount which shall occur—
+(a)
+on the first anniversary of the relevant date; and
+(b)
+in respect of any variation after the first anniversary, on the next anniversary which follows the date of the variation.
+(5)
+In respect of an existing claimant, the Department shall recalculate the amount of capital owing in connection with a qualifying loan on the anniversary of the date on which the claimant's qualifying benefit first included an amount for owner-occupier payments.
+Calculation in respect of alternative finance payments
+(12)
+(1)
+The amount to be included in each loan payment for owner-occupier payments which are alternative finance payments is determined as follows.
+Step 1
+Determine the purchase price of the accommodation to which the alternative finance payments relate.
+Step 2
+Determine the identified amount which is the lower of—
+(a)
+the amount resulting from step 1; and
+(b)
+the capital limit specified in paragraph (2)(a) or (b).
+If both amounts are the same, that is the identified amount.
+Step 3
+In respect of an SPC claimant, apply the following formula to achieve a weekly sum—
+A
+×
+S
+R
+52
+−
+I
+In respect of a UC claimant, apply the following formula to achieve a monthly sum—
+A
+×
+S
+R
+12
+−
+I
+In respect of a UC claimant, apply the following formula to achieve a monthly sum—
+In either case—
+“A” is the identified amount in step 2,
+“SR” is the standard rate that applies at the date of the calculation (see regulation 13 (standard rate to be applied under regulations 11 and 12)), and
+“I” is the amount of any income, in the case of an SPC claimant, or unearned income, in the case of a UC claimant, above the claimant's applicable amount.
+The result is the amount to be included in each loan payment for owner-occupier payments which are alternative finance payments.
+(2)
+The capital limit is—
+(a)
+£200,000 in the case of an SPC claimant where the Modified Rules apply or a UC claimant;
+(b)
+£100,000 in all other cases.
+(3)
+For the purposes of paragraph (1), “purchase price” means the price paid by a party to the alternative finance arrangements other than the claimant in order to acquire the interest in the accommodation to which those arrangements relate less—
+(a)
+the amount of any initial payment made by the claimant in connection with the acquisition of that interest; and
+(b)
+the amount of any subsequent payments made by the claimant or any partner to another party to the alternative finance arrangements before—
+(i)
+the relevant date, or
+(ii)
+in the case of an existing claimant, the date on which the claimant's qualifying benefit first included an amount for owner-occupier payments,
+which reduce the amount owed by the claimant under the alternative finance arrangements.
+(4)
+Subject to paragraph (5), any variation in the amount for the time being owing in connection with alternative finance arrangements is not to be taken into account after the relevant date until such time as the Department recalculates the amount which shall occur—
+(a)
+on the first anniversary of the relevant date; and
+(b)
+in respect of any variation after the first anniversary, on the next anniversary which follows the date of the variation.
+(5)
+In respect of an existing claimant, the Department shall recalculate the amount for the time being owing in connection with alternative finance arrangements on the anniversary of the date on which the claimant's qualifying benefit first included an amount for owner-occupier payments.
+Standard rate to be applied under regulations 11 and 12
+(13)
+(1)
+The standard rate is the average mortgage rate published by the Bank of England which has effect on the 5th April 2018.
+(2)
+The standard rate is to be varied each time that paragraph (3) applies.
+(3)
+This paragraph applies when, on any reference day, the Bank of England publishes an average mortgage rate which differs by 0.5 percentage points or more from the standard rate that applies on that reference day (whether it applies by virtue of paragraph (1) or by virtue of a previous application of this paragraph).
+(4)
+The average mortgage rate published on that reference day then becomes the new standard rate in accordance with paragraph (5).
+(5)
+Any variation in the standard rate by virtue of paragraphs (2) to (4) shall come into effect at the end of the period of 6 weeks beginning with the day referred to in paragraph (3).
+(6)
+At least 7 days before a variation of the standard rate comes into effect under paragraph (5), the Department must arrange for notice to be published on a publicly accessible website of—
+(a)
+the new standard rate; and
+(b)
+the day on which the new standard rate will come into effect under paragraph (5).
+(7)
+For the purposes of this Regulation—
+“average mortgage rate” means the effective interest rate (non-seasonally adjusted) of United Kingdom resident banks and building societies for loans to households secured on dwellings published by the Bank of England in respect of the most recent period specified for that rate at the time of publication; and
+“reference day” means any day falling on or after 6th April 2018.
+Non-dependant deductions
+(14)
+(1)
+In the case of a legacy benefit claimant or SPC claimant, a deduction from each loan payment shall be made in respect of any non-dependant in accordance with paragraph (2).
+(2)
+The amount to be deducted is calculated as follows.
+Step 1
+Identify the amount which is the sum of the loan payment calculated under regulation 10 (calculation of each loan payment) and the amount of housing costs (if any) paid to a claimant under—
+(a)
+paragraph 17 of Schedule 3 to the IS Regulations (other housing costs);
+(b)
+paragraph 16 of Schedule 2 to the JSA Regulations (other housing costs);
+(c)
+paragraph 18 of Schedule 6 to the ESA Regulations (other housing costs); or
+(d)
+paragraph 13 of Schedule 2 to the SPC Regulations (other housing costs).
+Step 2
+Identify the total amount of the non-dependant deductions applicable to the claimant under—
+(a)
+paragraph 18 of Schedule 3 to the IS Regulations (non-dependant deductions) ;
+(b)
+paragraph 17 of Schedule 2 to the JSA Regulations (non-dependent deductions) ;
+(c)
+paragraph 19 of Schedule 6 to the ESA Regulations (non-dependant deductions) ; or
+(d)
+paragraph 14 of Schedule 2 to the SPC Regulations (persons residing with the claimant) .
+Step 3
+Identify the proportion of the non-dependant deductions applicable to the loan payment and housing costs (if any) in Step 1 by applying the formula—
+A
+×
+(
+B
+÷
+C
+)
+where—
+“A” is the total amount of the non-dependant deductions identified in Step 2,
+“B” is the amount of the loan payment calculated under regulation 10 (calculation of each loan payment), and
+“C” is the amount identified in Step 1.
+The result is the amount of the non-dependant deduction to be made from each loan payment in the case of a legacy benefit claimant or SPC claimant.
+Insurance payment deduction
+14A)
+1)
+In the case of a legacy benefit claimant or UC claimant, where the claimant or the claimant’s partner is in receipt of a payment under a policy of insurance taken out to insure against the risk of being unable to maintain owner-occupier payments within the meaning of Schedule 1, a deduction from the loan payment calculated under regulation 10 (calculation of each loan payment) shall be made equal to the amount received in respect of owner-occupier payments.
+2)
+Where the amount referred to in paragraph (1) is equal to or more than the loan payment, the amount of the loan payment shall be zero.
+Interest
+(15)
+(1)
+The Department shall charge interest on the sum of the loan payments until the earlier of—
+(a)
+the day on which the loan payments and accrued interest are repaid in full;
+(b)
+the event referred to in regulation 16(1)(c).
+c)
+where the conditions in paragraph (1A) are met, the day on which the Department sends a completion statement to the claimant.
+1A)
+The conditions are—
+a)
+the claimant requests a completion statement from the Department in order to repay all of the outstanding amount in accordance with regulation 16(6) and (7) (repayment); and
+b)
+the outstanding amount is paid within 30 days beginning with the day on which the completion statement is sent by the Department to the claimant.
+1B)
+Where regulation 16(3) (repayment) applies, the Department shall continue to charge interest on the outstanding amount until the day referred to in 15(1) (interest).
+(2)
+Interest at the relevant rate shall accrue daily, with effect from the first day a loan payment is made to a qualifying lender or the claimant under regulation 17 (direct payments to qualifying lenders), and shall be added to the outstanding amount at the end of each month (or part month).
+(3)
+The relevant rate is the interest rate for the relevant period.
+(4)
+For the purposes of this regulation and regulation 16 (repayment), the outstanding amount is the sum of the loan payments and interest which has been charged under paragraph (1).
+4A)
+For the purposes of this regulation, a “completion statement” means a written statement setting out the outstanding amount owed by the claimant to the Department.
+(5)
+The interest rate referred to in paragraph (3) is the weighted average interest rate on conventional gilts specified in the most recent report published before the start of the relevant period by the Office for Budget Responsibility under section 4(3) of the Budget Responsibility and National Audit Act 2011 (main duty of office).
+(6)
+The relevant period is the period starting on—
+(a)
+1st January and ending on 30th June in any year; or
+(b)
+1st July and ending on 31st December in any year.
+Repayment
+(16)
+(1)
+The outstanding amount shall become immediately due and payable, together with any further interest which accrues on that amount under regulation 15 (interest), where one of the following events occurs—
+(a)
+the relevant accommodation is sold;
+(b)
+legal title in the relevant accommodation is transferred, assigned or otherwise disposed of, unless paragraph (3) applies;
+c)
+in the case of—
+i)
+a claimant who is the sole legal owner of the relevant accommodation or the legal owner of the accommodation with someone other than a partner, the claimant’s death,
+ii)
+a claimant with a partner who is the sole legal owner of the relevant accommodation or the legal owner of the accommodation with someone other than the claimant, the partner’s death, or
+iii)
+a claimant and partner who are both legal owners (whether or not with anyone else) of the relevant accommodation, the death of the last member of the couple.
+(2)
+Subject to paragraphs (4) and (5), repayment shall occur—
+(a)
+in the event described in paragraph (1)(a) or (b), from the proceeds of sale, transfer, assignment or disposition;
+(b)
+in the event described in paragraph (1)(c), from the relevant person's estate.
+(3)
+This paragraph applies where legal title is transferred to—
+(a)
+the claimant's partner, following the death of the claimant, where the partner is in occupation of the relevant accommodation; or
+aa)
+the claimant, following the death of the claimant’s partner, where the claimant is in occupation of the relevant accommodation; or
+(b)
+the claimant, from a former spouse or civil partner, under a court order or an agreement for maintenance where the claimant is in occupation of the relevant accommodation.
+(4)
+Where there is insufficient equity available in the relevant accommodation to discharge the outstanding amount and—
+(a)
+all legal owners are in the benefit unit, repayment shall be limited to the amount of available equity in the relevant accommodation after any prior ranking mortgages have been repaid, and, in the event described in paragraph (1)(c), this shall be taken to be the amount of equity at the date of death of the relevant person;
+(b)
+only one legal owner is in the benefit unit, repayment shall be limited to the amount of that legal owner's interest in the relevant accommodation and, in the event described in paragraph (1)(c), this shall be taken to be the value of that interest at the date of death of the relevant person;
+(c)
+more than one legal owner, but not all legal owners, are in the benefit unit, repayment shall be limited to the sum of the interests in the relevant accommodation of all legal owners within the benefit unit and, in the event described in paragraph (1)(c), this shall be taken to be the value of those interests at the date of death of the relevant person.
+(5)
+In the event that the relevant accommodation is sold or legal title in, the relevant accommodation is transferred, assigned or otherwise disposed of for less than market value, the disposal shall be treated as if it occurred at market value for the purposes of repayment.
+(6)
+Subject to paragraph (7), a claimant shall be permitted to repay some or all of the outstanding amount before an event in paragraph (1) occurs if the amount of each repayment is equal to or more than £100.
+(7)
+Where the outstanding amount is less than £100, a claimant shall be permitted to repay that sum in full in one repayment.
+Direct payments to qualifying lenders
+(17)
+(1)
+Where the circumstances specified in paragraph (2) are met, the loan payments must be made by the Department direct to a claimant's lender.
+(2)
+The circumstances referred to in paragraph (1) are that—
+(a)
+money was lent to the claimant in respect of which owner-occupier payments in respect of the relevant accommodation are payable to a qualifying lender; and
+(b)
+those owner-occupier payments are taken into account in calculating the amount of each loan payment under regulation 10 (calculation of each loan payment).
+(3)
+Where the circumstances in paragraph (2) are not met, the loan payments shall be made to the claimant.
+(4)
+Schedule 4 (direct payments to qualifying lenders) has effect in relation to payments made under paragraph (1).
+Consequential amendments
+18)
+1)
+Subject to paragraph (2) and regulations 19, 19A and 20, the amendments in Schedule 5 have effect.
+2)
+The amendments made by Part 2 of Schedule 5 (decisions and appeals) to the Social Security and Child Support (Decisions and Appeals) Regulations (Northern Ireland) 1999 do not apply in relation to any decision or determination about an amount for owner-occupier payments under the substantive Regulations as those Regulations applied without the amendments made by Part 1 of Schedule 5.
+3)
+In this regulation, the “substantive Regulations” means the ESA Regulations, IS Regulations, JSA Regulations, SPC Regulations and UC Regulations.
+Transitional provision: loan offer made before 6th April 2018
+19)
+1)
+Subject to regulation 20 (transitional provision: persons who lack capacity or may lack capacity identified before 6th April 2018), in relation to an existing claimant in a case where the loan payments offer date occurs before 6th April 2018, the amendments made by Schedule 5 (consequential amendments) shall be treated as though they did not have effect until the earlier of the following days (where that day occurs after 6th April 2018) (“the transitional end day”)—
+a)
+the day referred to in paragraph (2);
+b)
+the day after the day on which entitlement to a qualifying benefit ends.
+2)
+The day referred to is the later of—
+a)
+in the case of—
+i)
+a legacy benefit claimant or SPC claimant, where 6th April 2018 is not the first day of the claimant’s benefit week, the first day of the first benefit week that begins after 6th April 2018, or
+ii)
+a UC claimant, where 6th April 2018 is not the first day of the claimant’s assessment period, the first day of the first assessment period that begins after 6th April 2018;
+b)
+the relevant day in paragraph (3).
+3)
+The relevant day is the day after the day that is the earlier of—
+a)
+the day on which the Department receives notification from the claimant that the claimant does not wish to accept the offer of loan payments;
+b)
+the last day of the period of 4 weeks, beginning with the day after the day on which the Department has received both the loan agreement and the documents referred to in regulation 5(2), duly executed, where both the loan agreement and the documents are received within the period of 6 weeks beginning with the loan payments offer date; or
+c)
+the last day of the period of 6 weeks, beginning with the loan payments offer date, where the Department has not received both the loan agreement and the documents referred to in regulation 5(2), duly executed, within that period.
+4)
+Where in the case of—
+a)
+a legacy benefit claimant or SPC claimant, the relevant day referred to in paragraph (3) is not the first day of the claimant’s benefit week, then the relevant day shall be the first day of the first benefit week that begins after the relevant day; or
+b)
+a UC claimant, the relevant day referred to in paragraph (3) is not the first day of the claimant’s assessment period, then the relevant day shall be the first day of the first assessment period that begins after the relevant day.
+Transitional provision: loan offer made on or after 6th April 2018
+19A)
+1)
+Subject to regulation 20 (transitional provision: persons who lack capacity or may lack capacity identified before 6th April 2018) and paragraph (4), in relation to an existing claimant in a case where the loan payments offer date does not occur before 6th April 2018, the amendments made by Schedule 5 (consequential amendments) shall be treated as though they did not have effect until the earlier of the following days (where that day occurs after 6th April 2018) (“the transitional end day”)—
+a)
+the relevant day in paragraph (2);
+b)
+the day after the day on which entitlement to a qualifying benefit ends;
+c)
+the day after the day on which the Department receives notification from the claimant that the claimant does not wish to receive loan payments.
+2)
+The relevant day is—
+a)
+7th May 2018; or
+b)
+where the loan payments offer date occurs before 7th May 2018, the relevant day in regulation 19(3)(b) and (c) and (4).
+3)
+Where in the case of—
+a)
+a legacy benefit claimant or SPC claimant, the day referred to in paragraph (1)(c), or the relevant day as referred to in paragraph (2)(a), is not the first day of the claimant’s benefit week, then that day or that relevant day is the first day of the first benefit week that begins after that day or that relevant day; or
+b)
+a UC claimant, the day referred to in paragraph (1)(c), or the relevant day as referred to in paragraph (2)(a), is not the first day of the claimant’s assessment period, then that day or that relevant day is not the first day of the first assessment period that begins after that day or that relevant day.
+4)
+Paragraphs (1) to (3) do not apply in relation to an existing claimant where, as at the end of 5th April 2018—
+a)
+the Department, or a person authorised to exercise functions of the Department, has, before 19th March 2018 made a request to the claimant, whether orally or in writing, to provide information that is needed in order for the Department or that person to—
+i)
+take steps to ascertain whether the claimant wishes to receive an offer of loan payments or not, or
+ii)
+be able to send to the claimant the loan agreement and documents referred to in regulation 5(2) (conditions to meet before the loan payments can be made); and
+b)
+the claimant has not provided that information to the Department or that person.
+5)
+Subject to regulation 20, in the case of an existing claimant referred to in paragraph (4), where 6th April 2018 is not the first day of the claimant’s benefit week, in the case of a legacy benefit or SPC claimant, or assessment period, in the case of a UC claimant, the amendments made by Schedule 5 (consequential amendments) shall be treated as though they did not have effect until the first day of the first benefit week or first assessment period that begins after that date (“the transitional end day”).
+Transitional provision: persons who lack capacity or may lack capacity identified before 6th April 2018
+20)
+1)
+Paragraph (2) applies in relation to an existing claimant (“a relevant claimant”) where, before 6th April 2018—
+a)
+the Department believes that the claimant is a person who lacks capacity to make some or all decisions about accepting an offer of loan payments; or
+b)
+on the basis of information received by the Department, the Department suspects that the claimant is a person who may lack such capacity.
+2)
+In relation to a relevant claimant, the amendments made by Schedule 5 (consequential amendments) shall be treated as though they were not in operation until the day (“the transitional end day”) that is the earlier of—
+a)
+the relevant day in paragraph (3) or (8);
+b)
+the day after the day on which entitlement to a qualifying benefit ends.
+3)
+Subject to paragraph (8), the relevant day is the later of—
+a)
+5th November 2018;
+b)
+where, in a case where paragraph (1)(b) applies, the Department believes before 5th November 2018 that the claimant is a person who lacks capacity as referred to in paragraph (1)(a), the day after the last day of the period of 6 weeks beginning with the day on which the Department forms that belief;
+c)
+where an application for a decision referred to in paragraph (7) is made before the later of 5th November 2018 and the relevant day under sub-paragraph (b), the day after the day specified in paragraph (4).
+4)
+The specified day is—
+a)
+the last day of the period of 6 weeks beginning with the day on which a person referred to in paragraph (7) (“relevant person”) makes a decision referred to in paragraph (7); or
+b)
+the last day of the period of 6 weeks beginning with the day on which a relevant person receives notification that the application for such a decision is withdrawn.
+5)
+Where more than one application for a decision as referred to in paragraph (7) is made to a relevant person within the period referred to in paragraph (3)(c), then the periods in paragraph (4) do not start to run until the relevant person has made a decision with respect to the last of the applications to be dealt with, or the relevant person receives notification that all of the applications are withdrawn.
+6)
+Where an application for a decision as referred to in paragraph (7) is made to more than one relevant person within the period referred to in paragraph (3)(c), then, where the specified day under paragraph (4) would be different as between the applications made to the different relevant persons, the specified day is the later of the two days.
+7)
+The decisions referred to are—
+a)
+a decision by an attorney under an enduring power of attorney made in accordance with Enduring Powers of Attorney (Northern Ireland) Order 1987 whether or not to act on the claimant’s behalf in respect of accepting an offer of loan payments;
+b)
+whether or not the court makes an order under section 101 of the Mental Health (Northern Ireland) Order 1986 to appoint a controller with power to make a decision on behalf of the claimant with respect to accepting an offer of loan payments; or
+c)
+a decision of an attorney who has been appointed under the Power of Attorney Act (Northern Ireland) 1971 whether or not to act on the claimant’s behalf in respect of accepting an offer of loan payments.
+8)
+Where, in a case where paragraph (1)(b) applies, the Department believes before 5th November 2018 that the claimant is not a person who lacks capacity as referred to in paragraph (1)(a), the relevant day is the day after the earlier of—
+a)
+the day specified in paragraph (9);
+b)
+the day on which the Department receives notification from the claimant that the claimant does not wish to receive loan payments.
+9)
+The specified day is—
+a)
+the last day of the period of 6 weeks beginning with the day on which the Department forms the belief in paragraph (8); or
+b)
+where the loan payments offer date occurs during the period in sub-paragraph (a), the day referred to in regulation 19(3)(b) and (c) and (4).
+10)
+Where in the case of—
+a)
+a legacy benefit claimant or SPC claimant, the relevant day referred to in paragraph (3) or (8) is not the first day of the claimant’s benefit week, then the relevant day shall be the first day of the first benefit week that begins after the relevant day; or
+b)
+a UC claimant, the relevant day in paragraph (3) or (8) is not the first day of the claimant’s assessment period, then the relevant day shall be the first day of the first assessment period that begins after the relevant day.
+11)
+For the purposes of this regulation, a person lacks capacity in relation to a matter if at the material time that person is unable to make a decision for himself or herself in relation to the matter because of an impairment of, or a disturbance in the functioning of, the mind or brain.
+12)
+For the purposes of paragraph (11), it does not matter—
+a)
+whether the impairment or disturbance is permanent or temporary, or
+b)
+what caused the impairment or disturbance and in particular, it does not matter whether the impairment or disturbance is caused by a disorder or disability or otherwise than by a disorder or disability.
+Transition from legacy benefit to universal credit
+(21)
+(1)
+Paragraph (3) applies where—
+(a)
+an award of universal credit is made to a claimant who—
+(i)
+was entitled to , or was treated as entitled to, a legacy benefit (a “relevant award”) at any time during the period of one month ending with the day on which the claim for universal credit was made or treated as made (or would have been so entitled were it not for termination of that award by virtue of an order made under Article 2(2) of the Welfare Reform (Northern Ireland) Order 2015 or the effect of the Transitional Provisions Regulations, or
+(ii)
+was at any time during the period of one month ending with the day on which the claim for universal credit was made or treated as made, the partner of a person (“P”) who was at that time entitled to , or treated as entitled to, a relevant award, where the award of universal credit is not a joint award to the claimant and P;
+(b)
+on the relevant date—
+(i)
+the relevant award included an amount in respect of housing costs under—
+(aa)
+paragraphs 15 to 17 of Schedule 3 to the IS Regulations ;
+(bb)
+paragraphs 14 to 16 of Schedule 2 to the JSA Regulations ; or
+(cc)
+paragraphs 16 to 18 of Schedule 6 to the ESA Regulations; or
+(ii)
+the claimant was entitled to loan payments under these Regulations; and
+(c)
+the amendments made by Schedule 5 (consequential amendments) apply in relation to the award of universal credit.
+(2)
+In this regulation, the “relevant date” means—
+(a)
+where paragraph (1)(a)(i) applies and the claimant was not entitled to , or treated as entitled to, the relevant award on the date on which the claim for universal credit was made or treated as made, the date on which the relevant award terminated;
+(b)
+where paragraph (1)(a)(i) applies, the claimant is not a new claimant partner and he or she was entitled to , or treated as entitled to, the relevant award on the date on which the claim for universal credit was made, that date;
+(c)
+where paragraph (1)(a)(i) applies, the claimant is a new claimant partner and he or she was entitled to , or treated as entitled to, the relevant award on the date on which the claim for universal credit was treated as made, that date;
+(d)
+where paragraph (1)(a)(ii) applies, the date on which the claimant ceased to be the partner of P or, if earlier, the date on which the relevant award terminated.
+(3)
+Where this paragraph applies, regulation 8(1)(b) (period covered by loan payments) does not apply.
+(4)
+Paragraph (5) applies where paragraph (1)(a) applies and the amendments made by Schedule 5 (consequential amendments) apply in relation to the award of universal credit, but—
+(a)
+the relevant award did not include an amount in respect of housing costs because the claimant's entitlement (or, as the case may be, P's entitlement) was nil by virtue of—
+(i)
+paragraph 8(1)(b) of Schedule 3 to the IS Regulations (housing costs),
+(ii)
+paragraph 7(1)(b) of Schedule 2 to the JSA Regulations (housing costs), or
+(iii)
+paragraph 9(1)(b) of Schedule 6 to the ESA Regulations (housing costs); or
+(b)
+the amendments made by Schedule 5 applied in relation to the relevant award but the claimant was not entitled to loan payments by virtue of regulation 8(1)(b).
+(5)
+Where this paragraph applies—
+(a)
+the definition of “qualifying period” in regulation 2(1) (interpretation) does not apply; and
+(b)
+“qualifying period” means the period of 273 days starting with the first day on which the claimant (or, as the case may be, P) was entitled to the relevant award, taking into account any period which was treated as a period of continuing entitlement under—
+(i)
+paragraph 14 of Schedule 3 to the IS Regulations (linking rule),
+(ii)
+paragraph 13 of Schedule 2 to the JSA Regulations (linking rule), or
+(iii)
+paragraph 15 of Schedule 6 to the ESA Regulations (linking rules),
+provided that, throughout that part of the qualifying period after the award of universal credit is made, receipt of universal credit is continuous and the claimant otherwise qualifies for loan payments under these Regulations.
+(6)
+Paragraph (7) applies where—
+(a)
+a claimant has an award of universal credit which becomes subject to the amendments made by Schedule 5; and
+(b)
+regulation 30 of the Transitional Provisions Regulations (support for housing costs) applied in relation to the award.
+(7)
+Where this paragraph applies—
+(a)
+where paragraph (3) of regulation 30 of the Transitional Provisions Regulations applied in relation to the award, regulation 8(1)(b) does not apply; and
+(b)
+where paragraph (5) of regulation 30 of the Transitional Provisions Regulations applied in relation to the award, paragraph (5) of this regulation applies in relation to the award.
+Delegation
+(22)
+A function of the Department under these Regulations may be exercised by a person authorised for that purpose by the Department.
+Signed by authority of the Secretary of State for Work and Pensions
+Caroline Dinenage
+Parliamentary Under-Secretary of State
+Department for Work and Pensions
+SCHEDULE 1
+Meaning of owner-occupier payments
+Regulation 3(2)(a)
+PART 1
+Legacy benefit claimants and SPC claimants
+Application of Part 1
+(1)
+This Part applies to legacy benefit claimants and SPC claimants.
+Payments of interest on qualifying loans and alternative finance payments
+(2)
+(1)
+“Owner-occupier payments” means—
+(a)
+payments of interest on a loan which qualifies under sub-paragraph (2) or (4); and
+(b)
+in respect of an SPC claimant only, alternative finance payments within the meaning of paragraph 5(3).
+(2)
+A loan qualifies under this sub-paragraph where the loan was taken out to defray monies applied for any of the following purposes—
+(a)
+acquiring an interest in the relevant accommodation; or
+(b)
+paying off another loan which would have qualified under head (a) had it not been paid off.
+(3)
+For the purposes of sub-paragraph (2), references to a loan also include a reference to money borrowed under a hire purchase agreement, as defined in section 189 of the Consumer Credit Act 1974 , for any purpose specified in sub-paragraph (2)(a) or (b).
+(4)
+A loan qualifies under this sub-paragraph if it was taken out, with or without security, for the purpose of—
+(a)
+carrying out repairs and improvements to the relevant accommodation;
+(b)
+paying any service charge imposed to meet the cost of repairs and improvements to the relevant accommodation;
+(c)
+paying off another loan that would have qualified under heads (a) and (b) had it not been paid off,
+as long as the loan is used for that purpose within 6 months beginning with the date of receipt or as soon as reasonably practicable.
+(5)
+In sub-paragraph (4), “repairs and improvements” means any of the following measures undertaken with a view to maintaining the fitness of the relevant accommodation, or any part of the building containing the relevant accommodation, for human habitation —
+(a)
+provision of a fixed bath, shower, wash basin, sink or lavatory, and necessary associated plumbing, including the provision of hot water not connected to a central heating system;
+(b)
+repairs to existing heating systems;
+(c)
+damp proof measures;
+(d)
+provision of ventilation and natural lighting;
+(e)
+provision of drainage facilities;
+(f)
+provision of facilities for preparing and cooking food;
+(g)
+provision of insulation;
+(h)
+provision of electric lighting and sockets;
+(i)
+provision of storage facilities for fuel or refuse;
+(j)
+repairs of unsafe structural defects;
+(k)
+adapting the accommodation for the special needs of a disabled person; or
+(l)
+provision of separate sleeping accommodation for persons of different sexes aged 10 or over but under the age of 20 who live with the claimant and for whom the claimant or the claimant's partner is responsible.
+(6)
+Where a loan is applied only in part for the purposes specified in sub-paragraph (2) or (4), only that portion of the loan which is applied for that purpose shall qualify.
+Loans incurred during relevant period
+(3)
+(1)
+Subject to sub-paragraph (5), loans which, apart from this paragraph, qualify under paragraph 2(2) or (4) shall not so qualify where the loan was incurred during the relevant period.
+(2)
+The “relevant period” for the purposes of this paragraph is any period during which the person to whom the loan was made—
+(a)
+is entitled to, or is treated as entitled to, a legacy benefit or state pension credit; or
+(b)
+is living as a member of a family one of whom is entitled to, or is treated as entitled to, a legacy benefit or state pension credit,
+together with any period falling between 2 such periods of entitlement separated by not more than 26 weeks.
+(3)
+For the purposes of sub-paragraph (2), a person shall be treated as entitled to either a legacy benefit or state pension credit during any period when the person, the person's partner, or, where that person is a member of a joint-claim couple, the other member of that couple was not so entitled because—
+(a)
+that person, the person's partner or, where that person is a member of a joint-claim couple, the other member of that couple, was participating in an employment programme specified in regulation 75(1)(a) of the JSA Regulations ; and
+(b)
+in consequence of such participation that person, the person's partner, or, where that person is a member of a joint-claim couple, the other member of that couple, was a person engaged in remunerative work and had income equal to or in excess of the applicable amount.
+(4)
+Where a loan which qualifies under paragraph 2(2) was incurred during the relevant period—
+(a)
+for paying off an earlier loan, and that earlier loan qualified under paragraph 2(2) and was incurred during the relevant period; or
+(b)
+to finance the purchase of a property where an earlier loan, which qualified under paragraph 2(2) or (4) and was incurred during the relevant period in respect of another property, is paid off (in whole or in part) with monies received from the sale of that property,
+then the amount of the loan to which sub-paragraph (1) applies is the amount (if any) by which the new loan exceeds the earlier loan.
+(5)
+Loans taken out during the relevant period shall qualify as loans under paragraph 2(2) or (4), where a claimant satisfies any of the conditions specified in sub-paragraphs (6), (8) and (9), but—
+(a)
+where the claimant satisfies the condition in sub-paragraph (6), the amount of each loan payment calculated under regulation 10 (calculation of each loan payment) shall be subject to the additional limitation imposed by sub-paragraph (7); and
+(b)
+where the claimant satisfies the conditions in more than one of these sub-paragraphs, only one sub-paragraph shall apply in the claimant's case, which shall be the one most favourable to the claimant.
+(6)
+The first condition is that—
+(a)
+during the relevant period, the claimant or a member of the claimant's family acquires an interest (“the relevant interest”) in the relevant accommodation; and
+(b)
+in the week preceding the week in which the relevant interest was acquired, the claimant or a member of the claimant's family was entitled to housing benefit.
+(7)
+Where the condition in sub-paragraph (6) is satisfied, the amount of the loans which qualify shall initially not exceed the aggregate of—
+(a)
+the housing benefit entitlement referred to in sub-paragraph (6)(b); and
+(b)
+any amount included in the applicable amount of the claimant or a member of the claimant's family relating to housing costs in that week,
+and shall be increased subsequently only to the extent that it is necessary to take account of any increase in the standard rate under regulation 13 (standard rate to be applied under regulations 11 and 12) arising after the date of acquisition.
+(8)
+The second condition is that the loan was taken out, or an existing loan increased, to acquire alternative accommodation more suited to the needs of a disabled person than the relevant accommodation which was occupied before the acquisition by the claimant.
+(9)
+The third condition is that—
+(a)
+the loan commitment increased in consequence of the disposal of the relevant accommodation and the acquisition of alternative accommodation; and
+(b)
+the change of accommodation was made solely by reason of the need to provide separate sleeping accommodation for persons of different sexes aged 10 or over but under the age of 20 who live with the claimant and for whom the claimant or the claimant's partner is responsible.
+PART 2
+UC claimants
+Application of Part 2
+(4)
+This Part applies to UC claimants.
+Payments of interest on loans and alternative finance payments
+(5)
+(1)
+“Owner-occupier payments” means—
+(a)
+payments of interest on a loan which qualifies under sub-paragraph (2);
+(b)
+alternative finance payments within the meaning of sub-paragraph (3).
+(2)
+A loan qualifies under this sub-paragraph if it is secured on the relevant accommodation.
+(3)
+“Alternative finance payments” means payments that are made under alternative finance arrangements which were entered into to enable a person to acquire an interest in the relevant accommodation.
+(4)
+“Alternative finance arrangements” has the meaning given in Part 10A of the Income Tax Act 2007
+SCHEDULE 2
+Circumstances in which a claimant is, or is to be treated as, liable to make owner-occupier payments
+Regulation 3(2)(b)
+PART 1
+Legacy benefit claimants and SPC claimants
+Application of Part 1
+(1)
+This Part applies to legacy benefit claimants and SPC claimants.
+Liable or treated as liable to make payments
+(2)
+(1)
+A claimant is liable to make owner-occupier payments where in the case of a single claimant, the claimant or the claimant's partner (if any), or, in the case of joint claimants, either member of the couple, has a liability to make the payments.
+(2)
+A claimant is to be treated as liable to make owner-occupier payments where—
+(a)
+all of the following conditions are met—
+(i)
+the person who is liable to make the payments is not doing so,
+(ii)
+the claimant has to make the payments in order to continue occupation of the relevant accommodation, and
+(iii)
+it is reasonable in all the circumstances to treat the claimant as liable to make the payments; or
+(b)
+all of the following conditions are met—
+(i)
+the claimant in practice shares the responsibility for the owner-occupier payments with other members of the household, none of whom are close relatives of, in the case of a single claimant, the claimant or the claimant's partner (if any), or, in the case of joint claimants, either member of the couple,
+(ii)
+one or more of those members is liable to meet those payments, and
+(iii)
+it is reasonable in all the circumstances to treat that member as sharing responsibility.
+(3)
+Where any one or more, but not all, members of the claimant's family are affected by a trade dispute, the owner-occupier payments shall be treated as wholly the responsibility of those members of the family not so affected.
+(4)
+For the purposes of sub-paragraph (3), “trade dispute” has the meaning given in Article 127 of the Trade Union and Labour Relations (Northern Ireland) Order 1995 .
+Treated as not liable to make payments
+(3)
+A claimant is to be treated as not liable to make owner-occupier payments where the liability to make the payments is owed to a person who is a member of the claimant's household.
+PART 2
+UC claimants
+Application of Part 2
+(4)
+This Part applies to UC claimants.
+Liable or treated as liable to make payments
+(5)
+(1)
+A claimant is liable to make owner-occupier payments where in the case of a single claimant, the claimant or the claimant's partner (if any), or, in the case of joint claimants, either member of the couple, has a liability to make the payments.
+(2)
+A claimant is to be treated as liable to make owner-occupier payments where—
+(a)
+the person who is liable to make the payments is a child or qualifying young person for whom the claimant is responsible;
+(b)
+all of the following conditions are met—
+(i)
+the person who is liable to make the payments is not doing so,
+(ii)
+the claimant has to make the payments in order to continue occupation of the relevant accommodation,
+(iii)
+the claimant's circumstances are such that it would be unreasonable to expect them to make other arrangements, and
+(iv)
+it is otherwise reasonable in all the circumstances to treat the claimant as liable to make the payments; or
+(c)
+the claimant—
+(i)
+has a liability to make the payments which is waived by the person (“P”) to whom the liability is owed, and
+(ii)
+the waiver of that liability is by way of reasonable compensation for reasonable repair or re-decoration works carried out by the claimant to the relevant accommodation which P would otherwise have carried out or been required to carry out.
+(3)
+Sub-paragraph (1) does not apply to a person in a polygamous marriage who is a single claimant by virtue of regulation 3(3) of the UC Regulations .
+Treated as not liable to make payments
+(6)
+A claimant is to be treated as not liable to make owner-occupier payments—
+(a)
+where the liability to make the payments is owed to a person who is a member of the claimant's household;
+(b)
+in respect of any amount which represents an increase in the sum that would otherwise be payable and is the result of—
+(i)
+outstanding arrears of any payment or charge in respect of the relevant accommodation,
+(ii)
+outstanding arrears of any payment or charge in respect of other accommodation previously occupied by the claimant, or
+(iii)
+any other unpaid liability to make a payment or charge; or
+(c)
+where the Department is satisfied that the liability to make the owner-occupier payments was contrived in order to secure the offer of loan payments or increase the amount of each loan payment.
+SCHEDULE 3
+Circumstances in which a claimant is, or is to be, treated as occupying accommodation
+Regulation 3(2)(c)
+PART 1
+General
+Interpretation
+(1)
+(1)
+In this Schedule—
+“Abbeyfield Home” means an establishment run by the Abbeyfield Society including all bodies corporate or incorporate which are affiliated to that Society;
+“full-time student” has the meaning—
+in the case of income support in regulation 61(1) of the IS Regulations (interpretation);
+in the case of jobseeker's allowance, in regulation 1(2) of the JSA Regulations (citation, commencement and interpretation);
+in the case of employment and support allowance, in regulation 131(1) of the ESA Regulations (interpretation);
+in the case of state pension credit, in regulation 1(2) of the SPC Regulations (citation commencement and interpretation);
+“independent hospital” has the meaning assigned to it by Article 2(2) of the Health and Personal Social Services (Quality, Improvement and Regulation) (Northern Ireland) Order 2003 ;
+“medically approved” means certified by a medical practitioner;
+“nursing home” has the meaning it has for the purposes of the Health and Personal Social Services (Quality, Improvement and Regulation) (Northern Ireland) Order 2003 by virtue of Article 11 of that Order;
+“patient” means a person who is undergoing medical or other treatment as an inpatient in a hospital or similar institution;
+“period of study” has the meaning—
+in the case of income support and state pension credit, in regulation 2(1) of the IS Regulations ;
+in the case of jobseekers allowance, in regulation 1(2) of the JSA Regulations ;
+in the case of employment and support allowance, in regulation 2(1) of the ESA Regulations (interpretation);
+“residential accommodation” means accommodation which is a residential care home, a nursing home, an Abbeyfield Home or independent hospital;
+“residential care home” has the meaning it has for the purposes of the Health and Personal Social Services (Quality, Improvement and Regulation) (Northern Ireland) Order 2003 by virtue of Article 10 of that Order;
+“training course” means a course of training or instruction provided wholly or partly by or on behalf of, or in pursuance of arrangements made with, or approved by or, on behalf of, a government department.
+(2)
+In this Schedule, a reference to a claimant being liable to make owner-occupier payments is to be read as a reference to a person being treated as liable to make owner-occupier payments under Schedule 2 (circumstances in which a claimant is, or is to be treated as, liable to make owner-occupier payments).
+PART 2
+Legacy benefit claimants and SPC claimants
+Application of Part 2
+(2)
+This Part applies to legacy benefit claimants and SPC claimants.
+Occupying accommodation: general rule
+(3)
+(1)
+Subject to the following paragraphs of this Part, the accommodation which the claimant occupies as the claimant's home or, if the claimant is a member of a family, the claimant and the claimant's family occupy as their home, is the accommodation which is normally occupied as the home.
+(2)
+In determining whether accommodation is the accommodation normally occupied as the home for the purposes of sub-paragraph (1), regard shall be had to any other dwelling occupied by the claimant or, if the claimant is a member of a family, by the claimant and the claimant's family whether or not that other dwelling is in Northern Ireland.
+Full-time study
+(4)
+(1)
+Subject to sub-paragraph (2), where a claimant is a full-time student or on a training course and is liable to make owner-occupier payments in respect of either (but not both)—
+(a)
+the accommodation which the claimant occupies for the purpose of attending the course of study or training course; or
+(b)
+the accommodation which the claimant occupies when not attending the course of study or training course,
+the claimant shall be treated as occupying as the claimant's home the accommodation in respect of which the claimant is liable to make the owner-occupier payments.
+(2)
+A claimant who is a full-time student shall not be treated as occupying accommodation as the claimant's home for any week of absence from it outside the period of study, other than an absence occasioned by the need to enter hospital for treatment.
+Living in other accommodation during essential repairs
+(5)
+Where the claimant—
+(a)
+has been required to move into temporary accommodation by reason of essential repairs being carried out to the accommodation which the claimant occupies as claimant's home (“the home accommodation”); and
+(b)
+is liable to make owner-occupier payments in respect of either (but not both) the home accommodation or the temporary accommodation,
+the claimant shall be treated as occupying as the claimant's home the accommodation in respect of which the claimant is liable to make those payments.
+Living in other accommodation due to fear of violence, where a claimant's partner is a full-time student or where moving into new accommodation
+(6)
+Where a claimant is liable to make owner-occupier payments in respect of 2 dwellings, the claimant shall be treated as occupying both dwellings as the claimant's home—
+(a)
+where—
+(i)
+the claimant has left and remains absent from the accommodation which the claimant occupies as the claimant's home (“the home accommodation”) through fear of violence in the home or of violence by a close relative or former partner, and
+(ii)
+it is reasonable that owner-occupier payments should be met in respect of both the claimant's home accommodation and the claimant's present accommodation which the claimant occupies as the home;
+(b)
+in the case of a couple or a member of a polygamous marriage, where—
+(i)
+one partner is a full-time student or is on a training course and it is unavoidable that the members of the couple or polygamous marriage should occupy 2 separate dwellings, and
+(ii)
+it is reasonable that owner-occupier payments should be met in respect of both dwellings; or
+(c)
+where—
+(i)
+the claimant has moved into new accommodation occupied as the claimant's home, except where paragraph 5 applies, for a period not exceeding 4 benefit weeks from the first day of the benefit week in which the move occurs, and
+(ii)
+the claimant's liability to make owner-occupier payments in respect of both the new accommodation and the accommodation from which the move was made is unavoidable.
+Moving in delayed for certain reasons
+(7)
+(1)
+Where—
+(a)
+a claimant was delayed in moving into accommodation (“the new accommodation”) and was liable to make owner-occupier payments in respect of that accommodation before moving in; and
+(b)
+the delay was reasonable and one of the conditions in sub-paragraphs (2) to (4) applies,
+the claimant shall be treated as occupying the new accommodation as the claimant's home for the period of delay, not exceeding 4 weeks immediately prior to the date on which the claimant moved into the new accommodation.
+(2)
+The first condition is that the delay occurred in order to adapt the accommodation to meet the needs of the claimant or a member of the claimant's family who is a disabled person.
+(3)
+The second condition is that—
+(a)
+the move was delayed pending local welfare provision to meet a need arising out of the move or in connection with setting up the claimant's home in the new accommodation; and
+(b)
+in the case of a legacy benefit claimant only—
+(i)
+a member of the claimant's family is aged 5 or under,
+(ii)
+the claimant's applicable amount includes a pensioner premium or disability premium under Schedule 2 to the IS Regulations, Schedule 1 to the JSA Regulations or Schedule 4 to the ESA Regulations, or
+(iii)
+a child tax credit is paid for a member of the claimant's family who is disabled or severely disabled for the purposes of section 9(6) of the Tax Credits Act 2002 ;
+(4)
+The third condition is that the claimant became liable to make owner-occupier payments in respect of the accommodation while the claimant was a patient or was in a residential home.
+Temporary absence to try new accommodation of up to 13 weeks
+(8)
+(1)
+This sub-paragraph applies to a claimant who enters residential accommodation—
+(a)
+for the purpose of ascertaining whether the accommodation suits the claimant's needs; and
+(b)
+with the intention of returning to the accommodation which the claimant occupies as the claimant's home (“the home accommodation”) in the event that the residential accommodation proves not to suit the claimant's needs,
+and while in the residential accommodation, the home accommodation is not let or sub-let to another person.
+(2)
+A claimant to whom sub-paragraph (1) applies shall be treated as occupying the home accommodation during the period of absence, not exceeding 13 weeks in which the claimant is resident in the residential accommodation, but only where the total absence from the home accommodation does not exceed 52 consecutive weeks.
+Temporary absence of up to 13 weeks
+(9)
+A claimant, except where paragraph 10 applies, shall be treated as occupying accommodation as the claimant's home throughout any period of absence not exceeding 13 weeks, where—
+(a)
+the claimant intends to return to occupy the accommodation as the claimant's home;
+(b)
+the part of the accommodation occupied by the claimant has not been let or sub-let to another person; and
+(c)
+the period of absence is unlikely to exceed 13 weeks.
+Absences for certain reasons up to 52 weeks
+(10)
+(1)
+Where sub-paragraph (2) applies, a claimant is to be treated as occupying accommodation as the claimant's home (“the home accommodation”) during any period of absence from it not exceeding 52 weeks beginning with the first day of that absence.
+(2)
+This paragraph applies where a claimant's absence from the home accommodation is temporary and—
+(a)
+the claimant intends to return to occupy the home accommodation;
+(b)
+the home accommodation has not been let or sub-let;
+(c)
+the claimant is—
+(i)
+detained in custody on remand pending trial or, as a condition of bail, required to reside in a dwelling, other than the home accommodation,
+(ii)
+detained pending sentence upon conviction,
+(iii)
+resident in a hospital or similar institution as a patient,
+(iv)
+undergoing or, the claimant's partner or child, or in the case of a SPC claimant, a person who has not attained the age of 20, is undergoing medical treatment, or medically approved convalescence, in accommodation other than residential accommodation,
+(v)
+undertaking a training course,
+(vi)
+undertaking medically approved care of another person,
+(vii)
+undertaking the care of a child or, in the case of an SPC claimant, a person under the age of 20 whose parent or guardian is temporarily absent from the dwelling occupied by that parent or guardian for the purpose of receiving medically approved care or medical treatment,
+(viii)
+a person who is receiving medically approved care provided in accommodation other than a residential home,
+(ix)
+a full-time student to whom paragraph 4(1) or 6(b) does not apply,
+(x)
+a person, other than a person to whom paragraph 8(1) applies, who is receiving care provided in residential accommodation, or
+(xi)
+a person to whom paragraph 6(a) does not apply and who has left the home accommodation through fear of violence in that accommodation, or by a person who was formerly his or her partner or is a close relative; and
+(d)
+the period of the claimant's absence is unlikely to exceed 52 weeks or, in exceptional circumstances, is unlikely substantially to exceed that period.
+PART 3
+UC claimants
+Application of Part 3
+(11)
+This Part applies to UC claimants.
+Occupying accommodation: general rule
+(12)
+(1)
+Subject to the following paragraphs of this Part, the accommodation which the claimant occupies as the claimant's home is the accommodation which the claimant normally occupies as the home.
+(2)
+Where the claimant occupies more than one dwelling, in determining whether accommodation is the accommodation normally occupied as the home for the purposes of sub-paragraph (1), regard is to be had to all the circumstances including (among other things) any persons with whom the claimant occupies each dwelling.
+Living in other accommodation due to essential repairs
+(13)
+(1)
+Where a claimant—
+(a)
+is required to move into accommodation (“the other accommodation”) on account of essential repairs being carried out to the accommodation the claimant occupies as the claimant's home (“the home accommodation”);
+(b)
+intends to return to the home accommodation; and
+(c)
+is liable to make owner-occupier payments in respect of either the other accommodation or the home accommodation (but not both),
+the claimant is to be treated as occupying as the claimant's home the accommodation in respect of which the owner-occupier payments are made.
+Moving homes: adaptations to new homes for disabled person
+(14)
+(1)
+Sub-paragraph (2) applies where—
+(a)
+a claimant has moved into accommodation (“the new accommodation”) and, immediately before the move, was liable to make owner-occupier payments in respect of the new accommodation; and
+(b)
+there was a delay in moving in to adapt the new accommodation in order to meet the needs of a disabled person.
+(2)
+The claimant is to be treated as occupying both the new accommodation and the accommodation from which the move was made (“the old accommodation”) if—
+(a)
+immediately before the move, the claimant was receiving loan payments or, in the case of an existing claimant, a qualifying benefit which includes an amount for owner-occupier payments, in respect of the old accommodation; and
+(b)
+the delay in moving into the new accommodation was reasonable.
+(3)
+A person is disabled under this Part if the person is—
+(a)
+a claimant or any child or qualifying young person for whom the claimant is responsible; and
+(b)
+in receipt of—
+(i)
+the care component of disability living allowance at the middle or highest rate,
+(ii)
+attendance allowance, or
+(iii)
+the daily living component of personal independence payment.
+(4)
+No claimant may be treated as occupying both the old accommodation and the new accommodation under this paragraph for more than one month.
+Living in other accommodation due to fear of violence
+(15)
+(1)
+Sub-paragraphs (2) and (3) apply applies where—
+(a)
+a claimant is occupying accommodation (“the other accommodation”) other than the accommodation which the claimant occupies as the claimant's home (“the home accommodation”);
+(b)
+it is unreasonable to expect the claimant to return to the home accommodation on account of the claimant's reasonable fear of violence in the home, or by a former partner, against the claimant or any child or qualifying young person for whom the claimant is responsible; and
+(c)
+the claimant intends to return to the home accommodation.
+(2)
+The claimant is to be treated as occupying both the home accommodation and the other accommodation as the claimant's home if—
+(a)
+the claimant is liable to make payments in respect of both the other accommodation and the home accommodation; and
+(b)
+it is reasonable to make loan payments in respect of both the home accommodation and the other accommodation.
+(3)
+Where the claimant is liable to make owner-occupier payments in respect of one accommodation only, the claimant is to be treated as occupying that accommodation as the claimant's home but only if it is reasonable to make loan payments in respect of that accommodation.
+(4)
+No claimant may be treated as occupying both the home accommodation and the other accommodation under this paragraph for more than 12 months.
+Moving in delayed by adaptations to accommodation to meet needs of disabled person
+(16)
+(1)
+The claimant is to be treated as having occupied accommodation before the claimant moved into it where—
+(a)
+the claimant has since moved in and, immediately before the move, the claimant is liable to make payments in respect of that accommodation;
+(b)
+there was delay in moving in that was necessary to enable the accommodation to be adapted to meet the needs of a disabled person; and
+(c)
+it was reasonable to delay moving in.
+(2)
+No claimant may be treated as occupying accommodation under this paragraph for more than one month.
+Moving into accommodation following a stay in hospital or a residential care home, nursing home or independent hospital
+(17)
+(1)
+The claimant is to be treated as having occupied accommodation before he or she moved into it where—
+(a)
+the claimant has since moved in and, immediately before the move, the claimant was liable to make payments in respect of that accommodation; and
+(b)
+the liability to make the payments arose while the claimant was a patient or accommodated in a residential care home, nursing home or independent hospital (or, in the case of joint claimants, where both individuals were patients or were accommodated in a residential care home, nursing home or independent hospital).
+(2)
+No claimant may be treated as occupying the accommodation under this paragraph for more than one month.
+Temporary absence exceeding 6 months
+(18)
+(1)
+Subject to sub-paragraph (2), a claimant is to be treated as no longer occupying accommodation from which the claimant is temporarily absent where the absence exceeds, or is expected to exceed, 6 months.
+(2)
+Where a claimant who falls within paragraph 15 is temporarily absent from the relevant accommodation the claimant is to be treated as no longer occupying that accommodation where the absence exceeds, or is expected to exceed, 12 months.
+SCHEDULE 4
+Direct payments to qualifying lenders
+Regulation 17
+Direct payments
+(1)
+Each loan payment made to a qualifying lender directly under regulation 17(1) (direct payments to qualifying lenders) shall be the amount calculated under paragraph 2 ... of this Schedule.
+Determining the amount to be paid to a qualifying lender: one or more qualifying loans
+2)
+1)
+Where one qualifying loan or alternative finance arrangement has been provided to a claimant by a qualifying lender, the amount that is to be paid direct to that lender is the amount of each loan payment.
+2)
+Where more than one qualifying loan or alternative finance arrangement has been provided to a claimant by a qualifying lender, the amount that is to be paid direct to that lender is the amount of each loan payment in respect of each of those loans or alternative finance arrangements added together.
+Determining the amount to be paid to a qualifying lender: more than one qualifying loan
+3)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Qualifying lenders to apply direct payments to discharge of claimant's liability
+(4)
+Where a direct payment is made under regulation 17(1) (direct payments to qualifying lenders) to a qualifying lender, the lender must apply the amount of the payment determined under either paragraph 2 or 3 of this Schedule towards discharging the claimant's liability to make owner-occupier payments in respect of which the direct payment was made.
+Application by qualifying lenders of any amount which exceeds liability
+(5)
+(1)
+Where—
+(a)
+a direct payment is made to a qualifying lender under regulation 17(1) (direct payments to qualifying lenders); and
+(b)
+the amount paid exceeds the claimant's liability to make owner-occupier payments to the qualifying lender,
+the qualifying lender must apply the amount of excess in accordance with sub-paragraph (2).
+(2)
+Subject to sub-paragraph (3), the qualifying lender must apply the amount of excess as follows—
+(a)
+first, towards discharging the amount of any liability of the claimant for arrears of owner-occupier payments in respect of the qualifying loan or alternative finance arrangement in question;
+(b)
+if any amount of the excess is then remaining, towards discharging any liability of the claimant to repay—
+(i)
+the principal sum in respect of the qualifying loan or alternative finance arrangement, or
+(ii)
+any other sum payable by the claimant to that lender in respect of that qualifying loan or alternative finance arrangement.
+(3)
+Where owner-occupier payments on 2 or more qualifying loans or alternative finance arrangements are payable to the same qualifying lender, the lender must apply the amount of the excess as follows—
+a)
+first, towards discharging the amount of any liability of the claimant for arrears of owner-occupier payments in respect of the qualifying loan or alternative finance arrangement in respect of which the excess amount was paid;
+b)
+if any amount of the excess is then remaining, towards discharging any liability of the claimant to repay—
+i)
+in respect of the loan or alternative finance arrangement referred to in sub-paragraph (3)(a), the principal sum or any other sum payable by the claimant to that lender, or
+ii)
+in respect of any other loan or alternative finance arrangement, any sum payable by the claimant to that lender where the liability to pay that sum is not already discharged.
+Fees payable by qualifying lenders
+6)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Election not to be regarded as a qualifying lender
+(7)
+(1)
+A body or person who would otherwise be within the definition of “qualifying lender” in the Order—
+(a)
+may elect not to be regarded as such for the purposes of these Regulations by giving notice to the Department in writing; and
+(b)
+may revoke any such notice by giving a further notice in writing.
+(2)
+In respect of any financial year, a notice under sub-paragraph (1) which is given not later than 1st February before the start of the financial year, takes effect on 1st April following the giving of the notice.
+(3)
+Where a body or person becomes a qualifying lender in the course of a financial year—
+(a)
+any notice of an election by the body or person under sub-paragraph (1)(a) must be given within 6 weeks (“the initial period”) beginning with the date on which the body or person becomes a qualifying lender; and
+(b)
+no direct payments may be made under regulation 17(1) (direct payments to qualifying lenders) to the body or person before the expiry of the initial period.
+(4)
+Sub-paragraph (3)(b) does not apply in any case where—
+(a)
+the person or body gives the Department notice in writing that that provision should not apply; and
+(b)
+the notice is given before the start of the initial period or before that period expires.
+(5)
+In relation to a notice under sub-paragraph (1)—
+(a)
+where the notice is given by an electronic communication, it must be given in accordance with Schedule 1 of the Universal Credit, Personal Independence Payment, Jobseeker's Allowance and Employment and Support Allowance (Claims and Payments) Regulations (Northern Ireland) 2016 ;
+(b)
+where the notice is sent by post, it is to be treated as having been given on the day the notice was received.
+Provision of information
+(8)
+(1)
+A qualifying lender must, in respect of the claimant, provide the Department with information as to—
+(a)
+the owner-occupier payments payable by the claimant to the lender;
+(b)
+the amount of the qualifying loan or alternative finance arrangement in respect of which owner-occupier payments are payable;
+(c)
+the purpose for which the qualifying loan or alternative finance arrangement was made;
+(d)
+the amount outstanding on the qualifying loan or alternative finance arrangement;
+(e)
+the amount of arrears of owner-occupier payments due in respect of the qualifying loan or alternative finance payment;
+(f)
+any change in the owner-occupier payments payable by the claimant to the lender; and
+(g)
+the redemption of the qualifying loan or alternative finance arrangement,
+in the circumstances specified in sub-paragraphs (2), (3) and (6).
+(2)
+The information referred to in sub-paragraph (1)(a) to (e) must be provided at the request of the Department where the claimant has made a claim for a qualifying benefit, provided that the Department may only make one request under this sub-paragraph.
+(3)
+The information referred to in sub-paragraph (1)(d) and (f) must be provided where the Department makes a request for that information on or after the first day in respect of which loan payments are paid, or to be paid, to the qualifying lender on behalf of the claimant (“the first day”), provided that the Department may only make a request under this sub-paragraph once in each period of 12 months referred to in sub-paragraph (4).
+(4)
+The period of 12 months is the period of 12 months beginning with the first day and each subsequent period of 12 months commencing on the anniversary of that day.
+(5)
+A request may be made under sub-paragraph (3) for the information referred to in sub-paragraph (1)(d) even though that information has been requested in the same 12 month period (as referred to in sub-paragraph (4)) under sub-paragraph (2).
+(6)
+The information referred to in sub-paragraph (1)(g) must be provided to the Department as soon as reasonably practicable once the qualifying lender has received notice that the qualifying loan or alternative finance arrangement is to be redeemed.
+Recovery of sum wrongly paid
+(9)
+(1)
+In the following circumstances, a qualifying lender must at the request of the Department repay any amount paid to the lender under regulation 17(1) (direct payments to qualifying lenders) which ought not to have been paid.
+(2)
+The circumstances are that, in respect of a claimant—
+(a)
+the loan payments are terminated under regulation 9(2) (duration of loan payment);
+(b)
+the qualifying loan or alternative finance arrangement in respect of which owner-occupier payments are made has been redeemed; or
+(c)
+both of the conditions in sub-paragraphs (3) and (4) are met.
+(3)
+The first condition is that the amount of each loan payment determined under regulation 10 (calculation of each loan payment) is reduced as a result of—
+(a)
+the standard rate determined under regulation 13 (standard rate to be applied under regulations 11 and 12) having been reduced; or
+(b)
+the amount outstanding on the qualifying loan or alternative finance arrangement having been reduced.
+(4)
+The second condition is that no corresponding reduction was made to the amount calculated in respect of the qualifying lender under paragraph 2 or 3 of this Schedule.
+(5)
+A qualifying lender is not required to make a repayment in the circumstances described in sub-paragraph (2)(a) unless the Department's request is made before the end of the period of 2 months starting with the date on which the loan payments are terminated.
+SCHEDULE 5
+Consequential amendments
+Regulation 18
+PART1
+General
+(1)
+The IS Regulations are amended as follows—
+(a)
+in regulation 6(5)(c) —
+(i)
+in head (i) for “under paragraphs 15 to 17” substitute “
+under paragraph 17
+”,
+(ii)
+in head (ii) for “under paragraphs 14 to 16” substitute “
+under paragraph 16
+”,
+(iii)
+in head (iii) for “under paragraphs 16 to 18” substitute “
+under paragraph 18
+”;
+(b)
+in regulation 17(1) in sub-paragraph (e) for “mortgage interest payments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(c)
+in regulation 18(1) in sub-paragraph (f) for “mortgage interest payments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(d)
+in Schedule 3—
+(i)
+in paragraph 1(1)(b) for “under paragraphs 15 to 17” substitute “
+under paragraph 17
+”,
+(ii)
+in paragraph 1(2) the definition of “standard rate” is omitted,
+(iii)
+in paragraph 1A(1)(a) —
+(aa)
+for “under paragraphs 14 to 16 of Schedule 2” substitute “
+under paragraph 16 of Schedule 2
+”; and
+(bb)
+for “paragraphs 16 to 18 of Schedule 6” substitute “
+paragraph 18 of Schedule 6
+”,
+(iv)
+in paragraph 1A(1A)(a) for “under paragraphs 11 to 13 of Schedule 2” substitute “
+under paragraph 13 of Schedule 2
+”,
+(v)
+in paragraph 4 omit sub-paragraphs (2) to (12),
+(vi)
+in paragraph 8 omit sub-paragraphs (1)(a)(i), (1A) and (1B),
+(vii)
+in paragraph 9 omit sub-paragraph (2)(a)(i),
+(viii)
+omit paragraphs 10 to 13 ,
+(ix)
+in paragraph 14 —
+(aa)
+omit sub-paragraph (3AA);
+(bb)
+in sub-paragraph (6)(b) for “any loan or payment which qualifies under paragraphs 15 to 17” substitute “
+any payment which qualifies under paragraph 17
+”,
+(x)
+omit paragraphs 15 and 16 ,
+(xi)
+in paragraph 17 —
+(aa)
+for the heading substitute “
+Housing costs
+”;
+(bb)
+in sub-paragraph (2)(c) omit “, and for this purpose the expression “repairs and improvements” has the same meaning it has in paragraph 16(2)”;
+(cc)
+after sub-paragraph (4) add—
+(5)
+For the purposes of sub-paragraph (2)(c), “repairs and improvements” means any of the following measures undertaken with a view to maintaining the fitness of the dwelling for human habitation or, where the dwelling forms part of a building, any part of a building containing that dwelling—
+(a)
+provision of a fixed bath, shower, wash basin, sink or lavatory, and necessary associated plumbing, including the provision of hot water not connected to a central heating system;
+(b)
+repairs to existing heating system;
+(c)
+damp proof measures;
+(d)
+provision of ventilation and natural lighting;
+(e)
+provision of drainage facilities;
+(f)
+provision of facilities for preparing and cooking food;
+(g)
+provision of insulation of the dwelling occupied as the home;
+(h)
+provision of electric lighting and sockets;
+(i)
+provision of storage facilities for fuel or refuse;
+(j)
+repairs of unsafe structural defects;
+(k)
+adapting a dwelling for the special needs of a disabled person; or
+(l)
+provision of separate sleeping accommodation for persons of different sexes aged 10 or over but under the age of 20 who live with the claimant and for whom the claimant or the claimant's partner is responsible.
+, and
+(xii)
+in paragraph 18 , after sub-paragraph (2) insert—
+(2A)
+Where a non-dependant deduction is being made under the Loans for Mortgage Interest Regulations (Northern Ireland) 2017, the amount of the deduction under sub-paragraph (1) or (2) is to be reduced by an amount equal to that non-dependant deduction.
+.
+e)
+in Schedule 9—
+i)
+for paragraph 29 substitute—
+29)
+Any payment received under an insurance policy taken out to insure against the risk of being unable to maintain repayments on a loan which qualifies under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations (Northern Ireland) 2017 (legacy benefit claimants and SPC claimants) and used to meet such repayments.
+, and
+ii)
+in paragraph 30(1)—
+aa)
+in head (a) for “under Schedule 3 (housing costs” substitute “under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations”,
+bb)
+for head (b) substitute—
+b)
+any charge which qualifies in accordance with paragraph 17 of Schedule 3 (housing costs) to these Regulations or any interest payment on a loan which qualifies under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations, to the extent that the charge or payment is not met under these Regulations or by loan payments (as the case may be);
+;
+cc)
+in head (c) for “under paragraph 15 or 16 of Schedule 3” substitute “under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations”;
+dd)
+after sub-paragraph (2) add—
+3)
+In this paragraph—
+“Loans for Mortgage Interest Regulations” means the Loans for Mortgage Interest Regulations (Northern Ireland) 2017;
+“loan payments” has the meaning given in the Loans for Mortgage Interest Regulations.
+.
+(2)
+The JSA Regulations are amended as follows—
+(a)
+in regulation 83 in paragraph (f) for “mortgage interest payments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(b)
+in regulation 84(1) in paragraph (g) for “mortgage interest payments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(c)
+in regulation 86A in paragraph (d) for “mortgage interest payments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(d)
+in regulation 86B in paragraph (e) for “mortgage interest payments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(e)
+in regulation 87 omit paragraphs (4) and (5);
+(f)
+in Schedule 2—
+(i)
+in paragraph 1(1)(b) for “under paragraphs 14 to 16” substitute “
+under paragraph 16
+”,
+(ii)
+in paragraph 1(2) omit the definition of “standard rate”,
+(iii)
+in paragraph 1A(1)(a) —
+(aa)
+for “under paragraphs 15 to 17 of Schedule 3” substitute “
+under paragraph 17 of Schedule 3
+”; and
+(bb)
+for “paragraphs 16 to 18 of Schedule 6” substitute “
+under paragraph 18 of Schedule 6
+”,
+(iv)
+in paragraph 1A(1ZA)(a) for “under paragraphs 11 to 13 of Schedule 2” substitute “
+under paragraph 13 of Schedule 2
+”,
+(v)
+in paragraph 1A(1A)(a) —
+(aa)
+for “under paragraph 15 or 16 of Schedule 3” substitute “
+under paragraph 17 of Schedule 3
+”; and
+(bb)
+for “paragraph 16 or 17 of Schedule 6” substitute “
+under paragraph 18 of Schedule 6
+”,
+(vi)
+in paragraph 1A(1B)(a) , for “under paragraphs 11 to 13 of Schedule 2” substitute “
+under paragraph 13 of Schedule 2
+”,
+(vii)
+in paragraph 4 omit sub-paragraphs (2) to (12),
+(viii)
+in paragraph 7 omit sub-paragraphs (1)(a)(i), (2), (2A) and (2B),
+(ix)
+in paragraph 8 omit sub-paragraph (2)(a)(i),
+(x)
+omit paragraphs 9 to 12 ,
+(xi)
+in paragraph 13 —
+(aa)
+omit sub-paragraph (4A);
+(bb)
+in sub-paragraph (9)(b) for “any loan or payment which qualifies under paragraphs 14 to 16” substitute “
+any payment which qualifies under paragraph 16
+”,
+(xii)
+omit paragraphs 14 and 15 ,
+(xiii)
+in paragraph 16 —
+(aa)
+for the heading substitute “
+Housing costs
+”;
+(bb)
+in sub-paragraph (2)(c) omit “, and for this purpose the expression “repairs and improvements” has the same meaning it has in paragraph 15(2)”;
+(cc)
+after sub-paragraph (4) add—
+(5)
+For the purposes of sub-paragraph (2)(c), “repairs and improvements” means any of the following measures undertaken with a view to maintaining the fitness of the dwelling for human habitation or, where the dwelling forms part of a building, any part of a building containing that dwelling—
+(a)
+provision of a fixed bath, shower, wash basin, sink or lavatory, and necessary associated plumbing, including the provision of hot water not connected to a central heating system;
+(b)
+repairs to existing heating system;
+(c)
+damp proof measures;
+(d)
+provision of ventilation and natural lighting;
+(e)
+provision of drainage facilities;
+(f)
+provision of facilities for preparing and cooking food;
+(g)
+provision of insulation of the dwelling occupied as the home;
+(h)
+provision of electric lighting and sockets;
+(i)
+provision of storage facilities for fuel or refuse;
+(j)
+repairs of unsafe structural defects;
+(k)
+adapting a dwelling for the special needs of a disabled person; or
+(l)
+provision of separate sleeping accommodation for persons of different sexes aged 10 or over but under the age of 20 who live with the claimant and for whom the claimant or the claimant's partner is responsible.
+,
+(xiv)
+in paragraph 17 after sub-paragraph (2) insert—
+(2A)
+Where a non-dependant deduction is being made under the Loans for Mortgage Interest Regulations (Northern Ireland) 2017, the amount of the deduction under sub-paragraph (1) or (2) is to be reduced by an amount equal to that non-dependant deduction.
+; and
+(xv)
+in paragraph 18 omit sub-paragraph (2).
+g)
+in Schedule 6—
+i)
+for paragraph 30 substitute—
+30)
+Any payment received under an insurance policy taken out to insure against the risk of being unable to maintain repayments on a loan which qualifies under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations (Northern Ireland) 2017 (legacy benefit claimants and SPC claimants) and used to meet such repayments.
+, and
+ii)
+in paragraph 31(1)—
+aa)
+in head (a) for “under Schedule 2 (housing costs)” substitute “under Schedule 1 to the Loans for Mortgage Interest Regulations”;
+bb)
+for head (b) substitute—
+b)
+any charge which qualifies in accordance with paragraph 16 of Schedule 2 (housing costs) to these Regulations or any interest payment on a loan which qualifies under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations, to the extent that the charge or payment is not met under these Regulations or by loan payments (as the case may be);
+;
+cc)
+in head (c) for “under paragraph 14 or 15 of Schedule 2” substitute “under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations”;
+dd)
+after sub-paragraph (2) add—
+3)
+In this paragraph—
+“Loans for mortgage Interest Regulations” means the Loans for Mortgage Interest Regulations (Northern Ireland) 2017;
+“loan payments” has the meaning given in the Loans for Mortgage Interest Regulations.
+.
+(3)
+Schedule 2 of the SPC Regulations is amended as follows—
+(a)
+in paragraph 1 —
+(i)
+in sub-paragraph (1)(b) for “under paragraphs 11 to 13” substitute “
+under paragraph 13
+”,
+(ii)
+in sub-paragraph (2) omit the definition of “standard rate”;
+(b)
+in paragraph 5 omit sub-paragraphs (2) to (13);
+(c)
+omit paragraphs 7 to 12 ;
+(d)
+in paragraph 13 —
+(i)
+for the heading substitute “
+Housing costs
+”,
+(ii)
+in sub-paragraph (2)(c) omit “, and for this purpose the expression “repairs and improvements” has the same meaning it has in paragraph 12(2)”,
+(iii)
+after sub-paragraph (4) add—
+(5)
+For the purposes of sub-paragraph (2)(c), “repairs and improvements” means any of the following measures undertaken with a view to maintaining the fitness of the dwelling for human habitation or, where the dwelling forms part of a building, any part of a building containing that dwelling—
+(a)
+provision of a fixed bath, shower, wash basin, sink or lavatory, and necessary associated plumbing, including the provision of hot water not connected to a central heating system;
+(b)
+repairs to existing heating system;
+(c)
+damp proof measures;
+(d)
+provision of ventilation and natural lighting;
+(e)
+provision of drainage facilities;
+(f)
+provision of facilities for preparing and cooking food;
+(g)
+provision of insulation of the dwelling occupied as the home;
+(h)
+provision of electric lighting and sockets;
+(i)
+provision of storage facilities for fuel or refuse;
+(j)
+repairs of unsafe structural defects;
+(k)
+adapting a dwelling for the special needs of a disabled person; or
+(l)
+provision of separate sleeping accommodation for persons of different sexes aged 10 or over but under the age of 20 who live with the claimant and for whom the claimant or the claimant's partner is responsible.
+; and
+(e)
+in paragraph 14 after sub-paragraph (2) insert—
+(2A)
+Where a non-dependant deduction is being made under the Loans for Mortgage Interest Regulations (Northern Ireland) 2017, the amount of the deduction under sub-paragraph (1) or (2) is to be reduced by an amount equal to that non-dependant deduction.
+.
+(4)
+The ESA Regulations are amended as follows—
+(a)
+in regulation 67(1) in sub-paragraph (c) for “mortgage interest repayments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(b)
+in regulation 68(1) in sub-paragraph (d) for “mortgage interest payments or such other housing costs as are prescribed” substitute “
+housing costs as prescribed
+”;
+(c)
+in Schedule 6—
+(i)
+in paragraph 1(1)(b) for “under paragraph 16 to 18” substitute “
+under paragraph 18
+”,
+(ii)
+in paragraph 1(2) omit the definition of “standard rate”,
+(iii)
+in paragraph 3 —
+(aa)
+in sub-paragraph (1)(a) for “under paragraphs 14 to 16 of Schedule 2” substitute “
+under paragraph 16 of Schedule 2
+” and for “paragraphs 15 to 17 of Schedule 3” substitute “
+paragraph 17 of Schedule 3
+”;
+(bb)
+in paragraph (2)(a) for “under paragraphs 11 to 13 of Schedule 2” substitute “
+under paragraph 13 of Schedule 2
+”,
+(iv)
+in paragraph 6 omit sub-paragraphs (2) to (14),
+(v)
+in paragraph 9 omit sub-paragraphs (1)(a)(i) and (2),
+(vi)
+in paragraph 10 omit sub-paragraph (2)(a)(i),
+(vii)
+omit paragraphs 11 to 14
+(viii)
+in paragraph 15 —
+(aa)
+omit sub-paragraph (6);
+(bb)
+in sub-paragraph (12)(b) for “any loan or payment which qualifies under paragraphs 16 to 18” substitute “
+any payment which qualifies under paragraph 18
+”,
+(ix)
+omit paragraphs 16 and 17,
+(x)
+in paragraph 18—
+(aa)
+for the heading substitute “
+Housing costs
+”;
+(bb)
+in sub-paragraph (2)(c) omit “, and for this purpose “repairs and improvements” has the meaning given by paragraph 17(2)”;
+(cc)
+after sub-paragraph (4) add—
+(5)
+For the purposes of sub-paragraph (2)(c), “repairs and improvements” means any of the following measures undertaken with a view to maintaining the fitness of the dwelling for human habitation or, where the dwelling forms part of a building, any part of a building containing that dwelling—
+(a)
+provision of a fixed bath, shower, wash basin, sink or lavatory, and necessary associated plumbing, including the provision of hot water not connected to a central heating system;
+(b)
+repairs to existing heating system;
+(c)
+damp proof measures;
+(d)
+provision of ventilation and natural lighting;
+(e)
+provision of drainage facilities;
+(f)
+provision of facilities for preparing and cooking food;
+(g)
+provision of insulation of the dwelling occupied as the home;
+(h)
+provision of electric lighting and sockets;
+(i)
+provision of storage facilities for fuel or refuse;
+(j)
+repairs of unsafe structural defects;
+(k)
+adapting a dwelling for the special needs of a disabled person; or
+(l)
+provision of separate sleeping accommodation for persons of different sexes aged 10 or over but under the age of 20 who live with the claimant and for whom the claimant or the claimant's partner is responsible.
+,
+(xi)
+in paragraph 19 after sub-paragraph (2) insert—
+(2A)
+Where a non-dependant deduction is being made under the Loans for Mortgage Interest Regulations (Northern Ireland) 2017, the amount of the deduction under sub-paragraph (1) or (2) is to be reduced by an amount equal to that non-dependant deduction.
+; and
+(xii)
+in paragraph 20 omit sub-paragraph (2).
+d)
+in Schedule 8—
+i)
+for paragraph 30 substitute—
+30)
+Any payment received under an insurance policy taken out to insure against the risk of being unable to maintain repayments on a loan which qualifies under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations (Northern Ireland) 2017 (legacy benefit claimants and SPC claimants) and used to meet such repayments.
+, and
+ii)
+in paragraph 31(1)—
+aa)
+in head (a) for “under Schedule 6” substitute “under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations”,
+bb)
+for head (b) substitute—
+b)
+any charge which qualifies in accordance with paragraph 18 of Schedule 6 (housing costs) to these Regulations or any interest payment on a loan which qualifies under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations to the extent that the charge or payment is not met under these Regulations or by loan payments (as the case may be);
+;
+cc)
+in head (c) for “under paragraph 16 or 17 of that Schedule” substitute “under Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations”;
+dd)
+after sub-paragraph (2) add—
+3)
+In this paragraph—
+“Loans for Mortgage Interest Regulations” means the Loans for Mortgage Interest Regulations (Northern Ireland) 2017;
+“loan payments” has the meaning given in the Loans for Mortgage Interest Regulations.
+.
+(5)
+The UC Regulations are amended as follows—
+(a)
+in regulation 26 omit paragraph (2)(b);
+(b)
+in regulation 27 omit paragraph (3)(b)(i);
+(c)
+in regulation 27 in paragraph (3)(b)(ii) omit “only”;
+(d)
+in regulation 66 —
+(i)
+in paragraph (1)(h)(i) omit “or”, and
+(ii)
+omit paragraph (1)(h)(ii);
+(e)
+in Schedule 1—
+(i)
+in paragraph 3(f), for “within the meaning of paragraph 5” substitute “
+within the meaning of Schedule 1 to the Loans for Mortgage Interest Regulations (Northern Ireland) 2017
+”,
+(ii)
+omit paragraphs 5 to 7,
+(iii)
+in paragraph 8(3)(a) for “a loan that falls within paragraph 6” substitute “
+a qualifying loan within the meaning of regulation 2 of the Loans for Mortgage Interest Regulations (Northern Ireland) 2017
+”;
+(f)
+in Schedule 5—
+(i)
+in paragraph 2 omit the definitions of “alternative finance arrangements”, “alternative finance payments”, “loan interest payments” and “standard rate”,
+(ii)
+for paragraph 3(1) substitute—
+(1)
+“Relevant payments” means one or more payments which are service charge payments.
+,
+(iii)
+omit paragraph 3(2),
+(iv)
+in paragraph 3(3) for “that Schedule” substitute “
+Schedule 1
+”,
+(v)
+in paragraph 9 for “the aggregate of the amounts resulting from paragraphs 10, 11 and 13” substitute “
+the amount resulting from paragraph 13
+”, and
+(vi)
+omit paragraphs 10 to 12.
+(6)
+In regulation 30(1)(b) of the Transitional Provisions Regulations —
+(a)
+in head (i) for “paragraphs 14 to 16 of Schedule 2” substitute “
+paragraph 16 of Schedule 2
+”;
+(b)
+in head (ii) for “paragraphs 16 to 18 of Schedule 6” substitute “
+paragraph 18 of Schedule 6
+”; and
+(c)
+in head (iii) for “paragraphs 15 to 17 of Schedule 3” substitute “
+paragraph 17 of Schedule 3
+”.
+7)
+The Claims and Payments Regulations are amended as follows—
+a)
+omit regulations 34ZA and 34ZB;
+b)
+in regulation 34A(1) omit “Except as provided for in regulation 34ZA and Schedule 8B,”;
+c)
+In Schedule 8A—
+i)
+in paragraph 1(1), omit the definition of “mortgage payment”,
+ii)
+in paragraph 3—
+aa)
+omit sub-paragraph (2)(b)(i);
+bb)
+in sub-paragraph (2)(b)(ii), for “for any other housing item” substitute “for any housing item”;
+cc)
+in sub-paragraph (2A)(b) omit “4(8) or (11) or”, “5(9) or (12) or” and “6(10) or (13) or” in each place where these words occur;
+dd)
+for sub-paragraph (3) substitute—
+3)
+Sub-paragraph (1) shall not apply to any debt which is for any item of housing costs and is less than half the annual amount due to be paid by the beneficiary or his partner in respect of that item, unless, in the opinion of the Department it is in the overriding interests of the family that paragraph (1) should apply.
+;
+ee)
+omit sub-paragraphs (4) and (5),
+iii)
+in paragraph 9, omit sub-paragraph (2); and
+d)
+omit Schedule 8B.
+8)
+The Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Claims and Payments) Regulations (Northern Ireland) 2016 are amended as follows—
+a)
+omit regulation 54;
+b)
+in regulation 55 omit “Except as provided for in regulation 54 and Schedule 4,”;
+c)
+omit Schedule 4;
+d)
+in paragraph 6 of Schedule 5 omit sub-paragraphs (5) and (6).
+9)
+The Social Fund Maternity and Funeral Expenses (General) Regulations (Northern Ireland) 2005 are amended as follows—
+a)
+in regulation 2—
+i)
+in paragraph (1), after the definition of “order freeing a child for adoption” insert—
+“owner-occupier loan payments” means loan payments under the Loans for Mortgage Interest Regulations (Northern Ireland) 2017;
+,
+ii)
+after paragraph (4)(b) insert—
+c)
+a person being treated as entitled to a benefit has the meaning given to it in regulation 2(2)(aa) of the Loans for Mortgage Interest Regulations (Northern Ireland) 2017.
+;
+c)
+in regulation 5(2)—
+i)
+at the end of sub-paragraph (f) omit “or”,
+ii)
+at the end of sub-paragraph (g) insert “or”; and
+iii)
+after sub-paragraph (g) add—
+h)
+owner-occupier loan payments and is treated as entitled to a benefit specified in sub-paragraphs (a) to (c) and (f).
+;
+d)
+in regulation 7(4)(a)—
+i)
+at the end of head (vii) omit “or”,
+ii)
+at the end of head (viii) insert “or”, and
+iii)
+after head (viii) add—
+ix)
+owner-occupier loan payments and is treated as entitled to a benefit specified in sub-paragraphs (i) to (iii) and (vii).
+.
+10)
+The Social Fund (Cold Weather Payments) (General) Regulations (Northern Ireland) 1988 are amended as follows—
+a)
+in regulation 1(2)—
+i)
+in the definition of “claimant”, after “universal credit” insert “or who is in receipt of owner-occupier loan payments”, and
+ii)
+after the definition of “overlap period” insert—
+“owner-occupier loan payments” means loan payments made under the Loans for Mortgage Interest Regulations (Northern Ireland) 2017;
+;
+b)
+in regulation 1A(2)—
+i)
+at the end of sub-paragraph (d) omit “or”,
+ii)
+at the end of sub-paragraph (e) insert “or”, and
+iii)
+after sub-paragraph (e) insert—
+f)
+owner-occupier loan payments and is treated as entitled to a benefit specified in sub-paragraphs (a) to (d).
+,
+iv)
+in paragraph (3)—
+aa)
+for “(d) or (e)” substitute “(d), (e) or (f)”;
+bb)
+at the end of sub-paragraph (e) omit “or”;
+cc)
+at the end of sub-paragraph (f) insert “or”;
+dd)
+after sub-paragraph (f) insert—
+g)
+where P has been awarded owner-occupier loan payments, P’s applicable amount, if P were entitled to a benefit specified in paragraph (2)(b) to (d), would include one or more of the premiums specified in—
+aa)
+where P is treated as entitled to income support, paragraphs 9 to 14 of Part 3 of Schedule 2 to the General Regulations;
+bb)
+where P is treated as entitled to jobseeker’s allowance, paragraphs 10 to 16 of Part 3 of Schedule 1 to the Jobseeker’s Allowance Regulations (Northern Ireland) 1996;
+cc)
+where P is treated as entitled to employment and support allowance, paragraphs 5 to 7 of Schedule 4 to the Employment and Support Allowance Regulations (Northern Ireland) 2008.
+;
+ee)
+after paragraph (3) insert—
+3A)
+In paragraph (3), a person being treated as entitled to benefit has the meaning given to it in regulation 2(2)(aa) of the Loans for Mortgage Interest Regulations (Northern Ireland) 2017.
+.
+PART2
+Decisions and Appeals
+11)
+The Social Security and Child Support (Decisions and Appeals) Regulations (Northern Ireland) 1999 are amended as follows—
+a)
+in regulation 1(2)—
+i)
+after the definition of “limited capability for work” insert—
+“the Loans for Mortgage Interest Regulations” means the Loans for Mortgage Interest Regulations (Northern Ireland) 2017;
+,
+ii)
+after the definition of “out of jurisdiction appeal” insert—
+“owner-occupier loan payments” means loan payments made under the Loans for Mortgage Interest Regulations;
+“owner-occupier payments” has the same meaning as in Part 1 of Schedule 1 to the Loans for Mortgage Interest Regulations;
+;
+b)
+in regulation 7—
+i)
+after paragraph (12) insert—
+12A)
+Paragraph (12) applies where—
+a)
+the effect of a decision under Article 11 is that owner-occupier loan payments are to be made to a claimant in respect of the claimant’s liability to make owner-occupier payments; and
+b)
+that decision could not have been made earlier because information necessary to make that decision, requested otherwise than in accordance with paragraph 8 of Schedule 4 to the Loans for Mortgage Interest Regulations (provision of information), had not been supplied to the Department by the lender.
+12B)
+Where a claimant is receiving owner-occupier loan payments and there is a reduction in the amount owing in connection with a qualifying loan or alternative finance arrangement (within the meaning in Schedule 1 to the Loans for Mortgage Interest Regulations (meaning of owner-occupier payments)), a decision made under Article 11 takes effect—
+a)
+on the first anniversary of the date on which the claimant’s liability to make owner-occupier payments was first met by an owner-occupier loan payment; or
+b)
+where the reduction in the amount owing in connection with a qualifying loan or alternative finance arrangement occurred after the first anniversary of the date referred to in sub-paragraph (a), on the next anniversary of that date following the date of the reduction.
+12C)
+Where a claimant is receiving owner-occupier loan payments, an insurance payment deduction is made under regulation 14A(1) of the Loans for Mortgage Interest Regulations (insurance payment deduction) in relation to any decision under Article 9 or 11 and there is a change in the amount of the owner-occupier payments payable—
+a)
+on a qualifying loan or alternative finance arrangement (within the meaning in Schedule 1 to the Loans for Mortgage Interest Regulations (meaning of owner-occupier payments)) to which those payments relate; or
+b)
+on a loan or alternative finance arrangement not so qualifying which is secured on the dwelling occupied as the home to which those payments relate,
+a decision under Article 11 which is made as a result of that change in the amount of the owner-occupier payments payable shall take effect on whichever of the dates referred to in paragraph (12D) is appropriate in the claimant’s case.
+12D)
+The date on which a decision under Article 11 takes effect for the purposes of paragraph (12C) is—
+a)
+the date on which the claimant’s liability to make owner-occupier payments is first met by an owner-occupier loan payment; or
+b)
+where the change in the amount of the owner-occupier payments payable occurred after the date referred to in sub-paragraph (a), on the date of the next alteration in the standard rate following the date of that change.
+12E)
+In paragraph (12D), “standard rate” has the same meaning as it has in regulation 13 of the Loans for Mortgage Interest Regulations (standard rate to be applied under regulations 11 and 12).
+12F)
+Paragraph (12G) applies where—
+a)
+a claimant is awarded state pension credit;
+b)
+the claimant or the claimant’s partner has reached pensionable age (within the meaning in section 133(1) of the Contributions and Benefits Act);
+c)
+the claimant is in receipt of owner-occupier loan payments; and
+d)
+after the date from which sub-paragraph (c) applies—
+i)
+a non-dependant (within the meaning in regulation 2(1) of the Loans for Mortgage Interest Regulations) begins to reside with the claimant, or
+ii)
+there has been a change of circumstances in respect of a non-dependant and this reduces the amount of the owner-occupier loan payments.
+12G)
+Where this paragraph applies, a decision made under Article 11 shall take effect—
+a)
+where there is more than one change of the kind specified in paragraph (12F)(d) in respect of the same non-dependant within the same 26 week period, 26 weeks after the date on which the first such change occurred; and
+b)
+in any other circumstances, 26 weeks after the date on which a change specified in paragraph (12F)(d) occurred.
+;
+ii)
+omit paragraphs (13) to (17G) and (18) to (23);
+c)
+in regulation 13 for paragraph (1) substitute—
+1)
+Where, for the purpose of a decision under Article 9 (decisions by the Department) or 11 (decisions superseding earlier decisions)—
+a)
+a determination falls to be made by the Department in respect of a claimant of income support, state pension credit or employment and support allowance as to—
+i)
+the amount to be included in an owner-occupier loan payment under regulation 10 (calculation of each loan payment) of the Loans for Mortgage Interest Regulations, or
+ii)
+what housing costs are to be included in the claimant’s applicable amount (in the case of income support or employment and support allowance) or the claimant’s appropriate minimum guarantee (in the case of state pension credit); and
+b)
+it appears to the Department that the Department is not in possession of all of the evidence or information which is relevant for the purposes of such a determination,
+the Department shall make the determination on the assumption that the amounts to be included in an owner-occupier loan payment, the claimant’s applicable amount, or the claimant’s appropriate minimum guarantee, as the case may be, are those that can be immediately determined.
+;
+d)
+in paragraph 5 of Schedule 1 for sub-paragraph (r) substitute—
+r)
+regulation 17(1) (direct payments to qualifying lenders by the Department where specified circumstances met) of the Loans for Mortgage Interest Regulations;
+.
+12)
+In Schedule 3 (decisions against which no appeal lies), in paragraph 1 of the Universal Credit, Personal Independence Payment, Jobseeker’s Allowance and Employment and Support Allowance (Decisions and Appeals) Regulations (Northern Ireland) 2016 omit sub-paragraph (o).
+(This note is not part of the Regulations)
+These Regulations make provision for the Department to make loan payments to claimants of income-related employment and support allowance, income support, income-based jobseeker's allowance, state pension credit or universal credit (referred to as “qualifying benefits”) or, if applicable, direct to the claimant's mortgage lender, in respect of the claimant's liability to make owner-occupier payments (principally mortgage interest) on the claimant's home.
+The Regulations also make consequential changes to the regulations providing for the qualifying benefits so that support with owner-occupier payments is no longer payable as part of the benefit award.
+Regulation 2 sets out the definitions which are used in these Regulations.
+Regulation 3 provides that the Department may offer loan payments to a claimant in respect of any liability the claimant has, or is treated as having, to make owner-occupier payments in respect of the accommodation the claimant is, or is treated as, occupying as the claimant's home. The meaning of “owner-occupier payments”, the circumstances in which a claimant is, or is to be treated as, liable to make owner-occupier payments and the circumstances in which a claimant is, or is to be treated as, occupying accommodation as the claimant's home (referred to as the “relevant accommodation”) are set out in Schedules 1 to 3 to the Regulations.
+Regulation 3(4) provides that a claimant of universal credit will not be eligible for the offer of loan payments if any member of the benefit unit (comprised of the claimant and his or her partner, (if any), has any earned income.
+Regulation 4 provides that the offer of loan payments is accepted where the Department has received the loan agreement signed by, in the case of a single claimant, the claimant and the claimant's partner (if any), or joint claimants, and the relevant documents referred to in regulation 5(2).
+Under regulation 5, the Department shall only make the loan payments if the offer is accepted and certain conditions are met. The conditions are that—
+where the legal owners of the relevant accommodation are all in the benefit unit, each legal owner has executed a mortgage.
+the Department has obtained written consent from any person in the benefit unit who is not a legal owner to the creation of a mortgage;
+the Department has provided certain information about the loan payments, which is set out in regulation 6, to the claimant and the claimant's partner (if any).
+Regulation 7 sets out the intervals at which the loan payments will be made to the claimant or, if relevant, direct to the claimant's mortgage lender.
+Regulation 8 provides for the day from which loan payments will be made, which will not be before 6th April 2018.
+Under regulation 9(1), loan payments will continue to be made at intervals indefinitely. However, if one of the circumstances in regulation 9(3) occurs (which includes where the claimant ceases to be entitled to a qualifying benefit), the loan payments will stop.
+Regulation 9(4) provides that where a claimant ceases to be entitled to income support, an income-based jobseeker's allowance or an income-related employment and support allowance because, in the case of a single claimant, the claimant or the claimant's partner, or either joint claimant, starts remunerative work, the loan payments will be paid to the claimant for a period of 4 weeks if the conditions in paragraph (5) are met.
+Regulation 10 provides that the amount of each loan payment will be the sum of the amounts calculated under regulations 11 and 12. Regulation 11 provides for the calculation of an amount to be included in each loan payment in respect of qualifying loans. Regulation 12 provides for the calculation of an amount to be included in respect of alternative finance arrangements (this is applicable to universal credit and state pension credit claimants only).
+Regulation 13 sets out how the standard rate, which is used to determine the amount of each loan payment, is determined. Regulation 14 applies a non-dependant deduction to the loan payment calculated under regulation 10, save in the case of a universal credit claimant.
+Regulation 15 makes provision as to the payment of interest on the sum of the loan payments made.
+Regulation 16 provides the circumstances and manner in which a claimant must repay the sum of the loan payments and accrued interest. Under regulation 16(6) and (7) a claimant may repay the outstanding amount voluntarily.
+Under regulation 17, each loan payment must be made direct to a claimant's lender where the conditions in paragraph (2) are met (including that the lender satisfies the definition of “qualifying lender” in the 2016 Order); otherwise the loan payments must be made to the claimant.
+Regulation 18 gives effect to the amendments in Schedule 5.
+Regulation 19 contains transitional provisions for the situation where an existing claimant is entitled to a qualifying benefit, including an amount for owner-occupier payments, on 5th April 2018. In this case, the amendments made by Schedule 5 are treated as if they were not in operation for a temporary period, enabling support with owner-occupier payments to continue to be paid as part of a claimant's qualifying benefit during this time.
+Regulation 20 provides that where the Department determines that an existing claimant lacks capacity to make decisions about entering into a loan agreement, the amendments made by Schedule 5 are treated as if they were not in operation until a relevant person has made a decision (for example, a decision to appoint a controller with power to act on the claimant's behalf in respect of entering into a loan agreement), enabling support with owner-occupier payments to continue to be paid as part of a claimant's qualifying benefit during this time.
+Regulation 21 provides that where a claimant or the claimant's former partner was entitled to a legacy benefit within one month before a claim for universal credit is made, and the claimant or the former partner was entitled to an amount in respect of housing costs as part of that benefit award or to loan payments, the claimant will be entitled to loan payments in conjunction with the award of universal credit without having to serve the qualifying period. Where the previous award did not include an amount for housing costs because the qualifying period was in the course of being served, the regulation provides for a modified qualifying period in relation to the universal credit award.
+Regulation 22 enables any function of the Department under these Regulations to be delegated to a person authorised by the Department for that purpose.
+Schedule 1 to the Regulations sets out the meaning of owner-occupier payments.
+Schedule 2 sets out the circumstances in which a claimant is, or is to be treated as, liable to make owner-occupier payments.
+Schedule 3 sets out the circumstances in which a claimant is, or is to be treated as, occupying accommodation as the claimant's home.
+Schedule 4 makes provision for direct payments to qualifying lenders where the circumstances in regulation 17(2) apply.
+Schedule 5 sets out amendments to the provisions of the regulations which currently provide for support with owner-occupier payments to be included in a claimant's qualifying benefit, so that such support is no longer included.
+As these Regulations are made by virtue of Articles 13, 14 and 16 of the Welfare Reform and Work (Northern Ireland) Order 2016 and are made before the end of the period of 6 months from the commencement of those provisions they are, accordingly, exempt, by virtue of section 150(5)(b) of the Social Security Administration (Northern Ireland) Act 1992, from prior reference to the Social Security Advisory Committee.
+An assessment of the impact of this instrument has been carried out. Copies of the impact assessment may be obtained from the Better Regulation Unit of the Department for Work and Pensions, 2D Caxton House, Tothill Street, London, SW1 9NA. It is also available alongside this instrument and the Explanatory Memorandum on www.legislation.gov.uk.
+1992 c. 7; section 133(1) is cited for the meaning of “prescribed”. Section 133(2)(d) was substituted by paragraph 18(3) of Schedule 2 to the Jobseekers (Northern Ireland) Order 1995 (S.I. 1995/2705 (N.I. 15)) and section 171(1) was amended by paragraph 5 of Schedule 4 to the Tax Credits Act 2002 (c. 21).
+S.I. 1995/2705 (N.I. 15); Article 2(2) is cited for the meaning of “prescribed” and “regulations” Article 36(2) was amended by paragraph 55 of Schedule 3 to the Social Security Contributions (Transfer of Functions, etc.) (Northern Ireland) Order 1999 (S.I. 1999/671).
+2002 c. 14 (N.I.); section 17(1) is cited for the meaning of “prescribed” and “regulations”.
+2007 c. 2 (N.I.); section 24(1) is cited for the meaning of “prescribed” and “regulations” and section 25(2) was amended by Article 57(2)(b) of the Welfare Reform (Northern Ireland) Order 2015 (S.I. 2015/2006 (N.I.)).
+S.I. 2015/2006 (N.I. 1).
+S.I. 2016/999 (N.I. 1).
+Article 4 was amended by Article 4 of the Welfare Reform and Work (Northern Ireland) Order 2016. Functions under or for the purposes of the Social Security Contributions and Benefits (Northern Ireland) Act 1992 and the Jobseekers (Northern Ireland) Order 1995 are vested in the Department for Communities by virtue of Article 8(b) of S.R. 1999 No. 481 and section 1(7) of the Departments Act (Northern Ireland) 2016 (c. 5 (N.I.)).
+S.R. 2008 No. 280; regulation 67 was amended by regulation 3(4)(a) of S.R. 2010 No. 6. Regulation 68 was amended by regulation 3(4)(b) of S.R. 2010 No. 6. Regulation 69 was amended by regulation 5(2) of S.R. 2010 No.58. Regulation 70 was amended by regulation 7(a) of S.R. 2009 No. 68, regulation 7 of S.R. 2012 No. 280, regulation 11(22) of S.R. 2013 No. 246 and regulation 7 of S.R. 2014 No. 133.
+S.R. 1987 No. 459; regulation 17 was amended by regulation 2 of S.R. 1988 No. 193, regulation 4 of S.R. 1989 No. 395, regulation 4(7) of S.R. 1993 No. 373, regulation 9 of S.R. 1996 No. 199, paragraph 2(a) of Schedule 1 to S.R. 2003 No. 195, regulation 2(3) of S.R. 2003 No. 267, regulation 3 and paragraph 4 of Schedule 1 to S.R. 2005 No. 458, regulation 2(4)(a) of S.R. 2006 No. 97 and regulation 3(2)(a) of S.R. 2010 No.6. Regulation 18 was amended by regulation 5(a) and (c) of S.R. 1988 No. 274, regulation 5 of S.R. 1988 No. 318, regulation 5 of S.R. 1989 No. 249, regulation 4(8) of S.R. 1993 No. 373, regulation 10(a)(ii) and (b) of S.R. 1996 No. 199, regulation 2(1) and paragraph 4 of Part 1 of the Schedule to S.R. 2002 No. 132, paragraph 3(a) of Schedule 1 to S.R. 2003 No. 195, regulation 2(4) of S.R. 2003 No. 267, regulation 2(4)(b) of S.R. 2006 No. 97 and regulation 3(2)(b) of S.R. 2010 No.6. Regulation 19 was omitted by paragraph 5 of Part 1 of the Schedule to S.R. 2002 No. 132. Regulation 20 was omitted by paragraph 4 of Schedule 1 to S.R. 1989 No. 139. Regulation 21 was amended by regulation 4(3) of S.R. 1994 No. 77, regulation 2(6)(a) of S.R. 1995 No. 86, regulation 12 of S.R. 1996 No. 199, regulation 2(2) of S.R. 1996 No. 449, regulation 5(2)(b)(i) of S.R. 1998 No. 81, regulation 5(4) of S.R. 2000 No. 71, paragraph 6 of the Schedule to S.R. 2002 No. 132, paragraph 4(a) of Schedule 1 to S.R. 2003 No. 195, regulation 3(a) of S.R. 2003 No. 412, regulation 3 and paragraph 5 of Schedule 1 to S.R. 2005 No. 458, paragraph 12(3) of Schedule 3 to S.R. 2005 No. 536, regulation 3(2) of S.R. 2005 No. 580, regulation 2(2) of S.R. 2006 No. 178, regulation 2(4) of S.R. 2009 No. 92 and regulation 3(2) of S.R. 2010 No. 58. Regulation 21AA was inserted by regulation 2(3) of S.R. 2006 No. 178 and amended by regulation 2 of S.R. 2006 No. 379, regulation 2(a) of S.R. 2009 No. 68, regulation 2 of S.R. 2012 No. 380, regulation 3(4) of S.R. 2013 No. 246 and regulation 2 of S.R. 2014 No. 133.
+S.R. 1996 No. 198; regulation 83 was amended by paragraph 4 of Part 2 of the Schedule to S.R. 2002 No. 132, paragraph 2(a) of Schedule 2 to S.R. 2003 No. 195, regulation 4(3) of S.R. 2003 No. 267 and regulation 3(3)(a) of S.R. 2010 No. 6. Regulation 84 was amended by paragraph 5 of Part 2 of the Schedule to S.R. 2002 No. 132, paragraph 3(a) of Schedule 2 to S.R. 2003 No. 195, regulation 4(4) of S.R. 2003 No. 267 and regulation 3(3)(b) of S.R. 2010 No. 6. Regulation 85 was amended by regulation 5(2)(c) of S.R. 1998 No. 81, regulation 10(3)(a) of S.R. 2000 No. 71, paragraph 6 of Part 2 of the Schedule to S.R. 2002 No. 132, paragraph 4(a) of Schedule 2 to S.R. 2003 No. 195, regulation 4(5) of S.R. 2003 No. 267, regulation 9 and paragraph 4(b) and (c) of Schedule 3 to S.R. 2005 No. 458, Article 2(3) and paragraph 23(5) of Schedule 3 to S.R. 2005 No. 536, regulation 5(2) of S.R. 2005 No. 580, regulation 4(2) of S.R. 2006 No. 178 and regulation 4(4) of S.R. 2009 No. 92. Regulation 85A was inserted by regulation 4(3) of S.R. 2006 No. 178 and amended by regulation 4 of S.R. 2006 No. 379, regulation 3(a) of S.R. 2009 No. 68, regulation 3 of S.R. 2012 No. 380, regulation 5 of S.R. 2013 No. 246, regulation 2 of S.R. 2013 No. 308, regulation 3 of S.R. 2014 No. 133 and regulation 2(3) of S.R. 2014 No. 263. Regulation 86 was omitted by paragraph 7 of Part 2 to the Schedule to S.R. 2002 No.132. Regulations 86A to 86C were inserted by paragraph 35 of Schedule 2 to S.R. 2000 No. 350. Regulation 86A was amended by paragraph 8 of Part 2 of the Schedule to S.R. 2002 No. 132, regulation 4(6) of S.R. 2003 No. 267 and regulation 3(3)(c) of S.R. 2010 No. 6. Regulation 86B was amended by regulation 4(7) of S.R. 2003 No. 267 and regulation 3(3)(d) of S.R. 2010 No. 6. Regulation 86C was amended by paragraph 9 of Part 2 of the Schedule to S.R. 2002 No. 132, regulation 5(2)(a) and (b) of S.R. 2004 No. 143 and regulation 5(3) of S.R. 2005 No. 580.
+2002 c. 14 (N.I.); section 2 was amended by paragraph 148 and 149 of Schedule 24 to the Civil Partnership Act 2004 (c. 33).
+The definition for “benefit week” was substituted by regulation 3 of S.R. 2009 No. 107.
+The definition for “benefit week” was substituted by regulation 3(2) of S.R. 2009 No. 409.
+S.R. 1987 No. 465.
+Paragraph 1(3) was amended by regulation 8(4) of S.R. 2016 No. 175 and regulation 2(5)(a) of S.R. 2017 No. 51.
+Paragraph 1(3) was amended by regulation 2(3)(a)(ii) of S.R. 1995 No. 434, regulation 5(7)(a) of S.R. 2006 No. 359, regulation 12(11)(a) of S.R. 2008 No. 286 and regulation 3(3) of S.R. 2016 No. 175 and paragraph 1(3)(a) of Schedule 1 to S.R. 2017 No.51.
+Paragraph 1(3) was amended by regulation 13(13)(a) of S.R. 2006 No. 359, regulation 19(25) of S.R. 2008 No. 286, regulation 4 of S.R. 2016 No. 175 and paragraph 3(3)(a) of Schedule 1 to S.R. 2017 No. 51.
+S.R. 2003 No. 28; the definition of “disabled person” in paragraph 1(2) was amended by regulation 7(4)(a) of S.R. 2005 No. 580, regulation 5(4)(a) of S.R. 2006 No. 97, regulation 30(1)(a)(i) of S.R. 2008 No. 286, regulation 23(5)(a) of S.I. 2013/3021, regulation 4(3)(a) of S.R. 2014 No. 275, regulation 6 of S.R. 2016 no. 175, regulation 25(5)(a) of S.R. 2016 No. 228 and paragraph 5(3) of Schedule 1 to S.R. 2017 No. 51.
+S.R. 2016 No. 216
+S.I. 1977/2157 (N.I. 28).
+The Regulations have been modified in their application to certain claimants by S.R. 2008 No. 503 as amended by S.R. 2009 No. 426.
+2011 c. 4.
+1970 c. 18 (N.I.)
+The Regulations have been modified in their application to certain claimants by S.R. 2008 No. 503 as amended by S.R. 2009 No. 426.
+Article 3(4) was amended by paragraph 3(4)(b) of Schedule 7 to the Welfare Reform and Pensions (Northern Ireland) Order 1999 (S.I. 1999/3147 (N.I. 11)) and paragraph 131 of Schedule 24 to the Civil Partnership Act 2004 (c. 33).
+The Regulations have been modified in their application to certain claimants by S.R. 2008 No. 503 as amended by S.R. 2009 No. 426.
+S.R. 2008 No. 503.
+Regulation 3 was amended by Regulation 2(c) and paragraph 2(b) of Schedule 1 to S.R. 1989 No. 139, regulation 2 of S.R. 1989 No. 395, regulation 2 of S.R. 1990 No. 346, regulation 2 of S.R. 1991 No. 474, paragraph 1(b) of Schedule 12 to S.R. 1994 No. 65, regulation 2 of S.R. 1994 No. 474 and regulation 2(3) of S.R. 1995 No. 86.
+Schedule 3 was substituted by regulation 2 of S.R. 1995 No. 301, paragraph 14 was amended by regulation 2(3)(i) of S.R. 1995 No. 434, regulation 24(b) of S.R. 1996 No. 199, regulation 5(10)(b) of S.R. 1996 No. 405, regulation 16(3) of S.R. 1997 No. 541, regulation 3(5) of S.R. 1998 No. 182, regulation 8(4)(b) of S.R. 1998 No. 324, regulation 3 of S.R. 1999 No. 107, regulation 2(1) of S.R. 1999 No. 315, Article 7(11)(b)(i) and (ii) of S.R. 1999 No. 472 (C. 36), regulation 3(5) of S.R. 2000 No. 241, regulation 6 of S.R. 2001 No. 78, regulation 12(b)(ii)(bb) and (iv) of S.R. 2001 No. 151, regulation 24(6)(d) of S.R. 2003 No. 191, regulation 2(7) of S.R. 2005 No. 424, regulation 5(6)(b) of S.R. 2006 No. 359, regulation 2(9)(b)(ii) and (15) of S.R. 2008 No. 112, regulation 2(8)(b) of S.R. 2008 no. 248, regulation 12(11) of S.R. 2008 No. 286, regulation 3(7) of S.R. 2011 No. 135 and regulation 2(2)(i) of S.R. 2016 No. 44.
+Paragraph 13 was amended by regulation 29(5) of S.R. 1996 No. 358, regulation 2(18)(a) of S.R. 1996 No. 503, regulation 7(2) of S.R. 1997 No. 165, regulation 13(3) of S.R. 1997 No. 541, regulation 11(4) of S.R. 1998 No. 324, regulation 2(6) of S.R. 1999 No. 107, regulation 2(2) of S.R. 1999 No. 315, Article 9(17)(b) of S.R. 1999 No. 428 (C. 32), paragraph 54(8)(b) to (e) of Schedule 2 to S.R. 2000 No. 350, regulation 12(b) of S.R. 2001 No. 78, regulation 9(b)(ii)(bb) and (iii) of S.R. 2004 No. 151, regulation 32(b) of S.R. 2003 No. 191, regulation 4(7) of S.R. 2005 No. 424, regulation 13(12)(b) of S.R. 2006 No. 359, regulation 4(14) of S.R. 2008 No. 112, regulation 19(25)(e) of S.R. 2008 No. 286, regulation 3(5) of S.R. 2008 No. 290, regulation 4(8)(b) of S.R. 2008 No. 428, regulation 2(10) of S.R. 2009 No. 141, regulation 7(8) of S.R. 2011 No. 135, regulation 10(11)(b) of S.R. 2011 No. 357 and regulation 3(2)(h) of S.R. 2016 No. 44.
+Paragraph 15 was amended by regulation 3(30)(d) of S.R. 2008 No. 413, regulation 14(10) of S.R. 2011 No. 135, regulation 21(15) of S.R. 2011 No. 357, regulation 5(7) of S.R. 2011 No. 368, Article 28(6)(a) of S.R. 2013 No. 3021, regulation 4(2)(h) of S.R. 2016 No. 44 and regulation 34(6)(a) of S.R. 2016 No. 228.
+1992 c. 7; section 138 was substituted by section 2(2) of the Child Benefit Act 2005 (c. 6).
+Regulation 4A was inserted by regulation 4(5) of S.R. 2017 No. 1.
+The Regulations have been modified in their application to certain claimants by S.R. 2008 No. 503, as amended by S.R. 2009 No. 426.
+S.R. 2016 No. 226.
+S.R. 1987 No. 459; regulation 15 was amended by regulation 4(5) of S.R. 1993 No. 373 and paragraph 3 of Schedule 1 to S.R. 2003 No. 1.
+S.R. 1996 No. 198; regulation 77 was amended by paragraph 3 of Schedule 3 to S.R. 2003 No. 1.
+S.R. 2008 No. 280; regulation 156 was amended by regulation 3(27) of S.R. 2008 No. 413.
+Regulation 16 was amended by regulation 8(a) and (d) of S.R. 1988 No. 146, regulation 7 of S.R. 1990 No. 131, regulation 3(3)(a)(ii) and (b) of S.R. 1990 No. 387, paragraph 1(2) of Schedule 1 to S.R. 1993 No. 149, regulation 4(6) of S.R. 1993 No. 373, regulation 8 of S.R. 1996 No. 199, regulation 5(5) of S.R. 1996 No. 405, regulation 2(3) of S.R. 1998 No. 2 and regulation 3 and paragraph 3 of Schedule 1 to S.R. 2005 No. 458.
+Regulation 78 was amended by regulation 18 of S.R. 1996 No. 358, regulation 8(4) of S.R. 1998 No. 2, paragraph 33 of Schedule 2 to S.R. 2000 No. 350, regulation 9 and paragraph 3 of schedule 3 to S.R. 2005 No. 458 and regulation 19(13) of S.R. 2008 No. 286.
+S.R. 2003 No. 28; regulation 5 was amended by regulation 2(5)(a)(i) and (iii) of S.R. 2003 No. 421, regulation 12 and paragraph 2 of Schedule 4 to S.R. 2005 No. 458, regulation 14(2)(a) of S.R. 2006 No. 359, regulation 3(3)(b) of S.R. 2008 No. 410 and regulation 4(6) of S.R. 2017 No. 1.
+Regulation 43 was amended by regulation 4(1)(c) of S.R. 2010 No. 6, regulation 17(4) of S.R. 2015 No. 146 and regulation 4(3) of S.R. 2015 No. 184.
+Regulation 5 was amended by regulation 4 of S.R. 1988 No. 146, regulation 3 of S.R. 1988 No. 318, regulation 3 of S.R. 1988 No. 431, regulation 3 of S.R. 1989 No. 365, regulation 4 of S.R. 1990 No. 131, regulation 3 of S.R. 1991 No. 338, regulation 4(3) of S.R. 1993 No. 373, regulation 2(4) of S.R. 1995 No. 86, regulation 5(4) of S.R. 1996 No. 405, Article 7(4) of S.R. 1999 No. 472 (C. 36), regulation 3 of S.R. 2001 No. 78, regulation 2(3) of S.R. 2002 No. 363, regulation 4(3) of S.R. 2007 No. 396, regulation 2(3) of S.R. 2008 No. 112 and Article 5(3) of S.R. 2015 No. 146. Regulation 6 was amended by regulation 4(a) of S.R. 1988 No. 318, regulation 2(d) of S.R. 1992 No. 147, regulation 4(3)(a) and (c) of S.R. 1992 No. 403, regulation 2(3) of S.R. 1994 No. 327, regulation 2(5) of S.R. 1995 No. 86, regulation 5(2) of S.R. 1999 No. 342, regulation 2(3) of S.R. 1999 No. 381, regulation 2(b) of S.R. 2000 No. 74, regulation 4 of S.R. 2001 No. 78, regulation 2(a) of S.R. 2003 No. 367, regulation 3 of S.R. 2004 No. 163, paragraph 2 of Schedule 1 to S.R. 2005 No. 458, regulation 2(2) of S.R. 2007 No. 475, regulation 12(3) of S.R. 2008 No. 286, regulation 4(1)(a)(i) of S.R. 2010 No. 6 and regulation 2(4) of S.R. 2010 No. 69.
+Regulation 51 was amended by regulation 7 of S.R. 1996 No. 356, regulation 5(3) of S.R. 1997 No. 130, Article 9(8)(a) of S.R. 1999 No. 428 (C.32), paragraph 14 of Schedule 2 to S.R. 2000 No. 350, regulation 3 of S.R. 2002 No. 323, regulation 4(3) of S.R. 2009 No. 92, regulation 10(3) of S.R. 2011 No. 357, regulation 17(3) of S.I. 2013/3021 and regulation 14(3) of S.R. 2016 No. 228. Regulation 52 was amended by paragraph 15 of Schedule 2 to S.R. 2000 No. 350, regulation 12 of S.R. 2001 No. 78, regulation 3(3) of S.R. 2002 No. 363, regulation 7(4) of S.R. 2007 No. 396, regulation 4(7) of S.R. 2008 No.112 and Article 7(4) of S.R. 2015 No. 146. Regulation 53 was amended by regulation 6(2) of S.R. 1999 No. 342, paragraph 16 of Schedule 2 to S.R. 2000 No. 350, regulation 4 of S.R. 2004 No. 163, regulation 13(4)(b) of S.R. 2006 No. 359, regulation 4(1)(b)(i) of S.R. 2010 No. 6, regulation 4(5) of S.R. 2010 No. 69, regulation 2(4) of S.R. 2012 No. 14, regulation 19(4) of S.R. 2014 No. 150 and regulation 3(7)(c) of S.R. 2015 No. 184.
+Paragraph 2 was amended by regulation 2(9)(a) of S.R. 2003 No. 421 and Article 10(5) of S.R. 2015 No.146.
+1954 c. 33 (N.I.); section 39(2) was modified by the Pensions (Northern Ireland) Order 2005 No. 255 (N.I. 1).
+S.R. 1987 No. 459; paragraph 17 was amended by regulation 5 and paragraph 1(4)(a) of Schedule 2 to S.R. 2006 No. 407.
+S.R. 1996 No. 198; paragraph 16 was amended by regulation 5 and paragraph 4(4)(a) of Schedule 2 to S.R. 2006 No. 407.
+S.R. 2008 No. 280.
+S.R. 2003 No. 28; paragraph 13 was amended by regulation 5 and paragraph 11(4)(b) of S.R. 2006 No. 407.
+Paragraph 18 was amended by regulation 2(3)(j)(ii) and (iii) of S.R. 1995 No. 434, regulation 3(b) of S.R. 1997 No. 3, regulation 3 of S.R. 1997 No. 165, Article 7(2) of S.R. 1999 No. 472 (C. 36), regulation 3(4) of S.R. 2003 No. 261, regulation 4(b)(i) and (ii)(bb) of S.R. 2004 No. 394, regulation 3(4) of S.R. 2005 No. 580, regulation 5 and paragraph 1(4)(b) of Schedule 2 to S.R. 2006 no. 407, regulation 12(11)(g) of S.R. 2008 No. 286, regulation 2(5)(e) and (8)(d) of S.R. 2008 No. 428, regulation 2(3)(e) and (7)(d) of S.R. 2010 No. 69, regulation 7(5)(c) of S.R. 2011 No. 357, regulation 2(3) of S.R. 2013 No. 67, regulation 14(6) of S.I. 2013/3021, regulation 2(3) of S.R. 2014 No. 275, regulation 2(3)(b)(v) of S.R. 2016 No. 110 and regulation 11(6) of S.R. 2016 No. 228.
+Paragraph 17 was amended by regulation 3(b) of S.R. 1997 No. 3, regulation 7(3) of S.R. 1997 No. 165, Article 9(5)(l) of S.R. 1999 No. 428 (C. 32), regulation 5(4) of S.R. 2003 No. 261, regulation 5(b) of S.R. 2004 No. 394, regulation 5(4) of S.R. 2005 No. 580, regulation 5 and paragraph 4(4)(b) of Schedule 2 to S.R. 2006 No. 407, regulation 19(25)(f) of S.R. 2008 No. 286, regulation 4(5)(e) and (8)(d) of S.R. 2008 No. 428, regulation 4(3)(e) and (8)(d) of S.R. 2010 No. 69, regulation 10(7)(c) of S.R. 2011 No. 357, regulation 3(4) of S.R. 2013 No. 67, regulation 17(8)(a) and (c) of S.I. 2013/3021, regulation 3(3) of S.R. 2014 No. 275 and regulation 14(8) of S.R. 2016 No.228.
+Paragraph 19 was amended by regulation 10(3)(e) of S.R. 2010 No. 69, regulation 21(15) of S.R. 2011 No. 357, Article 28(6)(b)(i) of S.I. 2013/3021, regulation 7(3) of S.R. 2014 No. 275, regulation 4(2)(h)(iii) of S.R. 2016 No. 44 and regulation 34(6)(b)(i) and (ii) and (7)(a) of S.R. 2016 No. 228.
+Paragraph 14 was amended by regulation 23(7)(c) of S.R. 2003 No. 191, regulation 7(2) of S.R. 2003 No. 261, regulation 6(5)(b) of S.R. 2004 No. 394, regulation 7(4)(b) of S.R. 2005 No. 580, regulation 14(5) of S.R. 2006 No. 359, regulation 5 and paragraph 11(4)(c) of Schedule 2 to S.R. 2006 No. 407, regulation 30(8)(e) of S.R. 2008 No. 286, regulation 5(3)(b) and (c) of S.R. 2008 No. 428, regulation 6(3)(b) of S.R. 2010 No. 69, regulation 14(5) of S.R. 2011 No. 357, regulation 5 of S.R. 2013 No. 67, regulation 23(5)(b) to (d) of S.I. 2013/3021, regulation 4(3)(b) of S.R. 2014 No. 275, regulation 25(5)(b) of S.R. 2016 No. 228 and Article 25(4) of S.R. 2017 No. 56.
+2011 c. 4.
+S.I. 2015/2006 (N.I. 1).
+S.R. 1987 No. 459; paragraph 16 was amended by regulation 2(8)(c) of S.R. 2008 No. 248. Paragraph 17 was amended by regulation 5 and paragraph 1(4)(a) of Schedule 2 to S.R. 2016 No. 407.
+S.R. 1996 No. 198; paragraph 15 was amended by regulation 4(8)(c) of S.R. 2008 No. 428. Paragraph 16 was amended by regulation 5 and paragraph 4(4)(a) of Schedule 2 to S.R. 2006 No. 407.
+Paragraph 8(1) was amended by regulation 2(3)(f)(i) of S.R. 1995 No. 434 and regulation 2(2)(d)(ii) of S.R. 2016 No. 44.
+Paragraph 7(1) was amended by regulation 3(2)(c) of S.R. 2016 No. 44.
+S.R. 2008 No. 280; paragraph 9(1) was amended by regulation 4(2)(c) of S.R. 2016 No. 44.
+1974 c. 39.
+Regulation 75(1)(a) is substituted by regulation 2(9)(a)(ii) of S.R. 2016 No. 241.
+2007 c. 3; Part 10A was inserted by section 365 of, and Part 1 of Schedule 2 to, the Taxation (International and Other Provisions) Act 2010 (c. 8).
+S.I. 1995/1980 (N.I. 12).
+There have been amendments to regulation 3 which are not relevant to these Regulations.
+The definition of “full-time student” was inserted by regulation 3(3)(a) of S.R. 2000 No. 241 and amended by regulation 2(6) of S.R. 2006 No. 128.
+The definition of “full-time student” was amended by regulation 4(2) of S.R. 2006 No. 128.
+There have been amendments to regulation 1(2) which are not relevant to these Regulations.
+S.I. 2003/431 (N.I. 9); Article 2(2) was amended by paragraph 1(1)(d) of Schedule 6 to the Health and Social Care (Reform) Act (Northern Ireland) 2009 (c. 1 (N.I.)).
+The definition of “period of study” was substituted by regulation 3(2)(d) of S.R. 2000 No. 241.
+The definition of “period of study” was amended by regulation 3(2)(a) of S.R. 2000 No. 242.
+2002 c. 21; section 9 is amended by section 13 of the Welfare Reform and Work Act 2016 (c. 7).
+S.R. 2016 No. 220.
+S.R. 1989 No. 459; regulation 6(5) was amended by regulation 2(2) of S.R. 2007 No. 475 and regulation 12(3) of S.R. 2008 No. 286.
+Regulation 17(1) was amended by regulation 2 of S.R. 1988 No. 193, regulation 4(7) of S.R. 1993 No. 373, regulation 9 of S.R. 1996 No. 199, paragraph 2(a) of Schedule 1 to S.R. 2003 No. 195, regulation 2(3) of S.R. 2003 No. 267, regulation 2(4)(a) of S.R. 2006 No. 97 and regulation 3(2)(a) of S.R. 2010 No. 6.
+Regulation 18(1) was amended by regulation 5(a) of S.R. 1988 No. 274, regulation 5 of S.R. 1988 No. 318, regulation 5 of S.R. 1989 No. 249, regulation 4(8) of S.R. 1993 No. 373, regulation 10(a)(ii) of S.R. 1996 No. 199, regulation 2(1) and paragraph 4 of Part 1 of the Schedule to S.R. 2002 No. 132, paragraph 3(a) of Schedule 1 to S.R. 2003 No. 195, regulation 2(4) of S.R. 2003 No. 267, regulation 2(4)(b) of S.R. 2006 No. 97 and regulation 3(2)(b) of S.R. 2010 No. 6.
+Paragraph 1A was inserted by regulation 2(2) of S.R. 1997 No. 435 and sub-paragraph (1)(a) was amended by regulation 2(3)(a) of S.R. 2007 No. 475 and regulation 12(11)(b) of S.R. 2008 No. 286.
+Paragraph 1A(1A)(a) was amended by regulation 2(3)(a)(iii) of S.R. 2007 No. 475.
+Paragraph 4 was amended by regulation 2(3)(c) of S.R. 1995 No. 434, regulation 5(10)(a) of S.R. 1996 No. 405, regulation 16(2) of S.R. 1997 No. 541, regulation 3 and paragraph 8(b) of Schedule 1 to S.R. 2005 No. 458, regulation 2(3)(b) of S.R. 2007 No. 475, regulation 2(9)(b)(i) of S.R. 2008 No. 112, regulation 12(11)(c) of S.R. 2008 No. 286, regulation 2(8)(a) of S.R. 2008 No. 428 and regulation 3(7)(a) of S.R. 2011 No. 135.
+Paragraph 8 was amended by regulation 2(3)(f) of S.R. 1995 No. 434, regulation 2(5) and (6) of S.R. 1997 No. 435, regulation 12(11)(e) of S.R. 2008 No. 286 and regulation 2(2)(d) of S.R. 2016 No. 44.
+Paragraph 9 was amended by regulation 24(6)(c) of S.R. 2003 No. 191 and regulation 2(2)(e) of S.R. 2016 No. 44.
+Paragraph 10 was amended by regulation 2(1) of S.R. 2001 No.406, regulation 2(b) of S.R. 2004 No. 461 and regulation 2(2)(f) of S.R. 2016 No.44. Paragraph 11 was amended by regulation 2(3)(g)(i) and (iii) of S.R. 1995 No. 434 and regulation 2(2)(g) of S.R. 2016 No. 44. Paragraph 12 was amended by regulation 2(c) of S.R. 2004 No. 461, regulation 2(3)(c)(ii) of S.R. 2007 No. 475, regulation 2(2)(b) of S.R. 2008 No. 503, regulation 2(2) of S.R. 2010 No. 340 and regulation 2(5) of S.R. 2014 No. 105. Paragraph 13 was amended by Article 7(11)(a) of S.R. 1999 No. 472 (C.36) and regulation 2(2)(h) of S.R. 2016 No. 44.
+Paragraph 14 was amended by regulation 2(3)(i) of S.R. 1995 No. 434, regulation 24(b) of S.R. 1996 No. 199, regulation 5(10)(b) of S.R. 1996 No. 405, regulation 16(3) of S.R. 1997 No. 541, regulation 3(5) of S.R. 1998 No. 182, regulation 8(4)(b) of S.R. 1998 No. 324, regulation 3 of S.R. 1999 No. 107, regulation 2(1) of S.R. 1999 No. 315, Article 7(11)(b)(i) and (ii) of S.R. 1999 No. 472 (C. 36), regulation 3(5) of S.R 2000 No. 241, regulation 6(a) of S.R. 2001 No. 78, regulation 12(b)(ii) and (iv) of S.R. 2001 No. 151, regulation 24(6)(d) of S.R. 2003 No. 191, regulation 2(7) of S.R. 2005 No. 424, regulation 5(6)(b) of S.R. 2006 No. 359, regulation 2(9)(b)(ii) and (15) of S.R. 2008 No. 112, regulation 2(8)(b) of S.R. 2008 No. 248, regulation 12(11)(f) of S.R. 2008 No. 286, regulation 3(7) of S.R. 2011 No. 135 and regulation 2(2) of S.R. 2016 No. 44.
+Paragraph 16 was amended by regulation 2(8)(c) of S.R. 2008 No. 248.
+Paragraph 17 was amended by regulation 5 and paragraph 1(4)(a) of Schedule 2 to S.R. 2006 No. 407.
+Paragraph 18 was amended by regulation 2(3)(j)(ii) and (iii) of S.R. 1995 No. 434, regulation 3(b) of S.R. 1997 No. 3, regulation 3 of SR. 1997 No. 165, Article 7(2) of S.R. 1999 No. 472 (C. 36), regulation 3(4) of S.R. 2003 No. 261, regulation 4(b)(i) and (ii)(bb) of S.R. 2004 No. 394, regulation 3(4) of S.R. 2005 No. 580, regulation 5 and paragraph 1(4)(b) of Schedule 2 to S.R. 2006 No. 407, regulation 12(11)(g) of S.R. 2008 No. 286, regulation 2(5)(e) and (8)(d) of S.R. 2008 No. 428, regulation 2(3)(e) and (7)(d) of S.R. 2010 No. 69, regulation 7(5)(c) of S.R. 2011 No. 357, regulation 2(3) of S.R. 2013 No. 67, regulation 14(6) of S.I. 2013/3021, regulation 2(3) of S.R. 2014 No. 275, regulation 2(3)(b)(v) of S.R. 2016 No. 110 and regulation 11(6) of S.R. 2016 No. 228.
+S.R. 1996 No. 198; regulation 83 was amended by paragraph 4 of Part 2 of the Schedule to S.R. 2002 No. 132, paragraph 2(a) of Schedule 2 to S.R. 2003 No. 195, regulation 4(3) of S.R. 2003 No. 267 and regulation 3(3)(a) of S.R. 2010 No. 6.
+Regulation 84(1) was amended by paragraph 5 of Part 2 of the Schedule to S.R. 2002 No. 132, paragraph 3(a) of Schedule 2 to S.R. 2003 No. 195, regulation 4(4) of S.R. 2003 No. 267 and regulation 3(3)(b) of S.R. 2010 No. 6.
+Regulation 86A was inserted by paragraph 35 of Schedule 2 to S.R. 2000 No. 350 and amended by paragraph 8 of Part 2 of the Schedule to S.R. 2002 No. 132, regulation 4(6) of S.R. 2003 No. 267 and regulation 3(3)(c) of S.R. 2010 No. 6.
+Regulation 86B was amended by regulation 4(7) of S.R. 2003 No. 267 and regulation 3(3)(d) of S.R. 2010 No. 6.
+Regulation 87 was amended by regulation 20 of S.R. 1996 No. 358.
+The definition of “standard rate” in paragraph 1(2) was amended by regulation 3(a)(ii) of S.R. 2004 No. 461 and regulation 3(2)(a) of S.R. 2016 No. 44.
+Paragraph 1A was inserted by regulation 5(2) of S.R. 1997 No. 435 and sub-paragraph (1)(a) was amended by regulation 4(a) of S.R. 2007 No. 475 and regulation 19(25)(b) of S.R. 2008 No. 286.
+Paragraph 1A(1ZA)(a) was inserted by regulation 4(a)(iii) of S.R. 2007 No. 475.
+Paragraph 1A(1A)(a) was inserted by paragraph 54(2) of Schedule 2 to S.R. 2000 No. 350 and amended by regulation 19(25)(b)(iv) of S.R. 2008 No. 286.
+Paragraph (1A)(1B) was inserted by regulation (4)(a)(iv) of S.R. 2007 No. 475.
+Paragraph 4 was amended by regulation 29(3) of S.R. 1996 No. 358, regulation 13(2) of S.R. 1997 No. 541, paragraph 54(4) of Schedule 2 to S.R. 2000 No.350, regulation 9 and paragraph 9(b) of Schedule 3 to S.R. 2005 No. 458, regulation 4(b) of S.R. 2007 No. 475, regulation 4(14)(a) of S.R. 2008 No. 112, regulation 4(8)(a) of S.R. 2008 No. 428 and regulation 10(11)(a) of S.R. 2011 No. 357.
+Paragraph 7 was amended by regulation 5(5) and (6) of S.R. 1997 No. 435, paragraph 54(6) of Schedule 2 to S.R. 2000 No. 350, regulation 19(25)(d) of S.R. 2008 No. 286 and regulation 3(2)(c)(ii) and (iii) of S.R. 2016 No. 44.
+Paragraph 8 was amended by paragraph 54(7) of Schedule 2 to S.R. 2000 No. 350, regulation 5(6) of S.R. 2010 No. 103 and regulation 3(2)(d) of S.R. 2016 No. 44.
+Paragraph 9 was substituted by regulation 2(2) of S.R. 2001 No. 406 and amended by regulation 3(b) of S.R. 2004 No. 461 and regulation 3(2)(e) of S.R. 2016 No. 44. Regulation 10 was amended by regulation 3(2)(f) of S.R. 2016 No. 44. Regulation 11 was substituted by regulation 3(c) of S.R. 2004 No. 461 and amended by regulation 4(c)(ii) of S.R. 2007 No. 475, regulation 2(2)(b) of S.R. 2008 No. 503, regulation 2(2) of S.R. 2010 No. 340 and regulation 2(5) of S.R. 2014 No. 105. Regulation 12 was amended by Article 9(8)(e) and (17)(a) of S.R. 1999 No. 428 (C. 32) and regulation 3(2)(g) of S.R. 2016 No. 44.
+Paragraph 13 was amended by regulation 29(5) of S.R. 1996 No. 358, regulation 2(18)(a) of S.R. 1996 No. 503, regulation 7(2) of S.R. 1997 No. 165, regulation 13(3) of S.R. 1997 No. 541, regulation 11(4) of S.R. 1998 No. 324, regulation 2(6) of S.R. 1999 No. 107, regulation 2(2) of S.R. 1999 No. 315, Article 9(17)(b) of S.R. 1999 No. 428 (C. 32), paragraph 54(8)(b) to (e) of Schedule 2 to S.R. 2000 No. 350, regulation 12(b) of S.R. 2001 No. 78, regulation 9(b)(ii)(bb) and (iii) of S.R. 2001 No. 151, regulation 32(b) of S.R. 2003 No. 191, regulation 4(7) of S.R. 2005 No. 424, regulation 13(12)(b) of S.R. 2006 No. 359, regulation 4(14) of S.R. 2008 No. 112, regulation 19(25)(e) of S.R. 2008 No. 286, regulation 3(5) of S.R. 2008 No. 290, regulation 4(8)(b) of S.R. 2008 No. 428, regulation 2(10) of S.R. 2009 No. 141, regulation 7(8) of S.R. 2011 No. 135, regulation 10(11)(b) of S.R. 2011 No. 357 and regulation 3(2) of S.R. 2016 No. 44.
+Paragraph 15 was amended by regulation 4(8)(c) of S.R. 2008 No. 428.
+Paragraph 16 was amended by regulation 5 and paragraph 4(4)(a) of Schedule 2 to S.R. 2006 No. 407.
+Paragraph 17 was amended by regulation 3(b) of S.R. 1997 No. 3, regulation 7(3) of S.R. 1997 No. 165, Article 9(5)(l) of S.R. 1999 No. 428 (C. 32), regulation 5(4) of S.R. 2003 No. 261, regulation 5(b) of S.R. 2004 No. 394, regulation 5(4) of S.R. 2005 No. 580, regulation 5 and paragraph 4(4)(b) of Schedule 2 to S.R. 2006 No. 407, regulation 19(25)(f) of S.R. 2008 No. 286, regulation 4(5)(e) and (8)(d) of S.R. 2008 No. 428, regulation 4(3)(e) and (8)(d) of S.R. 2010 No. 69, regulation 10(7)(c) of S.R. 2011 No. 357, regulation 3(4) of S.R. 2013 No. 67, regulation 17(8)(a) and (c) of S.I. 2013/3021, regulation 3(3) of S.R. 2014 No. 275 and regulation 14(8) of S.R. 2016 No. 228.
+Paragraph 18 was amended by regulation 29(7) of S.R. 1996 No. 358, regulation 19(25)(g) of S.R. 2008 No. 286 and regulation 3(2)(i) of S.R. 2016 No. 44.
+S.R. 2003 No. 28; paragraph 1 was amended by regulation 4(a) of S.R. 2004 No. 461, regulation 7(4)(a) of S.R. 2005 No. 580, regulation 5(4) of S.R. 2006 No. 97, regulation 5(4) of S.R. 2006 No. 128, regulation 30(8)(a) of S.R. 2008 No. 286, regulation 23(5)(a) of S.I. 2013/3021, regulation 4(3)(a) of S.R. 2014 No. 275, regulation 6 of S.R. 2016 No. 175, regulation 25(5)(a) of S.R. 2016 No. 228 and paragraph 5(3)(a) of Schedule 1 to S.R. 2017 No. 51.
+The definition of “standard rate” in paragraph 1(2) was amended by regulation 4(a) of S.R. 2004 No. 461.
+Paragraph 5 was amended by regulation 23(7)(a) of S.R. 2003 No. 191, regulation 12 and paragraph 5(b) of Schedule 4 to S.R. 2005 No. 458, regulation 5(4)(f) of S.R. 2006 No. 128, regulation 5 and paragraph 11(4)(a) of Schedule 2 to S.R. 2006 No. 407, regulation 5 of S.R. 2008 No. 112 and regulation 30(8)(b) of S.R. 2008 No. 286.
+Paragraph 7 was amended by regulation 23(7)(b) of S.R. 2003 No. 191, regulation 4(b) of S.R. 2004 No. 461 and regulation 30(8)(c) of S.R. 2008 No. 286. Paragraph 8 was amended by regulation 8(5) of S.R. 2007 No. 396. Paragraph 9 was substituted by regulation 4(c) of S.R. 2004 No. 461 and amended by regulation 5(b) of S.R. 2007 No. 475, regulation 2(2)(b) of S.R. 2008 No. 503, regulation 2(2) of S.R. 2010 No. 340 and regulation 5(6) of S.R. 2014 No. 105. Paragraph 10 was amended by regulation 5(4)(g) and (h) of S.R. 2006 No. 128, regulation 30(8)(d) of S.R. 2008 No. 286 and regulation 5(3)(a) of S.R. 2008 No. 428. Paragraph 12 was amended by regulation 5(4)(i) of S.R. 2006 No. 128.
+Paragraph 13 was amended by regulation 5 and paragraph 11(4)(b) of Schedule 2 to S.R. 2006 No. 407.
+Paragraph 14 was amended by regulation 23(7)(c) of S.R. 2003 No. 191, regulation 7(2) of S.R. 2003 No. 261, regulation 6(5)(b) of S.R. 2004 No. 394, regulation 7(4) of S.R. 2005 No. 580, regulation 14(5) of S.R. 2006 No. 359, regulation 5 and paragraph 11(4)(c) of Schedule 2 to S.R. 2006 No. 407, regulation 30(8)(e) of S.R. 2008 No. 286, regulation 5(3)(b) and (c) of S.R. 2008 No. 428, regulation 6(3)(b) of S.R. 2010 No. 69, regulation 14(5) of S.R. 2011 No. 357, regulation 5 of S.R. 2013 No. 67, regulation 23(5)(b) to (d) of S.I. 2013/3021, regulation 4(3)(b) of S.R. 2014 No. 275, regulation 25(5)(b) of S.R. 2016 No. 228, paragraph 5(3)(b) of Schedule 1 to S.R. 2017 No. 51 and Article 25(4) of S.R. 2017 No. 56.
+S.R. 2008 No. 280; regulation 67(1) was amended by regulation 3(4)(a) of S.R. 2010 No. 6.
+Regulation 68(1) was amended by regulation 3(4)(b) of S.R. 2010 No. 6.
+Paragraph 1(2) was amended by regulation 4(2)(a) of S.R. 2016 No. 44.
+Paragraph 3 was amended by regulation 3(30)(b) of S.R. 2008 No. 413.
+Paragraph 6 was amended by regulation 14(10)(a) of S.R. 2011 No.135.
+Paragraph 9 was amended by regulation 4(2)(c) of S.R. 2016 No. 44.
+Paragraph 10 was amended by regulation 9(18) of S.R. 2010 No. 200 and regulation 4(2)(d) of S.R. 2016 No. 44.
+Paragraph 11 was amended by regulation 4(2)(e) of S.R. 2016 No.44. Paragraph 12 was amended by regulation 3(30)(c) of S.R. 2008 No.413 and regulation 4(2)(f) of S.R. 2016 No. 44. Paragraph 13 was amended by regulation 2(2)(b) of S.R. 2008 No. 503, regulation 2(2) of S.R. 2010 No. 340 and regulation 8 of S.R. 2014 No. 105. Paragraph 14 was amended by regulation 4(2)(g) of S.R. 2016 No. 44.
+Paragraph 15 was amended by regulation 3(30)(d) of S.R. 2008 No. 413, regulation 14(10)(b) to (d) of S.R. 2011 No. 135, regulation 21(15) of S.R. 2011 No. 357, regulation 5(7) of S.R. 2011 No. 368, Article 28(6)(a) of S.I. 2013/3021, regulation 4(2) of S.R. 2016 No. 44 and regulation 34(6)(a) of S.R. 2016 No. 228.
+Paragraph 19 was amended by regulation 10(3)(e) of S.R. 2010 No. 69, regulation 21(15) of S.R. 2011 No. 357, Article 28(6)(b)(i) of S.I. 2013/3021, regulation 7(3) of S.R. 2014 No. 275, regulation 4(2)(h)(iii) of S.R. 2016 No. 44 and regulation 34(6)(b))(i) and (ii) and (7)(a) of S.R. 2016 No. 228.
+Paragraph 20 was amended by regulation 4(2) of S.R. 2016 No. 44.
+Regulation 66 was amended by Article 28(3) of S.R. 2017 No. 66.
+S.R. 2016 No. 226.
+Words in Sch. 5 inserted (5.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(3), 2(18)(a)
+Sch. 5 para. 1(e) inserted (5.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(3), 2(18)(b)
+Sch. 5 para. 2(g) inserted (5.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(3), 2(18)(c)
+Sch. 5 para. 4(d) inserted (5.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(3), 2(18)(d)
+Sch. 5 paras. 7-12 added (5.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(3), 2(18)(e)
+Words in reg. 2(1) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(a)
+Words in reg. 2(1) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(b)
+Words in reg. 2(1) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(c)
+Words in reg. 2(1) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(d)
+Words in reg. 2(1) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(e)
+Words in reg. 2(1) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(f)
+Words in reg. 2(1) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(g)
+Reg. 2(2)(aa) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(2)(h)
+Word in reg. 3(1) omitted (6.4.2018) by virtue of The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(3)(a)
+Word in reg. 3(2)(b) omitted (6.4.2018) by virtue of The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(3)(b)
+Word in reg. 5(2)(a) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(4)
+Reg. 7(b) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(5)
+Reg. 8(1)(c) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(6)(a)
+Reg. 8(1)(e) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(6)(b)
+Reg. 8(2) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(6)(c)
+Words in reg. 9(3)(a) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(7)(a)
+Words in reg. 10 inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(8)
+Words in reg. 12(5) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(9)
+Reg. 14A inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(10)
+Reg. 15(1)(c) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(11)(a)
+Reg. 15(1A)(1B) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(11)(b)
+Reg. 15(4A) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(11)(c)
+Reg. 16(1)(c) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(12)(a)
+Reg. 16(3)(aa) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(12)(b)
+Reg. 18 substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(13)
+Regs. 19, 19A, 20 substituted (6.4.2018) for regs. 19, 20 by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(14)
+Words in reg. 21(1)(a)(i) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(15)(a)(i)
+Words in reg. 21(1)(a)(ii) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(15)(a)(ii)
+Words in reg. 21(2)(a) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(15)(b)(i)
+Words in reg. 21(2)(b) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(15)(b)(ii)
+Words in reg. 21(2)(c) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(15)(b)(iii)
+Words in Sch. 1 para. 3(5)(a) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(16)(a)
+Words in Sch. 1 para. 3(7)(b) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(16)(b)
+Words in Sch. 4 para. 1 omitted (6.4.2018) by virtue of The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(17)(a)
+Sch. 4 para. 2 substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(17)(b)
+Sch. 4 para. 3 omitted (6.4.2018) by virtue of The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(17)(c)
+Sch. 4 para. 5(3)(a)(b) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations (Northern Ireland) 2018 (S.R. 2018/37), regs. 1(2), 2(17)(d)
+Sch. 4 para. 6 omitted (3.8.2020) by virtue of The Loans for Mortgage Interest (Transaction Fee) (Amendment) Regulations (Northern Ireland) 2020 (S.R. 2020/125), regs. 1(2), 2
+Words in Sch. 3 para. 15(1) substituted (15.3.2021) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2021 (S.R. 2021/28), regs. 1(1), 2(a)
+Word in Sch. 3 para. 15(3) inserted (15.3.2021) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2021 (S.R. 2021/28), regs. 1(1), 2(b)
+Word in reg. 2(1) substituted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(2)
+Words in reg. 3(1) omitted (3.4.2023) by virtue of The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(3)(a)
+Reg. 3(4) omitted (3.4.2023) by virtue of The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(3)(b)
+Words in reg. 8(1)(b) inserted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(4)(a)(i)
+Reg. 8(1)(ba)(bb) inserted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(4)(a)(ii)
+Words in reg. 8(1)(c) substituted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(4)(a)(iii)
+Words in reg. 8(2) substituted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(4)(b)
+Reg. 8(3) inserted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(4)(c)
+Reg. 9(3)(e) omitted (3.4.2023) by virtue of The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(5)(a)
+Reg. 9(7)(8) substituted for reg. 9(7) (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations (Northern Ireland) 2023 (S.R. 2023/31), regs. 1, 2(5)(b)

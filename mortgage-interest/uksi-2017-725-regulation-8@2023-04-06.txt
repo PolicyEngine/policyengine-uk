@@ -1,0 +1,31 @@
+https://www.legislation.gov.uk/uksi/2017/725/regulation/8/2023-04-06
+Period covered by loan payments
+(8)
+(1)
+The period in respect of which the loan payments shall be made shall begin on the later of—
+(a)
+6th April 2018;
+(b)
+in the case of a UC claimant or legacy benefit claimant, , except where sub-paragraph (ba) or (bb) applies, the day after the day on which the qualifying period ends;
+ba)
+in the case of a couple where one member is an SPC claimant receiving loan payments, the first day of entitlement to universal credit as a couple;
+bb)
+in the case of a couple where one member was formerly an SPC claimant receiving loan payments, the first day of entitlement to universal credit as a couple, if the first day of that entitlement is within the period of one month beginning with the day on which the entitlement to state pension credit ended;
+c)
+in the case of an SPC claimant (who is not in a couple), the first day of entitlement to state pension credit;
+(d)
+the transitional end day;
+e)
+a date requested by the claimant.
+2)
+If the day referred to in sub-paragraphs (a), (b), (c) and (e) of paragraph (1) is not the first day of the claimant’s benefit week, in the case of a legacy benefit claimant or SPC claimant, or assessment period, in the case of a UC claimant, the day referred to shall be the first day of the first benefit week or first assessment period that begins after that date.
+3)
+In this regulation, “couple” means a couple entitled to universal credit as joint claimants under regulation 3(2)(a) of the UC Regulations.
+Reg. 8(1)(e) inserted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations 2018 (S.I. 2018/307), regs. 1(2), 2(4)(b)
+Reg. 8(2) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations 2018 (S.I. 2018/307), regs. 1(2), 2(4)(c)
+Reg. 8(1)(ba)(bb) inserted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations 2023 (S.I. 2023/226), regs. 1(1), 2(4)(a)(ii)
+Reg. 8(1)(c) substituted (6.4.2018) by The Loans for Mortgage Interest and Social Fund Maternity Grant (Amendment) Regulations 2018 (S.I. 2018/307), regs. 1(2), 2(4)(a)
+Words in reg. 8(2) substituted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations 2023 (S.I. 2023/226), regs. 1(1), 2(4)(b)
+Words in reg. 8(1)(c) substituted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations 2023 (S.I. 2023/226), regs. 1(1), 2(4)(a)(iii)
+Words in reg. 8(1)(b) inserted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations 2023 (S.I. 2023/226), regs. 1(1), 2(4)(a)(i)
+Reg. 8(3) inserted (3.4.2023) by The Loans for Mortgage Interest (Amendment) Regulations 2023 (S.I. 2023/226), regs. 1(1), 2(4)(c)
