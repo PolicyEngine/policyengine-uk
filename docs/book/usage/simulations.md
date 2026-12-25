@@ -65,6 +65,25 @@ The situation dictionary has three main sections:
 }
 ```
 
+## Empty groups
+
+Use the keys from `people` in each `members` list. For example, if Sarah and Tom share a home but claim separately, keep the household above and use two benefit units.
+
+```python
+"benunits": {
+    "sarah_unit": {"members": ["sarah"]},
+    "tom_unit": {"members": ["tom"]},
+}
+```
+
+A single household with missing or empty `members` includes everyone. Omitting `households` also gives one home. An empty mapping (`"households": {}`) gives each person a separate home.
+
+A single benefit unit with missing or empty `members` includes a lone person even if their age is missing, below 18 or changes across 18. With several people, everyone must share one home and the supplied ages must identify one adult or a declared couple, with or without children. Adults are 18 or over in every supplied year.
+
+For two adults, set `"is_couple": {2025: True}`, `"relation_type": {2025: "COUPLE"}` or `"is_married": {2025: True}` on the benefit unit for the year you model. The marriage shortcut requires consistent marriage entries and no conflicting couple or claimant inputs. Two people marked `is_claimant_or_partner` could be separate claimants. Those flags alone do not establish a couple.
+
+List members explicitly for multiple homes or families, partial lists, unclear relationships, or missing ages or changes across 18 in a multi-person family. Otherwise the usual defaults can leave the named unit empty and create separate units for unassigned people. An empty unit can have NaN benefits and a weight of negative infinity. List every person once in each kind of group to specify which family receives each input.
+
 ## Calculating different variables
 
 PolicyEngine UK can calculate hundreds of variables. Here are some common ones:
