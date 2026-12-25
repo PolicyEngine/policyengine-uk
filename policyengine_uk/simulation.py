@@ -883,8 +883,23 @@ class Simulation(CoreSimulation):
         # A value stored later in a period whose model value (set_model_value)
         # is gone is supplied, even one equal to the deleted value.
         drop_missing_model_values(self, variable)
+        self._forget_adopted_input_name(variable)
         if variable in CGT_DATASET_INPUTS:
             self._forget_cgt_default_records([variable], period)
+
+    def _forget_adopted_input_name(self, variable: str) -> None:
+        """Stop exporting an input taken with another simulation's populations
+        once none of its supplied values is left: a value the model stores
+        later (``set_model_value``) would be written as a supplied one."""
+        adopted = getattr(self, "_adopted_names", None) or ()
+        if variable not in adopted or any(
+            name == variable for name, *_ in self._user_input_keys or ()
+        ):
+            return
+        self._adopted_names = adopted - {variable}
+        self.input_variables = [
+            name for name in self.input_variables if name != variable
+        ]
 
     def _has_split_input_to_refresh(self) -> bool:
         """Check replay keys when deletion may affect the pension split."""
@@ -930,7 +945,8 @@ class Simulation(CoreSimulation):
             ValueError: If either simulation is a household subset
                 (``utils.household_subset``), which describes only some of its
                 dataset's households, if the populations come from more than
-                one simulation or from a simulation of policyengine-core's own
+                one simulation, from one that has since replaced them, or
+                from a simulation of policyengine-core's own
                 class, which lacks the records this one needs, or if they come
                 from a branch with inputs of its own that this simulation
                 would not read.
@@ -1127,6 +1143,16 @@ class Simulation(CoreSimulation):
         donor = next(iter(makers.values()), None)
         if donor is None or donor is self:
             return None
+        current = getattr(donor, "populations", {})
+        if any(
+            population.simulation is donor and current.get(name) is not population
+            for name, population in populations.items()
+        ):
+            raise ValueError(
+                "Cannot take populations that the simulation which made them has "
+                "since replaced: its dataset now describes other people. Take "
+                "them before it is built again, or take its current ones."
+            )
         if not isinstance(donor, Simulation):
             raise ValueError(
                 "Cannot take the populations of a policyengine-core simulation: "
@@ -1166,6 +1192,8 @@ class Simulation(CoreSimulation):
         }
         if getattr(self, "input_variables", None) is not None:
             self.input_variables = self._adopted_input_names(donor)
+            # Those names that stand for supplied values (delete_arrays).
+            self._adopted_names = frozenset(self.input_variables)
         # Warn about these people's State Pension split too, if it is ignored.
         self.__dict__.pop("_state_pension_split_ignored_warned", None)
         # Whether the dataset leaves out a State Pension split depends on this

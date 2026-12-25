@@ -437,8 +437,12 @@ def test_adopted_split_is_exported_with_the_report_it_splits():
 
     # A split without a report must never create a pension on reload.
     recipient.delete_arrays(REPORT)
-    reloaded = from_year(UKSingleYearDataset.from_simulation(recipient, 2024))
-    np.testing.assert_array_equal(parts(reloaded, 2024), 0)
+    for year in (2024, 2025):
+        exported = UKSingleYearDataset.from_simulation(recipient, year)
+        assert SPLIT.intersection(exported.person) == (SPLIT if year == 2024 else set())
+        assert REPORT not in exported.person
+        np.testing.assert_array_equal(parts(from_year(exported), year), 0)
+
     recipient.build_from_populations(original.populations)
     extract = filter_dataset(recipient, household_id=0, year=2024)
     assert extract.household.household_weight.tolist() == [2]

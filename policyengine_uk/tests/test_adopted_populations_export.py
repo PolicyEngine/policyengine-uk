@@ -308,6 +308,58 @@ def test_a_value_the_model_stored_is_not_exported_as_supplied():
         assert value(reloaded, "income_tax", DATA_YEAR) == 0
 
 
+def test_a_deleted_input_is_not_exported_with_a_later_model_value():
+    # £30,000 of adjusted net income was entered. Once it is deleted, the
+    # £50,000 that the model stores must not come back as a supplied amount,
+    # with £7,286 of tax on it.
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, adjusted_net_income=30_000.0)
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    assert "adjusted_net_income" in recipient.input_variables
+    recipient.delete_arrays("adjusted_net_income")
+    set_model_value(recipient, "adjusted_net_income", DATA_YEAR, [50_000])
+    exported = UKSingleYearDataset.from_simulation(recipient, DATA_YEAR)
+    assert "adjusted_net_income" not in exported.person
+    for source in (exported, recipient.to_input_dataframe()):
+        reloaded = Simulation(dataset=source)
+        assert value(reloaded, "net_income", DATA_YEAR) == pytest.approx(1_000)
+        assert value(reloaded, "income_tax", DATA_YEAR) == 0
+
+
+def test_an_input_deleted_for_one_year_is_still_exported_for_another():
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, adjusted_net_income=30_000.0)
+    donor.set_input("adjusted_net_income", DATA_YEAR + 1, [31_000])
+    recipient = pensioner(2, GDP_PER_HEAD)
+    recipient.build_from_populations(donor.populations)
+    recipient.delete_arrays("adjusted_net_income", DATA_YEAR + 1)
+    exported = UKSingleYearDataset.from_simulation(recipient, DATA_YEAR)
+    assert exported.person["adjusted_net_income"].tolist() == [30_000]
+
+
+def test_populations_that_their_simulation_has_replaced_are_refused():
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, **{REPORT: 5_967.0})
+    saved = donor.populations
+    other = pensioner(2, GDP_PER_HEAD)
+    donor.build_from_populations(other.populations)
+    recipient = pensioner(3, GDP_PER_HEAD)
+    before = recipient.populations
+    with pytest.raises(ValueError, match="since replaced"):
+        recipient.build_from_populations(saved)
+    assert recipient.populations is before
+    assert recipient.dataset[DATA_YEAR].person.person_id.tolist() == [3]
+    recipient.build_from_populations(donor.populations)
+    assert recipient.dataset[DATA_YEAR].person.person_id.tolist() == [2]
+
+
+def test_a_branch_opened_before_reads_the_people_taken():
+    donor = pensioner(1, OBR_SAVINGS_INCOME_2022_2025, **{REPORT: 5_967.0})
+    recipient = pensioner(2, GDP_PER_HEAD, **{REPORT: 5_200.0})
+    assert value(recipient.get_branch("existing"), REPORT, DATA_YEAR) == 5_200
+    recipient.build_from_populations(donor.populations)
+    for reader in (recipient, recipient.get_branch("existing")):
+        assert value(reader, REPORT, DATA_YEAR) == 5_967
+
+
 @pytest.mark.parametrize("entered", [False, True])
 def test_a_universal_credit_health_element_is_exported_only_if_entered(entered):
     # A simulation stores the element from 2026-27 when it is built, as the
