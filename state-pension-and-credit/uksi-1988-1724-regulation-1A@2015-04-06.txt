@@ -1,0 +1,92 @@
+https://www.legislation.gov.uk/uksi/1988/1724/regulation/1A/2015-04-06
+Prescribed description of persons
+1A)
+1)
+A cold weather payment may be made in the circumstances prescribed by regulation 2 to a person who satisfies the following conditions.
+2)
+The first condition is that, in respect of at least one day during the recorded or the forecasted period of cold weather specified in regulation 2(1)(a), the person has been awarded—
+a)
+state pension credit;
+b)
+income support;
+c)
+an income-based jobseeker’s allowance; ...
+d)
+an income-related employment and support allowance; or
+e)
+universal credit.
+3)
+The second condition (which applies only if the person (“P”) falls within paragraph (2)(b), (c), (d) or (e)) is that, in respect of the day to which paragraph (2) relates—
+a)
+P’s family includes a member aged less than 5;
+b)
+where P has been awarded income support, P’s applicable amount includes one or more of the premiums specified in paragraphs 9 to 14 of Part 3 of Schedule 2 to the General Regulations;
+c)
+where P has been awarded a jobseeker’s allowance, P’s applicable amount includes one or more of the premiums specified in paragraphs 10 to 16 of Part 3 of Schedule 1 to the Jobseeker’s Allowance Regulations 1996;
+d)
+P’s child tax credit includes an individual element referred to in regulation 7(4)(a), (b), (d) or (e) of the Child Tax Credit Regulations 2002; ...
+e)
+where P has been awarded an employment and support allowance, P’s applicable amount includes—
+i)
+one or more of the premiums specified in paragraphs 5 to 7 of Schedule 4 to the Employment and Support Allowance Regulations 2008, or
+ii)
+an amount under section 4(2)(b) of the Welfare Reform Act; or
+f)
+where P has been awarded universal credit—
+i)
+the award includes an amount under section 10(2) of the 2012 Act (child or qualifying young person who is disabled); or
+ii)
+the award includes an amount under section 12(1) of the 2012 Act in respect of the needs or circumstances specified in section 12(2)(a) or (b) (limited capability for work or limited capability for work and work-related activity) or would do so if it did not include an amount in respect of the needs or circumstances specified in section 12(2)(c) (caring responsibilities for a severely disabled person).
+4)
+The third condition (which does not apply to a person who comes within paragraph (3)(a) or (d)) is that the person does not reside in—
+a)
+a care home;
+b)
+an independent hospital;
+c)
+an establishment run by the Abbeyfield Society or by a body corporate or incorporate which is affiliated to that Society; or
+d)
+accommodation provided under section 3(1) of, and Part 2 of the Schedule to, the Polish Resettlement Act 1947 (provision by the Secretary of State of accommodation in camps).
+4A)
+In relation to a person who has been awarded universal credit, the third condition applies as if paragraph (4)(d) were omitted.
+5)
+In paragraph (4) —
+a)
+“care home” in England and Wales has the meaning assigned to it by section 3 of the Care Standards Act 2000, and in Scotland means a care home service as defined by paragraph 2 of schedule 12 to the Public Services Reform (Scotland) Act 2010;
+b)
+“independent hospital”—
+i)
+in England, means a hospital as defined by section 275 of the National Health Service Act 2006 that is not a health service hospital as defined by that section;
+ii)
+in Wales, has the meaning assigned to it by section 2 of the Care Standards Act 2000; and
+iii)
+in Scotland, means an independent healthcare service as defined in section 10F(1)(a) and (b) of the National Health Service (Scotland) Act 1978.
+6)
+The fourth condition, which applies only where the person has been awarded universal credit and their award of universal credit does not include an amount under section 10(2) of the 2012 Act (child or qualifying young person who is disabled) is that—
+a)
+in a case where a cold weather payment is payable in relation to a recorded period of cold weather as mentioned in regulation 2(1)(a)(i), the person was not in employment or gainful self-employment on any day during that period; or
+b)
+in a case where a cold weather payment is payable in relation to a forecasted period of weather as mentioned in regulation 2(1)(a)(ii), the person is not in employment or gainful self-employment on the day when the Meteorological Office supplies the Department for Work and Pensions with the forecast.
+7)
+For the purpose of paragraph (6)—
+a)
+“employment” means employment under a contract of service, or in an office, including an elective office;
+b)
+a person is in gainful self-employment where—
+i)
+they are carrying on a trade, profession or vocation as their main employment;
+ii)
+their earnings from that trade, profession or vocation are treated as self-employed earnings for the purpose of regulations made under section 8(3) of the 2012 Act; and
+iii)
+the trade, profession or vocation is organised, developed, regular and carried on in expectation of profit.
+Reg. 1A substituted (1.11.2010) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2010 (S.I. 2010/2442), regs. 1(2), 2(3)
+Word in reg. 1A(4) substituted (1.11.2010) by The Social Fund Cold Weather Payments (General) Amendment (No. 2) Regulations 2010 (S.I. 2010/2591), regs. 1(2), 3(1)
+Words in reg. 1A(5)(a) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 15(a)
+Words in reg. 1A(5)(b) substituted (28.10.2011) by The Public Services Reform (Scotland) Act 2010 (Consequential Modifications of Enactments) Order 2011 (S.I. 2011/2581), art. 1(2)(b), Sch. 2 para. 15(b)
+Word in reg. 1A(2) omitted (1.11.2013) by virtue of The Social Fund Cold Weather Payments (General) Amendment Regulations 2013 (S.I. 2013/248), regs. 1(2), 2(3)(a)
+Reg. 1A(2)(e) and word added (1.11.2013) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2013 (S.I. 2013/248), regs. 1(2), 2(3)(b)
+Words in reg. 1A(3) substituted (1.11.2013) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2013 (S.I. 2013/248), regs. 1(2), 2(4)(a)
+Word in reg. 1A(3) omitted (1.11.2013) by virtue of The Social Fund Cold Weather Payments (General) Amendment Regulations 2013 (S.I. 2013/248), regs. 1(2), 2(4)(b)
+Reg. 1A(3)(f) added (1.11.2013) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2013 (S.I. 2013/248), regs. 1(2), 2(4)(c)
+Reg. 1A(4A) inserted (1.11.2013) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2013 (S.I. 2013/248), regs. 1(2), 2(5)
+Reg. 1A(6)(7) added (1.11.2013) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2013 (S.I. 2013/248), regs. 1(2), 2(6)

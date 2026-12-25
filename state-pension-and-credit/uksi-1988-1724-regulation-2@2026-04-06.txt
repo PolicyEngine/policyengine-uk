@@ -1,0 +1,81 @@
+https://www.legislation.gov.uk/uksi/1988/1724/regulation/2/2026-04-06
+Prescribed circumstances
+2)
+1)
+The prescribed circumstances in which a cold weather payment may be made are—
+a)
+subject to paragraphs (1A), (1B) and (3) to (6)—
+i)
+there is a recorded period of cold weather at a primary site, or
+ii)
+there is a forecasted period of cold weather at a primary site, and
+b)
+the home of the claimant is, or by virtue of paragraph (2)... is treated as, situated in a postcode district in respect of which the site mentioned in sub-paragraph (a)(i) or, as the case may be, (a)(ii) is the designated site.
+c)
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1A)
+For the purposes of paragraph (1)(a)(i), where a primary site is unable to provide temperature information in respect of a particular day, the mean daily temperature on that day—
+a)
+at the secondary site, or
+b)
+where there is no secondary site designated, or where the secondary site is unable to provide temperature information in respect of that day, at the alternative site,
+is to be used to determine whether or not there is a recorded period of cold weather at the primary site.
+1B)
+For the purposes of paragraph (1)(a)(ii), where the Met Office is unable to produce a forecast in respect of a particular period at a primary site, the forecast in respect of that period produced—
+a)
+at the secondary site, or
+b)
+where there is no secondary site designated, or where the secondary site is unable to produce a forecast in respect of that period, at the alternative site,
+is to be used to determine whether or not there is a forecasted period of cold weather at the primary site.
+2)
+For the purposes of this regulation, where the home of the claimant is not situated within a postcode district for which a primary site is designated, it is to be treated as situated within a postcode district—
+a)
+which, in the opinion of the Met Office, is the most geographically and climatologically representative of that postcode district, and
+b)
+for which a primary site is designated.
+3)
+Subject to paragraphs(4) and (5) where a recorded period of cold weather is joined by an overlap period to a forecasted period of cold weather a payment under paragraph (1) may only be made in respect of the forecasted period of cold weather
+4)
+Where—
+a)
+there is a continuous period of forecasted periods of cold weather and recorded periods of cold weather, each of which is linked by an overlap period; and
+b)
+the total number of recorded periods of cold weather during that continuous period is greater than the total number of forecasted periods of cold weather,
+a payment in respect of the last recorded period of cold weather may also be made under paragraph(1).
+5)
+Where—
+a)
+a claimant satisfies the conditions in regulation 1A and paragraph (1) in respect of a recorded period of cold weather, and
+b)
+a payment in respect of the recorded period of cold weather does not fall to be made by virtue of paragraph (4), and
+c)
+the claimant does not satisfy the conditions in regulation 1A in respect of the forecasted period of cold weather which is linked to the recorded period of cold weather by an overlap period,
+a cold weather payment may be made in respect of that recorded period of cold weather.
+6)
+A cold weather payment may not be made after the end of the period of 26 weeks beginning with the last day of the winter period in which the period of cold weather concerned falls.
+7)
+For the purposes of this regulation—
+“alternative site” means a site—
+which, in the opinion of the Met Office, is the most geographically and climatologically representative for the postcode district in which the home of the claimant is situated, and
+is able to provide temperature information—
+for the purposes of paragraph (1A), for the relevant day, or
+for the purposes of paragraph (1B), for the production of a forecast for the relevant period;
+“primary site” means a site designated for a postcode district in accordance with regulation 2A(1);
+“secondary site” means a site designated for a postcode district in accordance with regulation 2A(2).
+Reg. 2(7) inserted (1.11.2016) by The Social Fund Cold Weather Payments (General) (Amendment) Regulations 2016 (S.I. 2016/876), regs. 1(2), 2(4)(f)
+Reg. 2(5) substituted (1.11.2010) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2010 (S.I. 2010/2442), regs. 1(2), 2(4)(c)
+Reg. 2(2) substituted (1.11.2016) by The Social Fund Cold Weather Payments (General) (Amendment) Regulations 2016 (S.I. 2016/876), regs. 1(2), 2(4)(e)
+Reg. 2(1B) substituted (1.11.2016) by The Social Fund Cold Weather Payments (General) (Amendment) Regulations 2016 (S.I. 2016/876), regs. 1(2), 2(4)(d)
+Word in reg. 2(1) substituted (9.7.2020) by The Social Fund and Social Security (Claims and Payments) (Amendment) Regulations 2020 (S.I. 2020/600), regs. 1(1), 3(3)
+Word in reg. 2(7) substituted (9.7.2020) by The Social Fund and Social Security (Claims and Payments) (Amendment) Regulations 2020 (S.I. 2020/600), regs. 1(1), 3(3)
+Word in reg. 2(1)(b) omitted (1.11.2016) by virtue of The Social Fund Cold Weather Payments (General) (Amendment) Regulations 2016 (S.I. 2016/876), regs. 1(2), 2(4)(b)
+Reg. 2(6) inserted (1.11.2010) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2010 (S.I. 2010/2442), regs. 1(2), 2(4)(d)
+Reg. 2(1)(a) substituted (1.11.2016) by The Social Fund Cold Weather Payments (General) (Amendment) Regulations 2016 (S.I. 2016/876), regs. 1(2), 2(4)(a)
+Reg. 2(1A) substituted (1.11.2016) by The Social Fund Cold Weather Payments (General) (Amendment) Regulations 2016 (S.I. 2016/876), regs. 1(2), 2(4)(c)
+Word in reg. 2(2) substituted (9.7.2020) by The Social Fund and Social Security (Claims and Payments) (Amendment) Regulations 2020 (S.I. 2020/600), regs. 1(1), 3(3)
+Reg. 2(1)(b) substituted (4.11.1996) by The Social Fund Cold Weather Payments (General) Amendment Regulations 1996 (S.I. 1996/2544), regs. 1(1), 4(3)
+Reg. 2 substituted (1.11.1991) by The Social Fund Cold Weather Payments (General) Amendment No.2 Regulations 1991 (S.I. 1991/2238), regs. 1(1), 3
+Word in reg. 2(1A) substituted (9.7.2020) by The Social Fund and Social Security (Claims and Payments) (Amendment) Regulations 2020 (S.I. 2020/600), regs. 1(1), 3(3)
+Reg. 2(1)(c) omitted (1.11.1991) by virtue of The Social Fund Cold Weather Payments (General) Amendment No. 3 Regulations 1991 (S.I. 1991/2448), regs. 1(1), 3(b)
+Word in reg. 2(1B) substituted (9.7.2020) by The Social Fund and Social Security (Claims and Payments) (Amendment) Regulations 2020 (S.I. 2020/600), regs. 1(1), 3(3)
+Words in reg. 2(1) substituted (1.11.2010) by The Social Fund Cold Weather Payments (General) Amendment Regulations 2010 (S.I. 2010/2442), regs. 1(2), 2(4)(a)
