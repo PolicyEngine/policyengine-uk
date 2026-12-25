@@ -78,3 +78,40 @@ deducts the pension share in
 parameter changes both Carer's Allowance and CSP. The annual, award-week, PAYE and
 care-charge qualifications are in the
 [CSP earnings assumptions](carer-support-payment-earnings.md).
+
+## Disability awards at age 16
+
+A calculated Personal Independence Payment (PIP) cannot displace Disability
+Living Allowance (DLA) or Child Disability Payment (CDP) before age 16.
+The model still calculates PIP from scores or categories below that age.
+From 16 it assumes a transfer to PIP or its Scottish successor, Adult
+Disability Payment (ADP), has finished when the replacement award is present.
+It does not model the notice period in
+[SI 2013/387, regulations 5 and 17](https://www.legislation.gov.uk/uksi/2013/387).
+In Northern Ireland the first annual period with transfers is 2016, which
+includes [20 June 2016](https://www.legislation.gov.uk/nisr/2016/227/made).
+In 2015 a modelled PIP amount is left alone and only DLA can be reduced
+under [SI 2013/3021, article 13](https://www.legislation.gov.uk/uksi/2013/3021/article/13/made).
+
+### Armed Forces Independence Payment
+
+Enter the annual Article 24A amount as `armed_forces_independence_payment`.
+By default the model assumes no prior adjustment. Set `afip_already_adjusted`
+to true if [article 24C](https://www.legislation.gov.uk/uksi/2011/517/article/24C)
+has already reduced AFIP for the same PIP or DLA. For example, £6,130.80
+after £3,988.40 of PIP leaves that PIP payable under
+[regulation 17](https://www.legislation.gov.uk/uksi/1979/597/regulation/17).
+Otherwise the annual deduction uses care or daily living first, then mobility.
+This convention can affect receipt flags. Entered payment amounts bypass
+the calculation.
+
+Scottish exclusions depend on entitlement. The model treats positive AFIP
+as evidence for the year and excludes calculated ADP and CDP. Scottish
+Adult DLA shares DLA categories with DWP awards. During 2025 the model
+cannot identify individual transfers and leaves adult DLA unreduced by AFIP.
+[Transfers finished in December 2025](https://www.socialsecurity.gov.scot/news/2025/12/disability-and-carer-benefit-transfers-completed).
+From 2026, for Scottish residents aged 18 or over, the model applies
+[SSI 2025/3, regulation 5(b)](https://www.legislation.gov.uk/ssi/2025/3/regulation/5).
+For a 62-year-old with highest care and higher mobility in 2026, £100 of
+AFIP excludes the entire £10,119.20 award. A simple deduction would leave
+£10,019.20.

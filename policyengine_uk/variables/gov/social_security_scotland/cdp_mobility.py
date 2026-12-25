@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.disability_overlap import pays_cdp
 from policyengine_uk.utils.supplied_inputs import supplied_by
 
 
@@ -28,4 +29,4 @@ class cdp_mobility(Variable):
             ],
             [p.higher, p.lower],
         )
-        return where(person("uses_cdp", period), weekly * WEEKS_IN_YEAR, 0)
+        return where(pays_cdp(person, period), weekly * WEEKS_IN_YEAR, 0)
