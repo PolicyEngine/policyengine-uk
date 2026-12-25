@@ -296,6 +296,8 @@ def situation(variants):
                 "iidb_reported": {YEAR: b["iidb"]},
                 "incapacity_benefit_reported": {YEAR: b["incapacity_benefit"]},
                 "sda_reported": {YEAR: float(b["sda"])},
+                # Every benefit is paid all year.
+                "sda_overlapping_benefit_weeks": {YEAR: WEEKS},
             }
             for variable, value in extra.get(j, {}).items():
                 person[variable] = {YEAR: value}

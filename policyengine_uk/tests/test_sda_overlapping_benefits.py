@@ -101,7 +101,7 @@ def test_a_pensioner_gets_the_pension_and_pension_credit_instead():
 def test_the_exact_limit_leaves_nothing_and_a_pound_less_leaves_a_pound():
     full = 119.35 * 52
     people = [
-        {"age": 50, "sda_reported": 1, "incapacity_benefit": amount}
+        {**ALL_YEAR, "sda_reported": 1, "incapacity_benefit": amount}
         for amount in (full, full - 1, full + 1)
     ]
     result = simulate(people, 2026).calculate("sda", 2026)
@@ -150,7 +150,7 @@ def test_entitlement_survives_a_payment_reduced_to_nil():
 
 def test_a_reform_to_the_rate_moves_the_balance():
     reform = {"gov.dwp.sda.maximum": {"2026": 200}}
-    person = {"age": 50, "sda_reported": 1, "incapacity_benefit": 1_400}
+    person = {**ALL_YEAR, "sda_reported": 1, "incapacity_benefit": 1_400}
     result = simulate([person], 2026, reform=reform).calculate("sda", 2026)
     assert list(result) == pytest.approx([200 * 52 - 1_400], abs=0.02)
 
@@ -365,7 +365,10 @@ HIGHEST_WEEKLY = {
     "jsa_contrib": 95.55,
     "esa_contrib": 145.90,
     "widowed_parents_allowance": 156.65,
-    "war_widows_pension": 238.00,
+    # With the supplement for a death before 1973 (188.15 + 125.87).
+    "war_widows_pension": 314.02,
+    # Long-term, with the highest age addition and an adult dependant.
+    "incapacity_benefit": 247.25,
 }
 
 
@@ -408,6 +411,32 @@ def test_without_the_weeks_no_one_is_further_from_the_rules_than_the_full_award(
     result = simulate(people, 2026).calculate("sda", 2026)
     for person, paid, expected in zip(people, result, right):
         assert abs(paid - expected) <= 119.35 * 52 - expected + 0.05, person
+
+
+@pytest.mark.parametrize(
+    "age, benefits, right, paid",
+    [
+        # 20 weeks of the full new State Pension: 32 x 119.35 is left.
+        (66, {"state_pension_reported": 4_826}, 3_819.20, 3_819.20),
+        # With a protected payment of 150 a week, 391.30 x 20 = 7,826. The
+        # model takes 7,826 / 241.30 = 32.43 weeks, not 20.
+        (66, {"state_pension_reported": 7_826}, 3_819.20, 2_335.36),
+        # Reached years ago: twice the allowance for each of 20 weeks.
+        (75, {"state_pension_reported": 4_826}, 3_819.20, 1_432.20),
+        # 15 weeks at 314.02, of which two thirds comes off: 3,140.20.
+        (60, {"war_widows_pension": 4_710.30}, 4_415.95, 3_066.00),
+        # 24 weeks at 247.25, of which 80% comes off: 4,747.20.
+        (60, {"incapacity_benefit": 5_934}, 3_341.80, 1_459.00),
+        # An old State Pension all year: 0.25 a week of it is the age addition,
+        # which doesn't overlap, so 6,206.20 leaves 13.00.
+        (85, {"state_pension_reported": 6_206.20}, 13, 13),
+    ],
+)
+def test_undated_benefits_above_twice_the_allowance(age, benefits, right, paid):
+    person = {"age": age, "sda_reported": 1, **benefits}
+    result = simulate([person], 2026).calculate("sda", 2026)[0]
+    assert result == pytest.approx(paid, abs=0.02)
+    assert abs(result - right) <= 6_206.20 - right + 0.01
 
 
 def test_undated_amounts_that_must_cover_most_of_the_year():

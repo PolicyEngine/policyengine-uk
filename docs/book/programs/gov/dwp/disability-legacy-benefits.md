@@ -78,13 +78,26 @@ The Regulations compare benefits for the same weeks, and the model holds annual
 amounts. Enter `sda_overlapping_benefit_weeks` for someone who had the other
 benefits for part of the year. The deduction is then at most the allowance for
 those weeks. Without it, the model takes them as paid all year, which can deduct
-too much. Two limits keep the result at least as near to the weekly rules as
-paying the allowance in full: Maternity Allowance takes off at most 39 weeks of
-the allowance, and in total no more than twice the allowance comes off for each
-week that the amounts must cover. For example, £4,826 of new State Pension in
-2026-27 is 20 weeks at the full £241.30. The Regulations leave £3,819.20 of the
-allowance. With the 20 weeks entered the model gives that, and without them
-£1,432.20.
+too much. Three limits keep the result at least as near to the weekly rules as
+paying the allowance in full, for a benefit paid at one rate:
+
+- Maternity Allowance takes off at most 39 weeks of the allowance.
+- A benefit takes off no more than twice the allowance for each week that its
+  amount must cover at its highest rate.
+- State Pension that someone reached in the year is taken as the full new rate,
+  paid for part of the year.
+
+For example, £4,826 of new State Pension in 2026-27 is 20 weeks at the full
+£241.30, and the Regulations leave £3,819.20 of the allowance. The model gives
+that with the 20 weeks entered, and also without them to someone who reached
+State Pension age in the year. To someone who reached it earlier it gives
+£1,432.20 without them. The limits also leave part of the allowance to some
+people paid a small new State Pension, war widow's pension or Incapacity Benefit
+all year: enter 52 weeks for them.
+
+The limits don't hold in two cases. One is additional pension that isn't
+entered. The other is a new State Pension above the full rate, paid for part of
+a year after the one in which it was reached. Enter the weeks or the split there.
 
 Some parts of a payment don't overlap, and reports don't show them. Enter the
 additional pension in Widowed Parent's Allowance as

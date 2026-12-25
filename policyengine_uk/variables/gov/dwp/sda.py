@@ -6,6 +6,13 @@ from policyengine_uk.utils.overlapping_benefits import amounts_above_nil
 # is paid would count.
 HALF_PENNY = 0.005
 
+# The highest weekly rates that are more than twice the allowance, as a
+# multiple of it, rounded up. In 2026-27 the allowance is 119.35. A war widow's
+# pension can be 188.15 with a supplement of 125.87 (SI 2006/606 Sch. 2, Tables
+# 2 and 7), and long-term Incapacity Benefit 146.60 with 15.50 for age and
+# 85.15 for an adult dependant, before any for children.
+HIGHEST_IN_ALLOWANCES = {"war_widows_pension": 3, "incapacity_benefit": 2.5}
+
 
 def sda_overlap(person, period, parameters):
     """What the overlapping benefits take off the full award in the year.
@@ -17,14 +24,20 @@ def sda_overlap(person, period, parameters):
     weeks at one rate.
 
     Without it, the benefits are taken as paid all year, which can deduct too
-    much from someone who had them for part of it. Two limits keep the result
-    at least as near to the weekly rules as the full award is:
+    much from someone who had them for part of it. Limits keep the result at
+    least as near to the weekly rules as the full award is, for a benefit paid
+    at one rate: the deduction must be no more than twice the true one.
 
     - Maternity Allowance is payable for 39 weeks at most.
-    - No more than twice the allowance is deducted for each week that the
-      amounts must have been paid for. Of the listed benefits, only the new
-      State Pension is paid at more than twice the allowance. Its full rate
-      gives the fewest weeks that an amount of it can cover.
+    - A benefit takes off no more than twice the allowance for each week that
+      its amount must cover, which its highest weekly rate gives.
+    - State Pension reached in the year is taken as the full new rate, paid
+      from the day it was reached. That holds for rates up to twice the full
+      one, so for a protected payment too.
+
+    They can't hold where a report includes additional pension that isn't
+    entered as such, or for a new State Pension reached in an earlier year and
+    paid above the full rate for part of this one.
     """
     p = parameters(period).gov.dwp
     award = person("sda_pre_overlap", period)
@@ -33,16 +46,23 @@ def sda_overlap(person, period, parameters):
     total = sum(amounts.values(), person.empty_array())
 
     limited = dict(amounts)
+    for name, highest in HIGHEST_IN_ALLOWANCES.items():
+        if name in limited:
+            limited[name] = limited[name] * 2 / highest
     if "maternity_allowance" in limited:
         limited["maternity_allowance"] = min_(
             limited["maternity_allowance"], p.sda.maternity_allowance_weeks * weekly
         )
-    undated = sum(limited.values(), person.empty_array())
     full_pension = p.state_pension.new_state_pension.amount
     if "overlapping_state_pension" in limited and full_pension > 0:
+        pension_type = person("state_pension_type", period)
+        old = pension_type == pension_type.possible_values.BASIC
+        months = person("months_since_state_pension_age", period)
+        covered = where(months < MONTHS_IN_YEAR, 1, 2) * weekly / full_pension
+        # The full basic State Pension is less than twice the allowance.
         limited["overlapping_state_pension"] = limited[
             "overlapping_state_pension"
-        ] * min_(1, 2 * weekly / full_pension)
+        ] * where(old, 1, min_(1, covered))
     most = person.empty_array()
     for amount in limited.values():
         most = max_(most, amount)
@@ -51,7 +71,7 @@ def sda_overlap(person, period, parameters):
     return where(
         weeks > 0,
         min_(total, min_(weeks, WEEKS_IN_YEAR) * weekly),
-        min_(min_(undated, most), award),
+        min_(most, award),
     )
 
 
@@ -77,8 +97,9 @@ class sda(Variable):
         "benefit. Only the balance is payable. The rules compare benefits "
         "for the same weeks. Enter `sda_overlapping_benefit_weeks` for "
         "someone who had the other benefits for part of the year; without it "
-        "they are taken as paid all year, within limits that keep the result "
-        "at least as near to the weekly rules as the full award. Carer's Allowance is reduced "
+        "they are taken as paid all year, within limits that keep a benefit "
+        "paid at one rate at least as near to the weekly rules as the full "
+        "award would be, if any additional pension is entered. Carer's Allowance is reduced "
         "by this allowance, not the other way round "
         "(gov.dwp.carers_allowance.overlapping_benefits)."
     )
