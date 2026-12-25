@@ -773,3 +773,211 @@
     firm_fee_units__hmrc_penalties__alcohol_wholesaler_contravention: [2]
   output:
     firm_fee__hmrc_penalties__alcohol_wholesaler_contravention: [1000]
+
+- name: hmrc_penalties.ated_late_return_6_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ated_late_return_6_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__ated_late_return_6_months: [500]
+
+- name: hmrc_penalties.ated_late_return_6_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ated_late_return_6_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ated_late_return_6_months_minimum: [900]
+
+- name: hmrc_penalties.ated_late_return_12_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ated_late_return_12_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__ated_late_return_12_months: [500]
+
+- name: hmrc_penalties.ated_late_return_12_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ated_late_return_12_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ated_late_return_12_months_minimum: [900]
+
+- name: hmrc_penalties.sdil_late_return_6_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_6_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_6_months: [500]
+
+- name: hmrc_penalties.sdil_late_return_6_months, nothing in 2018, before it starts.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_6_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_6_months: [0]
+
+- name: hmrc_penalties.sdil_late_return_6_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_6_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_6_months_minimum: [900]
+
+- name: hmrc_penalties.sdil_late_return_6_months_minimum, nothing in 2018, before it starts.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_6_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_6_months_minimum: [0]
+
+- name: hmrc_penalties.sdil_late_return_12_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_12_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_12_months: [500]
+
+- name: hmrc_penalties.sdil_late_return_12_months, nothing in 2018, before it starts.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_12_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_12_months: [0]
+
+- name: hmrc_penalties.sdil_late_return_12_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_12_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_12_months_minimum: [900]
+
+- name: hmrc_penalties.sdil_late_return_12_months_minimum, nothing in 2018, before it starts.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__sdil_late_return_12_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__sdil_late_return_12_months_minimum: [0]
+
+- name: hmrc_penalties.ppt_late_return_6_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_6_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_6_months: [500]
+
+- name: hmrc_penalties.ppt_late_return_6_months, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_6_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_6_months: [0]
+
+- name: hmrc_penalties.ppt_late_return_6_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_6_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_6_months_minimum: [900]
+
+- name: hmrc_penalties.ppt_late_return_6_months_minimum, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_6_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_6_months_minimum: [0]
+
+- name: hmrc_penalties.ppt_late_return_12_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_12_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_12_months: [500]
+
+- name: hmrc_penalties.ppt_late_return_12_months, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_12_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_12_months: [0]
+
+- name: hmrc_penalties.ppt_late_return_12_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_12_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_12_months_minimum: [900]
+
+- name: hmrc_penalties.ppt_late_return_12_months_minimum, nothing in 2021, before it starts.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__ppt_late_return_12_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__ppt_late_return_12_months_minimum: [0]
+
+- name: hmrc_penalties.mgd_late_return_6_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_6_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_6_months: [500]
+
+- name: hmrc_penalties.mgd_late_return_6_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_6_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_6_months_minimum: [900]
+
+- name: hmrc_penalties.mgd_late_return_12_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_12_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_12_months: [500]
+
+- name: hmrc_penalties.mgd_late_return_12_months_minimum, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_return_12_months_minimum: [3]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_return_12_months_minimum: [900]
+
+- name: hmrc_penalties.mgd_late_payment_6_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_payment_6_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_payment_6_months: [500]
+
+- name: hmrc_penalties.mgd_late_payment_12_months, 10000 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__mgd_late_payment_12_months: [10000]
+  output:
+    firm_fee__hmrc_penalties__mgd_late_payment_12_months: [500]

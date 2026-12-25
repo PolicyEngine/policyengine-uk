@@ -1,0 +1,1 @@
+The firm fee table adds the 6- and 12-month late return penalties for the annual tax on enveloped dwellings, the soft drinks levy, plastic packaging tax and machine games duty (the greater of 5% of the tax and £300), and the 5% penalties for machine games duty still unpaid after 6 and 12 months.

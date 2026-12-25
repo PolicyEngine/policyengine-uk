@@ -1672,7 +1672,7 @@ cbc_report_failure:
       unit: currency-GBP
       label: "Country-by-country report failure penalty"
 ated_late_return_initial:
-  description: "The penalty for a late annual tax on enveloped dwellings return: £100 (FA 2009 Sch 55 paras 2(1)(a) and 3, Table item 11A and 11B, from 17 July 2013). On the person liable to make the return; HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 5 and 6, at least £300 or 5% of the tax) are not coded."
+  description: "The penalty for a late annual tax on enveloped dwellings return: £100 (FA 2009 Sch 55 paras 2(1)(a) and 3, Table item 11A and 11B, from 17 July 2013). On the person liable to make the return; HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 5 and 6) are separate rows."
   metadata:
     label: "Annual tax on enveloped dwellings late return penalty"
     fee:
@@ -1737,6 +1737,138 @@ ated_late_return_daily:
     metadata:
       unit: currency-GBP
       label: "Annual tax on enveloped dwellings late return daily penalty"
+ated_late_return_6_months:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 6 months after the penalty date (FA 2009 Sch 55 para 5(2), Table items 11A and 11B, from 17 July 2013): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ated_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 6 months late penalty in force"
+  rate:
+    description: "Annual tax on enveloped dwellings return 6 months late penalty."
+    values:
+      2013-07-17:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 5(2), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/5
+    metadata:
+      unit: /1
+      label: "Annual tax on enveloped dwellings return 6 months late penalty"
+ated_late_return_6_months_minimum:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 6 months after the penalty date (FA 2009 Sch 55 para 5(2), Table items 11A and 11B, from 17 July 2013), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ated_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 6 months late penalty, minimum in force"
+  amount:
+    description: "Annual tax on enveloped dwellings return 6 months late penalty, minimum."
+    values:
+      2013-07-17:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 5(2), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/5
+    metadata:
+      unit: currency-GBP
+      label: "Annual tax on enveloped dwellings return 6 months late penalty, minimum"
+ated_late_return_12_months:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 12 months after the penalty date (FA 2009 Sch 55 para 6(5), Table items 11A and 11B, from 17 July 2013): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ated_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 6(3) and (4)) are not coded."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 12 months late penalty in force"
+  rate:
+    description: "Annual tax on enveloped dwellings return 12 months late penalty."
+    values:
+      2013-07-17:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 6(5), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/6
+    metadata:
+      unit: /1
+      label: "Annual tax on enveloped dwellings return 12 months late penalty"
+ated_late_return_12_months_minimum:
+  description: "The further penalty for an annual tax on enveloped dwellings return still not made 12 months after the penalty date (FA 2009 Sch 55 para 6(5), Table items 11A and 11B, from 17 July 2013), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ated_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 6(3) and (4)) are not coded."
+  metadata:
+    label: "Annual tax on enveloped dwellings return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Annual tax on enveloped dwellings returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-07-17: true
+    metadata:
+      unit: bool
+      label: "Annual tax on enveloped dwellings return 12 months late penalty, minimum in force"
+  amount:
+    description: "Annual tax on enveloped dwellings return 12 months late penalty, minimum."
+    values:
+      2013-07-17:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 6(5), Table items 11A and 11B, in force for this tax from 17 July 2013"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/6
+    metadata:
+      unit: currency-GBP
+      label: "Annual tax on enveloped dwellings return 12 months late penalty, minimum"
 ated_late_payment:
   description: "The late payment penalty on annual tax on enveloped dwellings unpaid on the penalty date: 5% of the unpaid tax (FA 2009 Sch 56 para 3(2), Table item 10A, from 17 July 2013). HMRC may reduce it only for special circumstances (para 9)."
   metadata:
@@ -2332,7 +2464,7 @@ interest_restriction_return_late_later:
       unit: currency-GBP
       label: "Interest restriction return late penalty, later"
 sdil_late_return_initial:
-  description: "The penalty for a late soft drinks industry levy return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13A, from 12 February 2019). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E, at least £300 or 5% of the tax) are not coded."
+  description: "The penalty for a late soft drinks industry levy return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13A, from 12 February 2019). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Soft drinks industry levy late return penalty"
     fee:
@@ -2463,8 +2595,140 @@ sdil_late_return_third_or_later_in_penalty_period:
     metadata:
       unit: currency-GBP
       label: "Soft drinks industry levy late return penalty, third or later failure in a penalty period"
+sdil_late_return_6_months:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13A, from 12 February 2019): 5% of the levy the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in sdil_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Soft drinks industry levy return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 6 months late penalty in force"
+  rate:
+    description: "Soft drinks industry levy return 6 months late penalty."
+    values:
+      2019-02-12:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: /1
+      label: "Soft drinks industry levy return 6 months late penalty"
+sdil_late_return_6_months_minimum:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13A, from 12 February 2019), where 5% of the levy the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in sdil_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Soft drinks industry levy return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy returns still not made 6 months after the penalty date, where 5% of the levy the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 6 months late penalty, minimum in force"
+  amount:
+    description: "Soft drinks industry levy return 6 months late penalty, minimum."
+    values:
+      2019-02-12:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy return 6 months late penalty, minimum"
+sdil_late_return_12_months:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13A, from 12 February 2019): 5% of the levy the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in sdil_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Soft drinks industry levy return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 12 months late penalty in force"
+  rate:
+    description: "Soft drinks industry levy return 12 months late penalty."
+    values:
+      2019-02-12:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: /1
+      label: "Soft drinks industry levy return 12 months late penalty"
+sdil_late_return_12_months_minimum:
+  description: "The further penalty for a soft drinks industry levy return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13A, from 12 February 2019), where 5% of the levy the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in sdil_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Soft drinks industry levy return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Soft drinks industry levy returns still not made 12 months after the penalty date, where 5% of the levy the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2019-02-12: true
+    metadata:
+      unit: bool
+      label: "Soft drinks industry levy return 12 months late penalty, minimum in force"
+  amount:
+    description: "Soft drinks industry levy return 12 months late penalty, minimum."
+    values:
+      2019-02-12:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13A, in force for this tax from 12 February 2019"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: currency-GBP
+      label: "Soft drinks industry levy return 12 months late penalty, minimum"
 ppt_late_return_initial:
-  description: "The penalty for a late plastic packaging tax return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13B, from 1 April 2022). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E, at least £300 or 5% of the tax) are not coded."
+  description: "The penalty for a late plastic packaging tax return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 13B, from 1 April 2022). It starts a penalty period ending 12 months after the filing date. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Plastic packaging tax late return penalty"
     fee:
@@ -2595,6 +2859,138 @@ ppt_late_return_third_or_later_in_penalty_period:
     metadata:
       unit: currency-GBP
       label: "Plastic packaging tax late return penalty, third or later failure in a penalty period"
+ppt_late_return_6_months:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13B, from 1 April 2022): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ppt_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Plastic packaging tax return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 6 months late penalty in force"
+  rate:
+    description: "Plastic packaging tax return 6 months late penalty."
+    values:
+      2022-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: /1
+      label: "Plastic packaging tax return 6 months late penalty"
+ppt_late_return_6_months_minimum:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 13B, from 1 April 2022), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ppt_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied."
+  metadata:
+    label: "Plastic packaging tax return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax returns still not made 6 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 6 months late penalty, minimum in force"
+  amount:
+    description: "Plastic packaging tax return 6 months late penalty, minimum."
+    values:
+      2022-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax return 6 months late penalty, minimum"
+ppt_late_return_12_months:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13B, from 1 April 2022): 5% of the tax the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in ppt_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Plastic packaging tax return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 12 months late penalty in force"
+  rate:
+    description: "Plastic packaging tax return 12 months late penalty."
+    values:
+      2022-04-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: /1
+      label: "Plastic packaging tax return 12 months late penalty"
+ppt_late_return_12_months_minimum:
+  description: "The further penalty for a plastic packaging tax return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 13B, from 1 April 2022), where 5% of the tax the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in ppt_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded."
+  metadata:
+    label: "Plastic packaging tax return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Plastic packaging tax returns still not made 12 months after the penalty date, where 5% of the tax the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2022-04-01: true
+    metadata:
+      unit: bool
+      label: "Plastic packaging tax return 12 months late penalty, minimum in force"
+  amount:
+    description: "Plastic packaging tax return 12 months late penalty, minimum."
+    values:
+      2022-04-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 13B, in force for this tax from 1 April 2022"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+    metadata:
+      unit: currency-GBP
+      label: "Plastic packaging tax return 12 months late penalty, minimum"
 ppt_late_payment:
   description: "The late payment penalty on plastic packaging tax unpaid on the penalty date: 5% of the unpaid tax (FA 2009 Sch 56 paras 3(1)(aza) and 3(2), Table items 11AA and 11AB), for accounting periods starting on or after 1 April 2023. HMRC may reduce it only for special circumstances (para 9)."
   metadata:
@@ -2926,7 +3322,7 @@ reserved_investor_fund_information_failure:
       unit: currency-GBP
       label: "Reserved Investor Fund information failure penalty"
 mgd_late_return_initial:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £100 (FA 2009 Sch 55 paras 13A and 13B, Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty late return penalty"
     fee:
@@ -2961,7 +3357,7 @@ mgd_late_return_initial:
       unit: currency-GBP
       label: "Machine games duty late return penalty"
 mgd_late_return_first_in_penalty_period:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £200 (FA 2009 Sch 55 paras 13A and 13C(4), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £200 (FA 2009 Sch 55 paras 13A and 13C(4), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty further late return penalty, first in the penalty period"
     fee:
@@ -2996,7 +3392,7 @@ mgd_late_return_first_in_penalty_period:
       unit: currency-GBP
       label: "Machine games duty further late return penalty, first in the penalty period"
 mgd_late_return_second_in_penalty_period:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £300 (FA 2009 Sch 55 paras 13A and 13C(5), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £300 (FA 2009 Sch 55 paras 13A and 13C(5), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty further late return penalty, second in the penalty period"
     fee:
@@ -3031,7 +3427,7 @@ mgd_late_return_second_in_penalty_period:
       unit: currency-GBP
       label: "Machine games duty further late return penalty, second in the penalty period"
 mgd_late_return_third_or_later_in_penalty_period:
-  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £400 (FA 2009 Sch 55 paras 13A and 13C(6), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties are not coded."
+  description: "The penalty for a late machine games duty return for a period of less than 6 months but more than 2 months: £400 (FA 2009 Sch 55 paras 13A and 13C(6), Table item 29). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 16). The 6- and 12-month penalties (paras 13D and 13E) are separate rows."
   metadata:
     label: "Machine games duty further late return penalty, third or later in the penalty period"
     fee:
@@ -3065,8 +3461,148 @@ mgd_late_return_third_or_later_in_penalty_period:
     metadata:
       unit: currency-GBP
       label: "Machine games duty further late return penalty, third or later in the penalty period"
+mgd_late_return_6_months:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 29, from 1 February 2013): 5% of the duty the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in mgd_late_return_6_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 6 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty that returns still not made 6 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 6 months late penalty in force"
+  rate:
+    description: "Machine games duty return 6 months late penalty."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty return 6 months late penalty"
+mgd_late_return_6_months_minimum:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 6 months after the penalty date (FA 2009 Sch 55 para 13D(2), Table item 29, from 1 February 2013), where 5% of the duty the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in mgd_late_return_6_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 6 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty returns still not made 6 months after the penalty date, where 5% of the duty the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 6 months late penalty, minimum in force"
+  amount:
+    description: "Machine games duty return 6 months late penalty, minimum."
+    values:
+      2013-02-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13D(2), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13D
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty return 6 months late penalty, minimum"
+mgd_late_return_12_months:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 29, from 1 February 2013): 5% of the duty the return would have shown, where that is more than £300 (over £6,000). The law sets the greater of 5% and £300; the £300 cases are in mgd_late_return_12_months_minimum, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 12 months late penalty"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty that returns still not made 12 months after the penalty date would have shown, in cases where 5% is more than £300 (over £6,000), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 12 months late penalty in force"
+  rate:
+    description: "Machine games duty return 12 months late penalty."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty return 12 months late penalty"
+mgd_late_return_12_months_minimum:
+  description: "The further penalty for a machine games duty return for a period of less than 6 months but more than 2 months still not made 12 months after the penalty date (FA 2009 Sch 55 para 13E(5), Table item 29, from 1 February 2013), where 5% of the duty the return would have shown is £300 or less (£6,000 or less): £300. The law sets the greater of 5% and £300; the 5% cases are in mgd_late_return_12_months, and each case goes in one of the two rows. HMRC may reduce it only for special circumstances (para 16). The offset for other penalties and the limit on the total of these penalties, 100% of the tax (para 17), are not applied. The higher penalties where information is deliberately withheld (para 13E(3) and (4)) are not coded. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013."
+  metadata:
+    label: "Machine games duty return 12 months late penalty, minimum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty returns still not made 12 months after the penalty date, where 5% of the duty the return would have shown is £300 or less (£6,000 or less)"
+          unit: return
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty return 12 months late penalty, minimum in force"
+  amount:
+    description: "Machine games duty return 12 months late penalty, minimum."
+    values:
+      2013-02-01:
+        value: 300
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 55 paragraph 13E(5), Table item 29"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/55/paragraph/13E
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: currency-GBP
+      label: "Machine games duty return 12 months late penalty, minimum"
 mgd_late_payment_first_default:
-  description: "The penalty for the first machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 2% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(4), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  description: "The penalty for the first machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 2% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(4), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid 6 and 12 months after the penalty date (paras 8D and 8E) are separate rows."
   metadata:
     label: "Machine games duty late payment penalty, first default in the penalty period"
     fee:
@@ -3101,7 +3637,7 @@ mgd_late_payment_first_default:
       unit: /1
       label: "Machine games duty late payment penalty, first default in the penalty period"
 mgd_late_payment_second_default:
-  description: "The penalty for the second machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 3% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(5), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  description: "The penalty for the second machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 3% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(5), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid 6 and 12 months after the penalty date (paras 8D and 8E) are separate rows."
   metadata:
     label: "Machine games duty late payment penalty, second default in the penalty period"
     fee:
@@ -3136,7 +3672,7 @@ mgd_late_payment_second_default:
       unit: /1
       label: "Machine games duty late payment penalty, second default in the penalty period"
 mgd_late_payment_third_or_later_default:
-  description: "The penalty for the third or later machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 4% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(6), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid later are not coded."
+  description: "The penalty for the third or later machine games duty payment default in a penalty period, for a period of less than 6 months but more than 2 months: 4% of the amount of the default (FA 2009 Sch 56 paras 8A and 8C(6), Table item 11N). The late payment that starts the penalty period has no such penalty. FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9). The further 5% penalties for tax still unpaid 6 and 12 months after the penalty date (paras 8D and 8E) are separate rows."
   metadata:
     label: "Machine games duty late payment penalty, third or later default in the penalty period"
     fee:
@@ -3170,6 +3706,76 @@ mgd_late_payment_third_or_later_default:
     metadata:
       unit: /1
       label: "Machine games duty late payment penalty, third or later default in the penalty period"
+mgd_late_payment_6_months:
+  description: "The further penalty for machine games duty for a period of less than 6 months but more than 2 months that is still unpaid 6 months after the penalty date: 5% of the unpaid amount (FA 2009 Sch 56 paras 8A and 8D, Table item 11N). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Machine games duty unpaid 6 months after the penalty date"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty still unpaid 6 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty unpaid 6 months after the penalty date in force"
+  rate:
+    description: "Machine games duty unpaid 6 months after the penalty date."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraphs 8A and 8D, Table item 11N"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/8D
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty unpaid 6 months after the penalty date"
+mgd_late_payment_12_months:
+  description: "The further penalty for machine games duty for a period of less than 6 months but more than 2 months that is still unpaid 12 months after the penalty date: 5% of the unpaid amount (FA 2009 Sch 56 paras 8A and 8E, Table item 11N). FA 2012 Sch 24 para 66(2) treats Schedules 55 and 56 as in force for this duty from 1 February 2013. HMRC may reduce it only for special circumstances (para 9)."
+  metadata:
+    label: "Machine games duty unpaid 12 months after the penalty date"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "HM Revenue and Customs"
+      nations: UK
+      units:
+        input:
+          label: "Machine games duty still unpaid 12 months after the penalty date, in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2013-02-01: true
+    metadata:
+      unit: bool
+      label: "Machine games duty unpaid 12 months after the penalty date in force"
+  rate:
+    description: "Machine games duty unpaid 12 months after the penalty date."
+    values:
+      2013-02-01:
+        value: 0.05
+        metadata:
+          reference:
+            - title: "Finance Act 2009 Schedule 56 paragraphs 8A and 8E, Table item 11N"
+              href: https://www.legislation.gov.uk/ukpga/2009/10/schedule/56/paragraph/8E
+            - title: "Finance Act 2012 Schedule 24 paragraph 66(2)"
+              href: https://www.legislation.gov.uk/ukpga/2012/14/schedule/24/paragraph/66
+    metadata:
+      unit: /1
+      label: "Machine games duty unpaid 12 months after the penalty date"
 interest_restriction_return_not_appointed:
   description: "The penalty on a company that submits an interest restriction return for a worldwide group without being appointed for the period of account: £1,000 (TIOPA 2010 Sch 7A para 11A(2)), for periods of account ending on or after 31 March 2026 (FA 2026 s.61(21))."
   metadata:
