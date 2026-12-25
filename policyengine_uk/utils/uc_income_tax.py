@@ -61,13 +61,55 @@ def uc_taxable_unearned_miscellaneous_income(person, period):
     )
 
 
+def _without_unearned_part(whole, unearned):
+    """What is left of miscellaneous income in earnings, worked out in pence.
+
+    Every amount is stored to about seven figures. Adding the whole to pay and
+    then taking the unearned part off again can move the pay by a fraction of
+    a penny, enough to cross an exact limit such as the benefit cap's earnings
+    exception. So work this out first, and add only the result to pay. With no
+    unearned part the whole stays as it is stored.
+    """
+    rest_in_pence = np.round((exact_amount(whole) - exact_amount(unearned)) * 100)
+    rest = (max_(0, rest_in_pence) / 100).astype(whole.dtype)
+    return np.where(unearned > 0, rest, whole)
+
+
+def uc_earned_miscellaneous_income(person, period):
+    """Miscellaneous income in UC earnings, before the trading allowance."""
+    return _without_unearned_part(
+        person("miscellaneous_income_before_trading_allowance", period),
+        person("uc_unearned_miscellaneous_income", period),
+    )
+
+
+def uc_taxable_earned_miscellaneous_income(person, period):
+    """The part of taxable_miscellaneous_income in UC earnings."""
+    return _without_unearned_part(
+        person("taxable_miscellaneous_income", period),
+        uc_taxable_unearned_miscellaneous_income(person, period),
+    )
+
+
+def add_uc_earnings(person, period, components):
+    """Add the components of earnings, without unearned miscellaneous income."""
+    earned_parts = {
+        "miscellaneous_income_before_trading_allowance": uc_earned_miscellaneous_income,
+        "taxable_miscellaneous_income": uc_taxable_earned_miscellaneous_income,
+    }
+    return sum(
+        earned_parts[name](person, period)
+        if name in earned_parts
+        else add(person, period, [name])
+        for name in components
+    )
+
+
 def _taxable_earnings(person, period, p, include_trade):
     """Taxable earnings for UC, without unearned miscellaneous income."""
-    components = _taxable_earnings_components(p, include_trade)
-    earnings = add(person, period, components)
-    if "taxable_miscellaneous_income" in components:
-        earnings = earnings - uc_taxable_unearned_miscellaneous_income(person, period)
-    return earnings
+    return add_uc_earnings(
+        person, period, _taxable_earnings_components(p, include_trade)
+    )
 
 
 def uc_payroll_report(person, period, parameters):

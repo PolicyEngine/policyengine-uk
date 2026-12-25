@@ -2,7 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.class_2 import class_2_contribution_weeks, class_2_liable
 from policyengine_uk.utils.uc_income_tax import (
     earnings_tax_reductions,
+    uc_earned_miscellaneous_income,
     uc_payroll_report,
+    uc_taxable_earned_miscellaneous_income,
     uc_taxable_unearned_miscellaneous_income,
 )
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
@@ -128,11 +130,7 @@ def _pay_and_miscellaneous_tax(person, period):
     Returns (tax on pay, Class 1 on pay, tax on that miscellaneous income).
     """
     pay = person("employment_income", period) + add(person, period, STATUTORY_PAY)
-    miscellaneous = max_(
-        0,
-        person("taxable_miscellaneous_income", period)
-        - uc_taxable_unearned_miscellaneous_income(person, period),
-    )
+    miscellaneous = max_(0, uc_taxable_earned_miscellaneous_income(person, period))
     income_tax = person("uc_income_tax_on_earnings", period) - person(
         "uc_income_tax_on_trade", period
     )
@@ -187,9 +185,7 @@ def working_age_earnings(person, period, parameters):
     wales = is_wales_scheme(person.household("country", period))
     wales_universal_credit = person("uc_individual_earned_income", period)
     pay_tax, class_1, miscellaneous_tax = _pay_and_miscellaneous_tax(person, period)
-    miscellaneous = person(
-        "miscellaneous_income_before_trading_allowance", period
-    ) - person("uc_unearned_miscellaneous_income", period)
+    miscellaneous = uc_earned_miscellaneous_income(person, period)
     # A qualifying payroll report replaces the whole non-trade estimate.
     # UC then deducted tax on pay alone, even if a reform excluded other income.
     _, use_report = uc_payroll_report(person, period, parameters)

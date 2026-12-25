@@ -83,8 +83,9 @@
 
 - name: Royalties come off a lone parent's Universal Credit pound for pound
   # Pay 15,600 and royalties 2,600. Income tax is 20% x (18,200 - 12,570) =
-  # 1,126, of which 20% x (15,600 - 12,570) = 606 is on the pay. National
-  # Insurance 8% x 3,030 = 242.40. Earned income 15,600 - 606 - 242.40 =
+  # 1,126, of which 20% x (15,600 - 12,570) = 606 is on the pay. The weekly
+  # National Insurance threshold of 241.73 is 12,569.96 over 52 weeks, so the
+  # contributions are 8% x (15,600 - 12,569.96) = 242.40. Earned income 15,600 - 606 - 242.40 =
   # 14,751.60. Maximum amount 424.90 x 12 + 2 x 303.94 x 12 = 12,393.36; no
   # housing costs, so the higher work allowance, 710 x 12 = 8,520. Award
   # 12,393.36 - 55% x (14,751.60 - 8,520) - 2,600 = 12,393.36 - 3,427.38 -
@@ -242,11 +243,13 @@
 - name: A penny of odd jobs beside royalties is earnings and keeps the model's tax estimate
   # Miscellaneous income 1,000.04 with royalties 1,000.03, so a penny is taxable
   # earnings. The employer's 900 leaves out the tax on it, so the estimate
-  # stands: 20% x (15,600.01 - 12,570) = 606.002. Earned income 15,600.01 -
-  # 606.002 - 242.40 = 14,751.608. Award 8,746.08 - 55% x (14,751.608 - 8,520)
-  # - 1,000.03 = 8,746.08 - 3,427.38 - 1,000.03 = 4,318.67.
+  # stands: 20% x (15,600.01 - 12,570) = 606.002. National Insurance is due
+  # above 52 x 241.73 = 12,569.96: 8% x 3,030.04 = 242.4032. Earned income
+  # 15,600.01 - 606.002 - 242.4032 = 14,751.6048. Award 8,746.08 - 55% x
+  # (14,751.6048 - 8,520) - 1,000.03 = 8,746.08 - 3,427.38264 - 1,000.03 =
+  # 4,318.66736.
   period: 2026
-  absolute_error_margin: 0.006
+  absolute_error_margin: 0.002
   input:
     people:
       parent:
@@ -273,5 +276,5 @@
         savings: 0
   output:
     uc_unearned_miscellaneous_income: [1_000.03, 0]
-    uc_individual_earned_income_before_mif: [14_751.608, 0]
-    universal_credit: 4_318.67
+    uc_individual_earned_income_before_mif: [14_751.6048, 0]
+    universal_credit: 4_318.66736

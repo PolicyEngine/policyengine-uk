@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_income_tax import uc_payroll_report
+from policyengine_uk.utils.uc_income_tax import add_uc_earnings, uc_payroll_report
 
 
 class uc_individual_earned_income_before_mif(Variable):
@@ -65,8 +65,9 @@ class uc_individual_earned_income_before_mif(Variable):
         # relief the UC earnings rules do not give (as a trade counts its
         # profit before it). uc_income_tax_on_earnings deducts the tax on it.
         # Overseas pensions, trust income and royalties within it are unearned
-        # income (reg. 66(1)), so uc_unearned_miscellaneous_income comes out
-        # below, and the tax on them is not deducted either.
+        # income (reg. 66(1)), so add_uc_earnings leaves
+        # uc_unearned_miscellaneous_income out, and the tax on them is not
+        # deducted either.
         #
         # Reg. 55(4) treats statutory sick, maternity and paternity pay as
         # employed earnings, and reg. 55(5) takes the deductions off "the
@@ -119,8 +120,7 @@ class uc_individual_earned_income_before_mif(Variable):
         # relevant-employment limits, not a claim for arbitrary raw costs.
         # Reg. 55(5)(c) also deducts qualifying Payroll Giving donations.
         employed = (
-            add(person, period, earnings_components)
-            - person("uc_unearned_miscellaneous_income", period)
+            add_uc_earnings(person, period, earnings_components)
             - person("employment_expenses", period)
             - person("payroll_giving", period)
             - employment_tax_and_national_insurance

@@ -11,6 +11,8 @@ pence, work out what is left in earnings in whole pence, and check that:
 - the tax an employer reports replaces the model's estimate exactly when
   nothing taxable is left in earnings beside the pay, including where the
   trading allowance of £1,000 covers the rest or leaves a penny of it;
+- the unearned part never moves the pay, even by a fraction of a penny, so a
+  person on the benefit cap's exact earnings limit stays on it;
 - with no part entered, the report is used only where the stored taxable
   miscellaneous income is exactly zero, as before the inputs existed.
 """
@@ -34,8 +36,8 @@ PARTS = [
 ALLOWANCE = 100_000  # pence
 PAY = 1_560_000
 REPORTED_TAX = 90_000
-# 8% of the pay above £12,570.
-NATIONAL_INSURANCE = 24_240
+# 8% of the pay above 52 weeks at £241.73, which is £12,569.96: £242.4032.
+NATIONAL_INSURANCE = 24_240.32
 
 
 def simulation(year=YEAR, **pence):
@@ -147,3 +149,76 @@ def test_amounts_carried_to_a_later_year_still_make_up_the_whole():
     unearned = sim.calculate("uc_unearned_miscellaneous_income", YEAR)
     assert (unearned == sim.calculate("miscellaneous_income", YEAR)).all()
     assert (unearned > sim.calculate("miscellaneous_income", 2024)).all()
+
+
+# The benefit cap's exception in 2026-27: 12 x £881 of net earnings.
+CAP_EARNINGS_LIMIT = 1_057_200
+
+
+@pytest.mark.parametrize("country", ["ENGLAND", "SCOTLAND", "WALES", "NORTHERN_IRELAND"])
+def test_unearned_parts_leave_earnings_exactly_as_they_were(country):
+    rng = np.random.default_rng(3570)
+    pay = np.where(
+        rng.random(N) < 0.5, CAP_EARNINGS_LIMIT, rng.integers(0, 6_000_000, N)
+    )
+    royalties = rng.integers(1, 3_000_000, N)
+    # Odd jobs beside them for a third of the people.
+    odd_jobs = np.where(rng.random(N) < 0.33, rng.integers(1, 300_000, N), 0)
+    earned = {}
+    for unearned in (0, 1):
+        sim = simulation(
+            employment_income=pay,
+            miscellaneous_income=odd_jobs + unearned * royalties,
+            miscellaneous_income_from_royalties=unearned * royalties,
+        )
+        sim.set_input("country", YEAR, np.full(N, country))
+        earned[unearned] = sim.calculate("uc_individual_earned_income_before_mif", YEAR)
+    # With no tax or contributions on earnings the two are equal as stored.
+    # Above that the tax estimate itself is rounded in storage.
+    below_allowance = pay + odd_jobs < 1_256_000
+    assert below_allowance.sum() > 1_000
+    assert (earned[0][below_allowance] == earned[1][below_allowance]).all()
+    assert earned[1].astype(float) == pytest.approx(earned[0].astype(float), abs=0.01)
+
+
+# Maximum amount 424.90 x 12 + 303.94 x 3 x 12 + 20,000 of housing costs =
+# £36,040.64: the two-child limit has ended. Pay is above the work allowance of £427 x 12 =
+# £5,124 by £5,448, which takes off 55%: £2,996.40. That leaves £33,044.24
+# before the royalties come off in full.
+@pytest.mark.parametrize("royalties", [581_203, 581_204, 581_205, 1, 1_000_001])
+def test_royalties_do_not_take_a_worker_off_the_cap_exception(royalties):
+    sim = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {YEAR: 35},
+                    "employment_income": {YEAR: CAP_EARNINGS_LIMIT / 100},
+                    "miscellaneous_income": {YEAR: royalties / 100},
+                    "miscellaneous_income_from_royalties": {YEAR: royalties / 100},
+                },
+                **{f"child_{age}": {"age": {YEAR: age}} for age in (5, 7, 8)},
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child_5", "child_7", "child_8"],
+                    "would_claim_uc": {YEAR: True},
+                    "claims_all_entitled_benefits": {YEAR: True},
+                    "uc_housing_costs_element": {YEAR: 20_000},
+                    "uc_deduction_rate": {YEAR: 0},
+                }
+            },
+            "households": {
+                "home": {
+                    "members": ["parent", "child_5", "child_7", "child_8"],
+                    "country": {YEAR: "ENGLAND"},
+                    "region": {YEAR: "SOUTH_EAST"},
+                    "savings": {YEAR: 0},
+                }
+            },
+        }
+    )
+    earned = sim.calculate("uc_individual_earned_income_before_mif", YEAR)
+    assert earned[0] == CAP_EARNINGS_LIMIT / 100
+    assert sim.calculate("benefit_cap_reduction", YEAR).sum() == 0
+    award = sim.calculate("universal_credit", YEAR).sum()
+    assert award == pytest.approx(33_044.24 - royalties / 100, abs=0.005)
