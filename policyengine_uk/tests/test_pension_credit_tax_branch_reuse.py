@@ -384,6 +384,10 @@ def delete_savings_interest(sim):
     sim.delete_arrays("savings_interest_income")
 
 
+def delete_savings_interest_on_holder(sim):
+    sim.get_holder("savings_interest_income").delete_arrays()
+
+
 def double_basic_rate(sim):
     sim.tax_benefit_system.parameters.gov.hmrc.income_tax.rates.uk[0].rate.update(
         start=periods.instant("2020-01-01"), value=0.4
@@ -393,7 +397,13 @@ def double_basic_rate(sim):
 
 @pytest.mark.parametrize(
     "change",
-    [set_pension, set_pension_on_holder, delete_savings_interest, double_basic_rate],
+    [
+        set_pension,
+        set_pension_on_holder,
+        delete_savings_interest,
+        delete_savings_interest_on_holder,
+        double_basic_rate,
+    ],
 )
 def test_a_changed_simulation_calculates_the_tax_again(change):
     sim = Simulation(situation=means_tested_claims())
@@ -430,18 +440,49 @@ def test_a_deep_copy_or_pickle_starts_without_shared_calculations():
     assert list(kept) == ["replacement"]
 
 
+def holds_arrays(branch):
+    """Core refers to a branch until the calculation that made it ends, so a
+    released branch has to give up its arrays itself."""
+    return any(population._holders for population in branch.populations.values())
+
+
 def test_a_simulation_keeps_the_calculations_of_one_year(monkeypatch):
     calculations = record_calculations(monkeypatch)
     sim = Simulation(situation=means_tested_claims())
     tax_without_earnings(sim)
     (first,) = calculations
-    assert first.get_holder(PRE_CHARGE_TAX).get_known_periods()
+    assert holds_arrays(first)
     tax_without_earnings(sim, CLAIM_YEAR + 1)
-    # Core refers to a branch until the calculation that made it ends, so
-    # its arrays have to go with it.
-    assert not any(population._holders for population in first.populations.values())
+    assert not holds_arrays(first)
     tax_without_earnings(sim, CLAIM_YEAR + 1)
     assert len(calculations) == 2
+
+
+def test_a_new_trace_releases_the_calculations_of_the_last(monkeypatch):
+    calculations = record_calculations(monkeypatch)
+    sim = Simulation(situation=means_tested_claims())
+    for _ in range(2):
+        sim.trace = True
+        tax_without_earnings(sim)
+        sim.trace = False
+    assert [holds_arrays(branch) for branch in calculations] == [False, True]
+
+
+def test_an_edit_to_a_result_does_not_reach_the_next_caller():
+    sim = Simulation(situation=means_tested_claims())
+    result = tax_without_earnings(sim)
+    expected = result.copy()
+    assert expected.any()
+    result[:] = 0
+    np.testing.assert_array_equal(tax_without_earnings(sim), expected)
+
+
+def test_a_callers_branch_of_the_same_name_stays():
+    sim = Simulation(situation=means_tested_claims())
+    before = tax_without_earnings(sim)
+    mine = sim.get_branch("means_test_adjusted_inputs")
+    np.testing.assert_array_equal(tax_without_earnings(sim), before)
+    assert sim.branches == {"means_test_adjusted_inputs": mine}
 
 
 def test_a_trace_sees_a_calculation_made_before_it_started():
