@@ -1120,6 +1120,11 @@ A disregarded person is also left out of the count behind
 disregards with no category here, such as a resident carer, set
 `has_other_council_tax_discount_disregard` to true.
 
+For a student, or someone treated like one, also set
+`is_relevant_person_for_council_tax_exemption`. A home where every adult is a
+student is exempt, but `STUDENTS_ETC` alone gives only the discount, because it
+includes apprentices, student nurses and youth trainees.
+
 Within the highest applicable interest class, the model removes disregarded
 people only when every primary member's category is known and the group contains
 both disregarded and ordinary members. All-disregarded primary groups stay
