@@ -124,6 +124,7 @@ def _london_childcare_charges(
         | premium_member
         | (add(person, period, incapacity_benefits) > 0)
         | _disability_payment_suspended_in_hospital(person, period)
+        | person("limited_capability_for_work_for_196_days", period)
     )
     qualifies = benunit.any(adults & remunerative) & ~benunit.any(
         adults & ~remunerative & ~incapacitated
@@ -188,10 +189,10 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "When a partner's contributory ESA ends and only National Insurance "
         "credits for limited capability for work remain, the model can give "
         "the couple £10 a week instead of £20 under Schedule 3 paragraphs "
-        "18 and 21 and Schedule 7 paragraph 4(2). Such a partner also "
-        "doesn't count as incapacitated for the childcare charges under "
-        "Merton paragraph 58(10)(g), Newham 58B(11)(g) and Kingston "
-        "58(11)(g). "
+        "18 and 21 and Schedule 7 paragraph 4(2). Such a partner counts "
+        "as incapacitated for the childcare charges only if "
+        "limited_capability_for_work_for_196_days is set (Merton paragraph "
+        "58(10)(g), Newham 58B(11)(g) and Kingston 58(11)(g)). "
         "In Scotland the £20 also applies to an applicant on Universal "
         "Credit with a limited capability for work or work-related activity "
         "assessment under the rules in force from 20 June 2022. Model year "
