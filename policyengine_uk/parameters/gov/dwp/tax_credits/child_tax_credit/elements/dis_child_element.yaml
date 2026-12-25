@@ -9,7 +9,6 @@ values:
   2019-04-06:
     value: 3355
   2020-04-06:
-    # NB: EUROMOD reports 3425. This is the gov.uk value.
     value: 3415
   2021-04-06:
     value: 3435
@@ -23,5 +22,9 @@ metadata:
   label: "CTC disabled child element"
   uprating: gov.benefit_uprating_cpi
   reference:
-    - https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance,
-    - https://www.iser.essex.ac.uk/files/projects/UKMOD/EUROMOD_country_report.pdf#page=28
+    - title: "Tax credits, Child Benefit and Guardian's Allowance: rates and allowances (HMRC, gov.uk)"
+      href: https://www.gov.uk/government/publications/rates-and-allowances-tax-credits-child-benefit-and-guardians-allowance/tax-credits-child-benefit-and-guardians-allowance
+    - title: The Child Tax Credit Regulations 2002, regulation 7(5)(a) (before April 2017, the amount for a disabled child in regulation 7(4) less the amount for any other child)
+      href: https://www.legislation.gov.uk/uksi/2002/2007/regulation/7
+    - title: The Tax Credits and Guardian's Allowance Up-rating etc. Regulations 2018 (SI 2018/344), regulation 3
+      href: https://www.legislation.gov.uk/uksi/2018/344/regulation/3/made
