@@ -34,7 +34,11 @@ class employer_ni_fixed_employer_cost_change(Variable):
         # values worked out are Class 1A, who is liable for Class 1 and what
         # decides their threshold. Each is current law's answer at this
         # simulation's inputs.
+        reformed = before_pay_response(person, period)
         current_law = current_law_reader(person, period, CHARGE_VARIABLES)
+        if current_law is person:
+            # No current-law copy of these people: the same values on both sides.
+            current_law = reformed
         baseline_parameters = simulation.current_law_system.parameters(period)
         baseline_class_1 = baseline_parameters.gov.hmrc.national_insurance.class_1
         r_b = baseline_class_1.employer_scale.components[1].rate
@@ -48,9 +52,6 @@ class employer_ni_fixed_employer_cost_change(Variable):
         if is_removed(simulation, "ni_class_1_employer", period):
             # The reform takes secondary Class 1 away. Class 1A stands.
             r_r = 0
-        # The reform's charges are read before this pay response, so that a
-        # reform can make one of them depend on pay.
-        reformed = before_pay_response(person, period)
         t_r = secondary_class_1_threshold(reformed, period, reform_class_1)
         p_r = reform_parameters.gov.contrib.policyengine.employer_ni.exempt_employer_pension_contributions
 
@@ -84,7 +85,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
             "employment_income_behavioral_response", period
         )
         benefits = add(
-            person,
+            reformed,
             period,
             [
                 "statutory_sick_pay",
@@ -92,7 +93,7 @@ class employer_ni_fixed_employer_cost_change(Variable):
                 "statutory_paternity_pay",
             ],
         )
-        employer_pension_contributions = person(
+        employer_pension_contributions = reformed(
             "employer_pension_contributions", period
         )
         # Each schedule's salary sacrifice terms: returned pay and the
