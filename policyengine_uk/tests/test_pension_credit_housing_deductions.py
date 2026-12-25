@@ -230,3 +230,15 @@ def test_joint_tax_credit_income():
     assert sim.calculate("housing_costs_minimum_guarantee_addition", 2015)[
         0
     ] / 52 == pytest.approx(150 - 45.85)
+
+
+def test_housing_benefit_deducts_for_only_one_adult():
+    sim = home(SON, {"other": {"age": 40}}, rent=200)
+    sim.set_input("is_claimant_or_partner", 2026, [True, True, False])
+    # Only the worker attracts a Housing Benefit deduction. The other
+    # adult still attracts the minimum Pension Credit deduction.
+    sim.set_input(
+        "housing_benefit_non_dep_deduction_exempt", 2026, [False, False, True]
+    )
+    assert sim.calculate("housing_benefit", 2026)[0] / 52 == pytest.approx(200 - 131.45)
+    assert addition(sim)[0] == pytest.approx(150 - 20.40)
