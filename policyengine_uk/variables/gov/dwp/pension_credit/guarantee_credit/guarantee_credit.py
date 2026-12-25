@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import whole_pence
 
 
 class guarantee_credit(Variable):
@@ -23,12 +22,6 @@ class guarantee_credit(Variable):
     defined_for = "is_pension_credit_eligible"
 
     def formula(benunit, period, parameters):
-        income = benunit("pension_credit_income", period)
-        minimum_guarantee = benunit("minimum_guarantee", period)
+        shortfall = benunit("guarantee_credit_shortfall", period)
         eligible = benunit("is_guarantee_credit_eligible", period)
-        # Work in whole pence. The income is stored as a 32-bit number, so an
-        # income equal to the guarantee can fall a fraction of a penny short of
-        # it. A credit of that fraction would passport the family to Housing
-        # Benefit and Council Tax Reduction.
-        shortfall = whole_pence(minimum_guarantee) - whole_pence(income)
-        return max_(0, shortfall) / 100 * eligible
+        return max_(0, shortfall) * eligible
