@@ -1,0 +1,18 @@
+name: Repair tests
+on:
+  push:
+    branches: ['uk-repair-tests/**']
+permissions:
+  contents: read
+concurrency:
+  group: repair-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v8.1.0
+      - run: uv sync --frozen --extra dev --python 3.13 --quiet
+      - run: timeout 1200 bash .github/repair-tests.sh
