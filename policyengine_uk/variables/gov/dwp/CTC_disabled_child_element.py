@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import element_for_year
 
 
 class CTC_disabled_child_element(Variable):
@@ -30,6 +31,14 @@ class CTC_disabled_child_element(Variable):
         )
         is_disabled_child = child_or_qualifying_young_person & disabled
         disabled_children = benunit.sum(is_disabled_child)
-        child_tax_credit = parameters(period).gov.dwp.tax_credits.child_tax_credit
-        amount = child_tax_credit.elements.dis_child_element * disabled_children
-        return benunit("is_CTC_eligible", period) * amount
+        elements = parameters(period).gov.dwp.tax_credits.child_tax_credit.elements
+        # Until 5 April 2017 one individual element covered the child and the
+        # disability (reg 7(4)), so its daily rate is rounded up once. This is
+        # what the disability adds to it.
+        individual = (
+            0 if elements.disability_element_is_separate else elements.child_element
+        )
+        addition = element_for_year(
+            individual + elements.dis_child_element, period
+        ) - element_for_year(individual, period)
+        return benunit("is_CTC_eligible", period) * addition * disabled_children
