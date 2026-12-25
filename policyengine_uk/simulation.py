@@ -130,10 +130,11 @@ from policyengine_uk.utils.state_pension import (
     ADDON_WEEKLY_BASE,
     COMPONENTS as PENSION_COMPONENTS,
     FLAT_SHARE,
-    OVERLAPS as PENSION_OVERLAPS,
     SPLIT_CACHE_INPUTS,
     SPLIT_INPUTS,
+    USES_SPLIT as PENSION_USES_SPLIT,
     has_reformed_pension_type,
+    raised_by_the_model,
     record_split_omissions,
 )
 from policyengine_uk.utils.stored_draws import (
@@ -1964,6 +1965,37 @@ class Simulation(CoreSimulation):
         if gross_mode:
             translate_stored_savings(to_gross=False)
 
+    def _copy_with_branches(self) -> "Simulation":
+        """A copy to calculate on that has copies of this one's branches.
+
+        Core's ``clone`` leaves the branches out. A formula that reads a named
+        branch would then get a new one, without the inputs set on it. So copy
+        each branch below this simulation and each simulation above it too, and
+        join the copies as the originals are joined. They keep the originals'
+        tax-benefit systems, since a branch that shares its parent's takes its
+        parent's labour supply response (``response_source``).
+        """
+        copies = {}
+        waiting = [self]
+        for source in waiting:
+            if source is not None and id(source) not in copies:
+                copied = source.clone(clone_tax_benefit_system=False)
+                # Don't repeat a warning already given about a supplied split.
+                copied._state_pension_split_ignored_warned = getattr(
+                    source, "_state_pension_split_ignored_warned", frozenset()
+                )
+                copies[id(source)] = source, copied
+                waiting += [getattr(source, "parent_branch", None)]
+                waiting += source.branches.values()
+        for source, copied in copies.values():
+            parent = getattr(source, "parent_branch", None)
+            if parent is not None:
+                copied.parent_branch = copies[id(parent)][1]
+            copied.branches = {
+                name: copies[id(branch)][1] for name, branch in source.branches.items()
+            }
+        return copies[id(self)][1]
+
     def _state_pension_values_to_add(self, exported) -> dict:
         """What a computed export needs besides the State Pension it holds.
 
@@ -1973,15 +2005,16 @@ class Simulation(CoreSimulation):
         year's three would pay part of the pension twice. For each year that
         the export has a component for, this returns the others' amounts per
         person. Supplied components also set a supplied split aside, so if
-        there is one, this returns the two amounts that overlap with a carer
-        benefit too: only they read the report's own split instead.
+        there is one, this returns who it applies to as well: the amounts that
+        overlap with a carer benefit read that.
 
-        All are calculated on a copy. So working them out stores nothing in
-        this simulation, the export gains no other variable or year (a reform
-        can make one year's component read another year's), and a component
-        that the simulation is set not to store is still found. In an early
-        year that the model has no State Pension parameters for, an amount that
-        can't be worked out is left out. In any other year the error is raised.
+        All are calculated on a copy, with this simulation's branches. So
+        working them out stores nothing in this simulation, the export gains
+        no other variable or year (a reform can make one year's component read
+        another year's), and a component that the simulation is set not to
+        store is still found. In an early year that the model has no State
+        Pension parameters for, an amount that its own formulas can't work out
+        is left out. Any other error is raised, a reform's own among them.
         """
         variables = self.tax_benefit_system.variables
 
@@ -1999,8 +2032,8 @@ class Simulation(CoreSimulation):
                 if exported_period.unit == YEAR and exported_period.size == 1:
                     years.add(when)
         names = list(PENSION_COMPONENTS)
-        if self._has_split_input_to_refresh():
-            names += [name for name in PENSION_OVERLAPS if annual(name)]
+        if self._has_split_input_to_refresh() and annual(PENSION_USES_SPLIT):
+            names.append(PENSION_USES_SPLIT)
         to_add = [
             (name, when)
             for when in sorted(years)
@@ -2010,26 +2043,22 @@ class Simulation(CoreSimulation):
         if not to_add:
             return {}
 
-        copied = self.clone()
-        # Don't repeat a warning this simulation has given about its split.
-        warned = getattr(self, "_state_pension_split_ignored_warned", frozenset())
-        copied._state_pension_split_ignored_warned = warned
+        copied = self._copy_with_branches()
         amounts = {}
         for name, when in to_add:
             try:
                 values = copied.calculate(name, when, map_to="person")
-            except (ParameterNotFoundError, TypeError):
-                # Before a parameter's first value, formulas find none or None.
+            except ParameterNotFoundError as error:
                 # A reload raises the same error if it is asked for this amount.
-                # Any other error is a reform's own, and must not be hidden.
                 gov = copied.tax_benefit_system.parameters(when).gov
-                if hasattr(
+                early = not hasattr(
                     gov.dwp.state_pension.basic_state_pension, "amount"
-                ) and hasattr(
+                ) or not hasattr(
                     gov.economic_assumptions.indices, "september_cpi_uprating"
-                ):
-                    raise
-                continue
+                )
+                if early and raised_by_the_model(error):
+                    continue
+                raise
             amounts[name, when] = np.asarray(values)
         return amounts
 
