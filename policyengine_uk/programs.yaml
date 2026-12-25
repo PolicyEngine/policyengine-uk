@@ -891,6 +891,20 @@ programs:
     parameter_prefix: gov.revenue_scotland.lbtt
     verified_start_year: 2022
 
+  - id: carer_additional_person_payment
+    name: Carer Additional Person Payment
+    full_name: Carer Additional Person Payment
+    category: Benefits
+    agency: Social Security Scotland
+    status: partial
+    coverage: Scotland
+    variable: carer_additional_person_payment
+    budget: benefit
+    group: carer_benefits
+    parameter_prefix: gov.social_security_scotland.carer_additional_person_payment
+    verified_start_year: 2026
+    notes: Uses a supplied count for all payable weeks. The annual snapshot omits the March 2026 launch weeks.
+
   - id: scottish_child_payment
     name: Scottish Child Payment
     full_name: Scottish Child Payment
@@ -1472,3 +1486,4 @@ budget_order:
     - education_maintenance_allowance
     - armed_forces_independence_payment
     - northern_ireland_energy_payment
+    - carer_additional_person_payment
