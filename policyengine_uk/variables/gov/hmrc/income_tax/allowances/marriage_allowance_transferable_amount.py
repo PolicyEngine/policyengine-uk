@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import personal_allowance_amount
 
 
 class marriage_allowance_transferable_amount(Variable):
@@ -19,9 +20,9 @@ class marriage_allowance_transferable_amount(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        allowances = parameters(period).gov.hmrc.income_tax.allowances
-        ma = allowances.marriage_allowance
-        amount = allowances.personal_allowance.amount * ma.max
+        gov = parameters(period).gov
+        ma = gov.hmrc.income_tax.allowances.marriage_allowance
+        amount = personal_allowance_amount(person, period, gov) * ma.max
         increment = ma.rounding_increment
         share = np.ceil(amount / increment) * increment
         # 2015-16 is a fixed amount (s. 55B(4)(a)), whatever the allowance.
