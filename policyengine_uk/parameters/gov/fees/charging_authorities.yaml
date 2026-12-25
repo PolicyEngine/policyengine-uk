@@ -577,3 +577,69 @@ cil_surcharge_information_notice_maximum:
     metadata:
       unit: currency-GBP
       label: "CIL surcharge, information notice not met, maximum"
+cil_surcharge_works_not_notified:
+  description: "Community Infrastructure Levy surcharge on a person whose demand notice was suspended by a declaration, and who did not tell the authority before chargeable works started on their land, when the authority serves a new demand notice (SI 2010/948 reg 69A(8)): 20% of the chargeable amount payable by the person, where that is less than £2,500 (under £12,500). The law sets the lower of 20% and £2,500; the £2,500 cases are in cil_surcharge_works_not_notified_maximum, and each case goes in one of the two rows. It is separate from the surcharge for no commencement notice (reg 83): that is about the reg 67 notice given before the development starts, and this is about the later notice under reg 69A(5) of works on the person's own land. The charging authority may impose it; reg 69A gives no power to set a lower sum. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, works on own land not notified after a suspended demand notice"
+    fee:
+      shape: rate
+      total: firm_penalties_and_awards
+      payee: "Charging authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL payable by persons served a new demand notice after works on their land were not notified, in cases where 20% is less than £2,500 (under £12,500), in pounds"
+          unit: currency-GBP
+  in_force:
+    description: Whether the model has a verified rate for this charge.
+    values:
+      2000-01-01: false
+      2011-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice in force"
+  rate:
+    description: "CIL surcharge, works on own land not notified after a suspended demand notice."
+    values:
+      2011-04-06:
+        value: 0.2
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 69A(8), inserted from 6 April 2011 by SI 2011/987 reg 9(10)"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/69A
+    metadata:
+      unit: /1
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice"
+cil_surcharge_works_not_notified_maximum:
+  description: "Community Infrastructure Levy surcharge on a person whose demand notice was suspended by a declaration, and who did not tell the authority before chargeable works started on their land, when the authority serves a new demand notice (SI 2010/948 reg 69A(8)), where 20% of the chargeable amount payable by the person is £2,500 or more (£12,500 or more): £2,500. The law sets the lower of 20% and £2,500; the 20% cases are in cil_surcharge_works_not_notified, and each case goes in one of the two rows. It is separate from the surcharge for no commencement notice (reg 83): that is about the reg 67 notice given before the development starts, and this is about the later notice under reg 69A(5) of works on the person's own land. The charging authority may impose it; reg 69A gives no power to set a lower sum. Carried forward, not a forecast."
+  metadata:
+    label: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum"
+    fee:
+      shape: flat
+      total: firm_penalties_and_awards
+      payee: "Charging authority (Community Infrastructure Levy)"
+      nations: [ENGLAND, WALES]
+      units:
+        input:
+          label: "CIL surcharges for a new demand notice after works on own land were not notified, where 20% of the chargeable amount payable by the person is £2,500 or more (£12,500 or more)"
+          unit: surcharge
+  in_force:
+    description: Whether the model has a verified amount for this charge.
+    values:
+      2000-01-01: false
+      2011-04-06: true
+    metadata:
+      unit: bool
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum in force"
+  amount:
+    description: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum."
+    values:
+      2011-04-06:
+        value: 2500
+        metadata:
+          reference:
+            - title: "Community Infrastructure Levy Regulations 2010 (SI 2010/948) reg 69A(8), inserted from 6 April 2011 by SI 2011/987 reg 9(10)"
+              href: https://www.legislation.gov.uk/uksi/2010/948/regulation/69A
+    metadata:
+      unit: currency-GBP
+      label: "CIL surcharge, works on own land not notified after a suspended demand notice, maximum"
