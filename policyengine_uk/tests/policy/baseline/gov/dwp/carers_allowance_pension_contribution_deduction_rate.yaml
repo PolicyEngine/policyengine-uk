@@ -92,9 +92,9 @@
     country: ENGLAND
   output:
     # Notional tax 20% x 2,430 = 486 and Class 4 6% x 2,430 = 145.80 (reg.
-    # 14). At half: 15,000 - 486 - 145.80 - 3,850 = 10,518.20, or £202.27 a
+    # 14). At half: 15,000 - 486 - 145.80 - 3,850 = 10,518.20, or £201.71 a
     # week, under the limit. At 0.4: 15,000 - 486 - 145.80 - 3,080 =
-    # 11,288.20, or £217.08 a week, over it: 770 more, 7,700 x (0.5 - 0.4).
+    # 11,288.20, or £216.48 a week, over it: 770 more, 7,700 x (0.5 - 0.4).
     carers_allowance_earnings: 11_288.20
     is_gainfully_employed_for_carers_allowance: true
     carers_allowance: 0
