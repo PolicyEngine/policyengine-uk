@@ -85,7 +85,8 @@ exist in the base year, while the other nations' plans for those intakes are
 already in the data. Plan 1 loans first paid before September 2006 (the 2005
 and earlier intakes) are written off at 65, later ones about 29 years after
 the course started. Take-up stays at a fixed 40%
-probability with a draw keyed on person ID. These routes and the write-off
+probability with a draw keyed on person ID, unless the dataset supplies
+`would_claim_student_loan`. These routes and the write-off
 ages decide only which new loans we assign. Existing holders keep their
 recorded plan and repayment, because the data hold no course or repayment
 dates that could establish a new plan or a cancellation.
@@ -106,7 +107,7 @@ We derive these rates as calendar-year nominal GDP growth from the OBR's October
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 10.0% | 5.2% | 4.0% | 4.6% | 4.0% | 3.1% | 3.4% | 3.6% | 3.4% | 3.3% |
 
-We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_property_value`, `other_residential_property_secured_debt`, `overseas_property_value`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `owned_land_secured_debt`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
+We use per capita GDP for these variables: `benunit_reported_capital`, `cash_isa`, `cash_isa_balance`, `consumer_debt`, `corporate_wealth`, `directly_held_shares`, `dividend_income`, `gross_financial_wealth`, `household_lifetime_isa_balance`, `income_not_otherwise_charged`, `individual_savings_account_dividend_income`, `lifetime_isa_balance`, `lump_sum_income`, `maintenance_income`, `miscellaneous_income`, `mortgage_capital_repayment`, `mortgage_debt`, `net_financial_wealth`, `non_residential_property_purchased`, `non_residential_property_secured_debt`, `non_residential_property_value`, `other_property_value`, `other_residential_property_secured_debt`, `overseas_property_value`, `owned_company_capital`, `owned_company_holding_value`, `owned_company_trade_assets`, `owned_land`, `owned_land_secured_debt`, `pension_credit_reported_capital`, `pension_income`, `private_pension_wealth`, `private_transfer_income`, `property_income`, `property_rental_income`, `rent_paid_as_boarder`, `rent_paid_as_lodger`, `savings`, `spousal_maintenance_income`, `stocks_and_shares_isa`, `stocks_and_shares_isa_balance`, `student_loan_balance`, `sublet_income`, `uc_reported_capital`, `unit_and_investment_trusts`
 
 ## Capital gains
 
@@ -170,7 +171,7 @@ We use the OBR's house price growth (October 2026 EFO, economy Table 1.16).
 |-------------|------|------|------|------|------|------|------|------|------|------|
 | Growth rate | 9.3% | 0.4% | 0.7% | 2.6% | 2.1% | 2.4% | 2.8% | 2.8% | 2.8% | 2.8% |
 
-We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_value`, `other_residential_property_value`
+We apply this to: `additional_residential_property_purchased`, `buy_to_let_property_value`, `main_residence_land_value`, `main_residence_value`, `other_residential_property_value`
 
 ## Mortgage interest
 

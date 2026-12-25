@@ -25,9 +25,11 @@ class is_child_or_young_person_placed_with_family(Variable):
         "19(2)(c) excludes from 'young person' anyone to whom the Children "
         "(Leaving Care) Act 2000 s.6 applies, such as an eligible child aged "
         "16 or 17 who has been looked after for 13 weeks since age 14; such "
-        "a person is an occupier, not placed. The model has no input for "
-        "that and treats every looked-after qualifying young person as "
-        "placed."
+        "a person is an occupier, not placed. Housing Benefit in the model "
+        "does not apply that exclusion "
+        "(is_excluded_from_benefits_under_leaving_care_act, which only Council "
+        "Tax Reduction reads) and treats every looked-after qualifying young "
+        "person as placed."
     )
     definition_period = YEAR
     reference = (
