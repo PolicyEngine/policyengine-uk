@@ -11,7 +11,9 @@ class tax_free_childcare_on_carers_leave(Variable):
         "13(1)(c) of the Childcare Payments (Eligibility) Regulations 2015 "
         "treats like the caring and incapacity benefits from 6 April 2024, "
         "in England and Wales and Scotland only (carer's leave does not "
-        "exist in Northern Ireland)."
+        "exist in Northern Ireland). "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False
