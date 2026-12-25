@@ -1,4 +1,4 @@
-"""Payee selection for synthetic legacy claims in 2025-26."""
+"""Payee selection for synthetic legacy claims for couples."""
 
 import pytest
 
@@ -9,7 +9,9 @@ JSA = "is_on_income_based_jsa"
 HB = "is_housing_benefit_benefit_cap_exempt_specified_benefit"
 
 
-def family(head, partner=None, reverse=False, **awards):
+def family(
+    head, partner=None, reverse=False, *, year=2025, region="NORTH_EAST", **awards
+):
     people = {"head": {"age": 45, **head}}
     if partner is not None:
         people["partner"] = {"age": 42, **partner}
@@ -19,19 +21,17 @@ def family(head, partner=None, reverse=False, **awards):
     simulation = Simulation(
         situation={
             "people": {
-                name: {key: {2025: value} for key, value in inputs.items()}
+                name: {key: {year: value} for key, value in inputs.items()}
                 for name, inputs in people.items()
             },
             "benunits": {
                 "family": {
                     "members": members,
-                    "would_claim_uc": {2025: False},
-                    **{key: {2025: value} for key, value in awards.items()},
+                    "would_claim_uc": {year: False},
+                    **{key: {year: value} for key, value in awards.items()},
                 }
             },
-            "households": {
-                "home": {"members": members, "region": {2025: "NORTH_EAST"}}
-            },
+            "households": {"home": {"members": members, "region": {year: region}}},
         }
     )
     return simulation
@@ -80,6 +80,36 @@ def test_entered_award(reverse, award, status, hours, head_paid):
         head_paid != reverse,
         head_paid == reverse,
     ]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "year,region,ages,pay,housing",
+    [
+        (2025, "NORTH_EAST", (45, 42), 10_400, 20_000),
+        (2025, "SCOTLAND", (45, 42), 10_400, 20_000),
+        (2025, "NORTHERN_IRELAND", (45, 42), 10_400, 20_000),
+        (2025, "LONDON", (45, 42), 10_400, 24_000),
+        (2019, "NORTH_EAST", (45, 42), 9_000, 20_000),
+        (2025, "NORTH_EAST", (68, 55), 0, 20_000),
+    ],
+)
+def test_entered_esa_keeps_support_component(reverse, year, region, ages, pay, housing):
+    sim = family(
+        dict(age=ages[0], weekly_hours=20 if pay else 0, employment_income=pay),
+        dict(age=ages[1]),
+        reverse,
+        year=year,
+        region=region,
+        esa_income=5_200,
+        housing_benefit_pre_benefit_cap=housing,
+        would_claim_housing_benefit=True,
+    )
+    # HB Regs 75F(1)(a): the inferred support component exempts the couple.
+    assert sim.calculate("housing_benefit", year).tolist() == [housing]
+    for variable in (ESA, "has_own_esa_award", "esa_includes_support_component"):
+        assert sim.calculate(variable, year).tolist() == [reverse, not reverse]
+    assert sim.calculate(HB, year).tolist() == [True]
 
 
 @pytest.mark.parametrize("reverse", [False, True])
