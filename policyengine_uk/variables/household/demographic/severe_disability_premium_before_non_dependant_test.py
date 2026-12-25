@@ -24,7 +24,8 @@ class severe_disability_premium_before_non_dependant_test(Variable):
         # is_cared_for_by_carer_benefit_recipient, which the Pension Credit
         # severe disability addition shares. The hospital rules that keep a
         # patient treated as in receipt (and then pay the single rate) are not
-        # modelled.
+        # here: housing_benefit_severe_disability_premium and
+        # council_tax_reduction_severe_disability_premium apply their own.
         p = parameters(period).gov.dwp.disability_premia
         person = benunit.members
         claimant_or_partner = person("is_claimant_or_partner", period)
