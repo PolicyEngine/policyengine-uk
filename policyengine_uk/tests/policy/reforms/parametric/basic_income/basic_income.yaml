@@ -94,4 +94,5 @@
         members: adult
         would_claim_uc: true
   output:
-    universal_credit: 4_938 - 5_200 * 0.63
+    # The taper fell to 55% for the last five assessment periods of 2021-22.
+    universal_credit: 4_938 - 5_200 / 12 * (7 * 0.63 + 5 * 0.55)
