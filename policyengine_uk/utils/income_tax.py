@@ -56,6 +56,13 @@ def personal_allowance_before_election(person, period, parameters, *, ani=None):
     allowance = parameters(period).gov.hmrc.income_tax.allowances.personal_allowance
     if ani is None:
         ani = person("adjusted_net_income", period)
+    # The allowance falls by whole pounds (s. 35(3)), so income held a float32
+    # step under £50,770, say, can miss a pound of the reduction. Read income
+    # within a step of a whole penny as that penny.
+    held = np.asarray(ani, dtype=np.float64)
+    pence = np.round(held, 2)
+    step = np.spacing(np.abs(held).astype(np.float32)).astype(np.float64)
+    ani = np.where(np.abs(held - pence) <= step, pence, held)
     excess = max_(0, ani - allowance.maximum_ANI)
     reduction = excess * allowance.reduction_rate
     return max_(0, np.ceil(allowance.amount - reduction))
