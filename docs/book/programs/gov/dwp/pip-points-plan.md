@@ -52,8 +52,9 @@ user has to enter that one.
 `pip_dl_activity_points` and `pip_m_activity_points` add up the points, which
 are parameters in `gov.dwp.pip.{daily_living,mobility}.descriptor_points`:
 
-- An activity with no descriptor scores nothing. A person with no descriptor
-  for any activity of a component has -1 there: not assessed.
+- An activity with no descriptor scores nothing. A person with neither a
+  descriptor for any activity of a component nor activity points entered for it
+  has -1 there: not assessed.
 - You can also enter these points yourself. They then stand in place of the
   person's descriptors for that and earlier years.
 - For a person with descriptors or activity points, the latest year with an

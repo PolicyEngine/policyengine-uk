@@ -14,7 +14,11 @@ from policyengine_core.periods import period
 from policyengine_core.reforms import Reform
 from policyengine_core.variables import Variable
 from policyengine_uk import Simulation
-from policyengine_uk.data.dataset_schema import UKSingleYearDataset
+from policyengine_uk.data.dataset_schema import (
+    InputLeftOutWarning,
+    UKSingleYearDataset,
+)
+from policyengine_uk.data.economic_assumptions import YEAR_SPECIFIC_INPUTS
 from policyengine_uk.utils.pip import ACTIVITIES, latest_descriptors
 from policyengine_uk.utils.supplied_inputs import set_model_value
 
@@ -404,6 +408,100 @@ def test_a_dataset_with_categories_and_descriptors(region):
     )
     enhanced, standard, nothing = np.asarray(simulation.calculate(award, 2027))
     assert enhanced > 5_959.20 and standard > 3_988.40 and nothing == 0
+
+
+NATIONS = ["LONDON", "WALES", "SCOTLAND", "NORTHERN_IRELAND"]
+
+
+def _adults_dataset(year, regions, **columns):
+    """Made-up adults aged 40, each in a household of their own."""
+    ids = np.arange(len(regions))
+    person = {
+        "person_id": ids,
+        "person_benunit_id": ids,
+        "person_household_id": ids,
+        "age": 40,
+        **columns,
+    }
+    household = {
+        "household_id": ids,
+        "household_weight": 1.0,
+        "region": regions,
+        "tenure_type": "OWNED_OUTRIGHT",
+        "rent": 0.0,
+        "council_tax": 0.0,
+    }
+    return UKSingleYearDataset(
+        person=pd.DataFrame(person),
+        benunit=pd.DataFrame({"benunit_id": ids}),
+        household=pd.DataFrame(household),
+        fiscal_year=year,
+    )
+
+
+def _daily_living(simulation, year):
+    names = ("pip_dl", "adp_daily_living")
+    return sum(np.asarray(simulation.calculate(name, year)) for name in names)
+
+
+@pytest.mark.parametrize(
+    "column, value",
+    [("pip_dl_preparing_food", "F"), ("pip_dl_activity_points", 8)],
+)
+def test_a_later_assessment_outlasts_a_projected_entry(column, value):
+    # F, "cannot prepare and cook food", scores 8: the standard rate, 73.90 x 52
+    # = 3,842.80 in 2025. Zero points in 2026 end the award for good. Main has
+    # no descriptors.
+    dataset = _adults_dataset(2025, NATIONS, **{column: [value] * 4})
+    simulation = Simulation(dataset=dataset)
+    simulation.set_input("pip_dl_points", 2026, np.zeros(4))
+    # Ask for the later years first as well as last.
+    for year in (2028, 2027, 2025, 2026, 2027, 2028):
+        expected = 3_842.80 if year == 2025 else 0
+        assert _daily_living(simulation, year) == pytest.approx(
+            [expected] * 4, abs=0.05
+        )
+    # With no later assessment the award goes on.
+    unchanged = Simulation(dataset=dataset)
+    assert (_daily_living(unchanged, 2027) > 3_842.80).all()
+
+
+def test_projected_years_hold_no_copy_of_an_activity_entry():
+    names = [
+        *(f"pip_{c}_{a}" for c, activities in ACTIVITIES.items() for a in activities),
+        "pip_dl_activity_points",
+        "pip_m_activity_points",
+    ]
+    assert set(names) <= YEAR_SPECIFIC_INPUTS
+
+
+def test_an_export_names_the_earlier_categories_it_leaves_out():
+    # The first two have an enhanced category for 2025. In 2026 someone else
+    # gets one, with descriptor F, so the first two have the defaults there and
+    # keep their award from 2025. A dataset for 2026 can't hold that.
+    descriptors = ["A", "A", "NOT_GIVEN"]
+    regions = ["LONDON", "SCOTLAND", "LONDON"]
+    simulation = Simulation(
+        dataset=_adults_dataset(2025, regions, pip_dl_preparing_food=descriptors)
+    )
+    enhanced = np.array(["ENHANCED", "NONE", "NONE"])
+    simulation.set_input("pip_dl_category", 2025, enhanced)
+    simulation.set_input("adp_daily_living_category", 2025, enhanced[[1, 0, 2]])
+    standard = np.array(["NONE", "NONE", "STANDARD"])
+    simulation.set_input("pip_dl_category", 2026, standard)
+    simulation.set_input("adp_daily_living_category", 2026, np.array(["NONE"] * 3))
+    simulation.set_input(
+        "pip_dl_preparing_food", 2026, np.array(["NOT_GIVEN", "NOT_GIVEN", "F"])
+    )
+    # 114.60 x 52 and 76.70 x 52.
+    assert _daily_living(simulation, 2026) == pytest.approx(
+        [5_959.20, 5_959.20, 3_988.40], abs=0.05
+    )
+    with pytest.warns(InputLeftOutWarning) as caught:
+        UKSingleYearDataset.from_simulation(simulation, fiscal_year=2026)
+    message = " ".join(str(warning.message) for warning in caught)
+    for name in ("pip_dl_category", "adp_daily_living_category"):
+        assert f"{name} (2025)" in message
 
 
 def test_a_reform_reaches_the_award_of_a_person_left_out_of_the_category():
