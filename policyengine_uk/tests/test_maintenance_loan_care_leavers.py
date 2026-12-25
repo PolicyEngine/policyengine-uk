@@ -1,0 +1,159 @@
+"""Income doesn't cut a care leaver's maintenance loan in England from 2026/27.
+
+Education (Student Support) Regulations 2011 regs 80A(5), 80B(7) and 80C(4), for
+academic years that begin on or after 1 August 2026 (SI 2026/130 reg. 2(2)(b)).
+In every year a care leaver is an independent student, whose parents' income
+doesn't count (Sch. 4 para. 2(1)(f)).
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_uk import Simulation
+from policyengine_uk.utils.scenario import Scenario
+
+PLACES = ("LIVING_WITH_PARENTS", "AWAY_IN_LONDON", "AWAY_OUTSIDE_LONDON")
+
+
+def student(income, care_leaver=True, place="AWAY_OUTSIDE_LONDON", **inputs):
+    return {
+        "age": 20,
+        "maintenance_loan_in_higher_education": True,
+        "maintenance_loan_household_income": income,
+        "maintenance_loan_living_arrangement": place,
+        "maintenance_loan_entitled_to_benefits": False,
+        "maintenance_loan_care_leaver": care_leaver,
+        **inputs,
+    }
+
+
+def calculate(variable, year, families, region="NORTH_WEST", **options):
+    """Each home holds families, and each family is a list of people's inputs."""
+    people, benunits, households = {}, {}, {}
+    for h, home in enumerate(families):
+        members = []
+        for b, family in enumerate(home):
+            names = [f"person {h} {b} {n}" for n in range(len(family))]
+            for name, inputs in zip(names, family):
+                people[name] = {key: {year: value} for key, value in inputs.items()}
+            benunits[f"family {h} {b}"] = {"members": names}
+            members += names
+        households[f"home {h}"] = {"members": members, "region": {year: region}}
+    situation = {"people": people, "benunits": benunits, "households": households}
+    result = Simulation(situation=situation, **options).calculate(variable, year)
+    return np.asarray(result, dtype=float).tolist()
+
+
+def loans(year, students, **options):
+    """Each student in a home of their own, in one simulation."""
+    return calculate("maintenance_loan", year, [[[s]] for s in students], **options)
+
+
+def test_the_maximum_whatever_the_income():
+    """2026/27, £80,000 away from home: 8,500 complete steps of £6.47 leave
+    another student the smallest loan of £5,048."""
+    students = [student(80_000), student(80_000, care_leaver=False)]
+    assert loans(2026, students) == [10_830, 5_048]
+
+
+@pytest.mark.parametrize(
+    "support, maximums",
+    [(False, (9_118, 14_135, 10_830)), (True, (10_757, 15_415, 12_345))],
+)
+def test_each_place_and_schedule(support, maximums):
+    students = [
+        student(income, place=place, maintenance_loan_entitled_to_benefits=support)
+        for income in (-5_000, 0, 25_000, 25_006.47, 42_875, 1_000_000)
+        for place in PLACES
+    ]
+    assert loans(2026, students) == [*maximums] * 6
+
+
+def test_at_60_and_over():
+    """At £80,000 the loan of £4,582 less £1 for each £4.16 is nil."""
+    students = [
+        student(80_000, age=age, care_leaver=care_leaver)
+        for age in (59, 60, 75)
+        for care_leaver in (True, False)
+    ]
+    assert loans(2026, students) == [10_830, 5_048, 4_582, 0, 4_582, 0]
+
+
+@pytest.mark.parametrize(
+    "year, smallest", [(2016, 3_821), (2024, 4_767), (2025, 4_915)]
+)
+def test_income_counts_before_2026(year, smallest):
+    students = [student(80_000), student(80_000, care_leaver=False)]
+    assert loans(year, students) == [smallest, smallest]
+
+
+def test_the_rule_goes_on_after_2026():
+    [care_leaver, full, cut] = loans(
+        2028, [student(80_000), student(0, False), student(80_000, False)]
+    )
+    assert care_leaver == full > cut
+
+
+def home_with_an_older_adult(**inputs):
+    """A student of 20 with £2,000 a year in the home of someone of 50 who has
+    £60,000, as two families."""
+    adult = {"age": 50, "adjusted_net_income": 60_000, "is_household_head": True}
+    young = {
+        "age": 20,
+        "adjusted_net_income": 2_000,
+        "is_household_head": False,
+        "maintenance_loan_in_higher_education": True,
+        "maintenance_loan_living_arrangement": "AWAY_OUTSIDE_LONDON",
+        **inputs,
+    }
+    return [[adult], [young]]
+
+
+@pytest.mark.parametrize(
+    "year, maximum", [(2016, 8_200), (2025, 10_544), (2026, 10_830)]
+)
+def test_a_care_leaver_is_independent_in_every_year(year, maximum):
+    """The older adult's £60,000 counts for another student, not a care leaver."""
+    homes = [
+        home_with_an_older_adult(maintenance_loan_care_leaver=True),
+        home_with_an_older_adult(),
+    ]
+    income = calculate("maintenance_loan_household_income", year, homes)
+    assert income[1::2] == [2_000, 62_000]
+    loan = calculate("maintenance_loan", year, homes)
+    assert loan[0::2] == [0, 0]
+    assert loan[1] == maximum > loan[3]
+
+
+def test_a_partners_income_counts_until_2026():
+    """A care leaver whose partner earns £40,000: 2,259 complete steps of £6.64
+    in 2025/26, and none in 2026/27. The partner studies too, without having been
+    in care: 2,318 steps of £6.47."""
+    pair = [
+        {
+            "age": age,
+            "adjusted_net_income": income,
+            "maintenance_loan_in_higher_education": True,
+            "maintenance_loan_care_leaver": care_leaver,
+        }
+        for age, income, care_leaver in ((22, 0, True), (24, 40_000, False))
+    ]
+    assert calculate("maintenance_loan", 2025, [[pair]]) == [10_544 - 2_259] * 2
+    assert calculate("maintenance_loan", 2026, [[pair]]) == [10_830, 10_830 - 2_318]
+
+
+def test_a_care_leaver_must_still_qualify():
+    nobody = [
+        student(0, maintenance_loan_in_higher_education=False),
+        student(0, age=17),
+    ]
+    assert loans(2026, nobody) == [0, 0]
+    for region in ("SCOTLAND", "WALES", "NORTHERN_IRELAND"):
+        assert loans(2026, [student(0)], region=region) == [0]
+
+
+def test_a_reform_can_start_the_rule_earlier():
+    path = "gov.dfe.maintenance_loans.care_leaver_income_ignored"
+    scenario = Scenario(parameter_changes={path: {"2025": True}})
+    students = [student(80_000), student(80_000, care_leaver=False)]
+    assert loans(2025, students, scenario=scenario) == [10_544, 4_915]
