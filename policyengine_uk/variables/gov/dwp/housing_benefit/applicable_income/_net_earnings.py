@@ -254,6 +254,13 @@ def person_net_earnings(
             "miscellaneous_income_before_trading_allowance",
         ]
     )
+    # A taxed basic income bears its share of the tax (reform only).
+    if person.simulation.tax_benefit_system.parameters(
+        period
+    ).gov.contrib.ubi_center.basic_income.interactions.include_in_taxable_income:
+        income_before_losses = income_before_losses + max_(
+            person("basic_income", period), 0
+        )
     # Benefits in kind are taxed with the pay but are not earnings.
     benefits_in_kind = person("benefits_in_kind", period)
     income_before_losses = income_before_losses + benefits_in_kind
