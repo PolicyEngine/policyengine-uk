@@ -2867,8 +2867,8 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
     reads = record_restored_debit_reads(monkeypatch)
     branches = (
         "marriage_allowance_without_election",
-        "marriage_allowance_relinquishing",
-        "marriage_allowance_receiving",
+        "marriage_allowance_first_elects",
+        "marriage_allowance_second_elects",
     )
     calculate = Simulation.calculate
     held = {}
