@@ -184,3 +184,14 @@ def test_site_cap_crossing():
     # £3,000 above the cap takes NIC earnings to £27,000.
     assert sim.calculate("salary_sacrifice_pension_ni_employer", 2029)[0] == 300
     assert sim.calculate("adjusted_employer_cost", 2029)[0] == 29_300
+
+
+def test_site_instructions_cover_separate_contributor():
+    sim = job()
+    guidance = sim.tax_benefit_system.get_variable(SITE).documentation
+    assert "secondary contributor" in guidance
+    assert "business premises" in guidance
+    assert "employment by the contributor" in guidance
+    assert sim.calculate("ni_class_1_employer", 2025)[0] == pytest.approx(
+        3_750, abs=0.005
+    )

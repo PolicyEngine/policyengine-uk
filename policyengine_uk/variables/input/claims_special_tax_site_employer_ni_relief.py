@@ -8,15 +8,19 @@ class claims_special_tax_site_employer_ni_relief(Variable):
     definition_period = YEAR
     label = "Employer claims NI relief for Freeport or Investment Zone employees"
     documentation = (
-        "Answer yes if a non-public-authority employer claims relief on this "
-        "year's pay in a genuine new job in Great Britain. The job began from "
+        "Answer yes if the employer or separate secondary contributor claims "
+        "relief on this year's pay in a genuine new job in Great Britain. The "
+        "employer must not be a public authority. The job began from "
         "6 April 2022 through 30 September 2031 for English Freeports or "
         "30 September 2034 for other sites, with no employment by the "
         "employer or a connected person in the preceding two years. Pay must "
         "be within the first three years and in qualifying weeks. At the "
         "start and after substantial changes the employer must reasonably "
         "expect at least 60% of working time at one designated Freeport or "
-        "Investment Zone site where it has premises. Stop when that ceases "
+        "Investment Zone site where it has premises. If the secondary contributor "
+        "differs from the employer, use the contributor's expectation and business "
+        "premises instead. The two-year exclusion also covers employment by the "
+        "contributor or anyone connected with it. Stop when the working-time test ceases "
         "to hold. Allow qualifying disability, pregnancy or maternity "
         "adjustments. Check site designation and dates before claiming."
     )
