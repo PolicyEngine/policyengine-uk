@@ -219,9 +219,6 @@ tax_heads:
       - head: nics_individual
         route: income_tax -> winter_fuel_payment_charge -> is_on_pension_credit -> pension_credit -> pension_credit_income -> national_insurance
         why: Pension Credit receipt exempts a person from the charge, and its means test deducts National Insurance
-      - head: capital_gains_tax
-        route: income_tax -> gift_aid_charge -> capital_gains_tax
-        why: Capital gains tax counts towards the tax reclaimed on a donor's Gift Aid donations, and the charge is only what it leaves
   - id: nics_individual
     label: National Insurance (employee and self-employed)
     variable: national_insurance
@@ -752,7 +749,7 @@ exclusions:
   - {variable: income_tax_reductions, kind: component, head: income_tax, note: "Step 6 tax reductions, subtracted inside income_tax."}
   - {variable: income_tax_charges, kind: component, head: income_tax, note: "Step 7 charges (CB_HITC and the annual allowance charge), added inside income_tax."}
   - {variable: CB_HITC, kind: component, head: income_tax}
-  - {variable: gift_aid_charge, kind: component, head: income_tax, note: "The donor's tax on Gift Aid donations that their own tax does not cover, added inside income_tax."}
+  - {variable: gift_aid_charge, kind: component, head: income_tax, note: "The donor's tax on Gift Aid donations that their own tax does not cover, added inside income_tax. It reads capital_gains_tax only for such donors, and is only what that tax leaves."}
   - {variable: personal_pension_contributions_tax, kind: component, head: income_tax}
   - {variable: capped_mcad, kind: component, head: income_tax, note: "A tax reduction, subtracted inside income_tax."}
   - {variable: married_couples_allowance_deduction, kind: component, head: income_tax, note: "Inside capped_mcad."}
