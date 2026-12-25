@@ -1,0 +1,12 @@
+- name: Throwaway, gift of shares and the personal allowance on main
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 40
+        employment_income: 110_000
+        charitable_investment_gifts: 10_000
+  output:
+    personal_allowance: 7_570
+    income_tax: 29_432
