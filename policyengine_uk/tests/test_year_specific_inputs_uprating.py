@@ -190,7 +190,7 @@ def test_resetting_uprating_keeps_each_years_own_jsa_weeks():
         )
 
 
-def test_a_projected_dataset_pays_bereavement_instalments_once():
+def test_a_projected_dataset_keeps_main_bereavement_projection():
     # SI 2017/410 reg. 3: four higher-rate instalments of £350 are £1,400.
     source = _with_person_facts(
         _observation(2026, "bsp_higher_instalments", 4),
@@ -206,7 +206,7 @@ def test_a_projected_dataset_pays_bereavement_instalments_once():
 
     assert simulation.calculate("bsp_calculated", 2026).item() == 1_400
     assert simulation.calculate("bsp_add_calculated_award", 2027).item()
-    assert simulation.calculate("bsp_calculated", 2027).item() == 0
+    assert simulation.calculate("bsp_calculated", 2027).item() == 1_400
 
 
 @pytest.mark.parametrize(
@@ -239,8 +239,7 @@ def test_resetting_uprating_keeps_the_facts_with_each_years_jsa_weeks(later_fact
 
 
 def test_resetting_uprating_keeps_a_later_years_assessed_award_switches():
-    # Each switch is on in 2025 and off in 2026, so 2026 pays the report
-    # and no calculated award, though it holds weeks and instalments.
+    # Only the JSA switch changes on reset. BSP retains the base award.
     counts = {
         "bsp_higher_instalments": 4,
         "bsp_standard_instalments": 0,
@@ -269,7 +268,7 @@ def test_resetting_uprating_keeps_a_later_years_assessed_award_switches():
     assert simulation.calculate("jsa_contrib", 2026).item() == pytest.approx(
         618.66, abs=0.01
     )
-    assert simulation.calculate("bsp_calculated", 2026).item() == 0
+    assert simulation.calculate("bsp_calculated", 2026).item() == 1_400
 
 
 def test_no_assessed_award_fact_is_uprated():
@@ -456,8 +455,8 @@ def test_a_core_file_keeps_later_award_facts_with_their_people(tmp_path):
         assert simulation.calculate(earnings, year).tolist() == [20, 200]
         assert simulation.calculate(JSA_WEEKS, year).tolist() == [0, 10]
         assert simulation.calculate("jsa_contrib", year).tolist() == [0, 0]
-    # Person 1: three instalments of £100. Person 2: £3,500 and two of £350.
-    assert simulation.calculate("bsp_calculated", 2026).tolist() == [300, 4_200]
+    # As on main, later BSP inputs are discarded.
+    assert simulation.calculate("bsp_calculated", 2026).tolist() == [0, 0]
     assert simulation.calculate("bsp_calculated", 2027).tolist() == [0, 0]
 
 
@@ -617,3 +616,46 @@ def test_a_saved_dataset_projects_reports_as_one_in_memory(
     assert simulation.calculate("jsa_contrib", 2027).item() == pytest.approx(
         award, abs=0.01
     )
+
+
+def _award_simulation(route, base, later):
+    if route == "core":
+        from unittest.mock import Mock
+
+        from policyengine_core.data import Dataset
+
+        data = {}
+        for year in (base, later):
+            for name, values in year.load().items():
+                if values.dtype.kind in "OU":
+                    values = system.variables[name].possible_values.encode(
+                        np.asarray(values)
+                    )
+                data.setdefault(name, {})[str(year.time_period)] = values
+        return Simulation(
+            dataset=Mock(spec=Dataset, file_path=None, load_dataset=lambda: data)
+        )
+    years = UKMultiYearDataset(datasets=[base, later])
+    years.reset_uprating()
+    return Simulation(dataset=apply_uprating(years, parameters))
+
+
+@pytest.mark.parametrize("route", ["reset", "core"])
+def test_later_bsp_does_not_double_the_report(route):
+    def award(year):
+        return _with_person_facts(
+            _observation(year, "bsp_reported", 1400.0 if year == 2025 else 0.0),
+            {
+                "war_widows_pension_reported": 0.0,
+                "widowed_parents_allowance_reported": 0.0,
+                "bsp_add_calculated_award": year == 2026,
+                "bsp_higher_instalments": 4 if year == 2026 else 0,
+                "bsp_standard_instalments": 0,
+                "bsp_instalments_received_before_year": 4 if year == 2026 else 0,
+            },
+        )
+
+    sim = _award_simulation(route, award(2025), award(2026))
+    # Main keeps the report alone. Four higher instalments would also give £1,400.
+    assert sim.calculate("bsp", 2026).item() == 1400
+    assert sim.calculate("bsp_calculated", 2026).item() == 0

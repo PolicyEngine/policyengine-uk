@@ -254,14 +254,10 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # fresh assessment the grant uses the household income proxy (#2604). A
 # payroll tax report is the tax on that year's wages, so a projected year, with
 # its own wages, uses the estimate too (#2108). A UC migration assessment
-# belongs to the year its first assessment period starts (#1912). The weeks of
-# an assessed contributory JSA claim, and the instalments of a Bereavement
-# Support Payment award, are paid once, in the year they are given for (#3217).
+# belongs to the year its first assessment period starts (#1912). Assessed
+# contributory JSA weeks belong to the year supplied (#3217).
 YEAR_SPECIFIC_INPUTS = frozenset(
     {
-        "bsp_higher_instalments",
-        "bsp_instalments_received_before_year",
-        "bsp_standard_instalments",
         "childcare_grant_assessed_dependants_income",
         "employment_income_tax_paid",
         "jsa_contrib_assessed_payable_weeks",
@@ -274,25 +270,18 @@ YEAR_SPECIFIC_INPUTS = frozenset(
         "unused_pension_annual_allowance",
     }
 )
-# The weeks and instalments above. A year without them pays none, as a year that
-# stores zero does.
+# A year without weeks pays none.
 ASSESSED_AWARD_COUNTS = frozenset(
     {
-        "bsp_higher_instalments",
-        "bsp_instalments_received_before_year",
-        "bsp_standard_instalments",
         "jsa_contrib_assessed_payable_weeks",
     }
 )
-# The facts that decide whether and how the weeks and instalments above pay. A
+# The facts that decide whether and how the weeks above pay. A
 # later year without them uses the latest earlier value, so uprating leaves them
 # alone. But reset_uprating keeps a later year's own, because the first year's
 # facts don't describe the later year's award (#3217). None of them is uprated.
 ASSESSED_AWARD_FACTS = frozenset(
     {
-        "bsp_add_calculated_award",
-        "bsp_initial_payment_rate",
-        "bsp_initial_payment_year",
         "jsa_contrib_assessed_conditions_met",
         "jsa_contrib_assessed_weekly_net_earnings",
         "jsa_contrib_assessed_weekly_pension",
