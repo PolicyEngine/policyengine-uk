@@ -38,24 +38,31 @@ class wales_childcare_offer_parent_condition(Variable):
         # Benefits paid to the benefit unit count too, shared equally between
         # the claimant and any partner (a lone parent counts all of it).
         claimant_or_partner = person("is_claimant_or_partner", period)
-        # Add the exact pence that the stored 32-bit amounts stand for: added
-        # as stored, £100,000.00 can come out a fraction of a penny higher.
-        benunit_income = add_exact(
-            person.benunit, period, p.income.benunit_gross_income_sources
-        )
+        personal = p.income.gross_income_sources
+        shared = p.income.benunit_gross_income_sources
         parents = person.benunit.sum(claimant_or_partner)
-        benunit_share = where(claimant_or_partner, benunit_income / max_(parents, 1), 0)
-        gross_income = (
-            add_exact(person, period, p.income.gross_income_sources) + benunit_share
+
+        def gross(total):
+            benefits = total(person.benunit, period, shared)
+            share = where(claimant_or_partner, benefits / max_(parents, 1), 0)
+            income = total(person, period, personal) + share
+            # Exclude the first month of BSP, a non-recurring lump sum.
+            if "bsp" in personal:
+                income = income - bsp_initial_payment_in_award(person, period)
+            return income
+
+        # Keep the original sum and comparison if a source can stand for two pennies.
+        large = np.any(
+            [np.abs(person(name, period)) >= 131_072 for name in personal], axis=0
         )
-        # The model reads the limit as a test of recurring income, so it
-        # leaves out the first month's Bereavement Support Payment, a lump
-        # sum, where the calculated award identifies it.
-        if "bsp" in p.income.gross_income_sources:
-            gross_income = gross_income - bsp_initial_payment_in_award(person, period)
-        # Some sources, such as statutory pay, are themselves 32-bit sums and can
-        # be a step off the penny. Allow for that, but not for half a penny.
-        within_income_limit = gross_income <= p.income.limit + 0.004
+        large |= np.any(
+            [np.abs(person.benunit(name, period)) >= 131_072 for name in shared], axis=0
+        )
+        within_income_limit = where(
+            large,
+            gross(add) <= p.income.limit,
+            gross(add_exact) <= p.income.limit + 0.004,
+        )
 
         # Paras 62 to 64: employed or self-employed and earning on average at
         # least 16 hours a week at the relevant minimum wage.

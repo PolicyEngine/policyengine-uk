@@ -244,3 +244,18 @@ def test_the_offer_pays_a_split_income_what_it_pays_an_undivided_one():
     np.testing.assert_array_equal(split, undivided)
     # A family outside Wales gets none, whatever its income.
     np.testing.assert_array_equal(undivided[1:], 0)
+
+
+@pytest.mark.parametrize(
+    "year, pay, loss, expected",
+    [
+        (2026, 132_000.13, 32_000.12, 0),
+        (2026, 151_831.87, 51_831.87, 1_050 * 6.67),
+        (2020, 138_915.01, 38_915.01, 1_050 * 4.50),
+    ],
+)
+def test_large_pay_less_a_loss_at_the_cap(year, pay, loss, expected):
+    # The first parent is a penny over. The other two are exactly on the cap.
+    family = parent({"employment_income": pay, "self_employment_income": -loss})
+    offer = simulate(year, [family]).calculate("wales_childcare_offer", year)
+    assert offer[0] == expected
