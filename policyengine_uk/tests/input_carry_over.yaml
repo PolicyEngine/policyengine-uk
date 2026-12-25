@@ -272,6 +272,7 @@ carries:
     - would_receive_pip_adp_padp_or_scottish_adult_dla_but_for_hospital_stay
   # A yearly amount or count: this year's is the best guess for next year's.
   yearly_amount:
+    - carers_allowance_care_charges
     - a_and_e_visits
     - access_fund
     - admitted_patient_visits
