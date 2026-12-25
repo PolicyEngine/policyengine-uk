@@ -1,3 +1,47 @@
+## [3.23.1] - 2026-12-25
+
+### Fixed
+
+- In Great Britain, other taxable income or a tax charge such as the High Income Child Benefit Charge no longer stops Housing Benefit and Income Support from deducting a person's reported payroll tax where the report otherwise qualifies, and the other income that each benefit counts bears the rest of the tax due on it and the pay, within limits.
+- Housing Benefit now includes the disability premium for a working-age claimant or partner whose daily living payment, or care payment at the middle or highest rate, stopped because they are in hospital, unless the claimant has limited capability for work.
+- Scotland's and Wales's working-age Council Tax Reduction now includes the disability premium for an applicant or partner whose daily living payment, or care payment at the middle or highest rate, stopped because of a hospital stay; in Wales, Personal Independence Payment that stopped counts only where the patient is the applicant. The £17.10 earnings disregard in both nations now counts earnings equal to the amount they must cover, and in Scotland a Universal Credit award that includes a limited capability for work element, held by one person, brings the £20 disregard, with or without a hospital stay.
+- Housing Benefit now leaves a 16- or 17-year-old whom section 6 of the Children (Leaving Care) Act 2000 excludes from benefits out of the claimant’s family, as Council Tax Reduction does. The input is off by default.
+- Removed eight benefit disregard parameters that no benefit formula used and that held figures the law does not give; a reform dictionary or a scenario made from one that names a removed parameter now stops with directions to the one to change instead.
+- Child Benefit is no longer paid for a foster child, whom Schedule 9 to the Social Security Contributions and Benefits Act 1992 excludes. The carer's own eldest child then gets the higher rate.
+- Attendance Allowance is now paid only from pension age, and not to anyone on Personal Independence Payment, Adult Disability Payment or the care component of Disability Living Allowance. In Northern Ireland, Personal Independence Payment rules it out from 2017-18 and Adult Disability Payment from 2025-26.
+- Best Start Grant now pays from its start in December 2018, at each year's rates, instead of from 2024-25.
+- Kept the pence in the price of non-residential property, so that Stamp Duty Land Tax in 2015-16 finds the right band just above a limit.
+- Universal Credit now pays 70% of childcare costs in 2015-16, uses that year's lower limits, raises the limits on 28 June 2023 instead of in April, and adds £372.30 a month for a severely disabled child in 2017-18.
+- Universal Credit now pays the limited capability for work element, £126.11 a month, in 2015-16 and 2016-17.
+- Counted State Pension that a person has not claimed as income for Pension Credit, through the new input `unclaimed_state_pension`.
+- Gave Pension Credit's severe disability amount for a child to a blind child in Great Britain, with or without a disability benefit.
+- Paid the Winter Fuel Payment and Scotland's Pension Age Winter Heating Payment by age in the September qualifying week, not on 6 October.
+- Corrected Pension Credit's carer addition to £34.60 a week in 2015-16 and 2016-17 and £34.95 in 2017-18; the model used the 2018-19 rate of £36.00 for all three years.
+- Raised the income at which the additional rate starts, and both limits in dividend tax, with the personal allowance and basic rate limit from 2031-32.
+- Set a loss on rental property against rent from a lodger above the rent-a-room limit, as one property business.
+- Charged first-time buyers in Scotland no more Land and Buildings Transaction Tax than other buyers when a reform cuts the main rates, as they need not claim the relief.
+
+
+## [3.23.0] - 2026-12-25
+
+### Added
+
+- Add optional 2026 weekly amounts for the Child Maintenance Service nil, flat and reduced rates, and for shared care, worked out from assessed facts.
+
+### Fixed
+
+- Decided five Marriage Allowance cases at the edge of the income limit from the amounts entered: a company car benefit of a penny, a Personal Allowance taper at a whole pound, pay in fractions of a penny, a Scottish limit raised by a small Gift Aid gift, and incomes that add up to exactly the limit.
+- Keep a family's current-law Council Tax Reduction when a reform moves it between a scheme the model simulates and one it does not, instead of swapping a simulated amount for a reported one.
+- Merton, Kingston upon Thames, Newham and Westminster now add each council's amounts for children, disability premiums for disabled children and any family premium to the working-age Council Tax Reduction applicable amount. Only families without Universal Credit are assessed for more, but where several families share a Newham bill, the model's limit on their total can leave another working-age family with less.
+- Northern Ireland families with children now get the payment that makes up a benefit cap reduction: from 2022-23 on Housing Benefit and from 2025-26 on Universal Credit, until 2027-28.
+- Class 2 National Insurance now counts weeks from the one in which a person turns 16 to the one in which they reach State Pension age, instead of the whole year or none of it.
+- Families on Working Tax Credit with income of £16,190 or less now get the free childcare hours for 2-year-olds from 2018 until tax credits ended in April 2025.
+- Calculating Stamp Duty Land Tax for 2003 now returns zero, as the tax began on 1 December 2003, instead of stopping with an error.
+- From 2016–17, couples where only one partner reached State Pension age before 6 April 2016 qualify for Savings Credit only if the user confirms continuous entitlement from an award effective before that date.
+- Universal Credit now uses the 2015-16 work allowances of £111 to £734 a month, instead of those that began in April 2016.
+- Took what a carer pays for care while at work off their earnings for the Carer's Allowance and Carer Support Payment earnings limits, up to half, through the new input `carers_allowance_care_charges`.
+
+
 ## [3.22.0] - 2026-12-25
 
 ### Added

@@ -1,0 +1,18 @@
+description: Benefits in payment that State Pension would reduce if it were claimed, which Pension Credit takes off the State Pension a person has not claimed.
+metadata:
+  label: Benefits taken off unclaimed State Pension for Pension Credit
+  economy: false
+  propagate_metadata_to_children: true
+  unit: list
+  reference:
+    - title: State Pension Credit Regulations 2002 (SI 2002/1792) reg. 18(1CA)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/regulation/18
+    - title: Social Security (Overlapping Benefits) Regulations 1979 (SI 1979/597) reg. 4
+      href: https://www.legislation.gov.uk/uksi/1979/597/regulation/4
+values:
+  2002-01-01:
+    - carers_allowance
+    - carer_support_payment
+    - sda
+    - incapacity_benefit
+    - widowed_parents_allowance
