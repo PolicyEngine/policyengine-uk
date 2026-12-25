@@ -314,6 +314,7 @@ from policyengine_core import periods
 from policyengine_core.parameters import get_parameter
 
 from policyengine_uk.utils.income_tax import (
+    exact_total,
     CPS_FULL_TRANSFER,
     STATUTORY_MARRIAGE_ALLOWANCE_VARIABLES,
     cps_full_transfer_mask,
@@ -839,10 +840,14 @@ def _held_error(person, period, income_tax, name, known):
         loss = values("trading_loss")
         bound = unless_nil(held, np.where(held == loss, _entry_error(loss), np.inf))
     elif name == "pension_contributions_relief":
-        contributions = values("pension_contributions")
+        # The relief reads the exact total of the contributions, which can be a
+        # 32-bit step or so from the total the model holds.
+        contributions = exact_total(person, period, "pension_contributions")
+        whole = held == np.asarray(contributions, dtype=np.float32)
+        gap = np.abs(held - values("pension_contributions"))
         bound = unless_nil(
             held,
-            np.where(held == contributions, error("pension_contributions"), np.inf),
+            np.where(whole, error("pension_contributions") + gap, np.inf),
         )
     elif plus or minus:
         masked = frozenset()
