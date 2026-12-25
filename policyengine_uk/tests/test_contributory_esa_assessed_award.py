@@ -26,7 +26,7 @@ RATES = {
     2025: (92.05, 72.90, 48.50, 0),
     2026: (95.55, 75.65, 50.35, 0),
 }
-NATIONS = ("ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
+NATIONS = ("ENGLAND", "WALES", "SCOTLAND")
 
 
 def simulate(year, homes, **options):
@@ -76,7 +76,7 @@ def test_support_group_with_a_pension_in_each_nation():
     ]
     # £92.05 + £48.50 - (£105 - £85) / 2 = £130.55 a week.
     assert simulate(2025, homes).calculate("esa_contrib", 2025).tolist() == (
-        pytest.approx([6_788.60] * 4, abs=0.01)
+        pytest.approx([6_788.60] * 3, abs=0.01)
     )
 
 

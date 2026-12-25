@@ -28,6 +28,9 @@ Universal Credit counts all of it.
 
 ## What the model leaves out
 
+The calculation follows the Great Britain regulations. Northern Ireland has its
+own, which have not been checked, so enter a reported award there.
+
 The model doesn't test the contribution or capability conditions, and doesn't
 work out part weeks, sanctions, or the rules for hospital and prison. From April
 2017 it pays no work-related activity component, so it leaves out people who
