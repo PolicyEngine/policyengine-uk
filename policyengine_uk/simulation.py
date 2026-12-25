@@ -1231,7 +1231,7 @@ class Simulation(CoreSimulation):
         else:
             result = super()._run_formula(variable, population, period)
         if result is None and variable.name.startswith(UK_TOTAL_PREFIX):
-            return self._uk_total_without_weights(variable, period)
+            result = self._uk_total_without_weights(variable, period)
         if result is None and getattr(self, "_has_unrelated_omissions", False):
             result = carried_apart(self, variable, period)
         if (
