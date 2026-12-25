@@ -3,7 +3,13 @@
 import numpy as np
 import pytest
 
-from policyengine_uk.tests.test_claimant_rent import YEAR, shared_home
+from policyengine_uk.tests.test_claimant_rent import YEAR, property_system, shared_home
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_property_system():
+    yield
+    property_system.cache_clear()
 
 
 def home(rents, *, age=40, personal=False, lodging=0):
@@ -61,6 +67,35 @@ def test_two_tenants_paying_3000_and_9000():
 )
 def test_family_totals(rents, expected):
     check_deductions(home(rents), expected)
+
+
+def test_only_host_pays_lodging_but_no_direct_rent():
+    sim = home([12000, 2000], age=75, lodging=2000)
+    sim.set_input(
+        "non_dependant_normally_resides_with",
+        YEAR,
+        ["EVERY_JOINT_OCCUPIER"] * 2 + ["OTHER_JOINT_OCCUPIERS"],
+    )
+    # Sam lives only with B. B keeps £2,000 less 52 weeks at £20.40.
+    check_deductions(sim, [0, 1060.80])
+    assert sim.calculate("housing_benefit", YEAR)[1] == pytest.approx(939.20)
+
+
+def test_rents_supplied_after_construction():
+    sim = home([None, 9000])
+    sim.set_input("benunit_rent", YEAR, [3000, 9000, 0])
+    np.testing.assert_allclose(
+        sim.calculate("housing_benefit_eligible_rent", YEAR), [3000, 9000, 0]
+    )
+    check_deductions(sim, [265.20, 795.60])
+
+
+def test_repeated_twelve_month_key_suggests_calendar_year(monkeypatch):
+    monkeypatch.setattr(
+        "policyengine_uk.tests.test_claimant_rent.YEAR", "month:2026-01:12"
+    )
+    with pytest.raises(ValueError, match="Use 2026"):
+        home([3000, 9000])
 
 
 def test_pension_age_tenants():
