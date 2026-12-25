@@ -221,6 +221,29 @@ def test_the_elder_is_charged_when_incomes_are_equal():
     assert result["CB_HITC"].tolist() == [0, 1_406, 0]
 
 
+def test_the_claimant_is_charged_when_incomes_are_equal():
+    """2026-27, £70,000 each and a child of 5. The younger partner reports the
+    Child Benefit, and neither income exceeds the other, so only they are
+    liable (s. 681B(3)(b) and (4)(c)): 50% of £1,406. A daughter of 17 on the
+    same income, who is neither claimant nor partner, never is."""
+    claimant = dict(parent(70_000, 35), child_benefit_reported=1_406)
+    # The same income in two parts, which 32-bit sums can hold a little off.
+    partner = dict(parent(27_859.89, 40), dividend_income=42_140.11)
+    child = {"age": 5, "is_claimant_or_partner": False}
+    families = [
+        ("LONDON", [[claimant, partner, child]]),
+        ("SCOTLAND", [[partner, claimant, child]]),
+        ("WALES", [[child, partner, claimant]]),
+        ("NORTHERN_IRELAND", [[daughter(70_000), partner, claimant, child]]),
+    ]
+    result, index = simulate(2026, families, ["CB_HITC", "age"])
+    charged = result["CB_HITC"] > 0
+    assert result["age"][charged].tolist() == [35] * 4
+    # The last family also gets £17.90 x 52 for the second child: half of
+    # £2,337 is £1,168.50, and the charge drops the pence.
+    assert result["CB_HITC"][charged].tolist() == [703, 703, 703, 1_168]
+
+
 def test_the_household_income_reform_charges_a_parent():
     """The reform adds up the family's incomes: £30,000 + £34,000 is £64,000, a
     charge of 20% of £1,406 = £281, still paid by the parent."""

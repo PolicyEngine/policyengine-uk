@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.rank_members import rank_members
 from policyengine_uk.utils.supplied_inputs import supplied_by
 
 
@@ -17,9 +18,12 @@ class is_liable_for_child_benefit_charge(Variable):
         "because the inference can take a much younger partner, entered without "
         "a role, for the claimant's child. Supplying is_claimant_or_partner "
         "settles who counts. "
-        "Between equal incomes the law charges the one entitled to Child "
-        "Benefit; the model does not hold which of a couple that is, and takes "
-        "the elder."
+        "Between equal incomes the person entitled to Child Benefit is charged, "
+        "because their partner is charged only for an income that exceeds "
+        "theirs, so a tie goes to the one who reports Child Benefit. Where "
+        "nobody or both report it, the model takes the elder, and between two "
+        "of the same age the head of the family. That is the model's own "
+        "choice."
     )
     definition_period = YEAR
     reference = (
@@ -43,9 +47,11 @@ class is_liable_for_child_benefit_charge(Variable):
             ~person.benunit.any(can_be_charged) & (age >= age_limit)
         )
         can_be_charged = can_be_charged | ~person.benunit.any(can_be_charged)
-        # In float64, so that a year of age breaks a tie at any income.
-        income = person("adjusted_net_income", period).astype(np.float64)
-        rank = person.get_rank(
-            person.benunit, -income - age * 1e-6, condition=can_be_charged
-        )
-        return can_be_charged & (rank == 0)
+        # Compare whole pence. Equal incomes made up of different amounts can
+        # differ by a fraction of a penny as 32-bit sums.
+        income = np.rint(person("adjusted_net_income", period).astype(np.float64) * 100)
+        # Section 681B(3)(b) and (4)(c): neither of two equal incomes exceeds
+        # the other, so only the person entitled is liable.
+        no_award = person("child_benefit_reported", period) <= 0
+        rank = rank_members(person, period, can_be_charged, -income, no_award, -age)
+        return rank == 0
