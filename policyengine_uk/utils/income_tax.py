@@ -461,10 +461,12 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
     extra_band = 0
     scale = rates.scotland.rates
     basic_rate = rates.uk.rates[0]
-    if len(scale.rates) > 1 and scale.rates[0] < basic_rate:
+    savings_rate = rates.savings.basic
+    if len(scale.rates) > 1 and scale.rates[0] < basic_rate and savings_rate > 0:
         # The Scottish starter slice saves only 19% through the deduction.
-        # Give the missing percentage point through the savings band, up
-        # to the interest available. Only the restored band can be removed,
+        # Give the missing percentage point through the savings band, which is
+        # worth the savings rate (24% from 2027-28), up to the interest
+        # available. Only the restored band can be removed,
         # even when the contribution exceeds the whole £5,000 limit.
         remaining = np.maximum(0, left)
         starter_slice = np.minimum(
@@ -472,7 +474,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         )
         missing = starter_slice * (basic_rate - scale.rates[0])
         restored = np.maximum(0, rates.savings_starter_rate.allowance - remaining)
-        adjusted = np.maximum(0, np.minimum(hidden, restored) - missing / basic_rate)
+        adjusted = np.maximum(0, np.minimum(hidden, restored) - missing / savings_rate)
         # Round towards relief at the model's float32 precision so a
         # rounded-up tax charge cannot eat into the starter-rate credit.
         adjusted = np.nextafter(adjusted.astype(np.float32), np.float32(0))
@@ -480,7 +482,7 @@ def starting_rate_limit_used_by_relief_at_source(person, period):
         hidden = np.where(applies, adjusted, hidden)
         # Once taxed interest runs out, extra band can release allowances
         # against dividends at less than basic rate too.
-        extra_band = np.where(applies, missing / basic_rate, 0)
+        extra_band = np.where(applies, missing / savings_rate, 0)
 
     # Only the excess over taxable wages, pension, rent and taxed interest
     # risks giving relief at a lower dividend rate (#3346). The savings
