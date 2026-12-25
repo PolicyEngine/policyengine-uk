@@ -91,7 +91,10 @@ lists (s. 55B(2)(b)), with dividends tested as if the dividend nil rate were
 omitted (s. 55B(2)(ba)). The share decides those rates, so the share can win
 or lose the reduction. Section 25(2) asks for the greatest reduction in
 liability, and s. 23 fixes liability at Step 7, so the search compares ``f``:
-the Step 5 tax less the reduction ``M`` where the share meets the rate test.
+the Step 5 tax less the applicable dividend credit and the reduction ``M``
+where the share meets the rate test. In 2015-16 the credit is 10% of the
+gross dividends left after deductions, ``T - w`` (ITTOIA 2005 ss. 397-398).
+It varies with the share and is nil from 2016-17.
 No share moves the other Step 6 reductions ``R``, and all the reductions
 together leave ``max(0, f - R)`` of Step 5 tax, so the share with the least
 ``f`` leaves the least liability. Where ``R`` takes the tax to nil under more
@@ -107,8 +110,9 @@ sets the basic rate limit below the starting rate limit plus the allowance
 can make it hold all along that line. Otherwise only the limit on
 non-savings income binds. So ``_candidates`` adds one vertical line, at that
 limit, and the test's other edges already lie among the lines listed. On
-each side of those edges ``f`` differs from the Step 5 tax by a constant, so
-the least ``f`` again lies where two lines cross.
+each side of those edges ``M`` is constant. The credit is linear in ``w``,
+so it changes the slope in 2015-16 without adding any edges. The least
+``f`` again lies where two lines cross.
 
 The rate test lets income reach each limit (s. 10(2)): income at a limit
 passes, and income above it fails. A share that leaves non-savings income at
@@ -268,8 +272,8 @@ stored deductions through the same function, so the model applies the
 reduction wherever the search counted on it. For a person the test does not
 hold to room it applies the reduction nowhere else. A recipient it holds to
 room can also get it where the search did not count on it, as on ``main``:
-where the search moves the share for the Step 5 tax alone and the float32 test
-passes at a limit.
+where the search moves the share for the Step 5 tax net of credit and the
+float32 test passes at a limit.
 
 The search keeps the order non-savings, savings, dividends unless another
 share lowers ``f``, so it never leaves more liability than that order.
@@ -1251,7 +1255,7 @@ def _meets_rate_test(c, x, s, v):
 
 
 def tax_after_marriage_allowance(c, x, s, v):
-    """The Step 5 tax less the Marriage Allowance reduction the share wins:
+    """Step 5 tax less the dividend credit and any Marriage Allowance reduction,
     ``f`` in the module docstring."""
     tax = step_5_tax(c, x, s, v)
     if not np.any(c.marriage_allowance_reduction > 0):
@@ -1451,7 +1455,7 @@ def _steps(rates):
 
 
 def _old_order_is_least(c, to_savings, to_dividends):
-    """People for whom no share gives less Step 5 tax than the old order, by
+    """People for whom the old order minimises Step 5 tax net of credit, by
     the tests the module docstring sets out. ``to_savings`` and
     ``to_dividends`` are the old order's deductions from savings and
     dividends."""
