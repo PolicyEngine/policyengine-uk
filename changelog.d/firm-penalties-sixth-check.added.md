@@ -1,0 +1,1 @@
+The firm fee table adds penalties found by a text search of UK Acts and instruments: data-holder notices, tax adviser file access notices, disclosing an HMRC third party notice, qualifying asset holding company information returns, tax advisers who do not tell clients of a suspension, and Scottish reservoir non-compliance.

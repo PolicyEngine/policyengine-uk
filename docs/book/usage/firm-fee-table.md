@@ -3083,6 +3083,51 @@ dilapidation penalty, which applies only where the notice says so. Not yet built
 interest on a late Scottish visitor levy, whose formula was not read, and Farm Sustainability
 Payment reductions (a cut to a support payment, not a charge).
 
+### The sixth check: a text search of UK Acts and instruments
+
+Built on 25 December 2026. This check searched the text of legislation.gov.uk for the
+phrases penalties are written in, and each sum below was then read in the law.
+
+| Row | Payee | Shape | Units | Nations | First in force | Source |
+|---|---|---|---|---|---|---|
+| `hmrc_penalties.data_holder_notice_failure` | HM Revenue and Customs | flat | input: data-holder notices not complied with | UK | 2012-04-01 | Finance Act 2011 Schedule 23 paragraph 30(1); in force 1 April 2012 (paragraph 65(1)) |
+| `hmrc_penalties.file_access_notice_failure` | HM Revenue and Customs | flat | input: file access notices not complied with | UK | 2013-04-01 | Finance Act 2012 Schedule 38 paragraph 22(1); in force 1 April 2013 (SI 2013/279 art 2) |
+| `hmrc_penalties.information_notice_disclosed` | HM Revenue and Customs | flat | input: breaches of a requirement not to disclose an HMRC third party or financial institution notice | UK | 2021-06-10 | Finance Act 2008 Schedule 36 paragraph 51B(1), inserted 10 June 2021 by Finance Act 2021 Schedule 34 paragraph 2 |
+| `hmrc_penalties.qahc_information_return_late` | HM Revenue and Customs | flat | input: late QAHC information returns | UK | 2022-04-01 | Finance Act 2022 Schedule 2 paragraphs 24(5) and 14(3)(b), entry no earlier than 1 April 2022 |
+| `hmrc_penalties.tax_adviser_clients_not_notified` | HM Revenue and Customs | flat | input: clients not notified of a tax adviser suspension or ineligibility order | UK | 2026-08-18 | Finance Act 2026 s.238(5) and (6); SI 2026/807 reg 4, in force from 18 August 2026 for the first group of advisers |
+| `sepa.reservoir_non_compliance_high_risk` | Scottish Environment Protection Agency | flat | input: non-compliance penalties for high risk reservoirs | Scotland | 2016-04-01 | Reservoirs (Enforcement etc.) (Scotland) Order 2016 (SSI 2016/161) Sch 2 para 9(3)(a); in force 1 April 2016 (art 1) |
+| `sepa.reservoir_non_compliance_other` | Scottish Environment Protection Agency | flat | input: non-compliance penalties for reservoirs that are not high risk | Scotland | 2016-04-01 | Reservoirs (Enforcement etc.) (Scotland) Order 2016 (SSI 2016/161) Sch 2 para 9(3)(b); in force 1 April 2016 (art 1) |
+
+**What the search read.** Seven phrases, such as "fixed monetary penalty", "liable to a
+penalty of £" and "a charge of £", in UK Acts and UK statutory instruments, and the first
+two of the seven in Scottish Acts and instruments. The results named 397 instruments. The
+148 that matched nothing on the list were fetched, and their text was searched around the
+phrase, not read in full.
+
+**What it did not read.** Welsh and Northern Ireland instruments, except where a UK search
+named them; the other five phrases in Scottish law; results for "a charge of £" beyond the
+200 the site shows; eight Acts from before 1925 that the site did not return; harbour
+orders, NHS charges, land registration, aviation navigation charges and court rules, which
+were left out by title; and most instruments already on the list, which were not searched
+again for other sums. It will have missed rules.
+
+**When a penalty counts as fixed.** A penalty is a row where the law sets the sum, so that
+whoever decides the penalty, and the tribunal on appeal, must keep to that sum once the
+breach is shown. It stays a row if HMRC can afterwards forgive part of a penalty already
+due, as section 102 of the Taxes Management Act 1970 allows, or if a reasonable excuse or
+special circumstances can remove or reduce it. It is documented, not a row, where the body
+or the tribunal can choose a lower sum when it decides the penalty, because the sum in the
+law is then only a ceiling. Landfill Tax and Aggregates Levy penalties are of that kind.
+
+**Not coded:**
+
+- The £60 Self Assessment penalty for leaving required additional information out of a return (Taxes Management Act 1970 s.8(1K)): the partnership and trustee provisions and SI 2025/84 were not read, so what falls on a business rather than a person is not settled.
+- Advance tax clearance penalties of £5,000 and £10,000 (Finance Act 2026 ss.269 to 271): sections 273 and 274 were not read, so a power to lower the sums is not ruled out.
+- Welsh visitor levy return penalties of £100 and £300 or more: the sections were not read in full, and no date was found from which a first return is due.
+- The £60 vehicle exhaust emissions fixed penalty (SI 2002/1808 and the Welsh and Scottish versions): the notice goes to the person using the vehicle at a roadside test.
+- The Electoral Commission's £200 fixed monetary penalty (SI 2010/2860): no offence was read for which a business is the one liable.
+- Tobacco and vape retail licence fixed penalties at level 4 on the standard scale (Tobacco and Vapes Act 2026): no start date has been appointed.
+
 ## The industry checks of 24 December 2026
 
 Five checks (by industry, by payee, by penalty regime, of Welsh and Northern Irish

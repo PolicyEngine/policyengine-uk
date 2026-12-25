@@ -1061,3 +1061,88 @@
     firm_fee_units__hmrc_penalties__vat_regulatory_breach_minimum: [3]
   output:
     firm_fee__hmrc_penalties__vat_regulatory_breach_minimum: [150]
+
+- name: hmrc_penalties.data_holder_notice_failure, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__data_holder_notice_failure: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__hmrc_penalties__data_holder_notice_failure: [900]
+
+- name: hmrc_penalties.file_access_notice_failure, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__file_access_notice_failure: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__hmrc_penalties__file_access_notice_failure: [900]
+
+- name: hmrc_penalties.information_notice_disclosed, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__information_notice_disclosed: [3]
+  output:
+    # 3 x 1,000 = 3,000.
+    firm_fee__hmrc_penalties__information_notice_disclosed: [3000]
+
+- name: hmrc_penalties.information_notice_disclosed, nothing in 2021, before it starts on 2021-06-10.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__information_notice_disclosed: [3]
+  output:
+    firm_fee__hmrc_penalties__information_notice_disclosed: [0]
+
+- name: hmrc_penalties.information_notice_disclosed, 3 units in 2022, the first model year.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__information_notice_disclosed: [3]
+  output:
+    firm_fee__hmrc_penalties__information_notice_disclosed: [3000]
+
+- name: hmrc_penalties.qahc_information_return_late, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__qahc_information_return_late: [3]
+  output:
+    # 3 x 300 = 900.
+    firm_fee__hmrc_penalties__qahc_information_return_late: [900]
+
+- name: hmrc_penalties.qahc_information_return_late, nothing in 2021, before it starts on 2022-04-01.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__qahc_information_return_late: [3]
+  output:
+    firm_fee__hmrc_penalties__qahc_information_return_late: [0]
+
+- name: hmrc_penalties.qahc_information_return_late, 3 units in 2022, the first model year.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__qahc_information_return_late: [3]
+  output:
+    firm_fee__hmrc_penalties__qahc_information_return_late: [900]
+
+- name: hmrc_penalties.tax_adviser_clients_not_notified, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__tax_adviser_clients_not_notified: [3]
+  output:
+    # 3 x 5,000 = 15,000.
+    firm_fee__hmrc_penalties__tax_adviser_clients_not_notified: [15000]
+
+- name: hmrc_penalties.tax_adviser_clients_not_notified, nothing in 2026, before it starts on 2026-08-18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__hmrc_penalties__tax_adviser_clients_not_notified: [3]
+  output:
+    firm_fee__hmrc_penalties__tax_adviser_clients_not_notified: [0]
