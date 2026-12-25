@@ -502,3 +502,21 @@ def test_zero_premium_total_keeps_the_ordinary_earnings_disregard(neutralised):
         first(simulation, "housing_benefit_applied_standard_earnings_disregard")
         == 52 * 5
     )
+
+
+@pytest.mark.parametrize(
+    "terms",
+    [
+        {"householder_relationship": "CLOSE_RELATIVE"},
+        {"householder_rent_agreement_type": "NON_COMMERCIAL"},
+    ],
+)
+def test_separate_liability_to_the_same_landlord_for_income_support(terms):
+    families = [
+        ([dict(HOST, rent_paid_as_lodger=1_040)], CLAIM),
+        ([dict(age=60)], CLAIM),
+        ([dict(LODGER, **terms)], CLAIM),
+    ]
+    simulation = simulate((families, {}))
+    assert first(simulation, IS_AMOUNT) == pytest.approx(WITH, abs=0.01)
+    assert first(simulation, HB_AMOUNT) == pytest.approx(WITHOUT, abs=0.01)

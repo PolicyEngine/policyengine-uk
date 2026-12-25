@@ -93,7 +93,9 @@ def blocked_after_rent_rules(benunit, period, blocks, payer, *, payers_household
     # A lodger's claim leaves out the landlord's household. Another lodger who
     # pays the same landlord doesn't reside with them, because each is
     # separately liable to the landlord.
-    landlord = head_unit | payer
+    # IS regulation 3(4) tests separate liability, even on non-commercial
+    # terms. Only the claimant needs the commercial exclusion for the head.
+    landlord = head_unit | (rent_payers(person, period) if payers_household else payer)
     for applies, excluded in (
         (head_family, sharers_only | (receives & lodgers)),
         (pays & ~head_family & ~sharer, landlord),
