@@ -75,8 +75,9 @@ The model takes this count as given.
 [regulation 10](https://www.legislation.gov.uk/uksi/2015/173/regulation/10)
 give 1/9 of 1% per week on the pension at the end of deferral, including
 protected payments. Below 1% nothing is due. For 52 weeks at £241.30,
-£241.30 × 52 ÷ 900 gives £13.94 after rounding the weekly increase to
-pennies. The model pays £724.88 over 52 weeks.
+£241.30 × 52 ÷ 900 gives £13.94 a week, or £724.88 over 52 weeks. Rounding
+the weekly increase to the nearest penny, with half pennies rounded up, is
+a modelling choice for the new State Pension.
 
 For a Category A or B pension, enter one week per six qualifying days.
 [Sundays are excluded](https://www.legislation.gov.uk/uksi/1979/642/regulation/4),

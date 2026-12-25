@@ -32,6 +32,7 @@ class state_pension_deferral_increase(Variable):
         pence = np.rint(max_(annual, 0).astype(float) * 100 / WEEKS_IN_YEAR)
 
         # New pension: test the unrounded percentage before rounding the award.
+        # Rounding the weekly increase to the nearest penny is a modelling choice.
         new = where(
             weeks >= p.new_weeks_per_percent,
             np.floor(pence * weeks / (100 * p.new_weeks_per_percent) + 0.5),
