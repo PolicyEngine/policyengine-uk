@@ -148,6 +148,8 @@ Three horizons are stitched together for each OBR and ONS series (not
    and the two that read the year before's growth, `lagged_cpi` and
    `private_pension_index`, from one in 2022 (`INDEX_BASES`). Correcting the
    growth of earlier years therefore moves only earlier levels.
+   `private_pension_index` growth starts in 2015, the first year the model
+   covers. Each year's is the year before's RPI growth, up to 5%.
 2. **EFO forecast** (2026-2031): latest OBR Economic and Fiscal Outlook
    supplementary tables. The version currently checked in is **October
    2026**; refresh after each new EFO.
