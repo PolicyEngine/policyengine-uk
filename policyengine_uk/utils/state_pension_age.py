@@ -17,6 +17,7 @@ import numpy as np
 from policyengine_uk.utils.dates import (
     add_months_to_yyyymmdd,
     grid_month,
+    grid_months_to_yyyymmdd,
     yyyymmdd_to_grid_months,
 )
 
@@ -64,6 +65,18 @@ def months_since_attaining(birth, year: int, attained_age) -> np.ndarray:
     age_in_months = grid_month(year, 10) - np.asarray(birth, dtype=np.float64)
     months_since = age_in_months - 12 * np.asarray(attained_age, dtype=np.float64)
     return np.round(months_since, 3)
+
+
+def day_attaining(months_since, year: int) -> np.ndarray:
+    """The YYYYMMDD day an age is attained, from the ``months_since`` it at 6
+    October of the fiscal year starting in ``year`` (months_since_attaining).
+
+    ``months_since`` is rounded to a thousandth of a month, so an instant that
+    is exactly midnight can sit just after it. Stepping back by that much,
+    about 45 minutes, keeps the instant on its day.
+    """
+    attained = grid_month(year, 10) - np.asarray(months_since, dtype=np.float64)
+    return grid_months_to_yyyymmdd(attained - 1e-3)
 
 
 def new_state_pension_start(state_pension):
