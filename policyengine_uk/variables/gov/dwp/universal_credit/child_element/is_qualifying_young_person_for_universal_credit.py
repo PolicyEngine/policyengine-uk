@@ -195,12 +195,12 @@ def qualifying_young_person(person, period, parameters, at_claim_start=False):
         )
     else:
         claim_has_ended_housing_benefit = claim_ends_own_award
-    # The model pays Housing Benefit and tax credits to the family, on
-    # every member's reports, and ends them when the claimant's and
-    # partner's legacy awards close (housing_benefit_eligible,
-    # is_CTC_eligible, is_WTC_eligible). It also ends the family's
-    # continuing Housing Benefit award and its Child Tax Credit when the
-    # family claims Universal Credit, and the formula follows that limb
+    # The model pays the family Housing Benefit on every member's reports,
+    # and tax credits on the claimant's and partner's, and ends them when
+    # the claimant's and partner's legacy awards close
+    # (housing_benefit_eligible, is_CTC_eligible, is_WTC_eligible). It also
+    # ends the family's continuing Housing Benefit award and its Child Tax
+    # Credit when the family claims Universal Credit, and the formula follows that limb
     # for a claimant or partner, whose own award the claim ends. A family
     # that meets the Pension Credit age conditions keeps Housing Benefit
     # unless it claims Universal Credit at the closure and is entitled to

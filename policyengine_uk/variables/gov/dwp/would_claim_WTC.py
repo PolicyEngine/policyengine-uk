@@ -7,8 +7,14 @@ class would_claim_WTC(Variable):
     label = "Would claim Working Tax Credit"
     documentation = "Whether this family would claim Working Tax Credit if eligible"
     definition_period = YEAR
+    reference = "https://www.legislation.gov.uk/ukpga/2002/21/section/3"
 
     def formula(benunit, period, parameters):
-        reported_wtc = add(benunit, period, ["working_tax_credit_reported"]) > 0
+        person = benunit.members
+        # Another member's own award is not this family's claim.
+        reported_wtc = benunit.any(
+            person("is_claimant_or_partner", period)
+            & (person("working_tax_credit_reported", period) > 0)
+        )
         claims_all_entitled_benefits = benunit("claims_all_entitled_benefits", period)
         return reported_wtc | claims_all_entitled_benefits

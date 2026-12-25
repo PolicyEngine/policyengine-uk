@@ -1,0 +1,467 @@
+# A young person's own tax credit award, and the claimant's or partner's.
+#
+# Child Tax Credit Regulations 2002 reg. 3(1) Rule 4: a qualifying young person
+# is nobody's responsibility while they are awarded Child Tax Credit (Case D)
+# or receive Working Tax Credit (Case F) in their own right. Working Tax Credit
+# uses the same rule (SI 2002/2005 reg. 2(2)). A tax credit depends on a claim,
+# made by a couple together or by a single person (TCA 2002 s.3(1) and (3)).
+#
+# 2024-25 annual rates: family element £545, individual element £3,455,
+# disabled child £4,170; Working Tax Credit basic £2,435, lone parent £2,500,
+# 30 hours £1,015. The margin of £15 leaves room for daily rounding, which adds
+# at most £3.66 a year to each element.
+
+- name: Case F, a young person with Working Tax Credit is not the parent's responsibility
+  # Before: 545 + 3,455 + 4,170 = 8,170.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      young_person:
+        age: 18
+        current_education: UPPER_SECONDARY
+        weekly_hours: 16
+        is_disabled_for_benefits: true
+        working_tax_credit_reported: 3_000
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, young_person]
+  output:
+    receives_tax_credits_in_own_right: [false, true]
+    is_child_or_qualifying_young_person_for_child_tax_credit: [false, false]
+    is_CTC_eligible: false
+    child_tax_credit: 0
+    working_tax_credit: 0
+    # The young person keeps their own award.
+    tax_credit_award: [0, 3_000]
+
+- name: Case F, another child still counts and the young person's elements go
+  # 545 + 3,455 = 4,000. Before: 545 + 2 x 3,455 + 4,170 = 11,625.
+  period: 2024
+  absolute_error_margin: 15
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      young_person:
+        age: 18
+        current_education: UPPER_SECONDARY
+        weekly_hours: 16
+        is_disabled_for_benefits: true
+        working_tax_credit_reported: 3_000
+      child:
+        age: 10
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, young_person, child]
+  output:
+    is_child_or_qualifying_young_person_for_child_tax_credit: [false, false, true]
+    CTC_disabled_child_element: 0
+    child_tax_credit: 4_000
+
+- name: Case D, a young person awarded Child Tax Credit is not the parent's responsibility
+  period: 2024
+  absolute_error_margin: 15
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      young_person:
+        age: 18
+        current_education: UPPER_SECONDARY
+        child_tax_credit_reported: 3_000
+      child:
+        age: 10
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, young_person, child]
+  output:
+    is_child_or_qualifying_young_person_for_child_tax_credit: [false, false, true]
+    child_tax_credit: 4_000
+
+- name: Without an award of their own the young person counts
+  # Nil and negative entries are no award. 545 + 3,455 = 4,000 in each family.
+  period: 2024
+  absolute_error_margin: 15
+  input:
+    people:
+      parent_a:
+        age: 35
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      young_person_a:
+        age: 18
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: 0
+      parent_b:
+        age: 35
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      young_person_b:
+        age: 18
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: -1
+        child_tax_credit_reported: -1
+    benunits:
+      family_a:
+        would_claim_uc: false
+        members: [parent_a, young_person_a]
+      family_b:
+        would_claim_uc: false
+        members: [parent_b, young_person_b]
+    households:
+      household_a:
+        members: [parent_a, young_person_a]
+      household_b:
+        members: [parent_b, young_person_b]
+  output:
+    receives_tax_credits_in_own_right: [false, false, false, false]
+    child_tax_credit: [4_000, 4_000]
+
+- name: A child under 16 cannot claim, so a report entered on them changes nothing
+  period: 2024
+  absolute_error_margin: 15
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      child:
+        age: 15
+        working_tax_credit_reported: 3_000
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, child]
+  output:
+    receives_tax_credits_in_own_right: [false, false]
+    child_tax_credit: 4_000
+
+- name: Tax credits have ended by 2025-26, so an old report is not an award
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+      young_person:
+        age: 18
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: 3_000
+    benunits:
+      benunit:
+        members: [parent, young_person]
+  output:
+    receives_tax_credits_in_own_right: [false, false]
+    is_child_or_qualifying_young_person_for_child_tax_credit: [false, true]
+
+- name: A young person with their own award does not use up a place in the child limit
+  # The children of 6 and 4 were born after 5 April 2017 and are the first and
+  # second child: 2 x 3,455 = 6,910, with no family element because neither was
+  # born before 6 April 2017. Before: 545 + 2 x 3,455 = 7,455, for the young
+  # person and the child of 6.
+  period: 2024
+  absolute_error_margin: 15
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      young_person:
+        age: 18
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: 3_000
+      child_1:
+        age: 6
+      child_2:
+        age: 4
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, young_person, child_1, child_2]
+  output:
+    is_CTC_child_element_included: [false, false, true, true]
+    CTC_family_element: 0
+    child_tax_credit: 6_910
+
+- name: Working Tax Credit, a parent whose only young person has an award is not a lone parent
+  # Family a works 20 hours and needs 30 without a child: nil. Before, 2,435 +
+  # 2,500 = 4,935. Family b works 30 hours: 2,435 + 1,015 = 3,450.
+  # Family c is the same as family a without the young person's award.
+  period: 2024
+  absolute_error_margin: 15
+  input:
+    people:
+      parent_a:
+        age: 35
+        is_parent: true
+        weekly_hours: 20
+        working_tax_credit_reported: 5_000
+      young_person_a:
+        age: 18
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: 3_000
+      parent_b:
+        age: 35
+        is_parent: true
+        weekly_hours: 30
+        working_tax_credit_reported: 5_000
+      young_person_b:
+        age: 18
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: 3_000
+      parent_c:
+        age: 35
+        is_parent: true
+        weekly_hours: 20
+        working_tax_credit_reported: 5_000
+      young_person_c:
+        age: 18
+        current_education: UPPER_SECONDARY
+    benunits:
+      family_a:
+        would_claim_uc: false
+        members: [parent_a, young_person_a]
+      family_b:
+        would_claim_uc: false
+        members: [parent_b, young_person_b]
+      family_c:
+        would_claim_uc: false
+        members: [parent_c, young_person_c]
+    households:
+      household_a:
+        country: SCOTLAND
+        members: [parent_a, young_person_a]
+      household_b:
+        country: WALES
+        members: [parent_b, young_person_b]
+      household_c:
+        country: ENGLAND
+        members: [parent_c, young_person_c]
+  output:
+    is_WTC_eligible: [false, true, true]
+    WTC_lone_parent_element: [0, 0, 2_500]
+    working_tax_credit: [0, 3_450, 4_935]
+
+- name: A young person's own Working Tax Credit makes no award for a parent who has none
+  # Before: 2,435 + 2,500 + 1,015 = 5,950.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 35
+        is_parent: true
+        weekly_hours: 30
+      young_person:
+        age: 18
+        current_education: UPPER_SECONDARY
+        weekly_hours: 16
+        is_disabled_for_benefits: true
+        working_tax_credit_reported: 3_000
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, young_person]
+  output:
+    would_claim_WTC: false
+    is_WTC_eligible: false
+    has_tax_credit_award: false
+    working_tax_credit: 0
+
+- name: A young person's own Child Tax Credit makes no award for a parent who has none
+  # The parent is responsible for the child of 10 but has made no claim.
+  # Before: 545 + 2 x 3,455 = 7,455.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      young_person:
+        age: 18
+        current_education: UPPER_SECONDARY
+        child_tax_credit_reported: 3_000
+      child:
+        age: 10
+      parent:
+        age: 40
+        is_parent: true
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [young_person, child, parent]
+  output:
+    would_claim_CTC: false
+    is_CTC_eligible: false
+    child_tax_credit: 0
+
+- name: Either member of a couple can hold the joint award
+  # The partner reports, listed after the child. 545 + 3,455 = 4,000, and
+  # 2,435 + 2,500 (couple) + 1,015 = 5,950.
+  period: 2024
+  absolute_error_margin: 25
+  input:
+    people:
+      child:
+        age: 10
+      claimant:
+        age: 40
+        is_parent: true
+        weekly_hours: 30
+      partner:
+        age: 38
+        is_parent: true
+        child_tax_credit_reported: 5_000
+        working_tax_credit_reported: 5_000
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [child, claimant, partner]
+  output:
+    is_CTC_eligible: true
+    is_WTC_eligible: true
+    tax_credits: 9_950
+
+- name: One family's award makes none for another family in the same home
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      parent_a:
+        age: 35
+        is_parent: true
+        weekly_hours: 30
+      child_a:
+        age: 10
+      parent_b:
+        age: 35
+        is_parent: true
+        weekly_hours: 30
+        working_tax_credit_reported: 5_000
+        child_tax_credit_reported: 5_000
+      child_b:
+        age: 10
+    benunits:
+      family_a:
+        would_claim_uc: false
+        members: [parent_a, child_a]
+      family_b:
+        would_claim_uc: false
+        members: [parent_b, child_b]
+    households:
+      household:
+        members: [parent_a, child_a, parent_b, child_b]
+  output:
+    is_WTC_eligible: [false, true]
+    is_CTC_eligible: [false, true]
+
+- name: 2015-16 in Northern Ireland, the same rule
+  # The child of 10 counts: 545 + 2,780 = 3,325. Before: 6,105.
+  period: 2015
+  absolute_error_margin: 15
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        child_tax_credit_reported: 5_000
+      young_person:
+        age: 17
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: 3_000
+      child:
+        age: 10
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, young_person, child]
+    households:
+      household:
+        country: NORTHERN_IRELAND
+        members: [parent, young_person, child]
+  output:
+    child_tax_credit: 3_325
+
+- name: Childcare for a disabled person of 16 with their own award does not count
+  # Regulation 14(1) needs a child the parent is responsible for.
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 40
+        is_parent: true
+        weekly_hours: 30
+        working_tax_credit_reported: 5_000
+      young_person:
+        age: 16
+        current_education: UPPER_SECONDARY
+        weekly_hours: 16
+        is_disabled_for_benefits: true
+        childcare_expenses: 5_200
+        working_tax_credit_reported: 3_000
+    benunits:
+      benunit:
+        would_claim_uc: false
+        members: [parent, young_person]
+  output:
+    is_child_for_working_tax_credit_childcare_element: [false, false]
+    WTC_childcare_element: 0
+
+- name: A young person's own award does not bar the parent's Tax-Free Childcare
+  # Childcare Payments Act 2014 s.30 ends the award of the person who opens an
+  # account, or their partner. Family b's parent has an award.
+  period: 2024
+  input:
+    people:
+      parent_a:
+        age: 40
+        tax_free_childcare_work_condition: true
+        tax_free_childcare_meets_income_requirements: true
+        is_parent: true
+      young_person_a:
+        age: 18
+        tax_free_childcare_qualifying_child: true
+        tax_free_childcare_work_condition: true
+        current_education: UPPER_SECONDARY
+        working_tax_credit_reported: 3_000
+      parent_b:
+        age: 40
+        tax_free_childcare_work_condition: true
+        tax_free_childcare_meets_income_requirements: true
+        is_parent: true
+        working_tax_credit_reported: 3_000
+      young_person_b:
+        age: 18
+        tax_free_childcare_qualifying_child: true
+        tax_free_childcare_work_condition: true
+        current_education: UPPER_SECONDARY
+    benunits:
+      family_a:
+        members: [parent_a, young_person_a]
+        tax_free_childcare_meets_uk_connection: true
+        would_claim_tfc: true
+      family_b:
+        members: [parent_b, young_person_b]
+        tax_free_childcare_meets_uk_connection: true
+        would_claim_tfc: true
+    households:
+      household_a:
+        members: [parent_a, young_person_a]
+      household_b:
+        members: [parent_b, young_person_b]
+  output:
+    tax_free_childcare_eligible_without_universal_credit: [true, false]
