@@ -49,16 +49,9 @@ SKIPPED_FOLDERS = {"_build", ".ipynb_checkpoints"}
 # check them without survey data. They stay off the site until someone reruns
 # them against the current model.
 NOTEBOOKS_LEFT_OUT: dict[str, str] = {
-    "docs/book/programs/gov/hmrc/income-tax.ipynb": (
-        "Its worked examples and dividend chart disagree with the model, and "
-        "its allowance table reads each parameter's oldest value."
-    ),
     "docs/book/programs/gov/hmrc/national-insurance.ipynb": (
         "Its employer rate for 6 April 2022 and its secondary threshold "
         "disagree with the parameters."
-    ),
-    "docs/book/programs/gov/ofgem/energy-price-guarantee.ipynb": (
-        "Its price cap series predates the parameters' current figures."
     ),
     "docs/book/validation/validation.ipynb": (
         "Its chart comes from an old run that needs survey data to check."
