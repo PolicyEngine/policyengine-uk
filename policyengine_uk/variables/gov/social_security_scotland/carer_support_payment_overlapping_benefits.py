@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.overlapping_benefits import total_above_nil
 
 
 class carer_support_payment_overlapping_benefits(Variable):
@@ -18,5 +19,4 @@ class carer_support_payment_overlapping_benefits(Variable):
         benefits = parameters(
             period
         ).gov.social_security_scotland.carer_support_payment.overlapping_benefits
-        # A negative input for one benefit doesn't offset another.
-        return sum(max_(add(person, period, [benefit]), 0) for benefit in benefits)
+        return total_above_nil(person, period, benefits)

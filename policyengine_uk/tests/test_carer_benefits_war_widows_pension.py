@@ -116,3 +116,28 @@ def test_drawn_carers(year, cases):
     full = WEEKLY_RATE[year] * 52
     expected = [max(full - pension - other, 0) for pension, other, _ in cases]
     assert total == pytest.approx(expected, abs=0.03)
+
+
+@pytest.mark.parametrize(
+    "region, programme",
+    [
+        ("LONDON", "gov.dwp.carers_allowance"),
+        ("SCOTLAND", "gov.social_security_scotland.carer_support_payment"),
+    ],
+)
+def test_a_reformed_list_can_name_a_familys_benefit(region, programme):
+    # £1,000 of Child Benefit, entered for the family, comes off the carer.
+    reform = {f"{programme}.overlapping_benefits": {"2026": ["child_benefit"]}}
+    simulation = Simulation(
+        situation={
+            "people": {"p": {key: {2026: value} for key, value in CARER.items()}},
+            "benunits": {"b": {"members": ["p"], "child_benefit": {2026: 1_000}}},
+            "households": {"h": {"members": ["p"], "region": {2026: region}}},
+        },
+        reform=reform,
+    )
+    total = sum(
+        simulation.calculate(name, 2026)[0]
+        for name in ["carers_allowance", "carer_support_payment"]
+    )
+    assert total == pytest.approx(86.45 * 52 - 1_000, abs=0.01)
