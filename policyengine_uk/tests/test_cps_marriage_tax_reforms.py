@@ -2182,9 +2182,12 @@ def test_split_choice_survives_held_net_income_in_marriage_allowance_branches(
 
     def record_branch(self, name="branch", clone_system=False):
         branch = get_branch(self, name, clone_system)
-        if self is simulation and name.startswith("marriage_allowance_"):
+        if name.startswith("marriage_allowance_") and (
+            self.branch_name == "electing_households"
+            and self.parent_branch is simulation
+        ):
             made.append(branch)
-        # The statutory branches should not run a fresh split choice.
+        # The statutory branch should not run a fresh split choice.
         if any(self is ma_branch for ma_branch in made):
             assert not name.startswith(("cps_separate_income", "cps_split_income"))
         return branch
@@ -2195,21 +2198,18 @@ def test_split_choice_survives_held_net_income_in_marriage_allowance_branches(
             person.simulation is branch for branch in made
         ):
             # Run these checks while the actual statutory branch is alive,
-            # after tax has been calculated with its held inputs.
+            # after tax has been calculated with its held inputs. It holds the
+            # family once for each case.
             period = periods.period(period)
             assert supplied_input(person, "net_income", period) is None
             assert supplied_input(person, "adjusted_net_income", period) is None
-            assert person("net_income", period).tolist() == [30_000, 30_000, 0]
+            split = [30_000, 30_000, 0] * 3
+            assert person("net_income", period).tolist() == split
             assert person("cps_elects_to_split_income", period).tolist() == [
-                True,
-                True,
-                False,
+                *[True, True, False] * 3
             ]
-            assert person("cps_pooled_taxable_dividend_income", period).tolist() == [
-                30_000,
-                30_000,
-                0,
-            ]
+            pooled = person("cps_pooled_taxable_dividend_income", period)
+            assert pooled.tolist() == split
             observed.add(person.simulation.branch_name)
         return result
 
@@ -2223,8 +2223,11 @@ def test_split_choice_survives_held_net_income_in_marriage_allowance_branches(
         False,
         False,
     ]
-    assert len(made) == 3
-    assert observed == {branch.branch_name for branch in made}
+    assert [branch.branch_name for branch in made] == [
+        "marriage_allowance_receipts",
+        "marriage_allowance_cases",
+    ]
+    assert observed == {"marriage_allowance_cases"}
 
 
 def test_the_split_choice_respects_genuinely_supplied_net_income():
@@ -2308,8 +2311,12 @@ def test_cps_comparison_branches_hold_the_split_choice_as_a_model_value(monkeypa
         branch = get_branch(self, name, clone_system)
         if self is simulation and name in ("cps_separate_income", "cps_split_income"):
             comparison_branches[branch] = name == "cps_split_income"
-        elif self in comparison_branches and name.startswith("marriage_allowance_"):
-            statutory_branches[branch] = self
+        elif (
+            self.branch_name == "electing_households"
+            and self.parent_branch in comparison_branches
+            and name == "marriage_allowance_cases"
+        ):
+            statutory_branches[branch] = self.parent_branch
         return branch
 
     def inspect_tax(self, variable_name=None, period=None, *args, **kwargs):
@@ -2320,14 +2327,15 @@ def test_cps_comparison_branches_hold_the_split_choice_as_a_model_value(monkeypa
             and self in statutory_branches
         ):
             parent = statutory_branches[self]
-            check_split_choice(self, period, comparison_branches[parent])
+            # The branch holds the family once for each case it weighs.
+            check_split_choice(self, period, comparison_branches[parent], copies=3)
         return calculate(self, variable_name, period, *args, **kwargs)
 
-    def check_split_choice(branch, period, elects):
+    def check_split_choice(branch, period, elects, copies=1):
         name = "cps_elects_to_split_income"
         period = periods.period(period)
         choice = calculate(branch, name, period)
-        assert choice.tolist() == [elects, elects, False]
+        assert choice.tolist() == [elects, elects, False] * copies
         assert not is_supplied_input(branch.populations["person"], name, period, choice)
         # A fixed model value, which a descendant of the branch keeps; a
         # calculated copy would pass the checks above and still be worked
@@ -2849,8 +2857,8 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
     A supplied relinquished amount names the elector in place of the
     modelled choice, so no election branch runs, and the full transfer masks
     the covered donor's statutory election for tax calculations. Without one,
-    each branch reads the debit the election held as a model value, not one
-    it works out again.
+    the branch weighing the election's three cases reads the debit the election
+    held as a model value, not one it works out again.
     """
     year = 2026
     situation = households(
@@ -2865,32 +2873,27 @@ def test_baseline_debit_survives_uncovered_statutory_election_branch(
     simulation.set_input(BASELINE_DEBIT, year, debit)
 
     reads = record_restored_debit_reads(monkeypatch)
-    branches = (
-        "marriage_allowance_without_election",
-        "marriage_allowance_relinquishing",
-        "marriage_allowance_receiving",
-    )
+    election_branch = "marriage_allowance_cases"
     calculate = Simulation.calculate
-    held = {}
+    held = set()
 
     def record_held(self, variable_name=None, period=None, *args, **kwargs):
         values = calculate(self, variable_name, period, *args, **kwargs)
-        if variable_name == RESTORED_DEBIT and self.branch_name in branches:
-            stored = is_model_value(self, variable_name, periods.period(period), values)
-            held.setdefault(self.branch_name, set()).add(stored)
+        if variable_name == RESTORED_DEBIT and self.branch_name == election_branch:
+            held.add(
+                is_model_value(self, variable_name, periods.period(period), values)
+            )
         return values
 
     monkeypatch.setattr(Simulation, "calculate", record_held)
     election = simulation.calculate("makes_marriage_allowance_election", year)
     assert election.tolist() == [False, relinquished, False, False, False, False]
     if relinquished:
-        assert not set(reads) & set(branches)
-        assert held == {}
+        assert election_branch not in reads
+        assert held == set()
     else:
-        assert {branch: reads.get(branch) for branch in branches} == {
-            branch: {tuple(debit)} for branch in branches
-        }
-        assert held == {branch: {True} for branch in branches}
+        assert reads.get(election_branch) == {tuple(debit * 3)}
+        assert held == {True}
     assert restored_statutory_debit(simulation, year, aggregate).tolist() == debit
     assert simulation.calculate("cps_effective_allowances", year)[:3].tolist() == [
         20_140,

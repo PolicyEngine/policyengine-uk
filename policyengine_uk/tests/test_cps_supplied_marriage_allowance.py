@@ -629,28 +629,26 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
     )
     relinquished = "marriage_allowance_relinquished"
     conditional_receipt = "marriage_allowance_if_income_conditions_met"
+    # One branch holds everyone once for each case: no election, giving up and
+    # receiving.
+    nothing = [0] * 6
     expected = {
-        ("marriage_allowance_relinquishing", relinquished): [0, 0, 0, 0, 1_260, 0],
+        relinquished: nothing + [0, 0, 0, 0, 1_260, 0] + nothing,
         # The receiving counterfactual proposes a receipt only to spouses, so
         # the uncovered couple's child gets none.
-        ("marriage_allowance_receiving", conditional_receipt): [
-            0,
-            0,
-            0,
-            1_260,
-            0,
-            0,
-        ],
+        conditional_receipt: nothing + nothing + [0, 0, 0, 1_260, 0, 0],
     }
-    seen = set()
+    seen = []
     set_input = type(simulation).set_input
 
     def inspect_stored_amount(self, variable_name, period, value):
         set_input(self, variable_name, period, value)
-        key = (self.branch_name, variable_name)
-        if getattr(self, "parent_branch", None) is simulation and key in expected:
-            assert self.get_array(variable_name, period).tolist() == expected[key]
-            seen.add(key)
+        if self.branch_name == "marriage_allowance_cases" and (
+            variable_name in expected
+        ):
+            stored = self.get_array(variable_name, period).tolist()
+            assert stored == expected[variable_name]
+            seen.append(variable_name)
 
     monkeypatch.setattr(type(simulation), "set_input", inspect_stored_amount)
     assert simulation.calculate("makes_marriage_allowance_election", YEAR).tolist() == [
@@ -661,7 +659,7 @@ def test_statutory_counterfactuals_mask_supplied_transferable_amounts(monkeypatc
         True,
         False,
     ]
-    assert seen == set(expected)
+    assert seen == [relinquished, conditional_receipt]
 
 
 def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
@@ -675,11 +673,12 @@ def test_cps_off_receiving_counterfactual_keeps_the_childs_tax(monkeypatch):
     def inspect_tax(self, variable_name=None, period=None, *args, **kwargs):
         value = calculate(self, variable_name, period, *args, **kwargs)
         if (
-            getattr(self, "parent_branch", None) is simulation
-            and self.branch_name == "marriage_allowance_receiving"
+            self.branch_name == "marriage_allowance_cases"
             and variable_name == "income_tax_before_winter_fuel_payment_charge"
         ):
-            receiving_tax.append(value[2])
+            # The receiving counterfactual is the last of the three copies.
+            _, _, receiving = value.reshape(3, -1)
+            receiving_tax.append(receiving[2])
         return value
 
     monkeypatch.setattr(type(simulation), "calculate", inspect_tax)

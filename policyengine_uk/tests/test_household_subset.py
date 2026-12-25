@@ -547,6 +547,8 @@ def test_a_subset_works_out_no_formula_that_reads_beyond_its_households(
     households = [NO_CHOICE, COUPLE, EMPLOYED] + ELECTING
     inputs = situation(households, 2026)
     inputs["benunits"]["b1_0"]["is_married"] = {2026: True}
+    for name in inputs["benunits"]["b1_0"]["members"]:
+        inputs["people"][name]["is_claimant_or_partner"] = {2026: True}
     simulation = Simulation(situation=inputs, reform=reform)
     simulation.calculate("income_tax", 2026)
     assert "income_tax_before_winter_fuel_payment_charge" in worked_out_on_copies

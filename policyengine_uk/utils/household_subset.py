@@ -10,6 +10,12 @@ The branch starts from every value the simulation holds for those
 households, inputs and calculated values alike, so what the simulation has
 already worked out is not worked out again, and a value calculated in the
 subset is the one the whole simulation would calculate.
+
+A branch can also hold its households several times over, one copy after
+another (``copies``), so that several cases, each set on a copy of its own,
+are worked out in one calculation. The copies are separate households, so a
+formula that keeps to each household's own members gives each copy what it
+would give that household alone.
 """
 
 from contextlib import contextmanager
@@ -75,44 +81,79 @@ class HouseholdSubset:
     ``simulation`` is the branch holding the households, or the simulation
     itself where it already holds no others or a subset cannot be made.
     ``person`` holds the positions of the branch's people in the simulation,
-    or None where ``simulation`` is the simulation itself.
+    those of each copy after those of the one before, or None where
+    ``simulation`` is the simulation itself. ``copies`` is how many times the
+    branch holds its households: 1 for the simulation itself.
     """
 
-    def __init__(self, simulation, person: Optional[np.ndarray], count: int):
+    def __init__(
+        self, simulation, person: Optional[np.ndarray], count: int, copies: int = 1
+    ):
         self.simulation = simulation
         self.person = person
         self.count = count
+        self.copies = copies
+
+    def members(self, copy: int) -> slice:
+        """Where the people of one copy, counted from 0, are in the subset."""
+        if self.person is None:
+            return slice(None)
+        size = len(self.person) // self.copies
+        return slice(copy * size, (copy + 1) * size)
 
     def take(self, values: np.ndarray) -> np.ndarray:
-        """The subset's people's values from an array over everyone."""
+        """The subset's people's values from an array over everyone, the
+        same for each copy."""
         return values if self.person is None else values[self.person]
 
-    def expand(self, values: np.ndarray) -> np.ndarray:
-        """An array over everyone from the subset's people's values, with
-        nil for the people the subset leaves out."""
+    def take_each(self, values: list[np.ndarray]) -> np.ndarray:
+        """The subset's people's values from an array over everyone for each
+        copy, in order."""
+        if len(values) != self.copies:
+            raise ValueError(
+                f"Expected values for {self.copies} copies, got {len(values)}."
+            )
+        if self.person is None:
+            return values[0]
+        return np.concatenate(
+            [own[self.person[self.members(copy)]] for copy, own in enumerate(values)]
+        )
+
+    def set_copy(self, values: np.ndarray, copy: int, own: np.ndarray) -> None:
+        """Replace one copy's values among those of the subset's people with
+        theirs from ``own``, an array over everyone."""
+        members = self.members(copy)
+        values[members] = own if self.person is None else own[self.person[members]]
+
+    def expand(self, values: np.ndarray, copy: int = 0) -> np.ndarray:
+        """An array over everyone from one copy's values among those of the
+        subset's people, with nil for the people the subset leaves out."""
         if self.person is None:
             return values
+        members = self.members(copy)
         result = np.zeros(self.count, dtype=np.asarray(values).dtype)
-        result[self.person] = values
+        result[self.person[members]] = values[members]
         return result
 
 
 @contextmanager
-def household_subset(simulation, name: str, people: np.ndarray):
+def household_subset(simulation, name: str, people: np.ndarray, copies: int = 1):
     """A HouseholdSubset of ``simulation`` holding the households of the
-    people where ``people`` is true, dropped when the block ends.
+    people where ``people`` is true, ``copies`` times over, dropped when the
+    block ends.
 
-    Where every household is kept, or a subset cannot be made (a value kept
-    on disk, a benefit unit or other group spanning households kept and left
-    out, or a baseline holding other people), it is the simulation itself.
+    Where every household is kept once, or a subset cannot be made (a value
+    kept on disk, a benefit unit or other group spanning households kept and
+    left out, or a baseline holding other people), it is the simulation
+    itself, whose ``copies`` is 1 whatever was asked for.
     """
     households = simulation.populations["household"].any(np.asarray(people, dtype=bool))
     count = simulation.populations["person"].count
     made = []
     try:
         subset = None
-        if not households.all():
-            subset = _subset(simulation, name, households, made)
+        if copies > 1 or not households.all():
+            subset = _subset(simulation, name, households, copies, made)
         if subset is None:
             # Drop any branch made before the subset turned out impossible.
             _drop(made)
@@ -120,7 +161,7 @@ def household_subset(simulation, name: str, people: np.ndarray):
             yield HouseholdSubset(simulation, None, count)
         else:
             branch, person = subset
-            yield HouseholdSubset(branch, person, count)
+            yield HouseholdSubset(branch, person, count, copies)
     finally:
         _drop(made)
 
@@ -137,27 +178,27 @@ def whole_population_value(population, variable: str, period):
     ]
 
 
-def _subset(simulation, name, households, made):
+def _subset(simulation, name, households, copies, made):
     """The branch holding the kept households and the positions of its people
     in ``simulation``, or None where it cannot be made. Records each branch
     it makes in ``made``."""
-    positions = _positions(simulation, households)
+    positions = _positions(simulation, households, copies)
     if positions is None:
         return None
     memo = {}
-    branch = _restricted_branch(simulation, name, positions, made, memo)
+    branch = _restricted_branch(simulation, name, positions, copies, made, memo)
     if branch is None:
         return None
     return branch, positions["person"]
 
 
-def _positions(simulation, households):
+def _positions(simulation, households, copies):
     """For each population, the positions of the entities in the kept
-    households, or None where a group has members in kept and left out
-    households."""
+    households, once for each copy, or None where a group has members in kept
+    and left out households."""
     people = simulation.populations["household"].members_entity_id
     kept_people = households[people]
-    positions = {"person": np.flatnonzero(kept_people)}
+    positions = {"person": np.tile(np.flatnonzero(kept_people), copies)}
     for key, population in simulation.populations.items():
         if key == "person":
             continue
@@ -166,11 +207,11 @@ def _positions(simulation, households):
         kept[members[kept_people]] = True
         if (kept[members] != kept_people).any():
             return None
-        positions[key] = np.flatnonzero(kept)
+        positions[key] = np.tile(np.flatnonzero(kept), copies)
     return positions
 
 
-def _restricted_branch(simulation, name, positions, made, memo):
+def _restricted_branch(simulation, name, positions, copies, made, memo):
     """A branch of ``simulation`` holding the entities at ``positions``, with
     a baseline restricted to the same entities, or None where it cannot be
     made."""
@@ -191,8 +232,12 @@ def _restricted_branch(simulation, name, positions, made, memo):
     branch = simulation.get_branch(name)
     made.append((simulation, name))
     memo[id(simulation)] = branch
-    if not _restrict(branch, positions):
+    if not _restrict(branch, positions, copies):
         return None
+    # Current-law values supplied for the simulation's people are not the
+    # branch's. Core tells them apart by their number alone, which copies can
+    # match. The branch reads current law from its own restricted baseline.
+    branch.__dict__["_supplied_current_law"] = None
     branch.macro_cache_read = False
     setattr(branch, WHOLE_POPULATION, (simulation, positions))
     baseline = getattr(simulation, "baseline", None)
@@ -203,17 +248,21 @@ def _restricted_branch(simulation, name, positions, made, memo):
             for key, population in simulation.populations.items()
         ):
             return None
-        restricted = _restricted_branch(baseline, name, positions, made, memo)
+        restricted = _restricted_branch(baseline, name, positions, copies, made, memo)
         if restricted is None:
             return None
         branch.baseline = restricted
     return branch
 
 
-def _restrict(branch, positions) -> bool:
+def _restrict(branch, positions, copies) -> bool:
     """Keep only the entities at ``positions`` in a new branch: its
     populations and every value it holds. False where a held value is not one
-    per entity."""
+    per entity.
+
+    Each copy of an entity keeps its identifier, so a draw made from the
+    identifier is the same in every copy.
+    """
     people = positions["person"]
     for key, population in branch.populations.items():
         kept = positions[key]
@@ -232,11 +281,14 @@ def _restrict(branch, positions) -> bool:
             # parent's (see InMemoryStorage.clone).
             storage.__dict__.pop("_shared", None)
         if key != "person":
+            size = len(kept) // copies
             new_position = np.full(population.count, -1)
-            new_position[kept] = np.arange(len(kept))
-            population.members_entity_id = new_position[
+            new_position[kept[:size]] = np.arange(size)
+            in_first_copy = new_position[
                 np.asarray(population.members_entity_id)[people]
             ]
+            copy_of_person = np.repeat(np.arange(copies), len(people) // copies)
+            population.members_entity_id = in_first_copy + size * copy_of_person
             if population._members_role is not None:
                 population._members_role = population._members_role[people]
             if population._members_position is not None:

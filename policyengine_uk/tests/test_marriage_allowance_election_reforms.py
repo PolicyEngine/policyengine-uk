@@ -61,6 +61,8 @@ Known limits, expected to fail:
    same limit.
 """
 
+from collections import Counter
+
 import numpy as np
 import pytest
 from policyengine_core.periods import period as as_period
@@ -475,9 +477,11 @@ def test_the_couple_makes_the_least_tax_election(case):
     ids=["current law", "with a landlord's route", "under a reform"],
 )
 def test_one_choice_makes_one_tax_calculation(monkeypatch, reform, people):
+    simulation = couple(people, reform)
     # The property allowance route is weighed with an election of its own on
-    # each route, so a landlord's couple makes several choices.
-    under_way, calculations = [], []
+    # each route. A choice counts only the tax calculated for it, not the tax
+    # calculated for one made inside it.
+    under_way, calculations, deciding = [], [], []
     run_formula = Simulation._run_formula
 
     def counting(self, variable, population, period):
@@ -488,16 +492,24 @@ def test_one_choice_makes_one_tax_calculation(monkeypatch, reform, people):
         if variable.name != ELECTION:
             return run_formula(self, variable, population, period)
         under_way.append(0)
+        deciding.append((self, str(period)))
         try:
             return run_formula(self, variable, population, period)
         finally:
             calculations.append(under_way.pop())
 
     monkeypatch.setattr(Simulation, "_run_formula", counting)
-    election = couple(people, reform).calculate(ELECTION, TAX_YEAR)
+    election = simulation.calculate(ELECTION, TAX_YEAR)
     assert election.tolist() == [False, True]
     assert calculations == [1] * len(calculations), calculations
-    assert len(calculations) > 1 if people is LANDLORD else len(calculations) == 1
+    # The simulation, and each branch that makes a choice, makes it once and
+    # keeps it. Core keeps no result that read a branch whose inputs changed
+    # afterwards, so such a choice would be made again each time it is read.
+    simulation.calculate(ELECTION, TAX_YEAR)
+    simulation.calculate("income_tax", TAX_YEAR)
+    choices = Counter((id(branch), year) for branch, year in deciding)
+    assert choices[id(simulation), str(TAX_YEAR)] == 1
+    assert set(choices.values()) == {1}
 
 
 def test_the_election_works_out_what_core_does_not_keep():
