@@ -52,7 +52,12 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "all or part of the award. The model does not apply SSI 2012/303 "
         "Sch 4 para 3, which disregards tax paid on income counted under "
         "reg 39. Wales still counts Working Tax Credit in full; its "
-        "Schedule 9 paragraph 58 disregard is not yet implemented (#2932)."
+        "Schedule 9 paragraph 58 disregard is not yet implemented (#2932). "
+        "Student income counts for every Scottish applicant, and for a Welsh "
+        "applicant without Universal Credit "
+        "(council_tax_reduction_working_age_student_income). For a Welsh "
+        "applicant with Universal Credit it is in the Secretary of State's "
+        "income figure instead."
     )
     definition_period = YEAR
     unit = GBP
@@ -217,9 +222,11 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         # disregard, which a lawful award rules out (the allowance ends on
         # remarriage or a new civil or cohabiting partnership, and is not paid
         # while the recipient lives with someone as a couple: SSCBA 1992
-        # s.39A(4) to (5)). This route models no student income and, like
-        # housing_benefit_widowed_parents_allowance_income, counts no war
-        # pension, so only synthetic couples reach a cap. WSI 2013/3029 reg
+        # s.39A(4) to (5)). A widowed parent with a student loan also has
+        # its £10 a week off (council_tax_reduction_working_age_student_income),
+        # £5 a week over the cap, which the model does not apply. Like
+        # housing_benefit_widowed_parents_allowance_income, this route counts
+        # no war pension. WSI 2013/3029 reg
         # 34(5) makes only the para 20(a) and (b) amounts minima.
         p_scotland = parameters(
             period
@@ -237,8 +244,13 @@ class council_tax_reduction_working_age_unearned_income(Variable):
             benunit.sum(allowance * members),
             benunit.sum(allowance_after_disregard * members),
         )
+        # SSI 2021/249 reg 57(1)(f); WSI 2013/3029 Sch 11 paras 4 and 9.
+        student_income = add(
+            benunit, period, ["council_tax_reduction_working_age_student_income"]
+        )
         return (
             income
+            + student_income
             + tax_credits
             + basic_income
             + maintenance
