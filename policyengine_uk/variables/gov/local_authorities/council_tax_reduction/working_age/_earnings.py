@@ -15,6 +15,7 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_merton_working_age,
     is_newham_working_age,
     is_wales_scheme,
+    is_westminster_working_age,
 )
 
 STATUTORY_PAY = [
@@ -48,13 +49,36 @@ def london_disregard_schemes(benunit, period, parameters):
     return masks, (merton, newham, kingston)
 
 
+def london_trade_deductions(person, period):
+    """Paragraph 62's notional tax and contributions on a trade's profit.
+
+    Merton, Newham and Kingston allow the reliefs of ITA 2007 Part 3 Chapters
+    2, 3 and 3A. The default scheme, which Westminster mirrors, allows only the
+    personal allowance, as Scotland does.
+    """
+    westminster = is_westminster_working_age(
+        person.household("local_authority", period),
+        person.household("country", period),
+        person.benunit("council_tax_reduction_pensioner", period),
+    )
+    return where(
+        westminster,
+        person("council_tax_reduction_scotland_self_employment_deductions", period),
+        person("pension_credit_self_employment_deductions", period),
+    )
+
+
 def london_payroll_report(person, period, parameters):
     """Tax deducted from pay under paragraph 52(3)(a), and who has a report.
 
     A report qualifies as in Housing Benefit, whose reg 36(3)(a) has the same
     words. A trade does not rule it out here: paragraph 62 charges the profit
-    its own notional tax, so the tax on pay stays separate.
+    its own notional tax, so the tax on pay stays separate. Half of workplace
+    pension contributions come off the pay (paragraph 52(3)(b)). Half of
+    personal ones come off the profit left after that tax first (paragraph
+    61(3)(c)), and off the pay only where the profit cannot cover them.
     """
+    profit = max_(0, person("self_employment_income", period))
     return _legacy_payroll_report(
         person,
         period,
@@ -63,7 +87,7 @@ def london_payroll_report(person, period, parameters):
         pension_contribution_deduction_rate=person.benunit(
             "council_tax_reduction_pension_contribution_deduction_rate", period
         ),
-        trade_taxed_separately=True,
+        trade_profit=max_(0, profit - london_trade_deductions(person, period)),
     )
 
 
