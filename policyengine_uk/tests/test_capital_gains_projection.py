@@ -36,7 +36,11 @@ COMPONENTS = (
     "capital_gains_residential_property",
     "capital_gains_carried_interest",
 )
-INPUTS = ("capital_gains_before_response", *COMPONENTS)
+INPUTS = (
+    "capital_gains_before_response",
+    *COMPONENTS,
+    "capital_gains_investors_relief",
+)
 
 
 @pytest.fixture
@@ -65,6 +69,7 @@ def dataset():
                 "employment_income": [150_000.0, 0.0, 0.0],
                 "capital_gains_before_response": [100_000.0, 0.0, -10_000.0],
                 "capital_gains_badr": [10_000.0, 0.0, 0.0],
+                "capital_gains_investors_relief": [3_000.0, 0.0, 0.0],
                 "capital_gains_residential_property": [20_000.0, 0.0, 0.0],
                 "capital_gains_carried_interest": [5_000.0, 0.0, 0.0],
             }

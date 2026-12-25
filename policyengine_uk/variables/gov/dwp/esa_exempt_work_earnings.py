@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.employee_ni import average_employee_additional_rate
+from policyengine_uk.utils.employee_ni import primary_class_1_on_pay
 from policyengine_uk.utils.income_tax import calc_main_income_tax
-from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.single_precision import exact_amount, whole_pence
 
 
 class esa_exempt_work_earnings(Variable):
@@ -32,7 +32,8 @@ class esa_exempt_work_earnings(Variable):
         "the main and additional primary rates on the pay between the primary "
         "threshold and the upper earnings limit and above it. The model "
         "spreads pay evenly across month ends from April to March and uses "
-        "the additional rate in force on each payday. Statutory "
+        "the additional rate in force on each payday, and leaves out paydays "
+        "outside the ages of liability (ni_class_1_primary_liable). Statutory "
         "sick, maternity and paternity pay are not earnings (reg 95(2)(b)), "
         "so they add neither to the pay nor to the tax and contributions "
         "taken off it. A second job taxed at the basic "
@@ -150,7 +151,8 @@ class esa_exempt_work_earnings(Variable):
             - notional_class_2
             - personal_pension_from_profit / 2,
         )
-        return (net_pay + net_profit) / WEEKS_IN_YEAR
+        # Add the exact pence that the stored 32-bit amounts stand for.
+        return (exact_amount(net_pay) + exact_amount(net_profit)) / WEEKS_IN_YEAR
 
 
 def esa_pay_deductions(person, period, parameters):
@@ -182,19 +184,7 @@ def esa_pay_deductions(person, period, parameters):
     # and losses move.
     mca_reduction = person("married_couples_allowance_deduction", period)
     tax_on_pay = max_(0, tax_on_pay - mca_reduction)
-    nics = p.gov.hmrc.national_insurance
-    class_1 = nics.class_1
-    primary_threshold = class_1.employee_scale.components[1].threshold * WEEKS_IN_YEAR
-    upper_earnings_limit = (
-        class_1.employee_scale.components[2].threshold * WEEKS_IN_YEAR
-    )
-    pay_above_upper_limit = max_(0, pay - upper_earnings_limit)
-    additional_rate = average_employee_additional_rate(parameters, period)
-    class_1_on_pay = person("ni_liable", period) * (
-        class_1.employee_scale.components[1].rate
-        * (max_(0, pay - primary_threshold) - pay_above_upper_limit)
-        + additional_rate * pay_above_upper_limit
-    )
+    class_1_on_pay = primary_class_1_on_pay(person, period, parameters, pay)
     pension_from_pay = (
         employee_pension + personal_pension - personal_pension_from_profit
     )
