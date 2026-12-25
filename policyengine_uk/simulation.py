@@ -21,6 +21,7 @@ from policyengine_core.parameters import Parameter
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.simulations.simulation import (
+    _latest_input_key,
     _uprating_index_value,
 )
 from policyengine_core.tools.hugging_face import (
@@ -395,6 +396,26 @@ def _detached_from(
     return detached
 
 
+# What a household bought in the year. Property transaction taxes are charged once
+# on a purchase, so in a simulation of a household situation it applies only to
+# the period it is entered for. In a dataset the buyers stand for each year's
+# buyers, so there it carries into later years like any other input (#3268).
+PROPERTY_PURCHASE_INPUTS = frozenset(
+    {
+        "additional_residential_property_purchased",
+        "non_residential_property_purchased",
+        "property_purchased",
+    }
+)
+
+
+def _purchases_from_data(simulation) -> bool:
+    """Whether the purchases ``simulation`` holds came from data: its own, or
+    those of the simulation it took its populations from."""
+    adopted = getattr(simulation, "_adopted_purchases_from_data", None)
+    return built_from_data(simulation) if adopted is None else adopted
+
+
 class Simulation(CoreSimulation):
     """UK-specific simulation class for calculating tax and benefit outcomes.
 
@@ -416,6 +437,9 @@ class Simulation(CoreSimulation):
     # true for a region or constituency filtered from the data. The builders
     # set it, so rebuilding a simulation in place keeps it right.
     built_from_dataset: bool = False
+    # Set by build_from_populations: whether the simulation that the
+    # households came from held data. None while this one's own flag applies.
+    _adopted_purchases_from_data: Optional[bool] = None
     # True when part of the scenario is applied before data load, so the
     # parameters the data is built with may not be current law's. Such a
     # simulation neither reads nor writes the URL dataset cache.
@@ -886,10 +910,15 @@ class Simulation(CoreSimulation):
             for name, holder in population._holders.items()
             if name in CGT_DATASET_INPUTS
         }
+        purchases_from_data = self._adopted_purchases_from_data
+        donor = getattr(populations.get("household"), "simulation", None)
+        if donor is not self:
+            purchases_from_data = None if donor is None else _purchases_from_data(donor)
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
         populations, adopted = copy_other_populations(self, populations)
         super().build_from_populations(populations)
+        self._adopted_purchases_from_data = purchases_from_data
         self.__dict__.pop("_state_pension_split_decisions", None)
         # Formulas read the fast cache, so drop what it holds for the replaced
         # populations, as _start_new_population does.
@@ -1179,7 +1208,64 @@ class Simulation(CoreSimulation):
         stored = self.get_holder(variable.name).get_array(source, self.branch_name)
         return stored * self._index_growth(column.uprating, source, period)
 
+    def _entered_for_its_year(self, variable) -> bool:
+        # Whether the variable is a purchase that applies only to the period a
+        # household situation enters it for. A reform that gives the variable
+        # a formula, or neutralizes it, decides its value itself.
+        return (
+            variable.name in PROPERTY_PURCHASE_INPUTS
+            and not _purchases_from_data(self)
+            and variable.is_input_variable()
+            and not variable.is_neutralized
+        )
+
+    def _check_purchase_periods(self, variable) -> None:
+        if not self._entered_for_its_year(variable):
+            return
+        entered = self.get_holder(variable.name).get_input_periods(self.branch_name)
+        for source in entered:
+            self.check_purchase_start(variable, source.start)
+
+    def check_purchase_start(self, variable, start) -> None:
+        """Refuse a purchase entered for a period that starts within a year."""
+        # Core reads an annual input from the first 1 January it covers, so a
+        # purchase entered for June would be taxed in the next year. A model
+        # year stands for the tax year that starts in it.
+        if (start.month, start.day) == (1, 1) or variable is None:
+            return
+        if self._entered_for_its_year(variable):
+            year = start.year - (start.month < 4)
+            raise ValueError(
+                f"{variable.name} is an annual input, so enter it for a "
+                f"model year: {year} for a purchase from April {year} to "
+                f"March {year + 1}. It was entered for a period that "
+                f"starts on {start}."
+            )
+
+    def _situation_purchase(self, variable, period):
+        # The purchase a household situation has for this year, or None to
+        # leave the variable to Core. An input entered for several years
+        # applies to each of them, also after a later input for one of them.
+        if not self._entered_for_its_year(variable):
+            return None
+        holder = self.get_holder(variable.name)
+        entered = holder.get_input_periods(self.branch_name)
+        started = [source for source in entered if source.start <= period.start]
+        if not started:
+            return None
+        self._record_derived(variable.name)
+        in_force = [source for source in started if source.stop >= period.start]
+        if not in_force:
+            return holder.default_array()
+        latest = max(
+            in_force, key=lambda p: _latest_input_key(p, variable.definition_period)
+        )
+        return holder.get_array(latest, self.branch_name)
+
     def _run_formula(self, variable, population, period):
+        purchase = self._situation_purchase(variable, period)
+        if purchase is not None:
+            return purchase
         if variable.name in STORED_HOUSEHOLD_TOTALS:
             stored = self._stored_household_total(variable, period)
             if stored is not None:
@@ -1773,11 +1859,10 @@ class Simulation(CoreSimulation):
         """
         self._start_new_population(built_from_dataset=False)
         self.build_from_populations(self.tax_benefit_system.instantiate_entities())
-        from policyengine_core.simulations.simulation_builder import (
-            SimulationBuilder,
-        )  # Import here to avoid circular dependency
+        # Import here to avoid circular dependency
+        from policyengine_uk.utils.situation_builder import SituationBuilder
 
-        builder = SimulationBuilder()
+        builder = SituationBuilder(self)
         builder.default_period = self.default_input_period
         builder.build_from_dict(self.tax_benefit_system, situation, self)
         record_split_omissions(self.persons, situation, builder)
@@ -2288,6 +2373,7 @@ class Simulation(CoreSimulation):
         cached for the previous one, so rebuilding in place (e.g. a clone)
         never reads arrays sized for the old population."""
         self.built_from_dataset = built_from_dataset
+        self._adopted_purchases_from_data = None
         self.__dict__.pop("_state_pension_split_decisions", None)
         if getattr(self, "_fast_cache", None) is not None:
             self._fast_cache = {}
@@ -2725,6 +2811,15 @@ class Simulation(CoreSimulation):
         # A cache hit in Core can bypass both formula and period validation.
         if variable_name in RECLAIM_VARIABLES:
             check_reclaim_calculation(variable_name, period)
+
+        # A year with an entry of its own, or another household's, is answered
+        # from storage, so check every entered period before Core looks there.
+        if variable_name in PROPERTY_PURCHASE_INPUTS:
+            self._check_purchase_periods(
+                self.tax_benefit_system.get_variable(
+                    variable_name, check_existence=True
+                )
+            )
 
         projection = self.tax_benefit_system.capital_gains_projection
         if projection is not None and variable_name in CGT_INPUTS:
