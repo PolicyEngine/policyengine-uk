@@ -135,6 +135,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   household_tax:
     label: Taxes borne by the household
     description: >-
@@ -147,6 +149,8 @@ totals:
         - council_tax
         - high_value_council_tax_surcharge
         - scottish_high_value_council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
   pre_budget_change_household_tax:
     label: Taxes borne by the household, pre-budget-change definition
     description: >-
@@ -158,6 +162,8 @@ totals:
     dropped_when:
       gov.contrib.abolish_council_tax:
         - council_tax
+      gov.contrib.abolish_domestic_rates:
+        - domestic_rates
 
   gov_spending:
     label: Government spending in respect of the household
@@ -1321,6 +1327,14 @@ spending_heads:
     label: Cost-of-living support payment
     variable: cost_of_living_support_payment
     entity: household
+    report_group: cost_of_living_support
+    totals: [gov_spending, household_benefits]
+    sign: nonnegative
+    zero_at_baseline: expected
+  - id: northern_ireland_energy_payment
+    label: Northern Ireland Energy Payment
+    variable: northern_ireland_energy_payment
+    entity: benunit
     report_group: cost_of_living_support
     totals: [gov_spending, household_benefits]
     sign: nonnegative
