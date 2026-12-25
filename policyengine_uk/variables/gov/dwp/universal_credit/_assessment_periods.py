@@ -73,6 +73,19 @@ def income_reduction_without_student_income(benunit, period, parameters):
     )
 
 
+def monthly_award_before_student_income(benunit, period, parameters):
+    """Round both components for the periods used to calculate student awards."""
+    maximum = benunit("uc_maximum_amount", period).astype(np.float64)
+    reduction = income_reduction_without_student_income(
+        benunit, period, parameters
+    ).astype(np.float64)
+    return max_(
+        0,
+        nearest_penny(maximum / MONTHS_IN_YEAR)
+        - nearest_penny(reduction / MONTHS_IN_YEAR),
+    )
+
+
 def award_and_student_income(benunit, period, parameters):
     """The award in an assessment period without student income, and the
     student income in each of the twelve."""
@@ -80,24 +93,14 @@ def award_and_student_income(benunit, period, parameters):
     periods = np.clip(
         person("uc_student_income_assessment_periods", period), 1, MONTHS_IN_YEAR
     )
-    income = nearest_penny(
-        counted_student_income(benunit, period, parameters).astype(np.float64) / periods
-    )
-    maximum = benunit("uc_maximum_amount", period).astype(np.float64)
-    reduction = income_reduction_without_student_income(
-        benunit, period, parameters
-    ).astype(np.float64)
-    award = max_(0, maximum - reduction) / MONTHS_IN_YEAR
+    # The yearly student amount already consists of whole monthly pennies.
+    annual = counted_student_income(benunit, period, parameters)
+    income = np.rint(annual.astype(np.float64) * 100 / periods) / 100
+    award = monthly_award_before_student_income(benunit, period, parameters)
     income = np.stack(
         [benunit.sum(income * (periods > number)) for number in range(MONTHS_IN_YEAR)]
     )
-    # The rest of the model leaves fractions of a penny in the year's award.
-    # Student income ends the award of a period where it does so to the penny.
-    award_in_pence = nearest_penny(maximum / MONTHS_IN_YEAR) - nearest_penny(
-        reduction / MONTHS_IN_YEAR
-    )
-    ends = (income > 0) & (np.round(income - award_in_pence, 4) >= 0)
-    return award, where(ends, max_(income, award), income)
+    return award, income
 
 
 def adds_up(amounts, total):

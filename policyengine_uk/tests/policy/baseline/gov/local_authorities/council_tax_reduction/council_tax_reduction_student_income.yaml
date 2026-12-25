@@ -7,8 +7,9 @@
 - name: Scotland counts student income beside the Universal Credit child element
   # SSI 2021/249 reg. 57(1)(f) and regs. 59 to 62 count £9,990 - 9 x £110 =
   # £9,000. Reg. 57(1)(p) counts the child element, £303.94 x 12 = £3,647.28,
-  # since the award, (£424.90 + £303.94) x 12 + £7,000 housing - £9,000 =
-  # £6,746.08, is higher. Income: £12,647.28. Applicable amount: £205.40 x 52 =
+  # since £7,000 / 12 rounds to £583.33 and the monthly award is at least
+  # £728.84 + £583.33 - £1,000 = £312.17. UC is 12 x £1,312.17 - £9,000 =
+  # £6,746.04. Income: £12,647.28. Applicable amount: £205.40 x 52 =
   # £10,680.80. Reduction: £1,800 - 20% x £1,966.48 = £1,406.70. Without student
   # income in the assessment it would be £1,800.
   period: 2026
@@ -36,7 +37,7 @@
         council_tax: 1_800
         savings: 0
   output:
-    universal_credit: 6_746.08
+    universal_credit: 6_746.04
     council_tax_reduction_working_age_has_universal_credit: true
     council_tax_reduction_working_age_unearned_income: 9_000
     council_tax_reduction_relevant_universal_credit_payments: 3_647.28

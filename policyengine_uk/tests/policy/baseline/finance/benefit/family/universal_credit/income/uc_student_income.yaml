@@ -214,14 +214,12 @@
     uc_student_income: [2_490]
 
 - name: Student income takes no more than the award in the periods in which it counts
-  # Pay £26,000, less £2,686 income tax and £1,074.40 National Insurance:
-  # £22,239.60. Maximum amount (£424.90 + 2 x £303.94) x 12 = £12,393.36. Award
-  # before student income: £12,393.36 - 55% x (£22,239.60 - £8,520) = £4,847.58,
-  # £403.97 a period. Student income is £556.67 in each of 9 periods, so
-  # nothing is left in those 9. The other 3 are paid in full: £4,847.58 x 3 / 12 =
-  # £1,211.90.
+  # Net pay 26,000 - 2,686 - 1,074.4032 = 22,239.5968. The monthly reduction
+  # is 55% x (22,239.5968 - 8,520) / 12 = 628.81485..., rounded to 628.81.
+  # 1,032.78 - 628.81 = 403.97. The loan counts for 556.67 in nine periods,
+  # taking 9 x 403.97 = 3,635.73 and leaving 3 x 403.97 = 1,211.91.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       student:
@@ -247,16 +245,15 @@
   output:
     uc_student_income: [5_010.03, 0, 0]
     uc_unearned_income: 5_010.03
-    uc_student_income_reduction: 3_635.69
-    universal_credit: 1_211.90
+    uc_student_income_reduction: 3_635.73
+    universal_credit: 1_211.91
 
 - name: Student income in one assessment period leaves the other eleven alone
-  # Pay £19,500, less £1,386 and £554.40: £17,559.60. Award before student
-  # income: £12,393.36 - 55% x (£17,559.60 - £8,520) = £7,421.58, £618.47 a
-  # period. £2,490 of a grant counts in one period and uses up its award:
-  # £7,421.58 x 11 / 12 = £6,803.12.
+  # Net pay 19,500 - 1,386 - 554.4032 = 17,559.5968. The monthly reduction
+  # is 55% x (17,559.5968 - 8,520) / 12 = 414.31485..., rounded to 414.31.
+  # The grant uses up one award, leaving 11 x (1,032.78 - 414.31) = 6,803.17.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       student:
@@ -282,7 +279,7 @@
         savings: 0
   output:
     uc_unearned_income: 2_490
-    universal_credit: 6_803.12
+    universal_credit: 6_803.17
 
 - name: Two students with different numbers of periods
   # The award before student income is £666.97 a period, the standard allowance
@@ -422,6 +419,9 @@
   output:
     is_uc_entitled: [true, false, false]
     student_income_ends_uc_award: [false, true, true]
+    universal_credit_pre_benefit_cap: [0.12, 0, 0]
+    uc_deductions: [0, 0, 0]
+    universal_credit: [0.12, 0, 0]
 
 - name: A supplied amount of unearned income stands as supplied
   # The maximum amount is 12,393.36. The first family enters no unearned income and
@@ -629,9 +629,9 @@
 - name: Debts come out of the periods that have an award
   # The parent who earns 26,000 has an award of 403.97 in 3 periods and none in 9.
   # The deduction is 10% of the 424.90 standard allowance, 42.49 a period: 127.47
-  # in 3 periods. Payment: 1,211.90 - 127.47 = 1,084.43.
+  # in 3 periods. Payment: 1,211.91 - 127.47 = 1,084.44.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       parent1:
@@ -655,9 +655,9 @@
         country: ENGLAND
         savings: 0
   output:
-    universal_credit_pre_benefit_cap: 1_211.90
+    universal_credit_pre_benefit_cap: 1_211.91
     uc_deductions: 127.47
-    universal_credit: 1_084.43
+    universal_credit: 1_084.44
 
 - name: Debts come out of the whole year where the award is supplied
   # The same parent, whose award of 1,211.90 is entered. It stands for the year,
@@ -874,9 +874,9 @@
 
 - name: Student income takes nothing off a supplied award
   # The award entered stands. uc_income_reduction still shows what the model works
-  # out: 12,393.36 - 1,211.90 = 11,181.46.
+  # out: 12,393.36 - 1,211.91 = 11,181.45.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.003
   input:
     people:
       parent1:
@@ -902,5 +902,5 @@
         savings: 0
   output:
     universal_credit: 5_000
-    uc_income_reduction: 11_181.46
+    uc_income_reduction: 11_181.45
     uc_student_income_reduction: 0

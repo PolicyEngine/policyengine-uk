@@ -143,6 +143,7 @@ def results(year, scale, everyone_in=None):
     names = [
         *RESULTS,
         "uc_maximum_amount",
+        "uc_earned_income",
         "uc_benefit_cap",
         "uc_benefit_cap_welfare_benefits",
         "uc_childcare_element",
@@ -152,7 +153,10 @@ def results(year, scale, everyone_in=None):
         "oxford_council_tax_reduction",
         "council_tax_reduction_universal_credit_award",
     ]
-    return {name: np.array(sim.calculate(name, year)) for name in names}
+    values = {name: np.array(sim.calculate(name, year)) for name in names}
+    # Reg. 22 taper for the years in this draw (2015-16 and 2023, 2026).
+    values["taper"] = np.full(FAMILIES, 0.65 if year <= 2016 else 0.55)
+    return values
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -176,19 +180,7 @@ def reference_payment(family, plain, i):
     demand = family["benunit"]["uc_deduction_rate"] * month["uc_standard_allowance"]
     capped_share = plain["benefit_cap_share_of_year_in_operation"][i]
     year_award = year_payment = 0
-    for number in range(12):
-        income = 0
-        for person in family["people"]:
-            periods = person.get("uc_student_income_assessment_periods", 0)
-            if number < periods:
-                amount = (
-                    person["student_loan_counted_for_benefits"]
-                    + person["student_grant_counted_for_benefits"]
-                )
-                income += to_the_penny(max(0, amount / periods - 110))
-        paid = max(0, award - income)
-        if income > 0 and to_the_penny(award) <= income:
-            paid = 0
+    for paid in awards_in_each_period(family, plain, i):
         year_award += paid
         excess = max(0, other + paid - month["uc_benefit_cap"])
         excess = max(0, excess - month["uc_childcare_element"])
@@ -327,10 +319,10 @@ def test_a_supplied_total_stands_as_supplied(supplied, factor):
     ).all()
 
 
-def awards_in_each_period(family, award):
+def awards_in_each_period(family, plain, i):
     """The award in each of the twelve periods, from the year's award with no
     student income."""
-    awards = []
+    incomes = []
     for number in range(12):
         income = 0
         for person in family["people"]:
@@ -341,9 +333,23 @@ def awards_in_each_period(family, award):
                     + person["student_grant_counted_for_benefits"]
                 )
                 income += to_the_penny(max(0, amount / periods - 110))
-        ends = income > 0 and to_the_penny(award / 12) <= income
-        awards.append(0 if ends else max(0, award / 12 - income))
-    return awards
+        incomes.append(income)
+    annual = float(plain["universal_credit_pre_benefit_cap"][i])
+    if not any(incomes) or not annual:
+        return [annual / 12] * 12
+    maximum = float(plain["uc_maximum_amount"][i]) / 12
+    # Rebuild before the annual reduction is stored as float32. At a tie
+    # (e.g. 1,903.065 a month) that storage can move it below half a penny.
+    reduction = round(
+        (
+            plain["taper"][i] * float(plain["uc_earned_income"][i])
+            + float(plain["uc_unearned_income"][i])
+        )
+        / 12,
+        4,
+    )
+    award = to_the_penny(maximum) - to_the_penny(reduction)
+    return [max(0, award - income) for income in incomes]
 
 
 def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total():
@@ -363,9 +369,7 @@ def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total
     for i, family in enumerate(families):
         if not keep[i]:
             continue
-        awards = awards_in_each_period(
-            family, float(plain["universal_credit_pre_benefit_cap"][i])
-        )
+        awards = awards_in_each_period(family, plain, i)
         if sum(awards) < 0.01:
             assert result["universal_credit"][i] == 0
             continue

@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
     counted_student_income,
-    income_reduction_without_student_income,
+    monthly_award_before_student_income,
     stands_as_supplied,
     student_income_reduction,
 )
@@ -39,16 +39,12 @@ class uc_income_reduction(Variable):
             taken_off = student_income_reduction(benunit, period, parameters)
         else:
             taken_off = benunit("uc_student_income_reduction", period)
-        with_student_income = min_(
-            maximum_credit,
-            income_reduction_without_student_income(benunit, period, parameters)
-            + taken_off,
+        # Reconcile the yearly reduction with the same rounded monthly award
+        # used to limit the student deduction. Keep the annual calculation for
+        # every other family, including those in a mixed simulation.
+        monthly = monthly_award_before_student_income(benunit, period, parameters)
+        remaining = max_(
+            0, monthly * MONTHS_IN_YEAR - np.round(taken_off.astype(np.float64), 2)
         )
-        # Where student income uses up the award in every period, 32-bit storage
-        # can leave a fraction of a penny. That is not an award.
-        with_student_income = where(
-            maximum_credit - with_student_income < 0.005,
-            maximum_credit,
-            with_student_income,
-        )
+        with_student_income = max_(0, maximum_credit - remaining)
         return where(student_income > 0, with_student_income, reduction)
