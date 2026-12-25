@@ -212,7 +212,8 @@ class _InputKeyLog(set):
     variable's end, one for a neutralized variable, or one for a sub-period
     that a ``set_input`` helper skips because it already holds an input.
     This set also adds each key to the logs of operations recording writes
-    to its variable or to the whole simulation.
+    to its variable or to the whole simulation. ``Holder.delete_arrays``
+    removes the keys of the inputs it deleted, on every route too.
 
     An accepted pension amount replaces any row omissions in a situation.
     Each accepted capital gains input also records its origin. A copy or
@@ -220,10 +221,11 @@ class _InputKeyLog(set):
     when it next accesses the record.
     """
 
-    def __init__(self, keys, logs, record_input):
+    def __init__(self, keys, logs, record_input, inputs_deleted):
         super().__init__(keys)
         self.logs = logs
         self.record_input = record_input
+        self.inputs_deleted = inputs_deleted
 
     def add(self, key) -> None:
         super().add(key)
@@ -235,6 +237,13 @@ class _InputKeyLog(set):
                     if moved_origin is not None:
                         origin = moved_origin
         self.record_input(*key, origin)
+
+    def difference_update(self, *others) -> None:
+        count = len(self)
+        super().difference_update(*others)
+        # Core calls this for every deletion, of calculated values too.
+        if len(self) < count:
+            self.inputs_deleted()
 
     def __reduce__(self):
         return set, (list(self),)
@@ -819,7 +828,12 @@ class Simulation(CoreSimulation):
     def _user_input_keys(self, keys) -> None:
         if keys is not None:
             logs = _input_key_logs.get(id(self), ())
-            keys = _InputKeyLog(keys, logs, self._record_input)
+            keys = _InputKeyLog(
+                keys,
+                logs,
+                self._record_input,
+                lambda: forget_shared_calculations(self),
+            )
         self.__dict__["_user_input_keys"] = keys
 
     @_user_input_keys.deleter
@@ -851,7 +865,6 @@ class Simulation(CoreSimulation):
         try:
             super().delete_arrays(variable, period)
         finally:
-            forget_shared_calculations(self)
             # A reformed type can depend on any input. During a calculation
             # keep the narrower rule above, including on marginal-rate branches.
             if (holder is not None and stored_before != holder._stored_keys()) or (

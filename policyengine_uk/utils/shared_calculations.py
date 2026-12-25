@@ -12,7 +12,11 @@ A simulation forgets these branches when anything they were worked out from
 may have changed: when an input is stored or deleted, its calculated values
 are dropped or its people replaced (see the callers of
 ``forget_shared_calculations``). As with calculated values, an edit to its
-parameters in place counts only once ``drop_computed_arrays`` is called.
+parameters in place, or a value written over an input with core's
+``Holder.put_in_cache``, counts only once ``drop_computed_arrays`` is called.
+
+Core's ``get_memory_usage`` and ``count_calculations`` look at a simulation's
+branches, and so leave out those it keeps here between uses.
 """
 
 from contextlib import contextmanager
@@ -41,11 +45,16 @@ def shared_calculation(simulation, period, inputs, recalculate=()):
     variables in ``recalculate``, which it calculates from the new inputs. It
     is the one made before for the same replacement, where the simulation
     still keeps it. While in use it is one of the simulation's branches, and
-    nothing else can use or release it.
+    nothing else can use or release it. Later callers read what this one
+    leaves on it, so it must not be given other inputs, nor its arrays edited.
     """
     kept = simulation.__dict__.setdefault(SHARED_CALCULATIONS, SharedCalculations())
     key = _key(simulation, period, inputs, recalculate)
     branch = kept.pop(key, None)
+    if branch is not None and branch.branch_name in simulation.branches:
+        # A caller has since made a branch of its own with this name.
+        _release_branch(branch)
+        branch = None
     new = branch is None
     if new:
         branch = simulation.get_branch(_unused_name(simulation, kept))
@@ -81,12 +90,12 @@ def _keep(kept, key, branch) -> None:
     """Keep ``branch`` for later questions about the same inputs.
 
     Its own formulas' branches have served their purpose, since it holds what
-    they gave. So have those kept for another period: a simulation of many
-    years keeps one year's.
+    they gave. So have those kept for another period or trace: a simulation of
+    many years keeps one year's, and an ended trace is not asked again.
     """
     forget_shared_calculations(branch)
     for other in list(kept):
-        if other == key or other[0] != key[0]:
+        if other == key or other[:2] != key[:2]:
             _release_branch(kept.pop(other))
     kept[key] = branch
 
