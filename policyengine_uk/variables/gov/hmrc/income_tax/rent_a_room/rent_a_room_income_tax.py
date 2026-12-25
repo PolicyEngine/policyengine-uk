@@ -8,7 +8,8 @@ class rent_a_room_income_tax(Variable):
     documentation = (
         "The share of income tax on property income that falls on taxable "
         "rent-a-room income, in proportion to its share of taxable property "
-        "income. The legacy means tests count rent-a-room receipts as income "
+        "income, and all of it where a loss on other lettings leaves less "
+        "property income than that. The legacy means tests count rent-a-room receipts as income "
         "and disregard the tax paid on income they count."
     )
     definition_period = YEAR
@@ -23,4 +24,4 @@ class rent_a_room_income_tax(Variable):
             out=np.zeros_like(taxable_property),
             where=taxable_property > 0,
         )
-        return person("property_income_tax", period) * share
+        return person("property_income_tax", period) * min_(share, 1)
