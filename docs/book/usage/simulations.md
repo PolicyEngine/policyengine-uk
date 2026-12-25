@@ -226,6 +226,44 @@ See the [Housing Benefit rules](https://www.legislation.gov.uk/uksi/2006/213/reg
 [official first-approval guidance](https://www.gov.uk/housing-benefit/what-youll-get)
 and [Universal Credit rule](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/12).
 
+## Spare bedrooms in social housing
+
+For a council or housing association tenancy, enter the whole dwelling's
+`num_bedrooms` on the household. Zero means unknown and leaves rent unchanged.
+One extra bedroom reduces the eligible social rent by 14%. Two or more
+reduce it by 25%. Gross rent stays on the household. Both benefits subtract
+non-dependant contributions after this calculation.
+
+The model uses `LHA_allowed_bedrooms` for Universal Credit and
+`housing_benefit_LHA_allowed_bedrooms` for Housing Benefit without the
+private four-bedroom limit. Where separate families share the tenancy,
+[Housing Benefit](https://www.legislation.gov.uk/uksi/2006/213/regulation/B13)
+counts everyone in the dwelling before dividing the reduced rent.
+[Universal Credit](https://www.legislation.gov.uk/uksi/2013/376/schedule/4/paragraph/35)
+divides the unreduced rent when a person outside the listed family is liable.
+
+Supply `is_shared_ownership_tenancy` or `meets_sanctuary_scheme_exemption`
+on the benefit unit where applicable. Housing Benefit also exempts a claim
+if either partner has reached Pension Credit age. The model treats mobile
+accommodation as site or mooring charges and uses the combined
+`in_specified_or_temporary_accommodation` flag as a proxy for exempt housing.
+It cannot distinguish all supported accommodation arrangements.
+
+For [Housing Benefit rent protection](https://www.legislation.gov.uk/uksi/2006/213/regulation/12BA),
+enter the family's annualised `housing_benefit_protected_social_rent` while
+protection applies. This can preserve a higher rent after a linked person's
+death for up to 12 months or at the start of a claim for up to 13 weeks.
+The model does not infer the protected period or split a year at its end.
+
+Northern Ireland awards include the assumed effect of statutory supplementary
+payments. The model keeps unreduced support where compensation applies,
+assuming no disqualifying move. It applies the Housing Benefit reduction
+during the [statutory gap](https://www.legislation.gov.uk/nia/2022/22/section/2)
+and the Universal Credit reduction before the
+[2025 supplement](https://www.legislation.gov.uk/nisr/2025/58/made).
+Annual scenarios use the rules on 30 April. Scottish Discretionary Housing
+Payments are outside this calculation.
+
 ## Simulating policy scenarios
 
 To test policy changes, create a scenario and apply it to your simulation. This example shows what happens when we increase Universal Credit's standard allowance for single people aged 25 or over from the current rate to £500 per month:
