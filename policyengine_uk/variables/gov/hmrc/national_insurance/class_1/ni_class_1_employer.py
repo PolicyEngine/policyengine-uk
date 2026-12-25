@@ -16,7 +16,6 @@ class ni_class_1_employer(Variable):
     )
     definition_period = YEAR
     unit = GBP
-    defined_for = "ni_class_1_secondary_liable"
     reference = [
         dict(
             title="Pension Schemes Act 1993 s.41(1B)–(1D)",
@@ -55,6 +54,9 @@ class ni_class_1_employer(Variable):
         ordinary = class_1.employer_scale.components[1].rate * max_(
             taxed_earnings - threshold, 0
         )
+        # The annual age test governs only the ordinary charge. A worker
+        # turning 16 can already qualify for credit on individual paydays.
+        ordinary = where(person("ni_class_1_secondary_liable", period), ordinary, 0)
         rebate = class_1.contracted_out
         if not rebate.upper_accrual_point:
             return ordinary

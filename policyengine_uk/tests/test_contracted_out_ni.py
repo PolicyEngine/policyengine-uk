@@ -106,3 +106,18 @@ def test_entered_primary(paid):
     assert sim.calculate("ni_class_1_employee", 2015)[0] == pytest.approx(
         paid, abs=0.005
     )
+
+
+@pytest.mark.parametrize("elapsed, months", [(8, 2), (9, 3), (10, 4)])
+def test_turning_sixteen(elapsed, months):
+    sim = simulation(30_000, age=15)
+    sim.set_input("months_since_last_birthday", 2015, [elapsed])
+    credit = months * (30_000 - 5_824) / 12 * 0.034
+    if months == 3:
+        assert round(credit, 2) == 205.50
+    assert sim.calculate("ni_class_1_employer", 2015)[0] == pytest.approx(
+        -credit, abs=0.005
+    )
+    assert sim.calculate("ni_class_1_employee", 2015)[0] == pytest.approx(
+        months * (219.40 - (30_000 - 5_824) / 12 * 0.014), abs=0.005
+    )
