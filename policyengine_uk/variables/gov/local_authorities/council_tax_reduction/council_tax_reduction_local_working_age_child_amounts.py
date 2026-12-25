@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.dates import birth_day
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    has_trading_loss,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit._child_disability_premiums import (
     child_disability_premium_benefit_conditions,
 )
@@ -136,7 +139,9 @@ class council_tax_reduction_local_working_age_child_amounts(Variable):
             "is_responsible_for_child_or_young_person_for_council_tax_reduction", period
         )
 
-        protected = benunit("council_tax_reduction_family_premium_protected", period)
+        protected = benunit(
+            "council_tax_reduction_family_premium_protected", period
+        ) & ~has_trading_loss(benunit, period)
 
         def weekly_amount(p, counted, disabled, enhanced, protected_premium=0):
             each_child = (

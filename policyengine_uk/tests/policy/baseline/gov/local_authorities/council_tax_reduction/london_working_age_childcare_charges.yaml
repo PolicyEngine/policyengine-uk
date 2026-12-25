@@ -434,12 +434,9 @@
   output:
     council_tax_reduction_working_age_childcare_deduction: [13_000, 9_000]
 
-- name: A trading loss and childcare charges do not both come off a pension
-  # Pay of 3,000 less 486 of tax and 1,300 leaves 1,214 for the charges to use up,
-  # so 12,000 of pension is left: 1,500 - 20% x (12,000 - 9,538.36) = 1,007.67.
-  # The model has already taken a loss off the total (#3536), so it counts towards
-  # the 1,214. A loss of 2,000 is more than that and nothing else comes off:
-  # 11,214 and 1,164.87.
+- name: Only the family without a trading loss takes childcare off pay
+  # Pay of 3,000 less 486 tax and 1,300 disregard leaves 1,214 for childcare.
+  # With losses, retain main's 13,214 less the loss pending #3536.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -459,8 +456,8 @@
       h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
       h2: {members: [c0, c1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
   output:
-    council_tax_reduction_applicable_income: [12_000, 12_000, 11_214]
-    council_tax_reduction: [1_007.67, 1_007.67, 1_164.87]
+    council_tax_reduction_applicable_income: [12_000, 12_214, 11_214]
+    council_tax_reduction: [1_007.67, 964.87, 1_164.87]
 
 - name: Pension contributions above a partner's earnings and childcare charges do not both come off a pension
   # Pay of 12,500 bears no tax or National Insurance, and 1,040 (52 x 20) is disregarded.
@@ -622,3 +619,69 @@
       w: {members: [w, wc], region: LONDON, local_authority: WESTMINSTER}
   output:
     council_tax_reduction_applicable_income: [10_000, 10_000]
+
+- name: A Merton claimant with a trading loss keeps the main assessment
+  # Main counts 15,010.40 less the loss and uses the child allowance of 4,569.76.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25, self_employment_income: -4_000}
+      p01: {age: 3, childcare_expenses: 500}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 11_010.40
+    council_tax_reduction: 1_205.59
+
+- name: A partner's trading loss keeps the main assessment even when care costs more
+  # Main counts 12,500 + 11,000 - 1,040 - 1,000. The non-worker gets PIP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 40, employment_income: 12_500, weekly_hours: 16}
+      p01: {age: 41, is_disabled_for_benefits: true, pip_dl_category: STANDARD, private_pension_income: 11_000, self_employment_income: -1_000}
+      p02: {age: 6, childcare_expenses: 2_600}
+    benunits:
+      f0: {members: [p00, p01, p02], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01, p02], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 21_460
+    council_tax_reduction_working_age_childcare_deduction: 0
+    council_tax_reduction: 675.67
+
+- name: Childcare still comes off earnings with a zero trading profit
+  # 15,010.40 plus profit less 500. The taper is 20% above 9,538.36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25, self_employment_income: 0}
+      p01: {age: 3, childcare_expenses: 500}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 14_510.40
+    council_tax_reduction: 505.59
+
+- name: Childcare still comes off earnings with a small trading profit
+  # 15,010.40 plus profit less 500. The taper is 20% above 9,538.36.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p00: {age: 35, employment_income: 19_000, weekly_hours: 25, self_employment_income: 100}
+      p01: {age: 3, childcare_expenses: 500}
+    benunits:
+      f0: {members: [p00, p01], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [p00, p01], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: 14_610.40
+    council_tax_reduction: 485.59

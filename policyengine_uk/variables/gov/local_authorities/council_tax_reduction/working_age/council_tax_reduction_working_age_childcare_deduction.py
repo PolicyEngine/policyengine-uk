@@ -10,6 +10,7 @@ from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_max
     uc_maximum_childcare_element_amount,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
+    has_trading_loss,
     working_age_applicant_or_partner,
     working_age_child,
 )
@@ -233,7 +234,7 @@ class council_tax_reduction_working_age_childcare_deduction(Variable):
         # Merton and Kingston paras 57 and 58, Newham paras 57 and 58B.
         areas, _ = london_disregard_schemes(benunit, period, parameters)
         legacy = where(
-            np.logical_or.reduce(areas),
+            np.logical_or.reduce(areas) & ~has_trading_loss(benunit, period),
             london_childcare_charges(benunit, period, parameters, for_income=True),
             legacy,
         )

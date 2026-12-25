@@ -2,6 +2,7 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.part_2_capital import ctr_part_2_income
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     ctr_applicant_is_uc_claimant,
+    has_trading_loss,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._earnings import (
     london_disregard_schemes,
@@ -492,7 +493,8 @@ class council_tax_reduction_applicable_income(Variable):
         # income or the tariff income. As in the Welsh scheme, whose words are
         # the same, the model reads the singular "credit" as covering both.
         areas, _ = london_disregard_schemes(benunit, period, parameters)
-        childcare_charges = np.logical_or.reduce(areas) * benunit(
+        london = np.logical_or.reduce(areas) & ~has_trading_loss(benunit, period)
+        childcare_charges = london * benunit(
             "council_tax_reduction_working_age_childcare_deduction", period
         )
         earnings_after_disregard = max_(
@@ -504,15 +506,8 @@ class council_tax_reduction_applicable_income(Variable):
             childcare_charges,
             earnings_after_disregard + max_(0, credits),
         )
-        # A trading loss, and pension contributions above someone's earnings,
-        # have already come off other income above, which the charges may not
-        # do (#3536). Count them towards the charges, not on top.
         taken_off_other_income = benunit.sum(
-            (
-                max_(0, -person("self_employment_income", period))
-                + pension_contributions_above_earnings(person, period, parameters)
-            )
-            * members
+            pension_contributions_above_earnings(person, period, parameters) * members
         )
         childcare_deduction = max_(0, childcare_deduction - taken_off_other_income)
         # The national schemes also treat capital as yielding a tariff income

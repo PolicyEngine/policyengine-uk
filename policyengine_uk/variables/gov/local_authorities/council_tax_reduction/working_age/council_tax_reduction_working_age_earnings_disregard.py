@@ -4,6 +4,7 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
+    has_trading_loss,
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
     working_age_child,
@@ -107,7 +108,7 @@ def _london_eligible_childcare(benunit, period, london_rate, for_income):
     child = working_age_child(person, period)
     adults = working_age_applicant_or_partner(person, period)
     entered = person("council_tax_reduction_eligible_childcare_expenses", period)
-    given = entered >= 0
+    given = (entered >= 0) & ~benunit.project(has_trading_loss(benunit, period))
     spent = max_(0, person("childcare_expenses", period))
     age = person("age", period)
     last_age = _london_childcare_last_age(benunit, period, london_rate)
@@ -166,7 +167,10 @@ def _london_childcare_charges(
         | premium_member
         | (add(person, period, incapacity_benefits) > 0)
         | _disability_payment_suspended_in_hospital(person, period)
-        | person("limited_capability_for_work_for_196_days", period)
+        | (
+            person("limited_capability_for_work_for_196_days", period)
+            & ~benunit.project(has_trading_loss(benunit, period))
+        )
     )
     qualifies = benunit.any(adults & remunerative) & ~benunit.any(
         adults & ~remunerative & ~incapacitated
@@ -461,8 +465,10 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         # Schedule 7 para 18(2)(b)(ii). Merton and Kingston require the
         # family premium, nil for new claims under Schedule 3 para 4. Merton
         # keeps it on a claim that para 4A protects.
-        protected = in_merton & benunit(
-            "council_tax_reduction_family_premium_protected", period
+        protected = (
+            in_merton
+            & ~has_trading_loss(benunit, period)
+            & benunit("council_tax_reduction_family_premium_protected", period)
         )
         family = (children > 0) & (~(in_merton | in_kingston) | protected)
         # Paragraph 18(2)(a) requires an actual award with the element.
