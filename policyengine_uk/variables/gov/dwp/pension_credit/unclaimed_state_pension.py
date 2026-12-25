@@ -9,7 +9,7 @@ class unclaimed_state_pension(Variable):
         "off to get more later. Include any increase for the time already "
         "put off. The person receives none of it, so it is not part of "
         "state_pension or of household income. Pension Credit counts it as "
-        "income. State Pension the person does receive belongs in "
+        "income in Great Britain. State Pension the person does receive belongs in "
         "state_pension_reported."
     )
     entity = Person

@@ -11,7 +11,7 @@ import pytest
 
 from policyengine_uk import Simulation
 
-NATIONS = ("ENGLAND", "WALES", "SCOTLAND", "NORTHERN_IRELAND")
+NATIONS = ("ENGLAND", "WALES", "SCOTLAND")
 # Year: standard minimum guarantee for a single person and a couple (reg. 6).
 GUARANTEE = {
     2015: (151.20, 230.85),
@@ -55,10 +55,16 @@ def pension_credit(simulation, year):
 def test_full_new_state_pension_not_claimed():
     # £241.30 a week is above the guarantee of £238.00.
     simulation = simulate(2026, [(nation, [[person(241.30)]]) for nation in NATIONS])
-    assert pension_credit(simulation, 2026) == [0, 0, 0, 0]
+    assert pension_credit(simulation, 2026) == [0, 0, 0]
     # The person does not receive the pension.
-    assert simulation.calculate("state_pension", 2026).tolist() == [0, 0, 0, 0]
-    assert simulation.calculate("income_tax", 2026).tolist() == [0, 0, 0, 0]
+    assert simulation.calculate("state_pension", 2026).tolist() == [0, 0, 0]
+    assert simulation.calculate("income_tax", 2026).tolist() == [0, 0, 0]
+
+
+def test_northern_ireland_is_unchanged():
+    # SI 2002/1792 covers Great Britain; SR 2003/28 has not been read.
+    simulation = simulate(2026, [("NORTHERN_IRELAND", [[person(241.30)]])])
+    assert pension_credit(simulation, 2026) == pytest.approx([238 * 52], abs=0.01)
 
 
 @pytest.mark.parametrize("year", list(GUARANTEE))
