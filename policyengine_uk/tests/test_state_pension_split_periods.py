@@ -78,21 +78,31 @@ def test_each_way_of_writing_one_year_keeps_both_splits(first, second):
     )
 
 
-@pytest.mark.parametrize("when", ["2024", "year:2024", "month:2024-01:12"])
-def test_an_axis_on_a_split_accepts_each_way_of_writing_its_year(when):
-    # Two cells of two people. Only the first person has an amount in each.
+@pytest.mark.parametrize(
+    "axis, stored_amounts",
+    [
+        ({"period": "2024"}, [100, 0, 160, 0]),
+        ({"period": "year:2024"}, [100, 0, 160, 0]),
+        ({"period": "month:2024-01:12"}, [100, 0, 160, 0]),
+        # Core reads no index as the first person.
+        ({"period": "2024", "index": None}, [100, 0, 160, 0]),
+        ({"period": "2024", "index": 1}, [0, 100, 0, 160]),
+    ],
+)
+def test_an_axis_on_a_split_marks_the_person_it_varies(axis, stored_amounts):
+    # Two cells of two people. Only the varied person has an amount in each.
     data = {
         "people": {"first": {}, "second": {}},
-        "axes": [[dict(name=ADDON, period=when, min=100, max=160, count=2)]],
+        "axes": [[dict(name=ADDON, min=100, max=160, count=2, **axis)]],
     }
     builder = SimulationBuilder()
     sim = builder.build_from_dict(system, data)
     state_pension.record_split_omissions(sim.persons, data, builder)
     stored = get_stored_input(sim.get_holder(ADDON), period_("2024"), "default")
-    np.testing.assert_array_equal(stored, [100, 0, 160, 0])
+    np.testing.assert_array_equal(stored, stored_amounts)
     np.testing.assert_array_equal(
         state_pension.split_amount_rows(sim.persons, ADDON, period_("2024"), stored),
-        [True, False, True, False],
+        np.array(stored_amounts) > 0,
     )
 
 
