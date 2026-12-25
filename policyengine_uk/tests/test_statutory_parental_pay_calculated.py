@@ -403,3 +403,10 @@ def test_early_birth_before_april(payment, parent):
     key = f"{payment}_qualifying_year"
     sim = simulate(2026, alone([{**parent, key: 2025}, {**parent, key: 2026}]))
     assert values(sim, f"{payment}_received", 2026) == near([113.40, 0])
+
+
+def test_enter_actual_amount_for_april_rate_boundary():
+    # SI 1986/1960 reg 6 on 6 April 2024, before the rise on 7 April.
+    day = mother(500, 0, 1 / 7)
+    sim = simulate(2024, alone([day, {**day, SMP: 24.64}]))
+    assert values(sim, f"{SMP}_received", 2024) == near([26.29, 24.64])

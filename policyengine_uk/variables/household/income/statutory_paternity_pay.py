@@ -8,7 +8,7 @@ class statutory_paternity_pay(Variable):
     value_type = float
     unit = GBP
     documentation = (
-        "The year's pay, where it is known. An amount entered here applies to "
+        "The year's pay, where it is known. A nonzero amount here applies to "
         "that person instead of the one the model works out from entered facts "
         "(statutory_paternity_pay_calculated). Results read "
         "statutory_paternity_pay_received."

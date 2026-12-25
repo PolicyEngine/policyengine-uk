@@ -1,4 +1,6 @@
 description: Employers pay at most this amount a week under Statutory Paternity Pay.
+# Annual approximation. In 2026 this rate rose on 6 April and maternity
+# pay rose on 5 April (SI 2026/148 arts 1, 9 and 10).
 values:
   2015-04-06: 139.58
   2017-04-06: 140.98

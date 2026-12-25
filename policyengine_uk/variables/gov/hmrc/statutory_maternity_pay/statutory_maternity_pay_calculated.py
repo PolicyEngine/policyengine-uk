@@ -12,9 +12,10 @@ class statutory_maternity_pay_calculated(Variable):
     documentation = (
         "The year's Statutory Maternity Pay for one birth, from the entered "
         "average weekly earnings, continuous employment and weeks. It is nil "
-        "unless all are entered. The rules are the same in Great Britain and "
-        "Northern Ireland. Weeks paid before the flat rate rises in April "
-        "belong to the year before."
+        "unless all are entered. The annual calculation uses one flat rate "
+        "for the whole tax year. The April increase can take effect on a "
+        "different date from the start of the tax year. Enter the actual "
+        "annual amount in statutory_maternity_pay if this affects payment."
     )
     definition_period = YEAR
     unit = GBP
