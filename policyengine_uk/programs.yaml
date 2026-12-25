@@ -1241,14 +1241,14 @@ budget_terms:
     group: statutory_pay
     notes: Not yet in the coverage list.
 
-  - variable: statutory_maternity_pay
+  - variable: statutory_maternity_pay_received
     name: Statutory Maternity Pay
     budget: benefit
     kind: programme
     group: statutory_pay
     notes: Not yet in the coverage list.
 
-  - variable: statutory_paternity_pay
+  - variable: statutory_paternity_pay_received
     name: Statutory Paternity Pay
     budget: benefit
     kind: programme
@@ -1435,8 +1435,8 @@ budget_order:
     - state_pension
     - maternity_allowance
     - statutory_sick_pay
-    - statutory_maternity_pay
-    - statutory_paternity_pay
+    - statutory_maternity_pay_received
+    - statutory_paternity_pay_received
     - ssmg
     - basic_income
     - epg_subsidy

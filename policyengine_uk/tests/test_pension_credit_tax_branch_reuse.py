@@ -20,8 +20,8 @@ pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 EMPLOYED_EARNINGS = (
     "employment_income",
     "statutory_sick_pay",
-    "statutory_maternity_pay",
-    "statutory_paternity_pay",
+    "statutory_maternity_pay_received",
+    "statutory_paternity_pay_received",
 )
 
 
