@@ -18,10 +18,12 @@
 # neither.
 #
 # 2024-25 rates:
-# - WTC basic element £2,435, couple element £2,500 (WTC Regs 2002 Sch 2).
+# - WTC basic element £2,435, couple element £2,500 (WTC Regs 2002 Sch 2). By
+#   the day (SI 2002/2008 reg 7(3)) they are £2,438.20 and £2,500.25.
 # - Income threshold £7,955, or £19,995 for a claim with no WTC entitlement;
 #   withdrawal rate 41% (SI 2002/2008 regs 3 and 7, as uprated).
-# - CTC child element £3,455; family element £545 (CTC Regs 2002 reg 7).
+# - CTC child element £3,455; family element £545 (CTC Regs 2002 reg 7). By
+#   the day (SI 2002/2008 reg 8(3)) the child element is £3,456.55.
 # - Standard minimum guarantee £218.15 a week single, £332.95 couple (SPC Regs
 #   2002 reg 6). WEEKS_IN_YEAR is 52.
 #
@@ -32,9 +34,9 @@
 - name: State Pension is step one, so the £300 disregard applies to it
   # Tax credit income: step one 9,500 - 300 = £9,200; step two £2,600; total
   # £11,800. (With State Pension in step two it would be £12,100.)
-  # WTC: 2,435 - 0.41 x (11,800 - 7,955) = £858.55.
-  # Pension Credit income is at least 9,500 + 2,600 - 5 x 52 + 858.55 =
-  # £12,698.55, above the 218.15 x 52 = £11,343.80 guarantee, so no Pension
+  # WTC: 2,438.20 - 0.41 x (11,800 - 7,955) = £861.75.
+  # Pension Credit income is at least 9,500 + 2,600 - 5 x 52 + 861.75 =
+  # £12,701.75, above the 218.15 x 52 = £11,343.80 guarantee, so no Pension
   # Credit, with or without the passport. No income tax: £12,100 is within the
   # personal allowance.
   period: 2024
@@ -57,13 +59,13 @@
   output:
     tax_credits_current_year_income: 11_800
     tax_credits_applicable_income: 11_800
-    working_tax_credit: 858.55
+    working_tax_credit: 861.75
     pension_credit: 0
 
 - name: Other step-one income uses part of the £300, and State Pension the rest
   # Step one: 9,500 + 100 - 300 = £9,300; total 9,300 + 2,600 = £11,900.
   # (With State Pension in step two: 0 + 2,600 + 9,500 = £12,100.)
-  # WTC: 2,435 - 0.41 x (11,900 - 7,955) = £817.55.
+  # WTC: 2,438.20 - 0.41 x (11,900 - 7,955) = £820.75.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -84,15 +86,15 @@
         members: [pensioner]
   output:
     tax_credits_current_year_income: 11_900
-    working_tax_credit: 817.55
+    working_tax_credit: 820.75
     pension_credit: 0
 
 - name: Private pension of £300 or more already uses the disregard
   # Step one: 8,500 + 1,000 - 300 = £9,200; total £11,800, as it would be with
   # State Pension in step two: (1,000 - 300) + 2,600 + 8,500 = £11,800.
-  # WTC: 2,435 - 0.41 x (11,800 - 7,955) = £858.55. Pension Credit income
-  # includes the private pension: at least 8,500 + 1,000 + 2,340 + 858.55 =
-  # £12,698.55, so none. No income tax on £12,100.
+  # WTC: 2,438.20 - 0.41 x (11,800 - 7,955) = £861.75. Pension Credit income
+  # includes the private pension: at least 8,500 + 1,000 + 2,340 + 861.75 =
+  # £12,701.75, so none. No income tax on £12,100.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -113,17 +115,17 @@
         members: [pensioner]
   output:
     tax_credits_current_year_income: 11_800
-    working_tax_credit: 858.55
+    working_tax_credit: 861.75
     pension_credit: 0
 
 - name: A joint claim has one £300 disregard, across both State Pensions
   # Step one is the claimants' aggregate: 8,000 + 7,500 - 300 = £15,200 (not
   # less £600). Total: 15,200 + 2,600 = £17,800.
-  # WTC maximum: 2,435 + 2,500 = £4,935; less 0.41 x (17,800 - 7,955) =
-  # £4,036.45; so £898.55. (With State Pension in step two: £18,100 and
-  # £775.55.)
-  # Pension Credit income is at least 15,500 + 2,600 - 10 x 52 + 898.55 =
-  # £18,478.55, above the 332.95 x 52 = £17,313.40 couple guarantee.
+  # WTC maximum: 2,438.20 + 2,500.25 = £4,938.45; less 0.41 x (17,800 - 7,955) =
+  # £4,036.45; so £902. (With State Pension in step two: £18,100 and
+  # £779.)
+  # Pension Credit income is at least 15,500 + 2,600 - 10 x 52 + 902 =
+  # £18,482, above the 332.95 x 52 = £17,313.40 couple guarantee.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -148,7 +150,7 @@
         members: [pensioner_1, pensioner_2]
   output:
     tax_credits_current_year_income: 17_800
-    working_tax_credit: 898.55
+    working_tax_credit: 902
     pension_credit: 0
 
 - name: A grandparent's Child Tax Credit is tapered on income with the State Pension in step one
@@ -156,8 +158,8 @@
   # hours a week (no WTC: a single claimant with a child needs 16), claiming
   # CTC only.
   # Tax credit income: (11,000 - 300) + 9,500 = £20,200, above the £19,995
-  # threshold. CTC: 545 + 3,455 = £4,000, less 0.41 x 205 = £84.05, so
-  # £3,915.95. (With State Pension in step two: £20,500 and £3,792.95.)
+  # threshold. CTC: 545 + 3,456.55 = £4,001.55, less 0.41 x 205 = £84.05, so
+  # £3,917.50. (With State Pension in step two: £20,500 and £3,794.50.)
   # Pension Credit income is above the guarantee: 11,000 + 9,500 less income
   # tax of 0.2 x (20,500 - 12,570) = £1,586. SPC Regs reg 6(6)(d) and (11)
   # give no child amount to a tax credit recipient; it is entered because the
@@ -187,7 +189,7 @@
         members: [grandparent, grandchild]
   output:
     tax_credits_current_year_income: 20_200
-    child_tax_credit: 3_915.95
+    child_tax_credit: 3_917.50
     working_tax_credit: 0
     pension_credit: 0
 
@@ -198,13 +200,13 @@
   # Employment income is entered gross. Pension Credit counts it less the
   # SPC Regs 2002 Sch VI para 5 disregard of £5 a week, which the model
   # deducts once: 2,600 - 260 = £2,340.
-  # Passport: with the test lifted WTC is £2,435, and Pension Credit income
-  # 2,340 + 6,600 + 2,435 = £11,375 is above the £11,343.80 guarantee, so the
+  # Passport: with the test lifted WTC is £2,438.20, and Pension Credit income
+  # 2,340 + 6,600 + 2,438.20 = £11,378.20 is above the £11,343.80 guarantee, so the
   # income test stays.
-  # WTC: 2,435 - 0.41 x (8,900 - 7,955) = £2,047.55. Guarantee Credit:
-  # 11,343.80 - (2,340 + 6,600 + 2,047.55) = £356.25.
-  # With State Pension in step two, income is £9,200, WTC £1,924.55 and
-  # Pension Credit £479.25: the £123 more WTC is £123 less Guarantee Credit.
+  # WTC: 2,438.20 - 0.41 x (8,900 - 7,955) = £2,050.75. Guarantee Credit:
+  # 11,343.80 - (2,340 + 6,600 + 2,050.75) = £353.05.
+  # With State Pension in step two, income is £9,200, WTC £1,927.75 and
+  # Pension Credit £476.05: the £123 more WTC is £123 less Guarantee Credit.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -225,10 +227,10 @@
   output:
     tax_credits_current_year_income: 8_900
     tax_credits_applicable_income: 8_900
-    working_tax_credit: 2_047.55
+    working_tax_credit: 2_050.75
     pension_credit_earnings_disregard: 260
-    pension_credit_income: 10_987.55
-    pension_credit: 356.25
+    pension_credit_income: 10_990.75
+    pension_credit: 353.05
 
 - name: The State Pension disregard can bring a family within the childcare tax credit income limit
   # England's two-year-old offer: a child whose parent is entitled to "child
@@ -237,7 +239,7 @@
   # reg 1(2), "eligible child", as at 1 September 2024).
   # Tax credit income: (11,490 - 300) + 5,000 = £16,190, within the limit.
   # (With State Pension in step two: £16,490, above it.)
-  # CTC: £4,000, below the £19,995 threshold. Pension Credit income,
+  # CTC: £4,001.55, below the £19,995 threshold. Pension Credit income,
   # 11,490 + 5,000 less income tax of 0.2 x (16,490 - 12,570) = £784, is above
   # the guarantee.
   period: 2024
@@ -268,7 +270,7 @@
         country: ENGLAND
   output:
     tax_credits_current_year_income: 16_190
-    child_tax_credit: 4_000
+    child_tax_credit: 4_001.55
     pension_credit: 0
     meets_child_tax_credit_criteria_for_targeted_childcare_entitlement: true
     targeted_childcare_entitlement_eligible: true
@@ -277,7 +279,7 @@
   # A pensioner whose only State Pension is £200 a year of graduated
   # retirement benefit (ITEPA s.577(1)), with no other step-one income: step
   # one is nil, and income is the £2,600 of earnings. Pension Credit is not
-  # claimed, so the income test applies; WTC is the £2,435 maximum.
+  # claimed, so the income test applies; WTC is the £2,438.20 maximum.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -299,13 +301,13 @@
   output:
     tax_credits_current_year_income: 2_600
     tax_credits_applicable_income: 2_600
-    working_tax_credit: 2_435
+    working_tax_credit: 2_438.20
 
 - name: Carer's Allowance and contributory ESA stay in step two, with no disregard
   # Social security income (reg 7(1)(a)): Carer's Allowance £81.90 x 52 =
   # £4,258.80 and contribution-based ESA £5,000; Table 3 disregards neither.
   # Step one is nil, so income is 4,258.80 + 5,000 = £9,258.80.
-  # CTC: £4,000, below the £19,995 threshold.
+  # CTC: £4,001.55, below the £19,995 threshold.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -332,7 +334,7 @@
         members: [carer, partner, child]
   output:
     tax_credits_current_year_income: 9_258.80
-    child_tax_credit: 4_000
+    child_tax_credit: 4_001.55
 
 - name: Widowed Parent's Allowance is step one, sharing the £300 disregard
   # ITEPA 2003 s.577(1) applies to "widowed parent's allowance", so it is
