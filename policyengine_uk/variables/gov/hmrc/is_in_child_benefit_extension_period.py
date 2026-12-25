@@ -16,7 +16,9 @@ class is_in_child_benefit_extension_period(Variable):
         "(Child Benefit (General) Regulations 2006 reg. 5(2)(a), (b), (d), "
         "(e) and (f), and (3)). The model applies the age limit (reg. 5(1)) "
         "and the bar on remunerative work (reg. 5(2)(c)). Surveys do not "
-        "record registration or the request, so this is false unless set."
+        "record registration or the request, so this is false unless set. "
+        "It applies only to the year it is entered for. Enter it again for "
+        "any later year it is true of."
     )
     definition_period = YEAR
     default_value = False
