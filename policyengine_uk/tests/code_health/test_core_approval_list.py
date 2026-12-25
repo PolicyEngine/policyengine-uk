@@ -44,3 +44,14 @@ def test_the_approval_tests_need_no_dataset():
     for name in APPROVAL_TESTS.read_text(encoding="utf-8").splitlines():
         source = (PACKAGE / "tests" / name).read_text(encoding="utf-8")
         assert "mark.microsimulation" not in source, name
+
+
+def test_the_approval_tests_expect_no_failure():
+    """A strict expected failure fails once core fixes the fault it records.
+
+    The list ships in each release and can't be changed afterwards, so that
+    release would then reject a core version that works.
+    """
+    for name in APPROVAL_TESTS.read_text(encoding="utf-8").splitlines():
+        source = (PACKAGE / "tests" / name).read_text(encoding="utf-8")
+        assert "mark.xfail" not in source, name
