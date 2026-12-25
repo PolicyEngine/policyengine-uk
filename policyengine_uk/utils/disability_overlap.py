@@ -1,6 +1,6 @@
 """Resolve calculated annual awards for the same person.
 
-The AFIP input is already paid. SI 1979/597 reg 6 and Sch 1 row 5A
+Unless AFIP was already adjusted, SI 1979/597 reg 6 and Sch 1 row 5A
 deduct it from PIP or DLA once. With no award dates, apply a smaller
 annual payment to care/daily living first, then mobility. Direct amount
 inputs bypass the component formulas as usual.
@@ -18,6 +18,8 @@ def afip(person, period):
 
 def after_afip(person, period, annual, care=0, *, pip=False):
     deduction = max_(afip(person, period) - care, 0)
+    # Regulation 17 prevents a second adjustment in the opposite direction.
+    deduction = where(person("afip_already_adjusted", period), 0, deduction)
     if pip:
         deduction = where(can_claim_pip(person, period), deduction, 0)
     balance = annual - deduction

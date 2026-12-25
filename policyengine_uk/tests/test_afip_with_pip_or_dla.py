@@ -107,6 +107,20 @@ def test_pip_transfer_minimum_age(region, age):
     assert get("pip") + get("adult_disability_payment") == pytest.approx(30.30 * 52)
 
 
+@pytest.mark.parametrize("adjusted", [False, True])
+@pytest.mark.parametrize(
+    "award,total",
+    [
+        (dict(pip_dl_category="STANDARD"), "pip"),
+        (dict(dla_sc_category="MIDDLE"), "dla"),
+    ],
+)
+def test_afip_payment_history(adjusted, award, total):
+    standard = 76.70 * 52
+    get = payments(**{AFIP: FULL - standard}, **award, afip_already_adjusted=adjusted)
+    assert get(total) == pytest.approx(standard if adjusted else 0)
+
+
 @pytest.mark.parametrize("year", [2015, 2016])
 def test_northern_ireland_pip_commencement(year):
     get = payments(
