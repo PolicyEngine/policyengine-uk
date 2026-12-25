@@ -12,7 +12,7 @@ GOV_TAX_VARIABLES = [
     "council_tax",
     "high_value_council_tax_surcharge",
     "scottish_high_value_council_tax",
-    "domestic_rates",
+    "domestic_rates_payable",
     "fuel_duty",
     "alcohol_duty",
     "tobacco_duty",
@@ -57,7 +57,5 @@ class gov_tax(Variable):
                     "scottish_high_value_council_tax",
                 ]
             ]
-        if parameters.gov.contrib.abolish_domestic_rates(period):
-            variables = [v for v in variables if v != "domestic_rates"]
 
         return add(household, period, variables)
