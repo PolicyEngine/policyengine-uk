@@ -1,4 +1,4 @@
-description: Threshold in earnings for a couple, above which the income-based Jobseeker's Allowance amount is reduced.
+description: Ordinary weekly earnings disregard in income-based Jobseeker's Allowance for a couple. It applies where none of the disregards in Schedule 6 paragraphs 5 to 10 does.
 values:
   2015-04-01: 10
 metadata:

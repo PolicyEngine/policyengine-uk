@@ -1,7 +1,8 @@
 """Parameters cite official sources, not the UKMOD country report (#20).
 
-The report describes another model. Legislation, DWP and HMRC publish the same
-figures, so a parameter should cite them. The files listed here still cite the
+The report describes another model. Legislation, DWP and HMRC publish the
+figures in force, so a parameter should cite them. (Four tax credit rows for
+April 2025 have no official figure, because tax credits had ended.) The files listed here still cite the
 report. Most of them hold a figure that the regulations do not give, so each
 needs a decision on the figure before its citation can change. Do not add to
 the list.

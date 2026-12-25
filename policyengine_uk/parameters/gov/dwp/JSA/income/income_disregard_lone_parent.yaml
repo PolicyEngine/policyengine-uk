@@ -1,5 +1,4 @@
-description: Threshold in earnings for a lone parent, above which the income-based Jobseeker's
-  Allowance amount is reduced.
+description: Weekly earnings disregard in income-based Jobseeker's Allowance for a lone parent. It applies where Schedule 6 paragraph 5 does not.
 metadata:
   economy: false
   period: week
