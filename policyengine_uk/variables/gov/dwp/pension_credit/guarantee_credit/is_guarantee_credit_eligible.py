@@ -1,5 +1,4 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.single_precision import whole_pence
 
 
 class is_guarantee_credit_eligible(Variable):
@@ -13,7 +12,5 @@ class is_guarantee_credit_eligible(Variable):
     )
 
     def formula(benunit, period, parameters):
-        income = benunit("pension_credit_income", period)
-        minimum_guarantee = benunit("minimum_guarantee", period)
-        # To the penny, as guarantee_credit works out the amount.
-        return whole_pence(income) <= whole_pence(minimum_guarantee)
+        # Section 2(1): income does not exceed the guarantee.
+        return benunit("guarantee_credit_shortfall", period) >= 0
