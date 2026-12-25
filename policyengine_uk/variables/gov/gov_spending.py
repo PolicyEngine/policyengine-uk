@@ -67,6 +67,7 @@ GOV_SPENDING_VARIABLES = [
     "best_start_grant",
     "best_start_foods",
     "child_winter_heating_payment",
+    "young_carer_grant",
     "winter_heating_payment",
     "scottish_benefit_cap_mitigation",
     "scottish_young_parent_top_up",
