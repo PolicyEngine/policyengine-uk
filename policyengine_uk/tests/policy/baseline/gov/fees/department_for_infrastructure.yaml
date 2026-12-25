@@ -77,3 +77,12 @@
     firm_fee_units__department_for_infrastructure__taxi_operator_licence_application: [1]
   output:
     firm_fee__department_for_infrastructure__taxi_operator_licence_application: [0]
+
+- name: department_for_infrastructure.street_works_inspection_fee, 2 units at 32 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [NORTHERN_IRELAND]
+    firm_fee_units__department_for_infrastructure__street_works_inspection_fee: [2]
+  output:
+    firm_fee__department_for_infrastructure__street_works_inspection_fee: [64]

@@ -309,3 +309,102 @@
   output:
     firm_fee__scottish_planning_authorities__surface_coal_monitoring_visit_active: [0]
     firm_fee__scottish_planning_authorities__surface_coal_monitoring_visit_inactive: [0]
+
+- name: scottish_planning_authorities.enforcement_notice_fixed_penalty_full, 2 units at 2000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [2]
+  output:
+    firm_fee__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [4000]
+
+- name: scottish_planning_authorities.enforcement_notice_fixed_penalty_early, 2 units at 1500 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__enforcement_notice_fixed_penalty_early: [2]
+  output:
+    firm_fee__scottish_planning_authorities__enforcement_notice_fixed_penalty_early: [3000]
+
+- name: scottish_planning_authorities.breach_of_condition_fixed_penalty_full, 2 units at 300 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__breach_of_condition_fixed_penalty_full: [2]
+  output:
+    firm_fee__scottish_planning_authorities__breach_of_condition_fixed_penalty_full: [600]
+
+- name: scottish_planning_authorities.breach_of_condition_fixed_penalty_early, 2 units at 225 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__breach_of_condition_fixed_penalty_early: [2]
+  output:
+    firm_fee__scottish_planning_authorities__breach_of_condition_fixed_penalty_early: [450]
+
+- name: scottish_planning_authorities.listed_building_fixed_penalty_first_full, 2 units at 2000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__listed_building_fixed_penalty_first_full: [2]
+  output:
+    firm_fee__scottish_planning_authorities__listed_building_fixed_penalty_first_full: [4000]
+
+- name: scottish_planning_authorities.listed_building_fixed_penalty_first_early, 2 units at 1500 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__listed_building_fixed_penalty_first_early: [2]
+  output:
+    firm_fee__scottish_planning_authorities__listed_building_fixed_penalty_first_early: [3000]
+
+- name: scottish_planning_authorities.listed_building_fixed_penalty_second_full, 2 units at 3500 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__listed_building_fixed_penalty_second_full: [2]
+  output:
+    firm_fee__scottish_planning_authorities__listed_building_fixed_penalty_second_full: [7000]
+
+- name: scottish_planning_authorities.listed_building_fixed_penalty_second_early, 2 units at 2625 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__listed_building_fixed_penalty_second_early: [2]
+  output:
+    firm_fee__scottish_planning_authorities__listed_building_fixed_penalty_second_early: [5250]
+
+- name: scottish_planning_authorities.listed_building_fixed_penalty_third_or_later_full, 2 units at 5000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__listed_building_fixed_penalty_third_or_later_full: [2]
+  output:
+    firm_fee__scottish_planning_authorities__listed_building_fixed_penalty_third_or_later_full: [10000]
+
+- name: scottish_planning_authorities.listed_building_fixed_penalty_third_or_later_early, 2 units at 3750 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_planning_authorities__listed_building_fixed_penalty_third_or_later_early: [2]
+  output:
+    firm_fee__scottish_planning_authorities__listed_building_fixed_penalty_third_or_later_early: [7500]
+
+- name: scottish_planning_authorities.enforcement_notice_fixed_penalty_full is 0 for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [2]
+  output:
+    firm_fee__scottish_planning_authorities__enforcement_notice_fixed_penalty_full: [0]

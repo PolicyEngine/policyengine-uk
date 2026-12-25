@@ -505,3 +505,57 @@
     firm_fee_units__scottish_local_authorities__landlord_late_fee: [3]
   output:
     firm_fee__scottish_local_authorities__landlord_late_fee: [0]
+
+- name: scottish_local_authorities.warrant_after_work_started, 10000 units at 2 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_after_work_started: [10000]
+  output:
+    firm_fee__scottish_local_authorities__warrant_after_work_started: [20000]
+
+- name: scottish_local_authorities.warrant_after_work_started_demolition, 2 units at 350 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_after_work_started_demolition: [2]
+  output:
+    firm_fee__scottish_local_authorities__warrant_after_work_started_demolition: [700]
+
+- name: scottish_local_authorities.completion_certificate_without_warrant, 10000 units at 3 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__completion_certificate_without_warrant: [10000]
+  output:
+    firm_fee__scottish_local_authorities__completion_certificate_without_warrant: [30000]
+
+- name: scottish_local_authorities.completion_certificate_without_warrant_demolition_or_conversion, 2 units at 600 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__completion_certificate_without_warrant_demolition_or_conversion: [2]
+  output:
+    firm_fee__scottish_local_authorities__completion_certificate_without_warrant_demolition_or_conversion: [1200]
+
+- name: scottish_local_authorities.warrant_after_work_started is 0 before it is in force (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__scottish_local_authorities__warrant_after_work_started: [2]
+  output:
+    firm_fee__scottish_local_authorities__warrant_after_work_started: [0]
+
+- name: scottish_local_authorities.warrant_after_work_started is 0 for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__scottish_local_authorities__warrant_after_work_started: [2]
+  output:
+    firm_fee__scottish_local_authorities__warrant_after_work_started: [0]

@@ -27,3 +27,165 @@
     firm_fee_units__revenue_scotland_penalties__lbtt_late_return_daily: [1]
   output:
     firm_penalties_and_awards: [110]
+
+- name: revenue_scotland_penalties.slft_sat_late_return_initial, 2 units at 100 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_return_initial: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_return_initial: [200]
+
+- name: revenue_scotland_penalties.slft_sat_late_return_second, 2 units at 200 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_return_second: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_return_second: [400]
+
+- name: revenue_scotland_penalties.slft_sat_late_return_third, 2 units at 300 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_return_third: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_return_third: [600]
+
+- name: revenue_scotland_penalties.slft_sat_late_return_fourth_or_later, 2 units at 400 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_return_fourth_or_later: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_return_fourth_or_later: [800]
+
+- name: revenue_scotland_penalties.slft_sat_late_payment_initial, 10000 units at 0.01 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_payment_initial: [10000]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_payment_initial: [100]
+
+- name: revenue_scotland_penalties.slft_sat_late_payment_second_default, 10000 units at 0.02 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_payment_second_default: [10000]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_payment_second_default: [200]
+
+- name: revenue_scotland_penalties.slft_sat_late_payment_third_default, 10000 units at 0.03 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_payment_third_default: [10000]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_payment_third_default: [300]
+
+- name: revenue_scotland_penalties.slft_sat_late_payment_fourth_or_later_default, 10000 units at 0.04 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_payment_fourth_or_later_default: [10000]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_payment_fourth_or_later_default: [400]
+
+- name: revenue_scotland_penalties.slft_sat_late_payment_6_and_12_months, 10000 units at 0.05 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_payment_6_and_12_months: [10000]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_payment_6_and_12_months: [500]
+
+- name: revenue_scotland_penalties.lbtt_late_payment, 10000 units at 0.05 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__lbtt_late_payment: [10000]
+  output:
+    firm_fee__revenue_scotland_penalties__lbtt_late_payment: [500]
+
+- name: revenue_scotland_penalties.information_notice_penalty, 2 units at 300 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__information_notice_penalty: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__information_notice_penalty: [600]
+
+- name: revenue_scotland_penalties.sat_exempt_aggregate_notice, 2 units at 1000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__sat_exempt_aggregate_notice: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__sat_exempt_aggregate_notice: [2000]
+
+- name: revenue_scotland_penalties.sat_exempt_aggregate_records, 2 units at 1000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__sat_exempt_aggregate_records: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__sat_exempt_aggregate_records: [2000]
+
+- name: revenue_scotland_penalties.sat_tax_representative_approval, 2 units at 10000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__sat_tax_representative_approval: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__sat_tax_representative_approval: [20000]
+
+- name: revenue_scotland_penalties.sat_group_or_establishment_notice, 2 units at 500 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__sat_group_or_establishment_notice: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__sat_group_or_establishment_notice: [1000]
+
+- name: revenue_scotland_penalties.sat_group_change_notice, 2 units at 250 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__sat_group_change_notice: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__sat_group_change_notice: [500]
+
+- name: revenue_scotland_penalties.sat_security, 2 units at 20000 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__revenue_scotland_penalties__sat_security: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__sat_security: [40000]
+
+- name: revenue_scotland_penalties.slft_sat_late_return_initial is 0 for a firm in England.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__revenue_scotland_penalties__slft_sat_late_return_initial: [2]
+  output:
+    firm_fee__revenue_scotland_penalties__slft_sat_late_return_initial: [0]

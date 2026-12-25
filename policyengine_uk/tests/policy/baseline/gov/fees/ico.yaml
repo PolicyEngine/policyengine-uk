@@ -71,3 +71,38 @@
   output:
     firm_fee__ico__pecr_breach_notification_fixed_penalty_full: [0]
     firm_fee__ico__pecr_breach_notification_fixed_penalty_early: [0]
+
+- name: ico.trust_services_fixed_penalty_full, two units at 1,000 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__trust_services_fixed_penalty_full: [2]
+  output:
+    firm_fee__ico__trust_services_fixed_penalty_full: [2000]
+
+- name: ico.trust_services_fixed_penalty_early, two units at 800 each in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__trust_services_fixed_penalty_early: [2]
+  output:
+    firm_fee__ico__trust_services_fixed_penalty_early: [1600]
+
+- name: ico, one of each industry-check row in force by 30 April 2026 goes into firm_penalties_and_awards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__trust_services_fixed_penalty_full: [1]
+    firm_fee_units__ico__trust_services_fixed_penalty_early: [1]
+  output:
+    firm_penalties_and_awards: [1800]
+
+- name: ico, the industry-check rows read 0 before their first verified amount (2016).
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    firm_fee_units__ico__trust_services_fixed_penalty_full: [1]
+    firm_fee_units__ico__trust_services_fixed_penalty_early: [1]
+  output:
+    firm_fee__ico__trust_services_fixed_penalty_full: [0]
+    firm_fee__ico__trust_services_fixed_penalty_early: [0]
