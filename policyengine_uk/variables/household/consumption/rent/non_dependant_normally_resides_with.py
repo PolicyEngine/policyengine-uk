@@ -1,5 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.single_precision import exact_pence, lower_bound, upper_bound
+from policyengine_uk.utils.state_pension import split_amount_rows
+from policyengine_uk.utils.supplied_inputs import is_supplied_input
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.council_tax_reduction_joint_liability_share import (
     joint_liability_part,
 )
@@ -12,6 +14,7 @@ from policyengine_uk.variables.household.income._householder_rent import (
 )
 from policyengine_uk.variables.household.income.pays_rent_to_householder import (
     household_total_over_families,
+    personal_rent_amounts,
 )
 
 
@@ -239,6 +242,38 @@ def council_tax_reduction_deductions_by_residence(
     return total
 
 
+def _hb_rent_weights(benunit, period, tenants):
+    """Use entered family totals only for a complete split of one tenancy."""
+    claim, family, complete, weights = direct_rent_weights(benunit, period)
+    gross = benunit("benunit_rent", period)
+    if not is_supplied_input(benunit, "benunit_rent", period, gross):
+        return claim, family, complete, weights, claim, family
+
+    entered = split_amount_rows(benunit, "benunit_rent", period, gross)
+    _, paid, _ = personal_rent_amounts(benunit.members, period)
+    direct = exact_pence(gross) - benunit.sum(paid)
+    bill = exact_pence(benunit.household("rent", period))
+    valid = tenants & entered & (direct >= 0)
+    use = (
+        ~complete
+        & tenants
+        & (bill > 0)
+        & (household_total_over_families(benunit, valid, tenants) >= 2)
+        & (household_total_over_families(benunit, ~valid, tenants) == 0)
+        & (household_total_over_families(benunit, direct, tenants) == bill)
+    )
+    # Keep the split within each family, including tenants outside the claim.
+    scale = where(use, direct / max_(family, 1), 1)
+    return (
+        claim * scale,
+        where(use, direct, family),
+        complete | use,
+        weights * benunit.project(scale),
+        claim,
+        family,
+    )
+
+
 def housing_benefit_deductions_by_share(benunit, period, deductions, other_only):
     """For each family, its part of the Housing Benefit deductions for the
     household's non-dependants (``deductions`` and ``other_only``, as for
@@ -283,15 +318,18 @@ def housing_benefit_deductions_by_share(benunit, period, deductions, other_only)
     # HB reg 74(5). A tenant outside the claim still contributes to
     # the denominator. Keep the rents in pence until the weekly charge
     # has been multiplied by the claimant's payment.
-    claim, family, complete, weights = direct_rent_weights(benunit, period)
+    # Keep the original weights if the hosts together pay no direct rent.
+    claim, family, complete, weights, base_claim, base_family = _hb_rent_weights(
+        benunit, period, tenant_family
+    )
 
     def payment_share(amounts, fraction, occupiers):
         total = household_total_over_families(benunit, family, occupiers)
         known = complete & (total > 0)
         return (
             amounts,
-            where(known, claim * occupiers, fraction * claim),
-            where(known, total, max_(family, 1)),
+            where(known, claim * occupiers, fraction * base_claim),
+            where(known, total, max_(base_family, 1)),
         )
 
     parts = [payment_share(*part) for part in parts]
