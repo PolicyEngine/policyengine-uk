@@ -8,7 +8,9 @@ class ni_pip_supplementary_payment_weeks(Variable):
     definition_period = YEAR
     default_value = 0
     documentation = (
-        "Enter 0 to 53 qualifying weeks in this tax year. Count from the day "
+        "Enter qualifying weekly award dates in each tax year. One year is "
+        "52 weeks and one or two days, so at most 53 dates can count across "
+        "both years. Enter both years to apply this limit. Count from the day "
         "after DLA or Part 2 payments end, up to one year from the start of "
         "Part 2 if applicable, otherwise from the start of Part 3. Exclude "
         "ineligible periods including absence, institutional stays and custody "

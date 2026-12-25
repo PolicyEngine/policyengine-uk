@@ -179,3 +179,15 @@ def test_zero_reassessment_award_excludes_part_three():
     sim = home()
     sim.set_input("pip_at_reassessment_weekly", 2025, [0])
     assert sim.calculate(PAYMENT, 2025)[0] == 0
+
+
+@pytest.mark.parametrize("previous, remaining", [(26, 27), (53, 0), (10, 30)])
+def test_one_year_limit_across_april(previous, remaining):
+    # At most 53 weekly award dates, including a partial boundary week.
+    sim = home(weeks=30)
+    sim.set_input("region", 2024, ["NORTHERN_IRELAND"])
+    sim.set_input("pre_transfer_dla_weekly", 2024, [139.75])
+    sim.set_input("pip", 2024, [82.30 * 52])
+    sim.set_input("ni_pip_supplementary_payment_weeks", 2024, [previous])
+    assert sim.calculate(PAYMENT, 2025)[0] == pytest.approx(remaining * 43.08)
+    assert sim.calculate(PAYMENT, 2024)[0] == pytest.approx(previous * 43.08)

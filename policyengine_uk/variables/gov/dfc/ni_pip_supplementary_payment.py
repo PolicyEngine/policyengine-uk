@@ -28,6 +28,9 @@ class ni_pip_supplementary_payment(Variable):
         weeks = np.clip(
             person("ni_pip_supplementary_payment_weeks", period), 0, p.maximum_weeks
         )
+        # A year contains at most 53 weekly award dates across both tax years.
+        previous = person("ni_pip_supplementary_payment_weeks", period.last_year)
+        weeks = min_(weeks, 53 - np.clip(previous, 0, 53))
         # Recover whole weekly pennies before comparing or truncating the loss.
         dla = np.rint(person("pre_transfer_dla_weekly", period) * 100)
         award = person("pip_at_reassessment_weekly", period)
