@@ -240,6 +240,12 @@ def test_reducing_the_allowance_does_not_bring_back_a_carer_benefit(year, pensio
     }
     simulation = simulate([carer] * 4, year)
     assert not simulation.calculate("carers_allowance", year).any()
+    # The current Scottish list takes off paid SDA and omits the pension.
+    # £9,000 of undated pension leaves £6,206.20 - £6,000 of SDA.
+    expected = 4_495.40 - 206.20 if year == 2026 and pension == 9_000 else 0
+    assert list(simulation.calculate("carer_support_payment", year)) == pytest.approx(
+        [0, 0, expected, 0], abs=0.01
+    )
     # Keep the joint-policy check with the separate war pension change
     # explicitly switched on. The current Scottish list omits that pension.
     simulation = simulate([carer] * 4, year, reform=WITH_WAR_PENSION)

@@ -74,6 +74,11 @@ regulations 4, 6 and 12 deduct them. Rules that turn on entitlement rather than
 payment, such as those for a partner in Tax-Free Childcare, read
 `sda_pre_overlap`.
 
+Carer's Allowance continues to deduct the unreduced SDA award. Carer
+Support Payment deducts paid SDA. Its overlap list currently omits war
+widow's pension, so where that pension reduces SDA, the model can increase
+Carer Support Payment. This is a limitation of the Scottish calculation.
+
 The regulations compare payments for the same weeks. Enter the number of
 weeks with any overlapping payment in `sda_overlapping_benefit_weeks`.
 Count a shared week once and a day as a seventh of a week. Zero means
