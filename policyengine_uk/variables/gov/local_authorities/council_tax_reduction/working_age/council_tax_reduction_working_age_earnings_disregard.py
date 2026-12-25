@@ -113,21 +113,20 @@ def _london_eligible_childcare(benunit, period, london_rate, for_income):
     last_age = _london_childcare_last_age(benunit, period, london_rate)
     if for_income:
         within = child & (np.floor(age) < last_age)
-        # A parent's entry could be for the care of an older child.
-        parent_entry_counts = adults & ~benunit.project(
-            benunit.any(child & ~within & ~given)
-        )
+        # A parent's record could be for the care of an older child, also where
+        # that child's own entry is nil.
+        parent_entry_counts = adults & ~benunit.project(benunit.any(child & ~within))
     else:
         within = child & (age <= last_age)
         parent_entry_counts = adults
     charged_child = child & (given | within)
     charges = where(
         given,
-        entered * (child | adults),
+        min_(entered, spent) * (child | adults),
         spent * (within | parent_entry_counts),
     )
     has_child = benunit.any(charged_child) | (
-        benunit.any(adults & (entered > 0)) & benunit.any(child)
+        benunit.any(adults & given & (charges > 0)) & benunit.any(child)
     )
     return charges, charged_child, has_child
 

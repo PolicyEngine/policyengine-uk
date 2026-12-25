@@ -462,6 +462,54 @@
     council_tax_reduction_applicable_income: [12_000, 12_000, 11_214]
     council_tax_reduction: [1_007.67, 1_007.67, 1_164.87]
 
+- name: Pension contributions above a partner's earnings and childcare charges do not both come off a pension
+  # Pay of 12,500 bears no tax or National Insurance, and 1,040 (52 x 20) is disregarded.
+  # The partner has no earnings for half of the 3,600 of contributions to come off, but
+  # the model takes the 1,800 off the total (#3536). It counts towards the charges:
+  # 500 is covered already, so 12,500 - 1,040 + 11,000 - 1,800 = 20,660, as before.
+  # Of 2,600, 800 more comes off: 19,860, which is 12,500 - 1,040 - 2,600 + 11,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income: 12_500, weekly_hours: 16}
+      a1: {age: 41, is_disabled_for_benefits: true, pip_dl_category: STANDARD, private_pension_income: 11_000, personal_pension_contributions: 3_600}
+      a2: {age: 6, childcare_expenses: 500}
+      b0: {age: 40, employment_income: 12_500, weekly_hours: 16}
+      b1: {age: 41, is_disabled_for_benefits: true, pip_dl_category: STANDARD, private_pension_income: 11_000, personal_pension_contributions: 3_600}
+      b2: {age: 6, childcare_expenses: 2_600}
+    benunits:
+      f0: {members: [a0, a1, a2], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1, b2], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1, a2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1, b2], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: [20_660, 19_860]
+    council_tax_reduction: [835.67, 995.67]
+
+- name: An entry on a child settles nothing for a parent's own record, and is limited to the spending
+  # The first family's 2,600 is on the parent, and the child of 15 has 0 entered. The
+  # second family's child of 6 has 5,000 entered and nothing spent. Nothing comes off:
+  # 17,199.60 of net pay less 2,189.20 is 15,010.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 35, employment_income: 19_000, weekly_hours: 25, childcare_expenses: 2_600}
+      a1: {age: 15, council_tax_reduction_eligible_childcare_expenses: 0}
+      b0: {age: 35, employment_income: 19_000, weekly_hours: 25}
+      b1: {age: 6, council_tax_reduction_eligible_childcare_expenses: 5_000}
+    benunits:
+      f0: {members: [a0, a1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+      f1: {members: [b0, b1], would_claim_uc: false, would_claim_council_tax_reduction: true}
+    households:
+      h0: {members: [a0, a1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+      h1: {members: [b0, b1], region: LONDON, local_authority: MERTON, council_tax: 1_500}
+  output:
+    council_tax_reduction_applicable_income: [15_010.40, 15_010.40]
+    council_tax_reduction: [405.59, 405.59]
+
 - name: Childcare charges do not reduce a pension
   # Para 57(1)(c) takes the charges "from any earnings". Pay of 10,600 cannot
   # cover 15,600 for care and the 17.10, so 52 x 25 = 1,300 is disregarded and
