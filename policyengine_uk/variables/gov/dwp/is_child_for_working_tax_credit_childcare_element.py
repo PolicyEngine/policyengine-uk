@@ -10,7 +10,8 @@ class is_child_for_working_tax_credit_childcare_element(Variable):
     disability living allowance or another listed benefit, or certified blind
     (reg 14(3)-(4)). The model also accepts the generic disability input.
     Annual ages approximate the September cut-off. Looked-after children are
-    not a claimant's responsibility (Child Tax Credit Regulations 2002 reg 3).
+    not a claimant's responsibility (Child Tax Credit Regulations 2002 reg 3),
+    nor is a person of 16 with a tax credit award of their own.
     """
 
     value_type = bool
@@ -35,5 +36,6 @@ class is_child_for_working_tax_credit_childcare_element(Variable):
         return (
             ~person("is_claimant_or_partner", period)
             & ~person("is_looked_after_by_local_authority", period)
+            & ~person("receives_tax_credits_in_own_right", period)
             & (person("age", period) < age_limit)
         )
