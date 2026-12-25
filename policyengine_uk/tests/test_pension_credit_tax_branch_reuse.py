@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from policyengine_core import periods
+from policyengine_core.simulations import SimulationBuilder
 from policyengine_uk import Simulation
 from policyengine_uk.tests.test_uc_non_dep_pension_credit import YEAR, mixed_families
 from policyengine_uk.utils.measurement_branches import drop_calculated_years
@@ -456,6 +457,27 @@ def test_a_changed_simulation_calculates_the_tax_again(change):
     change(changed)
     assert not np.array_equal(before, after)
     np.testing.assert_array_equal(after, tax_without_earnings(changed))
+
+
+@pytest.mark.parametrize(
+    "change", [set_pension, set_pension_on_holder, delete_savings_interest]
+)
+def test_cores_own_simulation_calculates_the_tax_again(change):
+    """Core's YAML test runner builds core's simulation, which does not forget
+    shared calculations when its inputs change. So it must keep none."""
+    system = Simulation(situation=means_tested_claims()).tax_benefit_system
+    sim = SimulationBuilder().build_from_dict(system, means_tested_claims())
+    assert not isinstance(sim, Simulation)
+    before = tax_without_earnings(sim)
+    np.testing.assert_array_equal(
+        before, tax_without_earnings(Simulation(situation=means_tested_claims()))
+    )
+    change(sim)
+    expected = Simulation(situation=means_tested_claims())
+    change(expected)
+    after = tax_without_earnings(sim)
+    np.testing.assert_array_equal(after, tax_without_earnings(expected))
+    assert (after != before).any()
 
 
 def test_a_modifier_that_calculates_before_its_change_leaves_no_old_tax():
