@@ -4,6 +4,7 @@ from policyengine_uk.utils.dates import (
     birth_day,
     birth_instant,
     grid_month,
+    yyyymmdd_to_grid_months,
 )
 
 
@@ -13,7 +14,7 @@ class best_start_pregnancy_and_baby_payment(Variable):
         "Models one payment for each child born during the fiscal year, or "
         "for a pregnancy of at least 24 completed weeks if no birth is counted "
         "in the same year. It checks other children's ages at the first birth "
-        "in the year, using the model's midyear age date for a prenatal claim. "
+        "in the year, or at the grant's start if later, using the model's midyear age date for a prenatal claim. "
         "Application delays, placements, stillbirths and previous awards "
         "are not inferred. Supply the higher-rate exception where "
         "relevant. The grant began on 10 December 2018 and could be claimed "
@@ -55,7 +56,10 @@ class best_start_pregnancy_and_baby_payment(Variable):
             benunit.min(where(born_this_year, birth, year_end)),
             grid_month(year, 10),
         )
-        assessment_date = benunit.project(assessment_date)
+        # Nobody could apply before the grant began.
+        assessment_date = max_(
+            benunit.project(assessment_date), yyyymmdd_to_grid_months(start)
+        )
         older_child_cutoff = assessment_date - p.older_child_age_limit * MONTHS_IN_YEAR
         other_children = (
             ~person("is_claimant_or_partner", period)

@@ -98,6 +98,28 @@ def test_births_in_2018_19():
     np.testing.assert_allclose(grants(2018, families), expected, atol=0.01)
 
 
+def test_an_older_child_is_under_16_when_the_family_could_first_apply():
+    # Schedule 2 paragraph 6(2) looks at the day of the application, which could
+    # not be before 10 December 2018. A child born on 10 December 2002 turned 16
+    # that day.
+    def family(baby, sibling, sibling_age):
+        return (
+            [
+                ADULT,
+                {"age": 0, "date_of_birth": baby},
+                {"age": sibling_age, "date_of_birth": sibling},
+            ],
+            ON_UC,
+        )
+
+    families = [
+        family(20180610, 20020801, 16),
+        family(20180831, 20021210, 15),
+        family(20180831, 20021211, 15),
+    ]
+    np.testing.assert_allclose(grants(2018, families), [600, 600, 300], atol=0.01)
+
+
 def test_early_learning_in_its_first_year_covers_two_to_three_and_a_half():
     # Applications opened on 29 April 2019. A child born on 28 October 2015 was
     # already over three and a half; one born on 29 October 2015 was not,
