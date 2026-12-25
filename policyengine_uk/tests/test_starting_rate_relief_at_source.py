@@ -164,6 +164,13 @@ def test_enacted_2027_interest_rate():
     )
 
 
+def test_marriage_allowance_election_changes_both_bills():
+    # The saver gets £1,260 × 20%. The spouse pays 20% on
+    # £12,000 - (£12,570 - £1,260) = £690 (ITA 2007 ss. 55A–55C).
+    couple = [{**SAVER, AT_SOURCE: 5_000}, {WAGES: 12_000}]
+    assert tax(2026, [couple]) == pytest.approx([748, 138], abs=0.01)
+
+
 def test_a_partners_contribution_does_not_move_a_savers_band():
     paid = {WAGES: 20_000, AT_SOURCE: 5_000}
     alone, with_partner = tax(2026, [[SAVER], [SAVER, paid]])[:2]
