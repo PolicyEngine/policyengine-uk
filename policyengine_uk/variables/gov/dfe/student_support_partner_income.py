@@ -8,8 +8,9 @@ class student_support_partner_income(Variable):
     label = "Partner's residual income for student support"
     documentation = (
         "The residual income of a student's partner (Education (Student "
-        "Support) Regulations 2011 reg 42(5), Sch 4 paras 5(2) and 6): income "
-        "before trade loss relief, less relieved pension contributions, and "
+        "Support) Regulations 2011 reg 42(5), Sch 4 paras 5(2) and 6): total "
+        "income before any relief for trade losses, less relieved pension "
+        "contributions (student_support_residual_income), and "
         "less a fixed amount where the partner is a student too. An unmarried "
         "partner counts only where the student is 25 or over (reg 42(1)(h)). "
         "The model uses this year's income in place of the prior financial "
@@ -28,8 +29,7 @@ class student_support_partner_income(Variable):
         # Add the exact pence that the stored 32-bit amounts stand for.
         residual_income = max_(
             0,
-            exact_amount(person("net_income_before_trade_loss_relief", period))
-            - exact_amount(person("pension_contributions_relief", period))
+            exact_amount(person("student_support_residual_income", period))
             - p.student_support_contribution.child_deduction
             * person("maintenance_loan_in_higher_education", period),
         )
