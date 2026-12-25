@@ -170,6 +170,23 @@ def to_the_penny(amount):
     return math.floor(round(amount * 100, 6) + 0.5) / 100
 
 
+def monthly_debt(family, plain, i):
+    rate = family["benunit"]["uc_deduction_rate"]
+    demand = rate * float(plain["uc_standard_allowance"][i]) / 12
+    for person in family["people"]:
+        periods = person.get("uc_student_income_assessment_periods", 0)
+        amount = sum(
+            person.get(key, 0)
+            for key in (
+                "student_loan_counted_for_benefits",
+                "student_grant_counted_for_benefits",
+            )
+        )
+        if periods and to_the_penny(amount / periods) > 110:
+            return to_the_penny(round(demand, 4))
+    return demand
+
+
 def reference_payment(family, plain, i):
     """The year's award before the cap and payment, period by period, and the
     child-free part of the reference: nothing is read from the model's
@@ -177,7 +194,7 @@ def reference_payment(family, plain, i):
     month = {name: float(values[i]) / 12 for name, values in plain.items()}
     award = month["universal_credit_pre_benefit_cap"]
     other = month["uc_benefit_cap_welfare_benefits"] - award
-    demand = family["benunit"]["uc_deduction_rate"] * month["uc_standard_allowance"]
+    demand = monthly_debt(family, plain, i)
     capped_share = plain["benefit_cap_share_of_year_in_operation"][i]
     year_award = year_payment = 0
     for paid in awards_in_each_period(family, plain, i):
@@ -371,11 +388,7 @@ def test_debts_come_out_of_periods_with_an_award_beside_a_supplied_welfare_total
             continue
         excess = max(0, totals[i] - plain["uc_benefit_cap"][i])
         taken = max(0, excess - plain["uc_childcare_element"][i]) / sum(awards)
-        demand = (
-            family["benunit"]["uc_deduction_rate"]
-            * plain["uc_standard_allowance"][i]
-            / 12
-        )
+        demand = monthly_debt(family, plain, i)
         left = [award * max(0, 1 - taken) for award in awards]
         debts = [min(demand, max(0, paid - 0.01)) for paid in left]
         assert result["uc_deductions"][i] == pytest.approx(sum(debts), abs=0.02)
@@ -693,3 +706,18 @@ def test_scottish_income_thresholds():
     )
     scp = sim.calculate("scottish_child_payment", 2026).reshape(3, -1).sum(axis=1)
     np.testing.assert_allclose(scp, [1466.40, 0, 0], atol=0.002)
+
+
+def test_five_percent_in_each_payable_period():
+    # 424.90 x 5% = 21.245, rounded before summing. The smaller grant
+    # takes 178.89 in nine periods, leaving all twelve payable.
+    for grant, periods, before in [(12990, 3, 2186.52), (2600, 12, 7136.07)]:
+        sim = lone_parent(grant, 9)
+        sim.set_input("uc_deduction_rate", 2026, [0.05])
+        debt = 21.25 * periods
+        np.testing.assert_allclose(
+            sim.calculate("uc_deductions", 2026), [debt], atol=0.002
+        )
+        np.testing.assert_allclose(
+            sim.calculate("universal_credit", 2026), [before - debt], atol=0.002
+        )

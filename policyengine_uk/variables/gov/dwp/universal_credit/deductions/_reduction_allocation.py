@@ -11,6 +11,7 @@ from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods impo
     adds_up,
     awards_by_period,
     benefit_cap_reductions_by_period,
+    nearest_penny,
     spread_over_awards,
 )
 
@@ -104,7 +105,8 @@ def uc_reductions_by_period(benunit, period, parameters):
     deductions, cap_reductions = allocate_uc_reductions(
         awards,
         capped,
-        _deduction_demand(benunit, period) / MONTHS_IN_YEAR,
+        # SI 2013/380 Sch 6 para 1(2), before the penny floor.
+        nearest_penny(_deduction_demand(benunit, period) / MONTHS_IN_YEAR),
         benunit("uc_maximum_reduction", period) / MONTHS_IN_YEAR,
         p.minimum_payable,
     )
