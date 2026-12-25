@@ -18,6 +18,15 @@ def working_age_applicant_or_partner(person, period):
     return person("is_council_tax_reduction_applicant_or_partner", period)
 
 
+def has_trading_loss(benunit, period):
+    """Keep the existing assessment for either adult's loss pending #3536."""
+    person = benunit.members
+    return benunit.any(
+        working_age_applicant_or_partner(person, period)
+        & (person("self_employment_income", period) < 0)
+    )
+
+
 def applicant_family(benunit, period):
     """Whether the benefit unit's partner, children and awards are the
     applicant's: false where the household head applies alone."""

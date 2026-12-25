@@ -1,9 +1,12 @@
+from datetime import date
+
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_legacy_benefits import (
     meets_legacy_disability_premium_condition,
 )
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     applicant_family,
+    has_trading_loss,
     working_age_adult_premium_conditions,
     working_age_applicant_or_partner,
     working_age_child,
@@ -40,6 +43,24 @@ def _exempt_work_disregard(benunit, period, parameters, earnings, partner_limit)
     return min_(benunit.max(exempt * limit), worker_pay + partner_limit)
 
 
+def _main_phase_esa(benunit, period, london):
+    """Applicants and partners with an ESA component in a London scheme.
+
+    Schedule 3 paras 18 to 22. A limited capability decision identifies the
+    work-related activity group when there is no support component.
+    """
+    person = benunit.members
+    assessed = person("uc_limited_capability_for_work", period) | person(
+        "uc_limited_capability_for_WRA", period
+    )
+    return (
+        benunit.project(london)
+        & working_age_applicant_or_partner(person, period)
+        & (person("esa_contrib", period) > 0)
+        & (person("esa_includes_support_component", period) | assessed)
+    )
+
+
 def _disability_payment_suspended_in_hospital(person, period):
     """Hospital suspensions under Merton and Kingston para 58 and Newham 58B."""
     return person(
@@ -50,8 +71,9 @@ def _disability_payment_suspended_in_hospital(person, period):
     )
 
 
-def _london_childcare_child(benunit, period, london_rate):
-    """Apply the September cut-offs in paragraph 58(6) or Newham 58B(6)."""
+def _london_childcare_last_age(benunit, period, london_rate):
+    """The age in paragraph 58(6) or Newham 58B(6). Care counts until the first
+    Monday in September after the birthday on which a child reaches it."""
     # Merton 58(13), Newham 58B(14) and Kingston 58(14) specify DLA care
     # and PIP daily living. Kingston lists Child Disability Payment in
     # 58(6)(aa). Only Newham includes Armed Forces Independence Payment.
@@ -67,22 +89,78 @@ def _london_childcare_child(benunit, period, london_rate):
         | person("is_blind", period)
         | _disability_payment_suspended_in_hospital(person, period)
     )
-    last_age = where(
+    return where(
         disabled,
         benunit.project(london_rate("disabled_childcare_last_age")),
         benunit.project(london_rate("childcare_last_age")),
     )
-    return working_age_child(person, period) & (person("age", period) <= last_age)
+
+
+def _london_eligible_childcare(benunit, period, london_rate, for_income):
+    """Each person's eligible charges for the year, the children they are for,
+    and whether the family has a child in respect of whom they can be paid.
+
+    An entry of council_tax_reduction_eligible_childcare_expenses settles both
+    uses. Without one, the income calculation counts only children who stay
+    below the limit all year. A child who has reached that age may be past the
+    September cut-off, so counting their care could give a reduction the scheme
+    refuses. The £17.10 test then counts every child up to the age.
+    """
+    person = benunit.members
+    child = working_age_child(person, period)
+    adults = working_age_applicant_or_partner(person, period)
+    entered = person("council_tax_reduction_eligible_childcare_expenses", period)
+    given = (entered >= 0) & ~benunit.project(has_trading_loss(benunit, period))
+    spent = max_(0, person("childcare_expenses", period))
+    age = person("age", period)
+    last_age = _london_childcare_last_age(benunit, period, london_rate)
+    if for_income:
+        within = child & (np.floor(age) < last_age)
+        # The only September in this tax year. If the qualifying birthday
+        # falls on or after its first Monday, the following one is next year.
+        # Ignore dates inferred from age, and zeros for other family members.
+        if period in person.get_holder("date_of_birth").get_input_periods(
+            person.simulation.branch_name
+        ):
+            september = date(period.start.year, 9, 1)
+            monday = period.start.year * 10_000 + 901 + (-september.weekday()) % 7
+            born = np.asarray(person("date_of_birth", period), dtype=np.int64)
+            birthday = born + np.asarray(last_age, dtype=np.int64) * 10_000
+            within = within | (child & (born > 0) & (birthday >= monday))
+        # A parent's record could be for the care of an older child, also where
+        # that child's own entry is nil.
+        parent_entry_counts = adults & ~benunit.project(benunit.any(child & ~within))
+    else:
+        within = child & (age <= last_age)
+        parent_entry_counts = adults
+    charged_child = child & (given | within)
+    charges = where(
+        given,
+        min_(entered, spent) * (child | adults),
+        spent * (within | parent_entry_counts),
+    )
+    has_child = benunit.any(charged_child) | (
+        benunit.any(adults & given & (charges > 0)) & benunit.any(child)
+    )
+    return charges, charged_child, has_child
 
 
 def _london_childcare_charges(
-    benunit, period, remunerative, main_phase_esa, premium_member, london_rate
+    benunit,
+    period,
+    remunerative,
+    main_phase_esa,
+    premium_member,
+    london_rate,
+    for_income,
 ):
-    """Charges in Schedule 7 para 18(3)(b), before the earnings limit.
+    """Charges in paras 57(1)(c) and 58, and in Schedule 7 para 18(3)(b), up
+    to the weekly maximum and before the limit to earnings.
 
-    If earnings cannot cover the full capped charges, the charges already
-    use up the earnings left after the ordinary disregard. The applicant
-    cannot also cover £17.10, even where tax credits meet the shortfall.
+    In the Schedule 7 test, if earnings cannot cover the full capped charges,
+    the charges already use up the earnings left after the ordinary disregard.
+    The applicant cannot also cover £17.10, even where tax credits meet the
+    shortfall.
     """
     person = benunit.members
     adults = working_age_applicant_or_partner(person, period)
@@ -102,21 +180,60 @@ def _london_childcare_charges(
         | premium_member
         | (add(person, period, incapacity_benefits) > 0)
         | _disability_payment_suspended_in_hospital(person, period)
+        | (
+            person("limited_capability_for_work_for_196_days", period)
+            & ~benunit.project(has_trading_loss(benunit, period))
+        )
     )
     qualifies = benunit.any(adults & remunerative) & ~benunit.any(
         adults & ~remunerative & ~incapacitated
     )
-    child = _london_childcare_child(benunit, period, london_rate)
-    expenses = max_(0, person("childcare_expenses", period))
+    charges, child, has_child = _london_eligible_childcare(
+        benunit, period, london_rate, for_income
+    )
     # Paragraph 57(3) counts children with paid care. Charges recorded
     # on a parent alone use the single-child cap.
     cap = where(
-        benunit.sum(child & (expenses > 0)) >= 2,
+        benunit.sum(child & (charges > 0)) >= 2,
         london_rate("childcare_two_or_more_children"),
         london_rate("childcare_one_child"),
     )
-    charges = benunit.sum((child | adults) * expenses)
-    return where(qualifies & benunit.any(child), min_(charges, cap * WEEKS_IN_YEAR), 0)
+    return where(
+        qualifies & has_child,
+        min_(benunit.sum(charges), cap * WEEKS_IN_YEAR),
+        0,
+    )
+
+
+def london_childcare_charges(benunit, period, parameters, for_income):
+    """Yearly childcare charges that Merton, Newham and Kingston allow a
+    working-age applicant, or nil in every other scheme. ``for_income`` picks
+    the ones to take off income, and not those for the £17.10 test
+    (_london_eligible_childcare)."""
+    areas, schemes = london_disregard_schemes(benunit, period, parameters)
+    london = np.logical_or.reduce(areas)
+    if not london.any():
+        return benunit.empty_array()
+
+    def london_rate(name):
+        return select(areas, [getattr(scheme, name) for scheme in schemes])
+
+    person = benunit.members
+    has_disability_premium, _, _, _ = working_age_adult_premium_conditions(
+        benunit, period, parameters
+    )
+    charges = _london_childcare_charges(
+        benunit,
+        period,
+        person("weekly_hours", period)
+        >= benunit.project(london_rate("remunerative_work_hours")),
+        _main_phase_esa(benunit, period, london),
+        benunit.project(has_disability_premium)
+        & meets_legacy_disability_premium_condition(person, period),
+        london_rate,
+        for_income,
+    )
+    return where(london, charges, 0)
 
 
 class council_tax_reduction_working_age_earnings_disregard(Variable):
@@ -138,10 +255,10 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "When a partner's contributory ESA ends and only National Insurance "
         "credits for limited capability for work remain, the model can give "
         "the couple £10 a week instead of £20 under Schedule 3 paragraphs "
-        "18 and 21 and Schedule 7 paragraph 4(2). Such a partner also "
-        "doesn't count as incapacitated for the childcare charges under "
-        "Merton paragraph 58(10)(g), Newham 58B(11)(g) and Kingston "
-        "58(11)(g). "
+        "18 and 21 and Schedule 7 paragraph 4(2). Such a partner counts "
+        "as incapacitated for the childcare charges only if "
+        "limited_capability_for_work_for_196_days is set (Merton paragraph "
+        "58(10)(g), Newham 58B(11)(g) and Kingston 58(11)(g)). "
         "In Scotland the £20 also applies to an applicant on Universal "
         "Credit with a limited capability for work or work-related activity "
         "assessment under the rules in force from 20 June 2022. Model year "
@@ -169,16 +286,24 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         "58(10)(h), Newham 58B(11)(h) and Kingston 58(11)(h) include long-term "
         "and higher-rate short-term incapacity benefit. The model records "
         "one amount, so it also counts the excluded lower short-term rate. "
-        "The model assumes qualifying care and uses annual ages for the "
-        "September cut-offs. "
+        "The model assumes qualifying care. For the September cut-offs it "
+        "uses council_tax_reduction_eligible_childcare_expenses where that is "
+        "entered, and otherwise counts every charge for a child of up to 15, "
+        "or 16 if disabled, in the £17.10 test. "
         "The London schemes extend the age limit for blindness or a listed "
         "disability benefit, including DLA care and PIP daily living. "
         "It does not track work before leave, custody or hospital stays "
         "apart from reported benefit suspensions. "
         "An award of Working Tax Credit with the 30-hour element also "
         "meets the London work condition while tax credits are in force. "
-        "The model does not track continuous claims that protect the "
-        "family premium from 30 April 2016 under Schedule 3 paragraph 4A. "
+        "In Newham a couple with a child meet the work condition if one of "
+        "them works 16 hours. In Merton having a child is enough only where "
+        "the claim keeps the family premium "
+        "(council_tax_reduction_family_premium_protected, Schedule 3 "
+        "paragraph 4A), and in Kingston upon Thames it never is, because "
+        "the ordinary premium has ended. The other routes, such as a disabled "
+        "worker, an ESA component or 30 hours at 25 or over, do not need the "
+        "premium. "
         "The model does not track the eight weeks after a carer benefit ends. "
         "Scotland applies the disregards to Universal Credit earnings too, "
         "without the £17.10. Wales and the London schemes use the Secretary "
@@ -272,14 +397,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         has_disability_premium, _, has_severe_disability_premium, _ = (
             working_age_adult_premium_conditions(benunit, period, parameters)
         )
-        # Schedule 3 paras 18 to 22. A limited capability decision identifies
-        # the work-related activity group when there is no support component.
-        main_phase_esa = (
-            benunit.project(london)
-            & claimant_or_partner
-            & (person("esa_contrib", period) > 0)
-            & (person("esa_includes_support_component", period) | assessed)
-        )
+        main_phase_esa = _main_phase_esa(benunit, period, london)
         esa_component = main_phase_esa & ~benunit.project(has_disability_premium)
         disability = (
             has_disability_premium
@@ -358,8 +476,14 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         disabled_worker = benunit.any(claimant_or_partner & disabled & remunerative)
         children = benunit.sum(working_age_child(person, period))
         # Schedule 7 para 18(2)(b)(ii). Merton and Kingston require the
-        # family premium, nil for new claims under Schedule 3 para 4.
-        family = (children > 0) & ~(in_merton | in_kingston)
+        # family premium, nil for new claims under Schedule 3 para 4. Merton
+        # keeps it on a claim that para 4A protects.
+        protected = (
+            in_merton
+            & ~has_trading_loss(benunit, period)
+            & benunit("council_tax_reduction_family_premium_protected", period)
+        )
+        family = (children > 0) & (~(in_merton | in_kingston) | protected)
         # Paragraph 18(2)(a) requires an actual award with the element.
         wtc_worker = (
             london
@@ -382,14 +506,7 @@ class council_tax_reduction_working_age_earnings_disregard(Variable):
         )
         childcare = where(
             london,
-            _london_childcare_charges(
-                benunit,
-                period,
-                remunerative,
-                main_phase_esa,
-                benunit.project(has_disability_premium) & disabled,
-                london_rate,
-            ),
+            london_childcare_charges(benunit, period, parameters, for_income=False),
             benunit("council_tax_reduction_working_age_childcare_deduction", period),
         )
         additional = rate("additional")
