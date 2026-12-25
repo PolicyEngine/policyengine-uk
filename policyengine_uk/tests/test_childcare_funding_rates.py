@@ -2,7 +2,7 @@
 
 Table 6 of each funding-year technical note supplies the rate oracles. These
 are local-authority funding averages, not individual providers' fees. The
-existing annual model samples 30 April, without blending the hours rollout.
+annual model samples the rates on 30 April and the hours in each term.
 """
 
 from pathlib import Path
@@ -72,7 +72,7 @@ def test_april_anchors_reach_processed_annual_rates(year):
 @pytest.mark.parametrize(
     "year,universal,extended_per_child,extended_total",
     [
-        (2025, [0, 0, 0, 2325.60], [0, 6577.80, 5434.00, 5567.00], 17578.80),
+        (2025, [0, 0, 0, 2325.60], [0, 10963.00, 8675.40, 3946.30], 23584.70),
         (2026, [0, 0, 0, 2511.80], [0, 13725.60, 11339.20, 5893.80], 30958.60),
     ],
 )
@@ -80,8 +80,8 @@ def test_published_rates_reach_genuine_working_family_awards(
     year, universal, extended_per_child, extended_total
 ):
     sim = Simulation(situation=working_family(year))
-    # 2025 retains the existing 15-hour under-three annual schedule; 2026
-    # gives 30. Whole ages imply 6 April birthdays: the age-three child
+    # In 2025 an under-three gets 15 hours in the summer term and 30 from
+    # September; 2026 gives 30 throughout. Whole ages imply 6 April birthdays: the age-three child
     # starts universal provision in September, and age-two funding begins
     # after the second-birthday term. Each common term uses one age-band rate.
     np.testing.assert_allclose(
