@@ -129,3 +129,27 @@ def test_negative_sick_pay_does_not_lower_the_income():
     ]
     income = np.asarray(simulate(claimants).calculate(INCOME, YEAR))
     np.testing.assert_allclose(income, [10_000, 10_500], atol=0.001)
+
+
+def test_drawn_gifts_beside_exact_fractions():
+    """Pay that puts the income within two pence of each limit, with gifts of
+    any number of pence. The expected income is an exact fraction."""
+    rng = np.random.default_rng(2859)
+    for limit in (16_190, 19_995):
+        gifts = rng.integers(1, 100_000, 300)
+        pay = np.round(limit * 100 + gifts * 1.25) + rng.integers(-2, 3, 300)
+        claimants = [donor(p / 100, g / 100) for p, g in zip(pay, gifts)]
+        # In quarters of a penny, which are whole numbers.
+        income = 4 * pay.astype(int) - 5 * gifts
+        if limit == 16_190:
+            within = list(income <= 4 * 1_619_000)
+            assert any(within) and not all(within)
+            assert meets_criteria(claimants) == (within, within)
+        else:
+            simulation = simulate(claimants, CTC_maximum_rate=3_000, WTC_maximum_rate=0)
+            over = np.maximum(income // 4 - 1_999_500, 0)
+            np.testing.assert_allclose(
+                np.asarray(simulation.calculate("tax_credits_reduction", YEAR)),
+                over * 0.0041,
+                atol=0.0001,
+            )
