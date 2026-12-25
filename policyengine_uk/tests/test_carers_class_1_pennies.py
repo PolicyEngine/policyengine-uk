@@ -182,3 +182,57 @@ def test_monthly_pay_near_rounding_boundary(pay, pension, monthly_ni):
     assert sim.calculate("carers_allowance", 2026)[0] == pytest.approx(
         4495.40 if earnings < 204.01 * 52 else 0, abs=0.001
     )
+
+
+@pytest.mark.parametrize(
+    "inputs,ni",
+    [
+        ({"ni_class_1_employee_primary": 71.04}, 71.04),
+        ({"ni_class_1_employee": 71.04}, 71.04),
+        ({"ni_class_1_employee_primary": 60}, 60),
+        ({"ni_class_1_employee_primary": 60, "ni_class_1_employee_additional": 12}, 72),
+        ({"ni_class_1_employee": 71.04, "ni_class_1_employee_primary": 60}, 71.04),
+    ],
+)
+def test_entered_contributions(inputs, ni):
+    sim = carer(
+        "2026",
+        employment_income=13463.28,
+        employee_pension_contributions=5566.56,
+        **inputs,
+    )
+    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
+        13463.28 - ni - 2783.28, abs=0.001
+    )
+    assert sim.calculate("carers_allowance", 2026)[0] == (
+        pytest.approx(4495.40 if ni == 72 else 0, abs=0.001)
+    )
+
+
+@pytest.mark.parametrize(
+    "inputs,ni",
+    [
+        ({"ni_class_1_employee_primary": 2400}, 2400 + 12 * 16.22),
+        ({"ni_class_1_employee_additional": 120}, 12 * 251.28 + 120),
+    ],
+)
+def test_one_entered_band(inputs, ni):
+    # £5,000 per month. Only estimate the missing band.
+    sim = carer(
+        "2026", employment_income=60000, employee_pension_contributions=48000, **inputs
+    )
+    assert sim.calculate("carers_allowance_earnings", 2026)[0] == pytest.approx(
+        60000 - ni - 24000, abs=0.001
+    )
+
+
+def test_entered_director_primary():
+    sim = carer(
+        "2022",
+        employment_income=12258,
+        ni_class_1_employee_primary=120,
+        is_full_year_category_a_director=True,
+    )
+    assert sim.calculate("carers_allowance_earnings", 2022)[0] == pytest.approx(
+        12258 - 120, abs=0.001
+    )

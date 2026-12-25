@@ -15,6 +15,13 @@ def _payroll_round(amount):
     return np.ceil(pence - 0.5) / 100
 
 
+def _entered(person, month, name):
+    value = person(name, month)
+    if is_supplied_input(person, name, month, value):
+        return exact_amount(value)
+    return None
+
+
 def carers_class_1(person, period, parameters):
     """Rebuild the model's payroll bands before float32 storage loses ties."""
     income = exact_amount(person("ni_class_1_income", period))
@@ -27,17 +34,20 @@ def carers_class_1(person, period, parameters):
         annual = directors.employee_scale
         director_above = np.maximum(0, income - annual.thresholds[2])
         director_main = np.maximum(0, income - annual.thresholds[1]) - director_above
-        charge = _payroll_round(director_main * annual.rates[1]) + _payroll_round(
-            director_above * annual.rates[2]
+        director_primary = (
+            _payroll_round(director_main * annual.rates[1]) / MONTHS_IN_YEAR
+        )
+        director_additional = (
+            _payroll_round(director_above * annual.rates[2]) / MONTHS_IN_YEAR
         )
         director = person("is_full_year_category_a_director", period)
 
     total = np.zeros_like(income)
     for month in period.get_subperiods(MONTH):
-        deduction = person("ni_class_1_employee", month)
-        if is_supplied_input(person, "ni_class_1_employee", month, deduction):
+        deduction = _entered(person, month, "ni_class_1_employee")
+        if deduction is not None:
             # An actual deduction takes precedence over the payroll estimate.
-            total += exact_amount(deduction)
+            total += deduction
             continue
         # Regulation 11(2A) and (3) prescribe distinct monthly amounts.
         bands = parameters(
@@ -47,9 +57,29 @@ def carers_class_1(person, period, parameters):
             return exact_amount(person("ni_class_1_employee", period))
         above = np.maximum(0, pay - bands.upper_earnings_limit)
         main = np.maximum(0, pay - bands.primary_threshold) - above
+        primary = bands.main_rate * main
         additional = employee_additional_rate(parameters, month) * above
-        monthly = _payroll_round(bands.main_rate * main + additional)
-        if directors.in_effect:
-            monthly = np.where(director, charge / MONTHS_IN_YEAR, monthly)
-        total += person("ni_class_1_primary_liable", month) * monthly
+        entered_primary = _entered(person, month, "ni_class_1_employee_primary")
+        entered_additional = _entered(person, month, "ni_class_1_employee_additional")
+        liable = person("ni_class_1_primary_liable", month)
+        # Round the combined estimate once. Never round a supplied part again.
+        if entered_primary is None and entered_additional is None:
+            monthly = _payroll_round(primary + additional)
+            if directors.in_effect:
+                monthly = np.where(
+                    director, director_primary + director_additional, monthly
+                )
+            total += liable * monthly
+        else:
+            if entered_primary is None:
+                estimate = _payroll_round(primary)
+                if directors.in_effect:
+                    estimate = np.where(director, director_primary, estimate)
+                entered_primary = liable * estimate
+            if entered_additional is None:
+                estimate = _payroll_round(additional)
+                if directors.in_effect:
+                    estimate = np.where(director, director_additional, estimate)
+                entered_additional = liable * estimate
+            total += entered_primary + entered_additional
     return total
