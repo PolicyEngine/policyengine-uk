@@ -9,7 +9,11 @@ metadata:
   reference:
     - title: State Pension Credit Regulations 2002, Schedule II, paragraph 14(1) and (2)
       href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14
-# Annual model rates from the 15 April version in each tax year.
+# Each tax year has the figures in force on 15 April, as set by the year's
+# up-rating order (in 2016 by SI 2016/242 regulation 4(3)). The income limits
+# did not change in April 2021 (SI 2021/162). Housing Benefit has had the same
+# figures in every year so far, under its own regulations. The scale is separate
+# so that a reform of one benefit doesn't move the other.
 brackets:
 - threshold:
     metadata:

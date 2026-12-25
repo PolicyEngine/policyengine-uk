@@ -1,0 +1,9 @@
+description: Pension Credit makes no deduction from housing costs for a non-dependant under this age who receives Income Support, income-based Jobseeker's Allowance, certain income-related Employment and Support Allowance, or Universal Credit calculated on no earned income.
+values:
+  2002-01-01: 25
+metadata:
+  unit: year
+  label: Pension Credit non-dependant income-related benefit age limit
+  reference:
+    - title: State Pension Credit Regulations 2002, Schedule II, paragraph 14(7)(d), (g) and (h)
+      href: https://www.legislation.gov.uk/uksi/2002/1792/schedule/II/paragraph/14
