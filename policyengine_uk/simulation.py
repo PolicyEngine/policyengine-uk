@@ -742,8 +742,11 @@ class Simulation(CoreSimulation):
         for year, single in years.items():
             if not all(name in single._person for name in SPLIT_INPUTS):
                 continue
+            # A reform can remove a split variable as well as switch it off.
+            variables = self.tax_benefit_system.variables
             excluded = any(
-                self.tax_benefit_system.variables[name].is_neutralized
+                name not in variables
+                or variables[name].is_neutralized
                 or self._abolished(name, period_(year))
                 for name in SPLIT_INPUTS
             )
@@ -909,7 +912,9 @@ class Simulation(CoreSimulation):
         (``_rebuild_baseline``). Inputs that were set on either baseline alone,
         this simulation's or the other's, are not kept: set them again on the
         new baseline. Populations that no simulation made, which hold no
-        inputs yet, leave ``baseline`` as it was.
+        inputs yet, leave ``baseline`` as it was. A baseline of
+        policyengine-core's own class, or one that is a household subset,
+        raises a ValueError before anything changes.
 
         The Universal Credit health elements that the other simulation stored
         when it was built are among the values taken, so this simulation and
@@ -953,6 +958,8 @@ class Simulation(CoreSimulation):
             for name, holder in population._holders.items()
             if name in CGT_DATASET_INPUTS
         }
+        if donor is not None:
+            self._check_baselines()
         # Take a copy of what another simulation made, so that neither changes
         # the other's values or records.
         given = populations
@@ -1008,6 +1015,26 @@ class Simulation(CoreSimulation):
         if donor is not None:
             self._rebuild_baseline(given)
 
+    def _check_baselines(self) -> None:
+        """Refuse a baseline that ``_rebuild_baseline`` could not give the
+        populations of another simulation."""
+        seen, baseline = [self], getattr(self, "baseline", None)
+        while baseline is not None and not any(baseline is each for each in seen):
+            if not isinstance(baseline, Simulation):
+                raise ValueError(
+                    "Cannot take other populations while the baseline is a "
+                    "policyengine-core simulation: it has no record of how its "
+                    "data were measured. Assign a policyengine_uk simulation as "
+                    "the baseline, or None, first."
+                )
+            if getattr(baseline, WHOLE_POPULATION, None) is not None:
+                raise ValueError(
+                    "Cannot take other populations while the baseline is a "
+                    "household subset. Assign another baseline, or None, first."
+                )
+            seen.append(baseline)
+            baseline = getattr(baseline, "baseline", None)
+
     def _rebuild_baseline(self, populations) -> None:
         """Give this simulation a baseline that holds ``populations``, which
         it has just taken from another simulation.
@@ -1039,10 +1066,12 @@ class Simulation(CoreSimulation):
             # The populations came with the other simulation's variable
             # definitions, which its reform may have changed.
             baseline._bind_to_tax_benefit_system()
-            # A simulation and its baselines share one dataset, as when built, so
-            # keep one copy of it.
+            # A simulation and its baselines share one copy of the tables, as
+            # when built.
             baseline.dataset = self.dataset
-            # What an export leaves out depends on the baseline's own rules.
+            # What an export leaves out depends on the baseline's own rules. If
+            # they differ, this gives it year objects of its own around the
+            # same tables.
             baseline._update_split_exports()
         for owner, replaced in links:
             copies[id(owner)].baseline = copies[id(replaced)]
