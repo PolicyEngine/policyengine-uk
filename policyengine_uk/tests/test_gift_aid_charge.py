@@ -85,6 +85,15 @@ def test_actual_cgt_on_either_side_of_30_october_2024():
     assert values(sim, "income_tax", 2024) == pytest.approx([800, 0])
 
 
+@pytest.mark.parametrize(
+    "gift,expected", [(0.40, [0.10, 251.80]), (1.20, [252, 0]), (1_008, [252, 0])]
+)
+def test_elect_only_if_the_couple_saves_after_gift_aid(gift, expected):
+    # A £252 saving costs £251.80. Losing more than 20p defeats the election.
+    sim = simulate(2026, [[{WAGES: 13_830, GIFT: gift}, {WAGES: 12_569}]], married=True)
+    assert values(sim, "income_tax") == pytest.approx(expected, abs=0.01)
+
+
 def test_capital_gains_tax_counts():
     """Gains of £4,000 less the £3,000 exemption bear 18%, £180. With no other
     tax the donor of £1,000 owes £70 more, and with £10,000 of gains nothing."""

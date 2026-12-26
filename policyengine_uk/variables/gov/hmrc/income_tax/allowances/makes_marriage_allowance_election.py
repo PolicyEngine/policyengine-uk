@@ -91,7 +91,12 @@ def tax_position(simulation, name, period, relinquished, held, *, receivable=Non
             )
         hold(branch, period, held)
         population = branch.populations["person"]
-        return {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+        result = {variable: population(variable, period) for variable in BRANCH_OUTPUTS}
+        # Either spouse's change in tax can be offset by their own shortfall.
+        result[COMPARED_TAX] = result[COMPARED_TAX] + population(
+            "gift_aid_charge", period
+        )
+        return result
     finally:
         del simulation.branches[name]
         release(branch)
@@ -386,7 +391,7 @@ class makes_marriage_allowance_election(Variable):
         cut_applies = (
             allowances_fall >= cut - 0.01 - 1e-6 * abs(without["allowances"])
         ) & ((cut <= 0) | (allowances_fall > 0))
-        # Compare the Step 6 saving after the recipient's allocation with the
+        # Compare the saving including Gift Aid after the recipient's allocation with the
         # tax cost of the transferor's reduced personal allowance.
         # Only the changes and eligibility flags are zero outside the
         # comparison. The parent keeps its own tax and allowances.

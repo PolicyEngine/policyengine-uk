@@ -26,9 +26,8 @@ INDEPENDENT_OF_ROUTE = [
 # Marriage Allowance, or a shared winter fuel payment and so its charge), so
 # a second round rarely changes anything.
 MAX_ROUNDS = 3
-# Income tax is tax before the winter fuel payment charge plus the charge, and
-# the Gift Aid charge. The last only tops a donor's tax up to a fixed amount, so
-# the route with the lower tax before it never has the higher tax after it.
+# Only the winter fuel payment charge is bounded separately. Each route
+# includes the Gift Aid shortfall under its own Marriage Allowance election.
 INCOME_TAX_PARTS = [
     "income_tax_before_winter_fuel_payment_charge",
     "winter_fuel_payment_charge",
@@ -39,6 +38,7 @@ INCOME_TAX_PARTS = [
 CEILING = "winter_fuel_payment_charge_ceiling"
 BEFORE_CHARGE = [
     "income_tax_before_winter_fuel_payment_charge",
+    "gift_aid_charge",
     CEILING,
 ]
 # What the ceiling bounds: the charge, the payments it recovers and
@@ -254,7 +254,7 @@ class uses_property_allowance(Variable):
                 using = route | deciding
                 not_using = route & ~deciding
                 if bounded:
-                    tax_using, most_charge_using = with_route(
+                    tax_using, gift_using, most_charge_using = with_route(
                         households,
                         "property_allowance_used",
                         period,
@@ -262,7 +262,7 @@ class uses_property_allowance(Variable):
                         BEFORE_CHARGE,
                         restored_debit,
                     )
-                    tax_not_using, most_charge_not_using = with_route(
+                    tax_not_using, gift_not_using, most_charge_not_using = with_route(
                         households,
                         "property_allowance_not_used",
                         period,
@@ -270,8 +270,8 @@ class uses_property_allowance(Variable):
                         BEFORE_CHARGE,
                         restored_debit,
                     )
-                    tax_using = benunit_total(tax_using)
-                    tax_not_using = benunit_total(tax_not_using)
+                    tax_using = benunit_total(tax_using + gift_using)
+                    tax_not_using = benunit_total(tax_not_using + gift_not_using)
                     most_charge_using = benunit_total(most_charge_using)
                     most_charge_not_using = benunit_total(most_charge_not_using)
                     # On each route the charge is between nothing and its
