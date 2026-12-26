@@ -102,3 +102,68 @@ def test_supplementary_war_pension_is_exempt_before_weekly_disregard():
         "income_support_applicable_income", 2024
     ).item() == pytest.approx(1699.88)
     assert simulation.calculate("income_support", 2024).item() == pytest.approx(3006.12)
+
+
+@pytest.mark.parametrize("recipient", ["parent", "child"])
+def test_sda_disability_premium_for_lone_parent(recipient):
+    people = {
+        "parent": {
+            "age": {2024: 45},
+            "is_parent": {2024: True},
+            "income_support_reported": {2024: 4706},
+        },
+        "child": {"age": {2024: 3}},
+    }
+    people[recipient]["sda_reported"] = {2024: 1}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {
+                "family": {
+                    "members": list(people),
+                    "would_claim_IS": {2024: True},
+                    "would_claim_uc": {2024: False},
+                }
+            },
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    # Schedule 2 paras 11, 12 and 15: (£90.50 + £42.50) x 52 less £5,881.20.
+    adult = recipient == "parent"
+    assert simulation.calculate("income_support_applicable_amount", 2024).item() == (
+        6916 if adult else 4706
+    )
+    assert simulation.calculate("income_support", 2024).item() == pytest.approx(
+        1034.80 if adult else 4706
+    )
+
+
+@pytest.mark.parametrize(
+    "country, disabled, extra",
+    [
+        ("WALES", False, 60.60 * 52),
+        ("SCOTLAND", True, 0),
+        ("NORTHERN_IRELAND", False, 0),
+    ],
+)
+def test_partner_sda_adds_only_missing_gb_disability_premium(country, disabled, extra):
+    simulation = Simulation(
+        situation={
+            "people": {
+                "claimant": {
+                    "age": {2024: 40},
+                    "is_disabled_for_benefits": {2024: disabled},
+                },
+                "partner": {"age": {2024: 42}, "sda": {2024: 1000}},
+            },
+            "benunits": {"family": {"members": ["claimant", "partner"]}},
+            "households": {
+                "home": {"members": ["claimant", "partner"], "country": {2024: country}}
+            },
+        }
+    )
+    shared = simulation.calculate("working_age_benefits_premiums", 2024).item()
+    assert shared == pytest.approx(60.60 * 52 if disabled else 0)
+    assert simulation.calculate(
+        "income_support_applicable_amount", 2024
+    ).item() == pytest.approx(142.25 * 52 + shared + extra)

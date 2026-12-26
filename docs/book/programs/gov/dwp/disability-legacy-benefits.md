@@ -84,6 +84,10 @@ benefits do not count. Paragraphs 6 to 9 exclude DLA, Attendance Allowance
 and mobility supplements. The model cannot separate exempt attendance or
 mobility amounts included in reported IIDB or war pensions.
 
+Under [Schedule 2 paragraphs 11 and 12](https://www.legislation.gov.uk/uksi/1987/1967/schedule/2),
+SDA paid to the claimant or partner qualifies the family for the Income
+Support disability premium once. SDA paid to a child does not qualify.
+
 Paragraph 54 exempts the supplementary part of a war widow’s or widower’s
 pension in full. Include it in `war_widows_pension` and enter that part
 separately as `war_widows_supplementary_pension`. If omitted, it defaults
