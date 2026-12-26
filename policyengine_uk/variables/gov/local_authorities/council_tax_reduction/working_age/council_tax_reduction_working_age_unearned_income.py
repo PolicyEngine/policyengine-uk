@@ -3,9 +3,11 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_scotland_scheme,
     uses_pre_2022_scottish_ctr,
 )
+from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age.council_tax_reduction_working_age_earnings_disregard import (
+    working_age_counted_tax_credits,
+)
 from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.working_age._applicant import (
     working_age_applicant_or_partner,
-    working_age_counted_tax_credits,
     working_age_child,
 )
 
@@ -51,8 +53,9 @@ class council_tax_reduction_working_age_unearned_income(Variable):
         "separately, mainly from the Secretary of State's income figure plus "
         "all or part of the award. The model does not apply SSI 2012/303 "
         "Sch 4 para 3, which disregards tax paid on income counted under "
-        "reg 39. Wales still counts Working Tax Credit in full; its "
-        "Schedule 9 paragraph 58 disregard is not yet implemented (#2932)."
+        "reg 39. Qualifying workers without the extra earnings disregard get "
+        "up to the same amount disregarded from Working Tax Credit in Wales "
+        "and, from April 2022, Scotland."
     )
     definition_period = YEAR
     unit = GBP
@@ -143,7 +146,7 @@ class council_tax_reduction_working_age_unearned_income(Variable):
                 members,
             ),
         )
-        tax_credits = working_age_counted_tax_credits(benunit, period)
+        tax_credits = working_age_counted_tax_credits(benunit, period, parameters)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         basic_income = (
             add_for_members(benunit, period, ["basic_income"], members)

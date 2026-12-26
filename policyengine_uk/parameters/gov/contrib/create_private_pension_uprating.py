@@ -3,7 +3,11 @@ from policyengine_core.parameters import (
     Parameter,
 )
 
-YEARS = list(range(2020, 2035))
+from policyengine_uk.parameters.gov.economic_assumptions.lagged_series import (
+    lag_source_years,
+)
+
+FIRST_YEAR = 2020
 
 
 def add_private_pension_uprating_factor(
@@ -11,7 +15,7 @@ def add_private_pension_uprating_factor(
 ) -> ParameterNode:
     values = {}
     rpi = parameters.gov.economic_assumptions.yoy_growth.obr.rpi
-    for year in YEARS:
+    for year in lag_source_years(rpi, FIRST_YEAR):
         values[f"{year}-01-01"] = min(rpi(year - 1), 0.05)
     new_parameter = Parameter(
         "gov.economic_assumptions.yoy_growth.obr.private_pension_index",
@@ -19,7 +23,7 @@ def add_private_pension_uprating_factor(
             "values": values,
             # Anchor the index at 1 on 1 January 2019 so it includes the
             # 2020 growth, the first listed (#2692).
-            "metadata": {"index_base_year": YEARS[0] - 1},
+            "metadata": {"index_base_year": FIRST_YEAR - 1},
         },
     )
 

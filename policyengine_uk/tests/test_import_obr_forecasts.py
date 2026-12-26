@@ -16,6 +16,7 @@ import pytest
 import yaml
 from hypothesis import assume, event, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.errors import ParameterParsingError
 from policyengine_core.parameters import ParameterNode, config
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
@@ -3479,21 +3480,23 @@ def test_a_day_keyed_twice_is_refused(tmp_path, monkeypatch):
 
 
 def test_a_day_spelled_twice_is_refused(tmp_path, monkeypatch):
-    """2028-04 and 2028-04-01 after the file's last rate: two keys that
-    policyengine-core reads as two values from 1 April 2028. The importer
-    refuses the file rather than choose between them."""
+    """2028-04 and 2028-04-01 after the file's last rate: two keys for 1
+    April 2028. policyengine-core refuses them from 3.49.27, where it read
+    them as two values before, and the importer, which reads the values as
+    core does, refuses the file rather than choose between them."""
     text = nlw_parameter_file(
         tmp_path,
         monkeypatch,
         "      2028-04:\n        value: 13.5\n      2028-04-01:\n        value: 13.51\n",
     )
-    tree = ParameterNode("", data={"wage": yaml.load(text, Loader=config.Loader)})
-    instants = [
-        entry.instant_str for entry in tree.wage.brackets[-1].amount.values_list
-    ]
-    assert instants[:2] == ["2028-04-01", "2028-04"]
-    with pytest.raises(ValueError, match="dates two values on 2028-04-01"):
-        read_level_anchor(NLW_SPEC)
+    for read in (
+        lambda: ParameterNode("", data={"wage": yaml.load(text, Loader=config.Loader)}),
+        lambda: read_level_anchor(NLW_SPEC),
+    ):
+        with pytest.raises(
+            ParameterParsingError, match="Duplicate instant '2028-04-01'"
+        ):
+            read()
 
 
 def test_a_table_level_the_file_rounds_to_its_rate_projects_from_the_file():
