@@ -5,7 +5,7 @@ take the same slice of the same tax computation.
 """
 
 import numpy as np
-from policyengine_core.model_api import add, max_
+from policyengine_core.model_api import add, max_, min_
 
 from policyengine_uk.utils.income_tax import (
     add_with_statutory_marriage_allowance,
@@ -164,3 +164,12 @@ def uc_income_tax_on_earnings_slice(person, period, parameters, include_trade=Tr
     # (possible where Scottish rates on property income are below the
     # reduction's rate) comes off the tax on earnings.
     return max_(0, tax - earnings_tax_reductions(person, period, parameters))
+
+
+def tax_on_trade_from_withdrawn_allowance(person, period, parameters):
+    charge = person("gift_aid_charge", period)
+    if not (charge > 0).any():
+        return person.empty_array()
+    rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
+    left = max_(0, person("personal_allowance", period) - person("taxable_employment_income", period))
+    return min_(charge, rate * min_(left, max_(0, person("taxable_self_employment_income", period))))

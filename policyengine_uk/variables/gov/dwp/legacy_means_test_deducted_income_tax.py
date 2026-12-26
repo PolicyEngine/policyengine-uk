@@ -67,6 +67,19 @@ class legacy_means_test_deducted_income_tax(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("income_tax_before_winter_fuel_payment_charge", period) - person(
+        tax = person("income_tax_before_winter_fuel_payment_charge", period) - person(
             "legacy_means_test_uncounted_income_tax_without_earnings", period
         )
+        charge = person("gift_aid_charge", period)
+        if not (charge > 0).any():
+            return tax
+        rate = parameters(period).gov.hmrc.income_tax.rates.uk.rates[0]
+        shielded = min_(
+            person("personal_allowance", period),
+            person("taxable_pension_income", period)
+            + person("taxable_social_security_income", period),
+        )
+        earns = (person("employment_income", period) > 0) | (
+            person("self_employment_income", period) > 0
+        )
+        return tax + where(earns, 0, min_(charge, rate * max_(0, shielded)))
