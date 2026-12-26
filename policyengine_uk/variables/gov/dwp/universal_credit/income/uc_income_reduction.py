@@ -41,6 +41,40 @@ def maximum_by_assessment_period(benunit, period, parameters):
     ]
 
 
+def pence(amount):
+    """Whole pence; half a penny or more counts as a penny (reg. 6(1); in
+    Northern Ireland reg. 7(1) of SR 2016/216)."""
+    return np.floor(np.asarray(amount, dtype=float) * 100 + 0.5)
+
+
+def awards_by_assessment_period(benunit, period, parameters):
+    """What income leaves of the maximum amount in each assessment period, or
+    None in a year whose rules and maximum amount stay the same throughout.
+
+    A period in which income reaches the maximum amount to the penny leaves
+    exactly nothing, so that no award of 0.001 opens or closes other help.
+    """
+    p = parameters(period).gov.dwp.universal_credit
+    rates = assessment_period_values(
+        benunit, period, p.means_test.reduction_rate, "means_test.reduction_rate"
+    )
+    increase = p.standard_allowance.temporary_increase
+    if len(set(rates)) == 1 and increase.months in (0, MONTHS_IN_YEAR):
+        return None
+    unearned = benunit("uc_unearned_income", period) / MONTHS_IN_YEAR
+    return [
+        where(
+            pence(reduction + unearned) >= pence(maximum),
+            0,
+            maximum - (reduction + unearned),
+        )
+        for maximum, reduction in zip(
+            maximum_by_assessment_period(benunit, period, parameters),
+            reductions_by_assessment_period(benunit, period, parameters, rates),
+        )
+    ]
+
+
 class uc_income_reduction(Variable):
     value_type = float
     entity = BenUnit
@@ -65,34 +99,14 @@ class uc_income_reduction(Variable):
     )
 
     def formula(benunit, period, parameters):
-        annual = parameters(period).gov.dwp.universal_credit.means_test.reduction_rate
-        rates = assessment_period_values(
-            benunit, period, annual, "means_test.reduction_rate"
-        )
-        unearned_income = benunit("uc_unearned_income", period)
         maximum_credit = benunit("uc_maximum_amount", period)
-        increase = parameters(
-            period
-        ).gov.dwp.universal_credit.standard_allowance.temporary_increase
-        same_maximum = increase.months in (0, MONTHS_IN_YEAR)
-        if len(set(rates)) == 1 and same_maximum:
-            earned_income = benunit("uc_earned_income", period)
-            return min_(maximum_credit, rates[0] * earned_income + unearned_income)
         # Regulation 22 tests each assessment period, so earnings that leave
         # nothing before the change can leave an award after it, and a reform
         # that keeps one taper all year still meets two maximum amounts.
-        maxima = maximum_by_assessment_period(benunit, period, parameters)
-        taken = [
-            reduction + unearned_income / MONTHS_IN_YEAR
-            for reduction in reductions_by_assessment_period(
-                benunit, period, parameters, rates
-            )
-        ]
-        total = sum(min_(maximum, take) for maximum, take in zip(maxima, taken))
-        # Twelve rounded parts can miss the year's maximum by a fraction of a
-        # penny. Where income leaves nothing in any period, take off exactly
-        # the maximum, so that no award of 0.001 opens or closes other help.
-        nothing_left = np.all(
-            [take >= maximum for maximum, take in zip(maxima, taken)], axis=0
-        )
-        return where(nothing_left, maximum_credit, min_(total, maximum_credit))
+        awards = awards_by_assessment_period(benunit, period, parameters)
+        if awards is not None:
+            return maximum_credit - sum(awards)
+        rate = parameters(period).gov.dwp.universal_credit.means_test.reduction_rate
+        earned_income = benunit("uc_earned_income", period)
+        unearned_income = benunit("uc_unearned_income", period)
+        return min_(maximum_credit, rate * earned_income + unearned_income)
