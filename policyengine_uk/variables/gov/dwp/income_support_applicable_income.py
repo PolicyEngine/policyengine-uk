@@ -105,16 +105,15 @@ class income_support_applicable_income(Variable):
             person("war_widows_pension", period)
             - max_(0, person("war_widows_supplementary_pension", period)),
         )
-        for source in (
-            "iidb",
-            "sda",
-            "maternity_allowance",
-            "afcs",
+        afcs = max_(0, person("afcs", period))
+        for payment in (
+            max_(0, person("iidb", period)),
+            max_(0, person("sda", period)),
+            max_(0, person("maternity_allowance", period)),
+            afcs,
+            widow_pension,
         ):
-            income += where(
-                in_great_britain, benunit.sum(person(source, period) * members), 0
-            )
-        income += where(in_great_britain, benunit.sum(widow_pension * members), 0)
+            income += where(in_great_britain, benunit.sum(payment * members), 0)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             income += add_for_members(benunit, period, ["basic_income"], members)
@@ -134,18 +133,19 @@ class income_support_applicable_income(Variable):
         # guaranteed income payments. Only WPA is in social_security_income.
         per_payment = IS.means_test.widowed_parents_allowance_disregard * WEEKS_IN_YEAR
         disregarded = benunit.empty_array()
-        for payment in (person("afcs", period), widow_pension):
+        for payment in (afcs, widow_pension):
             disregarded += benunit.sum(min_(payment, per_payment) * members)
-        wpa_disregard = benunit.sum(
-            min_(person("widowed_parents_allowance", period), per_payment) * members
-        )
+        # Undo negative WPA already included in taxable income before
+        # applying the family cap. Leave NI’s uncapped calculation intact.
+        wpa = person("widowed_parents_allowance", period)
+        income += where(in_great_britain, benunit.sum(max_(0, -wpa) * members), 0)
+        wpa_disregard = benunit.sum(min_(max_(0, wpa), per_payment) * members)
+        ni_disregard = benunit.sum(min_(wpa, per_payment) * members)
         disregarded += wpa_disregard
         # Para 36 caps the family total, including student disregards not
         # modelled here. Annual inputs cannot identify para 37 payment dates.
         family_limit = IS.means_test.family_disregard_limit * WEEKS_IN_YEAR
-        income -= where(
-            in_great_britain, min_(disregarded, family_limit), wpa_disregard
-        )
+        income -= where(in_great_britain, min_(disregarded, family_limit), ni_disregard)
         income += benunit("income_support_tariff_income", period)
         income -= tax
         # IS Regs 1987 reg 36(3)(b) and reg 38(1)(b)(ii), (3)(c) and (9)(b).

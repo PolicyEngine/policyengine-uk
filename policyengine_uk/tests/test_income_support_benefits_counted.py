@@ -167,3 +167,37 @@ def test_partner_sda_adds_only_missing_gb_disability_premium(country, disabled, 
     assert simulation.calculate(
         "income_support_applicable_amount", 2024
     ).item() == pytest.approx(142.25 * 52 + shared + extra)
+
+
+UNTAXED_BENEFITS = ("iidb", "sda", "maternity_allowance", "afcs", "war_widows_pension")
+
+
+@pytest.mark.parametrize(
+    "negative",
+    [(source,) for source in UNTAXED_BENEFITS]
+    + [("widowed_parents_allowance",), UNTAXED_BENEFITS],
+)
+def test_negative_benefits_cannot_reduce_partner_income(negative):
+    # Hold overlapping carer payments at zero to isolate regulation 40.
+    people = {
+        name: {
+            "age": {2024: 40},
+            "is_claimant_or_partner": {2024: True},
+            "carers_allowance": {2024: 0},
+            "carer_support_payment": {2024: 0},
+            **{source: {2024: amount} for source in sources},
+        }
+        for name, sources, amount in [
+            ("claimant", UNTAXED_BENEFITS + ("widowed_parents_allowance",), 1000),
+            ("partner", negative, -100),
+        ]
+    }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "benunits": {"family": {"members": list(people)}},
+            "households": {"home": {"members": list(people)}},
+        }
+    )
+    # Six positive benefits, less three £520 disregards capped at £1,040.
+    assert simulation.calculate("income_support_applicable_income", 2024).item() == 4960
