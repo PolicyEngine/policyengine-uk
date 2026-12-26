@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.tariff_income import tariff_steps
 
 
 class housing_benefit_tariff_income(Variable):
@@ -43,18 +44,17 @@ class housing_benefit_tariff_income(Variable):
             p.pension_age.tariff_income.threshold,
             working_age_threshold,
         )
-        step = where(
-            pension_age_regulations,
-            p.pension_age.tariff_income.step,
-            p.working_age.tariff_income.step,
-        )
         amount = where(
             pension_age_regulations,
             p.pension_age.tariff_income.amount,
             p.working_age.tariff_income.amount,
         )
         excess_capital = max_(0, capital - threshold)
-        steps = np.ceil(excess_capital / step)
+        steps = where(
+            pension_age_regulations,
+            tariff_steps(excess_capital, p.pension_age.tariff_income.step),
+            tariff_steps(excess_capital, p.working_age.tariff_income.step),
+        )
         tariff_income = steps * amount * WEEKS_IN_YEAR
         # SI 2006/214 reg 27(5) (NI: SR 2006/406 reg 25(5)): where the award of
         # Pension Credit is savings credit only, Housing Benefit's tariff

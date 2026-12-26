@@ -1,3 +1,10 @@
+## [3.23.4] - 2026-12-26
+
+### Changed
+
+- The council tax reduction formula, the standard reforms and the guides name National Insurance rates and thresholds by their scale paths.
+
+
 ## [3.23.3] - 2026-12-26
 
 ### Fixed
