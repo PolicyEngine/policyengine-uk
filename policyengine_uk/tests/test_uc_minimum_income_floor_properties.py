@@ -299,7 +299,7 @@ SELF_EMPLOYED_NI = (
     "gov.dwp.universal_credit.means_test.minimum_income_floor."
     "self_employed_national_insurance"
 )
-ADDITIONAL_RATE = "gov.hmrc.national_insurance.class_1.rates.employee.additional"
+ADDITIONAL_RATE = "gov.hmrc.national_insurance.class_1.employee_scale[2].rate"
 
 # Ordinary minimum-wage thresholds never reach the additional Class 1 band.
 # Override the gross floor to put £1,000 above the limit on each payday.
