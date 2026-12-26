@@ -5,6 +5,7 @@ from policyengine_uk.programs import uprated_benefit_variables
 GOV_SPENDING_VARIABLES = [
     "lifetime_isa_bonus",
     "child_benefit",
+    "guardians_allowance",
     "council_tax_benefit",
     "esa_income",
     "esa_contrib",
