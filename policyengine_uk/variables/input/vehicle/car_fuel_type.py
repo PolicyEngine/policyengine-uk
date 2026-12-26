@@ -16,3 +16,4 @@ class car_fuel_type(Variable):
     entity = Person
     definition_period = YEAR
     label = "Car fuel type"
+    documentation = "Defaults to petrol."

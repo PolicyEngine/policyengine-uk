@@ -13,13 +13,13 @@ data, machine-premises and VAT work.
 
 ## Coverage and periods
 
-Car duty calculations cover 2024/25 to 2026/27, and tobacco duty 2015/16 to
+Car duty calculations cover 2015/16 to 2026/27, and tobacco duty 2015/16 to
 2026/27. Alcohol duty covers
 2015/16 to 2026/27, under two Acts: the Alcoholic Liquor Duties Act 1979 to
 31 July 2023 and Finance (No. 2) Act 2023 from 1 August 2023. The model year 2023
 weights the two by days. Rates from 1 February 2027 are announced, and then
 projected (see "Alcohol inputs"). The car formulas return their default zero before
-2024; that is an unmodelled period, not a statutory exemption.
+2015. Earlier periods are unmodelled.
 Gas duty covers 2022/23 onwards. SI 2026/555 removed the September 2026 step
 that Budget 2025 announced and moved the December 2026 step to 1 January 2027.
 Budget 2026 then kept the proportionate cut to 1 July 2027, when the gas rates
@@ -144,14 +144,35 @@ and [ONS cigarette price series CZMP](https://www.ons.gov.uk/economy/inflationan
 Supply one car for each person who keeps a car:
 
 - `car_first_registration_date`, formatted `YYYY-MM-DD`.
-- `car_co2_emissions`, in g/km.
+- `car_co2_emissions`, in g/km. An explicit zero on the CO2 schedules counts
+  for the zero-emission exemption and supplement rules regardless of fuel.
+  A missing value uses the lowest band without establishing zero emissions.
 - `car_fuel_type`: `PETROL`, `DIESEL_RDE2`, `DIESEL_NON_RDE2`,
   `ALTERNATIVE_FUEL` (including hybrids and LPG), or `ELECTRIC` (including other
   zero-emission cars).
-- `car_list_price`, the original list price before discounts.
-- `car_engine_size`, in cc, for cars first registered before 1 March 2001.
+- `car_list_price`, the statutory price before discounts under Schedule 1
+  paragraph 1GF. Include qualifying non-standard accessories fitted at first
+  registration and use the notional price where required. A £40,000 petrol car
+  with £1,000 of qualifying accessories is entered as £41,000. For an April
+  2022 registration this raises the 2023/24 renewal from £180 to £570.
+- `car_has_no_emissions_certificate` defaults to false. The model assumes a
+  certified figure for cars registered from March 2001. Enter true if the car
+  never received an official figure. Schedule 1 paragraphs 1, 1A and 1GA then
+  put both first licences and renewals on the general rate regardless of price.
+  For a certified zero, leave this false and enter zero in `car_co2_emissions`.
+- `car_engine_size`, in cc, for cars first registered before 1 March 2001
+  and cars without a certified figure. In 2023/24 the general rate was £200
+  through 1,549 cc and £325 above it.
 - `car_is_ved_exempt`, for an applicable exemption, including an eligible
-  historic or disabled person's vehicle.
+  historic or disabled person's vehicle. The default is false.
+  Under [Schedule 2 paragraph 1A](https://www.legislation.gov.uk/ukpga/1994/22/schedule/2/paragraph/1A),
+  registration before 1 January of the rate year minus 40 years proves the
+  car is old enough. For 2023/24 this means before 1 January 1983. Enter true
+  if it was built before the cutoff but registered on or after it.
+  Enter this separately even if enhanced PIP mobility is recorded.
+- `car_is_qualifying_taxi`, for a taxi meeting the [2019 regulations](https://www.legislation.gov.uk/uksi/2019/1071).
+  The default is false. From April 2019 qualification removes only the higher
+  rate. The ordinary charge remains.
 
 Without a registration date the result is zero. `num_vehicles` and
 `owns_vehicle` do not create a taxable car, since they cannot identify its
@@ -171,11 +192,26 @@ to March 2017, including the pre-23 March 2006 band-K cap; and first-year and
 standard rates from April 2017. The expensive-car supplement applies during
 the next five annual licences. Its zero-emission threshold rises to £50,000
 from 2026/27, including cars registered in 2025/26; zero-emission cars registered
-before April 2025 remain exempt from the supplement. The 2024/25 zero-emission
-exemption and alternative-fuel discount are also represented. Vans, motorcycles
+before April 2025 remain exempt from the supplement. The zero-emission exemption
+and alternative-fuel discount that ended in March 2025 are also represented.
+From 2017/18 to 2019/20 a zero-emission car priced over £40,000 paid a rate of
+its own from the second licence (£310, then £320 in 2019/20). A qualifying electric
+taxi above that threshold paid the £145 standard rate on renewal in 2019/20.
+In 2015/16 and
+2016/17 a new car paid the first-licence table for cars registered before April
+2017, free up to 130 g/km. Diesels that do not meet RDE2 moved up a band on the
+first licence from April 2018. The rates for 2016/17 and 2017/18 come from
+Finance Acts passed later in the year that reach back to 1 April. Vans, motorcycles
 and the proposed electric-vehicle mileage charge are outside this implementation.
 
-Sources: [DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
+For 2019/20 the model uses the statutory higher rates of £450 and £440
+(£305 supplement). Finance Act 2019 section 58(6) changed paragraph 1GE(4)
+only. Finance Act 2020 section 83 replaced £450 with £475. The [DVLA annual
+report, page 78](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/901077/dvla-ara-2019-to-2020.pdf#page=78)
+shows £465 and £455, £15 more in each case.
+
+Sources: [Vehicle Excise and Registration Act 1994, Schedule 1](https://www.legislation.gov.uk/ukpga/1994/22/schedule/1),
+[DVLA vehicle tax rate tables](https://www.gov.uk/vehicle-tax-rate-tables),
 [Budget 2025 rate tables](https://www.gov.uk/government/publications/budget-2025-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances),
 and [zero-emission vehicle guidance](https://www.gov.uk/guidance/vehicle-tax-for-electric-and-low-emissions-vehicles).
 
