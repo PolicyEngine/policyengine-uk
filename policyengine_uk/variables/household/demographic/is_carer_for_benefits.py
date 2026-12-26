@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.couple_carer_award import only_carers_have_the_benefit
 
 
 class is_carer_for_benefits(Variable):
@@ -55,9 +56,11 @@ class is_carer_for_benefits(Variable):
         reports_carers_allowance = (
             person("carers_allowance_reported", period) > 0
         ) & person("would_claim_carers_allowance", period)
+        carer = meets_hours | reports_carers_allowance
+        if only_carers_have_the_benefit(person, period, parameters):
+            return carer
         return (
-            person("receives_carer_benefit", period)
+            carer
+            | person("receives_carer_benefit", period)
             | person("is_entitled_to_carer_benefit", period)
-            | meets_hours
-            | reports_carers_allowance
         )
