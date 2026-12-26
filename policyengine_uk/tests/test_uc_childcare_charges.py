@@ -471,3 +471,55 @@ def test_september_omissions_in_household_subset(subset):
         assert sim.calculate("universal_credit", YEAR)[0] == pytest.approx(
             3_987.35, abs=0.01
         )
+
+
+@pytest.mark.parametrize(
+    "year, region, deduction",
+    [
+        (2016, "SCOTLAND", 7_000),
+        (2019, "SCOTLAND", 7_000),
+        (2025, "SCOTLAND", 7_000),
+        (2025, "WALES", 2_000),
+    ],
+)
+def test_non_uc_mobility_only_dla(year, region, deduction):
+    # Before Child Disability Payment, use the lower mobility category.
+    mobility = (
+        {"dla_m": {year: 1_500}}
+        if year == 2025
+        else {"dla_m_category": {year: "LOWER"}}
+    )
+    members = ["parent", "young", "older"]
+    sim = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {year: 35},
+                    "employment_income": {year: 24_000},
+                    "weekly_hours": {year: 35},
+                },
+                "young": {"age": {year: 6}, "childcare_expenses": {year: 2_000}},
+                "older": {
+                    "age": {year: 16},
+                    "date_of_birth": {year: (year - 16) * 10_000 + 801},
+                    "childcare_expenses": {year: 5_000},
+                    **mobility,
+                },
+            },
+            "benunits": {
+                "family": {"members": members, "would_claim_uc": {year: False}}
+            },
+            "households": {
+                "home": {
+                    "members": members,
+                    "region": {year: region},
+                    "council_tax": {year: 2_000},
+                }
+            },
+        }
+    )
+    assert sim.calculate("universal_credit", year)[0] == 0
+    name = "council_tax_reduction_working_age_childcare_deduction"
+    assert sim.calculate(name, year)[0] == deduction
+    if year in (2016, 2019):
+        assert sim.calculate("council_tax_reduction", year)[0] == 2_000
