@@ -42,7 +42,9 @@ class carer_additional_person_payment(Variable):
         net_rate = annual_net / WEEKS_IN_YEAR
         safe_rate = where(rate > 0, rate, 1)
         # Allow £1 for rounding when checking whether constant overlap fits.
-        constant = (net_rate > 0) & (paid <= annual_net + 1)
+        # Compare in the stored payment dtype so an exact £1 excess fits.
+        limit = np.asarray(annual_net + 1, dtype=paid.dtype)
+        constant = (net_rate > 0) & (paid <= limit)
         estimated = paid / where(constant, net_rate, safe_rate)
         full_award = (gross == full) & (paid == gross - overlap)
         estimated = where(
