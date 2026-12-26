@@ -3,17 +3,26 @@ from policyengine_uk.utils.supplied_inputs import stored_as_input
 from policyengine_uk.utils.disability_awards import positive_award
 
 
+def housing_benefit_award(person, period, parameters, benefit):
+    paid = positive_award(person, period, benefit)
+    if (
+        benefit == "pip"
+        and not parameters(period).gov.dwp.disability_premia.ni_pip_qualifies
+    ):
+        country = person.household("country", period)
+        paid = paid & (country != country.possible_values.NORTHERN_IRELAND)
+    return paid
+
+
 def has_award_for_legacy_disability_premium(person, period, parameters):
     """A person who is blind or receives a benefit that qualifies for the
     disability premium, at any age."""
     premia = parameters(period).gov.dwp.disability_premia
     qualifying_award = person("is_blind", period)
     for benefit in premia.disability_qualifying_benefits:
-        paid = positive_award(person, period, benefit)
-        if benefit == "pip" and not premia.ni_pip_qualifies:
-            country = person.household("country", period)
-            paid = paid & (country != country.possible_values.NORTHERN_IRELAND)
-        qualifying_award = qualifying_award | paid
+        qualifying_award = qualifying_award | housing_benefit_award(
+            person, period, parameters, benefit
+        )
     return qualifying_award
 
 

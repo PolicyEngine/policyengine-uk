@@ -419,7 +419,11 @@ def test_an_award_raises_housing_benefits_childcare_age_limit(year):
     result = simulate(families, year).calculate(
         "num_relevant_children_for_housing_benefit_childcare", year
     )
-    assert list(result) == ([1] * 4 + [0, 1, 1, 1] + [0] * 4) * len(REGIONS)
+    expected = ([1] * 4 + [0, 1, 1, 1] + [0] * 4) * len(REGIONS)
+    if year == 2015:
+        # NI SR 2006/405 reg 25(13) did not yet include PIP.
+        expected[REGIONS.index("NORTHERN_IRELAND") * 12 + 6] = 0
+    assert list(result) == expected
 
 
 def test_limited_capability_for_work_rules_the_premium_out():
