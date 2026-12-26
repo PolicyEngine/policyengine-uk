@@ -75,8 +75,9 @@
     support_for_mortgage_interest_loan: 696.67
     support_for_mortgage_interest_eligible: true
 
-- name: Any earned income ruled out a Universal Credit claimant in 2022-23
-  # Reg. 3(4), until 2 April 2023. The claimant still has an award of
+- name: The annual model uses the UC earnings restriction in force at the start of 2022-23
+  # Reg. 3(4) ended on 2 April 2023. The annual test misses 3 to 5 April.
+  # The claimant still has an award of
   # Universal Credit.
   period: 2022
   absolute_error_margin: 0.01
