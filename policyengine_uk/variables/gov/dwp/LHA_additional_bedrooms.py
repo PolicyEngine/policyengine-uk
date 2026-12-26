@@ -11,7 +11,7 @@ class LHA_additional_bedrooms(Variable):
     documentation = (
         "One additional bedroom if anyone in the renter's extended benefit "
         "unit, or a foster child of the renter, meets the overnight care "
-        "condition (see meets_lha_overnight_care_condition), however many "
+        "condition (see uc_meets_overnight_care_condition), however many "
         "people do; and one if the renter or a joint renter meets the foster "
         "parent condition (see lha_renter_meets_foster_parent_condition), "
         "however many children are placed. The extended benefit unit "
@@ -32,7 +32,7 @@ class LHA_additional_bedrooms(Variable):
 
     def formula(benunit, period, parameters):
         person = benunit.members
-        overnight_care = person("meets_lha_overnight_care_condition", period)
+        overnight_care = person("uc_meets_overnight_care_condition", period)
         responsible = person(
             "is_child_or_qualifying_young_person_for_universal_credit", period
         )
