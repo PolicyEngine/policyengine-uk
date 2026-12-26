@@ -227,6 +227,22 @@ def test_a_reform_of_the_support_component():
 COUNCIL_TENANT = {"rent": 12_000, "tenure_type": "RENT_FROM_COUNCIL"}
 
 
+def test_pension_for_esa_and_annual_pension_for_uc():
+    homes = [
+        ("ENGLAND", [[claimant(52, pension=105, private_pension_income=annual)]])
+        for annual in (0, 105 * 52)
+    ]
+    sim = simulate(2025, homes, home_inputs=COUNCIL_TENANT)
+    # UC regs 36, 66 and 67. The pension and ESA both count as income.
+    maximum = 12_000 + 12 * (400.14 + 423.27)
+    assert sim.calculate("esa_contrib", 2025).tolist() == pytest.approx(
+        [6_788.60] * 2, abs=0.01
+    )
+    assert sim.calculate("universal_credit", 2025).tolist() == pytest.approx(
+        [maximum - 6_788.60, 9_632.32], abs=0.01
+    )
+
+
 @pytest.mark.parametrize("year, eldest", [(2025, 26.05), (2026, 27.05)])
 def test_young_person_award_weeks(year, eldest):
     parent = {"age": 50, "is_parent": True}

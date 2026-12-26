@@ -26,6 +26,16 @@ In 2025-26 a person of 50 is in the support group all year and has a pension of
 £85 comes off: £10.00. The award is £130.55 × 52 = £6,788.60. It is taxable, and
 Universal Credit counts all of it.
 
+For this single English council tenant with £12,000 annual rent and no other
+income, enter **both** pension amounts on the person:
+
+- `esa_contrib_assessed_weekly_pension` = £105 for the ESA deduction.
+- `private_pension_income` = £105 × 52 = £5,460 for Universal Credit and tax.
+
+Neither input fills in the other. The payments that count can differ.
+Universal Credit is £12,000 + 12 × (£400.14 + £423.27) − £6,788.60 − £5,460
+= £9,632.32. Leaving out the annual pension gives £15,092.32.
+
 ## What the award tells other benefits
 
 A large pension can reduce the payment to nil. The person is still entitled to
@@ -82,6 +92,8 @@ Some facts need their own input:
   `receives_limited_capability_for_work_credits`.
 
 ## Sources
+
+- Universal Credit Regulations 2013, [regulation 66](https://www.legislation.gov.uk/uksi/2013/376/regulation/66) and [regulation 67](https://www.legislation.gov.uk/uksi/2013/376/regulation/67).
 
 - Welfare Reform Act 2007, [section 1A](https://www.legislation.gov.uk/ukpga/2007/5/section/1A) and [section 2](https://www.legislation.gov.uk/ukpga/2007/5/section/2).
 - Universal Credit Regulations 2013, [regulation 28](https://www.legislation.gov.uk/uksi/2013/376/regulation/28), [regulation 39](https://www.legislation.gov.uk/uksi/2013/376/regulation/39) and [regulation 40](https://www.legislation.gov.uk/uksi/2013/376/regulation/40).
