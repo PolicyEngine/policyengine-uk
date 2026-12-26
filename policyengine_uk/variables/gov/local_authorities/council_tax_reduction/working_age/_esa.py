@@ -11,6 +11,12 @@ def esa_decisions(person, period):
 
     Only assume support for current awards without a positive work decision.
     Disability-based UC defaults do not establish a decision.
+
+    If anyone supplies esa_includes_support_component, enter it for every
+    ESA recipient in the simulation. Omitted values then default to False.
+    In 2026 an entry in Camden can cut a Merton recipient’s annual award
+    from £846.16 to £93.72. An entry for a worker alone can cut a couple’s
+    £593.20 award to zero if the partner’s support component is omitted.
     """
 
     def entered(name):

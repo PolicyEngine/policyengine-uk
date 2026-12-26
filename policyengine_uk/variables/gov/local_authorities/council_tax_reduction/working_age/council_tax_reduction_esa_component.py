@@ -27,8 +27,12 @@ class council_tax_reduction_esa_component(Variable):
         "is supplied. An explicit support component overrides a work decision. "
         "Negative capability answers are indistinguishable from missing ones. "
         "For someone still being assessed, set esa_includes_support_component "
-        "to False without a positive capability decision. Credits alone do "
-        "not establish a decision."
+        "to False without a positive capability decision. If you enter this "
+        "field for anyone, enter it for every ESA recipient in the simulation. "
+        "Missing entries then count as False. In 2026 a Camden entry can cut "
+        "a Merton recipient’s annual award from £846.16 to £93.72. An entry "
+        "for a worker alone can cut a couple’s £593.20 award to zero. "
+        "Credits alone do not establish a decision."
     )
 
     def formula(person, period, parameters):
