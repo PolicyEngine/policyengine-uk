@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.capital_gains import RESPONSE_VARIABLES
 from policyengine_uk.utils.compared_choices import (
     choice_being_compared,
     compare_choice,
@@ -134,6 +135,12 @@ def compare_route(branch, period, route, inputs, debit, *, fixed):
         compare_choice(branch, name, period, route, inputs)
 
 
+def hold_gains_fixed(branch, period):
+    """Measuring a response would repeat the allowance choices via CGT."""
+    for variable in RESPONSE_VARIABLES:
+        branch.set_input(variable, period, branch.populations["person"].empty_array())
+
+
 def with_route(
     households,
     name,
@@ -161,6 +168,14 @@ def with_route(
         name += "_"
     branch = simulation.get_branch(name)
     try:
+        has_gifts = (inputs["gift_aid"] > 0).any()
+        if has_gifts:
+            hold_gains_fixed(branch, period)
+        elif "income_tax" in variables:
+            # The unbounded comparison reads the whole tax, including Gift Aid.
+            branch.set_input(
+                "gift_aid_charge", period, branch.populations["person"].empty_array()
+            )
         compare_route(
             branch,
             period,
@@ -170,7 +185,14 @@ def with_route(
             fixed=fixed,
         )
         person = branch.populations["person"]
-        return [households.expand(person(variable, period)) for variable in variables]
+        return [
+            households.expand(
+                person.empty_array()
+                if variable == "gift_aid_charge" and not has_gifts
+                else person(variable, period)
+            )
+            for variable in variables
+        ]
     finally:
         del simulation.branches[name]
 

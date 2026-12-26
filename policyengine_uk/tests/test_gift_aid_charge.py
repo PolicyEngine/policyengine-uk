@@ -338,3 +338,81 @@ def test_a_reform_of_the_basic_rate_moves_the_charge():
     reform = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2026-01-01.2027-12-31": 0.25}}
     sim = simulate(2026, [[{WAGES: 12_570, GIFT: 900}]], reform=reform)
     assert values(sim, "gift_aid_charge") == pytest.approx([300], abs=0.01)
+
+
+def landlord_homes(scotland, london, reform):
+    people, units, homes = {}, {}, {}
+
+    def add(name, age, **facts):
+        people[name] = {
+            key: {2026: value} for key, value in dict(age=age, **facts).items()
+        }
+
+    def couple(region, a, b):
+        units[region] = {"members": [a, b], "is_married": {2026: True}}
+        homes[region] = {"members": [a, b], "region": {2026: region}}
+
+    if scotland:
+        add(
+            "parent",
+            50,
+            property_income=300.54,
+            property_rental_income=300.54,
+            property_finance_costs=3566.44,
+            gift_aid=21.31,
+        )
+        add("partner", 51)
+        add(
+            "child", 24, employment_income=50270, capital_gains_before_response=25068.29
+        )
+        couple("SCOTLAND", "parent", "partner")
+        units["adult"] = {"members": ["child"]}
+        homes["SCOTLAND"]["members"].append("child")
+    if london:
+        add(
+            "owner",
+            71,
+            property_income=898.79,
+            property_rental_income=898.79,
+            property_finance_costs=646.94,
+            gift_aid=900,
+        )
+        add("saver", 70, personal_pension_contributions=391.87, gift_aid=600)
+        couple("LONDON", "owner", "saver")
+    return Simulation(
+        situation=dict(people=people, benunits=units, households=homes), reform=reform
+    )
+
+
+BASIC_RATE = {"gov.hmrc.income_tax.rates.uk[0].rate": {"2026": 0.25}}
+
+
+@pytest.mark.parametrize(
+    "scotland,london", [(True, True), (True, False), (False, True)]
+)
+@pytest.mark.parametrize("reform", [None, BASIC_RATE])
+def test_landlord_gifts_with_gains_in_another_benefit_unit(
+    monkeypatch, scotland, london, reform
+):
+    # The landlords and saver have no qualifying tax. At 25% the
+    # reclaim is one third of the gift, otherwise one quarter.
+    sim = landlord_homes(scotland, london, reform)
+    # A marginal-rate measurement inside either choice would start it again.
+    from policyengine_uk.utils import capital_gains
+
+    measure = capital_gains.measure_mtr
+
+    def check_measurement(simulation, *args, **kwargs):
+        assert not simulation.branch_name.startswith(
+            ("marriage_allowance_", "property_allowance_")
+        )
+        return measure(simulation, *args, **kwargs)
+
+    monkeypatch.setattr(capital_gains, "measure_mtr", check_measurement)
+    tax = values(sim, "income_tax")
+    divisor = 3 if reform else 4
+    if scotland:
+        assert tax[:2] == pytest.approx([21.31 / divisor, 0], abs=0.01)
+        assert tax[2] > 0
+    if london:
+        assert tax[-2:] == pytest.approx([900 / divisor, 600 / divisor], abs=0.01)

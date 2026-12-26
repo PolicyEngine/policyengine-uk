@@ -45,6 +45,8 @@ The annual estimate cannot establish the month of payment.
 
 Marriage Allowance compares both spouses' tax including the shortfall.
 Each property allowance route includes the shortfall under its own election.
+Both comparisons hold gains before the behavioural response fixed. Measuring
+the response inside either comparison would repeat the same choices.
 If one donor falls short, the calculation reads everyone's CGT and counts
 only non-negative amounts against each person's own shortfall. For 2024-25
 the annual rate blends disposals before and from 30 October 2024. Supply
