@@ -528,6 +528,28 @@ def test_the_order_of_calculation_changes_nothing(year):
             )
 
 
+def test_only_supplement_households_reprice_tax(monkeypatch):
+    sim = simulate(
+        2025,
+        [
+            ([{"private_pension_income": 15_000}, {"age": 45}], {}, {}),
+            ([{"care_hours": 0, "private_pension_income": 15_000}], {}, {}),
+        ],
+    )
+    sizes = []
+    original = Simulation.set_input
+
+    def record(self, variable, period, values, *args, **kwargs):
+        if variable == "carers_allowance_supplement" and not np.any(values):
+            sizes.append(len(values))
+        return original(self, variable, period, values, *args, **kwargs)
+
+    monkeypatch.setattr(Simulation, "set_input", record)
+    sim.calculate("legacy_means_test_uncounted_benefit_income_tax", 2025)
+    # Keep the partner for Marriage Allowance, leave out the unrelated home.
+    assert sizes and set(sizes) == {2}
+
+
 def test_the_supplement_adds_no_level_of_nested_calculation(monkeypatch):
     # A large simulation already comes close to Python's limit of 1,000 nested
     # calls, so pricing the tax on the supplement must not add a branch inside

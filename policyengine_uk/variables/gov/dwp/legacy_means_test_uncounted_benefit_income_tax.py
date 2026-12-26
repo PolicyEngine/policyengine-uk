@@ -1,9 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
-    person_variable_with_inputs,
-    without_uncounted_benefits,
+    supplement_tax_change,
 )
 
 
@@ -30,20 +28,4 @@ class legacy_means_test_uncounted_benefit_income_tax(Variable):
     )
 
     def formula(person, period, parameters):
-        without = without_uncounted_benefits(person, period)
-        if not without:
-            return person.empty_array()
-
-        def calculated(inputs):
-            return person_variable_with_inputs(
-                person.simulation,
-                period,
-                inputs,
-                PRE_CHARGE_TAX,
-                recalculate=(PRE_CHARGE_TAX,),
-            )
-
-        # Supplied tax does not say how much of it is on these benefits.
-        supplied = supplied_tax_input(person, PRE_CHARGE_TAX, period) is not None
-        tax = calculated({}) if supplied else person(PRE_CHARGE_TAX, period)
-        return tax - calculated(without)
+        return supplement_tax_change(person, period, PRE_CHARGE_TAX)

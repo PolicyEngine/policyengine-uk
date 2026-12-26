@@ -13,7 +13,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
     earnings_sources,
     limit_uncounted_benefit_tax,
     person_variable_with_inputs,
-    without_uncounted_benefits,
+    replace_selected,
+    supplement_households,
+    without_supplements,
 )
 
 
@@ -108,9 +110,14 @@ class legacy_means_test_uncounted_income_tax_without_earnings(Variable):
         # The tax the uncounted benefits add. Its branch is beside the first
         # one: inside it, a large simulation would pass Python's limit on
         # nested calls.
-        benefits = without_uncounted_benefits(person, period)
-        if benefits:
-            other_tax, other_rest = without_earnings({**inputs, **benefits})
+        selected = supplement_households(person, period, inputs)
+        if selected is not None:
+            with selected as homes:
+                reduced, counted_part = without_supplements(
+                    homes, period, inputs, _tax_and_part_without_capital
+                )
+                other_tax = replace_selected(homes, tax, reduced)
+                other_rest = replace_selected(homes, rest, counted_part)
             calculated = max_(0, other_tax - other_rest) + limit_uncounted_benefit_tax(
                 person, period, tax - other_tax
             )

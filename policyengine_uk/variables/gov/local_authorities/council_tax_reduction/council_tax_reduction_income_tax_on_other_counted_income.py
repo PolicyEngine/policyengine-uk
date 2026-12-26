@@ -1,10 +1,12 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.part_2_capital import PART_2_OTHER_SOURCES, ctr_part_2_income
 from policyengine_uk.utils.part_2_tax import calculated_tax, retained_receipts
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     NO_EARNINGS,
     NO_WAGES,
+    PRE_CHARGE_TAX,
     assessed_tax,
     calculated_income_tax,
     earnings_sources,
@@ -189,8 +191,16 @@ class council_tax_reduction_income_tax_on_other_counted_income(Variable):
                 inputs = pensioner_income_tax_inputs(
                     person, period, parameters, receipts, assessment
                 )
-                excluded = price(person, period, earnings) - price(
-                    person, period, inputs
-                )
+                # The ordinary assessment already priced these earnings,
+                # including the limit on tax from disregarded supplements.
+                # Rebuild it for tagged receipts or a supplied assessment.
+                if price is calculated_income_tax and all(
+                    supplied_tax_input(person, name, period) is None
+                    for name in (PRE_CHARGE_TAX, NO_WAGES, NO_EARNINGS)
+                ):
+                    full = base
+                else:
+                    full = price(person, period, earnings)
+                excluded = full - price(person, period, inputs)
                 result = where(adjust, base - excluded, result)
         return result

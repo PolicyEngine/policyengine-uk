@@ -1,12 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.income_tax import supplied_tax_input
-from policyengine_uk.utils.legacy_means_test_tax import (
-    TAXED_BUT_NOT_COUNTED_BENEFITS,
-    legacy_means_test_tax_split,
-)
+from policyengine_uk.utils.legacy_means_test_tax import legacy_means_test_tax_split
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
-    person_variable_with_inputs,
+    supplement_tax_change,
 )
 
 
@@ -105,26 +101,7 @@ class legacy_means_test_income_tax(Variable):
 
     def formula(person, period, parameters):
         tax = tax_without_capital_and_charges(person, period)
-        not_counted = {
-            benefit: person.empty_array()
-            for benefit in TAXED_BUT_NOT_COUNTED_BENEFITS
-            if (person(benefit, period) != 0).any()
-        }
-        if not not_counted:
-            return tax
-
-        def calculated(inputs):
-            return person_variable_with_inputs(
-                person.simulation,
-                period,
-                inputs,
-                tax_without_capital_and_charges,
-                recalculate=(PRE_CHARGE_TAX,),
-            )
-
-        # Leave out the tax the uncounted benefits add, which can fall on
-        # either partner through Marriage Allowance. Supplied tax keeps its
-        # own amount, less that calculated difference.
-        supplied = supplied_tax_input(person, PRE_CHARGE_TAX, period) is not None
-        with_benefits = calculated({}) if supplied else tax
-        return max_(0, tax - (with_benefits - calculated(not_counted)))
+        added = supplement_tax_change(
+            person, period, tax_without_capital_and_charges, tax
+        )
+        return max_(0, tax - added)

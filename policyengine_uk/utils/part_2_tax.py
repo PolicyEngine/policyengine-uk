@@ -10,9 +10,8 @@ from policyengine_uk.utils.legacy_means_test_tax import (
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
     PRE_CHARGE_TAX,
-    limit_uncounted_benefit_tax,
+    adjusted_assessment,
     person_variable_with_inputs,
-    without_uncounted_benefits,
 )
 
 # Rebuild dependent bases on both sides of a comparison, even if supplied.
@@ -79,18 +78,7 @@ def calculated_tax(person, period, inputs, output=PRE_CHARGE_TAX):
     )
     if output != PRE_CHARGE_TAX:
         return tax
-    # As in calculated_income_tax.
-    benefits = without_uncounted_benefits(person, period, inputs)
-    if not benefits:
-        return tax
-    without = person_variable_with_inputs(
-        person.simulation,
-        period,
-        {**inputs, **benefits},
-        output,
-        recalculate=TAX_BASES_AND_LIABILITY,
-    )
-    return without + limit_uncounted_benefit_tax(person, period, tax - without)
+    return adjusted_assessment(person, period, inputs, tax, TAX_BASES_AND_LIABILITY)
 
 
 def tax_on_disregarded_income(
