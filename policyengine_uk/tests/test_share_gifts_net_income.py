@@ -283,3 +283,32 @@ def test_unused_allowance_after_supplied_income(household, gift):
     assert value("unused_personal_allowance") == pytest.approx(
         12_570 - remaining, abs=0.01
     )
+
+
+@pytest.mark.parametrize("dividends", [69_999, 75_000])
+def test_parent_owes_charge_even_when_child_earns_more(dividends):
+    sim = Simulation(
+        situation={
+            "people": {
+                "parent": {
+                    "age": {2022: 45},
+                    "employment_income": {2022: 80_000},
+                    "charitable_investment_gifts": {2022: 10_000},
+                    "is_claimant_or_partner": {2022: True},
+                },
+                "child": {
+                    "age": {2022: 17},
+                    "dividend_income": {2022: dividends},
+                    "is_claimant_or_partner": {2022: False},
+                },
+            },
+            "benunits": {
+                "family": {
+                    "members": ["parent", "child"],
+                    "child_benefit": {2022: 1_133.60},
+                }
+            },
+        }
+    )
+    # Only partners compete under s.681B. The parent owes all 52 × £21.80, floored.
+    assert sim.calculate("CB_HITC", 2022) == pytest.approx([1_133, 0], abs=0.01)
