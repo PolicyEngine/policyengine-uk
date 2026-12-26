@@ -247,3 +247,33 @@
     is_housing_benefit_qualifying_parent_or_carer: true
     is_housing_benefit_young_individual: false
     housing_benefit_LHA_additional_bedrooms: 1
+
+# Maidstone 2024 category B, £172.60 x 52.
+- name: A placed child cannot give a non-qualifying parent an overnight room
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_household_head: true
+        housing_benefit_reported: 1
+      child:
+        age: 5
+        is_looked_after_by_local_authority: true
+        dla_sc_middle_plus: true
+        has_non_resident_overnight_carer: true
+    benunits:
+      family: {members: [parent, child], claims_universal_credit: false}
+    households:
+      home: &flat
+        members: [parent, child]
+        rent: 21000
+        tenure_type: RENT_PRIVATELY
+        brma: MAIDSTONE
+        region: SOUTH_EAST
+        num_bedrooms: 1
+  output:
+    meets_lha_overnight_care_condition: [false, true]
+    housing_benefit_LHA_additional_bedrooms: 0
+    housing_benefit: 8975.20
