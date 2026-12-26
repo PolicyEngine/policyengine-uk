@@ -14,7 +14,9 @@ class directly_held_shares(Variable):
         "10% for the expenses of sale (Advice for Decision Making H1665 for "
         "Universal Credit; Decision Makers' Guide 29671, 52671 and 84763 for "
         "Income Support and JSA, ESA and Pension Credit); unquoted shares need "
-        "an expert valuation (ADM H1679-H1681)."
+        "an expert valuation (ADM H1679-H1681). Where a sale would cost nothing, "
+        "enter each family's own total in housing_benefit_reported_capital for "
+        "Housing Benefit."
     )
     entity = Household
     definition_period = YEAR

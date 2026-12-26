@@ -12,7 +12,9 @@ class lifetime_isa_balance(Variable):
         "of savings (savings accounts) or corporate_wealth (shares, including "
         "stocks and shares ISAs), and total_wealth does not include it. Means "
         "tests count it through lifetime_isa_countable_capital, at the value "
-        "left after the withdrawal charge."
+        "left after the withdrawal charge. Where a withdrawal has no charge "
+        "because of terminal illness, enter each family's own total in "
+        "housing_benefit_reported_capital for Housing Benefit."
     )
     entity = Person
     definition_period = YEAR
