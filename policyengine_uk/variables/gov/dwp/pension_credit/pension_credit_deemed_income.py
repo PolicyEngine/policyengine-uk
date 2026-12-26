@@ -1,10 +1,10 @@
 from policyengine_uk.model_api import *
-import numpy as np
+from policyengine_uk.utils.tariff_income import tariff_steps
 
 
 def deemed_income_from_capital(capital, policy):
     excess = max_(0, capital - policy.lower_threshold)
-    steps = np.ceil(excess / policy.tariff_income.step)
+    steps = tariff_steps(excess, policy.tariff_income.step)
     return steps * policy.tariff_income.amount * WEEKS_IN_YEAR
 
 
