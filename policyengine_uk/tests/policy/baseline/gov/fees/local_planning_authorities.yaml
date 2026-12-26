@@ -214,3 +214,1347 @@
   output:
     firm_fee__local_planning_authorities__mineral_site_monitoring_visit_active: [0]
     firm_fee__local_planning_authorities__mineral_site_monitoring_visit_inactive: [0]
+
+- name: local_planning_authorities.planning_dwellings_over_49_base, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_dwellings_over_49_base: [1]
+  output:
+    # 1 x 40,082 = 40,082. SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_dwellings_over_49_base: [40082]
+
+- name: local_planning_authorities.planning_dwellings_over_49_base, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_dwellings_over_49_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_over_49_base: [0]
+
+- name: local_planning_authorities.planning_dwellings_over_49_base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_dwellings_over_49_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_over_49_base: [0]
+
+- name: local_planning_authorities.planning_dwellings_over_49_each, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_dwellings_over_49_each: [100]
+  output:
+    # 100 x 236 = 23,600. SI 2012/2920 Schedule 1 Part 2 category 1, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_dwellings_over_49_each: [23600]
+
+- name: local_planning_authorities.planning_dwellings_over_49_each, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_dwellings_over_49_each: [100]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_over_49_each: [0]
+
+- name: local_planning_authorities.planning_dwellings_over_49_each, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_dwellings_over_49_each: [100]
+  output:
+    firm_fee__local_planning_authorities__planning_dwellings_over_49_each: [0]
+
+- name: local_planning_authorities.planning_non_residential_over_3750_sqm_base, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [1]
+  output:
+    # 1 x 37,950 = 37,950. SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [37950]
+
+- name: local_planning_authorities.planning_non_residential_over_3750_sqm_base, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [0]
+
+- name: local_planning_authorities.planning_non_residential_over_3750_sqm_base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_base: [0]
+
+- name: local_planning_authorities.planning_non_residential_over_3750_sqm_each, 100 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [100]
+  output:
+    # 100 x 226 = 22,600. SI 2012/2920 Schedule 1 Part 2 category 2, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [22600]
+
+- name: local_planning_authorities.planning_non_residential_over_3750_sqm_each, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [100]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [0]
+
+- name: local_planning_authorities.planning_non_residential_over_3750_sqm_each, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [100]
+  output:
+    firm_fee__local_planning_authorities__planning_non_residential_over_3750_sqm_each: [0]
+
+- name: local_planning_authorities.planning_outline_smaller_site, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_smaller_site: [4]
+  output:
+    # 4 x 719 = 2,876. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_outline_smaller_site: [2876]
+
+- name: local_planning_authorities.planning_outline_smaller_site, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_smaller_site: [4]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_smaller_site: [0]
+
+- name: local_planning_authorities.planning_outline_smaller_site, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_outline_smaller_site: [4]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_smaller_site: [0]
+
+- name: local_planning_authorities.planning_outline_mid_site, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_mid_site: [20]
+  output:
+    # 20 x 896 = 17,920. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_outline_mid_site: [17920]
+
+- name: local_planning_authorities.planning_outline_mid_site, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_mid_site: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_mid_site: [0]
+
+- name: local_planning_authorities.planning_outline_mid_site, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_outline_mid_site: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_mid_site: [0]
+
+- name: local_planning_authorities.planning_outline_over_2_5_ha_base, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_base: [1]
+  output:
+    # 1 x 22,400 = 22,400. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_base: [22400]
+
+- name: local_planning_authorities.planning_outline_over_2_5_ha_base, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_base: [0]
+
+- name: local_planning_authorities.planning_outline_over_2_5_ha_base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_base: [0]
+
+- name: local_planning_authorities.planning_outline_over_2_5_ha_each, 50 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_each: [50]
+  output:
+    # 50 x 267 = 13,350. SI 2012/2920 Schedule 1 Part 2 category 1(1), 2(1) and 3(1), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_each: [13350]
+
+- name: local_planning_authorities.planning_outline_over_2_5_ha_each, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_each: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_each: [0]
+
+- name: local_planning_authorities.planning_outline_over_2_5_ha_each, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_outline_over_2_5_ha_each: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_outline_over_2_5_ha_each: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_465_sqm, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [2]
+  output:
+    # 2 x 147 = 294. SI 2012/2920 Schedule 1 Part 2 category 3(2) and 4, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [294]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_465_sqm, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_465_sqm, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_465_sqm: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_1000_sqm, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [5]
+  output:
+    # 5 x 707 = 3,535. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [3535]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_1000_sqm, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_1000_sqm, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_1000_sqm: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_4215_sqm, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [20]
+  output:
+    # 20 x 742 = 14,840. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [14840]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_4215_sqm, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_up_to_4215_sqm, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_up_to_4215_sqm: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_over_4215_sqm_each, 10 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [10]
+  output:
+    # 10 x 221 = 2,210. SI 2012/2920 Schedule 1 Part 2 category 3(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [2210]
+
+- name: local_planning_authorities.planning_agricultural_building_over_4215_sqm_each, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [10]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [0]
+
+- name: local_planning_authorities.planning_agricultural_building_over_4215_sqm_each, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [10]
+  output:
+    firm_fee__local_planning_authorities__planning_agricultural_building_over_4215_sqm_each: [0]
+
+- name: local_planning_authorities.planning_glasshouse_465_to_1000_sqm, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [2]
+  output:
+    # 2 x 3,950 = 7,900. SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [7900]
+
+- name: local_planning_authorities.planning_glasshouse_465_to_1000_sqm, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [0]
+
+- name: local_planning_authorities.planning_glasshouse_465_to_1000_sqm, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_glasshouse_465_to_1000_sqm: [0]
+
+- name: local_planning_authorities.planning_glasshouse_1000_sqm_plus, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [2]
+  output:
+    # 2 x 4,267 = 8,534. SI 2012/2920 Schedule 1 Part 2 category 4, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [8534]
+
+- name: local_planning_authorities.planning_glasshouse_1000_sqm_plus, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [0]
+
+- name: local_planning_authorities.planning_glasshouse_1000_sqm_plus, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_glasshouse_1000_sqm_plus: [0]
+
+- name: local_planning_authorities.planning_plant_under_1_ha, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_under_1_ha: [5]
+  output:
+    # 5 x 660 = 3,300. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_plant_under_1_ha: [3300]
+
+- name: local_planning_authorities.planning_plant_under_1_ha, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_under_1_ha: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_under_1_ha: [0]
+
+- name: local_planning_authorities.planning_plant_under_1_ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_plant_under_1_ha: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_under_1_ha: [0]
+
+- name: local_planning_authorities.planning_plant_1_to_5_ha, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_1_to_5_ha: [20]
+  output:
+    # 20 x 712 = 14,240. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_plant_1_to_5_ha: [14240]
+
+- name: local_planning_authorities.planning_plant_1_to_5_ha, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_1_to_5_ha: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_1_to_5_ha: [0]
+
+- name: local_planning_authorities.planning_plant_1_to_5_ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_plant_1_to_5_ha: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_1_to_5_ha: [0]
+
+- name: local_planning_authorities.planning_plant_over_5_ha_base, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_base: [1]
+  output:
+    # 1 x 35,600 = 35,600. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_plant_over_5_ha_base: [35600]
+
+- name: local_planning_authorities.planning_plant_over_5_ha_base, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_over_5_ha_base: [0]
+
+- name: local_planning_authorities.planning_plant_over_5_ha_base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_over_5_ha_base: [0]
+
+- name: local_planning_authorities.planning_plant_over_5_ha_each, 50 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_each: [50]
+  output:
+    # 50 x 212 = 10,600. SI 2012/2920 Schedule 1 Part 2 category 5, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_plant_over_5_ha_each: [10600]
+
+- name: local_planning_authorities.planning_plant_over_5_ha_each, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_each: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_over_5_ha_each: [0]
+
+- name: local_planning_authorities.planning_plant_over_5_ha_each, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_plant_over_5_ha_each: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_plant_over_5_ha_each: [0]
+
+- name: local_planning_authorities.planning_access_or_car_park, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_access_or_car_park: [2]
+  output:
+    # 2 x 357 = 714. SI 2012/2920 Schedule 1 Part 2 category 8, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_access_or_car_park: [714]
+
+- name: local_planning_authorities.planning_access_or_car_park, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_access_or_car_park: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_access_or_car_park: [0]
+
+- name: local_planning_authorities.planning_access_or_car_park, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_access_or_car_park: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_access_or_car_park: [0]
+
+- name: local_planning_authorities.planning_exploratory_drilling_up_to_7_5_ha, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [20]
+  output:
+    # 20 x 994 = 19,880. SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [19880]
+
+- name: local_planning_authorities.planning_exploratory_drilling_up_to_7_5_ha, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [0]
+
+- name: local_planning_authorities.planning_exploratory_drilling_up_to_7_5_ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_exploratory_drilling_up_to_7_5_ha: [0]
+
+- name: local_planning_authorities.planning_exploratory_drilling_over_7_5_ha, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [20]
+  output:
+    # 20 x 282 = 5,640. SI 2012/2920 Schedule 1 Part 2 category 9, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [5640]
+
+- name: local_planning_authorities.planning_exploratory_drilling_over_7_5_ha, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [0]
+
+- name: local_planning_authorities.planning_exploratory_drilling_over_7_5_ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_exploratory_drilling_over_7_5_ha: [0]
+
+- name: local_planning_authorities.planning_minerals_waste_up_to_15_ha, 50 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [50]
+  output:
+    # 50 x 458 = 22,900. SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [22900]
+
+- name: local_planning_authorities.planning_minerals_waste_up_to_15_ha, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [0]
+
+- name: local_planning_authorities.planning_minerals_waste_up_to_15_ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_minerals_waste_up_to_15_ha: [0]
+
+- name: local_planning_authorities.planning_minerals_waste_over_15_ha, 50 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_minerals_waste_over_15_ha: [50]
+  output:
+    # 50 x 270 = 13,500. SI 2012/2920 Schedule 1 Part 2 category 10, 11(1) and 13, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_minerals_waste_over_15_ha: [13500]
+
+- name: local_planning_authorities.planning_minerals_waste_over_15_ha, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_minerals_waste_over_15_ha: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_minerals_waste_over_15_ha: [0]
+
+- name: local_planning_authorities.planning_minerals_waste_over_15_ha, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_minerals_waste_over_15_ha: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_minerals_waste_over_15_ha: [0]
+
+- name: local_planning_authorities.planning_other_operations, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_other_operations: [5]
+  output:
+    # 5 x 425 = 2,125. SI 2012/2920 Schedule 1 Part 2 category 11(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_other_operations: [2125]
+
+- name: local_planning_authorities.planning_other_operations, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_other_operations: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_other_operations: [0]
+
+- name: local_planning_authorities.planning_other_operations, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_other_operations: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_other_operations: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_under_10, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_under_10: [5]
+  output:
+    # 5 x 700 = 3,500. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_under_10: [3500]
+
+- name: local_planning_authorities.planning_change_to_dwellings_under_10, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_under_10: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_under_10: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_under_10, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_under_10: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_under_10: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_10_to_49, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_10_to_49: [20]
+  output:
+    # 20 x 799 = 15,980. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_10_to_49: [15980]
+
+- name: local_planning_authorities.planning_change_to_dwellings_10_to_49, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_10_to_49: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_10_to_49: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_10_to_49, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_10_to_49: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_10_to_49: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_over_49_base, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_base: [1]
+  output:
+    # 1 x 39,151 = 39,151. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_base: [39151]
+
+- name: local_planning_authorities.planning_change_to_dwellings_over_49_base, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_base: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_over_49_base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_base: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_over_49_each, 50 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_each: [50]
+  output:
+    # 50 x 237 = 11,850. SI 2012/2920 Schedule 1 Part 2 category 12, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_each: [11850]
+
+- name: local_planning_authorities.planning_change_to_dwellings_over_49_each, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_each: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_each: [0]
+
+- name: local_planning_authorities.planning_change_to_dwellings_over_49_each, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_change_to_dwellings_over_49_each: [50]
+  output:
+    firm_fee__local_planning_authorities__planning_change_to_dwellings_over_49_each: [0]
+
+- name: local_planning_authorities.planning_material_change_of_use, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_material_change_of_use: [2]
+  output:
+    # 2 x 732 = 1,464. SI 2012/2920 Schedule 1 Part 2 category 14, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_material_change_of_use: [1464]
+
+- name: local_planning_authorities.planning_material_change_of_use, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_material_change_of_use: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_material_change_of_use: [0]
+
+- name: local_planning_authorities.planning_material_change_of_use, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_material_change_of_use: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_material_change_of_use: [0]
+
+- name: local_planning_authorities.planning_reserved_matters_full_fee_paid, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_reserved_matters_full_fee_paid: [2]
+  output:
+    # 2 x 749 = 1,498. SI 2012/2920 Schedule 1 Part 1 paragraph 4(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_reserved_matters_full_fee_paid: [1498]
+
+- name: local_planning_authorities.planning_reserved_matters_full_fee_paid, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_reserved_matters_full_fee_paid: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_reserved_matters_full_fee_paid: [0]
+
+- name: local_planning_authorities.planning_reserved_matters_full_fee_paid, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_reserved_matters_full_fee_paid: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_reserved_matters_full_fee_paid: [0]
+
+- name: local_planning_authorities.planning_permission_in_principle, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_permission_in_principle: [2]
+  output:
+    # 2 x 825 = 1,650. SI 2012/2920 Schedule 1 Part 1 paragraph 4A, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_permission_in_principle: [1650]
+
+- name: local_planning_authorities.planning_permission_in_principle, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_permission_in_principle: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_permission_in_principle: [0]
+
+- name: local_planning_authorities.planning_permission_in_principle, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_permission_in_principle: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_permission_in_principle: [0]
+
+- name: local_planning_authorities.planning_section_73_major, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_section_73_major: [2]
+  output:
+    # 2 x 3,150 = 6,300. SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_section_73_major: [6300]
+
+- name: local_planning_authorities.planning_section_73_major, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_section_73_major: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_section_73_major: [0]
+
+- name: local_planning_authorities.planning_section_73_major, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_section_73_major: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_section_73_major: [0]
+
+- name: local_planning_authorities.planning_section_73_other, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_section_73_other: [2]
+  output:
+    # 2 x 608 = 1,216. SI 2012/2920 Schedule 1 Part 1 paragraph 5(1)(c), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_section_73_other: [1216]
+
+- name: local_planning_authorities.planning_section_73_other, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_section_73_other: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_section_73_other: [0]
+
+- name: local_planning_authorities.planning_section_73_other, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_section_73_other: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_section_73_other: [0]
+
+- name: local_planning_authorities.planning_time_limit_major, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_time_limit_major: [2]
+  output:
+    # 2 x 1,146 = 2,292. SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_time_limit_major: [2292]
+
+- name: local_planning_authorities.planning_time_limit_major, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_time_limit_major: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_time_limit_major: [0]
+
+- name: local_planning_authorities.planning_time_limit_major, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_time_limit_major: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_time_limit_major: [0]
+
+- name: local_planning_authorities.planning_time_limit_other, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_time_limit_other: [2]
+  output:
+    # 2 x 360 = 720. SI 2012/2920 Schedule 1 Part 1 paragraph 7(1)(c), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_time_limit_other: [720]
+
+- name: local_planning_authorities.planning_time_limit_other, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_time_limit_other: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_time_limit_other: [0]
+
+- name: local_planning_authorities.planning_time_limit_other, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_time_limit_other: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_time_limit_other: [0]
+
+- name: local_planning_authorities.planning_condition_compliance, 4 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_condition_compliance: [4]
+  output:
+    # 4 x 435 = 1,740. SI 2012/2920 regulation 16(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_condition_compliance: [1740]
+
+- name: local_planning_authorities.planning_condition_compliance, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_condition_compliance: [4]
+  output:
+    firm_fee__local_planning_authorities__planning_condition_compliance: [0]
+
+- name: local_planning_authorities.planning_condition_compliance, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_condition_compliance: [4]
+  output:
+    firm_fee__local_planning_authorities__planning_condition_compliance: [0]
+
+- name: local_planning_authorities.planning_non_material_change, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_non_material_change: [3]
+  output:
+    # 3 x 360 = 1,080. SI 2012/2920 regulation 17(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_non_material_change: [1080]
+
+- name: local_planning_authorities.planning_non_material_change, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_non_material_change: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_material_change: [0]
+
+- name: local_planning_authorities.planning_non_material_change, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_non_material_change: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_non_material_change: [0]
+
+- name: local_planning_authorities.planning_alternative_development_certificate, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_alternative_development_certificate: [2]
+  output:
+    # 2 x 964 = 1,928. SI 2012/2920 regulation 18(2), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_alternative_development_certificate: [1928]
+
+- name: local_planning_authorities.planning_alternative_development_certificate, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_alternative_development_certificate: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_alternative_development_certificate: [0]
+
+- name: local_planning_authorities.planning_alternative_development_certificate, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_alternative_development_certificate: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_alternative_development_certificate: [0]
+
+- name: local_planning_authorities.planning_condition_breach_certificate, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_condition_breach_certificate: [2]
+  output:
+    # 2 x 360 = 720. SI 2012/2920 regulation 11(3)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_condition_breach_certificate: [720]
+
+- name: local_planning_authorities.planning_condition_breach_certificate, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_condition_breach_certificate: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_condition_breach_certificate: [0]
+
+- name: local_planning_authorities.planning_condition_breach_certificate, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_condition_breach_certificate: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_condition_breach_certificate: [0]
+
+- name: local_planning_authorities.planning_advert_business, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_advert_business: [3]
+  output:
+    # 3 x 192 = 576. SI 2012/2920 Schedule 2 items 1 and 2, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_advert_business: [576]
+
+- name: local_planning_authorities.planning_advert_business, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_advert_business: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_advert_business: [0]
+
+- name: local_planning_authorities.planning_advert_business, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_advert_business: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_advert_business: [0]
+
+- name: local_planning_authorities.planning_advert_other, 3 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_advert_other: [3]
+  output:
+    # 3 x 675 = 2,025. SI 2012/2920 Schedule 2 item 3, as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_advert_other: [2025]
+
+- name: local_planning_authorities.planning_advert_other, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_advert_other: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_advert_other: [0]
+
+- name: local_planning_authorities.planning_advert_other, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_advert_other: [3]
+  output:
+    firm_fee__local_planning_authorities__planning_advert_other: [0]
+
+- name: local_planning_authorities.planning_prior_approval_building_operations, 2 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_building_operations: [2]
+  output:
+    # 2 x 667 = 1,334. SI 2012/2920 regulation 14(1)(zb), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_building_operations: [1334]
+
+- name: local_planning_authorities.planning_prior_approval_building_operations, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_building_operations: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_building_operations: [0]
+
+- name: local_planning_authorities.planning_prior_approval_building_operations, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_building_operations: [2]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_building_operations: [0]
+
+- name: local_planning_authorities.planning_prior_approval_class_ma, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_class_ma: [20]
+  output:
+    # 20 x 323 = 6,460. SI 2012/2920 regulation 14(1)(zc), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_class_ma: [6460]
+
+- name: local_planning_authorities.planning_prior_approval_class_ma, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_class_ma: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_class_ma: [0]
+
+- name: local_planning_authorities.planning_prior_approval_class_ma, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_class_ma: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_class_ma: [0]
+
+- name: local_planning_authorities.planning_prior_approval_communications, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_communications: [5]
+  output:
+    # 5 x 760 = 3,800. SI 2012/2920 regulation 14(1)(b), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_communications: [3800]
+
+- name: local_planning_authorities.planning_prior_approval_communications, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_communications: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_communications: [0]
+
+- name: local_planning_authorities.planning_prior_approval_communications, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_communications: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_communications: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_under_10, 5 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_under_10: [5]
+  output:
+    # 5 x 597 = 2,985. SI 2012/2920 regulation 14(1)(c)(i), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_under_10: [2985]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_under_10, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_under_10: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_under_10: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_under_10, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_under_10: [5]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_under_10: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_10_to_49, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [20]
+  output:
+    # 20 x 638 = 12,760. SI 2012/2920 regulation 14(1)(c)(ii), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [12760]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_10_to_49, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_10_to_49, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_10_to_49: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_over_49_base, 1 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [1]
+  output:
+    # 1 x 31,262 = 31,262. SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [31262]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_over_49_base, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_over_49_base, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [1]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_base: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_over_49_each, 20 units in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [20]
+  output:
+    # 20 x 185 = 3,700. SI 2012/2920 regulation 14(1)(c)(iii), as amended by SI 2026/1192.
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [3700]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_over_49_each, nothing in 2026, before it starts on 2026-12-08.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [LONDON]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [0]
+
+- name: local_planning_authorities.planning_prior_approval_new_homes_over_49_each, nothing for a firm in Scotland.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    firm_region: [SCOTLAND]
+    firm_fee_units__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [20]
+  output:
+    firm_fee__local_planning_authorities__planning_prior_approval_new_homes_over_49_each: [0]
