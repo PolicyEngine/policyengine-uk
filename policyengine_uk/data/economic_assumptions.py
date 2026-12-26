@@ -257,11 +257,9 @@ BEREAVEMENT_SPLIT_INPUTS = frozenset(
 # belongs to the year its first assessment period starts (#1912).
 # The Child Maintenance Service assesses the facts behind a maintenance rate for
 # one year, so a later year needs all of its own (#669). A pregnancy
-# and a Lifetime ISA withdrawal happen once, so their inputs pay or charge only
-# in the year they are given for. An input here that has no formula reads as its
-# default in any other year (Simulation._run_formula).
-# Start-up, adoption, fostering an infant and leave have different legal
-# end dates. Repeat a temporary fact in every year it still applies.
+# and a Lifetime ISA withdrawal happen once. Projection drops these inputs.
+# Simulation._is_one_year_input keeps the earlier UC pregnancy behaviour
+# for 2020-21 and 2021-22.
 ONE_YEAR_FACTS = frozenset(
     {
         "best_start_expected_babies",

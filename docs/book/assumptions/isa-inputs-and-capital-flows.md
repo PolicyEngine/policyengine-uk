@@ -233,9 +233,9 @@ define these conditions.
 
 `lifetime_isa_withdrawals` is the gross withdrawal, including any charge,
 excluding qualifying transfers between Lifetime ISAs and withdrawals on
-death. Enter each person's annual total for the year of withdrawal. Use a common
-annual period across households. With different monthly entries, the latest
-month can replace another person's amount with zero (#3350).
+death. Enter one total per person per year. Each person’s entry applies
+only to its own year. If several months are supplied for one person, January
+takes priority, otherwise the last month wins. Months are not summed.
 All such withdrawals are exempt at the charge-free age of 60 or when
 `lifetime_isa_terminally_ill` is true. That flag means the investor has a
 registered medical practitioner's written evidence of life expectancy below one year;

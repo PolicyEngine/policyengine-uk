@@ -3,7 +3,7 @@
 Core copies an input entered for one year into each later year that has none.
 That suits a home or a disability, not a pregnancy or a withdrawal.
 input_carry_over.yaml holds the judgement for every plain input, and the ones it
-lists under `stops` apply only to the year they are entered for.
+lists under `stops` normally apply only to the year they are entered for.
 
 Amounts worked by hand:
 
@@ -26,9 +26,14 @@ from policyengine_core.periods import MONTH, YEAR
 
 from policyengine_uk import Simulation
 from policyengine_uk.data import UKSingleYearDataset
-from policyengine_uk.data.economic_assumptions import YEAR_SPECIFIC_INPUTS
+from policyengine_uk.data.economic_assumptions import (
+    ONE_YEAR_FACTS,
+    YEAR_SPECIFIC_INPUTS,
+)
 from policyengine_uk.entities import Person
 from policyengine_uk.system import system
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
 JUDGED = yaml.safe_load(
     (Path(__file__).parent / "input_carry_over.yaml").read_text(encoding="utf-8")
@@ -62,6 +67,7 @@ def test_every_input_is_judged_once():
 
 def test_the_inputs_listed_as_stopping_are_the_ones_that_stop():
     assert set(STOPS) == YEAR_SPECIFIC_INPUTS & plain_inputs()
+    assert set(STOPS) == ONE_YEAR_FACTS
 
 
 def situation(person=None, benunit=None, region="SCOTLAND", partner=None):
@@ -111,6 +117,34 @@ def test_a_stopped_input_applies_to_its_own_year(name, years):
     expected = {year: [default, default] for year in YEARS}
     expected[2026] = [float(entry(name)), default]
     assert values(simulation, name, years) == expected
+
+
+@pytest.mark.parametrize("order", ["a", "b", "ab", "ba", "azb", "bza"])
+@pytest.mark.parametrize("first", ["2027-01", "2027-05"])
+def test_separate_withdrawals(order, first):
+    amounts = {
+        "a": {2026: 20_000, first: 20_000},
+        "b": {"2027-06": 8_000},
+        "z": {"2027-05": 20_000, "2027-06": 0},
+    }
+    sim = Simulation(
+        situation={
+            "people": {k: {"age": {2026: 25}, WITHDRAWN: amounts[k]} for k in order},
+            "benunits": {k: {"members": [k]} for k in order},
+            "households": {
+                k: {"members": [k], "region": {2026: "SCOTLAND"}} for k in order
+            },
+        }
+    )
+    expected = {"a": 5_000, "b": 2_000, "z": 0}
+    assert list(sim.calculate(CHARGE, 2027)) == [expected[k] for k in order]
+
+
+def test_separate_family_observations():
+    # The default of one baby is not evidence of an entry.
+    case = situation(benunit={BABIES: {"2027-05": 3}})
+    case["benunits"]["two"][BABIES] = {"2027-06": 2}
+    assert list(Simulation(situation=case).calculate(BABIES, 2027)) == [3, 2]
 
 
 def test_a_withdrawal_is_charged_once():
@@ -200,7 +234,7 @@ def test_a_withdrawal_is_charged_once_in_each_nation_and_from_the_first_year():
     nations = ("LONDON", "SCOTLAND", "WALES", "NORTHERN_IRELAND")
     for entered, charged in (
         (2015, 0),
-        (2017, 5_000),
+        (2017, 5_000),  # Compatibility only. The launch-year charge is wrong.
         (2020, 4_000),
         (2023, 5_000),
     ):
@@ -258,6 +292,52 @@ def test_weeks_of_best_start_foods_are_paid_once():
         2028: [0, 0],
         2029: [0, 0],
     }
+
+
+def test_welsh_trader_keeps_earlier_pregnancy_entry_in_2020_and_2021():
+    case = situation(
+        {
+            "age": {2018: 40},
+            "self_employment_income": {2018: 7_000},
+            "hours_worked": {2018: 1_900},
+            "employment_status": {2018: "FT_SELF_EMPLOYED"},
+            CONFINED: {2018: True},
+        },
+        region="WALES",
+    )
+    case["households"]["home one"]["rent"] = {2018: 6_000}
+    sim = Simulation(situation=case)
+    assert values(sim, CONFINED, range(2018, 2023)) == {
+        2018: [1, 0],
+        2019: [0, 0],
+        2020: [1, 0],
+        2021: [1, 0],
+        2022: [0, 0],
+    }
+    # Standard allowance plus housing costs, less 63% of net earnings.
+    # Class 2 contributions are £3.05 a week.
+    assert sim.calculate("universal_credit", 2020)[0] == pytest.approx(
+        409.89 * 12 + 6_000 - 0.63 * (7_000 - 52 * 3.05), abs=0.01
+    )
+
+
+def test_scottish_passport_after_pregnancy():
+    case = situation(
+        {
+            "self_employment_income": {2026: 4000},
+            "hours_worked": {2026: 1900},
+            "employment_status": {2026: "FT_SELF_EMPLOYED"},
+            CONFINED: {2026: True},
+        },
+        partner={"employment_income": {2026: 10000}, "hours_worked": {2026: 1000}},
+    )
+    case["people"]["child"] = {"age": {2026: 8}, "would_claim_scp": {2026: True}}
+    case["benunits"]["one"]["members"].append("child")
+    case["households"]["home one"]["council_tax"] = {2026: 1000}
+    sim = Simulation(situation=case)
+    assert sim.calculate("universal_credit", 2027)[0] == 0
+    assert sum(sim.calculate("scottish_child_payment", 2027)) == 0
+    assert sim.calculate("council_tax_benefit", 2027)[0] == 1000
 
 
 def test_the_minimum_income_floor_returns_after_a_pregnancy():
@@ -361,8 +441,16 @@ def test_a_reform_formula_that_starts_later_leaves_earlier_years_alone():
     assert [charges[year][0] for year in YEARS] == [5_000, 0, 2_000, 2_000]
 
 
-@pytest.mark.parametrize("ids", ["2028", "2028-05"], ids=["by-year", "by-month"])
-def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
+@pytest.mark.parametrize(
+    "ids, observation",
+    [
+        ("2028", "2028-05"),
+        ("2028-05", "2028-05"),
+        ("2028-05", "2028"),
+        ("2028-06", "2028"),
+    ],
+)
+def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids, observation):
     # 2028 lists its people and families in the opposite order to 2026.
     class FamilyData(Dataset):
         def __init__(self):
@@ -370,7 +458,11 @@ def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
 
         def load_dataset(self):
             return {
-                "person_id": {"2026": [1, 2], ids: [2, 1]},
+                "person_id": {
+                    "2026": [1, 2],
+                    ids: [2, 1],
+                    **({"2028-05": [1, 2]} if ids == "2028-06" else {}),
+                },
                 "person_benunit_id": {"2026": [10, 20], ids: [20, 10]},
                 "person_household_id": {"2026": [1, 2], ids: [2, 1]},
                 "benunit_id": {"2026": [10, 20], ids: [20, 10]},
@@ -381,10 +473,14 @@ def test_a_month_in_a_core_dataset_reaches_the_right_rows(ids):
                 "rent": {"2026": [0, 0]},
                 "tenure_type": {"2026": ["OWNED_OUTRIGHT"] * 2},
                 "age": {"2026": [25, 25]},
-                WITHDRAWN: {"2028-05": [0, 8_000]},
-                BABIES: {"2028-05": [1, 3]},
+                WITHDRAWN: {observation: [0, 8_000]},
+                BABIES: {observation: [1, 3]},
             }
 
+    if ids == "2028-06":
+        with pytest.raises(ValueError, match="Ambiguous identifier order"):
+            Simulation(dataset=FamilyData())
+        return
     simulation = Simulation(dataset=FamilyData())
     assert values(simulation, CHARGE) == {
         2026: [0, 0],
