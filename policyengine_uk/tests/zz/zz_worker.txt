@@ -1,0 +1,98 @@
+"""Throwaway: made-up homes, one year, saved for the comparison. argv: year out"""
+import sys, warnings
+from datetime import date
+import numpy as np
+warnings.filterwarnings("ignore")
+import policyengine_uk
+from policyengine_uk import Simulation
+year, out = int(sys.argv[1]), sys.argv[2]
+rng = np.random.default_rng(3701 + year)
+REG = ["LONDON","NORTH_EAST","SOUTH_WEST","EAST_MIDLANDS","SCOTLAND","WALES","NORTHERN_IRELAND"]
+Y = lambda d: {k: {year: v} for k, v in d.items()}
+people, units, homes, kids = {}, {}, {}, []
+def kid(young=True):
+    if young: born = date(year - int(rng.integers(0, 6)), int(rng.integers(1, 13)), int(rng.integers(1, 29)))
+    else: born = date(year - int(rng.integers(5, 18)), int(rng.integers(1, 13)), int(rng.integers(1, 29)))
+    if born > date(year, 10, 6): born = born.replace(year=year - 1)
+    age = year - born.year - ((10, 6) < (born.month, born.day))
+    d = dict(age=age, max_free_entitlement_hours_used=float(rng.choice([30, 30, 30, 20, 10, 0])))
+    if rng.random() < .85: d["date_of_birth"] = int(born.strftime("%Y%m%d"))
+    if rng.random() < .1: d["early_years_school_start_deferred"] = True
+    if rng.random() < .05: d["is_disabled_for_benefits"] = True
+    return d
+def adult(kind):
+    d = dict(age=int(rng.integers(19, 60)))
+    pay = float(rng.choice([0, 4_000, 9_000, 12_000, 15_000, 25_000, 40_000, 60_000, 99_000, 101_000, 130_000]))
+    if kind == "pensioner": d.update(age=int(rng.integers(67, 90)), state_pension=float(rng.integers(3_000, 11_000)), private_pension_income=float(rng.choice([0, 5_000, 20_000]))); pay = 0
+    if kind == "self": d["self_employment_income"] = pay
+    elif kind == "loss": d.update(self_employment_income=0.0, trading_loss=float(rng.integers(1_000, 20_000)), employment_income=pay)
+    else: d["employment_income"] = pay
+    if rng.random() < .3: d["savings_interest_income"] = float(rng.integers(0, 9_000))
+    if rng.random() < .15: d["dividend_income"] = float(rng.integers(0, 9_000))
+    if rng.random() < .1: d["property_income"] = float(rng.integers(0, 9_000))
+    return d
+H = 70
+for h in range(H):
+    mem = []
+    region = REG[int(rng.choice(7, p=[.25, .15, .15, .15, .1, .1, .1]))]
+    for b in range(1 + (rng.random() < .3)):
+        kind = str(rng.choice(["work", "work", "work", "self", "loss", "pensioner"]))
+        unit = [dict(adult(kind))]
+        if rng.random() < .5: unit.append(adult(kind if kind == "pensioner" else "work"))
+        n = 0 if kind == "pensioner" and rng.random() < .8 else int(rng.integers(0 if b else 1, 4))
+        if n:
+            for a in unit: a["is_parent"] = True
+        unit += [kid(rng.random() < .8) for _ in range(n)]
+        names = []
+        for i, d in enumerate(unit):
+            nm = f"p{h}_{b}_{i}"; people[nm] = Y(d); names.append(nm)
+            kids.append(i >= len(unit) - n)
+        units[f"b{h}_{b}"] = dict(members=names, **Y(dict(would_claim_universal_childcare=bool(rng.random() < .8), would_claim_targeted_childcare=bool(rng.random() < .8), would_claim_extended_childcare=bool(rng.random() < .9), maximum_extended_childcare_hours_usage=float(rng.choice([30, 30, 30, 22, 12])), would_claim_uc=bool(rng.random() < .8))))
+        mem += names
+        if b == 0 and rng.random() < .15:  # a grown child at home, a family of its own
+            nm = f"p{h}_g"; people[nm] = Y(dict(age=int(rng.integers(20, 30)), employment_income=float(rng.choice([0, 18_000])))); kids.append(False)
+            units[f"b{h}_g"] = dict(members=[nm]); mem.append(nm)
+    homes[f"h{h}"] = dict(members=mem, **Y(dict(region=region, rent=float(rng.choice([0, 6_000, 12_000])))))
+n = len(people)
+T, U, W = "targeted_childcare_entitlement", "universal_childcare_entitlement", "extended_childcare_entitlement_total_per_child"
+E = "extended_childcare_entitlement_per_child"
+kids = np.array(kids)
+amt = lambda top, p: np.round(rng.uniform(0, top, n) * (rng.random(n) < p) * kids, 2)
+SC = {"none": {}, "T zero": {T: np.zeros(n)}, "U zero": {U: np.zeros(n)}, "T amount": {T: amt(5_000, .5)}, "U amount": {U: amt(5_000, .5)},
+      "T and U": {T: amt(5_000, .5), U: amt(5_000, .5)},
+      "share": {"extended_childcare_entitlement_term_share": np.round(rng.random(n), 3)}, "school share": {"early_years_term_share_before_school": np.round(rng.random(n), 3)},
+      "total": {W: amt(9_000, .7)}, "total and T": {W: amt(9_000, .7), T: amt(3_000, .5)}}
+base = Simulation(situation=dict(people=people, benunits=units, households=homes))
+res = {}
+SOME = [T, U, W, E, "extended_childcare_entitlement", "extended_childcare_entitlement_eligible", "extended_childcare_entitlement_qualifying_child", "universal_childcare_entitlement_eligible", "targeted_childcare_entitlement_eligible", "is_child_receiving_universal_childcare", "is_child_receiving_targeted_childcare", "is_child_receiving_extended_childcare", "gov_spending", "gov_tax", "gov_balance", "household_net_income", "household_benefits", "household_tax", "universal_credit", "tax_free_childcare", "wales_childcare_offer", "hbai_household_net_income"]
+names = list(people)
+for sc, inputs in SC.items():
+    import copy
+    ppl = copy.deepcopy(people)
+    for v, a in inputs.items():
+        for i, nm in enumerate(names): ppl[nm][v] = {year: float(a[i])}
+    sim = Simulation(situation=dict(people=ppl, benunits=units, households=homes))
+    want = SOME
+    if sc == "none":
+        want = SOME + sorted(v for v, x in sim.tax_benefit_system.variables.items() if v not in SOME and str(x.definition_period).lower().endswith(("year", "month")))
+    bad = 0
+    for v in want:
+        try: a = np.asarray(sim.calculate(v, year))
+        except Exception: bad += 1; continue
+        res[f"{sc}|{v}"] = a.astype("S40") if a.dtype.kind in "OUS" else a
+    if sc == "none": res["failed"] = np.array(bad); res["asked"] = np.array(len(want))
+p = sim.tax_benefit_system.parameters(f"{year}-04-30").gov.dfe
+res["rates"] = np.array([float(p.childcare_funding_rate.calc(np.array([a]))[0]) for a in (1, 2, 3)])
+from policyengine_uk.utils.dates import birth_day
+from policyengine_core.periods import period
+P = base.get_variable_population("age"); PD = period(str(year))
+res["born"] = birth_day(P, PD); res["kids"] = kids
+res["age"] = base.calculate("age", year); res["country"] = np.asarray(P.household("country", PD).decode_to_str()).astype("S20")
+res["deferred"] = base.calculate("early_years_school_start_deferred", year)
+res["hours"] = np.minimum(base.calculate("max_free_entitlement_hours_used", year), P.benunit("maximum_extended_childcare_hours_usage", PD))
+res["used"] = base.calculate("max_free_entitlement_hours_used", year)
+for v in ("would_claim_universal_childcare", "would_claim_targeted_childcare"): res[v] = P.benunit(v, PD)
+res["homes"] = np.array(H)
+for sc, inputs in SC.items():
+    for v, a in inputs.items(): res[f"in|{sc}|{v}"] = a
+np.savez(out, **res); print(policyengine_uk.__file__)
