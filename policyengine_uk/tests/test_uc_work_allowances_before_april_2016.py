@@ -19,6 +19,7 @@ from policyengine_uk import Simulation
 
 ALLOWANCE = "uc_work_allowance"
 REGIONS = ["LONDON", "WALES", "SCOTLAND"]
+NORTHERN_IRELAND = ["NORTHERN_IRELAND"]
 
 
 def allowance(year, adults, children, limited, housing):
@@ -38,7 +39,7 @@ def allowance(year, adults, children, limited, housing):
     return lower if housing else higher
 
 
-def simulate(families, year, reform=None):
+def simulate(families, year, reform=None, regions=REGIONS):
     """Each family is (adults, children, which adult is limited, rent, pay)."""
     people, benunits, households = {}, {}, {}
     for i, (adults, children, limited, rent, pay) in enumerate(families):
@@ -60,7 +61,7 @@ def simulate(families, year, reform=None):
         benunits[f"ob{i}"] = {"members": other, "would_claim_uc": {year: False}}
         households[f"h{i}"] = {
             "members": [*members, *other],
-            "region": {year: REGIONS[i % 3]},
+            "region": {year: regions[i % len(regions)]},
             "tenure_type": {year: "RENT_FROM_COUNCIL"},
             "rent": {year: rent},
         }
@@ -157,3 +158,29 @@ def test_ending_one_groups_allowance_leaves_the_others():
     award = simulation.calculate("universal_credit", 2015)[::2]
     # Without an allowance the single person loses 65% of 5,000 = 3,250.
     np.testing.assert_allclose(award, [563.84, 5_553.32], atol=0.01)
+
+
+def test_northern_ireland_has_the_amounts_from_april_2016():
+    """Universal Credit began there on 27 September 2017. The model
+    pays it there earlier and doesn't put the older benefits in its place, so the
+    earlier table must not raise those awards."""
+    families = [
+        (1, 0, None, 0, 5_000),
+        (1, 1, None, 0, 12_000),
+        (2, 1, None, 6_000, 0),
+        (2, 0, 1, 0, 0),
+        (2, 0, None, 0, 0),
+    ]
+    simulation = simulate(families, 2015, regions=NORTHERN_IRELAND)
+    paid = simulation.calculate(ALLOWANCE, 2015)[::2]
+    np.testing.assert_allclose(paid, [0, 397 * 12, 192 * 12, 397 * 12, 0], atol=0.01)
+    award = simulation.calculate("universal_credit", 2015)[:4:2]
+    # The two awards of #3493 before Great Britain's table came in.
+    np.testing.assert_allclose(award, [563.84, 2_924.72], atol=0.01)
+
+
+def test_a_home_in_northern_ireland_beside_one_in_great_britain():
+    families = [(1, 0, None, 0, 5_000)] * 2
+    simulation = simulate(families, 2015, regions=["NORTHERN_IRELAND", "LONDON"])
+    award = simulation.calculate("universal_credit", 2015)[::2]
+    np.testing.assert_allclose(award, [563.84, 1_429.64], atol=0.01)
