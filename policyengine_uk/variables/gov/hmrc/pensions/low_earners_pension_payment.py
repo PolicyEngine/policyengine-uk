@@ -210,8 +210,17 @@ def payment_to(
                 "personal_pension_contributions": where(
                     contributor, 0, person("personal_pension_contributions", period)
                 ),
-                "pension_contributions_for_annual_allowance": person(
-                    "pension_contributions_for_annual_allowance", period
+                # The actual excess already reflects tapering, carry-forward
+                # and flexible access. Only its tax rate can change here.
+                "pension_annual_allowance_chargeable_amount": person(
+                    "pension_annual_allowance_chargeable_amount", period
+                ),
+                # Step 1 total income for winter fuel is net of s. 193(2)
+                # relief, even if that relief was supplied directly.
+                "net_pay_pension_relief": where(
+                    contributor & (net_pay == 0),
+                    0,
+                    person("net_pay_pension_relief", period),
                 ),
                 "gift_aid_grossed_up": gift + raised,
                 **changes,

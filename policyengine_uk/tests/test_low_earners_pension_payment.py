@@ -407,3 +407,24 @@ def test_only_community_investment_is_excluded_from_other_credits():
     np.testing.assert_allclose(
         simulate(2025, people).calculate(PAYMENT, 2025), [0, 14, 1000], atol=0.01
     )
+
+
+def test_supplied_net_pay_and_winter_fuel_threshold():
+    # Income after relief £10,000 gives £514 before recovery of £200.
+    people = [
+        worker(
+            w,
+            w - 10_000,
+            age=70,
+            net_pay_pension_relief=w - 10_000,
+            pension_contributions_relief=w - 10_000,
+            winter_fuel_payment=200,
+        )
+        for w in (35_000, 35_001)
+    ]
+    homes = [["person_0"], ["person_1"]]
+    np.testing.assert_allclose(
+        simulate(2025, people, households=homes).calculate(PAYMENT, 2025),
+        [514, 314],
+        atol=0.01,
+    )
