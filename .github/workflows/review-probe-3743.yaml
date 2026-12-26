@@ -1,0 +1,26 @@
+name: Review probe 3743
+on:
+  push:
+    branches: ['review-probe/3743-reader']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v8.1.0
+      - run: uv sync --frozen --extra dev --python 3.13 --quiet
+      - name: Branch
+        run: uv run --frozen python .github/probe/homes.py run branch.json
+      - name: New tests
+        run: uv run --frozen pytest -q -p no:cacheprovider policyengine_uk/tests/test_maintenance_loan_at_parents_home.py policyengine_uk/tests/test_maintenance_loan_parent_evidence.py | tail -15
+      - name: Main
+        run: |
+          git checkout 3099b82e2318560c8c168aa53ed5e04f21f2e03b -- policyengine_uk
+          uv run --frozen python .github/probe/homes.py run main.json
+      - name: Compare
+        run: uv run --frozen python .github/probe/homes.py compare main.json branch.json
