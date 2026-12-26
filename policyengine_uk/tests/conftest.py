@@ -325,6 +325,13 @@ def pytest_runtest_setup(item):
     """
     if not needs_data(item):
         return
+    # Free the simulations of the whole dataset that earlier tests have
+    # finished with. Each refers to itself, so it stays until a full
+    # collection, which may not come while this test builds its own. In run
+    # 51915225192 the last shard's runner shut down that way, with 15.3 GiB
+    # used. Done here because pytest holds a test's fixtures until its
+    # teardown hooks have run.
+    gc.collect()
     plan = TEST_DATA_PLAN
     if plan.action == "fail":
         pytest.fail(
@@ -564,7 +571,8 @@ def _remove_variable_hooks():
 # still referenced once they were deleted (tracemalloc). So after each test
 # file's fixtures are torn down, ask glibc to return free heap memory to the
 # system (malloc_trim(0)); memory still awaiting the cycle collector goes back
-# at a later file. Elsewhere this does nothing. With this, and
+# at a later file, or before the next test that needs the dataset. Elsewhere
+# this does nothing. With this, and
 # test_latest_data_smoke.py no longer keeping its dataset cached, the shards
 # peaked at 8.0 to 8.2 GiB instead of 10.0 to 10.4, in about the same time
 # (pytest wall 776 / 952 / 637 s against 788 / 902 / 581), and two shards
