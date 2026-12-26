@@ -77,6 +77,7 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 from policyengine_core import periods
+from policyengine_core.data import Dataset
 from policyengine_core.holders.helpers import _is_input as _stored_as_input_in
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import Period
@@ -498,6 +499,13 @@ def supplied_input(
     period, or cached after a calculation, is not an input, including one
     cached over the input."""
     _check_registered(variable_name)
+    # During Core conversion the single-year snapshot reads supplied inputs
+    # before choosing its columns. Keep multi-year leave outside that snapshot.
+    simulation = population.simulation
+    if isinstance(getattr(simulation, "dataset", None), Dataset):
+        from policyengine_uk.utils.statutory_parental_pay import retain_leave_inputs
+
+        retain_leave_inputs(simulation, period)
     return _supplied_value(population, variable_name, period)
 
 
@@ -941,6 +949,9 @@ def keep_population_records(simulation, adopted) -> None:
         if not legacy:
             holder._drop_computed()
         _match_storage(holder, simulation)
+    # Reinstall the observations once the new holders have their own records.
+    for name, when, values in simulation.__dict__.pop("_pending_leave_inputs", ()):
+        simulation.set_input(name, when, values)
 
 
 def copy_model_values(simulation, clone) -> None:

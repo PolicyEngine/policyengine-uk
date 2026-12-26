@@ -124,7 +124,10 @@ def record_split_omissions(person, situation, builder):
     people = situation.get("people", {})
     if len(people) < 2:
         return
-    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE):
+    from policyengine_uk.utils.statutory_parental_pay import WEEKS
+
+    week_inputs = [name for names in WEEKS.values() for name in names]
+    for name in (FLAT_SHARE, ADDON_WEEKLY_BASE, *week_inputs):
         if name not in builder.input_buffer:
             continue
         # Core reads every way of writing a period as the same one, so
