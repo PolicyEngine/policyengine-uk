@@ -1,4 +1,8 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import (
+    assessed_award_weeks,
+    at_least_half_the_year,
+)
 
 
 class uc_limited_capability_for_work(Variable):
@@ -16,8 +20,9 @@ class uc_limited_capability_for_work(Variable):
         "without the support component therefore removes limited capability for "
         "work-related activity but not for work. Universal Credit also takes "
         "an ESA determination of limited capability for work (reg 39(1)(a)), "
-        "so any ESA award of the person's own would imply it; the model does "
-        "not infer that."
+        "so an award worked out from entered facts gives it, with at least 26 "
+        "weeks in the year after the assessment phase, in either group. A "
+        "reported award would imply it too; the model does not infer that."
     )
     definition_period = YEAR
     reference = (
@@ -29,6 +34,9 @@ class uc_limited_capability_for_work(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("uc_limited_capability_for_WRA", period) | person(
-            "is_disabled_for_benefits", period
+        support, work_related, _ = assessed_award_weeks(person, period)
+        return (
+            person("uc_limited_capability_for_WRA", period)
+            | person("is_disabled_for_benefits", period)
+            | at_least_half_the_year(support + work_related)
         )

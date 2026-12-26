@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import child_rate_weeks, partial_esa_weeks
 
 
 class uc_individual_child_element(Variable):
@@ -38,21 +39,18 @@ class uc_individual_child_element(Variable):
         )
         child_limit_applying = where(exempt_from_limit, inf, p.limit.child_count)
         position = person("uc_child_limit_position", period)
-        within_limit = (position != -1) & (position <= child_limit_applying)
+        within_limit = child_rate_weeks(person, period, position, child_limit_applying)
         disregarded = person("uc_child_limit_disregarded", period)
-        is_eligible = (uc_child_index != -1) & (within_limit | disregarded)
-
+        weeks = (uc_child_index != -1) * where(
+            disregarded, WEEKS_IN_YEAR - partial_esa_weeks(person, period), within_limit
+        )
+        first = (
+            min_(weeks, child_rate_weeks(person, period, uc_child_index))
+            * born_before_limit
+        )
+        # Without assessment dates, use the fraction of the year qualifying.
         return (
-            select(
-                [
-                    (uc_child_index == 1) & born_before_limit & is_eligible,
-                    is_eligible,
-                ],
-                [
-                    p.first.higher_amount,
-                    p.amount,
-                ],
-                default=0,
-            )
+            (first * p.first.higher_amount + (weeks - first) * p.amount)
             * MONTHS_IN_YEAR
+            / WEEKS_IN_YEAR
         )

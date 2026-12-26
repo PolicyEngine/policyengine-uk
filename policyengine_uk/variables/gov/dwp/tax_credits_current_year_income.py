@@ -41,7 +41,7 @@ STEP_ONE_INCOME = [
 SOCIAL_SECURITY_INCOME = [
     "incapacity_benefit",
     "jsa_contrib",
-    "esa_contrib_reported",
+    "esa_contrib_reported_or_calculated",
     "carers_allowance",
     "carer_support_payment",
     # SSI 2023/302 reg 14A: a component of support under the same s.28 rules.

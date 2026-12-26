@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.assessed_esa_award import esa_receipt_weeks
 
 
 class is_qualifying_young_person_for_child_benefit(Variable):
@@ -6,6 +7,8 @@ class is_qualifying_young_person_for_child_benefit(Variable):
     entity = Person
     label = "Qualifying young person for Child Benefit"
     documentation = (
+        "A partial year of calculated contributory ESA leaves the person "
+        "eligible for the remaining weeks if otherwise qualified. "
         "A person aged 16 to 19 who meets any of the conditions in Child "
         "Benefit (General) Regulations 2006 regs 3 to 7 (reg. 2(2): a "
         "qualifying young person until the last of them ceases to be met) "
@@ -67,7 +70,8 @@ class is_qualifying_young_person_for_child_benefit(Variable):
             person("receives_benefits_in_own_right", period)
             | (person("universal_credit_reported", period) > 0)
             | (person("esa_income_reported", period) > 0)
-            | (person("esa_contrib_reported", period) > 0)
+            # Partial awards leave qualifying weeks for the child amount.
+            | (esa_receipt_weeks(person, period) >= WEEKS_IN_YEAR)
             | (person("jsa_income_reported", period) > 0)
         )
         return (
