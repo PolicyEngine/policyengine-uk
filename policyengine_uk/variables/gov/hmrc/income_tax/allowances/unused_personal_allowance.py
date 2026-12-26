@@ -1,5 +1,5 @@
 from policyengine_uk.model_api import *
-from numpy import ceil
+from policyengine_uk.utils.income_tax import investment_gift_relief
 
 
 class unused_personal_allowance(Variable):
@@ -10,7 +10,6 @@ class unused_personal_allowance(Variable):
     unit = GBP
 
     def formula(person, period, parameters):
-        return max_(
-            person("personal_allowance", period) - person("net_income", period),
-            0,
-        )
+        income = person("net_income", period)
+        gifts = investment_gift_relief(person, period, parameters, income)
+        return max_(person("personal_allowance", period) - (income - gifts), 0)
