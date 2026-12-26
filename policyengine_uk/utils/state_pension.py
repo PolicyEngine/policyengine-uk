@@ -301,9 +301,11 @@ def split_amount_rows(person, name, period, value):
             ) in simulation._user_input_keys and holder._stores_user_input(
                 period, branch
             ):
-                if name == SEPTEMBER_STATUS and get_stored_input(
-                    holder, period, branch
-                ) is not holder._september_inputs.get((branch, period)):
+                # Clones and branches can copy the original input array.
+                if name == SEPTEMBER_STATUS and not np.array_equal(
+                    get_stored_input(holder, period, branch),
+                    holder._september_inputs.get((branch, period)),
+                ):
                     break
                 missing = omitted.get((branch, period))
                 if missing is not None:

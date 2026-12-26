@@ -349,3 +349,47 @@ def test_non_uc_first_monday_after_birthday(disabled):
     )[::2]
     # One eligible charge is capped at £175 weekly. Two fit under £300.
     np.testing.assert_allclose(deduction, [175 * 52, 12_000], atol=0.01)
+
+
+@pytest.mark.parametrize("sibling", [False, True])
+def test_september_omissions_in_copies(sibling):
+    flag = "is_before_first_september_following_16th_birthday"
+    people = {
+        "parent": {"age": 35, "employment_income": 14_000},
+        "older": {
+            "age": 17,
+            "date_of_birth": 20080901,
+            "childcare_expenses": 3_000 if sibling else 6_000,
+        },
+        "younger": {"age": 16, flag: True} if sibling else {"age": 6},
+    }
+    families = {"family": list(people)}
+    if not sibling:
+        people.update({"other": {"age": 40}, "child": {"age": 16, flag: True}})
+        families["other"] = ["other", "child"]
+    sim = Simulation(
+        situation={
+            "people": {
+                name: {key: {YEAR: value} for key, value in facts.items()}
+                for name, facts in people.items()
+            },
+            "benunits": {
+                name: {"members": members, "would_claim_uc": {YEAR: True}}
+                for name, members in families.items()
+            },
+            "households": {
+                name: {"members": members, "region": {YEAR: "LONDON"}}
+                for name, members in families.items()
+            },
+        }
+    )
+    expected = 9_418.02 + (2_550 if sibling else 5_100)
+    for copy in (sim.clone(), sim.get_branch("copy")):
+        assert copy.calculate("universal_credit", YEAR)[0] == pytest.approx(
+            expected, abs=0.01
+        )
+    # Income tax and NI take 28%, then UC tapers by 55% of the rest.
+    assert sim.calculate("marginal_tax_rate", YEAR)[0] == pytest.approx(
+        0.28 + 0.55 * 0.72, abs=0.00001
+    )
+    assert sim.calculate("cliff_gap", YEAR)[0] == 0
